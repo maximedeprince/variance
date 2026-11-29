@@ -1,0 +1,737 @@
+//! Built-in sample data sets, offered by the new table dialog across all eight table types.
+
+use variance_core::table::{DataTable, GridCol, TableKind, XFormat, YFormat};
+
+/// Names of the samples available for a table type.
+pub fn sample_names(kind: TableKind) -> &'static [&'static str] {
+    match kind {
+        TableKind::XY => &[
+            "Dose-response (log dose, replicates)",
+            "Simple linear regression",
+            "Exponential decay (time course)",
+            "Enzyme velocity vs. substrate",
+            "Standard curve with unknowns (ELISA)",
+            "Saturation binding (total & nonspecific)",
+            "Competitive binding (two compounds)",
+            "Method comparison with X and Y error (Deming)",
+        ],
+        TableKind::Column => &[
+            "Three groups (one-way ANOVA)",
+            "Paired data (before/after)",
+            "Two groups (t test)",
+            "Repeated measures (4 time points)",
+            "Method agreement (Bland-Altman)",
+            "Diagnostic biomarker (ROC curve)",
+            "Skewed groups with outliers (nonparametric / ROUT)",
+        ],
+        TableKind::Grouped => &[
+            "Two-way ANOVA (3 rows × 2 data sets, triplicates)",
+            "Repeated measures two-way ANOVA (with missing values)",
+            "Three-way ANOVA (2 × 2 × 2 factorial)",
+            "Multiple t tests across rows (gene expression)",
+        ],
+        TableKind::Contingency => &[
+            "Treatment and outcome (2×2)",
+            "Multi-category association (3×3 chi-square)",
+            "Matched pairs (McNemar's test)",
+        ],
+        TableKind::Survival => {
+            &["Survival of two groups", "Three treatment arms with censoring (log-rank trend)"]
+        }
+        TableKind::PartsOfWhole => {
+            &["Distribution of categories", "Cell cycle phases (percentages)"]
+        }
+        TableKind::MultipleVariables => &[
+            "Clinical study (continuous, categorical and outcome variables)",
+            "Biomarker panel (PCA & hierarchical clustering)",
+            "Oncology survival covariates (Cox proportional hazards)",
+            "Adverse event counts (Poisson regression)",
+        ],
+        TableKind::Nested => &[
+            "Nested design (2 treatments × 3 animals × 4 measurements)",
+            "Nested one-way ANOVA (3 treatments × 3 litters × 4 pups)",
+        ],
+    }
+}
+
+/// Deterministic pseudo-noise in [-1, 1].
+fn noise(i: usize) -> f64 {
+    let x = (i as f64 * 12.9898 + 78.233).sin() * 43_758.545_3;
+    2.0 * (x - x.floor()) - 1.0
+}
+
+/// Stateful deterministic noise source stepping through `noise(1), noise(2), ...`.
+struct Noise(usize);
+
+impl Noise {
+    /// Returns the next pseudo-random noise value in `[-1, 1]`.
+    fn next(&mut self) -> f64 {
+        self.0 += 1;
+        noise(self.0)
+    }
+}
+
+/// Writes `values` into subcolumn `sub` of dataset `ds` starting at row 0.
+fn fill(t: &mut DataTable, ds: usize, sub: usize, values: &[f64]) {
+    for (r, v) in values.iter().enumerate() {
+        t.set_number(GridCol::Y(ds, sub), r, *v);
+    }
+}
+
+/// Builds sample `index` for a table type. Values carry four significant digits, as
+/// measured data do (and as typed by the user, so that what is shown is what is stored).
+pub fn sample(kind: TableKind, index: usize) -> Option<DataTable> {
+    let mut t = sample_raw(kind, index)?;
+    let round = |v: f64| {
+        if v == 0.0 || !v.is_finite() {
+            return v;
+        }
+        let decimals = (3 - v.abs().log10().floor() as i32).clamp(0, 3);
+        let f = 10f64.powi(decimals);
+        (v * f).round() / f
+    };
+    for ds in &mut t.datasets {
+        for col in &mut ds.subcolumns {
+            for c in col.iter_mut() {
+                if let variance_core::CellValue::Number(v) = &mut c.value {
+                    *v = round(*v);
+                }
+            }
+        }
+    }
+    Some(t)
+}
+
+/// Builds an unrounded XY sample table for `index`.
+fn sample_xy(index: usize, nz: &mut Noise) -> Option<DataTable> {
+    Some(match index {
+        0 => xy_dose_response(nz),
+        1 => xy_linear(nz),
+        2 => xy_decay(nz),
+        3 => xy_enzyme(nz),
+        4 => xy_standard_curve(nz),
+        5 => xy_saturation_binding(nz),
+        6 => xy_competitive_binding(nz),
+        7 => xy_deming(nz),
+        _ => return None,
+    })
+}
+
+/// Dose-response agonist curves (control and with competitive antagonist).
+fn xy_dose_response(nz: &mut Noise) -> DataTable {
+    let mut t = DataTable::new(TableKind::XY, YFormat::Replicates, 3, 2, 11);
+    t.x_title = "log[Agonist], M".into();
+    t.datasets[0].title = "Control".into();
+    t.datasets[1].title = "With antagonist".into();
+    for r in 0..11 {
+        let x = -9.0 + 0.5 * r as f64;
+        t.set_number(GridCol::X, r, x);
+        for (d, shift) in [(0, 0.0), (1, 1.2)] {
+            let y = 2.0 + 98.0 / (1.0 + 10f64.powf((-6.8 + shift - x) * 1.1));
+            for s in 0..3 {
+                t.set_number(GridCol::Y(d, s), r, (y + 4.0 * nz.next()).max(0.0));
+            }
+        }
+    }
+    t
+}
+
+/// Two linear series over time for simple linear regression and slope comparison.
+fn xy_linear(nz: &mut Noise) -> DataTable {
+    let mut t = DataTable::new(TableKind::XY, YFormat::Replicates, 1, 2, 10);
+    t.x_title = "Time (min)".into();
+    t.datasets[0].title = "Sample A".into();
+    t.datasets[1].title = "Sample B".into();
+    for r in 0..10 {
+        let x = r as f64 * 2.0;
+        t.set_number(GridCol::X, r, x);
+        t.set_number(GridCol::Y(0, 0), r, 5.0 + 1.8 * x + 2.0 * nz.next());
+        t.set_number(GridCol::Y(1, 0), r, 12.0 + 1.1 * x + 2.0 * nz.next());
+    }
+    t
+}
+
+/// One-phase exponential decay time course in duplicate.
+fn xy_decay(nz: &mut Noise) -> DataTable {
+    let mut t = DataTable::new(TableKind::XY, YFormat::Replicates, 2, 1, 12);
+    t.x_title = "Time (h)".into();
+    t.datasets[0].title = "Concentration".into();
+    for r in 0..12 {
+        let x = r as f64;
+        t.set_number(GridCol::X, r, x);
+        for s in 0..2 {
+            t.set_number(GridCol::Y(0, s), r, 90.0 * (-0.35 * x).exp() + 10.0 + 2.5 * nz.next());
+        }
+    }
+    t
+}
+
+/// Michaelis-Menten enzyme velocity vs. substrate concentration.
+fn xy_enzyme(nz: &mut Noise) -> DataTable {
+    let mut t = DataTable::new(TableKind::XY, YFormat::Replicates, 2, 1, 8);
+    t.x_title = "[Substrate], µM".into();
+    t.datasets[0].title = "Velocity".into();
+    for (r, x) in [0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0].iter().enumerate() {
+        t.set_number(GridCol::X, r, *x);
+        for s in 0..2 {
+            t.set_number(GridCol::Y(0, s), r, 120.0 * x / (6.0 + x) * (1.0 + 0.04 * nz.next()));
+        }
+    }
+    t
+}
+
+/// ELISA standard curve with known standards and four unknown samples (blank X) for interpolation.
+fn xy_standard_curve(nz: &mut Noise) -> DataTable {
+    let stds = [0.0, 15.6, 31.25, 62.5, 125.0, 250.0, 500.0, 1000.0];
+    let unknowns = [0.42, 0.88, 1.45, 2.05];
+    let mut t =
+        DataTable::new(TableKind::XY, YFormat::Replicates, 2, 1, stds.len() + unknowns.len());
+    t.x_title = "Concentration (pg/mL)".into();
+    t.datasets[0].title = "Absorbance (450 nm)".into();
+    for (r, &x) in stds.iter().enumerate() {
+        t.set_number(GridCol::X, r, x);
+        let y = 0.06 + 2.55 * x / (180.0 + x);
+        for s in 0..2 {
+            t.set_number(GridCol::Y(0, s), r, (y + 0.03 * nz.next()).max(0.01));
+        }
+    }
+    for (k, &od) in unknowns.iter().enumerate() {
+        let r = stds.len() + k;
+        t.row_titles[r] = format!("Unknown {}", k + 1);
+        for s in 0..2 {
+            t.set_number(GridCol::Y(0, s), r, (od + 0.02 * nz.next()).max(0.01));
+        }
+    }
+    t
+}
+
+/// Radioligand saturation binding: total binding and nonspecific binding vs. concentration.
+fn xy_saturation_binding(nz: &mut Noise) -> DataTable {
+    let concs = [0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0];
+    let mut t = DataTable::new(TableKind::XY, YFormat::Replicates, 2, 2, concs.len());
+    t.x_title = "[Radioligand], nM".into();
+    t.datasets[0].title = "Total binding".into();
+    t.datasets[1].title = "Nonspecific".into();
+    for (r, &x) in concs.iter().enumerate() {
+        t.set_number(GridCol::X, r, x);
+        let ns = 8.5 * x;
+        let tot = 950.0 * x / (5.2 + x) + ns;
+        for s in 0..2 {
+            t.set_number(GridCol::Y(0, s), r, (tot + 18.0 * nz.next()).max(0.0));
+            t.set_number(GridCol::Y(1, s), r, (ns + 6.0 * nz.next()).max(0.0));
+        }
+    }
+    t
+}
+
+/// Competitive radioligand displacement curves for two unlabeled competitors.
+fn xy_competitive_binding(nz: &mut Noise) -> DataTable {
+    let mut t = DataTable::new(TableKind::XY, YFormat::Replicates, 3, 2, 11);
+    t.x_title = "log[Competitor], M".into();
+    t.datasets[0].title = "Compound A".into();
+    t.datasets[1].title = "Compound B".into();
+    for r in 0..11 {
+        let x = -10.0 + 0.6 * r as f64;
+        t.set_number(GridCol::X, r, x);
+        for (d, log_ic50) in [(0, -7.6), (1, -6.2)] {
+            let y = 120.0 + 1850.0 / (1.0 + 10f64.powf(x - log_ic50));
+            for s in 0..3 {
+                t.set_number(GridCol::Y(d, s), r, (y + 55.0 * nz.next()).max(10.0));
+            }
+        }
+    }
+    t
+}
+
+/// Instrument comparison with measurement error on both X and Y axes (Deming regression).
+fn xy_deming(nz: &mut Noise) -> DataTable {
+    let mut t = DataTable::new(TableKind::XY, YFormat::Replicates, 1, 1, 16);
+    t.set_x_format(XFormat::NumbersWithError);
+    t.x_title = "Reference assay".into();
+    t.datasets[0].title = "New assay".into();
+    for r in 0..16 {
+        let true_v = 10.0 + 5.5 * r as f64;
+        t.set_number(GridCol::X, r, true_v + 1.8 * nz.next());
+        t.set_number(GridCol::XError, r, 1.5);
+        t.set_number(GridCol::Y(0, 0), r, 1.04 * true_v - 1.2 + 2.1 * nz.next());
+    }
+    t
+}
+
+/// Builds an unrounded Column sample table for `index`.
+fn sample_column(index: usize, nz: &mut Noise) -> Option<DataTable> {
+    Some(match index {
+        0 => {
+            let mut t = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 3, 8);
+            for (d, (name, mean)) in
+                [("Control", 34.0), ("Treated A", 42.0), ("Treated B", 51.0)].iter().enumerate()
+            {
+                t.datasets[d].title = name.to_string();
+                let v: Vec<f64> = (0..8).map(|_| mean + 5.0 * nz.next()).collect();
+                fill(&mut t, d, 0, &v);
+            }
+            t
+        }
+        1 => {
+            let mut t = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 2, 10);
+            t.datasets[0].title = "Before".into();
+            t.datasets[1].title = "After".into();
+            for r in 0..10 {
+                let base = 120.0 + 15.0 * nz.next();
+                t.set_number(GridCol::Y(0, 0), r, base);
+                t.set_number(GridCol::Y(1, 0), r, base - 8.0 + 4.0 * nz.next());
+                t.row_titles[r] = format!("Subject {}", r + 1);
+            }
+            t
+        }
+        2 => {
+            let mut t = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 2, 12);
+            t.datasets[0].title = "Wild type".into();
+            t.datasets[1].title = "Knock-out".into();
+            fill(&mut t, 0, 0, &(0..12).map(|_| 5.2 + 0.8 * nz.next()).collect::<Vec<_>>());
+            fill(&mut t, 1, 0, &(0..10).map(|_| 6.4 + 0.9 * nz.next()).collect::<Vec<_>>());
+            t
+        }
+        3 => column_repeated_measures(nz),
+        4 => column_bland_altman(nz),
+        5 => column_roc(nz),
+        6 => column_skewed_outliers(nz),
+        _ => return None,
+    })
+}
+
+/// One-way repeated measures across four time points in ten subjects.
+fn column_repeated_measures(nz: &mut Noise) -> DataTable {
+    let mut t = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 4, 10);
+    let shifts = [("Baseline", 0.0), ("1 h", 12.5), ("4 h", 18.0), ("24 h", 6.0)];
+    for (d, (name, _)) in shifts.iter().enumerate() {
+        t.datasets[d].title = (*name).into();
+    }
+    for r in 0..10 {
+        t.row_titles[r] = format!("Subject {}", r + 1);
+        let subj = 52.0 + 9.0 * nz.next();
+        for (d, (_, delta)) in shifts.iter().enumerate() {
+            t.set_number(GridCol::Y(d, 0), r, subj + delta + 2.6 * nz.next());
+        }
+    }
+    t
+}
+
+/// Paired measurements from two clinical assays for Bland-Altman method agreement.
+fn column_bland_altman(nz: &mut Noise) -> DataTable {
+    let mut t = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 2, 18);
+    t.datasets[0].title = "Reference".into();
+    t.datasets[1].title = "New assay".into();
+    for r in 0..18 {
+        t.row_titles[r] = format!("Patient {}", r + 1);
+        let v = 40.0 + 4.5 * r as f64 + 3.0 * nz.next();
+        t.set_number(GridCol::Y(0, 0), r, v);
+        t.set_number(GridCol::Y(1, 0), r, v + 1.8 + 2.4 * nz.next());
+    }
+    t
+}
+
+/// Control vs. disease biomarker values for ROC curve evaluation.
+fn column_roc(nz: &mut Noise) -> DataTable {
+    let mut t = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 2, 16);
+    t.datasets[0].title = "Controls".into();
+    t.datasets[1].title = "Patients".into();
+    for r in 0..16 {
+        t.set_number(GridCol::Y(0, 0), r, (18.0 + 7.5 * nz.next()).max(2.0));
+        t.set_number(GridCol::Y(1, 0), r, (31.0 + 9.5 * nz.next()).max(5.0));
+    }
+    t
+}
+
+/// Right-skewed measurements with clear outliers for nonparametric tests and ROUT.
+fn column_skewed_outliers(nz: &mut Noise) -> DataTable {
+    let mut t = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 3, 12);
+    for (d, (name, base)) in
+        [("Vehicle", 1.8), ("Low dose", 2.3), ("High dose", 3.1)].iter().enumerate()
+    {
+        t.datasets[d].title = (*name).into();
+        for r in 0..12 {
+            let v = (base + 0.45 * nz.next()).exp();
+            t.set_number(GridCol::Y(d, 0), r, v);
+        }
+    }
+    // Inject two prominent outliers for ROUT / Grubbs demonstrations.
+    t.set_number(GridCol::Y(0, 0), 11, 58.0);
+    t.set_number(GridCol::Y(1, 0), 11, 82.0);
+    t
+}
+
+/// Builds an unrounded Grouped sample table for `index`.
+fn sample_grouped(index: usize, nz: &mut Noise) -> Option<DataTable> {
+    Some(match index {
+        0 => {
+            let mut t = DataTable::new(TableKind::Grouped, YFormat::Replicates, 3, 2, 3);
+            t.datasets[0].title = "Male".into();
+            t.datasets[1].title = "Female".into();
+            for (r, name) in ["Placebo", "Low dose", "High dose"].iter().enumerate() {
+                t.row_titles[r] = name.to_string();
+                for d in 0..2 {
+                    for s in 0..3 {
+                        let m =
+                            20.0 + 8.0 * r as f64 + if d == 1 { 3.0 + 4.0 * r as f64 } else { 0.0 };
+                        t.set_number(GridCol::Y(d, s), r, m + 2.0 * nz.next());
+                    }
+                }
+            }
+            t
+        }
+        1 => grouped_reml_missing(nz),
+        2 => grouped_three_way(nz),
+        3 => grouped_multiple_t(nz),
+        _ => return None,
+    })
+}
+
+/// Two-way repeated-measures longitudinal data with two missing observations (for REML mixed model).
+fn grouped_reml_missing(nz: &mut Noise) -> DataTable {
+    let mut t = DataTable::new(TableKind::Grouped, YFormat::Replicates, 5, 2, 4);
+    t.datasets[0].title = "Control".into();
+    t.datasets[1].title = "Drug".into();
+    let times = ["Week 0", "Week 2", "Week 4", "Week 8"];
+    for (r, label) in times.iter().enumerate() {
+        t.row_titles[r] = (*label).into();
+    }
+    for d in 0..2 {
+        for s in 0..5 {
+            let intercept = 50.0 + 6.0 * nz.next();
+            let slope = if d == 1 { 5.5 + 1.4 * nz.next() } else { 1.2 + 0.9 * nz.next() };
+            for r in 0..4 {
+                if (d == 0 && s == 4 && r == 3) || (d == 1 && s == 2 && r == 2) {
+                    continue;
+                }
+                t.set_number(GridCol::Y(d, s), r, intercept + slope * r as f64 + 1.5 * nz.next());
+            }
+        }
+    }
+    t
+}
+
+/// 2 × 2 × 2 factorial layout for three-way ANOVA.
+fn grouped_three_way(nz: &mut Noise) -> DataTable {
+    let mut t = DataTable::new(TableKind::Grouped, YFormat::Replicates, 3, 4, 2);
+    t.row_titles = vec!["Low dose".into(), "High dose".into()];
+    let cols = ["Male · Vehicle", "Male · Drug", "Female · Vehicle", "Female · Drug"];
+    for (d, name) in cols.iter().enumerate() {
+        t.datasets[d].title = (*name).into();
+        for r in 0..2 {
+            let mean = 18.0
+                + 7.0 * r as f64
+                + if d % 2 == 1 { 9.0 } else { 0.0 }
+                + if d >= 2 { 4.0 } else { 0.0 };
+            for s in 0..3 {
+                t.set_number(GridCol::Y(d, s), r, mean + 2.2 * nz.next());
+            }
+        }
+    }
+    t
+}
+
+/// Gene expression across eight genes in control vs. treated groups (multiple t tests + FDR).
+fn grouped_multiple_t(nz: &mut Noise) -> DataTable {
+    let genes = [
+        ("IL6", 2.8),
+        ("TNF", 3.4),
+        ("GAPDH", 0.1),
+        ("IFNG", 2.1),
+        ("ACTB", -0.1),
+        ("CXCL10", 4.2),
+        ("BCL2", -1.9),
+        ("VEGFA", 0.6),
+    ];
+    let mut t = DataTable::new(TableKind::Grouped, YFormat::Replicates, 4, 2, genes.len());
+    t.datasets[0].title = "Control".into();
+    t.datasets[1].title = "Treated".into();
+    for (r, (gene, shift)) in genes.iter().enumerate() {
+        t.row_titles[r] = (*gene).into();
+        let base = 8.0 + 0.5 * r as f64;
+        for s in 0..4 {
+            t.set_number(GridCol::Y(0, s), r, base + 0.6 * nz.next());
+            t.set_number(GridCol::Y(1, s), r, base + shift + 0.6 * nz.next());
+        }
+    }
+    t
+}
+
+/// Builds a Contingency sample table for `index`.
+fn sample_contingency(index: usize) -> Option<DataTable> {
+    Some(match index {
+        0 => {
+            let mut t = DataTable::new(TableKind::Contingency, YFormat::Replicates, 1, 2, 2);
+            t.row_titles = vec!["Treated".into(), "Placebo".into()];
+            t.datasets[0].title = "Disease".into();
+            t.datasets[1].title = "No disease".into();
+            fill(&mut t, 0, 0, &[15.0, 32.0]);
+            fill(&mut t, 1, 0, &[85.0, 68.0]);
+            t
+        }
+        1 => {
+            let mut t = DataTable::new(TableKind::Contingency, YFormat::Replicates, 1, 3, 3);
+            t.row_titles = vec!["Mild".into(), "Moderate".into(), "Severe".into()];
+            t.datasets[0].title = "Complete".into();
+            t.datasets[1].title = "Partial".into();
+            t.datasets[2].title = "None".into();
+            fill(&mut t, 0, 0, &[34.0, 19.0, 7.0]);
+            fill(&mut t, 1, 0, &[14.0, 26.0, 18.0]);
+            fill(&mut t, 2, 0, &[6.0, 15.0, 31.0]);
+            t
+        }
+        2 => {
+            let mut t = DataTable::new(TableKind::Contingency, YFormat::Replicates, 1, 2, 2);
+            t.row_titles = vec!["Before: Positive".into(), "Before: Negative".into()];
+            t.datasets[0].title = "After: Positive".into();
+            t.datasets[1].title = "After: Negative".into();
+            fill(&mut t, 0, 0, &[28.0, 6.0]);
+            fill(&mut t, 1, 0, &[21.0, 45.0]);
+            t
+        }
+        _ => return None,
+    })
+}
+
+/// Builds an unrounded Survival sample table for `index`.
+fn sample_survival(index: usize, nz: &mut Noise) -> Option<DataTable> {
+    Some(match index {
+        0 => {
+            let mut t = DataTable::new(TableKind::Survival, YFormat::Replicates, 1, 2, 24);
+            t.x_title = "Days".into();
+            t.datasets[0].title = "Standard".into();
+            t.datasets[1].title = "New treatment".into();
+            for r in 0..24 {
+                let (d, scale) = if r < 12 { (0, 40.0) } else { (1, 75.0) };
+                let time = (scale * (0.15 + (r % 12) as f64 / 12.0) * (1.0 + 0.3 * nz.next()))
+                    .round()
+                    .max(1.0);
+                t.set_number(GridCol::X, r, time);
+                t.set_number(GridCol::Y(d, 0), r, if r % 5 == 4 { 0.0 } else { 1.0 });
+            }
+            t
+        }
+        1 => {
+            let mut t = DataTable::new(TableKind::Survival, YFormat::Replicates, 1, 3, 36);
+            t.x_title = "Months".into();
+            t.datasets[0].title = "Control".into();
+            t.datasets[1].title = "Low dose".into();
+            t.datasets[2].title = "High dose".into();
+            let scales = [18.0, 32.0, 52.0];
+            for r in 0..36 {
+                let d = r / 12;
+                let time = (scales[d] * (0.12 + (r % 12) as f64 / 12.0) * (1.0 + 0.25 * nz.next()))
+                    .round()
+                    .max(1.0);
+                t.set_number(GridCol::X, r, time);
+                t.set_number(GridCol::Y(d, 0), r, if r % 4 == 3 { 0.0 } else { 1.0 });
+            }
+            t
+        }
+        _ => return None,
+    })
+}
+
+/// Builds a Parts-of-Whole sample table for `index`.
+fn sample_parts(index: usize) -> Option<DataTable> {
+    Some(match index {
+        0 => {
+            let mut t = DataTable::new(TableKind::PartsOfWhole, YFormat::Replicates, 1, 1, 4);
+            t.datasets[0].title = "Count".into();
+            t.row_titles = vec![
+                "Round yellow".into(),
+                "Round green".into(),
+                "Wrinkled yellow".into(),
+                "Wrinkled green".into(),
+            ];
+            fill(&mut t, 0, 0, &[315.0, 108.0, 101.0, 32.0]);
+            t
+        }
+        1 => {
+            let mut t = DataTable::new(TableKind::PartsOfWhole, YFormat::Replicates, 1, 1, 4);
+            t.datasets[0].title = "Cells (%)".into();
+            t.row_titles = vec!["G0/G1".into(), "S phase".into(), "G2/M".into(), "Sub-G1".into()];
+            fill(&mut t, 0, 0, &[54.2, 26.8, 15.6, 3.4]);
+            t
+        }
+        _ => return None,
+    })
+}
+
+/// Builds an unrounded Multiple-Variables sample table for `index`.
+fn sample_multivariate(index: usize, nz: &mut Noise) -> Option<DataTable> {
+    Some(match index {
+        0 => mv_clinical(nz),
+        1 => mv_biomarker_pca(nz),
+        2 => mv_cox_oncology(nz),
+        3 => mv_poisson_events(nz),
+        _ => return None,
+    })
+}
+
+/// Clinical study with continuous, categorical, binary outcome, and time-to-event columns.
+fn mv_clinical(nz: &mut Noise) -> DataTable {
+    let names = ["Age", "Weight", "Height", "Sex", "Response", "Time", "Event"];
+    let mut t =
+        DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, names.len(), 40);
+    for (d, n) in names.iter().enumerate() {
+        t.datasets[d].title = (*n).into();
+    }
+    for r in 0..40 {
+        let age = 30.0 + 40.0 * (0.5 + 0.5 * nz.next());
+        let male = r % 2 == 0;
+        let height = if male { 1.77 } else { 1.64 } + 0.07 * nz.next();
+        let weight = 22.0 * height * height + 0.15 * (age - 50.0) + 6.0 * nz.next();
+        let response = if 0.04 * (age - 50.0) + 0.08 * (weight - 70.0) + 0.6 * nz.next() > 0.0 {
+            1.0
+        } else {
+            0.0
+        };
+        let time = (30.0 + 0.8 * (80.0 - age) * (1.0 + 0.5 * nz.next())).max(2.0).round();
+        t.set_number(GridCol::Y(0, 0), r, age.round());
+        t.set_number(GridCol::Y(1, 0), r, (weight * 10.0).round() / 10.0);
+        t.set_number(GridCol::Y(2, 0), r, (height * 100.0).round() / 100.0);
+        t.set_text(GridCol::Y(3, 0), r, if male { "M" } else { "F" });
+        t.set_number(GridCol::Y(4, 0), r, response);
+        t.set_number(GridCol::Y(5, 0), r, time);
+        t.set_number(GridCol::Y(6, 0), r, if r % 4 == 3 { 0.0 } else { 1.0 });
+    }
+    t
+}
+
+/// Six correlated biomarkers across 24 samples in three clusters (PCA, k-means, dendrogram).
+fn mv_biomarker_pca(nz: &mut Noise) -> DataTable {
+    let names = ["CRP", "IL6", "TNF", "Albumin", "LDL", "Glucose"];
+    let mut t =
+        DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, names.len(), 24);
+    for (d, n) in names.iter().enumerate() {
+        t.datasets[d].title = (*n).into();
+    }
+    let centers: [[f64; 6]; 3] = [
+        [2.0, 4.5, 6.0, 45.0, 95.0, 88.0],
+        [9.5, 16.0, 18.0, 38.0, 130.0, 112.0],
+        [18.0, 29.0, 31.0, 32.0, 165.0, 148.0],
+    ];
+    for r in 0..24 {
+        let cluster = r / 8;
+        t.row_titles[r] = format!("S{:02}", r + 1);
+        for (d, &c) in centers[cluster].iter().enumerate() {
+            t.set_number(GridCol::Y(d, 0), r, (c + c * 0.14 * nz.next()).max(0.5));
+        }
+    }
+    t
+}
+
+/// Oncology survival covariates for Cox proportional hazards regression.
+fn mv_cox_oncology(nz: &mut Noise) -> DataTable {
+    let names = ["Time", "Event", "Age", "TumorSize", "Stage", "Treatment"];
+    let mut t =
+        DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, names.len(), 36);
+    for (d, n) in names.iter().enumerate() {
+        t.datasets[d].title = (*n).into();
+    }
+    for r in 0..36 {
+        let age = (45.0 + 30.0 * (0.5 + 0.5 * nz.next())).round();
+        let size = (2.0 + 4.5 * (0.5 + 0.5 * nz.next())).max(0.5);
+        let stage = (r % 3 + 1) as f64;
+        let treated = if r % 2 == 0 { 1.0 } else { 0.0 };
+        let hazard = (0.025 * (age - 55.0) + 0.35 * size + 0.4 * stage - 0.65 * treated).exp();
+        let time = ((28.0 / hazard) * (0.6 + 0.8 * (0.5 + 0.5 * nz.next()))).max(1.0).round();
+        t.set_number(GridCol::Y(0, 0), r, time);
+        t.set_number(GridCol::Y(1, 0), r, if r % 5 == 4 { 0.0 } else { 1.0 });
+        t.set_number(GridCol::Y(2, 0), r, age);
+        t.set_number(GridCol::Y(3, 0), r, size);
+        t.set_number(GridCol::Y(4, 0), r, stage);
+        t.set_number(GridCol::Y(5, 0), r, treated);
+    }
+    t
+}
+
+/// Count outcomes with dose and age covariates for Poisson regression.
+fn mv_poisson_events(nz: &mut Noise) -> DataTable {
+    let names = ["Dose", "Age", "Exposure", "Events"];
+    let mut t =
+        DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, names.len(), 30);
+    for (d, n) in names.iter().enumerate() {
+        t.datasets[d].title = (*n).into();
+    }
+    for r in 0..30 {
+        let dose = [0.0, 5.0, 10.0, 20.0, 40.0][r % 5];
+        let age = (35.0 + 35.0 * (0.5 + 0.5 * nz.next())).round();
+        let exposure = (1.0 + 2.0 * (0.5 + 0.5 * nz.next())).max(0.5);
+        let lambda = exposure * (0.2 + 0.035 * dose + 0.015 * (age - 45.0)).exp();
+        let count = (lambda + lambda.sqrt() * nz.next()).round().max(0.0);
+        t.set_number(GridCol::Y(0, 0), r, dose);
+        t.set_number(GridCol::Y(1, 0), r, age);
+        t.set_number(GridCol::Y(2, 0), r, exposure);
+        t.set_number(GridCol::Y(3, 0), r, count);
+    }
+    t
+}
+
+/// Builds an unrounded Nested sample table for `index`.
+fn sample_nested(index: usize, nz: &mut Noise) -> Option<DataTable> {
+    Some(match index {
+        0 => {
+            let mut t = DataTable::new(TableKind::Nested, YFormat::Replicates, 3, 2, 4);
+            t.datasets[0].title = "Control".into();
+            t.datasets[1].title = "Treated".into();
+            for d in 0..2 {
+                for s in 0..3 {
+                    let animal = 10.0 + 2.5 * d as f64 + 0.8 * nz.next();
+                    let v: Vec<f64> = (0..4).map(|_| animal + 0.4 * nz.next()).collect();
+                    fill(&mut t, d, s, &v);
+                }
+            }
+            t
+        }
+        1 => {
+            let mut t = DataTable::new(TableKind::Nested, YFormat::Replicates, 3, 3, 4);
+            for (d, name) in ["Vehicle", "Low dose", "High dose"].iter().enumerate() {
+                t.datasets[d].title = (*name).into();
+                for s in 0..3 {
+                    let litter = 22.0 + 4.5 * d as f64 + 1.6 * nz.next();
+                    let v: Vec<f64> = (0..4).map(|_| litter + 0.7 * nz.next()).collect();
+                    fill(&mut t, d, s, &v);
+                }
+            }
+            t
+        }
+        _ => return None,
+    })
+}
+
+/// Dispatches to the raw (unrounded) sample builder for `(kind, index)`.
+fn sample_raw(kind: TableKind, index: usize) -> Option<DataTable> {
+    let mut nz = Noise(0);
+    match kind {
+        TableKind::XY => sample_xy(index, &mut nz),
+        TableKind::Column => sample_column(index, &mut nz),
+        TableKind::Grouped => sample_grouped(index, &mut nz),
+        TableKind::Contingency => sample_contingency(index),
+        TableKind::Survival => sample_survival(index, &mut nz),
+        TableKind::PartsOfWhole => sample_parts(index),
+        TableKind::MultipleVariables => sample_multivariate(index, &mut nz),
+        TableKind::Nested => sample_nested(index, &mut nz),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_sample_exists() {
+        let mut total = 0;
+        for &kind in &TableKind::ALL {
+            for i in 0..sample_names(kind).len() {
+                let t = sample(kind, i).unwrap_or_else(|| panic!("{kind:?} {i}"));
+                assert_eq!(t.kind, kind);
+                assert!(t.used_rows() > 0);
+                total += 1;
+            }
+            assert!(sample(kind, sample_names(kind).len()).is_none());
+        }
+        assert_eq!(total, 32);
+    }
+}

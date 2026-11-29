@@ -1,0 +1,29 @@
+# Dependabot version updates: at most one pull request a month per ecosystem, grouping all
+# its updates. A new release is proposed only after 7 days, once early problems are known.
+version: 2
+updates:
+  # Actions of the workflows. They are pinned to a commit: Dependabot updates the commit and
+  # the version written beside it.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # Rust dependencies: Cargo.lock only, within the version requirements of the Cargo.toml
+  # files (what `cargo update` does). Raising a requirement (egui 0.32 to 0.33, zip beyond
+  # 2.4…) changes code and stays a deliberate decision.
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: monthly
+    versioning-strategy: lockfile-only
+    cooldown:
+      default-days: 7
+    groups:
+      crates:
+        patterns: ["*"]

@@ -1,0 +1,3 @@
+# Proper names and abbreviations that the documentation writes without backticks
+# (`..` keeps clippy's default list).
+doc-valid-idents = ["Variance", "MacQueen", "McNeil", "DasGupta", "SplitMix64", "AICc", "SmLs09", "McNemar", "StRD", "ZSoft", "PackBits", "XObject", "XObjects", "WinAnsi", "PowerPoint", "PowerShell", "LibreOffice", "WordprocessingML", "DrawingML", "PresentationML", ".."]

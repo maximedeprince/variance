@@ -1,0 +1,15 @@
+[package]
+name = "variance-script"
+description = "Automation scripts of Variance (loops, import, export, result tables)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+
+[lints]
+workspace = true

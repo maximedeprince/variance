@@ -1,0 +1,19 @@
+[package]
+name = "variance-analysis"
+description = "Analyses of Variance: registry, parameter schemas, equation library and result books"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+variance-core.workspace = true
+variance-stats.workspace = true
+variance-expr.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+
+[lints]
+workspace = true
