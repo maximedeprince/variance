@@ -1,0 +1,387 @@
+# Comparaison de méthodes et courbes ROC
+
+Ce chapitre présente deux analyses qui évaluent une méthode de mesure plutôt qu'un effet : **Bland-Altman Agreement**, qui décrit l'accord entre deux méthodes mesurant la même grandeur chez les mêmes sujets, et **ROC Curve**, qui décrit la capacité d'un test quantitatif à distinguer des malades de non-malades. Toutes deux se trouvent dans **Analysis › Compare Groups** et utilisent une table **One factor** (chapitre 03). Les notions générales (intervalle de confiance, valeur P, tests multiples) sont exposées au chapitre 10 ; le choix d'une analyse, au chapitre 11. La courbe ROC d'un modèle de régression logistique, construite sur des probabilités prédites, est traitée au chapitre 16.
+
+---
+
+## Bland-Altman Agreement
+
+Quand une nouvelle méthode de mesure (appareil portable, dosage moins cher, estimation par imagerie) doit remplacer une méthode établie, la question n'est pas de savoir si les deux méthodes sont liées, mais si elles donnent des valeurs assez proches pour être utilisées l'une pour l'autre. L'analyse de Bland et Altman étudie pour cela les différences entre méthodes chez chaque sujet : leur moyenne, le **biais**, dit si une méthode donne en moyenne des valeurs plus hautes que l'autre ; les **limites d'agrément**, biais ± 1,96 écart-type des différences, encadrent environ 95 % des différences attendues chez un nouveau sujet. Le graphe des différences en fonction de la moyenne des deux méthodes montre si l'écart dépend du niveau mesuré.
+
+### Quand l'utiliser
+
+- Deux méthodes mesurent la **même grandeur, dans la même unité**, chez les mêmes sujets ou échantillons (deux appareils, deux laboratoires, une méthode de référence et une méthode simplifiée), et l'on veut savoir si leurs différences restent dans un écart acceptable en pratique.
+- Le même graphe décrit la répétabilité d'une méthode (deux mesures par sujet, biais attendu nul).
+- Pas pour un étalonnage, qui relie un signal à des concentrations connues (**Standard Curve Interpolation**, chapitre 17).
+- La régression de Deming (chapitre 16) complète l'analyse en décrivant la relation linéaire entre les méthodes (écart constant et écart proportionnel).
+
+### Accord et corrélation
+
+La corrélation et son test sont souvent présentés, à tort, comme une preuve d'accord (Bland et Altman, 1986) :
+
+- r mesure l'intensité d'une relation **linéaire**, pas l'égalité des valeurs : si B vaut toujours le double de A, r = 1 sans qu'aucune valeur ne concorde. Un biais constant ou proportionnel ne change pas r.
+- r augmente avec l'étendue des valeurs étudiées, sans que les différences entre méthodes changent.
+- Le test de r = 0 est sans intérêt : deux méthodes qui mesurent la même grandeur sont forcément liées.
+- Dans l'exemple travaillé, r = 0,94 (P < 0,0001), mais les deux appareils peuvent différer de plus de 70 l/min chez un même sujet.
+
+De même, une pente de régression ordinaire de B sur A différente de 1 ne prouve pas un biais proportionnel : l'erreur de mesure de A atténue la pente (chapitre 16). Un graphe de B en fonction de A (table XY) se juge par rapport à la droite d'identité (**Format › Y = X Line**), non à la droite de régression.
+
+### Hypothèses et vérifications
+
+- **Mesures appariées, sujets indépendants** : une paire de mesures par sujet, prises assez près dans le temps pour que la grandeur n'ait pas changé. Plusieurs paires d'un même sujet ne sont pas indépendantes et faussent les limites ; Bland et Altman (1999) décrivent des méthodes adaptées, que Variance ne propose pas.
+- **Sujets représentatifs** de l'étendue des valeurs rencontrées en pratique : les limites ne valent que dans cette étendue.
+- **Biais constant** (pas de biais proportionnel) : pas de tendance dans le nuage ; pente de la régression des différences sur les moyennes proche de 0 (onglet ⊞ « Difference vs. average », **Analyze These Results**, puis **Simple Linear Regression**). Si les deux méthodes n'ont pas la même précision, une pente peut apparaître sans vrai biais proportionnel ; la régression de Deming aide à trancher.
+- **Dispersion constante** : un nuage qui s'évase quand la moyenne augmente rend les limites trop larges pour les petites valeurs et trop étroites pour les grandes ; travaillez alors sur le rapport, le pourcentage ou, mieux, les logarithmes (voir Calculs).
+- **Différences de distribution à peu près normale**, pour que biais ± 1,96 s contienne environ 95 % des différences : le test t apparié sur les mêmes colonnes (chapitre 14) donne, dans son onglet « Residuals », des tests de normalité et le QQ plot des différences centrées.
+- **Répétabilité** : deux méthodes ne peuvent pas mieux s'accorder que chacune avec elle-même ; deux mesures par sujet et par méthode permettent de connaître cette limite.
+
+### Pas à pas dans Variance
+
+1. Créez une table **One factor** : une colonne par méthode, une ligne par sujet. Une ligne où l'une des deux valeurs manque est ignorée.
+2. Choisissez **Analysis › Compare Groups › Bland-Altman Agreement** (ou le bouton **Analyze** du ruban).
+3. Onglet **Options** de la fenêtre « Bland-Altman Agreement – settings » :
+  - « Method A » et « Method B » : les deux colonnes à comparer (par défaut, les deux premières colonnes cochées dans l'onglet « Data sets ») ;
+  - « Calculate » : « A − B against the mean of A and B » (par défaut), « B − A against the mean of A and B », « A / B against the mean of A and B » ou « `100 × (A − B) / mean, against the mean` » ;
+  - « Limits of agreement (%) » (95 par défaut, de 50 à 99,99) : proportion des différences attendue entre les limites, biais ± z·s avec z = 1,96 pour 95 % ;
+  - « Confidence level (%) » (95 par défaut) : niveau des intervalles de confiance du biais et des deux limites ;
+  - « Significant digits » et « P value format » (sans objet : l'analyse ne donne pas de P).
+4. Onglet **Data sets**, puis **OK**. Avec moins de deux paires complètes, l'analyse s'arrête (« Bland-Altman needs at least two pairs »).
+5. Variance crée la feuille de résultats et un graphe XY (points) de la table de sortie « Difference vs. average », avec la droite du biais (trait plein) et les deux limites d'agrément (tirets), d'un bord à l'autre des moyennes. **Format Graph** les présente comme les courbes ajustées : couleur, épaisseur, style, affichage. Un nouveau graphe de cette table (**New Graph**, case « Include the fitted curves ») les reprend aussi.
+
+### Calculs
+
+Pour chaque sujet i (i = 1 … n paires complètes) :
+
+```
+moyenne       mi = (Ai + Bi) / 2
+différence    di = Ai − Bi                 « A − B against the mean of A and B »
+              di = Bi − Ai                 « B − A against the mean of A and B »
+              di = Ai / Bi                 « A / B against the mean of A and B »
+              di = 100 · (Ai − Bi) / mi    « 100 × (A − B) / mean, against the mean »
+biais         d̄ = Σ di / n
+écart-type    s = √[ Σ (di − d̄)² / (n − 1) ]
+limites d'agrément :   d̄ − z · s   et   d̄ + z · s
+  z = quantile d'ordre (1 + L)/2 de la loi normale, L = « Limits of agreement (%) »
+  (z = 1,96 pour L = 95 %)
+```
+
+Le rapport et le pourcentage conviennent quand l'écart entre méthodes croît avec la valeur mesurée. Pour le rapport, Variance suit Bland et Altman (1999) : les calculs portent sur les logarithmes ln(Ai/Bi), puis le biais et les limites (et leurs intervalles) sont ramenés à l'échelle des rapports par l'exponentielle. Le biais est alors la **moyenne géométrique** des rapports A/B, et les limites sont des rapports (de x % de moins à y % de plus), asymétriques autour du biais. Un rapport qui n'est pas positif (une valeur nulle ou négative) n'a pas de logarithme : la paire est écartée et comptée. Le pourcentage, lui, est analysé tel quel (moyenne arithmétique des pourcentages).
+
+**Intervalles de confiance** (Bland et Altman, 1986 et 1999 ; t est le quantile d'ordre (1 + C)/2 de la loi de Student à n − 1 degrés de liberté, C = « Confidence level (%) », 0,975 pour 95 %) :
+
+```
+IC du biais            d̄ ± t · s / √n
+erreur type d'une limite    ES = s · √( 1/n + z² / (2 (n − 1)) )      (≈ s · √(3/n) pour z = 1,96)
+IC d'une limite        (d̄ ± z · s) ± t · ES
+```
+
+L'intervalle du biais est aussi celui du test t apparié (chapitre 14, ligne « 95% CI » sous « Mean of differences (B - A) », qui porte sur B − A). Le P de ce test importe peu : un biais non significatif ne prouve pas l'accord, et un biais significatif mais petit peut être sans conséquence, ou se corriger en le soustrayant.
+
+### Lire les résultats
+
+- Onglet « Bias & Agreement » (colonne « Value ») :
+  - « Bias » : la moyenne d̄ des différences (ou des pourcentages) ; avec le rapport, « Bias (geometric mean ratio) », la moyenne géométrique des rapports A/B. Avec « Difference (A - B) », un biais négatif signifie que A donne en moyenne des valeurs plus basses que B.
+  - « SD of bias » : l'écart-type s des différences (avec le rapport, « SD of ln(ratio) », celui des logarithmes). Malgré son libellé, ce n'est pas l'erreur type du biais (s/√n).
+  - « 95% CI of bias » : l'intervalle de confiance du biais.
+  - « 95% Limits of Agreement » : d̄ − z s « to » d̄ + z s ; la différence entre méthodes devrait tomber entre ces bornes chez environ 95 % des sujets semblables à ceux de l'étude (le pourcentage suit l'option « Limits of agreement (%) »).
+  - « 95% CI of lower limit » et « 95% CI of upper limit » : les intervalles de confiance des deux limites.
+  - « Number of pairs » : nombre de lignes où les deux valeurs sont présentes.
+- Table de sortie « Difference vs. average » : X = « Average » (moyenne des deux méthodes), Y = « Difference », « Ratio » ou « % Difference » selon l'option.
+
+Variance ne conclut pas à votre place. Comparez les limites d'agrément, et de préférence les bornes extérieures de leurs intervalles de confiance, à l'écart maximal acceptable **fixé avant l'étude** sur des critères cliniques ou analytiques. Si les limites restent dans cet écart, les méthodes peuvent être utilisées l'une pour l'autre ; sinon, elles ne le peuvent pas, quels que soient r ou le P d'un test.
+
+### Exemple travaillé
+
+Bland et Altman (1986) ont mesuré le débit expiratoire de pointe (l/min) de 17 sujets avec un débitmètre de Wright et un mini-débitmètre de Wright. Saisissez la première mesure de chaque appareil dans une table One factor (colonne A « Wright », colonne B « Mini Wright » ; la moyenne et la différence sont calculées par l'analyse) :
+
+```
+Sujet   Wright   Mini Wright   Moyenne   A − B
+  1      494        512         503,0     −18
+  2      395        430         412,5     −35
+  3      516        520         518,0      −4
+  4      434        428         431,0       6
+  5      476        500         488,0     −24
+  6      557        600         578,5     −43
+  7      413        364         388,5      49
+  8      442        380         411,0      62
+  9      650        658         654,0      −8
+ 10      433        445         439,0     −12
+ 11      417        432         424,5     −15
+ 12      656        626         641,0      30
+ 13      267        260         263,5       7
+ 14      478        477         477,5       1
+ 15      178        259         218,5     −81
+ 16      423        350         386,5      73
+ 17      427        451         439,0     −24
+```
+
+Avec les options par défaut, Variance affiche :
+
+```
+Bias & Agreement             Value
+Bias                         -2.118
+SD of bias                   38.77
+95% CI of bias               -22.05 to 17.81
+95% Limits of Agreement      -78.1 to 73.86
+95% CI of lower limit        -112.9 to -43.34
+95% CI of upper limit        39.1 to 108.6
+Number of pairs              17
+```
+
+**À la main** (t à 16 ddl = 2,120 ; Variance prend z = 1,95996, d'où de petits écarts au-delà de la quatrième décimale) :
+
+```
+Σ di = −36                     d̄ = −36 / 17 = −2,118 l/min
+Σ (di − d̄)² = 24 043,8         s² = 24 043,8 / 16 = 1 502,7        s = 38,77 l/min
+1,96 · s = 75,98               limites : −2,118 − 75,98 = −78,10  et  −2,118 + 75,98 = 73,86
+
+biais :     s/√n = 38,77 / √17 = 9,402        IC 95 % = −2,118 ± 2,120 × 9,402 = −22,05 à 17,81
+limites :   ES = 38,77 × √(1/17 + 1,96²/32) = 38,77 × 0,4229 = 16,40      t · ES = 34,76
+            limite basse −78,10 : IC 95 % −112,9 à −43,3
+            limite haute  73,86 : IC 95 %   39,1 à 108,6
+```
+
+Le test t apparié sur les mêmes colonnes retrouve l'intervalle du biais au signe près (« Mean of differences (B - A) » 2.118, « 95% CI » -17.81 to 22.05) et ne met pas en défaut la normalité des différences (onglet « Residuals », Shapiro-Wilk, P = 0.5931). La régression des différences sur les moyennes donne une pente de 0.02869 (IC 95 % -0.1593 to 0.2167, P = 0.7495) : pas de biais proportionnel décelable.
+
+**Interprétation.** Le biais est négligeable (−2,1 l/min, IC 95 % −22,0 à 17,8), mais chez un sujet donné le mini-débitmètre peut donner jusqu'à 78 l/min de plus ou 74 l/min de moins que le grand, et les intervalles des limites s'étendent jusqu'à −113 et +109 l/min. Seul le sujet 15 (−81) sort des limites. Pourtant r = 0,94 (P < 0,0001, analyse **Correlation**) : la corrélation est forte, l'accord médiocre. Avec un écart acceptable de ± 50 l/min fixé avant l'étude (valeur choisie pour l'exemple), les appareils ne sont pas interchangeables.
+
+Avec « A / B against the mean of A and B », Variance travaille sur les logarithmes : la moyenne des ln(A/B) vaut −0,01178 et leur écart-type 0,1219, d'où « Bias (geometric mean ratio) » 0.9883 (= exp(−0,01178)), « 95% CI of bias » 0.9283 to 1.052 et « 95% Limits of Agreement » 0.7783 to 1.255 (exp(−0,01178 ± 1,96 × 0,1219)) : le rapport Wright/Mini Wright vaut en moyenne géométrique 0,988, et chez un sujet donné il va de 22 % de moins à 25 % de plus. Les limites ont pour intervalles 0.6977 to 0.8681 et 1.125 to 1.4.
+
+### Rédiger les résultats
+
+« Chez 17 sujets, le débit expiratoire de pointe mesuré au débitmètre de Wright différait en moyenne de −2,1 l/min de celui du mini-débitmètre (Wright − mini ; IC 95 % −22,0 à 17,8). Les limites d'agrément à 95 % allaient de −78,1 l/min (IC 95 % −112,9 à −43,3) à 73,9 l/min (IC 95 % 39,1 à 108,6), sans biais proportionnel apparent. Ces limites dépassant l'écart de ± 50 l/min jugé acceptable avant l'étude, les deux appareils ne peuvent pas être utilisés l'un pour l'autre. »
+
+### Pièges fréquents
+
+- **Conclure à l'accord sur r ou sur son P** (voir « Accord et corrélation »).
+- **Fixer l'écart acceptable après avoir vu les résultats** : il se décide dans le protocole.
+- **Oublier l'imprécision des limites** : leur IC 95 % vaut environ ± 0,90 s avec 17 sujets, ± 0,49 s avec 50 et ± 0,34 s avec 100.
+- **Ignorer un biais proportionnel ou une dispersion croissante** : des limites constantes ne décrivent alors aucun niveau de mesure ; regardez le graphe avant les chiffres.
+- **Confondre absence de biais significatif et accord** (voir Calculs).
+- **Compter plusieurs mesures d'un sujet comme des sujets différents** : les limites et leur précision sont faussées.
+- **Tracer les différences en fonction d'une seule des méthodes**, même de référence : la différence contient l'erreur de cette méthode, d'où une fausse tendance (Bland et Altman, 1995). Variance utilise à juste titre la moyenne des deux.
+- **Rapport non positif** : avec « A / B against the mean of A and B », une valeur nulle ou négative rend le rapport (ou son logarithme) indéfini, de même une moyenne nulle avec le pourcentage : la paire est écartée, et la ligne « Pairs left out » en donne le nombre.
+
+---
+
+## ROC Curve
+
+Un test diagnostique quantitatif (dosage d'un marqueur, score) déclare un sujet positif quand sa valeur dépasse un seuil. Chaque seuil a sa sensibilité (proportion des malades déclarés positifs) et sa spécificité (proportion des non-malades déclarés négatifs) ; abaisser le seuil augmente la première et diminue la seconde. La courbe ROC (« receiver operating characteristic ») trace la sensibilité en fonction de 1 − spécificité pour tous les seuils possibles ; son aire résume la capacité du test à séparer les deux populations. Variance calcule la courbe, son aire (avec erreur type, intervalle de confiance et P) et, pour chaque seuil, la sensibilité, la spécificité et le rapport de vraisemblance.
+
+### Quand l'utiliser
+
+- Évaluer un marqueur continu ou ordinal qui doit distinguer deux états connus par une **méthode de référence** : malades et non-malades, répondeurs et non-répondeurs.
+- Décrire tous les compromis entre sensibilité et spécificité avant de choisir un seuil.
+- Pour un score qui combine plusieurs variables, utilisez la régression logistique, qui donne sa propre courbe ROC (chapitre 16) ; pour un test déjà binaire, une table de contingence 2 × 2 donne sensibilité, spécificité et valeurs prédictives (chapitre 15).
+
+### Sensibilité, spécificité et valeurs prédictives
+
+Pour un seuil c, un sujet est déclaré positif si sa valeur est > c :
+
+```
+                       patients (malades)       contrôles (non-malades)
+test positif (> c)     VP  vrais positifs       FP  faux positifs
+test négatif (≤ c)     FN  faux négatifs        VN  vrais négatifs
+
+sensibilité   Se = VP / (VP + FN)              spécificité   Sp = VN / (VN + FP)
+rapports de vraisemblance     RV+ = Se / (1 − Sp)        RV− = (1 − Se) / Sp
+```
+
+Le clinicien a besoin des **valeurs prédictives** : probabilité d'être malade si le test est positif (VPP), de ne pas l'être s'il est négatif (VPN). Contrairement à Se et Sp, elles dépendent de la prévalence p de la maladie dans la population où le test sera employé :
+
+```
+VPP = Se · p / [ Se · p + (1 − Sp) · (1 − p) ]
+VPN = Sp · (1 − p) / [ Sp · (1 − p) + (1 − Se) · p ]
+cote après le test = cote avant le test × RV      (cote = p / (1 − p) ; RV+ si positif, RV− si négatif)
+```
+
+Quand la maladie est rare, même un bon test donne surtout des faux positifs (voir l'exemple). Variance donne RV+ et RV− pour chaque seuil, mais pas les valeurs prédictives, qui dépendent de la prévalence : calculez-les à partir du tableau des seuils. La proportion de patients dans vos données n'estime la prévalence que pour une série consécutive de sujets, pas pour des malades et des témoins recrutés séparément.
+
+### Hypothèses et vérifications
+
+- **Référence fiable, appliquée à tous** : l'état de chaque sujet est établi par une méthode de référence indépendante du test étudié, appliquée quel que soit son résultat (sinon, biais de vérification).
+- **Spectre représentatif** : comparer des malades graves à des témoins sains surestime la discrimination (biais de spectre).
+- **Une valeur par sujet**, sujets indépendants.
+- **Sens du test** : par défaut, Variance suppose que les patients ont des valeurs **plus élevées** que les contrôles (positif = valeur > seuil). Si le marqueur baisse avec la maladie, choisissez « Lower values than controls » dans la liste « Patients have » : un sujet est alors positif sous le seuil, et les seuils s'affichent « < c ». Sans cela, l'aire serait inférieure à 0,5.
+- **Effectifs suffisants** : la précision de la sensibilité dépend du nombre de patients, celle de la spécificité du nombre de contrôles ; l'erreur type de l'aire, approximation normale, est fragile avec de petits groupes ou une aire proche de 1.
+
+### Pas à pas dans Variance
+
+1. Créez une table **One factor** à deux colonnes : les valeurs des contrôles (non-malades) et celles des patients (malades). Les colonnes peuvent avoir des longueurs différentes ; les cellules vides sont ignorées.
+2. Choisissez **Analysis › Compare Groups › ROC Curve**.
+3. Onglet **Options** de la fenêtre « ROC Curve – settings » :
+  - « Control values » et « Patient values » : les deux colonnes (par défaut, la première et la deuxième colonne cochées) ;
+  - « Patients have » : « Higher values than controls » (par défaut) ou « Lower values than controls » (voir Hypothèses) ;
+  - « CI of the area » : « Score type (recommended) » (par défaut) ou « Wald: area ± z·SE » (voir Calculs) ;
+  - « Confidence intervals of sensitivity/specificity » : « Wilson score » (par défaut) ou « Clopper-Pearson » ;
+  - « Report results as percentages » (cochée) : sensibilité, spécificité et courbe en pourcentages plutôt qu'en fractions (l'aire reste une fraction) ;
+  - « Confidence level (%) » (95 par défaut) : niveau de tous les intervalles de confiance ;
+  - « Significant digits » et « P value format ».
+4. Onglet **Data sets**, puis **OK**. Un groupe sans valeur arrête l'analyse (« not enough data: both controls and patients are needed »).
+5. Variance crée la feuille de résultats et un graphe XY (lignes) de la table de sortie « ROC curve », avec la diagonale du hasard (de 0 à 100 %), où l'aire vaut 0,5.
+
+### Calculs
+
+**Seuils.** Les valeurs des deux groupes sont réunies, triées et dédoublonnées. Les seuils sont les milieux de deux valeurs distinctes consécutives, plus un seuil sous la plus petite valeur et un au-dessus de la plus grande. Pour chaque seuil c :
+
+```
+Se(c)  = (nombre de patients de valeur > c) / nP
+Sp(c)  = (nombre de contrôles de valeur ≤ c) / nC
+RV+(c) = Se(c) / (1 − Sp(c))            (non défini si Sp = 1 : cellule vide)
+```
+
+**Intervalles de Se et Sp.** Chaque proportion x/n reçoit un intervalle binomial (z = quantile d'ordre (1 + C)/2 de la loi normale, 1,96 pour C = 95 % ; α = 1 − C) :
+
+```
+« Wilson score » : intervalle du score de Wilson, sans correction de continuité
+    p = x/n      centre = (p + z²/(2n)) / (1 + z²/n)
+    demi-largeur = z / (1 + z²/n) · √( p(1 − p)/n + z²/(4n²) )
+« Clopper-Pearson » (exact) :
+    borne basse = quantile α/2 de la loi Bêta(x, n − x + 1)        (0 si x = 0)
+    borne haute = quantile 1 − α/2 de la loi Bêta(x + 1, n − x)    (1 si x = n)
+```
+
+L'intervalle de Wilson, recommandé par Brown, Cai et DasGupta (2001), a une couverture proche du niveau annoncé ; celui de Clopper-Pearson garantit au moins ce niveau, mais il est plus large.
+
+**Aire sous la courbe.** L'aire A est la statistique de Mann-Whitney : la proportion des paires (patient, contrôle) où le patient a la valeur la plus élevée, les ex aequo comptant pour ½. Elle égale l'aire sous la courbe ROC empirique calculée par la méthode des trapèzes, et c'est la probabilité qu'un patient tiré au hasard ait une valeur plus élevée qu'un contrôle tiré au hasard. Le U du test de Mann-Whitney (chapitre 14), le plus petit des deux, vaut nP · nC · (1 − A) quand A ≥ 0,5.
+
+**Erreur type, intervalle et P** (Hanley et McNeil, 1982) :
+
+```
+Q1 = A / (2 − A)          Q2 = 2A² / (1 + A)
+ES(A) = √{ [ A(1 − A) + (nP − 1)(Q1 − A²) + (nC − 1)(Q2 − A²) ] / (nP · nC) }
+IC de type score (par défaut) : les deux aires θ telles que |A − θ| = z · ES(θ),
+      ES(θ) étant la formule ci-dessus évaluée en θ (et non en A) ; θ < A et θ > A
+IC de Wald (option) :  A ± z · ES(A), ramené dans [0 ; 1]
+P :   z = (A − 0,5) / ES0       P bilatéral = 2 · [1 − Φ(|z|)]
+      ES0² = [ (N + 1) − Σ(t³ − t) / (N(N − 1)) ] / (12 · nP · nC)      N = nP + nC
+      (variance de l'aire sous l'hypothèse A = 0,5 ; t : effectif de chaque groupe d'ex aequo)
+```
+
+Q1 et Q2 sont des approximations de Hanley et McNeil, établies pour des distributions exponentielles et raisonnables pour d'autres formes. L'intervalle de Wald, symétrique, couvre mal la vraie aire quand A est proche de 1 avec de petits effectifs : l'erreur type, calculée en A, y est trop petite, et l'intervalle se réduit à « 1 to 1 » quand A = 1. L'intervalle de type score (dans l'esprit des méthodes étudiées par Newcombe, 2006) évalue l'erreur type à chaque borne : il reste dans [0 ; 1], il est asymétrique (plus long du côté de 0,5) et garde une largeur quand A = 1 (borne haute 1, borne basse < 1). Variance ne propose ni la variance non paramétrique de DeLong et al. (1988), ni intervalle par bootstrap. Le P, lui, utilise la variance de l'aire sous l'hypothèse A = 0,5 : c'est exactement l'approximation normale du test de Mann-Whitney (chapitre 14), correction des ex aequo comprise, qui éprouve la même absence de discrimination. Avec de petits effectifs, le P exact de Mann-Whitney (chapitre 14) est plus précis.
+
+### Lire les résultats
+
+- Onglet « Area under the ROC curve » : « Area » (0,5 : pas de discrimination ; 1 : séparation parfaite ; moins de 0,5 : test inversé, voir Hypothèses), « Std. Error », « 95% CI », « P value » (hypothèse A = 0,5) ; sous « Data », « Controls (Negative) » et « Patients (Positive) », les effectifs nC et nP ; sous « Youden index », « Maximum Youden index » et le « Cutoff » où il est atteint.
+- Onglet « Sensitivity and specificity » : une ligne par seuil, libellée « > c », du seuil le plus élevé (sensibilité faible, spécificité élevée) au plus bas ; colonnes « Sensitivity », « 95% CI », « Specificity », « 95% CI » (en pourcentages si l'option est cochée) « Likelihood ratio » (RV+, vide quand la spécificité vaut 100 %), « Likelihood ratio (negative) » (RV−) et « Youden index » (J = Se + Sp − 1, en fraction). Les deux seuils extrêmes, au-delà de toutes les valeurs, n'y figurent pas.
+- Table de sortie « ROC curve » : X = « 100% - Specificity% », Y = « Sensitivity% » (« 1 - Specificity » et « Sensitivity » en fractions), de (0, 0) à (100, 100).
+
+Hosmer, Lemeshow et Sturdivant (2013) qualifient une aire de 0,7 à 0,8 d'acceptable, de 0,8 à 0,9 d'excellente et de 0,9 ou plus d'exceptionnelle. Ces repères sont conventionnels : l'utilité d'un test se juge dans la zone de la courbe qui compte pour l'usage prévu.
+
+Le dernier onglet, « Narrative results », énonce en phrases l'aire sous la courbe avec son intervalle de confiance (0,5 : aucune discrimination, 1 : discrimination parfaite), la valeur P du test d'une aire de 0,5 et, quand il est calculé, le seuil qui maximise l'indice de Youden.
+
+### Choisir un seuil
+
+Variance donne l'indice de Youden de chaque seuil et son maximum, mais aucun seuil n'est « optimal » dans l'absolu ; le choix dépend de l'usage :
+
+- **Indice de Youden** (1950) : J = Se + Sp − 1 (colonne « Youden index ») ; le seuil qui maximise J correspond au point de la courbe le plus éloigné de la diagonale. Il pèse également faux positifs et faux négatifs, quelle que soit la prévalence.
+- **Conséquences des erreurs** : on privilégie la sensibilité quand manquer un malade est grave (dépistage d'une maladie curable), la spécificité quand un faux positif entraîne un traitement lourd (confirmation). Zweig et Campbell (1993) montrent que le seuil le plus favorable se situe là où la pente de la courbe vaut (1 − p)/p × (coût d'un faux positif / coût d'un faux négatif).
+- **Seuil fixé a priori ou validé** : un seuil choisi sur les données mêmes, par exemple celui qui maximise J, surestime la sensibilité et la spécificité qu'on observera chez de nouveaux sujets, surtout dans un petit échantillon. Prenez un seuil fixé à l'avance (littérature, protocole), ou validez le vôtre sur d'autres données (second échantillon, validation croisée), et donnez sa sensibilité et sa spécificité avec leurs intervalles.
+
+### Exemple travaillé
+
+Exemple « Two groups (t test) » (fenêtre Start, type **One factor**, « an example ») : une variable mesurée chez 12 souris « Wild type » et 10 souris « Knock-out ». Peut-on reconnaître les knock-out par cette mesure ? Réglages par défaut (contrôles = Wild type, patients = Knock-out) ; valeurs triées :
+
+```
+Wild type   4.432  4.836  5.128  5.206  5.235  5.238  5.303  5.348  5.378  5.584  5.605  5.718
+Knock-out   5.578  5.928  6.113  6.222  6.26   6.778  7.028  7.034  7.058  7.277
+```
+
+Variance affiche :
+
+```
+Area under the ROC curve
+Area                   0.975
+Std. Error             0.03675
+95% CI                 0.7688 to 0.9976
+P value                0.0002
+Data
+Controls (Negative)    12
+Patients (Positive)    10
+```
+
+et, dans l'onglet « Sensitivity and specificity » (extrait ; 21 seuils en tout) :
+
+```
+           Sensitivity  95% CI          Specificity  95% CI          Likelihood ratio
+> 6.0205   80           49.02 to 94.33  100          75.75 to 100
+> 5.823    90           59.58 to 98.21  100          75.75 to 100
+> 5.6615   90           59.58 to 98.21  91.67        64.61 to 98.51  10.8
+> 5.5945   90           59.58 to 98.21  83.33        55.2 to 95.3    5.4
+> 5.581    90           59.58 to 98.21  75           46.77 to 91.11  3.6
+> 5.478    100          72.25 to 100    75           46.77 to 91.11  4
+```
+
+**À la main.** Seul le knock-out 5,578 est dépassé par des souris sauvages (5,584, 5,605 et 5,718) : 3 paires perdues sur 12 × 10 = 120, donc A = 117/120 = 0,975.
+
+```
+Q1 = 0,975 / 1,025 = 0,95122       Q2 = 2 × 0,950625 / 1,975 = 0,96266       A² = 0,950625
+ES = √{ [0,024375 + 9 × 0,000595 + 11 × 0,012033] / 120 } = √(0,16209 / 120) = 0,03675
+IC 95 % de type score : θ = 0,7688 (ES(θ) = 0,10519 ; 0,975 − 0,7688 = 1,96 × 0,10519)
+                        et θ = 0,9976 (ES(θ) = 0,01151 ; 0,9976 − 0,975 = 1,96 × 0,01151)
+IC de Wald (option) = 0,975 ± 1,96 × 0,03675 = 0,903 à 1,047, ramené à 0,903 à 1
+ES0 = √(23 / (12 × 10 × 12)) = 0,1264 (pas d'ex aequo)
+z = 0,475 / 0,1264 = 3,76           P = 0,00017
+
+seuil 5,823 (milieu de 5,718 et 5,928) :  Se = 9/10 = 0,90      Sp = 12/12 = 1
+Wilson pour 9/10 :  centre = (0,9 + 0,19207) / 1,38415 = 0,78899
+                    demi-largeur = 1,41601 × √(0,009 + 0,0096036) = 0,19314
+                    IC 95 % = 0,5958 à 0,9821
+```
+
+Indice de Youden : J = 90 + 100 − 100 = 90 % au seuil 5,823, le maximum du tableau (80 % à 6,0205 ; 81,7 % à 5,6615 ; 75 % à 5,478).
+
+**Interprétation.** Les deux distributions se recouvrent à peine (A = 0,975). Mais le seuil 5,823, choisi sur ces 22 souris, reste à valider : sa spécificité de 100 % ne repose que sur 12 contrôles (IC 95 % 75,8 à 100 %). Le P de Variance (z = 12,9) exagère la certitude ; le test de Mann-Whitney sur les mêmes colonnes (U = 3) donne un P exact de 0,00002, à rapporter.
+
+**Valeurs prédictives.** Au seuil 5,6615 (Se = 0,90 ; Sp = 0,917 ; RV+ = 10,8 ; RV− = 0,10 / 0,917 = 0,109) :
+
+```
+prévalence 45 % (10/22, comme dans l'échantillon) :   VPP = 0,90      VPN = 0,917
+prévalence 5 % :   cote avant = 0,05 / 0,95 = 0,0526     cote après = 0,0526 × 10,8 = 0,568
+                   VPP = 0,568 / 1,568 = 0,362           VPN = 0,994
+```
+
+Avec 5 % de knock-out parmi les animaux testés, un résultat positif ne serait juste qu'une fois sur trois environ.
+
+### Rédiger les résultats
+
+« La mesure distinguait les souris knock-out (n = 10) des souris sauvages (n = 12) : aire sous la courbe ROC 0,975 (IC 95 % de type score 0,77 à 0,998, erreur type de Hanley et McNeil), test de Mann-Whitney P = 0,0002 (approximation normale). Au seuil de 5,82, choisi sur ces données par l'indice de Youden et donc à valider, la sensibilité était de 90 % (IC 95 % de Wilson 60 à 98 %) et la spécificité de 100 % (76 à 100 %). »
+
+### Pièges fréquents
+
+- **Confondre sensibilité et valeur prédictive positive** : la seconde dépend de la prévalence et chute quand la maladie est rare.
+- **Optimiser le seuil sur les données qui servent à l'évaluer** (voir « Choisir un seuil »).
+- **Aire inférieure à 0,5** : le sens du test est inversé (voir Hypothèses) ; ce n'est pas un test « significatif ».
+- **Se contenter du P de l'aire** : « mieux que le hasard » ne rend pas un test utile ; ce P est en outre trop petit (voir Calculs).
+- **Comparer deux tests par le chevauchement des IC de leurs aires** : il faut un test adapté, apparié si les deux tests portent sur les mêmes sujets (DeLong et al., 1988), que Variance ne propose pas.
+- **Juger un test sur sa seule aire** : deux courbes de même aire peuvent différer dans la zone utile (haute sensibilité pour un dépistage, haute spécificité pour une confirmation).
+
+## Références
+
+Ouvrages :
+
+- Altman DG. *Practical Statistics for Medical Research*. Chapman & Hall, 1991.
+- Hosmer DW, Lemeshow S, Sturdivant RX. *Applied Logistic Regression*, 3e éd. Wiley, 2013.
+- Motulsky H. *Intuitive Biostatistics*, 4e éd. Oxford University Press, 2018.
+- Pepe MS. *The Statistical Evaluation of Medical Tests for Classification and Prediction*. Oxford University Press, 2003.
+- Zhou XH, Obuchowski NA, McClish DK. *Statistical Methods in Diagnostic Medicine*, 2e éd. Wiley, 2011.
+
+Articles :
+
+- Altman DG, Bland JM. Measurement in medicine: the analysis of method comparison studies. *The Statistician* 1983;32:307-317.
+- Bland JM, Altman DG. Statistical methods for assessing agreement between two methods of clinical measurement. *Lancet* 1986;1:307-310.
+- Bland JM, Altman DG. Comparing methods of measurement: why plotting difference against standard method is misleading. *Lancet* 1995;346:1085-1087.
+- Bland JM, Altman DG. Measuring agreement in method comparison studies. *Statistical Methods in Medical Research* 1999;8:135-160.
+- Altman DG, Bland JM. Diagnostic tests 1: sensitivity and specificity. *BMJ* 1994;308:1552.
+- Altman DG, Bland JM. Diagnostic tests 2: predictive values. *BMJ* 1994;309:102.
+- Altman DG, Bland JM. Diagnostic tests 3: receiver operating characteristic plots. *BMJ* 1994;309:188.
+- Youden WJ. Index for rating diagnostic tests. *Cancer* 1950;3:32-35.
+- Hanley JA, McNeil BJ. The meaning and use of the area under a receiver operating characteristic (ROC) curve. *Radiology* 1982;143:29-36.
+- DeLong ER, DeLong DM, Clarke-Pearson DL. Comparing the areas under two or more correlated receiver operating characteristic curves: a nonparametric approach. *Biometrics* 1988;44:837-845.
+- Zweig MH, Campbell G. Receiver-operating characteristic (ROC) plots: a fundamental evaluation tool in clinical medicine. *Clinical Chemistry* 1993;39:561-577.
+- Wilson EB. Probable inference, the law of succession, and statistical inference. *Journal of the American Statistical Association* 1927;22:209-212.
+- Clopper CJ, Pearson ES. The use of confidence or fiducial limits illustrated in the case of the binomial. *Biometrika* 1934;26:404-413.
+- Brown LD, Cai TT, DasGupta A. Interval estimation for a binomial proportion. *Statistical Science* 2001;16:101-133.
+- Newcombe RG. Confidence intervals for an effect size measure based on the Mann-Whitney
+  statistic. Part 2: asymptotic methods and evaluation. *Statistics in Medicine*
+  2006;25:559-573.

@@ -1,0 +1,50 @@
+# Configuration of cargo-deny (https://embarkstudios.github.io/cargo-deny/), run by the
+# "Dependency audit" workflow (.github/workflows/audit.yml). To run it locally:
+#
+#   cargo install --locked cargo-deny
+#   cargo deny check
+
+[graph]
+# The systems Variance is built for: crates used only elsewhere (macOS, Android,
+# WebAssembly…) are left out of every check.
+targets = ["x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu"]
+all-features = true
+
+[advisories]
+# Every known vulnerability (RustSec advisory database) fails the check; unmaintained or
+# unsound crates fail it when Variance depends on them directly. An advisory that does not
+# apply to Variance can be ignored here, with the reason:
+#   ignore = [{ id = "RUSTSEC-0000-0000", reason = "…" }]
+ignore = []
+
+[licenses]
+# Licenses accepted for the crates compiled into the executables (development dependencies
+# are not checked). All are permissive.
+allow = [
+  "Apache-2.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "BSL-1.0",
+  "ISC",
+  "MIT",
+  "Unicode-3.0",
+  "Zlib",
+]
+# The fonts embedded by egui have their own licenses.
+exceptions = [
+  { crate = "epaint_default_fonts", allow = ["OFL-1.1", "Ubuntu-font-1.0"] },
+]
+# Variance's own crates (publish = false) are not checked.
+private = { ignore = true }
+
+[bans]
+# Several versions of one crate are reported without failing the check.
+multiple-versions = "warn"
+# A version requirement "*" fails the check, except between Variance's own crates (paths).
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+# Crates come from crates.io only.
+unknown-registry = "deny"
+unknown-git = "deny"

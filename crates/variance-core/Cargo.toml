@@ -1,0 +1,17 @@
+[package]
+name = "variance-core"
+description = "Domain model of Variance: projects, sheets, data tables, graphs, layouts, results, undo"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

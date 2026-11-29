@@ -1,0 +1,88 @@
+# Continuous integration: formatting, Clippy lints (warnings refused) and the whole test
+# suite, on every push to main and every pull request that changes the code, and on demand
+# (Actions > CI > Run workflow). The Windows build (windows.yml) also runs these checks
+# before it publishes a version. The executables are built by windows.yml.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    # The Markdown documentation does not run the checks, except the user guide, which is
+    # compiled into the application (crates/variance/src/guide/).
+    paths:
+      - "**"
+      - "!**.md"
+      - "docs/guide/en/**"
+      - "docs/guide/fr/**"
+      - "!deny.toml"
+      - "!.github/**"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    paths:
+      - "**"
+      - "!**.md"
+      - "docs/guide/en/**"
+      - "docs/guide/fr/**"
+      - "!deny.toml"
+      - "!.github/**"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+  workflow_call:
+
+permissions: {}
+
+# A newer push to the same branch or pull request cancels the run still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The compiler the project is developed and checked with. rust-toolchain.toml asks for
+  # "stable"; the workflows pin the version so that a new compiler cannot fail a build by
+  # itself. To move to a newer Rust, change it here, in windows.yml and in validation.yml.
+  RUSTUP_TOOLCHAIN: "1.92.0"
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  RUST_BACKTRACE: short
+
+jobs:
+  fmt:
+    name: Formatting
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master, 2026-11-15
+        with:
+          toolchain: ${{ env.RUSTUP_TOOLCHAIN }}
+          components: rustfmt
+      - name: cargo fmt --check
+        run: cargo fmt --all --check
+
+  test:
+    name: Lints and tests
+    # The application targets Windows: lints and tests run there, Windows-only code included.
+    runs-on: windows-2025
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master, 2026-11-15
+        with:
+          toolchain: ${{ env.RUSTUP_TOOLCHAIN }}
+          components: clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          # Saved by main only; pull requests and tags reuse the cache of main.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Tests
+        run: cargo test --workspace --locked

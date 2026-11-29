@@ -1,0 +1,98 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+publish = false
+license = "GPL-3.0-or-later"
+authors = ["Variance contributors"]
+repository = "https://github.com/maximedeprince/variance"
+description = "Variance — biostatistics and scientific graphing"
+
+[workspace.dependencies]
+# Internal crates
+variance-expr = { path = "crates/variance-expr" }
+variance-stats = { path = "crates/variance-stats" }
+variance-core = { path = "crates/variance-core" }
+variance-analysis = { path = "crates/variance-analysis" }
+variance-render = { path = "crates/variance-render", default-features = false }
+variance-io = { path = "crates/variance-io" }
+variance-script = { path = "crates/variance-script" }
+variance-engine = { path = "crates/variance-engine" }
+variance-rexport = { path = "crates/variance-rexport" }
+
+# Third-party crates (kept deliberately small)
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+thiserror = "2"
+log = "0.4"
+csv = "1.3"
+quick-xml = "0.42"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+calamine = { version = "0.38", default-features = false }
+pdf-writer = "0.12"
+miniz_oxide = "0.9"
+tiff = "0.10"
+arboard = { version = "3.6", default-features = false, features = ["image-data"] }
+resvg = { version = "0.45", default-features = false, features = ["text", "system-fonts", "memmap-fonts", "raster-images"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "tiff", "gif", "tga", "ico"] }
+eframe = { version = "0.32", default-features = false, features = ["default_fonts", "glow", "accesskit", "wayland", "x11"] }
+egui = "0.32"
+egui_extras = { version = "0.32", default-features = false }
+rfd = { version = "0.15", default-features = false, features = ["xdg-portal"] }
+# Audio input (recording audio notes).
+cpal = "0.15"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+unused_qualifications = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+
+# Exceptions, each with its reason. A local exception is written
+# `#[expect(clippy::lint, reason = "...")]`, so that it warns once it is no longer needed.
+#
+# Numerical code converts counts and indices to f64 (and rounds back) on purpose; the
+# results are checked against reference values by the tests and the R validation bench.
+cast_lossless = "allow"
+cast_possible_truncation = "allow"
+cast_possible_wrap = "allow"
+cast_precision_loss = "allow"
+cast_sign_loss = "allow"
+# Exact float comparisons are deliberate: zeros, ties, sentinel values, exact grid points.
+float_cmp = "allow"
+# `(a + b) / 2` is the formula of the cited algorithms; `midpoint` differs only near overflow.
+manual_midpoint = "allow"
+# Short names (n, k, x, y, i, j, df, se) follow the notation of the published algorithms.
+many_single_char_names = "allow"
+similar_names = "allow"
+# Index loops drive several arrays at once in the matrix and table code.
+needless_range_loop = "allow"
+# Literals are kept as published (reference values, coefficients, #RRGGBB colours), so that
+# they can be checked against their source.
+excessive_precision = "allow"
+unreadable_literal = "allow"
+# `x = y.clone()` and `s.push_str(&format!(..))` read more simply than `clone_from` and
+# `write!` (whose `Result` must be discarded); the values involved are small.
+assigning_clones = "allow"
+format_push_string = "allow"
+# `#[must_use]` on every pure function would be noise in an application.
+must_use_candidate = "allow"
+# Option structs mirror the check boxes of the dialogs and of the analysis parameters.
+struct_excessive_bools = "allow"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
+
+[profile.dev.package."*"]
+opt-level = 2

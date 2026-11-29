@@ -1,0 +1,110 @@
+# Differential validation of Variance's analyses against R (see validation/README.md).
+# Every push to main runs a small campaign with a new seed; a large campaign (100,000 cases
+# by default) runs every Monday and on demand. The report (Markdown and HTML) and the list
+# of discrepancies are attached to the run ("Artifacts"). A discrepancy fails the job: each
+# one must be investigated (method difference documented, or Variance fixed).
+name: Validation against R
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Number of cases"
+        required: false
+        default: "100000"
+      seed:
+        description: "Seed of the generated cases"
+        required: false
+        default: "100"
+      suite:
+        description: "Suite: core, more, nist, datasets, all, or analysis identifiers, separated by commas"
+        required: false
+        default: "all"
+
+concurrency:
+  group: validation-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+permissions: {}
+
+env:
+  RUSTUP_TOOLCHAIN: "1.92.0"
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  validate:
+    name: Variance compared with R
+    runs-on: ubuntu-24.04
+    # The large campaign needs a few hours on a 4-core runner.
+    timeout-minutes: 360
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master, 2026-11-15
+        with:
+          toolchain: ${{ env.RUSTUP_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+        with:
+          r-version: "4.6.2"
+          use-public-rspm: true
+      # The packages, without versions: pak stops while solving version-pinned references
+      # ("cran::lme4@2.1-0", lme4 being also a dependency of car), with "$ operator is invalid
+      # for atomic vectors" in satisfies_remote. The versions of validation/r/packages.txt are
+      # then checked, and installed from the CRAN archive when CRAN has moved on, by install.R
+      # (survival, MASS and the other recommended packages come with R 4.6.2).
+      - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+        with:
+          packages: |
+            any::jsonlite
+            any::car
+            any::lme4
+            any::mvtnorm
+            any::e1071
+            any::DescTools
+            any::nortest
+            any::minpack.lm
+      - name: Pinned versions of the R packages
+        run: Rscript --vanilla validation/r/install.R
+      - name: Build
+        run: cargo build --release --locked -p variance-validate
+      - name: Campaign
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+          INPUT_SUITE: ${{ inputs.suite }}
+          INPUT_COUNT: ${{ inputs.count }}
+          INPUT_SEED: ${{ inputs.seed }}
+        run: |
+          if [ "$EVENT_NAME" = "push" ]; then
+            SUITE=all; COUNT=3000; SEED=$RUN_NUMBER
+          elif [ "$EVENT_NAME" = "schedule" ]; then
+            SUITE=all; COUNT=100000; SEED=$(( RUN_NUMBER + 1000 ))
+          else
+            SUITE="$INPUT_SUITE"; COUNT="$INPUT_COUNT"; SEED="$INPUT_SEED"
+          fi
+          echo "suite=$SUITE count=$COUNT seed=$SEED"
+          ./target/release/variance-validate campaign --suite "$SUITE" --seed "$SEED" \
+            --count "$COUNT" --out-dir validation-out --jobs "$(nproc)"
+      - name: Report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: validation-report-${{ github.run_number }}
+          path: |
+            validation-out/report.md
+            validation-out/report.html
+            validation-out/divergences.jsonl
+          if-no-files-found: warn
+          retention-days: 30

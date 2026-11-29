@@ -1,0 +1,14 @@
+# Versions used by validation/r/reference.R (R 4.6.2, 29 October 2026).
+# install.R installs these versions, locally and in the CI (.github/workflows/validation.yml,
+# after the packages themselves). The report of each campaign repeats the versions loaded.
+jsonlite	2.0.0
+car	3.1-5
+lme4	2.1-0
+mvtnorm	1.4-2
+e1071	1.7-17
+DescTools	0.99.60
+nortest	1.0-4
+minpack.lm	1.2-4
+# Recommended packages shipped with R 4.6.2:
+survival	3.8-12
+MASS	7.3-66

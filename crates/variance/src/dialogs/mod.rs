@@ -1,0 +1,349 @@
+//! Modal and tool dialog windows of Variance, organized by domain.
+
+pub mod analysis;
+pub mod check_in_r;
+pub mod equations;
+pub mod export;
+pub mod graph;
+pub mod import;
+pub mod layout;
+pub mod new_graph;
+pub mod params;
+pub mod project;
+pub mod repeat;
+pub mod sheet;
+pub mod table;
+mod table_icons;
+pub mod tools;
+pub mod welcome;
+
+pub use analysis::{AnalyzeState, DataAnalyzed, DecimalFormat};
+pub use check_in_r::CheckInRState;
+pub use equations::EquationsState;
+pub use export::{ExportOfficeState, ExportTableState};
+pub use graph::{ColorSchemeState, DataSetsState, MatchGraphsState, PairwiseState, SheetColor};
+pub use import::ImportState;
+pub use layout::{EmbeddedTable, InsertConstant, LayoutState, PageSizeState, PlaceGraphState};
+pub use new_graph::{NewGraphState, has_plot_choice};
+pub use params::ParamsState;
+pub use project::{ExportState, PrintState, PrintWhat, ScriptState};
+pub use repeat::RepeatState;
+pub use sheet::{ConfirmState, FindState};
+pub use table::{Cells, ColumnTitles, FormatPoints, PasteSpecial, SeriesState};
+pub use tools::{Calculators, CharMap, CharSet, Guide};
+pub use welcome::WelcomeState;
+
+use crate::app::App;
+use crate::commands::Cmd;
+use eframe::egui;
+use std::path::PathBuf;
+use variance_engine::core::prefs::Preferences;
+use variance_engine::core::{SheetId, SheetKind};
+
+/// The open dialog (one at a time).
+#[derive(Default)]
+pub enum Dialog {
+    /// None.
+    #[default]
+    None,
+    /// Start window / new table.
+    Welcome(Box<WelcomeState>),
+    /// Choice of analysis.
+    Analyze(Box<AnalyzeState>),
+    /// Analysis parameters.
+    Params(Box<ParamsState>),
+    /// Export of a graph or layout.
+    Export(ExportState),
+    /// Export options for a data table or results sheet.
+    ExportTable(Box<ExportTableState>),
+    /// Export options for Word (.docx) or PowerPoint (.pptx).
+    ExportOffice(Box<ExportOfficeState>),
+    /// Print or save PDF.
+    Print(PrintState),
+    /// Import options.
+    Import(Box<ImportState>),
+    /// Preferences.
+    Preferences(Box<Preferences>),
+    /// Script editor.
+    Script(Box<ScriptState>),
+    /// About Variance.
+    About,
+    /// Keyboard shortcuts reference.
+    Shortcuts,
+    /// Rename a sheet.
+    Rename(SheetId, String),
+    /// Reorder sheets within a section.
+    Reorder(SheetKind),
+    /// Yes/no or Save/Discard/Cancel question.
+    Confirm(ConfirmState),
+    /// Informational or error message.
+    Message(String, String),
+    /// Format Graph (appearance of the data sets, data sets on the graph, settings).
+    FormatGraph(Box<crate::format::graph::FormatGraphState>),
+    /// Format data table.
+    TableFormat(SheetId),
+    /// Project-wide find.
+    Find(FindState),
+    /// Fill column with a numeric series.
+    Series(SeriesState),
+    /// Match Graphs to an Example.
+    MatchGraphs(MatchGraphsState),
+    /// Layout arrangement.
+    Layout(LayoutState),
+    /// Create New Graph / Change Graph Type.
+    NewGraph(Box<NewGraphState>),
+    /// Format Axes.
+    FormatAxes(Box<crate::format::axes::FormatAxesState>),
+    /// Format Object: object `index` of a graph or layout.
+    FormatObject(SheetId, usize),
+    /// Paste Special into a data table.
+    PasteSpecial(Box<PasteSpecial>),
+    /// Insert or delete table rows / data sets.
+    Cells(Cells),
+    /// Decimal places of a data table.
+    NumberFormat(SheetId, Option<u8>),
+    /// Data table column width.
+    ColumnWidth(f32),
+    /// Column and subcolumn titles editor.
+    ColumnTitles(ColumnTitles),
+    /// Analyzed data source and dataset selector for results.
+    DataAnalyzed(DataAnalyzed),
+    /// Significant digits and P value style of results.
+    DecimalFormat(DecimalFormat),
+    /// External linked data files manager.
+    Links,
+    /// Exact position and size of a selected canvas object.
+    Position([f32; 4]),
+    /// Insert an embedded table onto a graph or layout.
+    EmbeddedTable(EmbeddedTable),
+    /// Insert a live constant or analysis result text onto a graph or layout.
+    InsertConstant(InsertConstant),
+    /// Place graphs or placeholders onto the current layout.
+    PlaceGraph(Box<PlaceGraphState>),
+    /// Plot area dimensions of the current graph.
+    Resize([f32; 2]),
+    /// Plotted data sets visibility and drawing order.
+    DataSets(DataSetsState),
+    /// Custom color palette editor.
+    ColorScheme(Box<ColorSchemeState>),
+    /// Layout page size and orientation.
+    PageSize(PageSizeState),
+    /// Background or plot-area fill color.
+    SheetColor(SheetColor),
+    /// Sheet file attachments and voice memo recorder.
+    Attachments,
+    /// Unsaved-work autosave backup recovery.
+    Recovery(Vec<PathBuf>),
+    /// Standalone statistical calculators.
+    Calculators(Box<Calculators>),
+    /// Special character palette.
+    CharMap(CharMap),
+    /// Built-in short reference guide.
+    Guide(Guide),
+    /// Full bilingual User Guide and Statistics Tutorial.
+    Manual(Box<crate::guide::GuideState>),
+    /// Info-sheet notes font and paragraph format dialog.
+    NotesFormat(crate::views::info::NotesFormatState),
+    /// Per-point formatting overrides.
+    FormatPoints(FormatPoints),
+    /// Attach an info sheet to a data table.
+    LinkInfo((SheetId, Option<SheetId>)),
+    /// Pairwise significance brackets configuration.
+    Pairwise(Box<PairwiseState>),
+    /// Saved custom equations editor.
+    Equations(Box<EquationsState>),
+    /// Repeat Analyses and Graphs from Another Table.
+    RepeatOnTable(RepeatState),
+    /// Independent verification of a results sheet in R.
+    CheckInR(Box<CheckInRState>),
+}
+
+impl Dialog {
+    /// Whether no dialog is open.
+    pub fn is_none(&self) -> bool {
+        matches!(self, Dialog::None)
+    }
+
+    /// "Quit without saving?" confirmation.
+    pub fn confirm_quit() -> Dialog {
+        Dialog::Confirm(ConfirmState {
+            title: "Unsaved changes".into(),
+            message: "The project has unsaved changes. Quit anyway?".into(),
+            on_yes: vec![Cmd::Quit],
+        })
+    }
+
+    /// "Discard changes?" confirmation before `cmd`.
+    pub fn confirm_discard(cmd: Cmd) -> Dialog {
+        Dialog::Confirm(ConfirmState {
+            title: "Unsaved changes".into(),
+            message: "Discard the unsaved changes of the current project?".into(),
+            on_yes: vec![cmd],
+        })
+    }
+}
+
+/// Resizable dialog window styled with the application theme.
+pub(super) fn window(title: &str) -> egui::Window<'static> {
+    crate::theme::dialog(title).resizable(true)
+}
+
+/// Standard right-aligned Cancel / OK footer strip returning `(ok_clicked, cancel_clicked)`.
+pub(super) fn buttons(ui: &mut egui::Ui) -> (bool, bool) {
+    let mut ok = false;
+    let mut cancel = false;
+    ui.add_space(4.0);
+    ui.separator();
+    ui.add_space(4.0);
+    ui.horizontal(|ui| {
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ok = crate::theme::primary_button(ui, "OK").clicked();
+            cancel = crate::theme::secondary_button(ui, "Cancel").clicked();
+        });
+    });
+    (ok, cancel)
+}
+
+/// Section title followed by a horizontal rule, used inside multi-section dialogs.
+pub(super) fn section(ui: &mut egui::Ui, title: &str) {
+    ui.add_space(6.0);
+    ui.horizontal(|ui| {
+        crate::theme::section_label(ui, title);
+        let rest = ui.available_rect_before_wrap();
+        let y = rest.center().y;
+        let p = crate::theme::ui_palette(ui);
+        ui.painter().line_segment(
+            [egui::pos2(rest.left() + 6.0, y), egui::pos2(rest.right(), y)],
+            egui::Stroke::new(1.0, p.border),
+        );
+    });
+    ui.add_space(3.0);
+}
+
+/// Shows the open dialog.
+pub fn show(ctx: &egui::Context, app: &mut App) {
+    // A dialog that opens (or replaces another one) opens in the middle of the window.
+    let kind = (!app.ui.dialog.is_none()).then(|| std::mem::discriminant(&app.ui.dialog));
+    if kind != app.ui.last_dialog {
+        app.ui.dialog_serial += 1;
+        app.ui.last_dialog = kind;
+    }
+    crate::theme::set_dialog_serial(app.ui.dialog_serial);
+    let mut dialog = std::mem::take(&mut app.ui.dialog);
+    let keep = show_dialog(ctx, app, &mut dialog);
+    // A command may have opened another dialog meanwhile.
+    if keep && app.ui.dialog.is_none() {
+        app.ui.dialog = dialog;
+    }
+}
+
+/// Dispatches rendering of the active [`Dialog`] variant, returning `true` to keep it open.
+fn show_dialog(ctx: &egui::Context, app: &mut App, dialog: &mut Dialog) -> bool {
+    match dialog {
+        Dialog::None => false,
+        Dialog::Welcome(st) => welcome::welcome(ctx, app, st),
+        Dialog::Analyze(st) => analysis::analyze(ctx, app, st),
+        Dialog::Params(st) => !params::show(ctx, app, st),
+        Dialog::Export(st) => project::export(ctx, app, st),
+        Dialog::ExportTable(st) => export::export_table(ctx, app, st),
+        Dialog::ExportOffice(st) => export::export_office(ctx, app, st),
+        Dialog::Print(st) => project::print(ctx, app, st),
+        Dialog::Import(st) => import::show(ctx, app, st),
+        Dialog::Preferences(p) => project::preferences(ctx, app, p),
+        Dialog::Script(st) => project::script(ctx, app, st),
+        Dialog::About => sheet::about(ctx),
+        Dialog::Shortcuts => sheet::shortcuts(ctx),
+        Dialog::Rename(id, name) => sheet::rename(ctx, app, *id, name),
+        Dialog::Reorder(kind) => sheet::reorder(ctx, app, kind),
+        Dialog::Confirm(st) => sheet::confirm(ctx, app, st),
+        Dialog::Message(title, msg) => show_message(ctx, title, msg),
+        Dialog::FormatGraph(st) => crate::format::graph::show(ctx, app, st),
+        Dialog::TableFormat(id) => show_table_format(ctx, app, *id),
+        Dialog::Find(st) => sheet::find(ctx, app, st),
+        Dialog::Series(st) => table::series(ctx, app, st),
+        Dialog::MatchGraphs(st) => graph::match_graphs(ctx, app, st),
+        Dialog::Layout(st) => layout::layout(ctx, app, st),
+        Dialog::NewGraph(st) => new_graph::new_graph_dialog(ctx, app, st),
+        Dialog::FormatAxes(st) => crate::format::axes::show(ctx, app, st),
+        Dialog::FormatObject(id, index) => layout::format_object(ctx, app, *id, *index),
+        Dialog::PasteSpecial(st) => table::paste_special(ctx, app, st),
+        Dialog::Cells(st) => table::cells(ctx, app, st),
+        Dialog::NumberFormat(id, d) => table::number_format(ctx, app, *id, d),
+        Dialog::ColumnWidth(w) => table::column_width(ctx, app, w),
+        Dialog::ColumnTitles(st) => table::column_titles(ctx, app, st),
+        Dialog::DataAnalyzed(st) => analysis::data_analyzed(ctx, app, st),
+        Dialog::DecimalFormat(st) => analysis::decimal_format(ctx, app, st),
+        Dialog::Links => project::links(ctx, app),
+        Dialog::Position(v) => layout::position(ctx, app, v),
+        Dialog::EmbeddedTable(st) => layout::embedded_table(ctx, app, st),
+        Dialog::InsertConstant(st) => layout::insert_constant(ctx, app, st),
+        Dialog::PlaceGraph(list) => layout::place_graph(ctx, app, list),
+        Dialog::Resize(v) => graph::resize(ctx, app, v),
+        Dialog::DataSets(st) => graph::datasets(ctx, app, st),
+        Dialog::ColorScheme(st) => graph::color_scheme(ctx, app, st),
+        Dialog::PageSize(st) => layout::page_size(ctx, app, st),
+        Dialog::SheetColor(st) => graph::sheet_color(ctx, app, st),
+        Dialog::Attachments => project::attachments(ctx, app),
+        Dialog::Recovery(files) => project::recovery(ctx, app, files),
+        Dialog::Calculators(st) => tools::calculators(ctx, st),
+        Dialog::CharMap(st) => tools::charmap(ctx, app, st),
+        Dialog::Guide(g) => tools::guide(ctx, *g),
+        Dialog::Manual(st) => crate::guide::show(ctx, app, st),
+        Dialog::NotesFormat(st) => crate::views::info::format_dialog(ctx, app, st),
+        Dialog::FormatPoints(st) => table::format_points(ctx, app, st),
+        Dialog::LinkInfo(st) => crate::views::info::link_dialog(ctx, app, st),
+        Dialog::Pairwise(st) => graph::pairwise(ctx, app, st),
+        Dialog::Equations(st) => equations::show(ctx, app, st),
+        Dialog::RepeatOnTable(st) => repeat::show(ctx, app, st),
+        Dialog::CheckInR(st) => check_in_r::show(ctx, app, st),
+    }
+}
+
+/// Renders a simple OK message box.
+fn show_message(ctx: &egui::Context, title: &str, msg: &str) -> bool {
+    let mut open = true;
+    let mut ok = false;
+    window(title).open(&mut open).show(ctx, |ui| {
+        ui.label(msg);
+        ui.add_space(8.0);
+        ui.separator();
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ok = crate::theme::primary_button(ui, "OK").clicked();
+            });
+        });
+    });
+    open && !ok
+}
+
+/// Renders the Table Type and Format window wrapping the inspector's table editor.
+fn show_table_format(ctx: &egui::Context, app: &mut App, id: SheetId) -> bool {
+    let mut open = true;
+    let mut close = false;
+    window("Table Type and Format").resizable(false).max_width(430.0).open(&mut open).show(
+        ctx,
+        |ui| {
+            ui.set_width(398.0);
+            egui::ScrollArea::vertical().max_height(500.0).show(ui, |ui| {
+                crate::inspector::table_editor(ui, app, id);
+            });
+            ui.add_space(6.0);
+            ui.separator();
+            ui.add_space(4.0);
+            ui.horizontal(|ui| {
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if crate::theme::primary_button(ui, "Done").clicked() {
+                        close = true;
+                    }
+                });
+            });
+        },
+    );
+    open && !close
+}
+
+#[cfg(test)]
+pub use new_graph::tabs;
+#[cfg(test)]
+pub use welcome::YChoice;

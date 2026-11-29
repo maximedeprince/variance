@@ -1,0 +1,26 @@
+[package]
+name = "variance-render"
+description = "Graph and layout rendering of Variance: display lists and SVG/PDF/EPS/PNG/JPEG/TIFF/BMP export"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[features]
+default = ["raster"]
+raster = ["dep:resvg", "dep:image", "dep:tiff"]
+
+[dependencies]
+variance-core.workspace = true
+variance-stats.workspace = true
+thiserror.workspace = true
+pdf-writer.workspace = true
+miniz_oxide.workspace = true
+tiff = { workspace = true, optional = true }
+resvg = { workspace = true, optional = true }
+image = { workspace = true, optional = true }
+
+[lints]
+workspace = true

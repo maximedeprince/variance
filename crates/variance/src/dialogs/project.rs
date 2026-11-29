@@ -1,0 +1,958 @@
+//! Project-level dialogs: Export, Print, Preferences, Script editor, Links, Attachments and
+//! Voice Memos, and Unsaved Work Recovery.
+
+use super::window;
+use crate::app::App;
+use eframe::egui;
+use std::path::PathBuf;
+use variance_engine::core::prefs::{DateOrder, DecimalSeparator, Preferences, Theme, Units};
+use variance_engine::core::{SheetId, SheetKind};
+use variance_engine::io::import::ImportOptions;
+use variance_engine::render::{ColorMode, ExportFormat, ExportSettings, TiffCompression};
+use variance_engine::run_script;
+
+/// Export dialog state.
+pub struct ExportState {
+    /// Graph or layout sheet targeted for export.
+    sheet: SheetId,
+    /// Output image or vector file format.
+    format: ExportFormat,
+    /// Rasterization resolution in dots per inch.
+    dpi: f32,
+    /// Export with a transparent background instead of opaque white.
+    transparent: bool,
+    /// Output color model (RGB, CMYK, or grayscale).
+    color: ColorMode,
+    /// Compression algorithm used for TIFF exports.
+    compression: TiffCompression,
+    /// Export every graph and layout of the family (one file each) into a folder.
+    family: bool,
+}
+
+impl ExportState {
+    /// Dialog for a graph or layout.
+    pub fn new(sheet: SheetId) -> Self {
+        Self {
+            sheet,
+            format: ExportFormat::Pdf,
+            dpi: 300.0,
+            transparent: false,
+            color: ColorMode::default(),
+            compression: TiffCompression::default(),
+            family: false,
+        }
+    }
+}
+
+/// Sheets printed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PrintWhat {
+    /// The current sheet.
+    Sheet,
+    /// The sheet and its linked sheets.
+    LinkedSheets,
+    /// Every graph and layout.
+    Graphs,
+    /// Every sheet of the project.
+    Project,
+    /// The sheets selected in the navigator.
+    Selection,
+}
+
+/// Print dialog state.
+pub struct PrintState {
+    /// Sheets printed.
+    pub what: PrintWhat,
+    /// Saved as a PDF file instead of sent to the printer.
+    pub pdf: bool,
+}
+
+/// Script editor state.
+#[derive(Default)]
+pub struct ScriptState {
+    /// Editable Variance script source text.
+    source: String,
+    /// Output lines recorded from the most recent script run or store action.
+    log: Vec<String>,
+    /// File path on disk if the script was opened from or saved to a file.
+    path: Option<PathBuf>,
+    /// A script stored in the project runs when the project is opened.
+    run_on_open: bool,
+    /// A script stored in the project runs when the project is closed.
+    run_on_close: bool,
+    /// Name of the project script loaded in the editor (updated by "Update in Project").
+    stored: Option<String>,
+}
+
+impl ScriptState {
+    /// Editor opened on a script.
+    pub fn with_source(source: String, path: Option<PathBuf>) -> Self {
+        Self { source, path, ..Self::default() }
+    }
+}
+
+/// Shows the Export dialog for a graph or layout; returns `false` once closed.
+pub(super) fn export(ctx: &egui::Context, app: &mut App, st: &mut ExportState) -> bool {
+    let mut open = true;
+    let mut close = false;
+    window("Export").open(&mut open).show(ctx, |ui| {
+        export_options_ui(ui, st);
+        let settings = ExportSettings {
+            dpi: st.dpi,
+            transparent: st.transparent,
+            color: st.color,
+            tiff_compression: st.compression,
+        };
+        ui.add_space(6.0);
+        ui.separator();
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if crate::theme::primary_button(ui, "Export…").clicked() {
+                    close = if st.family {
+                        export_family(app, st, settings)
+                    } else {
+                        export_single(app, st, settings)
+                    };
+                }
+                if crate::theme::secondary_button(ui, "Cancel").clicked() {
+                    close = true;
+                }
+            });
+        });
+    });
+    open && !close
+}
+
+/// Format, resolution, color model, TIFF compression, transparency, and family toggle.
+fn export_options_ui(ui: &mut egui::Ui, st: &mut ExportState) {
+    crate::theme::combo_box_label("Format")
+        .selected_text(st.format.extension().to_uppercase())
+        .show_ui(ui, |ui| {
+            for f in ExportFormat::ALL {
+                let label = match f {
+                    ExportFormat::Pdf => "PDF — vector, for publications",
+                    ExportFormat::Svg => "SVG — vector, for the web and editing",
+                    ExportFormat::Eps => "EPS — vector, PostScript",
+                    ExportFormat::Emf => "EMF — vector, Microsoft Office",
+                    ExportFormat::Wmf => "WMF — vector, older Windows programs",
+                    ExportFormat::Png => "PNG — raster, lossless",
+                    ExportFormat::Tiff => "TIFF — raster, for journals",
+                    ExportFormat::Jpeg => "JPEG — raster, photos",
+                    ExportFormat::Bmp => "BMP — raster, Windows bitmap",
+                    ExportFormat::Pcx => "PCX — raster, legacy",
+                };
+                ui.selectable_value(&mut st.format, f, label);
+            }
+        });
+    if st.format.is_raster() {
+        ui.horizontal(|ui| {
+            ui.label("Resolution (dpi):");
+            for d in [72.0, 150.0, 300.0, 600.0, 1200.0] {
+                ui.selectable_value(&mut st.dpi, d, format!("{d:.0}"));
+            }
+            ui.add(egui::DragValue::new(&mut st.dpi).range(36.0..=2400.0));
+        });
+    }
+    crate::theme::combo_box_label("Color model").selected_text(st.color.label()).show_ui(
+        ui,
+        |ui| {
+            for m in ColorMode::ALL {
+                ui.selectable_value(&mut st.color, m, m.label());
+            }
+        },
+    );
+    if st.format == ExportFormat::Tiff {
+        crate::theme::combo_box_label("TIFF compression")
+            .selected_text(st.compression.label())
+            .show_ui(ui, |ui| {
+                for c in TiffCompression::ALL {
+                    ui.selectable_value(&mut st.compression, c, c.label());
+                }
+            });
+    }
+    if matches!(
+        st.format,
+        ExportFormat::Png | ExportFormat::Tiff | ExportFormat::Svg | ExportFormat::Pdf
+    ) {
+        ui.checkbox(&mut st.transparent, "Transparent background");
+    }
+    ui.checkbox(
+        &mut st.family,
+        "Export every graph and layout of the linked sheets (one file each)",
+    );
+}
+
+/// Batch-exports every graph and layout in `st.sheet`'s linked family into a chosen folder.
+fn export_family(app: &mut App, st: &ExportState, settings: ExportSettings) -> bool {
+    let Some(folder) = crate::app::file_dialog(&app.session.prefs.export_folder).pick_folder()
+    else {
+        return false;
+    };
+    let fam = app.session.project.family(st.sheet);
+    let ids: Vec<SheetId> = app
+        .session
+        .project
+        .sheets
+        .iter()
+        .filter(|s| fam.contains(&s.id) && matches!(s.kind(), SheetKind::Graph | SheetKind::Layout))
+        .map(|s| s.id)
+        .collect();
+    let mut n = 0;
+    let mut used: Vec<String> = Vec::new();
+    for id in ids {
+        let mut name = app
+            .session
+            .project
+            .sheet(id)
+            .map_or_else(|| "graph".into(), |s| variance_engine::safe_file_name(&s.name));
+        // Two sheets of the same name: the second gets its number.
+        if used.iter().any(|u| u.eq_ignore_ascii_case(&name)) {
+            name = format!("{name}_{}", id.0);
+        }
+        used.push(name.clone());
+        let target = folder.join(format!("{name}.{}", st.format.extension()));
+        if app.session.export_sheet(id, &target, st.format, settings).is_ok() {
+            n += 1;
+        }
+    }
+    app.status(format!("{n} file(s) exported to {}", folder.display()));
+    true
+}
+
+/// Exports a single graph or layout to a user-chosen file path.
+fn export_single(app: &mut App, st: &ExportState, settings: ExportSettings) -> bool {
+    let name = app
+        .session
+        .project
+        .sheet(st.sheet)
+        .map_or_else(|| "graph".into(), |s| variance_engine::safe_file_name(&s.name));
+    let Some(p) = crate::app::file_dialog(&app.session.prefs.export_folder)
+        .add_filter(st.format.extension().to_uppercase(), &[st.format.extension()])
+        .set_file_name(format!("{name}.{}", st.format.extension()))
+        .save_file()
+    else {
+        return false;
+    };
+    match app.session.export_sheet(st.sheet, &p, st.format, settings) {
+        Ok(()) => {
+            app.status(format!("Exported {}", p.display()));
+            true
+        }
+        Err(e) => {
+            app.status(e.to_string());
+            false
+        }
+    }
+}
+
+/// Shows the Print / Save PDF dialog; returns `false` once closed.
+pub(super) fn print(ctx: &egui::Context, app: &mut App, st: &mut PrintState) -> bool {
+    let mut open = true;
+    let mut close = false;
+    window("Print").default_width(380.0).resizable(false).open(&mut open).show(ctx, |ui| {
+        let has_sheet = app.session.current.is_some();
+        ui.label(egui::RichText::new("Print:").strong());
+        ui.add_enabled_ui(has_sheet, |ui| {
+            ui.radio_value(&mut st.what, PrintWhat::Sheet, "The current sheet");
+            ui.radio_value(
+                &mut st.what,
+                PrintWhat::LinkedSheets,
+                "The sheet and its linked sheets",
+            );
+        });
+        let selection = app.selected_sheets();
+        if selection.len() > 1 {
+            ui.radio_value(
+                &mut st.what,
+                PrintWhat::Selection,
+                format!("The {} sheets selected in the navigator", selection.len()),
+            );
+        }
+        ui.radio_value(&mut st.what, PrintWhat::Graphs, "Every graph and layout");
+        ui.radio_value(&mut st.what, PrintWhat::Project, "The whole project");
+        let ids: Vec<SheetId> = match st.what {
+            PrintWhat::Selection => selection,
+            PrintWhat::Sheet => app.session.current.into_iter().collect(),
+            PrintWhat::LinkedSheets => app.linked_sheets(),
+            PrintWhat::Graphs => app
+                .session
+                .project
+                .sheets
+                .iter()
+                .filter(|s| matches!(s.kind(), SheetKind::Graph | SheetKind::Layout))
+                .map(|s| s.id)
+                .collect(),
+            PrintWhat::Project => app.session.project.sheets.iter().map(|s| s.id).collect(),
+        };
+        ui.label(egui::RichText::new(format!("{} sheet(s)", ids.len())).weak());
+        ui.add_space(6.0);
+        ui.label(egui::RichText::new("To:").strong());
+        ui.radio_value(&mut st.pdf, false, "The printer");
+        ui.radio_value(&mut st.pdf, true, "A PDF file");
+        ui.separator();
+        ui.horizontal(|ui| {
+            if ui.button("Printer…").clicked()
+                && let Err(e) = variance_engine::system::printer_settings()
+            {
+                app.status(e.to_string());
+            }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                let label = if st.pdf { "Save PDF…" } else { "Print" };
+                let go = ui
+                    .add_enabled(
+                        !ids.is_empty(),
+                        egui::Button::new(label).min_size(egui::vec2(80.0, 24.0)),
+                    )
+                    .clicked();
+                if ui.add(egui::Button::new("Cancel").min_size(egui::vec2(80.0, 24.0))).clicked() {
+                    close = true;
+                }
+                if go && st.pdf {
+                    let name = app
+                        .session
+                        .project
+                        .sheet(ids[0])
+                        .filter(|_| ids.len() == 1)
+                        .map_or_else(|| "Variance".to_string(), |s| s.name.clone());
+                    if let Some(path) = crate::app::file_dialog(&app.session.prefs.export_folder)
+                        .add_filter("PDF", &["pdf"])
+                        .set_file_name(format!("{name}.pdf"))
+                        .save_file()
+                    {
+                        match std::fs::write(&path, app.session.document_pdf(&ids)) {
+                            Ok(()) => app.status(format!("PDF saved: {}", path.display())),
+                            Err(e) => app.status(e.to_string()),
+                        }
+                        close = true;
+                    }
+                } else if go {
+                    match app.session.print(&ids) {
+                        Ok(p) => app.status(format!("Sent to the printer ({})", p.display())),
+                        Err(e) => app.status(e.to_string()),
+                    }
+                    close = true;
+                }
+            });
+        });
+    });
+    open && !close
+}
+
+/// Folder path editor row with a browse button.
+fn folder_row(ui: &mut egui::Ui, label: &str, value: &mut String) {
+    ui.horizontal(|ui| {
+        ui.label(label);
+        ui.add(egui::TextEdit::singleline(value).desired_width(240.0).hint_text("(last used)"));
+        if ui.small_button("…").clicked()
+            && let Some(f) = rfd::FileDialog::new().pick_folder()
+        {
+            *value = f.display().to_string();
+        }
+    });
+}
+
+/// Shows the Preferences dialog; returns `false` once closed.
+pub(super) fn preferences(ctx: &egui::Context, app: &mut App, p: &mut Preferences) -> bool {
+    let mut open = true;
+    let mut close = false;
+    window("Preferences").default_width(560.0).default_height(620.0).open(&mut open).show(
+        ctx,
+        |ui| {
+            egui::ScrollArea::vertical().max_height(520.0).show(ui, |ui| {
+                prefs_view_and_saving(ui, p);
+                prefs_graph_defaults(ui, p);
+                prefs_analysis_and_notes(ui, p);
+                prefs_folders_and_services(ui, p);
+            });
+            ui.separator();
+            ui.horizontal(|ui| {
+                if ui.button("OK").clicked() {
+                    app.session.prefs = p.clone();
+                    app.session.render_options.true_minus = p.true_minus;
+                    crate::prefs_store::save(&app.session.prefs);
+                    close = true;
+                }
+                if ui.button("Cancel").clicked() {
+                    close = true;
+                }
+                if ui.button("Restore defaults").clicked() {
+                    *p = Preferences { recent_files: p.recent_files.clone(), ..Default::default() };
+                }
+            });
+        },
+    );
+    open && !close
+}
+
+/// View and Saving/Printing collapsible sections of Preferences.
+fn prefs_view_and_saving(ui: &mut egui::Ui, p: &mut Preferences) {
+    egui::CollapsingHeader::new("View").default_open(true).show(ui, |ui| {
+        crate::theme::combo_box_label("Theme").selected_text(format!("{:?}", p.theme)).show_ui(
+            ui,
+            |ui| {
+                for t in [Theme::System, Theme::Light, Theme::Dark] {
+                    ui.selectable_value(&mut p.theme, t, format!("{t:?}"));
+                }
+            },
+        );
+        ui.horizontal(|ui| {
+            ui.label("Units");
+            ui.selectable_value(&mut p.units, Units::Centimeters, "Centimeters");
+            ui.selectable_value(&mut p.units, Units::Inches, "Inches");
+        });
+        ui.horizontal(|ui| {
+            ui.label("Read 1-2-2030 as");
+            ui.selectable_value(&mut p.date_order, DateOrder::DayMonth, "1 February");
+            ui.selectable_value(&mut p.date_order, DateOrder::MonthDay, "2 January");
+        });
+        ui.horizontal(|ui| {
+            ui.label("Table font size");
+            ui.add(egui::DragValue::new(&mut p.table_font_size).range(8.0..=24.0));
+        });
+        ui.checkbox(&mut p.true_minus, "Use a true minus sign (−) instead of a hyphen in graphs");
+        ui.checkbox(&mut p.tooltips, "Show tooltips");
+        ui.checkbox(&mut p.autocomplete, "Autocomplete titles");
+        ui.checkbox(
+            &mut p.combined_folder,
+            "Show data tables together with their results in the navigator",
+        );
+    });
+    egui::CollapsingHeader::new("Saving and Printing").default_open(true).show(ui, |ui| {
+        ui.horizontal(|ui| {
+            ui.label("Automatic backup every (minutes, 0 = never)");
+            ui.add(egui::DragValue::new(&mut p.autosave_minutes).range(0..=120));
+        });
+        ui.checkbox(&mut p.autosave_on_sheet_change, "Also back up when going to another sheet");
+        ui.checkbox(&mut p.recover_unsaved, "Offer to recover unsaved work at startup");
+        let sys_label =
+            if variance_engine::system::decimal_comma() { "System (,)" } else { "System (.)" };
+        let dec_label = |d: DecimalSeparator| match d {
+            DecimalSeparator::System => sys_label,
+            DecimalSeparator::Point => "Point (.)",
+            DecimalSeparator::Comma => "Comma (,)",
+        };
+        crate::theme::combo_box_label("Decimal separator (copy and export)")
+            .selected_text(dec_label(p.decimal_separator))
+            .show_ui(ui, |ui| {
+                for d in
+                    [DecimalSeparator::System, DecimalSeparator::Point, DecimalSeparator::Comma]
+                {
+                    ui.selectable_value(&mut p.decimal_separator, d, dec_label(d));
+                }
+            });
+    });
+}
+
+/// Graph Defaults collapsible section of Preferences.
+fn prefs_graph_defaults(ui: &mut egui::Ui, p: &mut Preferences) {
+    use variance_engine::core::graph::{ErrorKind, ScatterStyle};
+    egui::CollapsingHeader::new("Graph Defaults").default_open(false).show(ui, |ui| {
+        crate::theme::combo_box_label("Default palette").selected_text(&p.color_scheme).show_ui(
+            ui,
+            |ui| {
+                for s in variance_engine::core::style::builtin_schemes() {
+                    let n = s.name.clone();
+                    ui.selectable_value(&mut p.color_scheme, n.clone(), n);
+                }
+            },
+        );
+        ui.horizontal(|ui| {
+            ui.label("Plot area (pt)");
+            ui.add(egui::DragValue::new(&mut p.graph_width).range(40.0..=1000.0));
+            ui.add(egui::DragValue::new(&mut p.graph_height).range(40.0..=1000.0));
+        });
+        crate::theme::combo_box_label("Font").selected_text(&p.font_family).show_ui(ui, |ui| {
+            for &f in variance_engine::render::metrics::GRAPH_FONTS {
+                ui.selectable_value(&mut p.font_family, f.to_string(), f);
+            }
+        });
+        crate::theme::combo_box_label("Error bars")
+            .selected_text(format!("{:?}", p.error_kind))
+            .show_ui(ui, |ui| {
+                for k in [
+                    ErrorKind::Sd,
+                    ErrorKind::Sem,
+                    ErrorKind::Ci95,
+                    ErrorKind::Range,
+                    ErrorKind::Iqr,
+                    ErrorKind::None,
+                ] {
+                    ui.selectable_value(&mut p.error_kind, k, format!("{k:?}"));
+                }
+            });
+        crate::theme::combo_box_label("Scatter plots")
+            .selected_text(format!("{:?}", p.scatter_style))
+            .show_ui(ui, |ui| {
+                for k in [ScatterStyle::Standard, ScatterStyle::Classic, ScatterStyle::Expanded] {
+                    ui.selectable_value(&mut p.scatter_style, k, format!("{k:?}"));
+                }
+            });
+        ui.horizontal(|ui| {
+            ui.label("Symbol size");
+            ui.add(egui::DragValue::new(&mut p.symbol_size).range(1.0..=30.0));
+            ui.label("Line width");
+            ui.add(egui::DragValue::new(&mut p.line_width).range(0.25..=10.0).speed(0.05));
+        });
+    });
+}
+
+/// Analysis and Notes Sheet collapsible sections of Preferences.
+fn prefs_analysis_and_notes(ui: &mut egui::Ui, p: &mut Preferences) {
+    egui::CollapsingHeader::new("Analysis").default_open(false).show(ui, |ui| {
+        ui.horizontal(|ui| {
+            ui.label("Significant digits");
+            ui.add(egui::DragValue::new(&mut p.digits).range(1..=15));
+        });
+        crate::theme::combo_box_label("P value format")
+            .selected_text(format!("{:?}", p.p_style))
+            .show_ui(ui, |ui| {
+                for st in variance_engine::core::format::PValueStyle::ALL {
+                    ui.selectable_value(&mut p.p_style, st, format!("{st:?}"));
+                }
+            });
+    });
+    egui::CollapsingHeader::new("Notes Sheet").default_open(false).show(ui, |ui| {
+        ui.checkbox(&mut p.auto_info_sheet, "Create a notes sheet with each new table");
+        ui.label("Default constants:");
+        let mut remove = None;
+        for (i, c) in p.default_constants.iter_mut().enumerate() {
+            ui.horizontal(|ui| {
+                ui.add(egui::TextEdit::singleline(&mut c.name).desired_width(150.0));
+                ui.add(egui::TextEdit::singleline(&mut c.value).desired_width(200.0));
+                if ui.small_button("✖").clicked() {
+                    remove = Some(i);
+                }
+            });
+        }
+        if let Some(i) = remove {
+            p.default_constants.remove(i);
+        }
+        if ui.small_button("+ Add constant").clicked() {
+            p.default_constants.push(variance_engine::core::info::InfoConstant {
+                name: "Name".into(),
+                value: String::new(),
+            });
+        }
+    });
+}
+
+/// Folders and Services collapsible sections of Preferences.
+fn prefs_folders_and_services(ui: &mut egui::Ui, p: &mut Preferences) {
+    egui::CollapsingHeader::new("Folders").default_open(false).show(ui, |ui| {
+        folder_row(ui, "Projects", &mut p.project_folder);
+        folder_row(ui, "Exports", &mut p.export_folder);
+        folder_row(ui, "Scripts", &mut p.script_folder);
+        folder_row(ui, "Templates and examples", &mut p.template_folder);
+    });
+    egui::CollapsingHeader::new("Services").default_open(false).show(ui, |ui| {
+        ui.checkbox(&mut p.extended_log, "Extended diagnostic log");
+        ui.horizontal(|ui| {
+            if ui.button("Open the log folder").clicked() {
+                let _ = variance_engine::system::open_path(&crate::prefs_store::config_dir());
+            }
+            if ui.button("Show hidden warnings again").clicked() {
+                p.suppressed_alerts.clear();
+            }
+        });
+    });
+}
+
+/// Shows the Script editor dialog; returns `false` once closed.
+pub(super) fn script(ctx: &egui::Context, app: &mut App, st: &mut ScriptState) -> bool {
+    let mut open = true;
+    window("Script").default_width(640.0).default_height(520.0).open(&mut open).show(ctx, |ui| {
+        script_toolbar(ui, app, st);
+        ui.horizontal(|ui| {
+            ui.label("When stored in the project, run automatically:");
+            ui.checkbox(&mut st.run_on_open, "when the project opens");
+            ui.checkbox(&mut st.run_on_close, "when it closes");
+        });
+        ui.add(
+            egui::TextEdit::multiline(&mut st.source)
+                .code_editor()
+                .desired_rows(16)
+                .desired_width(f32::INFINITY),
+        );
+        ui.separator();
+        ui.strong("Log");
+        egui::ScrollArea::vertical().max_height(120.0).show(ui, |ui| {
+            for l in &st.log {
+                ui.label(l);
+            }
+        });
+    });
+    open
+}
+
+/// Stores or updates a script inside the active project and appends a log entry.
+fn store_project_script(app: &mut App, st: &mut ScriptState, target: Option<&str>) {
+    let src = st.source.clone();
+    let (run_on_open, run_on_close) = (st.run_on_open, st.run_on_close);
+    let mut stored_name = String::new();
+    let _ = app.session.modify("Store script", &[], |p| {
+        if let Some(s) = target.and_then(|n| p.scripts.iter_mut().find(|s| s.name == n)) {
+            s.source = src;
+            s.run_on_open = run_on_open;
+            s.run_on_close = run_on_close;
+            stored_name = s.name.clone();
+        } else {
+            let mut k = p.scripts.len() + 1;
+            while p.scripts.iter().any(|s| s.name == format!("Script {k}")) {
+                k += 1;
+            }
+            stored_name = format!("Script {k}");
+            p.scripts.push(variance_engine::core::project::ProjectScript {
+                name: stored_name.clone(),
+                source: src,
+                run_on_open,
+                run_on_close,
+            });
+        }
+        Ok(())
+    });
+    st.log.push(format!("Script stored in the project as \"{stored_name}\""));
+    st.stored = Some(stored_name);
+}
+
+/// Top action strip of the Script editor: Run, Open, Save, Project scripts, and Examples.
+fn script_toolbar(ui: &mut egui::Ui, app: &mut App, st: &mut ScriptState) {
+    ui.horizontal(|ui| {
+        if ui.button("▶ Run").clicked() {
+            let folder = st
+                .path
+                .as_ref()
+                .and_then(|p| p.parent().map(std::path::Path::to_path_buf))
+                .or_else(|| {
+                    app.session
+                        .path
+                        .as_ref()
+                        .and_then(|p| p.parent().map(std::path::Path::to_path_buf))
+                })
+                .unwrap_or_else(std::env::temp_dir);
+            match run_script(&mut app.session, &st.source, &folder) {
+                Ok(r) => {
+                    st.log = r.log;
+                    st.log.push(format!("Done: {} command(s)", r.commands));
+                }
+                Err(e) => st.log.push(format!("Error: {e}")),
+            }
+        }
+        if ui.button("Open…").clicked()
+            && let Some(p) = crate::app::file_dialog(&app.session.prefs.script_folder)
+                .add_filter("Variance script", &["vrs", "txt"])
+                .pick_file()
+        {
+            st.source = std::fs::read_to_string(&p).unwrap_or_default();
+            st.path = Some(p);
+        }
+        if ui.button("Save…").clicked()
+            && let Some(p) = crate::app::file_dialog(&app.session.prefs.script_folder)
+                .add_filter("Variance script", &["vrs"])
+                .set_file_name("script.vrs")
+                .save_file()
+        {
+            let _ = std::fs::write(&p, &st.source);
+            st.path = Some(p);
+        }
+        // The script loaded from the project is updated; "Store as New" adds another one.
+        let loaded =
+            st.stored.clone().filter(|n| app.session.project.scripts.iter().any(|s| s.name == *n));
+        let label = if loaded.is_some() { "Update in Project" } else { "Store in Project" };
+        if ui.button(label).on_hover_text("Keep this script in the project (saved with it)").clicked()
+        {
+            store_project_script(app, st, loaded.as_deref());
+        }
+        if loaded.is_some() && ui.button("Store as New").clicked() {
+            store_project_script(app, st, None);
+        }
+        ui.menu_button("Project scripts", |ui| {
+            let scripts = app.session.project.scripts.clone();
+            if scripts.is_empty() {
+                ui.label("No script stored in this project");
+            }
+            for (i, sc) in scripts.iter().enumerate() {
+                let when = match (sc.run_on_open, sc.run_on_close) {
+                    (true, true) => " (on open and close)",
+                    (true, false) => " (on open)",
+                    (false, true) => " (on close)",
+                    _ => "",
+                };
+                ui.horizontal(|ui| {
+                    if ui
+                        .button(format!("{}{when}", sc.name))
+                        .on_hover_text("Load into the editor")
+                        .clicked()
+                    {
+                        st.source = sc.source.clone();
+                        st.run_on_open = sc.run_on_open;
+                        st.run_on_close = sc.run_on_close;
+                        st.stored = Some(sc.name.clone());
+                        ui.close();
+                    }
+                    if ui.small_button("✖").on_hover_text("Remove from the project").clicked() {
+                        let _ = app.session.modify("Remove script", &[], |p| {
+                            if i < p.scripts.len() {
+                                p.scripts.remove(i);
+                            }
+                            Ok(())
+                        });
+                        ui.close();
+                    }
+                });
+            }
+        });
+        ui.menu_button("Examples", |ui| {
+            if ui.button("Monte Carlo simulation").clicked() {
+                st.source = "// Re-simulate the first results sheet and tabulate a value of the second\nTable Variance\nForEach 100\n  GoTo R 1\n  Regenerate\n  GoTo R 2\n  WTable \"Value\", 3, 1\nNext\n".into();
+                ui.close();
+            }
+            if ui.button("Repeatedly import files").clicked() {
+                st.source = "SetPath \"C:\\data\"\nOpenOutput results.txt\nTable Text\nForEach *.txt\n  GoTo D 1\n  ClearTable\n  Import\n  WTable \"File\", %F\n  GoTo R 1\n  WTable \"Result\", 3, 1\nNext\n".into();
+                ui.close();
+            }
+        });
+    });
+}
+
+/// Shows the external file links manager dialog; returns `false` once closed.
+pub(super) fn links(ctx: &egui::Context, app: &mut App) -> bool {
+    let mut open = true;
+    let mut close = false;
+    window("Links").default_width(560.0).open(&mut open).show(ctx, |ui| {
+        let linked: Vec<(SheetId, String, String)> = app
+            .session
+            .project
+            .sheets
+            .iter()
+            .filter_map(|s| Some((s.id, s.name.clone(), s.as_table()?.link.as_ref()?.path.clone())))
+            .collect();
+        if linked.is_empty() {
+            ui.label("No data table is linked to a file. Use \"Import and link a file\" to create one: the table is then imported again whenever the file changes.");
+        }
+        let mut action: Option<(SheetId, bool)> = None;
+        egui::Grid::new("links").num_columns(3).striped(true).show(ui, |ui| {
+            for (id, name, path) in &linked {
+                ui.label(name);
+                ui.label(egui::RichText::new(path).small());
+                ui.horizontal(|ui| {
+                    if ui.button("Update now").clicked() {
+                        action = Some((*id, true));
+                    }
+                    if ui.button("Break link").clicked() {
+                        action = Some((*id, false));
+                    }
+                });
+                ui.end_row();
+            }
+        });
+        if let Some((id, update)) = action {
+            let r = if update { app.session.update_link(id) } else { app.session.break_link(id) };
+            if let Err(e) = r {
+                app.status(e.to_string());
+            }
+        }
+        ui.separator();
+        ui.horizontal(|ui| {
+            let table = app.current().filter(|(_, k)| *k == SheetKind::Data).map(|(i, _)| i);
+            if ui
+                .add_enabled(
+                    table.is_some(),
+                    egui::Button::new("Import and link a file into the current table…"),
+                )
+                .clicked()
+                && let (Some(t), Some(p)) = (
+                    table,
+                    crate::app::file_dialog(&app.session.prefs.project_folder)
+                        .add_filter("Data files", &["csv", "txt", "tsv", "xlsx", "xls"])
+                        .pick_file(),
+                )
+            {
+                // Grid column 1: X for XY tables, the first data set otherwise.
+                if let Err(e) = app.session.import_linked(t, &p, 0, 1, &ImportOptions::default()) {
+                    app.status(e.to_string());
+                }
+            }
+            close = ui.button("Close").clicked();
+        });
+    });
+    open && !close
+}
+
+/// Shows the Attachments and Voice Memos dialog; returns `false` once closed.
+pub(super) fn attachments(ctx: &egui::Context, app: &mut App) -> bool {
+    let mut open = true;
+    let mut close = false;
+    window("Attachments and Voice Memos").default_width(420.0).open(&mut open).show(ctx, |ui| {
+        let Some(sheet) = app.session.current else {
+            ui.label("Select a sheet first.");
+            return;
+        };
+        attachments_list(ui, app, sheet);
+        ui.separator();
+        voice_memo_controls(ui, ctx, app, sheet);
+        ui.horizontal(|ui| {
+            if ui.button("Attach a file (voice memo, document…)").clicked()
+                && let Some(p) = crate::app::file_dialog(&app.session.prefs.project_folder)
+                    .add_filter("Audio", &["wav", "mp3", "m4a", "ogg", "flac"])
+                    .add_filter("All files", &["*"])
+                    .pick_file()
+                && let Err(e) = app.session.attach_file(sheet, &p)
+            {
+                app.status(e.to_string());
+            }
+            close = ui.button("Close").clicked();
+        });
+    });
+    // Closing the window discards a recording in progress.
+    if (!open || close) && app.ui.recorder.is_some() {
+        app.ui.recorder = None;
+        app.status("Voice memo discarded");
+    }
+    open && !close
+}
+
+/// Renders the existing attached files for `sheet` with Open/Play and Remove actions.
+fn attachments_list(ui: &mut egui::Ui, app: &mut App, sheet: SheetId) {
+    let list: Vec<(usize, String, usize)> = app
+        .session
+        .project
+        .attachments
+        .iter()
+        .enumerate()
+        .filter(|(_, a)| a.sheet == sheet)
+        .map(|(i, a)| (i, a.name.clone(), a.data.len()))
+        .collect();
+    if list.is_empty() {
+        ui.label("No file is attached to this sheet.");
+    }
+    let mut action: Option<(usize, bool)> = None;
+    for (i, name, size) in &list {
+        ui.horizontal(|ui| {
+            ui.label(format!("{name} ({:.1} kB)", *size as f64 / 1024.0));
+            if ui.button("Open / Play").clicked() {
+                action = Some((*i, true));
+            }
+            if ui.button("Remove").clicked() {
+                action = Some((*i, false));
+            }
+        });
+    }
+    if let Some((i, play)) = action {
+        let r = if play {
+            app.session.open_attachment(i).map(|_| ())
+        } else {
+            app.session.remove_attachment(i)
+        };
+        if let Err(e) = r {
+            app.status(e.to_string());
+        }
+    }
+}
+
+/// Microphone recording controls inside the Attachments dialog.
+fn voice_memo_controls(ui: &mut egui::Ui, ctx: &egui::Context, app: &mut App, sheet: SheetId) {
+    let mut record = false;
+    let mut finish = None;
+    match app.ui.recorder.as_ref() {
+        Some(rec) if rec.sheet == sheet => {
+            let secs = rec.elapsed().as_secs();
+            ui.horizontal(|ui| {
+                ui.colored_label(crate::theme::ui_palette(ui).red, "● Recording");
+                ui.label(format!("{:02}:{:02}", secs / 60, secs % 60));
+                ui.add(egui::ProgressBar::new(rec.level()).desired_width(140.0));
+            });
+            ui.horizontal(|ui| {
+                if ui.button("Stop and attach").clicked() {
+                    finish = Some(true);
+                }
+                if ui.button("Cancel").clicked() {
+                    finish = Some(false);
+                }
+            });
+            ctx.request_repaint_after(std::time::Duration::from_millis(100));
+        }
+        _ => {
+            record = ui
+                .button("Record a voice memo")
+                .on_hover_text("Records from the microphone (the default input device)")
+                .clicked();
+        }
+    }
+    if record {
+        match crate::audio::Recorder::start(sheet) {
+            Ok(r) => app.ui.recorder = Some(r),
+            Err(e) => app.status(format!("Voice memo: {e}")),
+        }
+    }
+    match finish {
+        Some(true) => {
+            if let Some(rec) = app.ui.recorder.take() {
+                let wav = rec.stop();
+                let n = app
+                    .session
+                    .project
+                    .attachments
+                    .iter()
+                    .filter(|a| a.sheet == sheet && a.name.starts_with("Voice memo"))
+                    .count();
+                let name = format!("Voice memo {}.wav", n + 1);
+                match app.session.attach_bytes(sheet, name.clone(), wav) {
+                    Ok(()) => app.status(format!("{name} attached to the sheet")),
+                    Err(e) => app.status(e.to_string()),
+                }
+            }
+        }
+        Some(false) => app.ui.recorder = None,
+        None => {}
+    }
+}
+
+/// Shows the Unsaved Work Recovery dialog listing available autosave backups.
+pub(super) fn recovery(ctx: &egui::Context, app: &mut App, files: &mut Vec<PathBuf>) -> bool {
+    let mut open = true;
+    let mut close = false;
+    window("Recover Unsaved Work").default_width(480.0).open(&mut open).show(ctx, |ui| {
+        ui.label("Variance closed while these projects had unsaved changes. Automatic backups were kept:");
+        let mut remove: Option<usize> = None;
+        for (i, f) in files.iter().enumerate() {
+            let when = std::fs::metadata(f)
+                .and_then(|m| m.modified())
+                .ok()
+                .and_then(|t| t.elapsed().ok())
+                .map_or_else(String::new, |d| {
+                    let m = d.as_secs() / 60;
+                    if m < 60 {
+                        format!("{m} min ago")
+                    } else if m < 48 * 60 {
+                        format!("{} h ago", m / 60)
+                    } else {
+                        format!("{} days ago", m / 1440)
+                    }
+                });
+            ui.horizontal(|ui| {
+                ui.label(format!(
+                    "{} — {when}",
+                    f.file_name().map_or_else(String::new, |n| n.to_string_lossy().to_string())
+                ));
+                if ui.button("Recover").clicked() {
+                    app.cmd(crate::commands::Cmd::Recover(f.clone()));
+                    remove = Some(i);
+                    close = true;
+                }
+                if ui.button("Delete").clicked() {
+                    let _ = std::fs::remove_file(f);
+                    remove = Some(i);
+                }
+            });
+        }
+        if let Some(i) = remove {
+            files.remove(i);
+        }
+        ui.separator();
+        if ui.button("Close").clicked() || files.is_empty() {
+            close = true;
+        }
+    });
+    open && !close
+}

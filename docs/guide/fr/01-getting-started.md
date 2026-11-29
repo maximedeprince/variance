@@ -1,0 +1,446 @@
+# Premiers pas
+
+Ce chapitre vous accompagne de l'ouverture de Variance à votre première figure exportée : la fenêtre Start et ses options, la création et la saisie d'une première table, le graphe créé automatiquement, une première analyse, l'enregistrement du projet, les modèles, la sauvegarde automatique et l'annulation. Il se termine par un parcours complet, sur des données d'exemple, de la table jusqu'au fichier PDF.
+
+Rappel des conventions : les menus, boutons et fenêtres de Variance sont en anglais et écrits en gras, exactement comme à l'écran. **File › Save As…** désigne la commande Save As… du menu File. Variance affiche les nombres avec un point décimal (5.251) ; dans le texte de ce guide, les nombres sont écrits à la française (5,251).
+
+## Lancer Variance
+
+Au lancement, Variance ouvre sa fenêtre principale avec un projet vide, sans titre (« Untitled »), et affiche par-dessus la fenêtre Start **Start**. Un projet est un fichier unique qui contient toutes vos feuilles : tables de données, feuilles de notes, résultats d'analyses, graphes et mises en page (layouts). Variance travaille sur un projet à la fois.
+
+La barre de titre de la fenêtre indique le nom du fichier du projet suivi de « — Variance », par exemple « Essai 12.var — Variance ». Un astérisque après le nom (« Untitled * ») signale des modifications non enregistrées.
+
+Deux situations modifient ce démarrage :
+
+- si Variance a été fermé brutalement alors qu'un projet avait des modifications non enregistrées, la fenêtre **Recover Unsaved Work** remplace la fenêtre Start (voir « Sauvegarde automatique et récupération ») ;
+- si Variance est lancé avec un fichier (double-clic sur un fichier .var après **Tools › Associate .var Files**, ou nom de fichier passé en ligne de commande), ce fichier s'ouvre directement, sans fenêtre Start.
+
+Si vous fermez la fenêtre Start sans rien créer, la zone centrale affiche « Variance — Biostatistics and scientific graphing » et trois boutons : **New table…** (rouvre la fenêtre Start), **Open a project…** et **Open the demonstration project**.
+
+> **Conseil** : le projet de démonstration (**Help › Open the Demo Project**, ou **Demo project** dans la fenêtre Start) contient une table de chaque type, des analyses typiques (régression non linéaire, ANOVA avec comparaisons, test t apparié, ANOVA à deux facteurs, Kaplan-Meier, ACP, khi-deux, test t emboîté), des graphes annotés, un layout et une feuille de notes. Parcourez-le dans le navigateur pour voir ce que Variance sait faire.
+
+## La fenêtre Start
+
+La fenêtre **Start** crée une table de données (et son graphe) ou ouvre un fichier. Elle s'ouvre au démarrage, après **File › New Project** (Ctrl+N), et chaque fois que vous demandez une nouvelle table : **File › New Table…**, **Sheet › New Table…**, l'entrée **Add a table…** du navigateur ou le bouton de nouvelle feuille du groupe Sheets du ruban. **Sheet › New Table, No Graph…** ouvre la même fenêtre avec la case **Also draw its graph** décochée.
+
+### En haut
+
+À gauche, le titre **New table** ; à droite, trois boutons : **Open…** (la fenêtre de choix de fichier, voir « Ouvrir un projet »), **Demo project** (remplace le projet en cours par le projet de démonstration, après confirmation s'il y a des modifications non enregistrées) et **Guide** (ce guide, à sa page d'accueil).
+
+### Les cartes des types de tables
+
+Huit cartes, sur deux rangées, présentent les types de tables selon leur usage : **One factor** (comparer des groupes), **Two factors** (groupes croisés selon deux facteurs), **Nested** (unités mesurées plusieurs fois), **XY** (courbes et régression), **Survival** (délai avant un événement), **Contingency** (effectifs par catégorie), **Proportions** (parts d'un total) et **Multivariable** (plusieurs variables par sujet). Un clic sélectionne une carte ; la phrase dessous décrit le type choisi, et la fenêtre montre ses réglages à gauche et un aperçu à droite.
+
+### Réglages et aperçu
+
+La colonne **Settings** dépend du type de table ; elle est décrite dans le tableau suivant. Pour tous les types sauf **Proportions** (qui n'a qu'une série), le champ **Series** fixe le nombre de séries, de 1 à 200 ; pour **Multivariable**, il s'appelle **Variables**.
+
+| Type | Réglages | Séries par défaut |
+|---|---|---|
+| XY | **X values** : **Numbers**, **Numbers ± error (horizontal bars)**, **Dates**, **Elapsed times** ; **Y values** (voir plus bas) | 3 |
+| One factor | **Values** : **Independent groups, values in columns**, **Matched values, one subject per row**, ou **Center and error, computed elsewhere** | 3 |
+| Two factors | **Y values** (voir plus bas) | 3 |
+| Contingency | « Nothing to set: the table starts empty. » | 2 |
+| Survival | **Times** : **Elapsed times** ou **Start and end dates** ; **Unit** : days, weeks, months ou years | 2 |
+| Proportions | « Nothing to set: the table starts empty. » | 1 (fixe) |
+| Multivariable | « Nothing to set: the table starts empty. » | 5 |
+| Nested | **Units per group** (1 à 100, 3 par défaut) | 2 |
+
+La liste **Y values** des tables XY et Two factors propose trois entrées :
+
+- **One value per point** : une sous-colonne par série ;
+- **Replicates side by side** : n sous-colonnes de réplicats, fixées par **Replicates per point** (2 à 100, 2 par défaut) ;
+- **Center and error, computed elsewhere** : vous saisissez des résumés calculés ailleurs ; la liste **Entered as** propose **Mean, SD, N** (par défaut), **Mean, SEM, N**, **Mean, %CV, N**, **Mean, SD**, **Mean, SEM**, **Mean, %CV**, **Mean, +error, -error** et **Mean, upper limit, lower limit**.
+
+Pour une table **One factor**, la première entrée crée une seule sous-colonne par groupe (chaque valeur d'un groupe sur sa propre ligne) ; la deuxième prépare des données appariées : le graphe créé est un graphe **Before-after** et les dix premières lignes sont étiquetées « Subject 1 » à « Subject 10 ». Pour une table **Survival**, l'unité choisie donne le titre de la colonne X (« Days elapsed », « Weeks elapsed »…) ; chaque ligne est un sujet, avec son temps en X et 1 (événement) ou 0 (censuré) dans la colonne de son groupe. Pour une table **Nested**, chaque sous-colonne est une unité expérimentale (un animal, une culture) et chaque ligne de cette sous-colonne l'une de ses mesures répétées.
+
+La colonne **Preview** montre la table telle qu'elle sera créée (colonne X, séries, sous-colonnes, avec des noms d'exemple) et une vignette du graphe qui l'accompagne. Les deux suivent vos réglages.
+
+> **Conseil** : ces choix ne sont pas définitifs. Le type de table, les formats de X et de Y, le nombre de réplicats et de séries se changent ensuite dans **Format › Table Type and Format…** (voir le chapitre « Tables de données »).
+
+### Commencer par un exemple
+
+Sous les réglages, **Start with** propose **an empty table** (construite selon les réglages) ou **an example** : une table déjà remplie avec l'un des jeux d'exemple du type choisi, à choisir dans la liste qui apparaît. Les réglages sont alors grisés : la structure est celle de l'exemple.
+
+Les jeux d'exemple sont fixes : ils donnent toujours les mêmes valeurs (à quatre chiffres significatifs), ce qui permet de refaire les exemples de ce guide et du tutoriel de statistiques et de comparer vos résultats.
+
+| Type | Exemples proposés |
+|---|---|
+| XY | **Dose-response (log dose, replicates)** : 11 doses (log[Agonist], M, de −9 à −4), séries « Control » et « With antagonist », triplicats ; **Simple linear regression** : « Sample A » et « Sample B » en fonction du temps (min) ; **Exponential decay (time course)** : « Concentration » en fonction du temps (h), dupliquats ; **Enzyme velocity vs. substrate** : « Velocity » en fonction de [Substrate], µM, dupliquats |
+| One factor | **Three groups (one-way ANOVA)** : « Control », « Treated A », « Treated B », 8 valeurs chacun ; **Paired data (before/after)** : « Before » et « After », 10 sujets ; **Two groups (t test)** : « Wild type » (12 valeurs) et « Knock-out » (10 valeurs) |
+| Two factors | **Two-way ANOVA (3 rows × 2 data sets, triplicates)** : lignes « Placebo », « Low dose », « High dose », séries « Male » et « Female » |
+| Contingency | **Treatment and outcome (2×2)** : « Treated » et « Placebo » × « Disease » et « No disease » |
+| Survival | **Survival of two groups** : « Standard » et « New treatment », 12 sujets par groupe, temps en jours |
+| Proportions | **Distribution of categories** : quatre catégories de pois (« Round yellow » 315, « Round green » 108, « Wrinkled yellow » 101, « Wrinkled green » 32) |
+| Multivariable | **Clinical study (continuous, categorical and outcome variables)** : 40 individus, variables « Age », « Weight », « Height », « Sex », « Response », « Time », « Event » |
+| Nested | **Nested design (2 treatments × 3 animals × 4 measurements)** : « Control » et « Treated », 3 sous-colonnes (animaux), 4 mesures chacune |
+
+### Fichiers récents, exemples et modèles
+
+En bas, la rubrique **Recent files, examples and templates** (ouverte quand il y a des fichiers récents) liste les six derniers fichiers ouverts ou enregistrés, puis au plus douze exemples et modèles du dossier des exemples, par ordre alphabétique. Un clic ouvre le fichier ; l'info-bulle montre son chemin complet. Le dossier des exemples est celui réglé dans **Preferences › Folders › Templates and examples** ; s'il est vide, le sous-dossier Examples du dossier de configuration de Variance (%APPDATA%\Variance\Examples sous Windows). Le lien **Statistics tutorial** ouvre ce guide au premier chapitre du tutoriel de statistiques.
+
+### Créer : le bouton Create
+
+En bas à droite se trouvent la case **Also draw its graph** (cochée par défaut) et le bouton **Create**. Un clic sur **Create** :
+
+1. crée la table dans la section **Tables** du navigateur, nommée « Table 1 », « Table 2 »… (le numéro suit le nombre de tables ; deux feuilles d'une même section ne portent jamais le même nom) ;
+2. lui donne au moins 30 lignes (d'autres lignes apparaissent dès que vous saisissez plus bas) ;
+3. si la case est cochée, crée un graphe du même nom dans la section **Graphs**, du type par défaut pour la table (voir « Le graphe automatique ») ;
+4. si **Preferences › Notes Sheet › Create a notes sheet with each new table** est cochée, crée aussi des notes « Notes – Table 1 » rattachées à la table ;
+5. affiche la table, prête pour la saisie, et ferme la fenêtre Start.
+
+Pour des X saisis en dates, le titre de la colonne X devient « Days (from the first date) » ; pour des durées, « Hours ».
+
+> **Attention** : **File › New Project** (Ctrl+N) remplace le projet ouvert par un projet vide. S'il a des modifications non enregistrées, Variance demande d'abord « Discard the unsaved changes of the current project? » avec trois boutons : **Save** (enregistrer, puis continuer), **Discard** (abandonner les modifications) et **Cancel**. Pour ajouter une table au projet ouvert, utilisez plutôt **File › New Table…**.
+
+## Créer et remplir une première table
+
+But : saisir vos propres valeurs dans une table vide. L'exemple ci-dessous crée une table **One factor** à trois groupes ; la saisie se fait de la même manière dans tous les types de tables.
+
+1. Ouvrez la fenêtre Start (au démarrage, ou **File › New Table…**).
+2. Cliquez la carte **One factor**.
+3. Laissez **an empty table** et, sous **Values**, **Independent groups, values in columns**. Réglez **Series** sur 3.
+4. Laissez **Also draw its graph** cochée et cliquez **Create**.
+5. La table « Table 1 » s'affiche. Au-dessus de la grille, une ligne rappelle le type (« One factor table (1 replicate(s)) ») et offre trois boutons : **Format Table…**, **Analyze…** et **Graph**.
+6. Donnez un titre à chaque groupe : double-cliquez le haut de l'en-tête de la colonne A, où s'affichent la lettre « A » et le titre par défaut « Series A », tapez le titre, puis Entrée. Faites de même pour B et C.
+7. Cliquez la première cellule de la colonne A et tapez la première valeur : la saisie remplace le contenu de la cellule. Entrée valide et descend d'une ligne ; Tab valide et passe à la colonne de droite ; Maj+Entrée et Maj+Tab vont dans l'autre sens ; les flèches valident aussi une valeur que vous venez de taper.
+8. Continuez groupe par groupe. Les groupes peuvent avoir des effectifs différents : laissez simplement vides les cellules du bas des colonnes plus courtes.
+
+Ce qu'il faut savoir dès la première saisie :
+
+- le point et la virgule sont acceptés comme séparateur décimal (« 2,5 » et « 2.5 » donnent la même valeur) ; le signe moins typographique (−) est reconnu ;
+- un texte tapé dans une colonne de nombres est conservé mais affiché en rouge, et la barre d'état indique « “…” is not a number: it is kept as text and ignored by analyses » : analyses et graphes l'ignorent ;
+- une valeur suivie d'un astérisque (`12*`) est saisie comme valeur exclue : elle reste visible (en bleu, avec son astérisque) mais n'entre ni dans les analyses ni dans les graphes ; Ctrl+Maj+D exclut ou réintègre les valeurs sélectionnées ;
+- F2 ou un double-clic modifient le contenu d'une cellule sans l'effacer ; Échap annule la modification en cours ;
+- Suppr ou Retour arrière effacent les cellules sélectionnées ;
+- la colonne la plus à gauche, « Label », reçoit les étiquettes de lignes (noms des sujets, des catégories…) ; elle reste étroite tant qu'elle est vide ;
+- Ctrl+V colle un bloc copié dans un tableur à partir de la cellule active ; si le bloc déborde à droite, Variance ajoute les jeux de données nécessaires.
+
+Tout le détail (sélection, copier-coller, Paste Special, séries, insertion de lignes et de colonnes, formats de saisie, changement de type) est au chapitre « Les tables de données ». Pour lire un fichier texte ou un classeur au lieu de saisir, utilisez **File › Import Data…** (chapitre « Importer, exporter, imprimer »).
+
+> **Conseil** : la barre d'état, en bas de la fenêtre, indique la position du curseur et le nombre de lignes utilisées, par exemple « Row 3 · A · 8 rows used ».
+
+## Le graphe automatique
+
+Si la case **Also draw its graph** était cochée, un graphe portant le nom de la table apparaît dans la section **Graphs** du navigateur. Cliquez-le pour l'afficher. Il est lié à la table : toute valeur saisie, modifiée, exclue ou effacée le met à jour aussitôt.
+
+Le type de graphe créé dépend du type de table :
+
+| Type de table | Graphe créé |
+|---|---|
+| XY | **Points joined by a line** |
+| One factor et Nested | **Dot plot** (chaque valeur, avec la moyenne et l'écart type) ; **Before-after** pour des données appariées |
+| Two factors et Contingency | **Side-by-side bars** |
+| Survival | **Survival curve (staircase)** |
+| Proportions | **Pie chart** |
+| Multivariable | **Bubble plot** |
+
+Un type choisi avec la case **Set as default for … tables** des fenêtres **New Graph** et **Graph Type** devient le type créé par défaut pour ce type de table.
+
+Pour modifier le graphe : **Format › Graph Type…** change son type (vignettes par famille et aperçu) ; un double-clic sur un élément (axe, jeu de données, légende) ouvre la fenêtre de mise en forme correspondante ; le bouton **Format Graph…** au-dessus du graphe ouvre la mise en forme complète ; le titre et les titres des axes se modifient sur place par double-clic. Tout cela est décrit au chapitre « Les graphes ».
+
+Pour faire un autre graphe des mêmes données : **Sheet › New Graph…**, le bouton **Graph** au-dessus de la table, ou **New Graph…** dans la section **Graphs** du navigateur. Si vous aviez décoché la case, c'est aussi le moyen de créer le premier graphe.
+
+## Une première analyse avec Choose an Analysis
+
+But : analyser les données d'une table, par exemple comparer deux groupes. Le point d'entrée général est la fenêtre **Choose an Analysis**, qui présente toutes les analyses et n'active que celles qui conviennent au type de la table.
+
+### Ouvrir la fenêtre Choose an Analysis
+
+Affichez la table (ou un graphe de cette table, ou une feuille de résultats dont vous voulez analyser une table de sortie), puis utilisez au choix :
+
+- le bouton **Analyze** du groupe Analyses du ruban ;
+- le bouton **Analyze…** au-dessus de la table ;
+- **Analysis › Choose an Analysis…** ;
+- **Sheet › New Analysis…**, ou l'entrée **New Analysis…** de la section **Results** du navigateur ;
+- **Analyze…** dans le menu contextuel d'une table du navigateur.
+
+### Les deux moitiés de la fenêtre
+
+À gauche, **Analysis** : un champ **Search…** filtre les analyses par leur nom ; dessous, les analyses sont rangées par famille (**Prepare Data**, **Describe and Explore**, **Curves and Regression**, **Compare Groups**, **Survival**, **Clusters**, **Simulate**), précédées de **Recent** (les huit dernières analyses lancées, mémorisées d'une session à l'autre). Une analyse grisée ne s'applique pas à ce type de table ; l'info-bulle de chaque analyse la décrit. Variance présélectionne la dernière analyse utilisée qui convient à la table.
+
+À droite, **Data sets to analyze** : la liste **Table:** choisit les données (toute table du projet, ou une table de sortie d'une analyse, notée « nom des résultats › nom de la table de sortie ») ; dessous, une case par jeu de données (« A: Wild type »…) ; **Select All** et **Deselect All** cochent ou décochent tout.
+
+Cliquez **OK** (ou double-cliquez l'analyse) : la fenêtre des paramètres de l'analyse s'ouvre.
+
+### La fenêtre des paramètres
+
+Elle s'intitule **Parameters:** suivi du nom de l'analyse. Une phrase rappelle ce que fait l'analyse ; des onglets regroupent les options (leur nom dépend de l'analyse : **Experimental Design**, **Options**…) ; l'onglet **Data sets** permet encore de cocher ou décocher des jeux de données. L'onglet **Options** contient toujours **Significant digits** et **P value format**, dont les valeurs initiales viennent de **Preferences › Analysis** (4 chiffres significatifs et le style standard des P, par défaut).
+
+En bas :
+
+- **OK** lance l'analyse ;
+- **Cancel** ferme sans rien créer ;
+- **Defaults** remet les paramètres par défaut de l'analyse ;
+- **Save as the default for new analyses** : les choix faits (sauf les jeux de données) deviennent les valeurs initiales de cette analyse les fois suivantes.
+
+Les options de chaque analyse sont expliquées en détail dans le tutoriel de statistiques.
+
+### La feuille de résultats
+
+L'analyse crée une feuille dans la section **Results**, nommée d'après l'analyse et la table (par exemple « Table 1 – Two-Group Comparisons »), et l'affiche. En haut, le nom complet de l'analyse et les boutons **Settings…** (Ctrl+Maj+A), **Copy** et **Export…** ; dessous, « Input table: » suivi du nom de la table. Les résultats sont répartis en onglets (**Results**, **Residuals**, **Descriptive statistics**…) ; les onglets marqués ⊞ sont des tables de sortie, que l'on peut représenter par un graphe (**Plot These Results**) ou analyser à leur tour (**Analyze These Results**). Ctrl+1, Ctrl+2 et Ctrl+3 affichent les trois premiers onglets ; Ctrl+Tab et Ctrl+Maj+Tab passent d'un onglet au suivant ou au précédent.
+
+Les résultats sont liés aux données : modifiez une valeur de la table et l'analyse est recalculée aussitôt, comme ses graphes. Pour figer des résultats, utilisez **Sheet › Lock Sheet** ou la case **Lock the results (no recalculation)** de l'Inspector. Pour changer les options après coup : Ctrl+Maj+A ou **Format › Analysis Settings…** ; pour changer les données analysées : **Format › Analyzed Data…** (voir le chapitre « Layouts, résultats et feuilles de notes »).
+
+Certaines analyses complètent les graphes : les régressions (non linéaire, linéaire simple, logistique simple, Deming, spline/LOWESS, interpolation d'une courbe d'étalonnage) ajoutent leur courbe au graphe des données, ou en créent un s'il n'existe pas ; d'autres créent un graphe de leur table de sortie (par exemple Transform, Multiple t Tests, Bland-Altman, ROC Curve). Une analyse et le graphe qu'elle crée s'annulent en une seule fois.
+
+> **Conseil** : les six petits boutons de la première ligne du groupe Analyses du ruban lancent directement une analyse sur la table affichée, sans passer par **Choose an Analysis** : régression non linéaire, régression linéaire simple, test t, ANOVA à un facteur, courbes de survie (Kaplan-Meier) et statistiques descriptives. Un bouton est grisé quand l'analyse ne s'applique pas au type de la table.
+
+## Enregistrer le projet
+
+Un projet Variance s'enregistre dans un seul fichier d'extension **.var**, qui contient toutes ses feuilles : données, analyses avec leurs paramètres, graphes, layouts, feuilles de notes, notes autocollantes, fichiers joints et scripts. Les résultats des analyses sont recalculés à l'ouverture.
+
+### Save et Save As
+
+1. **File › Save** (Ctrl+S), ou le bouton d'enregistrement du groupe Project du ruban. Pour un projet jamais enregistré, Variance ouvre la fenêtre d'enregistrement, comme **Save As…**.
+2. **File › Save As…** (Ctrl+Maj+S) enregistre sous un autre nom ; le nom proposé est « Project.var ». Un nom donné sans extension reçoit .var.
+3. Après l'enregistrement, l'astérisque disparaît de la barre de titre et la barre d'état affiche « Saved » (ou « Saved » suivi du chemin pour **Save As…**).
+
+Le dossier proposé par la fenêtre de fichiers est celui de **Preferences › Folders › Projects** s'il est renseigné et existe ; sinon, celui que choisit le système (en général le dernier utilisé).
+
+L'enregistrement est sûr : Variance écrit d'abord un fichier temporaire, vérifie qu'il se relit, puis seulement remplace l'ancien fichier. Une panne pendant l'enregistrement laisse donc l'ancienne version intacte.
+
+> **Conseil** : le fichier .var est une archive zip contenant manifest.json (application et version du format) et project.json (le projet). Il peut être conservé et archivé tel quel ; une version de Variance refuse avec un message clair un fichier écrit dans un format plus récent qu'elle.
+
+### Autres façons d'enregistrer
+
+Le sous-menu **File › Save Other** regroupe les enregistrements particuliers :
+
+- **Copy of the Project…** : écrit une copie du projet (nom proposé « Copy.var ») ; le projet ouvert garde son nom et son fichier ;
+- **As a Template…** : enregistre un modèle (.vart, voir plus bas) ;
+- **As an Example…** : enregistre un modèle dans le dossier des exemples ; il apparaît ensuite dans la fenêtre Start sous **Recent files, examples and templates** ;
+- **Linked Sheets as a Project…** : écrit les feuilles liées à la feuille active dans un nouveau projet .var, données comprises ;
+- **Linked Sheets as a Method…** : les enregistre comme modèle (leur table, analyses, graphes, layouts et notes rattachées), données vidées ;
+- **Rename File…** : enregistre le projet sous un nouveau nom et supprime l'ancien fichier (pour un projet jamais enregistré, comme **Save As…**).
+
+Le bouton d'enregistrement sous du ruban (à droite du bouton d'enregistrement) ouvre un menu avec **Save As…**, **Save a Copy…** et **Save as Template…**.
+
+## Ouvrir un projet
+
+1. **File › Open…** (Ctrl+O), le bouton d'ouverture du ruban (son menu propose aussi **Open…** et les huit derniers fichiers) ou **Open…** dans la fenêtre Start.
+2. Choisissez le fichier. La fenêtre propose les filtres « Variance project » (.var), « Template » (.vart), « XML exchange files (.xml, .pzfx) » et « All files ».
+3. Si le projet ouvert a des modifications non enregistrées, Variance demande « Discard the unsaved changes of the current project? » : **Save**, **Discard** ou **Cancel**.
+4. Le projet s'ouvre à la place du projet courant ; toutes ses analyses sont recalculées et sa première feuille s'affiche. La barre d'état indique « Opened » suivi du chemin.
+
+Selon le fichier :
+
+- un **.var** s'ouvre avec son nom : **Save** l'enregistre au même endroit ;
+- un modèle **.vart** crée un nouveau projet sans titre, avec la structure du modèle et des tables vides ; le modèle lui-même n'est pas modifié ;
+- un fichier d'échange **.pzfx** ou **.xml** est lu (tables, feuilles de notes, constantes, notes) et donne un projet sans titre, à enregistrer en .var.
+
+Si le projet contient des scripts qui s'exécutent automatiquement à l'ouverture ou à la fermeture, Variance demande d'abord votre accord (fenêtre **Project scripts** : « This project contains scripts that run automatically when it is opened or closed. A script can modify the project and write files. Allow these scripts to run? »). **Yes** les exécute, **Cancel** ouvre le projet sans les exécuter.
+
+Pour ajouter les feuilles d'un autre fichier au projet ouvert au lieu de le remplacer, utilisez **File › Add Sheets from a File…** (projets .var et .vart, fichiers .pzfx et .xml) : les noms et les liens entre feuilles sont conservés, et renommés si besoin.
+
+> **Conseil** : **Tools › Associate .var Files** associe les fichiers .var et .vart à Variance ; un double-clic sur un projet dans l'explorateur de fichiers l'ouvre alors directement.
+
+### Fichiers récents
+
+Variance retient les dix derniers fichiers ouverts ou enregistrés (dans ses préférences) :
+
+- **File › Recent Files** les liste tous (« (none) » si la liste est vide) ;
+- le menu du bouton d'ouverture du ruban montre les huit premiers ;
+- la fenêtre Start montre les six premiers.
+
+### Fermer et quitter
+
+- **File › Close** (Ctrl+W ou Ctrl+F4) ferme le projet et laisse la fenêtre vide ; **File › Close All** fait de même (un seul projet est ouvert à la fois).
+- **File › Quit** (Ctrl+Q) ou la case de fermeture de la fenêtre quittent l'application. S'il y a des modifications non enregistrées, Variance demande « The project has unsaved changes. Quit anyway? » avec **Save**, **Discard** et **Cancel**.
+
+## Les modèles
+
+Un modèle (.vart) est un projet dont les tables ont été vidées : il garde les types et la structure des tables, leurs titres, les analyses avec leurs paramètres, les graphes avec leur mise en forme, les layouts et les feuilles de notes, mais aucune valeur ni aucun résultat. Il sert à refaire la même expérience sur de nouvelles données.
+
+1. Préparez un projet complet (tables, analyses, graphes, layout).
+2. **File › Save Other › As a Template…** (ou **Save as Template…** dans le menu du bouton d'enregistrement sous du ruban) ; le nom proposé est « Template.vart ».
+3. Pour réutiliser le modèle : ouvrez-le (**File › Open…**, filtre « Template »), saisissez ou collez les nouvelles données : analyses et graphes se remplissent. Enregistrez le résultat sous un nouveau nom (.var).
+
+Pour qu'un modèle apparaisse dans la fenêtre Start, enregistrez-le dans le dossier des exemples : c'est ce que fait **File › Save Other › As an Example…**, qui ouvre directement ce dossier (**Preferences › Folders › Templates and examples**, ou par défaut le sous-dossier Examples du dossier de configuration). La fenêtre Start liste aussi les projets .var placés dans ce dossier (avec leurs données).
+
+> **Conseil** : pour refaire un seul ensemble de feuilles liées sur de nouvelles données dans le même projet, utilisez plutôt **Sheet › Linked Sheets › Copy Linked Sheets with an Empty Table…** : les feuilles liées à la feuille active sont dupliquées avec des tables vides (feuilles nommées « New … »), prêtes à recevoir les nouvelles valeurs. Si les nouvelles données sont déjà dans une table, **Sheet › Linked Sheets › Reuse the Analyses and Graphs of Another Table…** y reproduit les analyses et les graphes de l'expérience déjà traitée.
+
+## Sauvegarde automatique et récupération
+
+Variance enregistre régulièrement une copie de secours du projet pour que vous ne perdiez pas votre travail en cas de panne. Les réglages sont dans **Tools › Preferences…**, rubrique **Saving and Printing** :
+
+- **Automatic backup every (minutes, 0 = never)** : intervalle des copies, de 0 (jamais) à 120 minutes ; 5 par défaut ;
+- **Also back up when going to another sheet** : une copie aussi à chaque changement de feuille (décochée par défaut) ;
+- **Offer to recover unsaved work at startup** : propose de récupérer les copies au démarrage (cochée par défaut).
+
+Fonctionnement :
+
+- une copie n'est écrite que si le projet a des modifications non enregistrées ; la barre d'état affiche alors « Backup saved: » suivi du chemin ;
+- la copie s'appelle « nom du projet.autosave.var » (« Untitled.autosave.var » pour un projet jamais enregistré) et se trouve dans le sous-dossier autosave du dossier de configuration de Variance (%APPDATA%\Variance\autosave sous Windows) ;
+- elle est supprimée quand vous enregistrez le projet avec **Save** et quand vous le fermez normalement (fermeture, nouveau projet, ouverture d'un autre projet, sortie de Variance) ;
+- votre fichier .var n'est jamais modifié par la sauvegarde automatique.
+
+Si Variance s'est arrêté brutalement, les copies restent sur le disque. Au démarrage suivant, la fenêtre **Recover Unsaved Work** s'ouvre : « Variance closed while these projects had unsaved changes. Automatic backups were kept: », puis une ligne par copie avec son âge (« 12 min ago », « 3 h ago », « 2 days ago ») et deux boutons :
+
+- **Recover** ouvre la copie comme un nouveau projet sans titre et modifié ; la barre d'état rappelle « Recovered: choose File › Save As to keep this project » ;
+- **Delete** supprime la copie du disque.
+
+**Close** ferme la fenêtre sans rien faire ; les copies restantes seront proposées au prochain démarrage.
+
+> **Attention** : la sauvegarde automatique est un filet de sécurité, pas un enregistrement. Une copie récupérée n'est pas votre fichier : enregistrez-la aussitôt avec **File › Save As…**, en comparant au besoin avec la dernière version enregistrée.
+
+## Annuler et rétablir
+
+Presque toutes les opérations qui modifient le projet s'annulent : saisie et effacement de valeurs, collage, exclusion, changement de format ou de type de table, création ou suppression de feuilles, analyses et leurs paramètres, mise en forme des graphes et des layouts, objets dessinés, étiquettes de couleur, verrouillage des feuilles, notes autocollantes, scripts enregistrés dans le projet.
+
+- **Edit › Undo** (Ctrl+Z, ou Alt+Retour arrière) annule la dernière opération ; le menu en donne le nom, par exemple « Undo Edit cell » ou « Undo New analysis ».
+- **Edit › Redo** (Ctrl+Y, ou Ctrl+Maj+Z) rétablit l'opération annulée.
+- Les boutons du groupe Edit du ruban font de même ; leur info-bulle nomme l'opération.
+
+Règles utiles :
+
+- l'historique garde les 100 dernières opérations ; il est vidé quand vous ouvrez un projet, en créez un nouveau ou fermez le projet ;
+- une analyse et le graphe qu'elle crée s'annulent en une seule fois ; les modifications répétées d'un même réglage sur les mêmes feuilles, à moins d'une seconde et demie d'intervalle (frappe dans une note autocollante, glissement d'un curseur), forment une seule étape ;
+- annuler la suppression d'une feuille la restaure et l'affiche ; après une annulation, les analyses concernées sont recalculées ;
+- pendant la frappe dans une cellule ou dans un champ de texte, Ctrl+Z agit sur ce texte ; validez (Entrée) ou quittez le champ (Échap) pour annuler des opérations du projet ;
+- ne s'annulent pas : les préférences, l'affichage (zoom, panneaux, thème, largeur des colonnes) et les opérations sur les fichiers (enregistrement, export, impression).
+
+## Premier parcours complet : deux groupes, de la table au PDF
+
+Ce parcours enchaîne toutes les étapes d'un travail réel sur les données d'exemple **Two groups (t test)** : un niveau d'expression mesuré chez 12 souris sauvages (« Wild type ») et 10 souris knock-out (« Knock-out »). Question posée : le niveau moyen diffère-t-il entre les deux génotypes ? Comptez une dizaine de minutes. Les valeurs étant fixes, vous devez obtenir exactement les résultats indiqués.
+
+### Étape 1 — Créer la table
+
+1. Ouvrez la fenêtre Start (au démarrage, ou Ctrl+N).
+2. Cliquez **One factor**.
+3. Choisissez **an example**, puis **Two groups (t test)**.
+4. Laissez **Also draw its graph** cochée et cliquez **Create**.
+
+La table « Table 1 » contient deux jeux de données :
+
+| Jeu | Valeurs |
+|---|---|
+| A : Wild type (n = 12) | 5.584, 5.303, 5.128, 4.836, 5.718, 5.605, 5.206, 5.238, 5.235, 4.432, 5.348, 5.378 |
+| B : Knock-out (n = 10) | 6.222, 7.028, 6.113, 6.26, 5.928, 7.277, 6.778, 7.058, 7.034, 5.578 |
+
+### Étape 2 — Regarder les données
+
+1. Cliquez **Graphs › Table 1** dans le navigateur.
+2. Le graphe **Dot plot** montre chaque souris par un point, avec la moyenne et l'écart type (SD) de chaque groupe. Regardez-le avant toute analyse : valeurs aberrantes, asymétrie, dispersions très différentes ?
+3. Double-cliquez le titre de l'axe Y (« Value ») et remplacez-le, par exemple par « Expression (u.a.) » ; Entrée valide.
+
+Ici, les deux nuages se recouvrent peu ; la dispersion paraît un peu plus grande chez les knock-out.
+
+### Étape 3 — Lancer le test t
+
+1. Cliquez le bouton **Analyze** du ruban (groupe Analyses). La fenêtre **Choose an Analysis** s'ouvre sur la table « Table 1 » (depuis un graphe, c'est sa table qui est proposée), avec les deux jeux de données cochés.
+2. Dans **Compare Groups**, cliquez **Two-Group Comparisons**, puis **OK**.
+3. Dans la fenêtre **Two-Group Comparisons – settings**, onglet **Experimental Design**, vérifiez : **Unpaired** (les souris des deux groupes sont différentes) ; **Gaussian: parametric test** ; **Unpaired t test (equal SDs)** ; **First column (A)** = Wild type ; **Second column (B)** = Knock-out.
+4. Onglet **Options** : **Two-tailed**, **Confidence level (%)** = 95, **Significance level (alpha)** = 0.05. Cliquez **OK**.
+
+La feuille « Table 1 – Two-Group Comparisons » s'affiche dans la section **Results**.
+
+### Étape 4 — Lire les résultats
+
+L'onglet **Results** donne :
+
+| Ligne affichée | Valeur | Ce qu'elle signifie |
+|---|---|---|
+| P value | <0.0001 | probabilité d'observer une différence au moins aussi grande si les moyennes des deux populations étaient égales |
+| Significance code | `****` | `*` P < 0,05 ; `**` P < 0,01 ; `***` P < 0,001 ; `****` P < 0,0001 ; ns sinon |
+| Difference significant at α = 0.05 | Yes | P est inférieur au seuil alpha choisi |
+| t | 6.391 | statistique t |
+| df | 20 | degrés de liberté (12 + 10 − 2) |
+| Mean of column A (Wild type) | 5.251 | moyenne du groupe A |
+| Mean of column B (Knock-out) | 6.528 | moyenne du groupe B |
+| Difference between means (B - A) | 1.277 | différence B − A |
+| SEM of the difference | 0.1998 | erreur standard de la différence |
+| 95% CI | 0.86 to 1.693 | intervalle de confiance à 95 % de la différence |
+| R squared (eta squared) | 0.6713 | part de la variance totale expliquée par le groupe |
+| F | 2.74 | rapport des variances (la plus grande sur la plus petite) |
+| DFn | 9 | degrés de liberté de la plus grande variance |
+| DFd | 11 | degrés de liberté de la plus petite variance |
+| P value (du test F) | 0.1183 | test de l'égalité des variances |
+| Sample size, column A / column B | 12 / 10 | effectifs analysés |
+
+Vous pouvez retrouver le t à la main à partir de l'onglet **Descriptive statistics** (écarts types 0,3494 et 0,5784) :
+
+```
+variance commune  s²p = [(nA − 1)·sA² + (nB − 1)·sB²] / (nA + nB − 2)
+                      = (11 × 0,34943² + 9 × 0,57837²) / 20
+                      = (1,34311 + 3,01062) / 20 = 0,217687
+erreur standard   SE  = √(s²p × (1/nA + 1/nB)) = √0,217687 × √(1/12 + 1/10)
+                      = 0,466568 × 0,428174 = 0,199773
+statistique t     t   = (6,5276 − 5,2509) / 0,199773 = 1,276683 / 0,199773 = 6,391
+degrés de liberté ddl = 12 + 10 − 2 = 20
+IC à 95 %         1,2767 ± t(0,975 ; 20) × SE = 1,2767 ± 2,08596 × 0,199773
+                      = 1,2767 ± 0,4167, soit 0,860 à 1,693
+```
+
+La valeur exacte de P (bilatérale) est 3,1 × 10⁻⁶ ; Variance l'affiche « <0.0001 » avec le style de P standard.
+
+L'onglet **Residuals** vérifie la normalité des résidus (chaque valeur moins la moyenne de son groupe) : D'Agostino-Pearson K2 = 0,966 (P = 0,6169), Anderson-Darling A2* = 0,254 (P = 0,7316), Shapiro-Wilk W = 0,968 (P = 0,6642) ; la ligne « Passed normality test (alpha = 0.05)? » répond Yes pour les trois. La table de sortie **⊞ Residuals: QQ plot** permet de tracer le graphe quantile-quantile des résidus (bouton **Plot These Results**).
+
+Interprétation prudente :
+
+- la moyenne des knock-out dépasse celle des sauvages de 1,28 unité ; l'intervalle de confiance à 95 % (0,86 à 1,69) indique les valeurs de la vraie différence compatibles avec les données, sous les hypothèses du test (échantillons indépendants, populations gaussiennes de même écart type) ;
+- le test F ne montre pas de différence significative entre les variances (P = 0,12), mais cela ne prouve pas qu'elles sont égales : l'écart type des knock-out est 1,66 fois celui des sauvages. Le test de Welch, qui ne suppose pas l'égalité des écarts types (option **Welch's t test (unequal SDs)**, à choisir de préférence avant de voir les données), donne t = 6,112, ddl = 14,23, P < 0,0001 et un IC à 95 % de 0,8294 à 1,724 : la conclusion ne change pas ;
+- les tests de normalité ne détectent pas d'écart à la normalité, mais avec 22 valeurs ils ont peu de puissance : ils ne démontrent pas que les données sont gaussiennes ;
+- un P très petit dit que la différence est peu compatible avec l'hypothèse nulle, pas que l'effet est grand ni qu'il a une importance biologique : c'est l'intervalle de confiance qui renseigne sur la taille de l'effet.
+
+Le détail des calculs, des hypothèses et des variantes du test t est dans le chapitre « Comparer des groupes » du tutoriel de statistiques.
+
+### Étape 5 — Montrer la comparaison sur le graphe
+
+1. Revenez au graphe (**Graphs › Table 1**).
+2. **Objects › Significance Brackets…** (ou, dans le groupe Annotate du ruban, le bouton des comparaisons puis **Significance Brackets…**).
+3. Dans la fenêtre **Significance Brackets** : **Comparisons from:** « Table 1 – Two-Group Comparisons » ; sous **Comparisons to plot:**, la comparaison « Wild type vs. Knock-out » est cochée, avec son P ; **Show:** **Asterisks** (ou **P values**, précédées du préfixe de **Prefix of P values:**) ; **Font size:** 10 pt ; **Brackets:** 1 pt. Cliquez **OK**.
+
+Un crochet portant `****` relie les deux groupes. Il suit l'analyse : si les données changent, l'annotation change aussi.
+
+### Étape 6 — Mettre en page
+
+1. **Sheet › New Layout…** ouvre la fenêtre **Arrange Graphs on a Layout**.
+2. Tous les graphes du projet sont cochés ; ici il n'y en a qu'un. Laissez **Rows** = 1 et **Columns** = 1 ; **Landscape** est décochée (page en portrait).
+3. Cliquez **Create layout**. La feuille « Layout » apparaît dans la section **Layouts** et montre la page avec le graphe.
+
+Pour placer d'autres graphes, glissez-les depuis le navigateur sur la page, ou utilisez **Format › Graph Grid…** (voir le chapitre « Layouts, résultats et feuilles de notes »).
+
+### Étape 7 — Exporter
+
+1. Avec le layout affiché, cliquez le bouton **Export…** au-dessus de la page (ou **File › Export › This Sheet…**, Ctrl+Maj+E).
+2. Dans la fenêtre **Export**, laissez **Format** sur **PDF — vector, for publications** et **Color model** sur **Color (RGB)**.
+3. Cliquez **Export…**, choisissez le dossier (le nom proposé est « Layout.pdf ») et enregistrez. La barre d'état confirme « Exported » suivi du chemin.
+
+Pour une revue qui demande une image TIFF : **Format** = **TIFF — raster, for journals**, **Resolution (dpi):** 300 ou 600, **TIFF compression** = **LZW**, et **Color model** = **CMYK (TIFF)** si la revue l'exige. Les options d'export sont détaillées au chapitre « Importer, exporter, imprimer ».
+
+### Étape 8 — Enregistrer
+
+Appuyez sur Ctrl+S. Le projet n'ayant pas encore de nom, la fenêtre d'enregistrement s'ouvre : nommez-le, par exemple « Deux groupes.var ». Table, graphe, analyse, annotation et layout sont enregistrés ensemble ; à la réouverture, l'analyse est recalculée.
+
+### Rédiger le résultat
+
+Une phrase type pour la partie Résultats :
+
+> **Conseil** : « Le niveau d'expression était plus élevé chez les souris knock-out (6,53 ± 0,58, moyenne ± SD, n = 10) que chez les souris sauvages (5,25 ± 0,35, n = 12) ; différence des moyennes 1,28 (IC à 95 % 0,86 à 1,69 ; test t de Student non apparié, bilatéral : t(20) = 6,39, P < 0,0001). » Dans les méthodes, précisez le test (non apparié, variances supposées égales ou correction de Welch), le caractère bilatéral, le seuil alpha et la version de Variance.
+
+### Variante : trois groupes et une ANOVA
+
+Refaites le parcours avec l'exemple **Three groups (one-way ANOVA)** (« Control », « Treated A », « Treated B », 8 valeurs chacun) et l'analyse **One-Way ANOVA** avec ses options par défaut. Vous devez obtenir : F = 92,12 avec 2 et 21 degrés de liberté, P < 0,0001, R² = 0,8977 ; test de Brown-Forsythe de l'égalité des variances F = 0,805 (2, 21), P = 0,4604 ; comparaisons multiples de Tukey : Control vs. Treated A, différence −6,905 (IC à 95 % −10,23 à −3,576, P ajusté = 0,0001), Control vs. Treated B, −17,78 (−21,11 à −14,45, P < 0,0001), Treated A vs. Treated B, −10,88 (−14,2 à −7,546, P < 0,0001). L'onglet **Compact letter display** attribue les lettres a, b et c (trois groupes tous différents) ; **Objects › Compact Letter Display…** les place sur le graphe.
+
+## Erreurs fréquentes
+
+- **Choisir un type de table qui ne correspond pas à la question.** Le type de table détermine les analyses proposées : deux groupes à comparer vont dans une table **One factor**, pas **XY** ; des effectifs (comptages) croisés vont dans une table **Contingency**. Une analyse grisée dans **Choose an Analysis** signale le plus souvent ce problème. Le type se change après coup dans **Format › Table Type and Format…**.
+- **Saisir des données appariées dans des lignes différentes.** Pour un test apparié, les deux mesures d'un même sujet doivent être sur la même ligne ; choisissez **Paired or repeated measures: one subject per row** dans la fenêtre Start.
+- **Taper des nombres qui restent du texte.** Une unité (« 12 mg »), deux séparateurs décimaux ou une lettre font d'une valeur un texte, affiché en rouge et ignoré par les analyses. Corrigez-le dans la cellule.
+- **Lire « 1,234 » comme mille deux cent trente-quatre.** La virgule seule est lue comme séparateur décimal : « 1,234 » vaut 1,234. Saisissez les milliers sans séparateur (1234) ou avec une espace (1 234).
+- **Oublier d'enregistrer.** La sauvegarde automatique ne remplace pas **File › Save** : une copie de secours est supprimée quand le projet est fermé normalement, et elle n'est écrite que toutes les 5 minutes par défaut.
+- **Remplacer le projet sans le vouloir.** **File › New Project** et **File › Open…** remplacent le projet ouvert (après confirmation s'il est modifié). Pour ajouter une table, utilisez **File › New Table…** ; pour ajouter les feuilles d'un autre fichier, **File › Add Sheets from a File…**.
+- **Annuler au mauvais moment.** Pendant la frappe dans une cellule, Ctrl+Z agit sur le texte de la cellule ; validez d'abord pour annuler une opération du projet.
+- **Conclure trop vite.** Un P > 0,05 n'établit pas l'absence de différence, un P < 0,05 ne dit rien de la taille de l'effet ; regardez toujours l'intervalle de confiance et le graphe des données.
+
+## Pour aller plus loin
+
+- Chapitre « L'interface » : menus, ruban, navigateur, Inspector, barre d'état, raccourcis et préférences.
+- Chapitre « Les tables de données » : les huit types de tables et la saisie en détail.
+- Chapitre « Les graphes » : types de graphes et mise en forme.
+- Tutoriel de statistiques, chapitres « Choisir une analyse » et « Comparer des groupes ».
+
+Références :
+
+- Motulsky H. *Intuitive Biostatistics: A Nonmathematical Guide to Statistical Thinking*, 4e éd. Oxford University Press, 2018.
+- Zar JH. *Biostatistical Analysis*, 5e éd. Pearson Prentice Hall, 2010.

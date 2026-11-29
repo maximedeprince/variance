@@ -1,0 +1,27 @@
+[package]
+name = "variance"
+description = "Variance desktop application (biostatistics and scientific graphing)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "variance"
+path = "src/main.rs"
+
+[dependencies]
+variance-engine.workspace = true
+eframe.workspace = true
+egui.workspace = true
+egui_extras.workspace = true
+rfd.workspace = true
+arboard.workspace = true
+serde_json.workspace = true
+cpal.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

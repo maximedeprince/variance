@@ -1,0 +1,30 @@
+# Configuration of cargo-about (https://github.com/EmbarkStudios/cargo-about), run by the
+# "Windows build" workflow (.github/workflows/windows.yml): it writes the license texts of
+# every crate compiled into the executables to THIRD-PARTY-LICENSES.html, shipped with them.
+# To run it locally:
+#
+#   cargo install --locked cargo-about --features cli
+#   cargo about generate about.hbs -o THIRD-PARTY-LICENSES.html
+
+accepted = [
+  "Apache-2.0",
+  "MIT",
+  "MIT-0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "BSL-1.0",
+  "ISC",
+  "Zlib",
+  "Unicode-3.0",
+  "CC0-1.0",
+  "Unlicense",
+  "0BSD",
+  # Fonts embedded by egui.
+  "OFL-1.1",
+  "Ubuntu-font-1.0",
+]
+targets = ["x86_64-pc-windows-msvc"]
+ignore-build-dependencies = true
+ignore-dev-dependencies = true
+# Variance's own crates (publish = false) are not listed.
+private = { ignore = true }
