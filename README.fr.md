@@ -266,6 +266,12 @@ enchaînent imports, analyses et exports, simulations de Monte Carlo comprises. 
 `variance-cli` fait les mêmes traitements sans interface (voir
 [Ligne de commande](#ligne-de-commande)).
 
+## Développement et validation
+
+Une grande partie du code de Variance a été générée avec l’aide de l’IA. Le projet vise à maintenir un code source lisible et documenté pour permettre aux personnes qui contribuent au projet ou relisent le code d’examiner l’implémentation des analyses.
+
+Les résultats d’un logiciel scientifique doivent pouvoir être vérifiés de manière indépendante. La suite de tests de Variance compare ses résultats à ceux de R. La fonction **Check in R** exporte les données analysées et un script qui relance l’analyse et indique les versions de R et des paquets utilisés. Les signalements d’écarts sont les bienvenus. Un jeu de données minimal et les paramètres de l’analyse aident à reproduire et à examiner ces écarts.
+
 ## Validé contre R
 
 Variance est vérifié par un banc de test différentiel (`crates/variance-validate`). Des

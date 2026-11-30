@@ -255,6 +255,12 @@ binary with accent- and case-insensitive search.
 
 ---
 
+## Development and validation
+
+A substantial portion of Variance’s code was generated with AI assistance. The project aims to keep its source code readable and documented so that contributors and reviewers can inspect how analyses are implemented.
+
+Scientific software needs to produce results that others can check independently. Variance’s test suite compares results against R, and **Check in R** exports the analyzed data and a script that reruns the analysis and records the R and package versions used. Reports of discrepancies are welcome. A minimal dataset and the analysis settings help contributors reproduce and investigate them.
+
 ## Validated Against R
 
 Variance is continuously checked by a dedicated differential validation suite
