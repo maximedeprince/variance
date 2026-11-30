@@ -170,6 +170,8 @@ Tests non paramétriques :
      lognormale non appariée) ;
    - « Unpaired nonparametric test » : « Mann-Whitney test (ranks) » ou
      « Kolmogorov-Smirnov test (distributions) » ;
+   - « Mann-Whitney: apply continuity correction », décochée par défaut, s'applique
+     uniquement à l'approximation normale ;
    - « Wilcoxon: handle zero differences with Pratt's method » (case à cocher, décochée par
      défaut) ;
    - « First column (A) » et « Second column (B) » : les deux jeux de données comparés. Si le
@@ -276,8 +278,7 @@ La corrélation de l'appariement est calculée sur les logarithmes.
    sous H0 (tous les arrangements des rangs équiprobables) est calculée par récurrence ;
    bilatéral P = min(1 ; 2·min[Prob(U_A ≤ u_A), Prob(U_A ≥ u_A)]) ; « second group greater »
    P = Prob(U_A ≤ u_A) ; « second group smaller » P = Prob(U_A ≥ u_A).
-4. Sinon, **approximation normale** avec correction des ex æquo, sans correction de
-   continuité :
+4. Sinon, **approximation normale** avec correction des ex æquo :
 
 ```
 E(U_A)   = n_A · n_B / 2
@@ -286,6 +287,9 @@ z        = (U_A − E(U_A)) / √Var(U_A)
 ```
 
 où la somme porte sur les groupes d'ex æquo (t = nombre de valeurs égales dans un groupe).
+Avec la correction de continuité, le numérateur se rapproche de zéro de 0,5 pour un test
+bilatéral (zéro reste zéro). Pour un test unilatéral, on ajoute 0,5 pour « second group
+greater » ou on soustrait 0,5 pour « second group smaller ».
 
 « Difference: Actual (B - A) » est la différence des médianes. « Hodges-Lehmann difference »
 est la médiane des n_A·n_B différences b_j − a_i. Son intervalle de confiance s'obtient en

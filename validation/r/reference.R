@@ -324,7 +324,7 @@ ref_ttest <- function(case) {
         N <- nA + nB
         if (nA * nB / 12 * ((N + 1) - tie_term(all) / (N * (N - 1))) <= 0) stop("all values are identical")
       }
-      v$p <- wilcox.test(b, a, alternative = alt, exact = exact, correct = FALSE)$p.value
+      v$p <- wilcox.test(b, a, alternative = alt, exact = exact, correct = isTRUE(p$continuity))$p.value
       v$exact <- as.numeric(exact); v$rank_sum_a <- ra; v$rank_sum_b <- rb; v$u <- u
       v$median_a <- median(a); v$median_b <- median(b); v$median_diff <- median(b) - median(a)
       if (nA * nB <= 4e6) {

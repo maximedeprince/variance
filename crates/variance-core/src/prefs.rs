@@ -130,6 +130,8 @@ pub struct Preferences {
     pub analysis_defaults: Vec<(String, crate::params::ParamSet)>,
     /// The guide is read in English (in French otherwise).
     pub guide_english: bool,
+    /// Generate R verification scripts with French comments (English by default).
+    pub r_script_french: bool,
     /// Default folder for scripts.
     pub script_folder: String,
     /// Default folder for templates and examples.
@@ -249,6 +251,7 @@ impl Default for Preferences {
             recent_analyses: Vec::new(),
             analysis_defaults: Vec::new(),
             guide_english: false,
+            r_script_french: false,
             script_folder: String::new(),
             template_folder: String::new(),
         }

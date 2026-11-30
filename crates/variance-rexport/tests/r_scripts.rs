@@ -18,7 +18,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use variance_core::Project;
 use variance_rexport::{Export, Lang, Options, Request, export};
-use variance_validate::case::{Case, Outcome};
+use variance_validate::case::{Case, Outcome, TableSpec};
 use variance_validate::num::Num;
 use variance_validate::{compare, extract, generator, rbridge, runner, tables};
 
@@ -34,6 +34,31 @@ struct Prepared {
 
 fn env_usize(name: &str, default: usize) -> usize {
     std::env::var(name).ok().and_then(|v| v.parse().ok()).unwrap_or(default)
+}
+
+/// The reported three-per-group example and a tied variant that exercises the correction.
+fn mann_whitney_cases() -> impl Iterator<Item = Case> {
+    [("exact", 1_000_001.0), ("ties", 1_000_000.0)].into_iter().map(|(shape, middle)| Case {
+        id: format!("ttest-mann-whitney-regression-{shape}"),
+        analysis: "ttest".into(),
+        variant: "Mann-Whitney with continuity correction enabled".into(),
+        shape: shape.into(),
+        seed: 0,
+        source: "regression".into(),
+        table: TableSpec::Column {
+            columns: vec![
+                vec![Some(1.0), Some(2.0), Some(3.0)],
+                vec![Some(1_000_000.0), Some(middle), Some(1_000_002.0)],
+            ],
+            titles: Vec::new(),
+        },
+        params: [
+            ("distribution".into(), "nonparametric".into()),
+            ("continuity".into(), true.into()),
+        ]
+        .into(),
+        certified: BTreeMap::new(),
+    })
 }
 
 /// Exports one case, or says why it is not exported.
@@ -233,10 +258,13 @@ fn exported_scripts_reproduce_variance_results_in_r() {
     std::fs::create_dir_all(&root).expect("cannot create target/rexport-test");
 
     let suite = only.as_ref().map_or_else(|| variance_rexport::COVERED.join(","), |o| o.join(","));
-    let cases: Vec<Case> = generator::generate(&suite, seed, count)
+    let mut cases: Vec<Case> = generator::generate(&suite, seed, count)
         .into_iter()
         .filter(|c| !SKIPPED_SHAPES.contains(&c.shape.as_str()))
         .collect();
+    if suite.split(',').any(|id| id == "ttest") {
+        cases.extend(mann_whitney_cases());
+    }
     assert!(!cases.is_empty(), "no case generated");
     let started = std::time::Instant::now();
     let (has_lme4, has_survival, has_nlme) = packages(&rscript);

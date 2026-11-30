@@ -165,6 +165,8 @@ Nonparametric tests:
      option);
    - "Unpaired nonparametric test": "Mann-Whitney test (ranks)" or
      "Kolmogorov-Smirnov test (distributions)";
+   - "Mann-Whitney: apply continuity correction" is unchecked by default and affects only
+     the normal approximation;
    - "Wilcoxon: handle zero differences with Pratt's method" (check box, unchecked by
      default);
    - "First column (A)" and "Second column (B)": the two data sets compared. If the choice is
@@ -272,7 +274,7 @@ computed on the logarithms.
    distribution of U_A (all arrangements of the ranks equally likely) is computed by
    recursion; two-tailed P = min(1, 2·min[Prob(U_A ≤ u_A), Prob(U_A ≥ u_A)]); "second group
    greater" P = Prob(U_A ≤ u_A); "second group smaller" P = Prob(U_A ≥ u_A).
-4. Otherwise, **normal approximation** with tie correction, without continuity correction:
+4. Otherwise, **normal approximation** with tie correction:
 
 ```
 E(U_A)   = n_A · n_B / 2
@@ -281,6 +283,9 @@ z        = (U_A − E(U_A)) / √Var(U_A)
 ```
 
 where the sum runs over the groups of ties (t = number of equal values in a group).
+With continuity correction enabled, the numerator moves 0.5 toward zero for a two-tailed
+test (zero stays zero). For a one-tailed test, add 0.5 for "second group greater" or subtract
+0.5 for "second group smaller".
 
 "Difference: Actual (B - A)" is the difference between medians. "Hodges-Lehmann difference"
 is the median of the n_A·n_B differences b_j − a_i. Its confidence interval is obtained by

@@ -174,9 +174,12 @@ Le bouton **Check in R…** d'une feuille de résultats ouvre un dialogue propos
   affiche directement dans Variance le tableau comparatif ainsi que le verdict.
 - **Open in R / RStudio** — écrit le script `.R` commenté et le `.csv` dans un dossier temporaire
   et ouvre le script dans votre éditeur R par défaut.
-- **Save script & data…** — enregistre le script R (en français ou en anglais selon la langue du
-  guide) et les données analysées (CSV) dans le dossier de votre choix (archivage, matériel
+- **Save script & data…** — enregistre le script R et les données analysées (CSV)
+  dans le dossier de votre choix (archivage, matériel
   supplémentaire d'un article).
+
+Les scripts sont en anglais par défaut. Utilisez **Script language** pour changer la langue.
+Après la comparaison, le script affiche les versions de R et des paquets via `sessionInfo()`.
 
 ![Barre d'une feuille de résultats avec le bouton Check in R…, qui exporte les données analysées (CSV) et un script R commenté qui refait l'analyse avec les mêmes options et compare chaque résultat à celui de Variance](docs/images/readme/check-in-r.png)
 

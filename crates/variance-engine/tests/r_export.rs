@@ -14,8 +14,11 @@ fn demo_results_are_checked_in_r() {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let mut scripts = Vec::new();
-    for (lang_english, suffix) in [(false, "fr"), (true, "en")] {
-        s.prefs.guide_english = lang_english;
+    for (french, suffix, header) in
+        [(false, "en", "Variance — checking in R"), (true, "fr", "Variance — vérification dans R")]
+    {
+        s.prefs.r_script_french = french;
+        s.prefs.guide_english = french;
         for id in s.sheets(SheetKind::Results) {
             let analysis = s.project.sheet(id).unwrap().as_results().unwrap().analysis.clone();
             match s.r_export_check(id) {
@@ -23,7 +26,9 @@ fn demo_results_are_checked_in_r() {
                     let path = dir.join(format!("{analysis}-{}-{suffix}.R", id.0));
                     let data = s.export_r(id, &path).expect("export for R");
                     let script = std::fs::read_to_string(&path).unwrap();
+                    assert!(script.contains(header), "{analysis}: wrong script language");
                     assert!(script.contains("check("), "{analysis}: no comparison in the script");
+                    assert!(script.ends_with("print(utils::sessionInfo())\n"));
                     assert!(data.exists(), "{analysis}: no data file");
                     assert_eq!(data.extension().unwrap(), "csv");
                     scripts.push((analysis, path));
@@ -95,7 +100,11 @@ fn run_r_script_executes_temp_export_and_parses_comparison() {
         })
         .expect("demo has a one-way ANOVA results sheet");
     let (script_path, data_path) = s.export_r_to_temp(id).expect("temp R export");
-    assert!(script_path.exists());
+    let export = s
+        .prepare_r_export(id, &script_path.file_name().unwrap().to_string_lossy())
+        .expect("R script preview");
+    assert!(export.script.contains("Variance — checking in R"));
+    assert_eq!(std::fs::read_to_string(&script_path).unwrap(), export.script);
     assert!(data_path.exists());
     let Some(rscript) = variance_engine::system::find_rscript() else {
         eprintln!("Rscript not found: live run_r_script check skipped");
@@ -110,6 +119,7 @@ fn run_r_script_executes_temp_export_and_parses_comparison() {
     assert!(run.all_agree(), "expected full agreement, got {:?}", run.rows);
     assert!(run.rows.len() >= 10, "expected >= 10 compared quantities, got {}", run.rows.len());
     assert!(run.format_tsv().starts_with("Quantity\tVariance\tR\tAgreement\n"));
+    assert!(run.stdout.contains("R version "), "session information missing: {}", run.stdout);
     if let Some(dir) = script_path.parent() {
         let _ = std::fs::remove_dir_all(dir);
     }

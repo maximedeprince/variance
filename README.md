@@ -187,6 +187,9 @@ verification dialog with three workflows:
 - **Save script & data…** — exports the commented R script (English or French) and exact analyzed
   `.csv` data to a folder of your choice for archiving or publication supplementary materials.
 
+Scripts use English by default. Set **Script language** in the dialog to change it. The script
+prints `sessionInfo()` after the comparison to record the R and package versions used.
+
 ![Results sheet toolbar highlighting the Check in R button](docs/images/readme/check-in-r.png)
 
 ```text

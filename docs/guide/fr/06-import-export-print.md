@@ -264,9 +264,9 @@ Un relecteur, un co-auteur ou vous-même pouvez vouloir confirmer un résultat a
 
 1. Ouvrez la feuille de résultats à vérifier.
 2. Cliquez sur **Check in R…**, dans la barre de titre de la feuille, à droite d'**Export…**.
-3. Un sélecteur de fichier s'ouvre avec le filtre **R script** et un nom formé sur celui de la feuille (« Table 1 – Two-Group Comparisons.R », par exemple). Choisissez le dossier et le nom, puis validez.
+3. Dans la fenêtre, **Script language** permet de choisir la langue des commentaires. L'anglais est sélectionné par défaut et Variance mémorise votre choix. Pour exporter les fichiers, cliquez sur **Save script & data…**, choisissez le dossier et le nom, puis validez.
 
-Variance écrit deux fichiers dans ce dossier : le **script** (`.R`) et le **fichier de données**, de même nom avec l'extension `.csv`. La barre d'état indique leurs deux chemins. Les commentaires du script sont rédigés dans la langue choisie pour ce guide (bouton **FR | EN** du guide) ; les libellés des résultats restent ceux de l'interface, en anglais, pour que vous les retrouviez dans Variance.
+Variance écrit le **script** (`.R`) et le **fichier de données** de même nom avec l'extension `.csv`. Les libellés des résultats correspondent à ceux de l'interface. Après la comparaison, le script utilise `sessionInfo()` pour indiquer la version de R et celles des paquets chargés pendant l'exécution. Si vous lancez le script depuis Variance, ces informations apparaissent dans l'onglet **R output**.
 
 Si l'analyse ou l'une de ses options n'est pas couverte, une fenêtre **Check in R** le dit avant tout choix de fichier, par exemple « The R export does not cover this analysis yet (ROC Curve). », suivi de la liste des analyses couvertes (voir plus bas).
 

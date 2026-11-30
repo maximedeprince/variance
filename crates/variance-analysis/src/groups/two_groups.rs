@@ -68,6 +68,20 @@ pub(super) fn ttest_params() -> Vec<ParamSpec> {
                 ],
             },
         ),
+        ParamSpec {
+            help: "Applies to the normal approximation only. Variance uses an exact P value when both samples have at most 50 values and all ranks are distinct.",
+            ..ParamSpec::new(
+                "continuity",
+                "Mann-Whitney: apply continuity correction",
+                "Experimental Design",
+                ParamKind::Bool(false),
+            )
+            .disabled_when(&[
+                ("design", &["paired"]),
+                ("distribution", &["normal", "lognormal"]),
+                ("nonparam", &["ks"]),
+            ])
+        },
         ParamSpec::new(
             "pratt",
             "Wilcoxon: handle zero differences with Pratt's method",
@@ -285,10 +299,18 @@ impl<'a> TwoGroups<'a> {
             tab.row("Kolmogorov-Smirnov D", vec![num(r.statistic)]);
             tab.row("Difference between medians (B - A)", vec![num(r.median_difference)]);
         } else {
-            let r = nonparam::mann_whitney(&ga.values, &gb.values, tail, conf)?;
+            let continuity = input.params.bool("continuity", false);
+            let r = nonparam::mann_whitney_with_correction(
+                &ga.values, &gb.values, tail, conf, continuity,
+            )?;
             tab.header("Mann Whitney test");
             self.summarize_p(tab, r.p);
-            tab.row("P value method", vec![txt(if r.exact { "Exact" } else { "Approximate" })]);
+            let method = match (r.exact, continuity) {
+                (true, _) => "Exact",
+                (false, true) => "Approximate (with continuity correction)",
+                (false, false) => "Approximate",
+            };
+            tab.row("P value method", vec![txt(method)]);
             tab.row("Rank sums (A, B)", vec![txt(format!("{}, {}", r.rank_sums.0, r.rank_sums.1))]);
             tab.row("Mann-Whitney U", vec![num(r.statistic)]);
             tab.header("Difference between medians");

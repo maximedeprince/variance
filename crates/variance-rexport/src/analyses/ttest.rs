@@ -659,19 +659,19 @@ fn wilcoxon_paired(ctx: &Ctx<'_>, s: &mut Script, rows: Rows<'_>, p: Expected) {
 /// Emits the Mann-Whitney rank-sum test and optional Hodges-Lehmann estimate.
 fn mann_whitney(ctx: &Ctx<'_>, s: &mut Script, rows: Rows<'_>, p: Expected) {
     let conf = rnum(ctx.conf());
+    let correct = if ctx.params.bool("continuity", false) { "TRUE" } else { "FALSE" };
     s.section("Test de Mann-Whitney", "Mann-Whitney test");
     s.note(
         "Test de la somme des rangs (wilcox.test). Variance calcule la P exacte quand il n'y \
          a pas d'ex aequo et que chaque groupe a au plus 50 valeurs ; sinon l'approximation \
-         normale corrigée des ex aequo, sans correction de continuité (correct = FALSE).",
+         normale ajustée pour les ex aequo. Le réglage correct s'applique à l'approximation.",
         "Rank sum test (wilcox.test). Variance computes the exact P value when there are no \
          ties and each group has at most 50 values; otherwise the normal approximation \
-         corrected for ties, without continuity correction (correct = FALSE).",
+         adjusted for ties. The correct setting applies to the approximation.",
     );
     s.code(&format!(
         "na <- length(a); nb <- length(b)\nexact <- !anyDuplicated(c(a, b)) && na <= 50 && nb <= \
-         50\ntest <- wilcox.test(b, a, alternative = \"{}\", exact = exact, correct = \
-         FALSE)\nprint(test)",
+         50\ntest <- wilcox.test(b, a, alternative = \"{}\", exact = exact, correct = {correct})\nprint(test)",
         ctx.alternative()
     ));
     s.note(
