@@ -303,10 +303,10 @@ impl Session {
             .ok_or_else(|| other("The data analysed by this sheet no longer exist."))?;
         let input_name = self.project.sheet(r.input).map_or_else(String::new, |s| s.name.clone());
         let opts = variance_rexport::Options {
-            lang: if self.prefs.guide_english {
-                variance_rexport::Lang::En
-            } else {
+            lang: if self.prefs.r_script_french {
                 variance_rexport::Lang::Fr
+            } else {
+                variance_rexport::Lang::En
             },
             script_file: script_file.to_string(),
             data_file: variance_rexport::data_file_name(script_file),
@@ -350,8 +350,8 @@ impl Session {
 
     /// Exports a results sheet for R: a commented R script that redoes the analysis with the
     /// same options and compares its results with Variance's (at `path`), and the data
-    /// analysed, as a CSV file next to it (same name, `.csv`). The comments are in the
-    /// language of the guide. Returns the path of the data file.
+    /// analysed, as a CSV file next to it (same name, `.csv`). The comments use the R script
+    /// language preference. Returns the path of the data file.
     ///
     /// # Errors
     ///

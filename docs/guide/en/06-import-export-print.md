@@ -264,9 +264,9 @@ A reviewer, a co-author or you yourself may want to confirm a result with anothe
 
 1. Open the results sheet to check.
 2. Click **Check in R…**, in the title bar of the sheet, to the right of **Export…**.
-3. A file selector opens with the **R script** filter and a name based on the name of the sheet ("Table 1 – Two-Group Comparisons.R", for example). Choose the folder and the name, then confirm.
+3. In the dialog, **Script language** controls the comments. English is the default, and Variance remembers your choice. To export the files, click **Save script & data…**, choose the folder and name, then confirm.
 
-Variance writes two files in that folder: the **script** (`.R`) and the **data file**, with the same name and the `.csv` extension. The status bar shows both paths. The comments of the script are written in the language chosen for this guide (the guide's **FR | EN** button); the labels of the results stay those of the interface, in English, so that you find them in Variance.
+Variance writes the **script** (`.R`) and the **data file** with the same name and the `.csv` extension. Results labels match the interface. After printing the comparison, the script uses `sessionInfo()` to record the R version and the versions of packages loaded during the run. If you run the script from Variance, you can find this information in the **R output** tab.
 
 If the analysis or one of its options is not covered, a **Check in R** window says so before any file is chosen, for example "The R export does not cover this analysis yet (ROC Curve).", followed by the list of the analyses covered (see below).
 

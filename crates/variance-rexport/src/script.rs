@@ -172,6 +172,15 @@ impl Script {
         self.packages_and_guide_lines(h, &mut out);
         out.append(&mut self.body);
         self.comparison(&mut out);
+        out.extend([
+            String::new(),
+            self.tr(
+                "# Versions de R et des paquets utilisés",
+                "# R and package versions used for this run",
+            )
+            .into(),
+            "print(utils::sessionInfo())".into(),
+        ]);
         let mut s = out.join("\n");
         s.push('\n');
         s

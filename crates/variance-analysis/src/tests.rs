@@ -422,6 +422,51 @@ fn cox_proportional_hazards_test() {
 }
 
 #[test]
+fn mann_whitney_is_exact_for_three_separated_values_per_group() {
+    let mut t = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 2, 3);
+    for r in 0..3 {
+        t.set_number(GridCol::Y(0, 0), r, 1.0 + r as f64);
+        t.set_number(GridCol::Y(1, 0), r, 1_000_000.0 + r as f64);
+    }
+    let mut params = ParamSet::new();
+    params.set_str("distribution", "nonparametric");
+    for continuity in [false, true] {
+        params.set_bool("continuity", continuity);
+        let book = run_id("ttest", &t, params.clone());
+        assert_eq!(value(&book, 0, "Mann-Whitney U", 0), 0.0);
+        assert_eq!(value(&book, 0, "P value", 0), 0.10);
+        assert_eq!(book.lookup(0, "P value method", 0), Some(&ResultValue::Text("Exact".into())));
+    }
+}
+
+#[test]
+fn mann_whitney_continuity_correction_matches_r_for_ties() {
+    let mut t = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 2, 3);
+    for (r, b) in [1_000_000.0, 1_000_000.0, 1_000_001.0].into_iter().enumerate() {
+        t.set_number(GridCol::Y(0, 0), r, 1.0 + r as f64);
+        t.set_number(GridCol::Y(1, 0), r, b);
+    }
+    let mut params = ParamSet::new();
+    params.set_str("distribution", "nonparametric");
+    let uncorrected = run_id("ttest", &t, params.clone());
+    assert!((value(&uncorrected, 0, "P value", 0) - 0.04630159491511).abs() < 1e-12);
+
+    // R wilcox.test(B, A, exact = FALSE, correct = TRUE) for each alternative.
+    params.set_bool("continuity", true);
+    for (tail, expected) in
+        [("two", 0.07652250047506), ("greater", 0.03826125023753), ("less", 0.98658689046023)]
+    {
+        params.set_str("tail", tail);
+        let book = run_id("ttest", &t, params.clone());
+        assert!((value(&book, 0, "P value", 0) - expected).abs() < 1e-12, "{tail}");
+        assert_eq!(
+            book.lookup(0, "P value method", 0),
+            Some(&ResultValue::Text("Approximate (with continuity correction)".into()))
+        );
+    }
+}
+
+#[test]
 fn t_tests_and_anova_test_the_normality_of_their_residuals() {
     for id in ["ttest", "anova1"] {
         let book = run_id(id, &column_table(), ParamSet::new());

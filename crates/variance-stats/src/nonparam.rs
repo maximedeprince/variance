@@ -58,13 +58,30 @@ fn mann_whitney_exact_pmf(n1: usize, n2: usize) -> Vec<f64> {
 }
 
 /// Mann-Whitney U test. Exact P values are used when both samples are small (n ≤ 50)
-/// and there are no ties; otherwise a normal approximation with tie correction.
+/// and there are no ties. Otherwise, the normal approximation adjusts for ties.
 ///
 /// # Errors
 ///
 /// Returns `NotEnoughData` when a group is empty, and `InvalidArgument` when all the values are
 /// identical.
 pub fn mann_whitney(a: &[f64], b: &[f64], tail: Tail, confidence: f64) -> StatsResult<RankTest> {
+    mann_whitney_with_correction(a, b, tail, confidence, false)
+}
+
+/// Mann-Whitney U test with optional continuity correction for the normal approximation.
+/// The exact P value and the Hodges-Lehmann interval are independent of this option.
+///
+/// # Errors
+///
+/// Returns `NotEnoughData` when a group is empty, and `InvalidArgument` when all the values are
+/// identical.
+pub fn mann_whitney_with_correction(
+    a: &[f64],
+    b: &[f64],
+    tail: Tail,
+    confidence: f64,
+    continuity_correction: bool,
+) -> StatsResult<RankTest> {
     let (n1, n2) = (a.len(), b.len());
     if n1 == 0 || n2 == 0 {
         return Err(not_enough("each group needs at least one value"));
@@ -101,7 +118,18 @@ pub fn mann_whitney(a: &[f64], b: &[f64], tail: Tail, confidence: f64) -> StatsR
         if var <= 0.0 {
             return Err(invalid("all values are identical"));
         }
-        let z = (ua - mean_u) / var.sqrt();
+        let centered_u = ua - mean_u;
+        // U_A decreases when B tends to be larger, so "Greater" uses the lower tail.
+        let correction = if continuity_correction {
+            match tail {
+                Tail::Two => centered_u.clamp(-0.5, 0.5),
+                Tail::Greater => -0.5,
+                Tail::Less => 0.5,
+            }
+        } else {
+            0.0
+        };
+        let z = (centered_u - correction) / var.sqrt();
         let p = match tail {
             Tail::Two => crate::p_min1(2.0 * norm_sf(z.abs())),
             Tail::Greater => norm_cdf(z),

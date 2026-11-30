@@ -51,7 +51,7 @@ pub struct CheckInRState {
     input_name: String,
     /// Default `.R` file name (used for temp export and Save dialog).
     script_file: String,
-    /// Generated R script preview (in the guide's language).
+    /// Generated R script preview in the selected script language.
     script_preview: String,
     /// Detected `Rscript` executable, if any.
     rscript: Option<PathBuf>,
@@ -189,6 +189,7 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut CheckInRState) -
             header_bar(ui, st);
             ui.add_space(6.0);
             action_bar(ctx, ui, app, st);
+            script_language(ui, app, st);
             if st.rscript.is_none() {
                 ui.add_space(6.0);
                 missing_r_banner(ui);
@@ -305,6 +306,39 @@ fn action_bar(ctx: &egui::Context, ui: &mut egui::Ui, app: &mut App, st: &mut Ch
             save_script_and_data(app, st);
         }
     });
+}
+
+/// Changes the language for the preview and subsequent runs and exports.
+fn script_language(ui: &mut egui::Ui, app: &mut App, st: &mut CheckInRState) {
+    let current_french = app.session.prefs.r_script_french;
+    let mut french = current_french;
+    ui.add_enabled_ui(!matches!(st.phase, RunPhase::Running(_)), |ui| {
+        ui.horizontal(|ui| {
+            ui.label("Script language");
+            egui::ComboBox::from_id_salt("check_in_r_script_language")
+                .selected_text(if french { "Français" } else { "English" })
+                .show_ui(ui, |ui| {
+                    ui.selectable_value(&mut french, false, "English");
+                    ui.selectable_value(&mut french, true, "Français");
+                });
+        });
+    });
+    if french != current_french {
+        app.session.prefs.r_script_french = french;
+        match app.session.prepare_r_export(st.sheet, &st.script_file) {
+            Ok(export) => {
+                st.script_preview = export.script;
+                st.temp_files = None;
+                st.phase = RunPhase::Idle;
+                st.feedback = None;
+                crate::prefs_store::save(&app.session.prefs);
+            }
+            Err(error) => {
+                app.session.prefs.r_script_french = current_french;
+                st.feedback = Some(error.to_string());
+            }
+        }
+    }
 }
 
 /// Writes temp `.R` + `.csv` and opens the script with the OS default handler.
