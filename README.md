@@ -30,12 +30,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/readme/apercu.png" alt="Variance main window: ribbon toolbar at the top, project navigator on the left, and a four-panel publication layout in the center (dose-response curves, Tukey scatter plot, compact letter bar chart, paired before-after plot)">
+  <img src="docs/images/readme/demo.gif" alt="Variance walkthrough: Start window with Prism/Excel import, structured scientific tables with live Inspector, nonlinear curve fitting, One-Way ANOVA results, 1-click Check in R verification, four-panel publication layout, and dark mode">
 </p>
 
-<p align="center"><sub>The built-in demonstration project (<b>Help › Open the Demo Project</b>): a four-graph layout where every panel stays linked to its data table and analysis.</sub></p>
+<p align="center"><sub>A 15-second tour of the built-in demonstration project (<b>Help › Open the Demo Project</b>): structured tables, nonlinear curve fitting, statistical results with 1-click R verification, multi-panel layouts, and dark mode.</sub></p>
 
-| **8** | **49** | **104** | **46** | **18** | **0** |
+| **8** | **49** | **104** | **46** | **19** | **0** |
 |:-:|:-:|:-:|:-:|:-:|:-:|
 | specialized table types | statistical analyses | built-in equations | graph types | bilingual guide chapters (EN / FR) | discrepancies vs R over 60,062 comparisons |
 
@@ -370,7 +370,7 @@ variance-cli equations                            # print 104-equation library
 ## Documentation
 
 <details>
-<summary><b>Browse all 18 embedded guide chapters (English &amp; French)</b></summary>
+<summary><b>Browse all 19 embedded guide chapters (English &amp; French)</b></summary>
 
 | # | English | Français |
 |---:|---|---|
@@ -382,6 +382,7 @@ variance-cli equations                            # print 104-equation library
 | 4 | [Graphs](docs/guide/en/04-graphs.md) | [Les graphes](docs/guide/fr/04-graphs.md) |
 | 5 | [Layouts, results and notes sheets](docs/guide/en/05-layouts-results-info.md) | [Layouts, résultats et feuilles de notes](docs/guide/fr/05-layouts-results-info.md) |
 | 6 | [Import, export, print](docs/guide/en/06-import-export-print.md) | [Importer, exporter, imprimer](docs/guide/fr/06-import-export-print.md) |
+| 7 | [Coming from GraphPad Prism?](docs/guide/en/07-prism-transition.md) | [Vous venez de GraphPad Prism ?](docs/guide/fr/07-prism-transition.md) |
 | **Statistics Tutorial** | | |
 | 1 | [Principles of statistics](docs/guide/en/10-statistics-principles.md) | [Principes de statistique](docs/guide/fr/10-statistics-principles.md) |
 | 2 | [Choosing an analysis](docs/guide/en/11-choosing-a-test.md) | [Choisir une analyse](docs/guide/fr/11-choosing-a-test.md) |

@@ -30,12 +30,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/readme/apercu.png" alt="Fenêtre principale de Variance : ruban en haut, navigateur du projet à gauche et, au centre, une mise en page de quatre graphes (courbes dose-réponse ajustées, nuage de points avec comparaisons de Tukey, barres avec lettres de groupes, mesures appariées)">
+  <img src="docs/images/readme/demo.gif" alt="Aperçu animé de Variance : fenêtre Start avec import Prism/Excel, table structurée et inspecteur, ajustement non linéaire, résultats d'ANOVA, vérification en 1 clic dans R, mise en page à quatre graphes et thème sombre">
 </p>
 
-<p align="center"><sub>Le projet de démonstration (<b>Help › Open the Demo Project</b>) : une mise en page réunit quatre graphes, chacun lié à sa table et à son analyse.</sub></p>
+<p align="center"><sub>Tour rapide en 15 secondes du projet de démonstration (<b>Help › Open the Demo Project</b>) : tables structurées, ajustement de courbes, résultats statistiques vérifiés dans R en 1 clic, mises en page multi-graphes et thème sombre.</sub></p>
 
-| **8** | **49** | **104** | **46** | **18** | **0** |
+| **8** | **49** | **104** | **46** | **19** | **0** |
 |:-:|:-:|:-:|:-:|:-:|:-:|
 | types de tables | analyses statistiques | équations dans la bibliothèque | types de graphes | chapitres de guide, en français et en anglais | écart avec R sur 60 062 comparaisons |
 
@@ -395,6 +395,7 @@ Le guide est affiché dans l'application ; ses chapitres se lisent aussi ici :
 | 4 | [Les graphes](docs/guide/fr/04-graphs.md) | [Graphs](docs/guide/en/04-graphs.md) |
 | 5 | [Layouts, résultats et feuilles de notes](docs/guide/fr/05-layouts-results-info.md) | [Layouts, results and notes sheets](docs/guide/en/05-layouts-results-info.md) |
 | 6 | [Importer, exporter, imprimer](docs/guide/fr/06-import-export-print.md) | [Import, export, print](docs/guide/en/06-import-export-print.md) |
+| 7 | [Vous venez de GraphPad Prism ?](docs/guide/fr/07-prism-transition.md) | [Coming from GraphPad Prism?](docs/guide/en/07-prism-transition.md) |
 | **Tutoriel de statistiques** | | |
 | 1 | [Principes de statistique](docs/guide/fr/10-statistics-principles.md) | [Principles of statistics](docs/guide/en/10-statistics-principles.md) |
 | 2 | [Choisir une analyse](docs/guide/fr/11-choosing-a-test.md) | [Choosing an analysis](docs/guide/en/11-choosing-a-test.md) |
