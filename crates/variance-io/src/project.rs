@@ -96,6 +96,16 @@ pub fn read_project<R: Read + Seek>(reader: R) -> IoResult<Project> {
 /// [`IoError::Io`] if creating, syncing, reading back or renaming the file fails, or
 /// [`IoError::Format`] if serialization fails.
 pub fn save(project: &Project, path: &Path) -> IoResult<()> {
+    if path.extension().is_some_and(|e| {
+        e.eq_ignore_ascii_case("prism")
+            || e.eq_ignore_ascii_case("prismt")
+            || e.eq_ignore_ascii_case("pzf")
+            || e.eq_ignore_ascii_case("pzt")
+    }) {
+        return Err(IoError::Format(
+            "Variance does not write Prism files. Save the project as a .var file.".into(),
+        ));
+    }
     let template = path.extension().is_some_and(|e| e.eq_ignore_ascii_case(TEMPLATE_EXTENSION));
     let tmp = path.with_extension("var.tmp");
     // The previous version is replaced only by a complete file, on disk, that opens.
@@ -117,21 +127,50 @@ pub fn save(project: &Project, path: &Path) -> IoResult<()> {
     Ok(())
 }
 
-/// Opens a project file (native, or an XML exchange file).
+/// A project loaded from disk and any information about its conversion.
+pub struct OpenedProject {
+    /// The project available for editing.
+    pub project: Project,
+    /// What was imported from a third-party file, including skipped material.
+    pub import_notice: Option<String>,
+}
+
+/// Opens a Variance project, an XML exchange file, or the data in a Prism archive.
 ///
 /// # Errors
 ///
 /// [`IoError::Io`] if reading the file fails, [`IoError::TooNew`] for a newer native format,
 /// or [`IoError::Format`] if the file content is invalid.
 pub fn open(path: &Path) -> IoResult<Project> {
+    Ok(open_with_report(path)?.project)
+}
+
+/// Opens a project file and returns a report for a Prism (`.prism` or `.pzfx`) import.
+///
+/// # Errors
+///
+/// Returns the same errors as [`open`].
+pub fn open_with_report(path: &Path) -> IoResult<OpenedProject> {
     let ext =
         path.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
+    if ext == "pzf" || ext == "pzt" {
+        return Err(IoError::Format(
+            "Legacy binary .pzf/.pzt Prism files cannot be read directly. \
+             In GraphPad Prism, save a copy as .pzfx or .prism first."
+                .into(),
+        ));
+    }
+    if ext == "prism" || ext == "prismt" {
+        let file = std::fs::File::open(path)?;
+        return crate::prism::read(std::io::BufReader::new(file));
+    }
     if ext == "pzfx" || ext == "xml" {
         let text = std::fs::read_to_string(path)?;
-        return crate::xml::import_xml(&text);
+        return crate::xml::import_xml_with_report(&text, ext == "pzfx");
     }
     let file = std::fs::File::open(path)?;
-    read_project(std::io::BufReader::new(file))
+    let project = read_project(std::io::BufReader::new(file))?;
+    Ok(OpenedProject { project, import_notice: None })
 }
 
 /// Clears data values (keeps structure, analyses and graphs) to make a template.

@@ -10,7 +10,8 @@ export (Word and PowerPoint).
 |---|---|
 | `project` | Native project files (`.var`) and templates (`.vart`): deflated zip container with `manifest.json` and `project.json`, saved atomically via a temporary file verified before rename |
 | `import` | Delimited text (`.csv`, `.txt`, `.tsv`, `.dat`, `.prn`) with UTF-8 / Latin-1 detection and `<Info>` / `<Notes>` sections, and spreadsheets (`.xlsx`, `.xls`, `.xlsb`, `.ods`) through `calamine`, plus filtering, transposing and unstacking |
-| `xml` | XML exchange format for data tables, info constants and notes (writes `VarianceFile` `.xml`; also imports `.pzfx` exchange files) |
+| `xml` | XML exchange format for data tables, info constants and notes (writes `VarianceFile` `.xml`; imports `.pzfx` / Prism XML including nested tables, subcolumn titles, dates, elapsed times, and categorical metadata) |
+| `prism` | Read-only import of data tables and info sheets (notes and constants) from `.prism` / `.prismt` archives. Resolves the sheet order and column metadata from JSON, reads the stored CSV values, and reports skipped sheets. |
 | `export` | Data tables and result books formatted as CSV, tab-separated text, XML or HTML |
 | `office` | Minimal Word (`.docx`) and PowerPoint (`.pptx`) zip packages built directly from embedded PNG pictures, tables and formatted notes |
 

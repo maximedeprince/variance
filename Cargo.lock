@@ -3738,6 +3738,7 @@ dependencies = [
  "variance-script",
  "variance-stats",
  "variance-validate",
+ "zip",
 ]
 
 [[package]]

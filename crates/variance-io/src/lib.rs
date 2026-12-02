@@ -9,12 +9,15 @@
 //!   options;
 //! * [`xml`] — XML exchange format (tables, constants and notes); the reader also imports
 //!   `.pzfx` exchange files written by other software (Variance does not write them);
+//! * `prism` — read-only import of supported data tables and info sheets (notes and constants)
+//!   from `.prism` archives, exposed through [`project::open`] and [`project::open_with_report`];
 //! * [`export`] — data tables and results to CSV, tab-separated text, XML or HTML;
 //! * [`office`] — Word (`.docx`) and PowerPoint (`.pptx`) documents.
 
 pub mod export;
 pub mod import;
 pub mod office;
+mod prism;
 pub mod project;
 pub mod xml;
 

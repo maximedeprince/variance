@@ -21,7 +21,7 @@ COMMANDS:
     export <project> <sheet|all> <output> [--format <fmt>] [--dpi <n>]
                                            Export graphs/layouts (pdf, svg, eps, png, tif, jpg, bmp)
     table <project> <sheet> <output>       Export a data table or results (csv, txt, xml, html)
-    convert <input> <output.var>          Convert an XML (.pzfx/.xml) data file to a project
+    convert <input> <output.var>          Convert a project or data file (.prism/.prismt/.pzfx/.xml)
     demo <folder> [--format <fmt>] [--dpi <n>]
                                            Create a demonstration project and export its graphs
     analyses                               List the available analyses
@@ -37,7 +37,9 @@ fn flag(args: &[String], name: &str) -> Option<String> {
 /// Opens a project file into a new [`Session`].
 fn open(path: &str) -> Result<Session, String> {
     let mut s = Session::default();
-    s.open(Path::new(path)).map_err(|e| format!("{path}: {e}"))?;
+    if let Some(notice) = s.open_with_report(Path::new(path)).map_err(|e| format!("{path}: {e}"))? {
+        eprintln!("{notice}");
+    }
     Ok(s)
 }
 
@@ -169,7 +171,7 @@ fn cmd_table(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-/// Converts an XML/PZFX file into a native `.var` project.
+/// Converts a project or data exchange file into a native `.var` project.
 fn cmd_convert(args: &[String]) -> Result<(), String> {
     let mut s = open(args.get(1).ok_or("missing input file")?)?;
     let out = args.get(2).ok_or("missing output file")?;

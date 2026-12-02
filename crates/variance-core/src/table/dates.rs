@@ -48,36 +48,92 @@ fn civil_from_days(z: i64) -> (i64, i64, i64) {
     (yoe + era * 400 + i64::from(m <= 2), m, d)
 }
 
+/// Parses an English 3-letter or full month name (1 = January).
+fn parse_month_name(s: &str) -> Option<i64> {
+    match s.to_ascii_lowercase().as_str() {
+        "jan" | "january" => Some(1),
+        "feb" | "february" => Some(2),
+        "mar" | "march" => Some(3),
+        "apr" | "april" => Some(4),
+        "may" => Some(5),
+        "jun" | "june" => Some(6),
+        "jul" | "july" => Some(7),
+        "aug" | "august" => Some(8),
+        "sep" | "sept" | "september" => Some(9),
+        "oct" | "october" => Some(10),
+        "nov" | "november" => Some(11),
+        "dec" | "december" => Some(12),
+        _ => None,
+    }
+}
+
+/// Expands a two-digit year into 1970–2069, leaving four-digit years unchanged.
+fn expand_year(token: &str, value: i64) -> i64 {
+    if token.len() <= 2 { if value < 70 { 2000 + value } else { 1900 + value } } else { value }
+}
+
+/// Splits an optional trailing `hh:mm[:ss]` time from a date string.
+fn split_date_time(s: &str) -> (&str, Option<&str>) {
+    if let Some((d, t)) = s.split_once('T')
+        && t.contains(':')
+        && t.as_bytes().first().is_some_and(u8::is_ascii_digit)
+    {
+        return (d.trim(), Some(t.trim()));
+    }
+    if let Some((d, t)) = s.rsplit_once(' ')
+        && t.contains(':')
+    {
+        return (d.trim(), Some(t.trim()));
+    }
+    (s, None)
+}
+
+/// Parses `(year, month, day)` from three date tokens (all numeric or one named month).
+fn parse_ymd(parts: &[&str]) -> Option<(i64, i64, i64)> {
+    let parse_int = |s: &str| -> Option<i64> {
+        (!s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())).then(|| s.parse().ok()).flatten()
+    };
+    if let (Some(a), Some(b), Some(c)) =
+        (parse_int(parts[0]), parse_int(parts[1]), parse_int(parts[2]))
+    {
+        return Some(if parts[0].len() == 4 {
+            (a, b, c)
+        } else {
+            let year = expand_year(parts[2], c);
+            if MONTH_FIRST.load(std::sync::atomic::Ordering::Relaxed) {
+                (year, a, b)
+            } else {
+                (year, b, a)
+            }
+        });
+    }
+    if let Some(m) = parse_month_name(parts[1]) {
+        let (a, c) = (parse_int(parts[0])?, parse_int(parts[2])?);
+        return Some(if parts[0].len() == 4 {
+            (a, m, c)
+        } else {
+            (expand_year(parts[2], c), m, a)
+        });
+    }
+    if let Some(m) = parse_month_name(parts[0]) {
+        let (d, y) = (parse_int(parts[1])?, parse_int(parts[2])?);
+        return Some((expand_year(parts[2], y), m, d));
+    }
+    None
+}
+
 /// Reads a date — 2024-03-01, 01/03/2024 (day or month first, see [`MONTH_FIRST`]),
-/// 1.3.2024, two-digit years, optionally followed by a time hh:mm[:ss] — as days since
-/// 1970-01-01 (the time is the fraction of the day).
+/// 1.3.2024, 13-Jul-2013, Jul 13 2013, two-digit years, optionally followed by a time
+/// hh:mm[:ss] — as days since 1970-01-01 (the time is the fraction of the day).
 pub fn parse_date(s: &str) -> Option<f64> {
     let s = s.trim();
-    let (date, time) = match s.split_once([' ', 'T']) {
-        Some((d, t)) => (d, Some(t.trim())),
-        None => (s, None),
-    };
-    let parts: Vec<&str> = date.split(['-', '/', '.']).collect();
-    if parts.len() != 3
-        || parts.iter().any(|p| p.is_empty() || !p.bytes().all(|b| b.is_ascii_digit()))
-    {
+    let (date, time) = split_date_time(s);
+    let parts: Vec<&str> =
+        date.split(['-', '/', '.', ' ', ',']).filter(|p| !p.is_empty()).collect();
+    if parts.len() != 3 {
         return None;
     }
-    let n: Vec<i64> = parts.iter().map(|p| p.parse().unwrap_or(0)).collect();
-    let (y, m, d) = if parts[0].len() == 4 {
-        (n[0], n[1], n[2])
-    } else {
-        let year = if parts[2].len() <= 2 {
-            if n[2] < 70 { 2000 + n[2] } else { 1900 + n[2] }
-        } else {
-            n[2]
-        };
-        if MONTH_FIRST.load(std::sync::atomic::Ordering::Relaxed) {
-            (year, n[0], n[1])
-        } else {
-            (year, n[1], n[0])
-        }
-    };
+    let (y, m, d) = parse_ymd(&parts)?;
     if !(1..=12).contains(&m) || !(1..=31).contains(&d) {
         return None;
     }
@@ -137,4 +193,27 @@ pub fn format_elapsed(hours: f64) -> String {
     let total = (hours.abs() * 3600.0).round() as i64;
     let (h, m, s) = (total / 3600, total / 60 % 60, total % 60);
     if s == 0 { format!("{sign}{h}:{m:02}") } else { format!("{sign}{h}:{m:02}:{s:02}") }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_named_month_and_prism_dates() {
+        let d0 = parse_date("13-Jul-2013").unwrap();
+        let d1 = parse_date("6-Aug-2013").unwrap();
+        assert_eq!(d1 - d0, 24.0);
+        assert_eq!(format_date(d0), "2013-07-13");
+        assert_eq!(parse_date("Jul 13, 2013"), Some(d0));
+        assert_eq!(parse_date("2013-Jul-13"), Some(d0));
+        assert_eq!(parse_date("11-Oct-2013").map(format_date).as_deref(), Some("2013-10-11"));
+        assert_eq!(parse_date("Dec-01-2024").map(format_date).as_deref(), Some("2024-12-01"));
+        assert_eq!(
+            parse_date("13-Jul-2013 12:00").map(format_date).as_deref(),
+            Some("2013-07-13 12:00")
+        );
+        assert_eq!(parse_date("31-Apr-2013"), None);
+        assert_eq!(parse_date("2024-03-01 extra"), None);
+    }
 }

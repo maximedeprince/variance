@@ -388,7 +388,9 @@ impl ScriptHost for Host<'_> {
     }
 
     fn open(&mut self, file: &Path) -> HostResult<()> {
-        self.s.open(file).map_err(host_err)
+        let notice = self.s.open_with_report(file).map_err(host_err)?;
+        self.log.extend(notice);
+        Ok(())
     }
 
     fn close(&mut self) -> HostResult<()> {

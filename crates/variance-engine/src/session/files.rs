@@ -2,7 +2,7 @@
 
 use super::{EngineResult, Session, other};
 use std::path::{Path, PathBuf};
-use variance_core::Project;
+use variance_core::{Project, SheetKind};
 
 impl Session {
     /// Replaces the project by a new empty one.
@@ -20,8 +20,17 @@ impl Session {
     ///
     /// Returns [`super::EngineError::Io`] if reading or parsing the file fails.
     pub fn open(&mut self, path: &Path) -> EngineResult<()> {
-        let project = variance_io::project::open(path)?;
-        self.project = project;
+        self.open_with_report(path).map(|_| ())
+    }
+
+    /// Opens a project file and returns any notice about content omitted during import.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`super::EngineError::Io`] if reading or parsing the file fails.
+    pub fn open_with_report(&mut self, path: &Path) -> EngineResult<Option<String>> {
+        let opened = variance_io::project::open_with_report(path)?;
+        self.project = opened.project;
         self.path = if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("var")) {
             Some(path.to_path_buf())
         } else {
@@ -30,9 +39,13 @@ impl Session {
         self.dirty = false;
         self.undo.clear();
         self.recalc_all();
-        self.current = self.project.sheets.first().map(|s| s.id);
+        self.current = self
+            .sheets(SheetKind::Data)
+            .first()
+            .copied()
+            .or_else(|| self.project.sheets.first().map(|s| s.id));
         self.prefs.add_recent(&path.to_string_lossy());
-        Ok(())
+        Ok(opened.import_notice)
     }
 
     /// Saves to `path` (or to the current path).
