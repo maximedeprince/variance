@@ -187,14 +187,12 @@ pub(super) fn welcome(ctx: &egui::Context, app: &mut App, st: &mut WelcomeState)
         if welcome_pane(ui, app, st) {
             close = true;
         }
-        if recent_files_section(ui, app) {
-            close = true;
-        }
     });
     open && !close
 }
 
-/// Top bar of the Start window with quiet utility shortcuts to Open, Demo project, Guide, and Tutorial.
+/// Top bar of the Start window with quiet utility shortcuts to Open, Recent, Demo project,
+/// Guide, and Tutorial.
 fn welcome_header(ui: &mut egui::Ui, app: &mut App) -> bool {
     let mut close = false;
     ui.horizontal(|ui| {
@@ -217,6 +215,7 @@ fn welcome_header(ui: &mut egui::Ui, app: &mut App) -> bool {
                 app.cmd(Cmd::Guide(Guide::User));
                 close = true;
             }
+            header_divider(ui);
             if icons::button(ui, Icon::Demo, "Demo project")
                 .on_hover_text(
                     "A project with every table type, typical analyses, graphs and a layout",
@@ -226,8 +225,18 @@ fn welcome_header(ui: &mut egui::Ui, app: &mut App) -> bool {
                 app.cmd(Cmd::DemoProject);
                 close = true;
             }
+            header_divider(ui);
+            let recent_btn = icons::menu_button(ui, Icon::Recent, "Recent")
+                .on_hover_text("Open a recent file or user template");
+            egui::Popup::menu(&recent_btn).show(|ui| {
+                if recent_menu(ui, app) {
+                    close = true;
+                }
+            });
             if icons::button(ui, Icon::Open, "Open…")
-                .on_hover_text("Open an existing Variance project (Ctrl+O)")
+                .on_hover_text(
+                    "Open a Variance, Prism (.prism/.prismt/.pzfx), or XML file (Ctrl+O) — or drop a file onto the window",
+                )
                 .clicked()
             {
                 app.cmd(Cmd::Open);
@@ -238,48 +247,85 @@ fn welcome_header(ui: &mut egui::Ui, app: &mut App) -> bool {
     close
 }
 
-/// Collapsible recent files and user template links at the bottom of the Start window.
-fn recent_files_section(ui: &mut egui::Ui, app: &mut App) -> bool {
-    let mut close = false;
-    // Recent files, then the examples and templates of the examples folder.
+/// Subtle vertical divider separating logical button groups in the Start window header.
+fn header_divider(ui: &mut egui::Ui) {
+    let p = crate::theme::ui_palette(ui);
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(7.0, 22.0), egui::Sense::hover());
+    if ui.is_rect_visible(rect) {
+        ui.painter().vline(
+            rect.center().x,
+            rect.y_range().shrink(3.0),
+            egui::Stroke::new(1.0, p.border),
+        );
+    }
+}
+
+/// Dropdown menu contents for the Start window's Recent button: recent files and user templates.
+fn recent_menu(ui: &mut egui::Ui, app: &mut App) -> bool {
+    use crate::menus::widgets::{Leading, action_row_with_tip, empty_hint, sep, style_menu};
+
+    let mut chosen = false;
+    style_menu(ui);
+    let recent = app.session.prefs.recent_files.clone();
     let examples = crate::commands::examples_folder(app);
-    let mut files: Vec<PathBuf> = std::fs::read_dir(&examples)
+    let mut templates: Vec<PathBuf> = std::fs::read_dir(&examples)
         .map(|d| {
             d.filter_map(|e| e.ok().map(|e| e.path()))
                 .filter(|p| p.extension().is_some_and(|x| x == "vart" || x == "var"))
                 .collect()
         })
         .unwrap_or_default();
-    files.sort();
-    let recent = app.session.prefs.recent_files.clone();
-    if !recent.is_empty() || !files.is_empty() {
-        ui.separator();
-        egui::CollapsingHeader::new("Recent files, examples and templates")
-            .default_open(!recent.is_empty())
-            .show(ui, |ui| {
-                ui.horizontal_wrapped(|ui| {
-                    for f in recent.into_iter().take(6) {
-                        let name = std::path::Path::new(&f)
-                            .file_name()
-                            .map_or_else(|| f.clone(), |n| n.to_string_lossy().to_string());
-                        if ui.link(name).on_hover_text(&f).clicked() {
-                            app.cmd(Cmd::OpenPath(f.into()));
-                            close = true;
-                        }
-                    }
-                    for f in files.into_iter().take(12) {
-                        let name = f
-                            .file_stem()
-                            .map_or_else(String::new, |n| n.to_string_lossy().to_string());
-                        if ui.link(name).on_hover_text(f.display().to_string()).clicked() {
-                            app.cmd(Cmd::OpenPath(f));
-                            close = true;
-                        }
-                    }
-                });
-            });
+    templates.sort();
+
+    if recent.is_empty() && templates.is_empty() {
+        empty_hint(ui, "No recent files");
+        return false;
     }
-    close
+
+    let has_recent = !recent.is_empty();
+    for f in recent.into_iter().take(10) {
+        let label = compact_filename(std::path::Path::new(&f));
+        if action_row_with_tip(ui, true, Leading::Icon(Icon::File), &label, "", &f) {
+            app.cmd(Cmd::OpenPath(f.into()));
+            chosen = true;
+        }
+    }
+    if !templates.is_empty() {
+        if has_recent {
+            sep(ui);
+        }
+        for path in templates.into_iter().take(12) {
+            let label = compact_filename(&path);
+            let tip = path.display().to_string();
+            if action_row_with_tip(
+                ui,
+                true,
+                Leading::Icon(Icon::DataSheet),
+                &label,
+                "template",
+                &tip,
+            ) {
+                app.cmd(Cmd::OpenPath(path));
+                chosen = true;
+            }
+        }
+    }
+    chosen
+}
+
+/// Formats a file path as a concise filename for dropdown rows, keeping the extension visible.
+fn compact_filename(path: &std::path::Path) -> String {
+    let full = path
+        .file_name()
+        .map_or_else(|| path.display().to_string(), |s| s.to_string_lossy().to_string());
+    if full.chars().count() <= 44 {
+        return full;
+    }
+    let ext = path.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
+    let stem = path.file_stem().map_or_else(|| full.clone(), |s| s.to_string_lossy().to_string());
+    let keep = 42usize.saturating_sub(ext.chars().count()).max(12);
+    let head: String = stem.chars().take(keep).collect();
+    format!("{head}…{ext}")
 }
 
 /// What a table type is for, in a few words (second line of its card).

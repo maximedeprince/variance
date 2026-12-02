@@ -21,6 +21,10 @@ pub enum Icon {
     NewFile,
     /// Open an existing project.
     Open,
+    /// Recently opened files and templates.
+    Recent,
+    /// Generic project or data file document.
+    File,
     /// Save the active project.
     Save,
     /// Save the active project under a new name or format.
@@ -464,9 +468,11 @@ impl Icon {
 
     /// Every icon (tests).
     #[cfg(test)]
-    pub const ALL: [Icon; 98] = [
+    pub const ALL: [Icon; 100] = [
         Icon::NewFile,
         Icon::Open,
+        Icon::Recent,
+        Icon::File,
         Icon::Save,
         Icon::SaveAs,
         Icon::NewSheet,
@@ -580,14 +586,28 @@ pub fn sheet_icon(kind: variance_engine::core::SheetKind) -> Icon {
 
 /// Button with an icon and a text, drawn with the button style of the theme.
 pub fn button(ui: &mut egui::Ui, icon: Icon, text: &str) -> egui::Response {
+    button_inner(ui, icon, text, false)
+}
+
+/// Button with an icon, text, and a trailing dropdown chevron for opening a popup menu.
+pub fn menu_button(ui: &mut egui::Ui, icon: Icon, text: &str) -> egui::Response {
+    button_inner(ui, icon, text, true)
+}
+
+/// Shared implementation of [`button`] and [`menu_button`].
+fn button_inner(ui: &mut egui::Ui, icon: Icon, text: &str, menu: bool) -> egui::Response {
     let font = egui::TextStyle::Button.resolve(ui.style());
     let galley = ui.painter().layout_no_wrap(text.to_string(), font, ui.visuals().text_color());
     let pad = ui.spacing().button_padding;
     let height = ui.spacing().interact_size.y.max(galley.size().y + 2.0 * pad.y);
-    let size = egui::vec2(pad.x + 16.0 + 6.0 + galley.size().x + pad.x + 2.0, height);
+    let chevron_w = if menu { 13.0 } else { 0.0 };
+    let size = egui::vec2(pad.x + 16.0 + 6.0 + galley.size().x + chevron_w + pad.x + 2.0, height);
     let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
     if ui.is_rect_visible(rect) {
-        let v = ui.style().interact(&resp);
+        let popup_open =
+            menu && egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&resp));
+        let v =
+            if popup_open { &ui.style().visuals.widgets.open } else { ui.style().interact(&resp) };
         ui.painter().rect(rect, v.corner_radius, v.weak_bg_fill, v.bg_stroke, StrokeKind::Inside);
         let p = theme::ui_palette(ui);
         let icon_rect = Rect::from_center_size(
@@ -597,6 +617,17 @@ pub fn button(ui: &mut egui::Ui, icon: Icon, text: &str) -> egui::Response {
         icon.paint(ui.painter(), icon_rect, p, v.weak_bg_fill, ui.is_enabled());
         let text_pos = egui::pos2(icon_rect.right() + 6.0, rect.center().y - galley.size().y / 2.0);
         ui.painter().galley(text_pos, galley, v.text_color());
+        if menu {
+            let cx = rect.right() - pad.x - 4.0;
+            let cy = rect.center().y;
+            let col = if ui.is_enabled() { p.text_weak } else { p.text_weak.gamma_multiply(0.4) };
+            let pts = vec![
+                egui::pos2(cx - 2.6, cy - 1.1),
+                egui::pos2(cx, cy + 1.5),
+                egui::pos2(cx + 2.6, cy - 1.1),
+            ];
+            ui.painter().add(Shape::line(pts, Stroke::new(1.15, col)));
+        }
     }
     resp
 }
@@ -632,7 +663,7 @@ mod tests {
                 }
             });
         });
-        assert_eq!(Icon::ALL.len(), 98);
+        assert_eq!(Icon::ALL.len(), 100);
         let mut names: Vec<String> = Icon::ALL.iter().map(|i| format!("{i:?}")).collect();
         names.sort();
         names.dedup();

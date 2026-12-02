@@ -45,7 +45,7 @@ pub(super) fn file(ui: &mut egui::Ui, app: &mut App) {
                     let name = std::path::Path::new(&f)
                         .file_name()
                         .map_or_else(|| f.clone(), |n| n.to_string_lossy().to_string());
-                    if item(ui, Some(Icon::Open), &name, "", true) {
+                    if item(ui, Some(Icon::File), &name, "", true) {
                         app.cmd(Cmd::OpenPath(f.into()));
                     }
                 }

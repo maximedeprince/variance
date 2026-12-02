@@ -138,6 +138,24 @@ pub(crate) fn action_row(
     clicked
 }
 
+/// Renders an interactive menu row with a hover tooltip, closing the popup when clicked.
+pub(crate) fn action_row_with_tip(
+    ui: &mut egui::Ui,
+    enabled: bool,
+    leading: Leading<'_>,
+    label: &str,
+    shortcut: &str,
+    tip: &str,
+) -> bool {
+    let trailing = if shortcut.is_empty() { Trailing::None } else { Trailing::Shortcut(shortcut) };
+    let clicked =
+        menu_row(ui, enabled, leading, label, trailing, false).on_hover_text(tip).clicked();
+    if clicked {
+        ui.close();
+    }
+    clicked
+}
+
 /// Renders a menu item with custom [`Leading`] art and enablement, closing the menu on click.
 pub(crate) fn item_row(
     ui: &mut egui::Ui,

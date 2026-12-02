@@ -140,13 +140,13 @@ fn file_menu(ui: &mut egui::Ui, app: &mut App, has_sheet: bool) {
         sep(ui);
         item(ui, app, Icon::Open, "Open…", "Ctrl+O", Cmd::Open);
         let recent = app.session.prefs.recent_files.clone();
-        submenu(ui, true, Leading::Icon(Icon::OpenLink), "Recent Files", |ui| {
+        submenu(ui, true, Leading::Icon(Icon::Recent), "Recent Files", |ui| {
             if recent.is_empty() {
                 empty_hint(ui, "(none)");
             }
             for f in recent {
                 let path = f.clone().into();
-                item(ui, app, Icon::Open, &f, "", Cmd::OpenPath(path));
+                item(ui, app, Icon::File, &f, "", Cmd::OpenPath(path));
             }
         });
         item(ui, app, Icon::NewSheet, "Add Sheets from a File…", "", Cmd::Merge);
