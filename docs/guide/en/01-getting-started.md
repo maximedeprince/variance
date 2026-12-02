@@ -25,7 +25,7 @@ The **Start** window creates a data table (and its graph) or opens a file. It op
 
 ### At the top
 
-On the left, the title **New table**; on the right, three buttons: **Open…** (the file dialog, see "Opening a project"), **Demo project** (replaces the current project by the demonstration project, after a confirmation if there are unsaved changes) and **Guide** (this guide, at its home page).
+On the left, the title **New table**; on the right, five buttons: **Open…** (the file dialog, see "Opening a project"), **Recent** (dropdown listing recent files and user templates), **Demo project** (replaces the current project by the demonstration project, after a confirmation if there are unsaved changes), **Guide** (this guide, at its home page) and **Tutorial** (the first chapter of the statistics tutorial).
 
 ### The cards of the table types
 
@@ -77,7 +77,7 @@ The samples are fixed: they always give the same values (with four significant d
 
 ### Recent files, examples and templates
 
-At the bottom, the **Recent files, examples and templates** section (open when there are recent files) lists the last six files opened or saved, then at most twelve examples and templates of the examples folder, in alphabetical order. A click opens the file; the tooltip shows its full path. The examples folder is the one set in **Preferences › Folders › Templates and examples**; when that is empty, the Examples subfolder of the Variance configuration folder (%APPDATA%\Variance\Examples on Windows). The **Statistics tutorial** link opens this guide at the first chapter of the statistics tutorial.
+At the top next to **Open…**, the **Recent** menu lists the last ten files opened or saved, followed by up to twelve examples and templates from the examples folder in alphabetical order. A click opens the file; hovering shows its full path. The examples folder is the one set in **Preferences › Folders › Templates and examples**; when that is empty, the Examples subfolder of the Variance configuration folder (%APPDATA%\Variance\Examples on Windows).
 
 ### Creating: the Create button
 
@@ -208,7 +208,7 @@ The **File › Save Other** submenu gathers the special ways of saving:
 
 - **Copy of the Project…**: writes a copy of the project (name offered "Copy.var"); the open project keeps its name and file;
 - **As a Template…**: saves a template (.vart, see below);
-- **As an Example…**: saves a template in the examples folder; it then appears in the Start window under **Recent files, examples and templates**;
+- **As an Example…**: saves a template in the examples folder; it then appears in the Start window under **Recent**;
 - **Linked Sheets as a Project…**: writes the sheets linked to the active sheet to a new .var project, data included;
 - **Linked Sheets as a Method…**: saves them as a template (their table, analyses, graphs, layouts and attached notes), with the data emptied;
 - **Rename File…**: saves the project under a new name and deletes the old file (for a project never saved, same as **Save As…**).
@@ -217,20 +217,25 @@ The save-as button of the ribbon (right of the save button) opens a menu with **
 
 ## Opening a project
 
-1. **File › Open…** (Ctrl+O), the open button of the ribbon (its menu also offers **Open…** and the last eight files) or **Open…** in the Start window.
-2. Choose the file. The dialog offers the filters "Variance project" (.var), "Template" (.vart), "XML exchange files (.xml, .pzfx)" and "All files".
+> **Coming from GraphPad Prism?** Find the equivalent commands and check what transfers from a .prism or .pzfx file.
+
+[Read the full transition guide](07-prism-transition.md)
+
+1. **File › Open…** (Ctrl+O), the open button of the ribbon (its menu also offers **Open…** and the last eight files), **Open…** in the Start window, or simply **drag and drop** a file onto the Variance window.
+2. Choose the file. The dialog opens on "All supported projects (.var, .prism, .pzfx, .xml)" (which includes `.prismt` and `.vart`) and also offers per-format filters and "All files".
 3. If the open project has unsaved changes, Variance asks "Discard the unsaved changes of the current project?": **Save**, **Discard** or **Cancel**.
-4. The project opens in place of the current one; all its analyses are recalculated and its first sheet is shown. The status bar says "Opened" followed by the path.
+4. The project opens in place of the current one; all its analyses are recalculated and its first data table is shown. The status bar says "Opened" followed by the path.
 
 Depending on the file:
 
 - a **.var** file opens with its name: **Save** saves it in the same place;
 - a **.vart** template creates a new untitled project, with the structure of the template and empty tables; the template itself is left unchanged;
-- a **.pzfx** or **.xml** exchange file is read (tables, notes sheets, constants, notes) and gives an untitled project, to be saved as .var.
+- a **.pzfx** or **.xml** exchange file is read (tables, subcolumn titles, dates/elapsed times, categorical levels, info sheets, constants and notes) and gives an untitled project, to be saved as .var. For a Prism `.pzfx`/`.xml` file, Variance shows an import summary with a direct link to the transition guide and optional **Create Graphs…**;
+- a **.prism** or **.prismt** file opens its supported data tables and info sheets (notes and constants) in an untitled project. Variance shows an import summary with optional **Create Graphs…**. Analyses, results, graphs and layouts stay in the source file. Save the imported project as .var.
 
 If the project holds scripts that run automatically when it is opened or closed, Variance first asks for your consent (**Project scripts** dialog: "This project contains scripts that run automatically when it is opened or closed. A script can modify the project and write files. Allow these scripts to run?"). **Yes** runs them, **Cancel** opens the project without running them.
 
-To add the sheets of another file to the open project instead of replacing it, use **File › Add Sheets from a File…** (.var and .vart projects, .pzfx and .xml files): names and links between sheets are kept, and renamed when needed.
+To add only specific sheets from another file to the open project instead of replacing it, use **File › Add Sheets from a File…** or **File › Import Data…**. Both accept `.var`, `.vart`, `.pzfx`, `.xml`, `.prism` and `.prismt` files and open the **Import Sheets** chooser when the file holds multiple sheets. Names and links between supported sheets are kept, with names adjusted when needed.
 
 > **Tip:** **Tools › Associate .var Files** associates .var and .vart files with Variance; a double-click on a project in the file explorer then opens it directly.
 

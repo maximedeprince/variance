@@ -64,6 +64,7 @@ SEM = SD / √n
 5. **Layouts, results and notes sheets**: page layouts, results sheets, notes sheets, linked sheets.
 6. **Import, export, print**: importing files, exporting graphs and tables, copying, Word
    and PowerPoint, printing, scripts.
+7. **Coming from GraphPad Prism?** Transfer data, find familiar commands and verify a rebuilt analysis.
 
 ### Statistics tutorial
 

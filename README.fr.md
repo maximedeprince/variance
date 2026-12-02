@@ -63,9 +63,15 @@ réplicats sans retaper les données.
   format propre de points choisis (**Point Style**).
 - Données d'exemple pour chaque type de table : ce sont celles des exemples du guide, qu'on
   peut refaire pas à pas.
-- Import CSV, TXT, Excel (`.xlsx`, `.xls`, `.xlsb`, `.ods`) et fichiers d'échange XML
-  (`.xml`, `.pzfx`) avec aperçu, filtres et placement ; une table peut rester liée à son
-  fichier source.
+- Import souple et glisser-déposer : CSV, TXT, Excel/ODS simple ou multi-feuilles (`.xlsx`,
+  `.xls`, `.xlsb`, `.ods`) et fichiers d'échange XML (`.xml`, `.pzfx`) avec aperçu, filtres,
+  dépivotage et liens optionnels vers le fichier source.
+- Import Prism complet : ouvrez ou glissez-déposez un fichier `.prism`, `.prismt` ou `.pzfx` (ou
+  n'importez que les tables voulues via **File › Import Data…** / **File › Add Sheets from a
+  File…**) pour récupérer tables de données (réplicats, titres de sous-colonnes, dates, durées,
+  exclusions et niveaux catégoriels) et feuilles d’informations (notes et constantes), avec un
+  bilan d’import clair, un lien direct vers le guide de transition Prism et une création sélective
+  de graphes (**Create Graphs…**) avec suggestions par table.
 
 ### Des graphes prêts à publier
 
@@ -515,3 +521,6 @@ placée sous licence GPL-3.0-or-later, sans condition supplémentaire.
 
 Les composants open source utilisés par Variance gardent leur propre licence ; leur liste
 et leurs textes sont joints aux exécutables publiés (`THIRD-PARTY-LICENSES.html`).
+
+GraphPad Prism est une marque déposée de GraphPad Software, LLC. Variance est un projet open
+source indépendant, sans affiliation avec GraphPad Software.

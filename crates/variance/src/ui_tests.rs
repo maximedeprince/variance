@@ -148,6 +148,25 @@ fn drive_every_dialog(
         Box::new(|a| Dialog::Layout(crate::dialogs::LayoutState::new(&a.session))),
         Box::new(|a| Dialog::MatchGraphs(crate::dialogs::MatchGraphsState::new(a))),
         Box::new(|_| Dialog::Message("Title".into(), "Message".into())),
+        Box::new(|a| {
+            Dialog::ImportSummary(crate::dialogs::ImportSummaryState {
+                title: "Prism import".into(),
+                message: "Imported 2 Prism data tables.".into(),
+                tables: a.session.sheets(SheetKind::Data),
+            })
+        }),
+        Box::new(|a| {
+            Dialog::BatchGraphs(Box::new(crate::dialogs::BatchGraphsState::all_tables(&a.session)))
+        }),
+        Box::new(|a| {
+            Dialog::ImportSheets(Box::new(crate::dialogs::ImportSheetsState::new(
+                "study.prism".into(),
+                variance_engine::io::project::OpenedProject {
+                    project: a.session.project.clone(),
+                    import_notice: Some("Imported 2 Prism data tables.".into()),
+                },
+            )))
+        }),
         Box::new(|_| Dialog::confirm_quit()),
     ];
     for make in dialogs {
@@ -1587,4 +1606,213 @@ fn check_in_r_opens_dialog_for_all_demo_sheets_and_handles_errors() {
         matches!(&app.ui.dialog, Dialog::Message(title, msg) if title == "Check in R" && msg.contains("Unknown analysis")),
         "unknown analysis should explain why Check in R cannot export it"
     );
+}
+
+#[test]
+fn prism_import_opens_summary_without_auto_graphs_and_switches_xy_to_grouped() {
+    let (mut d, mut app) = Driver::new();
+    let dir = std::env::temp_dir().join(format!("variance_ui_prism_{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let pzfx = dir.join("study.pzfx");
+    std::fs::write(
+        &pzfx,
+        r#"<?xml version="1.0"?>
+<GraphPadPrismFile PrismXMLVersion="5.00">
+<Info ID="Info0"><Title>Lab notes</Title><Notes>Plate 4</Notes><Constant><Name>Lot</Name><Value>B2</Value></Constant></Info>
+<Table ID="Table0" XFormat="numbers" YFormat="replicates" Replicates="2" TableType="XY">
+<Title>Assay</Title>
+<RowTitlesColumn><Subcolumn><d>Row A</d><d>Row B</d></Subcolumn></RowTitlesColumn>
+<XColumn Subcolumns="1"><Title>X</Title><Subcolumn><d/><d/></Subcolumn></XColumn>
+<YColumn Subcolumns="2"><Title>Ctrl</Title>
+  <Subcolumn><d>10,5</d><d>20</d></Subcolumn>
+  <Subcolumn><d>11,5</d><d Excluded="1">22</d></Subcolumn>
+</YColumn>
+</Table>
+<Table ID="Table1" XFormat="none" YFormat="replicates" Replicates="1" TableType="OneWay">
+<Title>Groups</Title>
+<YColumn Subcolumns="1"><Title>Control</Title><Subcolumn><d>4</d><d>5</d><d>6</d></Subcolumn></YColumn>
+<YColumn Subcolumns="1"><Title>Treated</Title><Subcolumn><d>8</d><d>9</d><d>10</d></Subcolumn></YColumn>
+</Table>
+</GraphPadPrismFile>"#,
+    )
+    .unwrap();
+
+    app.cmd(Cmd::OpenPath(pzfx.clone()));
+    d.idle(&mut app, 3);
+
+    // Clear summary dialog appears, no graphs are auto-generated, and the first data table is active.
+    assert!(app.session.sheets(SheetKind::Graph).is_empty());
+    assert_eq!(app.session.sheets(SheetKind::Info).len(), 1);
+    let tables = app.session.sheets(SheetKind::Data);
+    assert_eq!(tables.len(), 2);
+    let table_id = tables[0];
+    assert_eq!(app.session.current, Some(table_id));
+    let Dialog::ImportSummary(st) = &app.ui.dialog else {
+        panic!("expected Prism import summary dialog");
+    };
+    assert_eq!(st.title, "Prism import");
+    assert_eq!(st.tables, tables);
+    assert!(st.message.contains("Imported 2 Prism data tables and 1 info sheet"));
+    assert!(st.message.contains("remain in the source file"));
+
+    // Transition guide chapter targeted by the link exists in both languages.
+    for lang in [crate::guide::Lang::Fr, crate::guide::Lang::En] {
+        let g = crate::guide::GuideState::at(lang, "07-prism-transition");
+        assert_eq!(crate::guide::chapters()[g.chapter].file, "07-prism-transition");
+    }
+
+    // Batch graph selector starts unchecked, flags XY with empty X, and suggests sensible styles.
+    app.cmd(Cmd::BatchGraphsDialog);
+    d.idle(&mut app, 2);
+    let Dialog::BatchGraphs(bg) = &app.ui.dialog else {
+        panic!("expected Create Graphs dialog");
+    };
+    assert_eq!(bg.rows.len(), 2);
+    assert!(bg.rows.iter().all(|r| !r.selected));
+    assert_eq!(bg.rows[0].switch_to_kind, Some(TableKind::Grouped));
+    assert_eq!(bg.rows[1].switch_to_kind, None);
+    assert_eq!(bg.rows[1].recommended_kind, variance_engine::core::graph::GraphKind::ColumnScatter);
+    app.ui.dialog = Dialog::None;
+
+    // Creating a graph while converting XY (empty X) to Two factors keeps replicates, row titles and exclusions.
+    let created = app
+        .session
+        .new_graphs(&[variance_engine::BatchGraphItem {
+            table: table_id,
+            kind: variance_engine::core::graph::GraphKind::GroupedScatterBars,
+            convert_table_to: Some(TableKind::Grouped),
+        }])
+        .unwrap();
+    assert_eq!(created.len(), 1);
+    let tb = app.session.project.sheet(table_id).unwrap().as_table().unwrap();
+    assert_eq!(tb.kind, TableKind::Grouped);
+    assert_eq!(tb.replicates, 2);
+    assert_eq!(tb.row_titles, ["Row A", "Row B"]);
+    assert_eq!(tb.value(0, 0, 0), Some(10.5));
+    assert_eq!(tb.value(0, 1, 0), Some(11.5));
+    assert_eq!(tb.value(0, 1, 1), None);
+    assert_eq!(tb.cell(variance_engine::core::table::GridCol::Y(0, 1), 1).raw_num(), Some(22.0));
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn ctrl_wheel_zooms_graph_canvas() {
+    let (mut d, mut app) = Driver::new();
+    app.session.load_demo().expect("demo");
+    let graph = app.session.sheets(SheetKind::Graph)[0];
+    app.cmd(Cmd::Goto(graph));
+    d.idle(&mut app, 3);
+
+    let (origin, initial_zoom) = app.ui.graph.canvas.expect("graph canvas geometry");
+    let pos = origin + egui::vec2(60.0, 60.0);
+    d.step(&mut app, vec![egui::Event::PointerMoved(pos)]);
+
+    // Ctrl + wheel up zooms in.
+    d.step(
+        &mut app,
+        vec![egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Line,
+            delta: egui::vec2(0.0, 2.0),
+            modifiers: egui::Modifiers::COMMAND,
+        }],
+    );
+    d.idle(&mut app, 4);
+    let zoomed_in = app.ui.zoom;
+    assert!(zoomed_in > initial_zoom * 1.05, "expected zoom in: {initial_zoom} -> {zoomed_in}");
+
+    // Ctrl + wheel down zooms out.
+    d.step(
+        &mut app,
+        vec![egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Line,
+            delta: egui::vec2(0.0, -4.0),
+            modifiers: egui::Modifiers::COMMAND,
+        }],
+    );
+    d.idle(&mut app, 4);
+    assert!(app.ui.zoom < zoomed_in * 0.95, "expected zoom out: {zoomed_in} -> {}", app.ui.zoom);
+
+    // Ctrl + wheel is ignored while a modal dialog is open.
+    app.ui.dialog = Dialog::About;
+    d.idle(&mut app, 2);
+    let frozen = app.ui.zoom;
+    d.step(
+        &mut app,
+        vec![egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Line,
+            delta: egui::vec2(0.0, 2.0),
+            modifiers: egui::Modifiers::COMMAND,
+        }],
+    );
+    d.idle(&mut app, 4);
+    assert!((app.ui.zoom - frozen).abs() < f32::EPSILON);
+}
+
+#[test]
+fn selective_sheet_import_and_file_drop_work_cleanly() {
+    let (mut d, mut app) = Driver::new();
+    let dir = std::env::temp_dir().join(format!("variance_ui_drop_{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let pzfx = dir.join("multi.pzfx");
+    std::fs::write(
+        &pzfx,
+        r#"<?xml version="1.0"?>
+<GraphPadPrismFile PrismXMLVersion="5.00">
+<Info ID="Info0"><Title>Notes</Title><Notes>Batch 7</Notes></Info>
+<Table ID="Table0" XFormat="none" YFormat="replicates" Replicates="1" TableType="OneWay">
+<Title>First</Title>
+<YColumn Subcolumns="1"><Title>A</Title><Subcolumn><d>1</d><d>2</d></Subcolumn></YColumn>
+</Table>
+<Table ID="Table1" XFormat="none" YFormat="replicates" Replicates="1" TableType="OneWay">
+<Title>Second</Title>
+<YColumn Subcolumns="1"><Title>B</Title><Subcolumn><d>3</d><d>4</d></Subcolumn></YColumn>
+</Table>
+</GraphPadPrismFile>"#,
+    )
+    .unwrap();
+
+    // Start with one existing table, then selectively import only "Second" from multi.pzfx.
+    app.ui.dialog = Dialog::None;
+    app.session
+        .new_table("Keep", &NewTable { with_graph: false, ..NewTable::of(TableKind::Column) })
+        .unwrap();
+    app.session.dirty = false;
+
+    app.import_sheets_from_path(&pzfx);
+    d.idle(&mut app, 2);
+    let Dialog::ImportSheets(mut st) = std::mem::take(&mut app.ui.dialog) else {
+        panic!("expected ImportSheets chooser for multi-sheet Prism file");
+    };
+    assert_eq!(st.rows.len(), 3);
+    for row in &mut st.rows {
+        row.selected = row.name == "Second";
+    }
+    let selected = st.selected_ids();
+    assert_eq!(selected.len(), 1);
+    app.ui.dialog = Dialog::ImportSheets(st);
+    d.idle(&mut app, 1);
+
+    let Dialog::ImportSheets(st) = std::mem::take(&mut app.ui.dialog) else {
+        panic!("ImportSheets should stay open");
+    };
+    let opened = variance_engine::io::project::open_with_report(&pzfx).unwrap();
+    let created = app.session.merge_selected(&opened.project, &st.selected_ids()).unwrap();
+    assert_eq!(created.len(), 1);
+    let names: Vec<String> = app
+        .session
+        .sheets(SheetKind::Data)
+        .into_iter()
+        .map(|id| app.session.project.sheet(id).unwrap().name.clone())
+        .collect();
+    assert_eq!(names, ["Keep", "Second"]);
+
+    // Dropping multi.pzfx opens it cleanly (once dirty is cleared) and shows ImportSummary.
+    app.session.dirty = false;
+    app.handle_dropped_file(pzfx.clone());
+    d.idle(&mut app, 3);
+    assert!(matches!(app.ui.dialog, Dialog::ImportSummary(_)));
+    assert_eq!(app.session.sheets(SheetKind::Data).len(), 2);
+
+    let _ = std::fs::remove_dir_all(&dir);
 }

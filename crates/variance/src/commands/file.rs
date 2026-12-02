@@ -14,12 +14,33 @@ use variance_engine::render::{ExportFormat, ExportSettings};
 const ALLOW_SCRIPTS: &str = "This project contains scripts that run automatically when it is \
     opened or closed. A script can modify the project and write files. Allow these scripts to run?";
 
-/// Adds project, template, and XML exchange file filters to a native file dialog.
+/// Extensions opened as project or Prism/XML exchange files.
+const PROJECT_EXTS: &[&str] = &["var", "vart", "prism", "prismt", "pzfx", "xml"];
+/// Extensions opened in the delimited text / spreadsheet import wizard.
+const DATA_EXTS: &[&str] = &["csv", "txt", "tsv", "dat", "prn", "xlsx", "xls", "xlsb", "ods"];
+
+/// Adds project and exchange file filters to a native file dialog (all supported formats first).
 fn project_filter(d: rfd::FileDialog) -> rfd::FileDialog {
-    d.add_filter("Variance project", &["var"])
-        .add_filter("Template", &["vart"])
-        .add_filter("XML exchange files (.xml, .pzfx)", &["xml", "pzfx"])
+    d.add_filter("All supported projects (.var, .prism, .pzfx, .xml)", PROJECT_EXTS)
+        .add_filter("Variance project (.var)", &["var"])
+        .add_filter("Template (.vart)", &["vart"])
+        .add_filter("Prism project data (.prism, .prismt)", &["prism", "prismt"])
+        .add_filter("XML exchange files (.pzfx, .xml)", &["pzfx", "xml"])
         .add_filter("All files", &["*"])
+}
+
+/// Whether `path` has a project or Prism/XML exchange extension.
+fn is_project_or_prism_file(path: &std::path::Path) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|ext| PROJECT_EXTS.iter().any(|k| ext.eq_ignore_ascii_case(k)))
+}
+
+/// Whether `path` has a delimited text or spreadsheet extension.
+fn is_tabular_data_file(path: &std::path::Path) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|ext| DATA_EXTS.iter().any(|k| ext.eq_ignore_ascii_case(k)))
 }
 
 /// Folder of user examples and templates.
@@ -125,8 +146,8 @@ impl App {
             return;
         }
         self.before_close();
-        let r = self.session.open(&p);
-        if self.report(r).is_some() {
+        let r = self.session.open_with_report(&p);
+        if let Some(notice) = self.report(r) {
             self.ui.dialog = Dialog::None;
             self.status(format!("Opened {}", p.display()));
             crate::prefs_store::save(&self.session.prefs);
@@ -135,6 +156,14 @@ impl App {
                     title: "Project scripts".into(),
                     message: ALLOW_SCRIPTS.into(),
                     on_yes: vec![Cmd::AllowProjectScripts],
+                });
+            } else if let Some(notice) = notice {
+                let message = format!("{notice}\n\nSave this project as a Variance (.var) file.");
+                let tables = self.session.sheets(SheetKind::Data);
+                self.ui.dialog = Dialog::ImportSummary(dialogs::ImportSummaryState {
+                    title: "Prism import".into(),
+                    message,
+                    tables,
                 });
             }
         }
@@ -223,15 +252,88 @@ impl App {
         }
     }
 
-    /// Merges sheets from another project or XML file into the open project.
+    /// Merges sheets from another project or Prism/XML file, letting the user pick sheets when
+    /// the file holds more than one.
     fn merge_project_dialog(&mut self) {
-        if let Some(p) = crate::app::file_dialog(&self.session.prefs.project_folder)
-            .add_filter("Variance project", &["var", "vart"])
-            .add_filter("XML exchange files (.xml, .pzfx)", &["xml", "pzfx"])
-            .pick_file()
+        if let Some(p) =
+            project_filter(crate::app::file_dialog(&self.session.prefs.project_folder)).pick_file()
         {
-            let r = self.session.merge(&p);
-            self.done(r, |ids| format!("{} sheet(s) merged from {}", ids.len(), p.display()));
+            self.import_sheets_from_path(&p);
+        }
+    }
+
+    /// Reads `p` and either merges its single sheet directly or opens the sheet chooser dialog.
+    pub(crate) fn import_sheets_from_path(&mut self, p: &std::path::Path) {
+        let opened = match variance_engine::io::project::open_with_report(p) {
+            Ok(o) => o,
+            Err(e) => {
+                self.status(e.to_string());
+                return;
+            }
+        };
+        let file_name = p
+            .file_name()
+            .map_or_else(|| p.display().to_string(), |n| n.to_string_lossy().to_string());
+        if opened.project.sheets.len() <= 1 {
+            let ids: Vec<_> = opened.project.sheets.iter().map(|s| s.id).collect();
+            let r = self.session.merge_selected(&opened.project, &ids);
+            if let Some(created) = self.report(r) {
+                self.status(format!("Imported {} sheet from {file_name}", created.len()));
+                if let Some(notice) = opened.import_notice {
+                    let tables: Vec<_> = created
+                        .iter()
+                        .copied()
+                        .filter(|&id| {
+                            self.session
+                                .project
+                                .sheet(id)
+                                .is_some_and(|s| s.kind() == SheetKind::Data)
+                        })
+                        .collect();
+                    self.ui.dialog = Dialog::ImportSummary(dialogs::ImportSummaryState {
+                        title: "Prism import".into(),
+                        message: notice,
+                        tables,
+                    });
+                }
+            }
+        } else {
+            self.ui.dialog =
+                Dialog::ImportSheets(Box::new(dialogs::ImportSheetsState::new(file_name, opened)));
+        }
+    }
+
+    /// Opens the spreadsheet/text import wizard for `p`.
+    pub(crate) fn open_tabular_import(&mut self, p: std::path::PathBuf) {
+        let at = self
+            .current_table()
+            .and_then(|t| self.session.project.sheet(t))
+            .and_then(|s| s.as_table())
+            .map_or(self.ui.table.cursor, |t| crate::views::table::grid_cursor(self, t));
+        self.ui.dialog =
+            Dialog::Import(Box::new(dialogs::ImportState::new(p, self.current_table(), at)));
+    }
+
+    /// Handles a file dropped onto the application window.
+    pub(crate) fn handle_dropped_file(&mut self, p: std::path::PathBuf) {
+        if p.extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("pzf") || e.eq_ignore_ascii_case("pzt"))
+        {
+            self.ui.dialog = Dialog::Message(
+                "Legacy Prism file".into(),
+                "Legacy binary .pzf/.pzt Prism files cannot be read directly.\n\n\
+                 In GraphPad Prism, save a copy as .pzfx or .prism first."
+                    .into(),
+            );
+        } else if is_project_or_prism_file(&p) {
+            self.cmd(Cmd::OpenPath(p));
+        } else if is_tabular_data_file(&p) {
+            self.open_tabular_import(p);
+        } else {
+            let name = p
+                .file_name()
+                .map_or_else(|| p.display().to_string(), |n| n.to_string_lossy().to_string());
+            self.status(format!("Unsupported file type: {name}"));
         }
     }
 
@@ -324,23 +426,22 @@ impl App {
         None
     }
 
-    /// Prompts for a delimited or spreadsheet file and opens the import wizard.
+    /// Prompts for a delimited text, spreadsheet, Prism, XML or Variance file to import.
     fn import_data_dialog(&mut self) {
+        let all_supported: Vec<&str> =
+            DATA_EXTS.iter().chain(PROJECT_EXTS.iter()).copied().collect();
         if let Some(p) = crate::app::file_dialog(&self.session.prefs.project_folder)
-            .add_filter(
-                "Data files",
-                &["csv", "txt", "tsv", "dat", "prn", "xlsx", "xls", "xlsb", "ods"],
-            )
+            .add_filter("All supported data and Prism files", &all_supported)
+            .add_filter("Text and spreadsheets (.csv, .tsv, .txt, .xlsx, .ods)", DATA_EXTS)
+            .add_filter("Prism, XML and Variance files (.prism, .pzfx, .var)", PROJECT_EXTS)
             .add_filter("All files", &["*"])
             .pick_file()
         {
-            let at = self
-                .current_table()
-                .and_then(|t| self.session.project.sheet(t))
-                .and_then(|s| s.as_table())
-                .map_or(self.ui.table.cursor, |t| crate::views::table::grid_cursor(self, t));
-            self.ui.dialog =
-                Dialog::Import(Box::new(dialogs::ImportState::new(p, self.current_table(), at)));
+            if is_project_or_prism_file(&p) {
+                self.import_sheets_from_path(&p);
+            } else {
+                self.open_tabular_import(p);
+            }
         }
     }
 

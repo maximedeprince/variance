@@ -27,6 +27,7 @@ log.workspace = true
 [dev-dependencies]
 # Finds Rscript for the test that runs the R scripts exported from the demo project.
 variance-validate = { path = "../variance-validate" }
+zip.workspace = true
 
 [lints]
 workspace = true

@@ -197,6 +197,7 @@ static CHAPTERS: &[Chapter] = &[
     chapter!("04-graphs"),
     chapter!("05-layouts-results-info"),
     chapter!("06-import-export-print"),
+    chapter!("07-prism-transition"),
     chapter!("10-statistics-principles"),
     chapter!("11-choosing-a-test"),
     chapter!("12-data-processing"),
@@ -487,8 +488,27 @@ mod tests {
             let all = metas(lang);
             assert_eq!(contents_summaries(chapters()[0].text(lang)).len(), all.len() - 1);
             assert!(all.iter().skip(1).all(|m| !m.summary.is_empty() && m.number > 0));
-            assert_eq!(all.iter().filter(|m| m.part == 1).count(), 6);
+            assert_eq!(all.iter().filter(|m| m.part == 1).count(), 7);
             assert_eq!(all.last().map(|m| m.number), Some(12));
+        }
+    }
+
+    #[test]
+    fn embedded_chapter_links_resolve_in_both_languages() {
+        for chapter in chapters() {
+            for lang in [Lang::Fr, Lang::En] {
+                let blocks = parse(chapter.text(lang));
+                if chapter.file == "01-getting-started" {
+                    assert!(blocks.iter().any(|block| matches!(
+                        block, Block::ChapterLink { file, .. } if file == "07-prism-transition"
+                    )));
+                }
+                for block in blocks {
+                    if let Block::ChapterLink { file, .. } = block {
+                        assert!(chapters().iter().any(|target| target.file == file), "{file}");
+                    }
+                }
+            }
         }
     }
 

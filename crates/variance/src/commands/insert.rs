@@ -51,6 +51,15 @@ impl App {
                     None => self.status("Create a data table first"),
                 }
             }
+            Cmd::BatchGraphsDialog => {
+                if self.session.sheets(SheetKind::Data).is_empty() {
+                    self.status("Create a data table first");
+                } else {
+                    self.ui.dialog = Dialog::BatchGraphs(Box::new(
+                        dialogs::BatchGraphsState::all_tables(&self.session),
+                    ));
+                }
+            }
             Cmd::NewLayoutDialog => {
                 self.ui.dialog = Dialog::Layout(dialogs::LayoutState::new(&self.session));
             }

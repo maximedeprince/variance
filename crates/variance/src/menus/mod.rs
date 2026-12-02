@@ -140,13 +140,13 @@ fn file_menu(ui: &mut egui::Ui, app: &mut App, has_sheet: bool) {
         sep(ui);
         item(ui, app, Icon::Open, "Open…", "Ctrl+O", Cmd::Open);
         let recent = app.session.prefs.recent_files.clone();
-        submenu(ui, true, Leading::Icon(Icon::OpenLink), "Recent Files", |ui| {
+        submenu(ui, true, Leading::Icon(Icon::Recent), "Recent Files", |ui| {
             if recent.is_empty() {
                 empty_hint(ui, "(none)");
             }
             for f in recent {
                 let path = f.clone().into();
-                item(ui, app, Icon::Open, &f, "", Cmd::OpenPath(path));
+                item(ui, app, Icon::File, &f, "", Cmd::OpenPath(path));
             }
         });
         item(ui, app, Icon::NewSheet, "Add Sheets from a File…", "", Cmd::Merge);
@@ -433,6 +433,16 @@ fn sheet_menu(ui: &mut egui::Ui, app: &mut App, has_sheet: bool, graphable: bool
         item(ui, app, Icon::InfoSheet, "New Notes", "", Cmd::NewInfo);
         item_if(ui, app, has_sheet, Icon::Analyze, "New Analysis…", "", Cmd::AnalyzeDialog);
         item_if(ui, app, graphable, Icon::GraphSheet, "New Graph…", "", Cmd::NewGraph);
+        let has_tables = !app.session.sheets(SheetKind::Data).is_empty();
+        item_if(
+            ui,
+            app,
+            has_tables,
+            Icon::GraphSheet,
+            "Graphs for Tables…",
+            "",
+            Cmd::BatchGraphsDialog,
+        );
         item(ui, app, Icon::LayoutSheet, "New Layout…", "", Cmd::NewLayoutDialog);
         sep(ui);
         item_if(ui, app, has_sheet, Icon::Duplicate, "Duplicate Sheet", "", Cmd::DuplicateSheet);

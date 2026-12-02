@@ -176,7 +176,7 @@ impl Session {
     /// # Errors
     ///
     /// Returns [`super::EngineError::Core`] if `id` does not exist, [`super::EngineError::Other`]
-    /// if the sheet cannot be exported or has no results (or `.pzfx` was requested), or
+    /// if the sheet cannot be exported or has no results (or `.pzfx`/`.prism` was requested), or
     /// [`super::EngineError::Io`] if writing fails.
     pub fn export_table(&self, id: SheetId, path: &Path) -> EngineResult<()> {
         let ext =
@@ -184,6 +184,11 @@ impl Session {
         if ext == "pzfx" {
             return Err(other(
                 "Variance reads .pzfx files but does not write them: export as .xml",
+            ));
+        }
+        if ext == "prism" || ext == "prismt" {
+            return Err(other(
+                "Variance reads .prism files but does not write them: export as .xml or .csv",
             ));
         }
         let format = match ext.as_str() {

@@ -3697,7 +3697,7 @@ dependencies = [
 
 [[package]]
 name = "variance"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "arboard",
  "cpal",
@@ -3712,7 +3712,7 @@ dependencies = [
 
 [[package]]
 name = "variance-analysis"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "serde",
  "thiserror 2.0.21",
@@ -3723,14 +3723,14 @@ dependencies = [
 
 [[package]]
 name = "variance-cli"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "variance-engine",
 ]
 
 [[package]]
 name = "variance-core"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3739,7 +3739,7 @@ dependencies = [
 
 [[package]]
 name = "variance-engine"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "log",
  "serde_json",
@@ -3752,11 +3752,12 @@ dependencies = [
  "variance-script",
  "variance-stats",
  "variance-validate",
+ "zip",
 ]
 
 [[package]]
 name = "variance-expr"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "serde",
  "thiserror 2.0.21",
@@ -3765,7 +3766,7 @@ dependencies = [
 
 [[package]]
 name = "variance-io"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "calamine",
  "csv",
@@ -3779,7 +3780,7 @@ dependencies = [
 
 [[package]]
 name = "variance-render"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "image",
  "miniz_oxide 0.9.1",
@@ -3793,7 +3794,7 @@ dependencies = [
 
 [[package]]
 name = "variance-rexport"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "serde_json",
  "thiserror 2.0.21",
@@ -3805,14 +3806,14 @@ dependencies = [
 
 [[package]]
 name = "variance-script"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "variance-stats"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "serde",
  "thiserror 2.0.21",
@@ -3820,7 +3821,7 @@ dependencies = [
 
 [[package]]
 name = "variance-validate"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",

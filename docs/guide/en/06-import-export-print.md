@@ -12,10 +12,10 @@ Variance has five ways of bringing data into a table:
 
 | Way | What it is for |
 |---|---|
-| **File › Import Data…** (the **Import** button of the ribbon's Project group, or **File › Import Data…**) | read a text file (.txt, .csv, .dat, .prn…) or a workbook (.xlsx, .xls, .xlsb, .ods), into an existing table or a new table |
+| **File › Import Data…** (the **Import** button of the ribbon's Project group, or drag and drop) | read a text file (.txt, .csv, .dat, .prn…), one or more worksheets of a workbook (.xlsx, .xls, .xlsb, .ods), or selected sheets from a `.prism`, `.prismt`, `.pzfx`, `.xml` or `.var` file |
 | **Edit › Paste Special…** (Ctrl+Shift+V) | paste the clipboard text (copied from a spreadsheet, a web site, a document) with the same options for separator, titles and missing values |
 | **Sheet › Links Between Sheets…** | import a file **and link it** to the table, or update / break existing links |
-| **File › Open…** or **File › Add Sheets from a File…** | read an entire .var project or a .pzfx / .xml exchange file (see "Opening a project" in the chapter "Getting started") |
+| **File › Open…** or **File › Add Sheets from a File…** | open a `.var` project, a `.pzfx`/`.xml` exchange file, or a `.prism`/`.prismt` file (or pick specific sheets to add to the open project; see "Opening a project" in "Getting started") |
 | A script (commands `Import`, `InsertData`) | automate the import of many files (see "Scripts" below) |
 
 For pictures, **Objects › Picture…** places an image file on a graph or a layout (see "Pictures" in the chapter "Graphs"); for the notes of an Notes sheet, **Import Text…** (see "Importing notes" in the chapter "Layouts, results and notes sheets").
@@ -23,7 +23,7 @@ For pictures, **Objects › Picture…** places an image file on a graph or a la
 ### Importing a text file or a workbook
 
 1. If you want to insert the data into an existing table, display that table first (and, if you want to place the data at a precise spot, click the starting cell). To create a new table, any sheet will do.
-2. **File › Import Data…** (or the ribbon's **Import** button). A file picker opens, with the "Data files" filter (extensions csv, txt, tsv, dat, prn, xlsx, xls, xlsb, ods) and the "All files" filter. Choose the file.
+2. **File › Import Data…** (or the ribbon's **Import** button, or drag and drop the file onto Variance). The file picker opens on "All supported data and Prism files" (text, spreadsheets, `.prism`/`.prismt`, `.pzfx`/`.xml`, `.var`/`.vart`). For a multi-sheet Prism, XML or Variance file, the **Import Sheets** chooser lets you pick only the tables or notes sheets you want; for a text file or workbook, the **Import** wizard opens.
 3. The **Import** window opens. It recalls the file ("File: …") and offers five pages as tabs: **Source**, **View**, **Filter**, **Placement** and **Notes**. The pages are described one by one below.
 4. Set the options. The preview on the **View** page shows, live, what will be imported with the current settings.
 5. Click **Import**. On success, the status bar shows "Data imported" (or "Data imported and linked to the file" if you ticked the link option) and the window closes; on error, the error message appears in the status bar and the window stays open so that you can correct it.
@@ -39,7 +39,7 @@ It says **where** to put the data and how to **read** the file.
 - If a table is displayed, two mutually exclusive choices: **Insert into the data table "name"** (the data is inserted into that table, at the position set on the **Placement** page) and **Into a new table**. If no table is displayed, only the second is offered.
 - When **Into a new table** is chosen: the **Table type** list gives the type of the new table (the eight types of the chapter "Data tables": XY, One factor, Two factors, Contingency, Survival, Proportions, Multivariable, Nested; the default is **One factor**) and the **Create a graph of the new table** box (ticked by default) also creates the automatic graph. Choose the type **before** importing: the file's columns are interpreted according to that type (for example, for an XY table, the first column becomes the X values).
 - **Link to the file: import it again automatically whenever it changes**: links the table to the file (see "Linked files and updating" below).
-- For a **workbook**, the **Worksheet** list gives the workbook's sheets; the first is chosen automatically. For a **text file**, the **Separator of the values** list offers **Detect automatically**, **Tab**, **Comma**, **Semicolon** and **Spaces**.
+- For a **workbook**, the **Worksheet** list gives the workbook's sheets; the first is chosen automatically. When importing into a new table from a multi-sheet workbook, tick **Import multiple worksheets** to select several worksheets and create one table per worksheet. For a **text file**, the **Separator of the values** list offers **Detect automatically**, **Tab**, **Comma**, **Semicolon** and **Spaces**.
 - **Subcolumns (replicates) per data set:** (from 1 to 50): the number of subcolumns (replicates) of each data set in the destination table. With 1, each column of the file becomes a data set; with 3, the file's columns are grouped by three (see "Y entry formats" in the chapter "Data tables").
 
 A help line recalls the formats read: text files (.txt, .csv, .dat, .prn) and workbooks (.xlsx, .xls, .xlsb, .ods).
@@ -499,7 +499,7 @@ Arguments in square brackets are optional.
 | `SetPath folder` | changes the working folder (relative paths, `ForEach pattern`) |
 | `SetProjectName name` | default name for the next `Save` without an argument: "nom.var" in the working folder |
 | `Save [file]` | saves the project: as `file` if given, otherwise under the name from `SetProjectName`, otherwise at the project's current path ("choose a file name" error if the project has none) |
-| `Open file` | opens a project (replaces the current project without asking) |
+| `Open file` | opens a project or imports supported tables from a .prism file. Replaces the current project without asking |
 | `Close` | closes the project: an empty project replaces it, without saving |
 
 **Navigation.**
@@ -675,7 +675,7 @@ General syntax: `variance-cli command arguments`. File and sheet names containin
 | `run script.vrs [--project project] [--save output.var]` | runs a script; without `--project`, starts from an empty project; with `--save`, saves the resulting project (the script can also call `Save`). Shows the script's log, then "N command(s) executed" |
 | `export project sheet output [--format fmt] [--dpi n]` | exports a graph or a layout (by its name, case-insensitive); with `all` in place of the sheet, exports **all** the graphs then all the layouts into the **folder** `output` (created if needed), under the names "name_number.ext" |
 | `table project sheet output` | exports a data table or results; format determined by the extension (csv, txt, xml, html), like **File › Export › This Sheet…** |
-| `convert input output.var` | converts an exchange file (.pzfx or .xml) or another project into a .var project |
+| `convert input output.var` | converts a .pzfx / .xml exchange file, supported data tables from a .prism file, or another project into a .var project |
 | `demo folder [--format fmt] [--dpi n]` | creates the demonstration project ("demo.var") and exports its graphs (PNG at 150 dpi by default) |
 | `analyses` | lists the available analyses (by family, with their identifier) |
 | `equations` | lists the equation library |

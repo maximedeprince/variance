@@ -14,8 +14,8 @@ pub mod system;
 pub use ops::{OfficeImageFormat, OfficeKind, OfficeOptions, safe_file_name};
 pub use script_host::run_script;
 pub use session::{
-    EngineError, EngineResult, NewTable, ScriptTrigger, Session, TableExportFormat,
-    TableExportOptions,
+    BatchGraphItem, EngineError, EngineResult, GraphRecommendation, NewTable, ScriptTrigger,
+    Session, TableExportFormat, TableExportOptions, recommend_graph, recommend_graph_for_kind,
 };
 
 /// Re-exports for convenience.

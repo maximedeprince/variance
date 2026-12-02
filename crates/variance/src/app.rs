@@ -919,6 +919,42 @@ impl App {
             });
         central
     }
+
+    /// Shows a translucent hint while files are dragged over the window and opens dropped files.
+    fn handle_file_drop(&mut self, ctx: &egui::Context, p: &'static theme::Palette) {
+        let can_accept = matches!(self.ui.dialog, Dialog::None | Dialog::Welcome(_));
+        if !can_accept {
+            return;
+        }
+        let hovering = ctx.input(|i| !i.raw.hovered_files.is_empty());
+        if hovering {
+            let rect = ctx.screen_rect();
+            let painter = ctx.layer_painter(egui::LayerId::new(
+                egui::Order::Foreground,
+                egui::Id::new("file_drop_overlay"),
+            ));
+            painter.rect_filled(rect, 0.0, egui::Color32::from_black_alpha(110));
+            let box_rect = egui::Rect::from_center_size(rect.center(), egui::vec2(380.0, 84.0));
+            painter.rect(
+                box_rect,
+                6.0,
+                p.panel,
+                egui::Stroke::new(1.5, p.accent),
+                egui::StrokeKind::Inside,
+            );
+            painter.text(
+                box_rect.center(),
+                egui::Align2::CENTER_CENTER,
+                "Drop file to open or import",
+                theme::semibold(15.0),
+                p.text,
+            );
+        }
+        let dropped = ctx.input(|i| i.raw.dropped_files.iter().find_map(|f| f.path.clone()));
+        if let Some(path) = dropped {
+            self.handle_dropped_file(path);
+        }
+    }
 }
 
 impl eframe::App for App {
@@ -955,6 +991,7 @@ impl eframe::App for App {
             notes::show(ctx, self, central);
         }
         crate::dialogs::show(ctx, self);
+        self.handle_file_drop(ctx, p);
         let pending = std::mem::take(&mut self.ui.pending);
         for c in pending {
             self.exec(ctx, c);

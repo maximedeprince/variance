@@ -629,9 +629,11 @@ fn handle_canvas_keys(
             }
         }
     }
-    // Ctrl + wheel zoom.
-    let (scroll, ctrl) = ui.input(|i| (i.smooth_scroll_delta.y, i.modifiers.command));
-    if ctrl && scroll != 0.0 {
-        app.ui.zoom = (app.ui.zoom * (1.0 + scroll * 0.002)).clamp(0.1, 10.0);
+    // Ctrl/Cmd + wheel and trackpad pinch zoom (egui converts command+scroll into zoom_delta).
+    if app.ui.dialog.is_none() && ui.rect_contains_pointer(ui.clip_rect()) {
+        let zoom_delta = ui.input(egui::InputState::zoom_delta);
+        if (zoom_delta - 1.0).abs() > f32::EPSILON {
+            app.ui.zoom = (app.ui.zoom * zoom_delta).clamp(0.1, 10.0);
+        }
     }
 }

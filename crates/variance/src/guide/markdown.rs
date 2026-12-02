@@ -7,6 +7,8 @@ pub enum Block {
     Heading(u8, String),
     /// Paragraph.
     Paragraph(String),
+    /// Standalone link to another guide chapter.
+    ChapterLink { label: String, file: String },
     /// List items (depth, number for an ordered item, text).
     List(Vec<(usize, Option<String>, String)>),
     /// Code block (formulas).
@@ -40,18 +42,25 @@ fn table_cells(line: &str) -> Vec<String> {
     t.split('|').map(|c| c.trim().to_string()).collect()
 }
 
+/// Finishes a paragraph or a standalone link when a new block begins.
+fn flush(para: &mut Vec<String>, blocks: &mut Vec<Block>) {
+    if !para.is_empty() {
+        let text = para.join(" ");
+        let block = match chapter_link(&text) {
+            Some((label, file)) => Block::ChapterLink { label: label.into(), file: file.into() },
+            None => Block::Paragraph(text),
+        };
+        blocks.push(block);
+        para.clear();
+    }
+}
+
 /// Blocks of a Markdown text.
 pub fn parse(text: &str) -> Vec<Block> {
     let mut blocks = Vec::new();
     let lines: Vec<&str> = text.lines().collect();
     let mut i = 0;
     let mut para: Vec<String> = Vec::new();
-    let flush = |para: &mut Vec<String>, blocks: &mut Vec<Block>| {
-        if !para.is_empty() {
-            blocks.push(Block::Paragraph(para.join(" ")));
-            para.clear();
-        }
-    };
     while i < lines.len() {
         let line = lines[i];
         let t = line.trim();
@@ -143,6 +152,18 @@ pub fn parse(text: &str) -> Vec<Block> {
     }
     flush(&mut para, &mut blocks);
     blocks
+}
+
+/// Recognizes standalone Markdown links to sibling guide files.
+fn chapter_link(line: &str) -> Option<(&str, &str)> {
+    let (label, destination) = line.strip_prefix('[')?.split_once("](")?;
+    let file = destination.strip_suffix(".md)")?;
+    (!label.is_empty()
+        && !file.is_empty()
+        && file
+            .bytes()
+            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-'))
+    .then_some((label, file))
 }
 
 /// Title of a chapter: its first heading.

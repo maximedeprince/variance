@@ -6,7 +6,9 @@ use eframe::egui::{Color32, Rect, Shape};
 /// Dispatches an [`Icon`] to the drawing helper for its category.
 pub(super) fn draw(icon: Icon, c: &Canvas<'_>) {
     match icon {
-        Icon::NewFile | Icon::Open | Icon::Save | Icon::SaveAs => draw_file(icon, c),
+        Icon::NewFile | Icon::Open | Icon::Recent | Icon::File | Icon::Save | Icon::SaveAs => {
+            draw_file(icon, c);
+        }
         Icon::NewSheet
         | Icon::Duplicate
         | Icon::Delete
@@ -103,7 +105,7 @@ pub(super) fn draw(icon: Icon, c: &Canvas<'_>) {
     }
 }
 
-/// File operation icons (`NewFile`, `Open`, `Save`, `SaveAs`).
+/// File operation icons (`NewFile`, `Open`, `Recent`, `File`, `Save`, `SaveAs`).
 fn draw_file(icon: Icon, c: &Canvas<'_>) {
     let p = c.p;
     let ink = p.ink;
@@ -123,6 +125,16 @@ fn draw_file(icon: Icon, c: &Canvas<'_>) {
                 ink,
             );
             c.poly(&[(1.6, 13.4), (3.4, 7.6), (14.8, 7.6), (13.0, 13.4)], p.paper, 1.1, ink);
+        }
+        Icon::Recent => {
+            c.circle(8.0, 8.0, 6.0, p.paper, 1.15, ink);
+            c.line(&[(8.0, 4.4), (8.0, 8.2), (10.7, 9.7)], 1.25, p.accent);
+        }
+        Icon::File => {
+            c.page(3.0, 1.6, 13.0, 14.4, 3.0, ink);
+            c.line(&[(5.2, 6.8), (10.8, 6.8)], 0.95, p.accent);
+            c.line(&[(5.2, 9.4), (10.8, 9.4)], 0.95, ink);
+            c.line(&[(5.2, 12.0), (9.0, 12.0)], 0.95, ink);
         }
         Icon::Save => c.floppy(2.0, 2.0, 1.0),
         Icon::SaveAs => {
