@@ -433,6 +433,16 @@ fn sheet_menu(ui: &mut egui::Ui, app: &mut App, has_sheet: bool, graphable: bool
         item(ui, app, Icon::InfoSheet, "New Notes", "", Cmd::NewInfo);
         item_if(ui, app, has_sheet, Icon::Analyze, "New Analysis…", "", Cmd::AnalyzeDialog);
         item_if(ui, app, graphable, Icon::GraphSheet, "New Graph…", "", Cmd::NewGraph);
+        let has_tables = !app.session.sheets(SheetKind::Data).is_empty();
+        item_if(
+            ui,
+            app,
+            has_tables,
+            Icon::GraphSheet,
+            "Graphs for Tables…",
+            "",
+            Cmd::BatchGraphsDialog,
+        );
         item(ui, app, Icon::LayoutSheet, "New Layout…", "", Cmd::NewLayoutDialog);
         sep(ui);
         item_if(ui, app, has_sheet, Icon::Duplicate, "Duplicate Sheet", "", Cmd::DuplicateSheet);

@@ -6,8 +6,238 @@ use variance_analysis::find as find_analysis;
 use variance_core::graph::{FormatParts, GraphKind, GraphSpec};
 use variance_core::info::InfoSheet;
 use variance_core::layout::LayoutSpec;
-use variance_core::table::{DataTable, TableKind};
+use variance_core::prefs::Preferences;
+use variance_core::table::{CellValue, DataTable, TableKind, VariableType, YFormat};
 use variance_core::{Project, Sheet, SheetContent, SheetId, SheetKind};
+
+/// Suggested graph type for a data table, with structural hints.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GraphRecommendation {
+    /// Suggested graph type (always valid for the evaluated [`TableKind`]).
+    pub kind: GraphKind,
+    /// Whether the table contains at least one plottable Y value.
+    pub has_data: bool,
+    /// Suggested table-type conversion before graphing (for example an `XY` table whose X
+    /// column is completely empty).
+    pub suggested_table_kind: Option<TableKind>,
+    /// Concise explanation of why `kind` was suggested.
+    pub reason: &'static str,
+}
+
+/// One graph to create in [`Session::new_graphs`], optionally converting its table type first.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BatchGraphItem {
+    /// Source data table.
+    pub table: SheetId,
+    /// Graph type to create.
+    pub kind: GraphKind,
+    /// Optional table-type conversion to apply before creating the graph.
+    pub convert_table_to: Option<TableKind>,
+}
+
+/// Recommends a graph type for `table` in its current [`TableKind`].
+#[must_use]
+pub fn recommend_graph(table: &DataTable, prefs: &Preferences) -> GraphRecommendation {
+    recommend_graph_for_kind(table, table.kind, prefs)
+}
+
+/// Recommends a graph type for `table` assuming it will be plotted as `effective_kind`.
+#[must_use]
+pub fn recommend_graph_for_kind(
+    table: &DataTable,
+    effective_kind: TableKind,
+    prefs: &Preferences,
+) -> GraphRecommendation {
+    let has_data = table_has_plottable_data(table, effective_kind);
+    let xy_missing_x = table.kind == TableKind::XY
+        && has_data
+        && (0..table.n_rows).all(|r| table.x_value(r).is_none());
+    let suggested_table_kind = xy_missing_x.then_some(TableKind::Grouped);
+
+    if let Some(kind) = prefs.default_graph(effective_kind) {
+        return GraphRecommendation {
+            kind,
+            has_data,
+            suggested_table_kind,
+            reason: "Your default graph type for this table",
+        };
+    }
+
+    let (kind, reason) = suggest_kind_from_data(table, effective_kind);
+    GraphRecommendation { kind, has_data, suggested_table_kind, reason }
+}
+
+/// Whether `table` holds at least one plottable Y value for `effective_kind`.
+fn table_has_plottable_data(table: &DataTable, effective_kind: TableKind) -> bool {
+    if effective_kind == TableKind::MultipleVariables {
+        table
+            .datasets
+            .iter()
+            .any(|ds| ds.subcolumns.iter().any(|sc| sc.iter().any(|c| c.value != CellValue::Empty)))
+    } else {
+        table
+            .datasets
+            .iter()
+            .any(|ds| ds.subcolumns.iter().any(|sc| sc.iter().any(|c| c.num().is_some())))
+    }
+}
+
+/// Picks a data-driven default [`GraphKind`] (always in [`GraphKind::for_table`]).
+fn suggest_kind_from_data(
+    table: &DataTable,
+    effective_kind: TableKind,
+) -> (GraphKind, &'static str) {
+    match effective_kind {
+        TableKind::XY => suggest_xy_graph(table),
+        TableKind::Column => suggest_column_graph(table),
+        TableKind::Nested => (GraphKind::ColumnScatter, "Individual values by nested subcolumn"),
+        TableKind::Grouped => suggest_grouped_graph(table),
+        TableKind::Contingency => (GraphKind::GroupedInterleaved, "Side-by-side count bars"),
+        TableKind::Survival => (GraphKind::Survival, "Kaplan-Meier survival curve"),
+        TableKind::PartsOfWhole => {
+            if table.used_rows() > 6 {
+                (GraphKind::PartsStacked, "Stacked bar for many categories")
+            } else {
+                (GraphKind::Pie, "Proportions as a pie chart")
+            }
+        }
+        TableKind::MultipleVariables => {
+            let numeric_cols = table
+                .datasets
+                .iter()
+                .filter(|ds| {
+                    !matches!(ds.var_type, VariableType::Label | VariableType::Categorical)
+                        && ds.subcolumns.iter().any(|sc| sc.iter().any(|c| c.num().is_some()))
+                })
+                .count();
+            if numeric_cols >= 4 {
+                (GraphKind::MvHeatmap, "Heat map across multiple variables")
+            } else {
+                (GraphKind::Bubble, "Bubble plot of variables")
+            }
+        }
+    }
+}
+
+/// Suggests an XY graph type from replicate structure and X monotonicity.
+fn suggest_xy_graph(table: &DataTable) -> (GraphKind, &'static str) {
+    if table.y_format != YFormat::Replicates {
+        return (GraphKind::XyPointsLines, "Pre-summarized Y with error bars");
+    }
+    if table.replicates > 1 {
+        return if table.used_rows() <= 15 && table.replicates <= 8 {
+            (GraphKind::XyReplicatesMeans, "Individual replicates with connected means")
+        } else {
+            (GraphKind::XyPointsLines, "Mean with error bars across X")
+        };
+    }
+    let xs: Vec<f64> = (0..table.used_rows()).filter_map(|r| table.x_value(r)).collect();
+    if xs.len() >= 2 && !xs.windows(2).all(|w| w[1] > w[0]) {
+        (GraphKind::XyPoints, "Scatter plot (repeated or unsorted X values)")
+    } else {
+        (GraphKind::XyPointsLines, "Connected X-Y curve")
+    }
+}
+
+/// Suggests a One-factor (Column) graph type from summary format and sample size.
+fn suggest_column_graph(table: &DataTable) -> (GraphKind, &'static str) {
+    if table.y_format != YFormat::Replicates {
+        return (GraphKind::ColumnBar, "Pre-summarized bars with error");
+    }
+    let max_n = table
+        .datasets
+        .iter()
+        .map(|ds| {
+            ds.subcolumns.iter().map(|sc| sc.iter().filter(|c| c.num().is_some()).count()).sum()
+        })
+        .max()
+        .unwrap_or(0);
+    if max_n > 60 {
+        (GraphKind::ColumnViolin, "Violin plot for large groups")
+    } else if max_n > 25 {
+        (GraphKind::ColumnBox, "Box and whiskers for medium-large groups")
+    } else {
+        (GraphKind::ColumnScatter, "Individual values with summary line")
+    }
+}
+
+/// Suggests a Two-factors (Grouped) graph type from replicate structure, sign, and matrix shape.
+fn suggest_grouped_graph(table: &DataTable) -> (GraphKind, &'static str) {
+    if table.y_format != YFormat::Replicates {
+        return (GraphKind::GroupedInterleaved, "Pre-summarized side-by-side bars");
+    }
+    if table.replicates > 1 {
+        if table.replicates > 12 {
+            return (GraphKind::GroupedBox, "Side-by-side box plots for many replicates");
+        }
+        let has_negative = table.datasets.iter().any(|ds| {
+            ds.subcolumns.iter().any(|sc| sc.iter().any(|c| c.num().is_some_and(|v| v < 0.0)))
+        });
+        return if has_negative {
+            (GraphKind::GroupedScatter, "Side-by-side individual replicates")
+        } else {
+            (GraphKind::GroupedScatterBars, "Individual replicates on side-by-side bars")
+        };
+    }
+    if table.used_rows() >= 5 && table.datasets.len() >= 5 {
+        (GraphKind::GroupedHeatmap, "Heat map for a matrix of values")
+    } else {
+        (GraphKind::GroupedInterleaved, "Side-by-side bars")
+    }
+}
+
+/// Builds a styled [`GraphSpec`] and sheet name for `source` using `prefs`.
+fn build_graph_spec(
+    project: &Project,
+    prefs: &Preferences,
+    source: SheetId,
+    output: Option<usize>,
+    kind: Option<GraphKind>,
+) -> EngineResult<(String, GraphSpec)> {
+    let table = project
+        .table(source, output)
+        .ok_or_else(|| other("this sheet has no data to graph"))?
+        .clone();
+    let name = project.sheet(source).map_or_else(|| "Graph".into(), |s| s.name.clone());
+    let mut spec =
+        GraphSpec::new(source, table.kind, &(0..table.datasets.len()).collect::<Vec<_>>());
+    spec.source_output = output;
+    spec.width = prefs.graph_width;
+    spec.height = prefs.graph_height;
+    let forest_output = output
+        .and_then(|i| project.sheet(source)?.as_results()?.book.as_ref()?.outputs.get(i))
+        .filter(|o| o.name.starts_with("Forest plot"))
+        .map(|o| o.name.clone());
+    if let Some(k) = kind {
+        spec.set_kind(k);
+    } else if let Some(k) = prefs.default_graph(table.kind).filter(|_| output.is_none()) {
+        spec.set_kind(k);
+    } else if let Some(forest) = forest_output {
+        spec.set_kind(GraphKind::Forest);
+        // Ratios on a logarithmic axis (reference 1), differences and means on a
+        // linear one (reference 0).
+        if forest.contains("ratio") {
+            spec.y_axis.scale = variance_core::graph::AxisScale::Log10;
+        }
+        spec.legend.show = false;
+    }
+    spec.apply_color_scheme(&variance_core::style::find_scheme(
+        &project.color_schemes,
+        &prefs.color_scheme,
+    ));
+    // New Graphs preferences: font, scatter, symbols and lines of every data set.
+    spec.font_family = prefs.font_family.clone();
+    spec.scatter_style = prefs.scatter_style;
+    for d in &mut spec.datasets {
+        d.format.symbol_size = prefs.symbol_size;
+        d.format.line.width = prefs.line_width;
+    }
+    let output_name = output
+        .and_then(|i| project.sheet(source)?.as_results()?.book.as_ref()?.outputs.get(i))
+        .map(|o| o.name.clone());
+    default_axis_titles(&mut spec, Some(&table), output_name.as_deref());
+    Ok((name, spec))
+}
 
 /// Prepends `prefix` to a sheet's name when `prefix` is non-empty.
 fn apply_prefix(session: &mut Session, id: SheetId, prefix: &str) {
@@ -116,53 +346,62 @@ impl Session {
         output: Option<usize>,
         kind: Option<GraphKind>,
     ) -> EngineResult<SheetId> {
-        let table = self
-            .project
-            .table(source, output)
-            .ok_or_else(|| other("this sheet has no data to graph"))?
-            .clone();
-        let name = self.project.sheet(source).map_or_else(|| "Graph".into(), |s| s.name.clone());
-        let mut spec =
-            GraphSpec::new(source, table.kind, &(0..table.datasets.len()).collect::<Vec<_>>());
-        spec.source_output = output;
-        spec.width = self.prefs.graph_width;
-        spec.height = self.prefs.graph_height;
-        let forest_output = output
-            .and_then(|i| self.project.sheet(source)?.as_results()?.book.as_ref()?.outputs.get(i))
-            .filter(|o| o.name.starts_with("Forest plot"))
-            .map(|o| o.name.clone());
-        if let Some(k) = kind {
-            spec.set_kind(k);
-        } else if let Some(k) = self.prefs.default_graph(table.kind).filter(|_| output.is_none()) {
-            spec.set_kind(k);
-        } else if let Some(forest) = forest_output {
-            spec.set_kind(GraphKind::Forest);
-            // Ratios on a logarithmic axis (reference 1), differences and means on a
-            // linear one (reference 0).
-            if forest.contains("ratio") {
-                spec.y_axis.scale = variance_core::graph::AxisScale::Log10;
-            }
-            spec.legend.show = false;
-        }
-        spec.apply_color_scheme(&variance_core::style::find_scheme(
-            &self.project.color_schemes,
-            &self.prefs.color_scheme,
-        ));
-        // New Graphs preferences: font, scatter, symbols and lines of every data set.
-        spec.font_family = self.prefs.font_family.clone();
-        spec.scatter_style = self.prefs.scatter_style;
-        for d in &mut spec.datasets {
-            d.format.symbol_size = self.prefs.symbol_size;
-            d.format.line.width = self.prefs.line_width;
-        }
-        let output_name = output
-            .and_then(|i| self.project.sheet(source)?.as_results()?.book.as_ref()?.outputs.get(i))
-            .map(|o| o.name.clone());
-        default_axis_titles(&mut spec, Some(&table), output_name.as_deref());
+        let (name, spec) = build_graph_spec(&self.project, &self.prefs, source, output, kind)?;
         let id =
             self.modify("New graph", &[], |p| Ok(p.add_sheet(&name, SheetContent::Graph(spec))?))?;
         self.current = Some(id);
         Ok(id)
+    }
+
+    /// Creates graphs for multiple data tables in a single undoable step, optionally converting
+    /// table types (such as an `XY` table with an empty X column to `Two factors`) beforehand.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`super::EngineError::Other`] if any target sheet is not a data table or is locked
+    /// when a type conversion is requested, or [`super::EngineError::Core`] if adding a sheet fails.
+    pub fn new_graphs(&mut self, items: &[BatchGraphItem]) -> EngineResult<Vec<SheetId>> {
+        if items.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut touched: Vec<SheetId> = Vec::new();
+        for item in items {
+            let sheet = self
+                .project
+                .sheet(item.table)
+                .ok_or_else(|| other("this sheet has no data to graph"))?;
+            let table = sheet.as_table().ok_or_else(|| other("this sheet has no data to graph"))?;
+            if let Some(target_kind) = item.convert_table_to
+                && target_kind != table.kind
+            {
+                if sheet.frozen {
+                    return Err(other("this sheet is locked"));
+                }
+                if !touched.contains(&item.table) {
+                    touched.push(item.table);
+                }
+            }
+        }
+        let prefs = self.prefs.clone();
+        let label = if items.len() == 1 { "New graph" } else { "Create graphs" };
+        let created = self.modify(label, &touched, |p| {
+            let mut ids = Vec::with_capacity(items.len());
+            for item in items {
+                if let Some(target_kind) = item.convert_table_to
+                    && let Some(tb) = p.sheet_mut(item.table).and_then(Sheet::as_table_mut)
+                    && tb.kind != target_kind
+                {
+                    tb.set_kind(target_kind);
+                }
+                let (name, spec) = build_graph_spec(p, &prefs, item.table, None, Some(item.kind))?;
+                ids.push(p.add_sheet(&name, SheetContent::Graph(spec))?);
+            }
+            Ok(ids)
+        })?;
+        if let Some(&first) = created.first() {
+            self.current = Some(first);
+        }
+        Ok(created)
     }
 
     /// Creates a layout with the given graphs arranged in a grid.

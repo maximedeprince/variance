@@ -93,6 +93,10 @@ pub struct ImportState {
     at: (usize, usize),
     /// Worksheet names discovered in a spreadsheet workbook.
     sheets: Vec<String>,
+    /// Import multiple selected worksheets into separate tables (spreadsheets with >1 sheet).
+    multi_sheet: bool,
+    /// Selected worksheets when [`Self::multi_sheet`] is enabled.
+    selected_sheets: Vec<String>,
     /// Active tab of the import dialog.
     page: Page,
     /// Import all rows instead of limiting to `max_rows`.
@@ -149,6 +153,8 @@ impl ImportState {
             unstack: opts.unstack.is_some(),
             unstack_cols: opts.unstack.map_or((1, 2), |(g, v)| (g + 1, v + 1)),
             at: (cursor.0 + 1, cursor.1.max(1)),
+            selected_sheets: sheets.first().cloned().into_iter().collect(),
+            multi_sheet: false,
             sheets,
             page: Page::Source,
             all_rows: false,
@@ -252,9 +258,50 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut ImportState) -> 
     open && !close
 }
 
-/// Executes the import (linked or one-shot, into an existing or new table).
+/// Executes the import (linked or one-shot, into an existing or new table, or multiple worksheets).
 fn run(app: &mut App, st: &ImportState) -> bool {
     let opts = st.options();
+    if st.as_new && st.multi_sheet && st.sheets.len() > 1 {
+        if st.selected_sheets.is_empty() {
+            app.status("Select at least one worksheet");
+            return false;
+        }
+        let default_stem = st.path.file_stem().map(|s| s.to_string_lossy().to_string());
+        let custom_prefix = opts
+            .table_name
+            .as_deref()
+            .map(str::trim)
+            .filter(|n| !n.is_empty() && default_stem.as_deref() != Some(*n));
+        let mut imported = 0usize;
+        for sheet_name in &st.sheets {
+            if !st.selected_sheets.contains(sheet_name) {
+                continue;
+            }
+            let mut sheet_opts = opts.clone();
+            sheet_opts.sheet = Some(sheet_name.clone());
+            sheet_opts.table_name = Some(match custom_prefix {
+                Some(prefix) => format!("{prefix} — {sheet_name}"),
+                None => sheet_name.clone(),
+            });
+            let r = app.session.import_new(&st.path, st.kind, &sheet_opts, st.with_graph).and_then(
+                |id| {
+                    if st.link {
+                        app.session.link_whole_table(id, &st.path, &sheet_opts)
+                    } else {
+                        Ok(())
+                    }
+                },
+            );
+            if let Err(e) = r {
+                app.status(format!("{sheet_name}: {e}"));
+                return false;
+            }
+            imported += 1;
+        }
+        let noun = if imported == 1 { "worksheet" } else { "worksheets" };
+        app.status(format!("Imported {imported} {noun}"));
+        return true;
+    }
     let r = match (st.as_new, st.into) {
         (false, Some(id)) => {
             let (row, col) = (st.at.0.max(1) - 1, st.at.1);
@@ -332,6 +379,46 @@ fn source_page(ui: &mut egui::Ui, app: &App, st: &mut ImportState) {
                     ui.selectable_value(&mut st.opts.sheet, Some(s.clone()), s);
                 }
             });
+        if st.as_new && st.sheets.len() > 1 {
+            ui.checkbox(
+                &mut st.multi_sheet,
+                "Import multiple worksheets (one table per worksheet)",
+            );
+            if st.multi_sheet {
+                ui.indent("multi_sheets", |ui| {
+                    ui.horizontal(|ui| {
+                        if ui.small_button("All").clicked() {
+                            st.selected_sheets = st.sheets.clone();
+                        }
+                        if ui.small_button("None").clicked() {
+                            st.selected_sheets.clear();
+                        }
+                        ui.label(
+                            egui::RichText::new(format!(
+                                "{} of {} selected",
+                                st.selected_sheets.len(),
+                                st.sheets.len()
+                            ))
+                            .small()
+                            .weak(),
+                        );
+                    });
+                    egui::ScrollArea::vertical().max_height(110.0).show(ui, |ui| {
+                        for sheet in &st.sheets {
+                            let mut checked = st.selected_sheets.contains(sheet);
+                            if ui.checkbox(&mut checked, sheet).changed() {
+                                if checked {
+                                    st.selected_sheets.push(sheet.clone());
+                                    st.opts.sheet = Some(sheet.clone());
+                                } else {
+                                    st.selected_sheets.retain(|s| s != sheet);
+                                }
+                            }
+                        }
+                    });
+                });
+            }
+        }
     }
     ui.horizontal(|ui| {
         ui.label("Subcolumns (replicates) per data set:");

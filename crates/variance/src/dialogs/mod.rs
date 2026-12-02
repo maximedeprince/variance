@@ -1,11 +1,13 @@
 //! Modal and tool dialog windows of Variance, organized by domain.
 
 pub mod analysis;
+pub mod batch_graphs;
 pub mod check_in_r;
 pub mod equations;
 pub mod export;
 pub mod graph;
 pub mod import;
+pub mod import_sheets;
 pub mod layout;
 pub mod new_graph;
 pub mod params;
@@ -18,11 +20,13 @@ pub mod tools;
 pub mod welcome;
 
 pub use analysis::{AnalyzeState, DataAnalyzed, DecimalFormat};
+pub use batch_graphs::BatchGraphsState;
 pub use check_in_r::CheckInRState;
 pub use equations::EquationsState;
 pub use export::{ExportOfficeState, ExportTableState};
 pub use graph::{ColorSchemeState, DataSetsState, MatchGraphsState, PairwiseState, SheetColor};
 pub use import::ImportState;
+pub use import_sheets::ImportSheetsState;
 pub use layout::{EmbeddedTable, InsertConstant, LayoutState, PageSizeState, PlaceGraphState};
 pub use new_graph::{NewGraphState, has_plot_choice};
 pub use params::ParamsState;
@@ -39,6 +43,16 @@ use eframe::egui;
 use std::path::PathBuf;
 use variance_engine::core::prefs::Preferences;
 use variance_engine::core::{SheetId, SheetKind};
+
+/// Summary shown after importing a Prism project or exchange file (`.prism` or `.pzfx`).
+pub struct ImportSummaryState {
+    /// Dialog title.
+    pub title: String,
+    /// Summary of imported tables/info sheets, omissions, and any skipped items.
+    pub message: String,
+    /// Imported data tables, offered for quick single or batch graph creation.
+    pub tables: Vec<SheetId>,
+}
 
 /// The open dialog (one at a time).
 #[derive(Default)]
@@ -62,6 +76,8 @@ pub enum Dialog {
     Print(PrintState),
     /// Import options.
     Import(Box<ImportState>),
+    /// Selective sheet import from `.prism`, `.prismt`, `.pzfx`, `.xml` or `.var`.
+    ImportSheets(Box<ImportSheetsState>),
     /// Preferences.
     Preferences(Box<Preferences>),
     /// Script editor.
@@ -78,6 +94,8 @@ pub enum Dialog {
     Confirm(ConfirmState),
     /// Informational or error message.
     Message(String, String),
+    /// Summary shown after importing a `.prism` or `.pzfx` file.
+    ImportSummary(ImportSummaryState),
     /// Format Graph (appearance of the data sets, data sets on the graph, settings).
     FormatGraph(Box<crate::format::graph::FormatGraphState>),
     /// Format data table.
@@ -92,6 +110,8 @@ pub enum Dialog {
     Layout(LayoutState),
     /// Create New Graph / Change Graph Type.
     NewGraph(Box<NewGraphState>),
+    /// Batch graph creation for multiple tables with suggested graph types.
+    BatchGraphs(Box<BatchGraphsState>),
     /// Format Axes.
     FormatAxes(Box<crate::format::axes::FormatAxesState>),
     /// Format Object: object `index` of a graph or layout.
@@ -249,6 +269,7 @@ fn show_dialog(ctx: &egui::Context, app: &mut App, dialog: &mut Dialog) -> bool 
         Dialog::ExportOffice(st) => export::export_office(ctx, app, st),
         Dialog::Print(st) => project::print(ctx, app, st),
         Dialog::Import(st) => import::show(ctx, app, st),
+        Dialog::ImportSheets(st) => import_sheets::show(ctx, app, st),
         Dialog::Preferences(p) => project::preferences(ctx, app, p),
         Dialog::Script(st) => project::script(ctx, app, st),
         Dialog::About => sheet::about(ctx),
@@ -257,6 +278,7 @@ fn show_dialog(ctx: &egui::Context, app: &mut App, dialog: &mut Dialog) -> bool 
         Dialog::Reorder(kind) => sheet::reorder(ctx, app, kind),
         Dialog::Confirm(st) => sheet::confirm(ctx, app, st),
         Dialog::Message(title, msg) => show_message(ctx, title, msg),
+        Dialog::ImportSummary(st) => show_import_summary(ctx, app, st),
         Dialog::FormatGraph(st) => crate::format::graph::show(ctx, app, st),
         Dialog::TableFormat(id) => show_table_format(ctx, app, *id),
         Dialog::Find(st) => sheet::find(ctx, app, st),
@@ -264,6 +286,7 @@ fn show_dialog(ctx: &egui::Context, app: &mut App, dialog: &mut Dialog) -> bool 
         Dialog::MatchGraphs(st) => graph::match_graphs(ctx, app, st),
         Dialog::Layout(st) => layout::layout(ctx, app, st),
         Dialog::NewGraph(st) => new_graph::new_graph_dialog(ctx, app, st),
+        Dialog::BatchGraphs(st) => batch_graphs::show(ctx, app, st),
         Dialog::FormatAxes(st) => crate::format::axes::show(ctx, app, st),
         Dialog::FormatObject(id, index) => layout::format_object(ctx, app, *id, *index),
         Dialog::PasteSpecial(st) => table::paste_special(ctx, app, st),
@@ -315,6 +338,72 @@ fn show_message(ctx: &egui::Context, title: &str, msg: &str) -> bool {
         });
     });
     open && !ok
+}
+
+/// Renders a Prism import summary with direct access to the transition guide and graph creation.
+fn show_import_summary(ctx: &egui::Context, app: &mut App, st: &ImportSummaryState) -> bool {
+    let mut open = true;
+    let mut close = false;
+    let mut open_guide = false;
+    let mut graph_action = false;
+    let multi = st.tables.len() > 1;
+    window(&st.title).default_width(480.0).max_width(560.0).open(&mut open).show(ctx, |ui| {
+        let p = crate::theme::ui_palette(ui);
+        egui::ScrollArea::vertical().max_height(340.0).show(ui, |ui| {
+            ui.label(&st.message);
+            ui.add_space(6.0);
+            let tip = if multi {
+                "Use Format Table… above a table to change its type (for example XY to \
+                 Two factors), or Create Graphs… to plot selected tables with suggested styles."
+            } else {
+                "Use Format Table… above a table to change its type (for example XY to \
+                 Two factors), or Graph to plot it."
+            };
+            ui.label(egui::RichText::new(tip).size(12.0).color(p.text_weak));
+        });
+        ui.add_space(6.0);
+        ui.separator();
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            if ui.link("Coming from GraphPad Prism?").clicked() {
+                open_guide = true;
+            }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if crate::theme::primary_button(ui, "OK").clicked() {
+                    close = true;
+                }
+                if !st.tables.is_empty() {
+                    let label = if multi { "Create Graphs…" } else { "New Graph…" };
+                    if crate::theme::secondary_button(ui, label).clicked() {
+                        graph_action = true;
+                    }
+                }
+            });
+        });
+    });
+    if open_guide {
+        let lang = if app.session.prefs.guide_english {
+            crate::guide::Lang::En
+        } else {
+            crate::guide::Lang::Fr
+        };
+        app.ui.dialog =
+            Dialog::Manual(Box::new(crate::guide::GuideState::at(lang, "07-prism-transition")));
+        return false;
+    }
+    if graph_action {
+        if multi {
+            app.ui.dialog = Dialog::BatchGraphs(Box::new(BatchGraphsState::for_tables(
+                &app.session,
+                &st.tables,
+            )));
+        } else if let Some(&id) = st.tables.first() {
+            app.session.current = Some(id);
+            app.cmd(Cmd::NewGraph);
+        }
+        return false;
+    }
+    open && !close
 }
 
 /// Renders the Table Type and Format window wrapping the inspector's table editor.

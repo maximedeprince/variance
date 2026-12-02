@@ -568,6 +568,81 @@ fn save_open_roundtrip() {
 }
 
 #[test]
+fn prism_open_and_merge_report_omissions_and_preserve_the_source() {
+    use std::io::Write;
+
+    let dir = std::env::temp_dir().join(format!("variance_prism_import_{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let source = dir.join("measurements.PRISM");
+    let mut zip = zip::ZipWriter::new(std::fs::File::create(&source).unwrap());
+    let entries = [
+        (
+            "document.json",
+            r#"{"@class":"Document","sheets":{"data":["sheet"],"graphs":["graph"]}}"#,
+        ),
+        (
+            "data/sheets/sheet/sheet.json",
+            r#"{"title":"Measurements","table":{"uid":"table","format":"column","dataFormat":"y_single","dataSets":["column"]}}"#,
+        ),
+        ("data/sets/column.json", r#"{"title":"Replicates","format":"y_single"}"#),
+        ("data/tables/table/content.json", r#"{"version":1,"numberOfRows":2,"numberOfColumns":1}"#),
+        ("data/tables/table/data.csv", "1.25\n2.5\n"),
+    ];
+    for (name, data) in entries {
+        zip.start_file(name, zip::write::SimpleFileOptions::default()).unwrap();
+        zip.write_all(data.as_bytes()).unwrap();
+    }
+    drop(zip.finish().unwrap());
+    let source_bytes = std::fs::read(&source).unwrap();
+
+    let mut session = Session::default();
+    let destination = dir.join("measurements.var");
+    session.save(Some(&destination)).unwrap();
+    let notice = session.open_with_report(&source).unwrap().unwrap();
+    assert!(notice.contains("Imported 1 Prism data table"));
+    assert!(notice.contains("graphs"));
+    assert!(session.path.is_none());
+    assert!(session.save(None).is_err());
+    assert!(session.save(Some(&source)).is_err());
+    assert_eq!(std::fs::read(&source).unwrap(), source_bytes);
+
+    session.save(Some(&destination)).unwrap();
+    assert!(session.open_with_report(&destination).unwrap().is_none());
+    let (merged, merge_notice) = session.merge_with_report(&source).unwrap();
+    assert_eq!(merge_notice, Some(notice));
+    assert_eq!(merged.len(), 1);
+    let table = session.project.sheet(merged[0]).unwrap().as_table().unwrap();
+    assert_eq!(table.value(0, 0, 1), Some(2.5));
+    assert_eq!(session.path.as_deref(), Some(destination.as_path()));
+    assert!(session.export_table(merged[0], &source).is_err());
+    assert_eq!(std::fs::read(&source).unwrap(), source_bytes);
+
+    let pzfx = dir.join("legacy.pzfx");
+    std::fs::write(
+        &pzfx,
+        r#"<?xml version="1.0"?>
+<GraphPadPrismFile PrismXMLVersion="5.00">
+<Info ID="Info0"><Title>Notes</Title><Notes>Sample note</Notes><Constant><Name>Lot</Name><Value>7</Value></Constant></Info>
+<Table ID="Table0" XFormat="none" YFormat="replicates" Replicates="1" TableType="OneWay">
+<Title>Legacy</Title>
+<YColumn Subcolumns="1"><Title>A</Title><Subcolumn><d>12,5</d></Subcolumn></YColumn>
+</Table>
+</GraphPadPrismFile>"#,
+    )
+    .unwrap();
+    let pzfx_notice = session.open_with_report(&pzfx).unwrap().unwrap();
+    assert!(pzfx_notice.contains("Imported 1 Prism data table and 1 info sheet"));
+    assert!(session.path.is_none());
+    let current = session.current.unwrap();
+    assert_eq!(session.project.sheet(current).unwrap().name, "Legacy");
+
+    std::fs::remove_file(pzfx).unwrap();
+    std::fs::remove_file(source).unwrap();
+    std::fs::remove_file(destination).unwrap();
+    std::fs::remove_dir(dir).unwrap();
+}
+
+#[test]
 fn edits_outside_the_sheets_are_undone_and_mark_the_project_modified() {
     use variance_core::project::ProjectScript;
     let dir = std::env::temp_dir().join(format!("var_lists_{}", std::process::id()));
@@ -699,4 +774,177 @@ fn comparisons_letters_and_risk_table_take_their_options() {
     let before = rects(&s);
     s.edit_graph(g, "Risk", |x| x.risk_table.as_mut().unwrap().border = true).unwrap();
     assert_eq!(rects(&s), before + 1);
+}
+
+#[test]
+fn recommend_graph_adapts_to_table_shape_and_preferences() {
+    use crate::{recommend_graph, recommend_graph_for_kind};
+    use variance_core::prefs::Preferences;
+    use variance_core::table::DataTable;
+
+    let prefs = Preferences::default();
+
+    // Every TableKind yields a valid GraphKind in GraphKind::for_table.
+    for kind in TableKind::ALL {
+        let tb = DataTable::new(kind, YFormat::Replicates, 1, 2, 4);
+        let rec = recommend_graph(&tb, &prefs);
+        assert!(GraphKind::for_table(kind).contains(&rec.kind), "{kind:?} -> {:?}", rec.kind);
+        assert!(!rec.has_data);
+    }
+
+    // XY with empty X flags Grouped conversion and updates recommendation when evaluated as Grouped.
+    let mut xy_no_x = DataTable::new(TableKind::XY, YFormat::Replicates, 2, 2, 3);
+    xy_no_x.set_number(GridCol::Y(0, 0), 0, 10.0);
+    xy_no_x.set_number(GridCol::Y(0, 1), 0, 11.0);
+    let rec = recommend_graph(&xy_no_x, &prefs);
+    assert!(rec.has_data);
+    assert_eq!(rec.suggested_table_kind, Some(TableKind::Grouped));
+    assert_eq!(rec.kind, GraphKind::XyReplicatesMeans);
+    let as_grouped = recommend_graph_for_kind(&xy_no_x, TableKind::Grouped, &prefs);
+    assert_eq!(as_grouped.kind, GraphKind::GroupedScatterBars);
+
+    // XY with unsorted / repeated X recommends scatter points instead of zig-zagging lines.
+    let mut xy_scatter = DataTable::new(TableKind::XY, YFormat::Replicates, 1, 1, 3);
+    for (r, (x, y)) in [(2.0, 4.0), (1.0, 2.0), (2.0, 5.0)].into_iter().enumerate() {
+        xy_scatter.set_number(GridCol::X, r, x);
+        xy_scatter.set_number(GridCol::Y(0, 0), r, y);
+    }
+    assert_eq!(recommend_graph(&xy_scatter, &prefs).kind, GraphKind::XyPoints);
+
+    // Column adapts to sample size and pre-summarized format.
+    let mut col_small = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 2, 10);
+    for r in 0..8 {
+        col_small.set_number(GridCol::Y(0, 0), r, r as f64);
+    }
+    assert_eq!(recommend_graph(&col_small, &prefs).kind, GraphKind::ColumnScatter);
+
+    let mut col_medium = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 1, 40);
+    for r in 0..35 {
+        col_medium.set_number(GridCol::Y(0, 0), r, r as f64);
+    }
+    assert_eq!(recommend_graph(&col_medium, &prefs).kind, GraphKind::ColumnBox);
+
+    let mut col_large = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 1, 80);
+    for r in 0..70 {
+        col_large.set_number(GridCol::Y(0, 0), r, r as f64);
+    }
+    assert_eq!(recommend_graph(&col_large, &prefs).kind, GraphKind::ColumnViolin);
+
+    let col_summary = DataTable::new(TableKind::Column, YFormat::MeanSd, 1, 2, 3);
+    assert_eq!(recommend_graph(&col_summary, &prefs).kind, GraphKind::ColumnBar);
+
+    // Grouped with negative replicates prefers scatter over bars from zero.
+    let mut grouped_neg = DataTable::new(TableKind::Grouped, YFormat::Replicates, 3, 2, 2);
+    grouped_neg.set_number(GridCol::Y(0, 0), 0, -2.5);
+    assert_eq!(recommend_graph(&grouped_neg, &prefs).kind, GraphKind::GroupedScatter);
+
+    // Explicit user preference overrides data-driven default.
+    let mut custom = Preferences::default();
+    custom.set_default_graph(TableKind::Column, GraphKind::ColumnFloatingBar);
+    assert_eq!(recommend_graph(&col_small, &custom).kind, GraphKind::ColumnFloatingBar);
+}
+
+#[test]
+fn new_graphs_creates_selected_graphs_and_converts_tables_in_one_undo_step() {
+    use crate::BatchGraphItem;
+
+    let mut s = Session::default();
+    let (t1, _) = s
+        .new_table(
+            "XY without X",
+            &NewTable {
+                replicates: 2,
+                datasets: 2,
+                with_graph: false,
+                ..NewTable::of(TableKind::XY)
+            },
+        )
+        .unwrap();
+    let (t2, _) = s
+        .new_table(
+            "Groups",
+            &NewTable { datasets: 2, with_graph: false, ..NewTable::of(TableKind::Column) },
+        )
+        .unwrap();
+    s.edit_table(t1, "Enter Y", |tb| {
+        tb.set_number(GridCol::Y(0, 0), 0, 5.0);
+        tb.set_number(GridCol::Y(0, 1), 0, 6.0);
+    })
+    .unwrap();
+    s.edit_table(t2, "Enter groups", |tb| {
+        tb.set_number(GridCol::Y(0, 0), 0, 1.0);
+        tb.set_number(GridCol::Y(1, 0), 0, 2.0);
+    })
+    .unwrap();
+
+    let created = s
+        .new_graphs(&[
+            BatchGraphItem {
+                table: t1,
+                kind: GraphKind::GroupedScatterBars,
+                convert_table_to: Some(TableKind::Grouped),
+            },
+            BatchGraphItem { table: t2, kind: GraphKind::ColumnScatter, convert_table_to: None },
+        ])
+        .unwrap();
+    assert_eq!(created.len(), 2);
+    assert_eq!(s.current, Some(created[0]));
+    assert_eq!(s.sheets(SheetKind::Graph).len(), 2);
+    assert_eq!(s.project.sheet(t1).unwrap().as_table().unwrap().kind, TableKind::Grouped);
+    assert_eq!(
+        s.project.sheet(created[0]).unwrap().as_graph().unwrap().kind,
+        GraphKind::GroupedScatterBars
+    );
+    assert_eq!(
+        s.project.sheet(created[1]).unwrap().as_graph().unwrap().kind,
+        GraphKind::ColumnScatter
+    );
+
+    // One undo removes both created graphs and restores t1 back to XY.
+    s.undo();
+    assert!(s.sheets(SheetKind::Graph).is_empty());
+    assert_eq!(s.project.sheet(t1).unwrap().as_table().unwrap().kind, TableKind::XY);
+
+    // Redo restores both graphs and the table conversion.
+    s.redo();
+    assert_eq!(s.sheets(SheetKind::Graph).len(), 2);
+    assert_eq!(s.project.sheet(t1).unwrap().as_table().unwrap().kind, TableKind::Grouped);
+}
+
+#[test]
+fn merge_selected_imports_only_chosen_sheets_in_one_undo_step() {
+    let mut source = Session::default();
+    let (s_t1, _) = source
+        .new_table("Alpha", &NewTable { with_graph: false, ..NewTable::of(TableKind::Column) })
+        .unwrap();
+    let (s_t2, _) = source
+        .new_table("Beta", &NewTable { with_graph: false, ..NewTable::of(TableKind::XY) })
+        .unwrap();
+    let s_info = source.new_info().unwrap();
+    source
+        .edit_info(s_info, "Link info", |i| {
+            i.linked_table = Some(s_t1);
+            i.notes = "Notes from source".into();
+        })
+        .unwrap();
+
+    let mut target = Session::default();
+    let (existing, _) = target
+        .new_table("Existing", &NewTable { with_graph: false, ..NewTable::of(TableKind::Column) })
+        .unwrap();
+
+    // Import only Beta and Info (skipping Alpha); Info's linked_table must be cleared cleanly.
+    let imported = target.merge_selected(&source.project, &[s_t2, s_info]).unwrap();
+    assert_eq!(imported.len(), 2);
+    assert_eq!(target.sheets(SheetKind::Data).len(), 2);
+    assert_eq!(target.sheets(SheetKind::Info).len(), 1);
+    assert_eq!(target.current, Some(imported[0]));
+    assert!(target.project.sheet(existing).is_some());
+    assert_eq!(target.project.sheet(imported[0]).unwrap().name, "Beta");
+    assert_eq!(target.project.sheet(imported[1]).unwrap().as_info().unwrap().linked_table, None);
+
+    // One undo removes both imported sheets while preserving the existing project.
+    target.undo();
+    assert_eq!(target.sheets(SheetKind::Data), [existing]);
+    assert!(target.sheets(SheetKind::Info).is_empty());
 }

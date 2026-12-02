@@ -131,6 +131,8 @@ pub enum Cmd {
     NewInfo,
     /// Opens the New Graph dialog for the active table or results.
     NewGraph,
+    /// Opens the Create Graphs dialog to plot selected tables at once.
+    BatchGraphsDialog,
     /// Opens the New Layout dialog.
     NewLayoutDialog,
     /// Rearranges the graphs of the current layout.

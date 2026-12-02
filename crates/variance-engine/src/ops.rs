@@ -6,7 +6,9 @@ use std::path::{Path, PathBuf};
 use variance_core::graph::Annotation;
 use variance_core::project::Attachment;
 use variance_core::table::{Cell, DataLink, DataTable};
-use variance_core::{Project, SheetContent, SheetId, SheetKind};
+use variance_core::{
+    CoreError, MAX_DATA_TABLES, MAX_LAYOUTS, Project, SheetContent, SheetId, SheetKind,
+};
 use variance_io::import::ImportOptions;
 use variance_io::office::{DocxOptions, OfficeItem, PptxOptions};
 use variance_render::graph::embedded_cells;
@@ -163,14 +165,84 @@ impl Session {
     ///
     /// Returns [`EngineError::Io`] if opening `path` fails.
     pub fn merge(&mut self, path: &Path) -> EngineResult<Vec<SheetId>> {
-        let other_project = variance_io::project::open(path)?;
-        let created = self.modify("Merge project", &[], |p| {
+        self.merge_with_report(path).map(|(created, _)| created)
+    }
+
+    /// Adds sheets from a project file and returns the new sheets and any import notice.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`EngineError::Io`] if opening `path` fails, or [`EngineError::Core`] if project
+    /// sheet limits would be exceeded.
+    pub fn merge_with_report(
+        &mut self,
+        path: &Path,
+    ) -> EngineResult<(Vec<SheetId>, Option<String>)> {
+        let opened = variance_io::project::open_with_report(path)?;
+        let all: Vec<SheetId> = opened.project.sheets.iter().map(|s| s.id).collect();
+        let created = self.merge_project_sheets(&opened.project, &all, true, "Merge project")?;
+        Ok((created, opened.import_notice))
+    }
+
+    /// Adds only the chosen `selected` sheets from `other_project` in a single undoable step.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`EngineError::Core`] if adding the selected sheets would exceed project limits.
+    pub fn merge_selected(
+        &mut self,
+        other_project: &Project,
+        selected: &[SheetId],
+    ) -> EngineResult<Vec<SheetId>> {
+        let created = self.merge_project_sheets(other_project, selected, false, "Import sheets")?;
+        if let Some(first) = created
+            .iter()
+            .copied()
+            .find(|&id| self.project.sheet(id).is_some_and(|s| s.kind() == SheetKind::Data))
+            .or_else(|| created.first().copied())
+        {
+            self.current = Some(first);
+        }
+        Ok(created)
+    }
+
+    /// Shared implementation for full and selective project merges.
+    fn merge_project_sheets(
+        &mut self,
+        other_project: &Project,
+        selected: &[SheetId],
+        include_scripts: bool,
+        label: &str,
+    ) -> EngineResult<Vec<SheetId>> {
+        let sheets: Vec<_> =
+            other_project.sheets.iter().filter(|s| selected.contains(&s.id)).collect();
+        if sheets.is_empty() {
+            return Ok(Vec::new());
+        }
+        let add_data = sheets.iter().filter(|s| s.kind() == SheetKind::Data).count();
+        if self.sheets(SheetKind::Data).len() + add_data > MAX_DATA_TABLES {
+            return Err(EngineError::Core(CoreError::Limit(format!(
+                "At most {MAX_DATA_TABLES} data tables per project"
+            ))));
+        }
+        let add_layouts = sheets.iter().filter(|s| s.kind() == SheetKind::Layout).count();
+        if self.sheets(SheetKind::Layout).len() + add_layouts > MAX_LAYOUTS {
+            return Err(EngineError::Core(CoreError::Limit(format!(
+                "At most {MAX_LAYOUTS} layouts per project"
+            ))));
+        }
+        let created = self.modify(label, &[], |p| {
             let map: Vec<(SheetId, SheetId)> =
-                other_project.sheets.iter().map(|s| (s.id, p.allocate_id())).collect();
+                sheets.iter().map(|s| (s.id, p.allocate_id())).collect();
             let remap = |old: SheetId| map.iter().find(|(o, _)| *o == old).map_or(old, |(_, n)| *n);
-            for s in &other_project.sheets {
-                let mut sheet = s.clone();
+            for s in &sheets {
+                let mut sheet = (*s).clone();
                 sheet.id = remap(s.id);
+                if let SheetContent::Info(info) = &mut sheet.content
+                    && info.linked_table.is_some_and(|t| !map.iter().any(|(o, _)| *o == t))
+                {
+                    info.linked_table = None;
+                }
                 sheet.remap_references(&remap);
                 sheet.name = p.unique_name(sheet.kind(), &sheet.name);
                 p.insert_sheet(sheet, None);
@@ -185,11 +257,14 @@ impl Session {
                     p.color_schemes.push(c.clone());
                 }
             }
-            p.scripts.extend(other_project.scripts.iter().cloned());
+            if include_scripts {
+                p.scripts.extend(other_project.scripts.iter().cloned());
+            }
             p.attachments.extend(
                 other_project
                     .attachments
                     .iter()
+                    .filter(|a| map.iter().any(|(o, _)| *o == a.sheet))
                     .map(|a| Attachment { sheet: remap(a.sheet), ..a.clone() }),
             );
             Ok(map.into_iter().map(|(_, n)| n).collect::<Vec<_>>())

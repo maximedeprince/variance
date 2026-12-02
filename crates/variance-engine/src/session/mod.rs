@@ -10,6 +10,7 @@ mod tables;
 
 pub(crate) use analyses::short_name;
 pub use export::{TableExportFormat, TableExportOptions};
+pub use sheets::{BatchGraphItem, GraphRecommendation, recommend_graph, recommend_graph_for_kind};
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
