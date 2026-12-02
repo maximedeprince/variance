@@ -29,7 +29,7 @@ Les menus sont toujours les mêmes, sauf **Format**, dont le contenu suit le typ
 |---|---|---|
 | **New Project** | Ctrl+N | remplace le projet par un projet vide et ouvre la fenêtre Start |
 | **New Table…** | | fenêtre Start : ajoute une table (et son graphe) au projet ouvert |
-| **Open…** | Ctrl+O | ouvre un projet (.var), un modèle (.vart) ou un fichier d'échange XML (.xml, .pzfx) |
+| **Open…** | Ctrl+O | ouvre un projet (.var), un modèle (.vart), un fichier d’échange XML (.xml, .pzfx) ou les tables de données d’un fichier Prism (.prism) |
 | **Recent Files** | | les dix derniers fichiers |
 | **Add Sheets from a File…** | | ajoute au projet ouvert les feuilles d'un autre projet ou d'un fichier d'échange |
 | **Save** | Ctrl+S | enregistre le projet |

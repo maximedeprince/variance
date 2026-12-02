@@ -638,7 +638,12 @@ fn page(ui: &mut egui::Ui, st: &mut GuideState, p: &Palette, height: f32) {
                 ui.add_space(6.0);
                 if st.search.trim().is_empty() {
                     let lang = st.lang;
-                    let mut reading = Reading { target: target.clone(), found: None, top: None };
+                    let mut reading = Reading {
+                        target: target.clone(),
+                        found: None,
+                        top: None,
+                        open_chapter: None,
+                    };
                     if chapter == 0 {
                         home(ui, st, p, &mut reading);
                     } else {
@@ -647,6 +652,10 @@ fn page(ui: &mut egui::Ui, st: &mut GuideState, p: &Palette, height: f32) {
                             cached_blocks(ui.ctx(), lang, chapter, chapters()[chapter].text(lang));
                         show_blocks(ui, &blocks, &mut reading);
                         chapter_nav(ui, st, p);
+                    }
+                    if let Some(index) = reading.open_chapter {
+                        st.go(index, None);
+                        ui.ctx().request_repaint();
                     }
                     // Unless another chapter was opened meanwhile.
                     if st.chapter == chapter && !st.to_top {

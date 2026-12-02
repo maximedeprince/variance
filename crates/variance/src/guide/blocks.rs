@@ -278,6 +278,8 @@ pub(super) struct Reading {
     pub(super) found: Option<f32>,
     /// Last `##` heading visible near or above the top of the viewport.
     pub(super) top: Option<String>,
+    /// Chapter selected by a link in the page.
+    pub(super) open_chapter: Option<usize>,
 }
 
 /// Draws the blocks of a chapter (its title is in the header of the page).
@@ -299,6 +301,18 @@ pub(super) fn show_blocks(ui: &mut egui::Ui, blocks: &[Block], reading: &mut Rea
             }
             Block::Paragraph(text) => {
                 ui.label(inline_job(text, &st, ui.available_width(), None));
+                ui.add_space(10.0);
+            }
+            Block::ChapterLink { label, file } => {
+                if let Some(index) =
+                    super::chapters().iter().position(|chapter| chapter.file == file)
+                {
+                    if ui.link(label).clicked() {
+                        reading.open_chapter = Some(index);
+                    }
+                } else {
+                    ui.label(label);
+                }
                 ui.add_space(10.0);
             }
             Block::List(items) => list(ui, p, items, &st),

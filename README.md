@@ -78,9 +78,15 @@ re-entering data.
   calculations; cell highlights and per-point overrides (**Point Style**).
 - **Worked sample datasets:** 32 built-in datasets across all 8 table types covering every major
   analysis family and matching the step-by-step examples in the guide.
-- **Flexible import:** CSV, TXT, Excel (`.xlsx`, `.xls`, `.xlsb`, `.ods`), and XML exchange files
-  (including `.pzfx` files for interoperability) with live preview, filters, unstacking, and
-  optional live links to external source files.
+- **Flexible import & drag-and-drop:** CSV, TXT, single or multi-worksheet Excel/ODS
+  (`.xlsx`, `.xls`, `.xlsb`, `.ods`), and XML exchange files (`.xml`, `.pzfx`) with live
+  preview, filters, unstacking, optional live links, and drag-and-drop onto the window.
+- **Prism data import:** Open or drag-and-drop a `.prism`, `.prismt`, or `.pzfx` file (or import
+  only selected tables via **File › Import Data…** / **File › Add Sheets from a File…**) to bring
+  data tables (including replicate subcolumns, subcolumn titles, dates, elapsed times, exclusions,
+  and categorical levels) and info sheets (notes and constants) into Variance. An import summary
+  explains what transferred, links to the built-in Prism transition guide, and offers opt-in
+  **Create Graphs…** with per-table graph suggestions.
 
 ### Publication-Ready Graphs
 
@@ -413,7 +419,7 @@ Variance is structured as a cleanly layered Cargo workspace of **12 single-respo
 | [`variance-core`](crates/variance-core/README.md) | Serializable domain model (`Project`, `Sheet`, `DataTable`, `GraphSpec`, `LayoutSpec`, `InfoSheet`, `UndoStack`) |
 | [`variance-analysis`](crates/variance-analysis/README.md) | Declarative registry of 49 analyses, parameter schemas, narrative summaries, and 104-equation library |
 | [`variance-render`](crates/variance-render/README.md) | Pure `DisplayList` graph/layout/print engine + SVG, PDF, EPS, EMF, WMF, PNG, JPEG, TIFF, BMP, and PCX writers |
-| [`variance-io`](crates/variance-io/README.md) | Atomic `.var`/`.vart` zip archives, CSV/TXT/Excel/XML/PZFX import, table export, and `.docx`/`.pptx` generation |
+| [`variance-io`](crates/variance-io/README.md) | Atomic `.var`/`.vart` zip archives, CSV/TXT/Excel/XML/PZFX/Prism data import, table export, and `.docx`/`.pptx` generation |
 | [`variance-script`](crates/variance-script/README.md) | Decoupled `.vrs` automation script parser and interpreter (`ScriptHost` trait) |
 | [`variance-rexport`](crates/variance-rexport/README.md) | CSV + localized, self-checking R verification script generator (`Check in R…`) |
 | [`variance-engine`](crates/variance-engine/README.md) | Application facade (`Session`): transactional undo/redo, dependency recalculation, family ops, demo project |
@@ -466,3 +472,6 @@ Variance shall be licensed under the GPL-3.0-or-later, without any additional te
 
 Open-source dependencies retain their respective licenses; the full list and license texts are
 bundled with published releases (`THIRD-PARTY-LICENSES.html`).
+
+GraphPad Prism is a registered trademark of GraphPad Software, LLC. Variance is an independent
+open-source project with no affiliation with GraphPad Software.

@@ -25,7 +25,7 @@ La fenêtre **Start** crée une table de données (et son graphe) ou ouvre un fi
 
 ### En haut
 
-À gauche, le titre **New table** ; à droite, trois boutons : **Open…** (la fenêtre de choix de fichier, voir « Ouvrir un projet »), **Demo project** (remplace le projet en cours par le projet de démonstration, après confirmation s'il y a des modifications non enregistrées) et **Guide** (ce guide, à sa page d'accueil).
+À gauche, le titre **New table** ; à droite, cinq boutons : **Open…** (la fenêtre de choix de fichier, voir « Ouvrir un projet »), **Recent** (menu déroulant listant les fichiers récents et les modèles de l'utilisateur), **Demo project** (remplace le projet en cours par le projet de démonstration, après confirmation s'il y a des modifications non enregistrées), **Guide** (ce guide, à sa page d'accueil) et **Tutorial** (le premier chapitre du tutoriel de statistiques).
 
 ### Les cartes des types de tables
 
@@ -77,7 +77,7 @@ Les jeux d'exemple sont fixes : ils donnent toujours les mêmes valeurs (à quat
 
 ### Fichiers récents, exemples et modèles
 
-En bas, la rubrique **Recent files, examples and templates** (ouverte quand il y a des fichiers récents) liste les six derniers fichiers ouverts ou enregistrés, puis au plus douze exemples et modèles du dossier des exemples, par ordre alphabétique. Un clic ouvre le fichier ; l'info-bulle montre son chemin complet. Le dossier des exemples est celui réglé dans **Preferences › Folders › Templates and examples** ; s'il est vide, le sous-dossier Examples du dossier de configuration de Variance (%APPDATA%\Variance\Examples sous Windows). Le lien **Statistics tutorial** ouvre ce guide au premier chapitre du tutoriel de statistiques.
+En haut, à côté de **Open…**, le menu **Recent** liste les dix derniers fichiers ouverts ou enregistrés, suivis d'au plus douze exemples et modèles du dossier des exemples, par ordre alphabétique. Un clic ouvre le fichier ; l'info-bulle montre son chemin complet. Le dossier des exemples est celui réglé dans **Preferences › Folders › Templates and examples** ; s'il est vide, le sous-dossier Examples du dossier de configuration de Variance (%APPDATA%\Variance\Examples sous Windows).
 
 ### Créer : le bouton Create
 
@@ -208,7 +208,7 @@ Le sous-menu **File › Save Other** regroupe les enregistrements particuliers :
 
 - **Copy of the Project…** : écrit une copie du projet (nom proposé « Copy.var ») ; le projet ouvert garde son nom et son fichier ;
 - **As a Template…** : enregistre un modèle (.vart, voir plus bas) ;
-- **As an Example…** : enregistre un modèle dans le dossier des exemples ; il apparaît ensuite dans la fenêtre Start sous **Recent files, examples and templates** ;
+- **As an Example…** : enregistre un modèle dans le dossier des exemples ; il apparaît ensuite dans la fenêtre Start sous **Recent** ;
 - **Linked Sheets as a Project…** : écrit les feuilles liées à la feuille active dans un nouveau projet .var, données comprises ;
 - **Linked Sheets as a Method…** : les enregistre comme modèle (leur table, analyses, graphes, layouts et notes rattachées), données vidées ;
 - **Rename File…** : enregistre le projet sous un nouveau nom et supprime l'ancien fichier (pour un projet jamais enregistré, comme **Save As…**).
@@ -217,20 +217,25 @@ Le bouton d'enregistrement sous du ruban (à droite du bouton d'enregistrement) 
 
 ## Ouvrir un projet
 
-1. **File › Open…** (Ctrl+O), le bouton d'ouverture du ruban (son menu propose aussi **Open…** et les huit derniers fichiers) ou **Open…** dans la fenêtre Start.
-2. Choisissez le fichier. La fenêtre propose les filtres « Variance project » (.var), « Template » (.vart), « XML exchange files (.xml, .pzfx) » et « All files ».
+> **Vous venez de GraphPad Prism ?** Retrouvez vos commandes habituelles et vérifiez ce que l’import d’un fichier .prism ou .pzfx conserve.
+
+[Consulter le guide de transition complet](07-prism-transition.md)
+
+1. **File › Open…** (Ctrl+O), le bouton d'ouverture du ruban (son menu propose aussi **Open…** et les huit derniers fichiers), **Open…** dans la fenêtre Start, ou simplement par **glisser-déposer** d'un fichier sur la fenêtre Variance.
+2. Choisissez le fichier. La fenêtre s'ouvre sur « All supported projects (.var, .prism, .pzfx, .xml) » (qui inclut aussi `.prismt` et `.vart`) et propose des filtres par format ainsi que « All files ».
 3. Si le projet ouvert a des modifications non enregistrées, Variance demande « Discard the unsaved changes of the current project? » : **Save**, **Discard** ou **Cancel**.
-4. Le projet s'ouvre à la place du projet courant ; toutes ses analyses sont recalculées et sa première feuille s'affiche. La barre d'état indique « Opened » suivi du chemin.
+4. Le projet s'ouvre à la place du projet courant ; toutes ses analyses sont recalculées et sa première table de données s'affiche. La barre d'état indique « Opened » suivi du chemin.
 
 Selon le fichier :
 
 - un **.var** s'ouvre avec son nom : **Save** l'enregistre au même endroit ;
 - un modèle **.vart** crée un nouveau projet sans titre, avec la structure du modèle et des tables vides ; le modèle lui-même n'est pas modifié ;
-- un fichier d'échange **.pzfx** ou **.xml** est lu (tables, feuilles de notes, constantes, notes) et donne un projet sans titre, à enregistrer en .var.
+- un fichier d'échange **.pzfx** ou **.xml** est lu (tables, titres de sous-colonnes, dates/durées, niveaux catégoriels, feuilles d'informations, constantes et notes) et donne un projet sans titre, à enregistrer en .var. Pour un fichier Prism `.pzfx`/`.xml`, Variance affiche un bilan d’import avec lien vers le guide de transition et bouton optionnel **Create Graphs…** ;
+- un fichier **.prism** ou **.prismt** ouvre les tables de données prises en charge ainsi que les feuilles d’informations (notes et constantes) dans un projet sans titre. Variance affiche un bilan d’import avec bouton optionnel **Create Graphs…**. Les analyses, résultats, graphes et mises en page restent dans le fichier source. Enregistrez le projet importé en .var.
 
 Si le projet contient des scripts qui s'exécutent automatiquement à l'ouverture ou à la fermeture, Variance demande d'abord votre accord (fenêtre **Project scripts** : « This project contains scripts that run automatically when it is opened or closed. A script can modify the project and write files. Allow these scripts to run? »). **Yes** les exécute, **Cancel** ouvre le projet sans les exécuter.
 
-Pour ajouter les feuilles d'un autre fichier au projet ouvert au lieu de le remplacer, utilisez **File › Add Sheets from a File…** (projets .var et .vart, fichiers .pzfx et .xml) : les noms et les liens entre feuilles sont conservés, et renommés si besoin.
+Pour n'ajouter que certaines feuilles d’un autre fichier au projet ouvert, utilisez **File › Add Sheets from a File…** ou **File › Import Data…**. Les deux acceptent les fichiers `.var`, `.vart`, `.pzfx`, `.xml`, `.prism` et `.prismt` et ouvrent le sélecteur **Import Sheets** dès que le fichier contient plusieurs feuilles. Les noms et les liens entre les feuilles prises en charge sont conservés, avec un ajustement des noms si nécessaire.
 
 > **Conseil** : **Tools › Associate .var Files** associe les fichiers .var et .vart à Variance ; un double-clic sur un projet dans l'explorateur de fichiers l'ouvre alors directement.
 
