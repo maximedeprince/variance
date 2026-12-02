@@ -1697,6 +1697,59 @@ fn prism_import_opens_summary_without_auto_graphs_and_switches_xy_to_grouped() {
 }
 
 #[test]
+fn ctrl_wheel_zooms_graph_canvas() {
+    let (mut d, mut app) = Driver::new();
+    app.session.load_demo().expect("demo");
+    let graph = app.session.sheets(SheetKind::Graph)[0];
+    app.cmd(Cmd::Goto(graph));
+    d.idle(&mut app, 3);
+
+    let (origin, initial_zoom) = app.ui.graph.canvas.expect("graph canvas geometry");
+    let pos = origin + egui::vec2(60.0, 60.0);
+    d.step(&mut app, vec![egui::Event::PointerMoved(pos)]);
+
+    // Ctrl + wheel up zooms in.
+    d.step(
+        &mut app,
+        vec![egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Line,
+            delta: egui::vec2(0.0, 2.0),
+            modifiers: egui::Modifiers::COMMAND,
+        }],
+    );
+    d.idle(&mut app, 4);
+    let zoomed_in = app.ui.zoom;
+    assert!(zoomed_in > initial_zoom * 1.05, "expected zoom in: {initial_zoom} -> {zoomed_in}");
+
+    // Ctrl + wheel down zooms out.
+    d.step(
+        &mut app,
+        vec![egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Line,
+            delta: egui::vec2(0.0, -4.0),
+            modifiers: egui::Modifiers::COMMAND,
+        }],
+    );
+    d.idle(&mut app, 4);
+    assert!(app.ui.zoom < zoomed_in * 0.95, "expected zoom out: {zoomed_in} -> {}", app.ui.zoom);
+
+    // Ctrl + wheel is ignored while a modal dialog is open.
+    app.ui.dialog = Dialog::About;
+    d.idle(&mut app, 2);
+    let frozen = app.ui.zoom;
+    d.step(
+        &mut app,
+        vec![egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Line,
+            delta: egui::vec2(0.0, 2.0),
+            modifiers: egui::Modifiers::COMMAND,
+        }],
+    );
+    d.idle(&mut app, 4);
+    assert!((app.ui.zoom - frozen).abs() < f32::EPSILON);
+}
+
+#[test]
 fn selective_sheet_import_and_file_drop_work_cleanly() {
     let (mut d, mut app) = Driver::new();
     let dir = std::env::temp_dir().join(format!("variance_ui_drop_{}", std::process::id()));
