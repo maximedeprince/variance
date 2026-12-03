@@ -20,7 +20,11 @@ use variance_engine::render::Tag;
 pub fn show(ui: &mut egui::Ui, app: &mut App) {
     let p = crate::theme::ui_palette(ui);
     ui.horizontal(|ui| {
-        ui.label(egui::RichText::new("Inspector").font(crate::theme::semibold(14.0)).color(p.text));
+        ui.label(
+            egui::RichText::new(crate::i18n::tr("Inspector").as_ref())
+                .font(crate::theme::semibold(14.0))
+                .color(p.text),
+        );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if ui
                 .add(egui::Button::new("✕").frame(false))
@@ -30,14 +34,20 @@ pub fn show(ui: &mut egui::Ui, app: &mut App) {
                 app.cmd(Cmd::ToggleInspector);
             }
             if let Some((_, kind)) = app.current() {
-                ui.label(egui::RichText::new(kind.section()).size(11.5).color(p.text_weak));
+                ui.label(
+                    egui::RichText::new(crate::i18n::section_name(kind))
+                        .size(11.5)
+                        .color(p.text_weak),
+                );
             }
         });
     });
     ui.add_space(2.0);
     ui.separator();
     let Some((id, kind)) = app.current() else {
-        ui.label(egui::RichText::new("No sheet selected.").color(p.text_weak));
+        ui.label(
+            egui::RichText::new(crate::i18n::tr("No sheet selected.").as_ref()).color(p.text_weak),
+        );
         return;
     };
     egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| match kind {

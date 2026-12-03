@@ -9,7 +9,7 @@ use crate::icons::{self, Icon};
 use eframe::egui;
 use variance_engine::analysis::{Family, registry};
 use variance_engine::core::SheetKind;
-use variance_engine::core::prefs::Theme;
+use variance_engine::core::prefs::{Language, Theme};
 
 /// State of the Command Palette dialog.
 #[derive(Default)]
@@ -84,8 +84,10 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut CommandPaletteSt
         .show(ctx, |ui| {
             let edit = ui.add_sized(
                 egui::vec2(ui.available_width(), 28.0),
-                egui::TextEdit::singleline(&mut st.query)
-                    .hint_text("Type a command, sheet name, or statistical analysis…"),
+                egui::TextEdit::singleline(&mut st.query).hint_text(
+                    crate::i18n::tr("Type a command, sheet name, or statistical analysis…")
+                        .as_ref(),
+                ),
             );
             if st.focus_pending {
                 edit.request_focus();
@@ -130,10 +132,14 @@ fn palette_list_and_footer(
     chosen: &mut Option<Cmd>,
 ) {
     let p = crate::theme::ui_palette(ui);
+    let tr = crate::i18n::tr;
     if matches.is_empty() {
         ui.add_space(12.0);
         ui.vertical_centered(|ui| {
-            ui.label(egui::RichText::new("No matching command or sheet.").color(p.text_weak));
+            ui.label(
+                egui::RichText::new(tr("No matching command or sheet.").as_ref())
+                    .color(p.text_weak),
+            );
         });
         ui.add_space(12.0);
     } else {
@@ -161,16 +167,17 @@ fn palette_list_and_footer(
     ui.separator();
     ui.horizontal(|ui| {
         ui.label(
-            egui::RichText::new("↑↓ Navigate   ·   Enter Run   ·   Esc Close")
+            egui::RichText::new(tr("↑↓ Navigate   ·   Enter Run   ·   Esc Close").as_ref())
                 .size(11.5)
                 .color(p.text_weak),
         );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            ui.label(
-                egui::RichText::new(format!("{} item(s)", matches.len()))
-                    .size(11.5)
-                    .color(p.text_weak),
-            );
+            let count = if crate::i18n::is_french() {
+                format!("{} élément(s)", matches.len())
+            } else {
+                format!("{} item(s)", matches.len())
+            };
+            ui.label(egui::RichText::new(count).size(11.5).color(p.text_weak));
         });
     });
 }
@@ -201,8 +208,9 @@ fn draw_palette_row(
     item.icon.paint(ui.painter(), icon_rect, p, bg, true);
 
     let title_color = if selected { p.accent } else { p.text };
+    let title_text = crate::i18n::tr(&item.title).into_owned();
     let title_galley = ui.painter().layout_no_wrap(
-        item.title.clone(),
+        title_text,
         if selected { crate::theme::semibold(12.5) } else { egui::FontId::proportional(12.5) },
         title_color,
     );
@@ -222,11 +230,9 @@ fn draw_palette_row(
     }
 
     if !item.subtitle.is_empty() && right_edge > title_end + 24.0 {
-        let sub_galley = ui.painter().layout_no_wrap(
-            item.subtitle.clone(),
-            egui::FontId::proportional(11.5),
-            p.text_weak,
-        );
+        let sub_text = crate::i18n::tr(&item.subtitle).into_owned();
+        let sub_galley =
+            ui.painter().layout_no_wrap(sub_text, egui::FontId::proportional(11.5), p.text_weak);
         let sub_x = (right_edge - sub_galley.size().x).max(title_end + 10.0);
         let sub_pos = egui::pos2(sub_x, rect.center().y - sub_galley.size().y / 2.0);
         ui.painter().galley(sub_pos, sub_galley, p.text_weak);
@@ -301,6 +307,12 @@ fn collect_items(app: &App) -> Vec<PaletteItem> {
     add(Icon::Script, "Script Editor…", "Tools", "", Cmd::ScriptEditor);
     add(Icon::Preferences, "Preferences…", "Tools", "", Cmd::Preferences);
     add(theme_icon, next_theme_label, "View", "", Cmd::SetTheme(next_theme));
+    let (next_lang_label, next_lang) = if crate::i18n::is_french() {
+        ("Switch Language to English", Language::English)
+    } else {
+        ("Switch Language to French", Language::French)
+    };
+    add(Icon::Info, next_lang_label, "View", "", Cmd::SetLanguage(next_lang));
     add(Icon::Params, "Toggle Inspector Panel", "View", "", Cmd::ToggleInspector);
     add(Icon::Gallery, "Toggle Gallery View", "View", "", Cmd::Gallery);
     add(Icon::Help, "User Guide", "Help", "F1", Cmd::Guide(Guide::User));
@@ -375,23 +387,38 @@ fn filter_items(items: &[PaletteItem], query: &str) -> Vec<usize> {
         order.truncate(40);
         return order;
     }
+    let fr = crate::i18n::is_french();
     let mut scored: Vec<(i32, u8, usize)> = items
         .iter()
         .enumerate()
         .filter_map(|(i, it)| {
-            let s_title = fuzzy_score(q, &it.title).map(|s| s + 40);
-            let combined = format!("{} {}", it.title, it.subtitle);
-            let s_all = fuzzy_score(q, &combined);
-            let best = match (s_title, s_all) {
-                (Some(a), Some(b)) => Some(a.max(b)),
-                (a, b) => a.or(b),
-            }?;
-            Some((best, it.priority, i))
+            let mut best = score_pair(q, &it.title, &it.subtitle);
+            if fr {
+                let tr_title = crate::i18n::tr(&it.title);
+                let tr_sub = crate::i18n::tr(&it.subtitle);
+                let tr_score = score_pair(q, tr_title.as_ref(), tr_sub.as_ref());
+                best = match (best, tr_score) {
+                    (Some(a), Some(b)) => Some(a.max(b)),
+                    (a, b) => a.or(b),
+                };
+            }
+            Some((best?, it.priority, i))
         })
         .collect();
     scored.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)).then_with(|| a.2.cmp(&b.2)));
     scored.truncate(40);
     scored.into_iter().map(|(_, _, i)| i).collect()
+}
+
+/// Scores a single `(title, subtitle)` pair against `query`.
+fn score_pair(q: &str, title: &str, subtitle: &str) -> Option<i32> {
+    let s_title = fuzzy_score(q, title).map(|s| s + 40);
+    let combined = format!("{title} {subtitle}");
+    let s_all = fuzzy_score(q, &combined);
+    match (s_title, s_all) {
+        (Some(a), Some(b)) => Some(a.max(b)),
+        (a, b) => a.or(b),
+    }
 }
 
 /// Case-insensitive fuzzy scorer: prefers prefix, word-boundary, and contiguous substring matches,

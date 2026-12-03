@@ -597,7 +597,8 @@ pub fn menu_button(ui: &mut egui::Ui, icon: Icon, text: &str) -> egui::Response 
 /// Shared implementation of [`button`] and [`menu_button`].
 fn button_inner(ui: &mut egui::Ui, icon: Icon, text: &str, menu: bool) -> egui::Response {
     let font = egui::TextStyle::Button.resolve(ui.style());
-    let galley = ui.painter().layout_no_wrap(text.to_string(), font, ui.visuals().text_color());
+    let shown = crate::i18n::tr(text);
+    let galley = ui.painter().layout_no_wrap(shown.into_owned(), font, ui.visuals().text_color());
     let pad = ui.spacing().button_padding;
     let height = ui.spacing().interact_size.y.max(galley.size().y + 2.0 * pad.y);
     let chevron_w = if menu { 13.0 } else { 0.0 };

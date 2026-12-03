@@ -275,6 +275,7 @@ impl App {
             }
         }
         app.apply_theme(ctx);
+        crate::i18n::sync(app.session.prefs.language);
         app
     }
 
@@ -637,10 +638,21 @@ impl App {
 
     /// Sheet-navigation buttons, section jump icons, sheet chooser, and linked-sheet menu.
     fn status_navigation(&mut self, ui: &mut egui::Ui, p: &'static theme::Palette) {
-        if Self::status_icon_button(ui, p, Icon::ChevronLeft, "Previous sheet (Ctrl+PgUp)") {
+        let tr = crate::i18n::tr;
+        if Self::status_icon_button(
+            ui,
+            p,
+            Icon::ChevronLeft,
+            tr("Previous sheet (Ctrl+PgUp)").as_ref(),
+        ) {
             self.cmd(Cmd::PrevSheet);
         }
-        if Self::status_icon_button(ui, p, Icon::ChevronRight, "Next sheet (Ctrl+PgDn)") {
+        if Self::status_icon_button(
+            ui,
+            p,
+            Icon::ChevronRight,
+            tr("Next sheet (Ctrl+PgDn)").as_ref(),
+        ) {
             self.cmd(Cmd::NextSheet);
         }
         ui.label(egui::RichText::new("│").size(11.5).color(p.border_strong));
@@ -665,7 +677,12 @@ impl App {
                 bg,
                 !self.session.sheets(kind).is_empty(),
             );
-            if resp.on_hover_text(format!("Go to the {} section", kind.section())).clicked() {
+            let tip = if crate::i18n::is_french() {
+                format!("Aller à la section {}", crate::i18n::section_name(kind))
+            } else {
+                format!("Go to the {} section", kind.section())
+            };
+            if resp.on_hover_text(tip).clicked() {
                 self.cmd(Cmd::GotoSection(kind));
             }
         }
@@ -686,6 +703,19 @@ impl App {
                 }
             });
         let links = navigator::linked(self, id);
+        if let Some(g) = self.status_linked_menu(ui, p, &links).or(goto) {
+            self.cmd(Cmd::Goto(g));
+        }
+    }
+
+    /// Linked-sheets popup button in the status bar; returns the chosen target sheet, if any.
+    fn status_linked_menu(
+        &self,
+        ui: &mut egui::Ui,
+        p: &'static theme::Palette,
+        links: &[SheetId],
+    ) -> Option<SheetId> {
+        let mut goto = None;
         let r = ui
             .add_enabled_ui(!links.is_empty(), |ui| {
                 let (rect, resp) =
@@ -706,16 +736,19 @@ impl App {
                 resp
             })
             .inner
-            .on_hover_text("Go to a linked sheet (its data, analyses, graphs, layouts)");
+            .on_hover_text(
+                crate::i18n::tr("Go to a linked sheet (its data, analyses, graphs, layouts)")
+                    .as_ref(),
+            );
         egui::Popup::menu(&r).show(|ui| {
             menus::widgets::style_menu(ui);
-            for l in &links {
+            for l in links {
                 if let Some(s) = self.session.project.sheet(*l)
                     && menus::widgets::action_row(
                         ui,
                         true,
                         menus::widgets::Leading::Icon(icons::sheet_icon(s.kind())),
-                        &format!("{} — {}", s.kind().section(), s.name),
+                        &format!("{} — {}", crate::i18n::section_name(s.kind()), s.name),
                         "",
                     )
                 {
@@ -723,14 +756,13 @@ impl App {
                 }
             }
         });
-        if let Some(g) = goto {
-            self.cmd(Cmd::Goto(g));
-        }
+        goto
     }
 
     /// Active sheet icon, cursor coordinates, status badges, and attachment shortcut.
     fn status_sheet_summary(&mut self, ui: &mut egui::Ui, p: &'static theme::Palette) {
         let Some((id, kind)) = self.current() else { return };
+        let tr = crate::i18n::tr;
         let small = |t: String| egui::RichText::new(t).size(11.5);
         let badge = |ui: &mut egui::Ui, text: &str, color: egui::Color32| {
             ui.label(egui::RichText::new(text).size(11.0).color(color).strong());
@@ -738,30 +770,37 @@ impl App {
         let sheet = self.session.project.sheet(id);
         icons::show(ui, icons::sheet_icon(kind), 14.0);
         let name = sheet.map_or_else(String::new, |s| s.name.clone());
-        ui.label(small(format!("{}  ·  {name}", kind.section())).color(p.text));
+        ui.label(small(format!("{}  ·  {name}", crate::i18n::section_name(kind))).color(p.text));
         if let Some(t) = sheet.and_then(|s| s.as_table()) {
-            ui.label(
-                small(format!(
-                    "{}  ·  {} rows used",
+            let rows_txt = if crate::i18n::is_french() {
+                format!(
+                    "{}  ·  {} lignes utilisées",
                     table_view::cursor_label(self, t),
                     t.used_rows()
-                ))
-                .color(p.text_weak),
-            );
+                )
+            } else {
+                format!("{}  ·  {} rows used", table_view::cursor_label(self, t), t.used_rows())
+            };
+            ui.label(small(rows_txt).color(p.text_weak));
             if t.link.is_some() {
-                badge(ui, "LINKED", p.green);
+                badge(ui, tr("LINKED").as_ref(), p.green);
             }
         }
         if sheet.is_some_and(|s| s.frozen) {
-            badge(ui, "LOCKED", p.blue);
+            badge(ui, tr("LOCKED").as_ref(), p.blue);
         }
         if sheet.and_then(|s| s.as_results()).is_some_and(|r| r.orphaned) {
-            badge(ui, "ORPHANED", p.orange);
+            badge(ui, tr("ORPHANED").as_ref(), p.orange);
         }
         let attached = self.session.project.attachments.iter().filter(|a| a.sheet == id).count();
         if attached > 0 {
             let r = icons::show(ui, Icon::Attach, 14.0).interact(egui::Sense::click());
-            if r.on_hover_text(format!("{attached} attached file(s) and voice memo(s)")).clicked() {
+            let tip = if crate::i18n::is_french() {
+                format!("{attached} pièce(s) jointe(s) et mémo(s) vocal(aux)")
+            } else {
+                format!("{attached} attached file(s) and voice memo(s)")
+            };
+            if r.on_hover_text(tip).clicked() {
                 self.cmd(Cmd::AttachFile);
             }
         }
@@ -769,6 +808,7 @@ impl App {
 
     /// Right-aligned zoom percentage, slider, and +/- buttons for graph and layout views.
     fn status_zoom(&mut self, ui: &mut egui::Ui, p: &'static theme::Palette) {
+        let tr = crate::i18n::tr;
         let canvas = matches!(self.current(), Some((_, SheetKind::Graph | SheetKind::Layout)));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.add_enabled_ui(canvas, |ui| {
@@ -777,7 +817,7 @@ impl App {
                         .size(11.5)
                         .color(p.text_weak),
                 );
-                if Self::status_icon_button(ui, p, Icon::ZoomIn, "Zoom in (Ctrl+=)") {
+                if Self::status_icon_button(ui, p, Icon::ZoomIn, tr("Zoom in (Ctrl+=)").as_ref()) {
                     self.cmd(Cmd::ZoomIn);
                 }
                 let mut pct = self.ui.zoom * 100.0;
@@ -793,7 +833,8 @@ impl App {
                 {
                     self.ui.zoom = pct / 100.0;
                 }
-                if Self::status_icon_button(ui, p, Icon::ZoomOut, "Zoom out (Ctrl+-)") {
+                if Self::status_icon_button(ui, p, Icon::ZoomOut, tr("Zoom out (Ctrl+-)").as_ref())
+                {
                     self.cmd(Cmd::ZoomOut);
                 }
             });
@@ -802,22 +843,24 @@ impl App {
 
     /// Sheet chooser of the second pane.
     fn second_pane(&mut self, ui: &mut egui::Ui) {
+        let tr = crate::i18n::tr;
         ui.horizontal(|ui| {
             let name = self
                 .ui
                 .split_sheet
                 .and_then(|id| self.session.project.sheet(id))
-                .map_or_else(|| "Choose a sheet".to_string(), |s| s.name.clone());
+                .map_or_else(|| tr("Choose a sheet").into_owned(), |s| s.name.clone());
             theme::combo_box("split_sheet").selected_text(name).width(220.0).show_ui(ui, |ui| {
                 for s in &self.session.project.sheets {
                     ui.selectable_value(
                         &mut self.ui.split_sheet,
                         Some(s.id),
-                        format!("{} — {}", s.kind().section(), s.name),
+                        format!("{} — {}", crate::i18n::section_name(s.kind()), s.name),
                     );
                 }
             });
-            if ui.small_button("✖").on_hover_text("Back to a single sheet").clicked() {
+            if ui.small_button("✖").on_hover_text(tr("Back to a single sheet").as_ref()).clicked()
+            {
                 self.ui.split = SplitMode::Single;
             }
         });
@@ -946,7 +989,7 @@ impl App {
             painter.text(
                 box_rect.center(),
                 egui::Align2::CENTER_CENTER,
-                "Drop file to open or import",
+                crate::i18n::tr("Drop file to open or import"),
                 theme::semibold(15.0),
                 p.text,
             );
@@ -960,6 +1003,7 @@ impl App {
 
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        crate::i18n::sync(self.session.prefs.language);
         self.apply_theme(ctx);
         theme::remember_screen(ctx);
         // Tooltips can be turned off (View preferences).

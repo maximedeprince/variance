@@ -329,6 +329,8 @@ pub enum Cmd {
     // Appearance
     /// Switches the application color theme and persists preferences.
     SetTheme(variance_engine::core::prefs::Theme),
+    /// Switches the user interface language and persists preferences.
+    SetLanguage(variance_engine::core::prefs::Language),
     // Info sheets
     /// Prompts for a text file and imports constants and notes into the active info sheet.
     ImportNotes,

@@ -5,7 +5,9 @@ use super::window;
 use crate::app::App;
 use eframe::egui;
 use std::path::PathBuf;
-use variance_engine::core::prefs::{DateOrder, DecimalSeparator, Preferences, Theme, Units};
+use variance_engine::core::prefs::{
+    DateOrder, DecimalSeparator, Language, Preferences, Theme, Units,
+};
 use variance_engine::core::{SheetId, SheetKind};
 use variance_engine::io::import::ImportOptions;
 use variance_engine::render::{ColorMode, ExportFormat, ExportSettings, TiffCompression};
@@ -366,17 +368,23 @@ pub(super) fn preferences(ctx: &egui::Context, app: &mut App, p: &mut Preference
                 prefs_folders_and_services(ui, p);
             });
             ui.separator();
+            let tr = crate::i18n::tr;
             ui.horizontal(|ui| {
-                if ui.button("OK").clicked() {
+                if ui.button(tr("OK").as_ref()).clicked() {
+                    let prev_lang = app.session.prefs.language;
                     app.session.prefs = p.clone();
                     app.session.render_options.true_minus = p.true_minus;
+                    crate::i18n::sync(app.session.prefs.language);
+                    if app.session.prefs.language != prev_lang {
+                        app.session.prefs.guide_english = !crate::i18n::is_french();
+                    }
                     crate::prefs_store::save(&app.session.prefs);
                     close = true;
                 }
-                if ui.button("Cancel").clicked() {
+                if ui.button(tr("Cancel").as_ref()).clicked() {
                     close = true;
                 }
-                if ui.button("Restore defaults").clicked() {
+                if ui.button(tr("Restore defaults").as_ref()).clicked() {
                     *p = Preferences { recent_files: p.recent_files.clone(), ..Default::default() };
                 }
             });
@@ -387,87 +395,119 @@ pub(super) fn preferences(ctx: &egui::Context, app: &mut App, p: &mut Preference
 
 /// View and Saving/Printing collapsible sections of Preferences.
 fn prefs_view_and_saving(ui: &mut egui::Ui, p: &mut Preferences) {
-    egui::CollapsingHeader::new("View").default_open(true).show(ui, |ui| {
-        crate::theme::combo_box_label("Theme").selected_text(format!("{:?}", p.theme)).show_ui(
-            ui,
-            |ui| {
-                for t in [Theme::System, Theme::Light, Theme::Dark] {
-                    ui.selectable_value(&mut p.theme, t, format!("{t:?}"));
-                }
-            },
-        );
-        ui.horizontal(|ui| {
-            ui.label("Units");
-            ui.selectable_value(&mut p.units, Units::Centimeters, "Centimeters");
-            ui.selectable_value(&mut p.units, Units::Inches, "Inches");
-        });
-        ui.horizontal(|ui| {
-            ui.label("Read 1-2-2030 as");
-            ui.selectable_value(&mut p.date_order, DateOrder::DayMonth, "1 February");
-            ui.selectable_value(&mut p.date_order, DateOrder::MonthDay, "2 January");
-        });
-        ui.horizontal(|ui| {
-            ui.label("Table font size");
-            ui.add(egui::DragValue::new(&mut p.table_font_size).range(8.0..=24.0));
-        });
-        ui.checkbox(&mut p.true_minus, "Use a true minus sign (−) instead of a hyphen in graphs");
-        ui.checkbox(&mut p.tooltips, "Show tooltips");
-        ui.checkbox(&mut p.autocomplete, "Autocomplete titles");
-        ui.checkbox(
-            &mut p.combined_folder,
-            "Show data tables together with their results in the navigator",
-        );
-    });
-    egui::CollapsingHeader::new("Saving and Printing").default_open(true).show(ui, |ui| {
-        ui.horizontal(|ui| {
-            ui.label("Automatic backup every (minutes, 0 = never)");
-            ui.add(egui::DragValue::new(&mut p.autosave_minutes).range(0..=120));
-        });
-        ui.checkbox(&mut p.autosave_on_sheet_change, "Also back up when going to another sheet");
-        ui.checkbox(&mut p.recover_unsaved, "Offer to recover unsaved work at startup");
-        let sys_label =
-            if variance_engine::system::decimal_comma() { "System (,)" } else { "System (.)" };
-        let dec_label = |d: DecimalSeparator| match d {
-            DecimalSeparator::System => sys_label,
-            DecimalSeparator::Point => "Point (.)",
-            DecimalSeparator::Comma => "Comma (,)",
+    let tr = crate::i18n::tr;
+    egui::CollapsingHeader::new(tr("View").as_ref()).default_open(true).show(ui, |ui| {
+        let lang_label = |l: Language| match l {
+            Language::System => tr("System (auto)").into_owned(),
+            Language::English => "English".into(),
+            Language::French => "Français".into(),
         };
-        crate::theme::combo_box_label("Decimal separator (copy and export)")
-            .selected_text(dec_label(p.decimal_separator))
+        crate::theme::combo_box_label(tr("Language").as_ref())
+            .selected_text(lang_label(p.language))
             .show_ui(ui, |ui| {
-                for d in
-                    [DecimalSeparator::System, DecimalSeparator::Point, DecimalSeparator::Comma]
-                {
-                    ui.selectable_value(&mut p.decimal_separator, d, dec_label(d));
+                for l in [Language::System, Language::English, Language::French] {
+                    ui.selectable_value(&mut p.language, l, lang_label(l));
                 }
             });
+        let theme_label = |t: Theme| match t {
+            Theme::System => tr("Same as System").into_owned(),
+            Theme::Light => tr("Light").into_owned(),
+            Theme::Dark => tr("Dark").into_owned(),
+        };
+        crate::theme::combo_box_label(tr("Theme").as_ref())
+            .selected_text(theme_label(p.theme))
+            .show_ui(ui, |ui| {
+                for t in [Theme::System, Theme::Light, Theme::Dark] {
+                    ui.selectable_value(&mut p.theme, t, theme_label(t));
+                }
+            });
+        ui.horizontal(|ui| {
+            ui.label(tr("Units").as_ref());
+            ui.selectable_value(&mut p.units, Units::Centimeters, tr("Centimeters").as_ref());
+            ui.selectable_value(&mut p.units, Units::Inches, tr("Inches").as_ref());
+        });
+        ui.horizontal(|ui| {
+            ui.label(tr("Read 1-2-2030 as").as_ref());
+            ui.selectable_value(&mut p.date_order, DateOrder::DayMonth, tr("1 February").as_ref());
+            ui.selectable_value(&mut p.date_order, DateOrder::MonthDay, tr("2 January").as_ref());
+        });
+        ui.horizontal(|ui| {
+            ui.label(tr("Table font size").as_ref());
+            ui.add(egui::DragValue::new(&mut p.table_font_size).range(8.0..=24.0));
+        });
+        ui.checkbox(
+            &mut p.true_minus,
+            tr("Use a true minus sign (−) instead of a hyphen in graphs").as_ref(),
+        );
+        ui.checkbox(&mut p.tooltips, tr("Show tooltips").as_ref());
+        ui.checkbox(&mut p.autocomplete, tr("Autocomplete titles").as_ref());
+        ui.checkbox(
+            &mut p.combined_folder,
+            tr("Show data tables together with their results in the navigator").as_ref(),
+        );
     });
+    egui::CollapsingHeader::new(tr("Saving and Printing").as_ref()).default_open(true).show(
+        ui,
+        |ui| {
+            ui.horizontal(|ui| {
+                ui.label(tr("Automatic backup every (minutes, 0 = never)").as_ref());
+                ui.add(egui::DragValue::new(&mut p.autosave_minutes).range(0..=120));
+            });
+            ui.checkbox(
+                &mut p.autosave_on_sheet_change,
+                tr("Also back up when going to another sheet").as_ref(),
+            );
+            ui.checkbox(
+                &mut p.recover_unsaved,
+                tr("Offer to recover unsaved work at startup").as_ref(),
+            );
+            let sys_label =
+                if variance_engine::system::decimal_comma() { "System (,)" } else { "System (.)" };
+            let dec_label = |d: DecimalSeparator| match d {
+                DecimalSeparator::System => tr(sys_label),
+                DecimalSeparator::Point => tr("Point (.)"),
+                DecimalSeparator::Comma => tr("Comma (,)"),
+            };
+            crate::theme::combo_box_label(tr("Decimal separator (copy and export)").as_ref())
+                .selected_text(dec_label(p.decimal_separator).as_ref())
+                .show_ui(ui, |ui| {
+                    for d in
+                        [DecimalSeparator::System, DecimalSeparator::Point, DecimalSeparator::Comma]
+                    {
+                        ui.selectable_value(&mut p.decimal_separator, d, dec_label(d).as_ref());
+                    }
+                });
+        },
+    );
 }
 
 /// Graph Defaults collapsible section of Preferences.
 fn prefs_graph_defaults(ui: &mut egui::Ui, p: &mut Preferences) {
     use variance_engine::core::graph::{ErrorKind, ScatterStyle};
-    egui::CollapsingHeader::new("Graph Defaults").default_open(false).show(ui, |ui| {
-        crate::theme::combo_box_label("Default palette").selected_text(&p.color_scheme).show_ui(
-            ui,
-            |ui| {
+    let tr = crate::i18n::tr;
+    egui::CollapsingHeader::new(tr("Graph Defaults").as_ref()).default_open(false).show(ui, |ui| {
+        crate::theme::combo_box_label(tr("Default palette").as_ref())
+            .selected_text(&p.color_scheme)
+            .show_ui(ui, |ui| {
                 for s in variance_engine::core::style::builtin_schemes() {
                     let n = s.name.clone();
                     ui.selectable_value(&mut p.color_scheme, n.clone(), n);
                 }
-            },
-        );
+            });
         ui.horizontal(|ui| {
-            ui.label("Plot area (pt)");
+            ui.label(tr("Plot area (pt)").as_ref());
             ui.add(egui::DragValue::new(&mut p.graph_width).range(40.0..=1000.0));
             ui.add(egui::DragValue::new(&mut p.graph_height).range(40.0..=1000.0));
         });
-        crate::theme::combo_box_label("Font").selected_text(&p.font_family).show_ui(ui, |ui| {
-            for &f in variance_engine::render::metrics::GRAPH_FONTS {
-                ui.selectable_value(&mut p.font_family, f.to_string(), f);
-            }
-        });
-        crate::theme::combo_box_label("Error bars")
+        crate::theme::combo_box_label(tr("Font").as_ref()).selected_text(&p.font_family).show_ui(
+            ui,
+            |ui| {
+                for &f in variance_engine::render::metrics::GRAPH_FONTS {
+                    ui.selectable_value(&mut p.font_family, f.to_string(), f);
+                }
+            },
+        );
+        crate::theme::combo_box_label(tr("Error bars").as_ref())
             .selected_text(format!("{:?}", p.error_kind))
             .show_ui(ui, |ui| {
                 for k in [
@@ -481,7 +521,7 @@ fn prefs_graph_defaults(ui: &mut egui::Ui, p: &mut Preferences) {
                     ui.selectable_value(&mut p.error_kind, k, format!("{k:?}"));
                 }
             });
-        crate::theme::combo_box_label("Scatter plots")
+        crate::theme::combo_box_label(tr("Scatter plots").as_ref())
             .selected_text(format!("{:?}", p.scatter_style))
             .show_ui(ui, |ui| {
                 for k in [ScatterStyle::Standard, ScatterStyle::Classic, ScatterStyle::Expanded] {
@@ -489,9 +529,9 @@ fn prefs_graph_defaults(ui: &mut egui::Ui, p: &mut Preferences) {
                 }
             });
         ui.horizontal(|ui| {
-            ui.label("Symbol size");
+            ui.label(tr("Symbol size").as_ref());
             ui.add(egui::DragValue::new(&mut p.symbol_size).range(1.0..=30.0));
-            ui.label("Line width");
+            ui.label(tr("Line width").as_ref());
             ui.add(egui::DragValue::new(&mut p.line_width).range(0.25..=10.0).speed(0.05));
         });
     });
@@ -499,12 +539,13 @@ fn prefs_graph_defaults(ui: &mut egui::Ui, p: &mut Preferences) {
 
 /// Analysis and Notes Sheet collapsible sections of Preferences.
 fn prefs_analysis_and_notes(ui: &mut egui::Ui, p: &mut Preferences) {
-    egui::CollapsingHeader::new("Analysis").default_open(false).show(ui, |ui| {
+    let tr = crate::i18n::tr;
+    egui::CollapsingHeader::new(tr("Analysis").as_ref()).default_open(false).show(ui, |ui| {
         ui.horizontal(|ui| {
-            ui.label("Significant digits");
+            ui.label(tr("Significant digits").as_ref());
             ui.add(egui::DragValue::new(&mut p.digits).range(1..=15));
         });
-        crate::theme::combo_box_label("P value format")
+        crate::theme::combo_box_label(tr("P value format").as_ref())
             .selected_text(format!("{:?}", p.p_style))
             .show_ui(ui, |ui| {
                 for st in variance_engine::core::format::PValueStyle::ALL {
@@ -512,9 +553,12 @@ fn prefs_analysis_and_notes(ui: &mut egui::Ui, p: &mut Preferences) {
                 }
             });
     });
-    egui::CollapsingHeader::new("Notes Sheet").default_open(false).show(ui, |ui| {
-        ui.checkbox(&mut p.auto_info_sheet, "Create a notes sheet with each new table");
-        ui.label("Default constants:");
+    egui::CollapsingHeader::new(tr("Notes Sheet").as_ref()).default_open(false).show(ui, |ui| {
+        ui.checkbox(
+            &mut p.auto_info_sheet,
+            tr("Create a notes sheet with each new table").as_ref(),
+        );
+        ui.label(tr("Default constants:").as_ref());
         let mut remove = None;
         for (i, c) in p.default_constants.iter_mut().enumerate() {
             ui.horizontal(|ui| {
@@ -528,7 +572,7 @@ fn prefs_analysis_and_notes(ui: &mut egui::Ui, p: &mut Preferences) {
         if let Some(i) = remove {
             p.default_constants.remove(i);
         }
-        if ui.small_button("+ Add constant").clicked() {
+        if ui.small_button(tr("+ Add constant").as_ref()).clicked() {
             p.default_constants.push(variance_engine::core::info::InfoConstant {
                 name: "Name".into(),
                 value: String::new(),
@@ -539,19 +583,20 @@ fn prefs_analysis_and_notes(ui: &mut egui::Ui, p: &mut Preferences) {
 
 /// Folders and Services collapsible sections of Preferences.
 fn prefs_folders_and_services(ui: &mut egui::Ui, p: &mut Preferences) {
-    egui::CollapsingHeader::new("Folders").default_open(false).show(ui, |ui| {
-        folder_row(ui, "Projects", &mut p.project_folder);
-        folder_row(ui, "Exports", &mut p.export_folder);
-        folder_row(ui, "Scripts", &mut p.script_folder);
-        folder_row(ui, "Templates and examples", &mut p.template_folder);
+    let tr = crate::i18n::tr;
+    egui::CollapsingHeader::new(tr("Folders").as_ref()).default_open(false).show(ui, |ui| {
+        folder_row(ui, tr("Projects").as_ref(), &mut p.project_folder);
+        folder_row(ui, tr("Exports").as_ref(), &mut p.export_folder);
+        folder_row(ui, tr("Scripts").as_ref(), &mut p.script_folder);
+        folder_row(ui, tr("Templates and examples").as_ref(), &mut p.template_folder);
     });
-    egui::CollapsingHeader::new("Services").default_open(false).show(ui, |ui| {
-        ui.checkbox(&mut p.extended_log, "Extended diagnostic log");
+    egui::CollapsingHeader::new(tr("Services").as_ref()).default_open(false).show(ui, |ui| {
+        ui.checkbox(&mut p.extended_log, tr("Extended diagnostic log").as_ref());
         ui.horizontal(|ui| {
-            if ui.button("Open the log folder").clicked() {
+            if ui.button(tr("Open the log folder").as_ref()).clicked() {
                 let _ = variance_engine::system::open_path(&crate::prefs_store::config_dir());
             }
-            if ui.button("Show hidden warnings again").clicked() {
+            if ui.button(tr("Show hidden warnings again").as_ref()).clicked() {
                 p.suppressed_alerts.clear();
             }
         });

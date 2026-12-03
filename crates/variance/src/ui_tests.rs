@@ -1858,3 +1858,54 @@ fn command_palette_and_updates_dialog_work() {
         app.ui.dialog = Dialog::None;
     }
 }
+
+#[test]
+fn french_interface_switches_live_and_renders_cleanly() {
+    use variance_engine::core::prefs::Language;
+
+    let (mut d, mut app) = Driver::new();
+    app.session.load_demo().expect("demo");
+    app.session.dirty = false;
+    app.ui.dialog = Dialog::None;
+
+    // Switch live to French and verify the thread-local locale state updates immediately.
+    app.cmd(Cmd::SetLanguage(Language::French));
+    d.idle(&mut app, 2);
+    assert!(crate::i18n::is_french());
+    assert!(!app.session.prefs.guide_english);
+    assert_eq!(crate::i18n::tr("File"), "Fichier");
+    assert_eq!(crate::i18n::section_name(SheetKind::Layout), "Planches");
+
+    // Drive every major view and dialog in French (Start, Preferences, Palette, Results, Graph, Layout, Inspector).
+    app.ui.show_inspector = true;
+    for kind in [SheetKind::Data, SheetKind::Results, SheetKind::Graph, SheetKind::Layout] {
+        if let Some(&id) = app.session.sheets(kind).first() {
+            app.cmd(Cmd::Goto(id));
+            d.idle(&mut app, 2);
+        }
+    }
+    for cmd in [
+        Cmd::NewTableDialog,
+        Cmd::Preferences,
+        Cmd::CommandPalette,
+        Cmd::CheckUpdates,
+        Cmd::CheckInPython,
+    ] {
+        app.cmd(cmd);
+        d.idle(&mut app, 2);
+    }
+
+    // Command Palette matches French queries in French mode and can switch back to English live.
+    app.cmd(Cmd::CommandPalette);
+    d.idle(&mut app, 1);
+    let Dialog::CommandPalette(mut st) = std::mem::take(&mut app.ui.dialog) else {
+        panic!("expected CommandPalette");
+    };
+    st.query = "Switch Language to English".into();
+    app.ui.dialog = Dialog::CommandPalette(st);
+    d.idle(&mut app, 1);
+    d.key(&mut app, egui::Key::Enter, egui::Modifiers::NONE);
+    d.idle(&mut app, 2);
+    assert!(!crate::i18n::is_french());
+    assert_eq!(app.session.prefs.language, Language::English);
+}

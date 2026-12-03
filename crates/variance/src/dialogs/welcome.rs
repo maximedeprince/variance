@@ -196,7 +196,10 @@ pub(super) fn welcome(ctx: &egui::Context, app: &mut App, st: &mut WelcomeState)
 fn welcome_header(ui: &mut egui::Ui, app: &mut App) -> bool {
     let mut close = false;
     ui.horizontal(|ui| {
-        ui.label(egui::RichText::new("New table").font(crate::theme::semibold(16.0)));
+        ui.label(
+            egui::RichText::new(crate::i18n::tr("New table").as_ref())
+                .font(crate::theme::semibold(16.0)),
+        );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 6.0;
             if icons::button(ui, Icon::Info, "Tutorial")
@@ -375,13 +378,13 @@ fn card(ui: &mut egui::Ui, kind: TableKind, selected: bool, width: f32) -> egui:
         let text_w = (rect.right() - text_x - 8.0).max(40.0);
         let title_col = p.text;
         let title = painter.layout(
-            kind.label().to_string(),
+            crate::i18n::tr(kind.label()).into_owned(),
             crate::theme::semibold(13.0),
             title_col,
             text_w,
         );
         let sub = painter.layout(
-            purpose(kind).to_string(),
+            crate::i18n::tr(purpose(kind)).into_owned(),
             egui::FontId::proportional(11.0),
             p.text_weak,
             text_w,
@@ -419,18 +422,19 @@ fn setting_number(ui: &mut egui::Ui, value: &mut usize, range: std::ops::RangeIn
 
 /// How the Y values of an XY or two-factor table are entered.
 fn y_entry(ui: &mut egui::Ui, st: &mut WelcomeState) {
+    let tr = crate::i18n::tr;
     let label = |c: YChoice| match c {
-        YChoice::Replicates => "Replicates side by side",
-        YChoice::Summary => "Center and error, computed elsewhere",
-        _ => "One value per point",
+        YChoice::Replicates => tr("Replicates side by side"),
+        YChoice::Summary => tr("Center and error, computed elsewhere"),
+        _ => tr("One value per point"),
     };
     setting(ui, "Y values", |ui| {
         crate::theme::combo_box("start_y")
-            .selected_text(label(st.y_choice))
+            .selected_text(label(st.y_choice).as_ref())
             .width(SETTING_COMBO_W)
             .show_ui(ui, |ui| {
                 for c in [YChoice::Single, YChoice::Replicates, YChoice::Summary] {
-                    ui.selectable_value(&mut st.y_choice, c, label(c));
+                    ui.selectable_value(&mut st.y_choice, c, label(c).as_ref());
                 }
             });
     });
@@ -460,15 +464,16 @@ fn summary_entry(ui: &mut egui::Ui, st: &mut WelcomeState) {
 
 /// X-value format chooser for XY tables.
 fn xy_settings(ui: &mut egui::Ui, st: &mut WelcomeState) {
+    let tr = crate::i18n::tr;
     let label = |f: XFormat| match f {
-        XFormat::NumbersWithError => "Numbers ± error (horizontal bars)",
-        XFormat::Dates => "Dates",
-        XFormat::ElapsedTime => "Elapsed times",
-        _ => "Numbers",
+        XFormat::NumbersWithError => tr("Numbers ± error (horizontal bars)"),
+        XFormat::Dates => tr("Dates"),
+        XFormat::ElapsedTime => tr("Elapsed times"),
+        _ => tr("Numbers"),
     };
     setting(ui, "X values", |ui| {
         crate::theme::combo_box("start_x")
-            .selected_text(label(st.x_format))
+            .selected_text(label(st.x_format).as_ref())
             .width(SETTING_COMBO_W)
             .show_ui(ui, |ui| {
                 for f in [
@@ -477,7 +482,7 @@ fn xy_settings(ui: &mut egui::Ui, st: &mut WelcomeState) {
                     XFormat::Dates,
                     XFormat::ElapsedTime,
                 ] {
-                    ui.selectable_value(&mut st.x_format, f, label(f));
+                    ui.selectable_value(&mut st.x_format, f, label(f).as_ref());
                 }
             });
     });
@@ -487,29 +492,34 @@ fn xy_settings(ui: &mut egui::Ui, st: &mut WelcomeState) {
 /// Time format and unit controls for Survival tables.
 fn survival_settings(ui: &mut egui::Ui, st: &mut WelcomeState) {
     let p = crate::theme::ui_palette(ui);
+    let tr = crate::i18n::tr;
     setting(ui, "Times", |ui| {
-        let text = if st.survival_dates { "Start and end dates" } else { "Elapsed times" };
+        let text = if st.survival_dates { tr("Start and end dates") } else { tr("Elapsed times") };
         crate::theme::combo_box("start_survival")
-            .selected_text(text)
+            .selected_text(text.as_ref())
             .width(SETTING_COMBO_W)
             .show_ui(ui, |ui| {
-                ui.selectable_value(&mut st.survival_dates, false, "Elapsed times");
-                ui.selectable_value(&mut st.survival_dates, true, "Start and end dates");
+                ui.selectable_value(&mut st.survival_dates, false, tr("Elapsed times").as_ref());
+                ui.selectable_value(
+                    &mut st.survival_dates,
+                    true,
+                    tr("Start and end dates").as_ref(),
+                );
             });
     });
     setting(ui, "Unit", |ui| {
         crate::theme::combo_box("start_unit")
-            .selected_text(st.time_unit)
+            .selected_text(tr(st.time_unit).as_ref())
             .width(SETTING_COMBO_W)
             .show_ui(ui, |ui| {
                 for u in ["days", "weeks", "months", "years"] {
-                    ui.selectable_value(&mut st.time_unit, u, u);
+                    ui.selectable_value(&mut st.time_unit, u, tr(u).as_ref());
                 }
             });
     });
     ui.label(
         egui::RichText::new(
-            "Each subject is a row: its time, then 1 if the event happened or 0 if it was censored, in the column of its group.",
+            tr("Each subject is a row: its time, then 1 if the event happened or 0 if it was censored, in the column of its group.").as_ref(),
         )
         .color(p.text_weak),
     );
@@ -518,6 +528,7 @@ fn survival_settings(ui: &mut egui::Ui, st: &mut WelcomeState) {
 /// Settings of the chosen table type (left column of the Start window).
 fn settings(ui: &mut egui::Ui, st: &mut WelcomeState) {
     let p = crate::theme::ui_palette(ui);
+    let tr = crate::i18n::tr;
     crate::theme::section_label(ui, "Settings");
     ui.add_space(6.0);
     ui.add_enabled_ui(!st.use_sample, |ui| {
@@ -526,17 +537,17 @@ fn settings(ui: &mut egui::Ui, st: &mut WelcomeState) {
             TableKind::XY => xy_settings(ui, st),
             TableKind::Column => {
                 let label = |c: YChoice| match c {
-                    YChoice::Paired => "Matched values, one subject per row",
-                    YChoice::Summary => "Center and error, computed elsewhere",
-                    _ => "Independent groups, values in columns",
+                    YChoice::Paired => tr("Matched values, one subject per row"),
+                    YChoice::Summary => tr("Center and error, computed elsewhere"),
+                    _ => tr("Independent groups, values in columns"),
                 };
                 setting(ui, "Values", |ui| {
                     crate::theme::combo_box("start_column")
-                        .selected_text(label(st.y_choice))
+                        .selected_text(label(st.y_choice).as_ref())
                         .width(SETTING_COMBO_W)
                         .show_ui(ui, |ui| {
                             for c in [YChoice::Single, YChoice::Paired, YChoice::Summary] {
-                                ui.selectable_value(&mut st.y_choice, c, label(c));
+                                ui.selectable_value(&mut st.y_choice, c, label(c).as_ref());
                             }
                         });
                 });
@@ -550,7 +561,7 @@ fn settings(ui: &mut egui::Ui, st: &mut WelcomeState) {
                 });
                 ui.label(
                     egui::RichText::new(
-                        "One subcolumn per experimental unit (an animal, a culture…); its rows hold the repeated measurements of that unit.",
+                        tr("One subcolumn per experimental unit (an animal, a culture…); its rows hold the repeated measurements of that unit.").as_ref(),
                     )
                     .size(12.0)
                     .color(p.text_weak),
@@ -558,7 +569,7 @@ fn settings(ui: &mut egui::Ui, st: &mut WelcomeState) {
             }
             _ => {
                 ui.label(
-                    egui::RichText::new("Nothing to set: the table starts empty.")
+                    egui::RichText::new(tr("Nothing to set: the table starts empty.").as_ref())
                         .size(12.5)
                         .color(p.text_weak),
                 );
@@ -669,7 +680,8 @@ fn segmented_toggle(ui: &mut egui::Ui, use_sample: &mut bool) {
                         egui::FontId::proportional(12.5)
                     };
                     let col = if active { p.accent } else { p.text_weak };
-                    let galley = ui.painter().layout_no_wrap(label.to_string(), font, col);
+                    let galley =
+                        ui.painter().layout_no_wrap(crate::i18n::tr(label).into_owned(), font, col);
                     let size = egui::vec2(galley.size().x + 20.0, 24.0);
                     let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
                     if ui.is_rect_visible(rect) {
@@ -709,9 +721,10 @@ fn segmented_toggle(ui: &mut egui::Ui, use_sample: &mut bool) {
 /// Bottom action bar of the Start window: empty vs. example toggle, graph checkbox, Create button.
 fn welcome_footer(ui: &mut egui::Ui, app: &mut App, st: &mut WelcomeState) -> bool {
     let p = crate::theme::ui_palette(ui);
+    let tr = crate::i18n::tr;
     let mut created = false;
     ui.horizontal(|ui| {
-        ui.label(egui::RichText::new("Start with").color(p.text_weak));
+        ui.label(egui::RichText::new(tr("Start with").as_ref()).color(p.text_weak));
         segmented_toggle(ui, &mut st.use_sample);
         if st.use_sample {
             let names = sample_names(st.kind);
@@ -730,7 +743,7 @@ fn welcome_footer(ui: &mut egui::Ui, app: &mut App, st: &mut WelcomeState) -> bo
                 created = create_table(app, st);
             }
             ui.add_space(6.0);
-            ui.checkbox(&mut st.with_graph, "Also draw its graph");
+            ui.checkbox(&mut st.with_graph, tr("Also draw its graph").as_ref());
         });
     });
     created

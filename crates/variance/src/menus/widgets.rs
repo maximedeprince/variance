@@ -82,8 +82,9 @@ pub(crate) fn top_menu(ui: &mut egui::Ui, label: &str, add_contents: impl FnOnce
         .ctx()
         .data(|d| d.get_temp::<String>(egui::Id::new("variance_screenshot_menu")))
         .is_some_and(|m| m.eq_ignore_ascii_case(label));
+    let shown = crate::i18n::tr(label);
     let resp = ui
-        .menu_button(label, |ui| {
+        .menu_button(shown.as_ref(), |ui| {
             style_menu(ui);
             add_contents(ui);
         })
@@ -112,7 +113,8 @@ pub(crate) fn sep(ui: &mut egui::Ui) {
 pub(crate) fn empty_hint(ui: &mut egui::Ui, text: &str) {
     let p = theme::ui_palette(ui);
     let font = FontId::proportional(12.5);
-    let galley = ui.painter().layout_no_wrap(text.to_string(), font, p.text_weak);
+    let shown = crate::i18n::tr(text);
+    let galley = ui.painter().layout_no_wrap(shown.into_owned(), font, p.text_weak);
     let w = (PAD_X + GUTTER + ICON_GAP + galley.size().x + RIGHT_PAD).max(MIN_ROW_W);
     let (rect, _) = ui.allocate_at_least(vec2(w, ROW_H), Sense::hover());
     if ui.is_rect_visible(rect) {
@@ -303,7 +305,8 @@ fn menu_row(
     let p = theme::ui_palette(ui);
     let label_col = if enabled { p.text } else { p.text_weak.gamma_multiply(0.55) };
     let label_font = TextStyle::Button.resolve(ui.style());
-    let label_galley = ui.painter().layout_no_wrap(label.to_string(), label_font, label_col);
+    let shown = crate::i18n::tr(label);
+    let label_galley = ui.painter().layout_no_wrap(shown.into_owned(), label_font, label_col);
 
     let sc_col = p.text_weak.gamma_multiply(if enabled { 0.85 } else { 0.45 });
     let sc_galley = match trailing {

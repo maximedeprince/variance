@@ -202,6 +202,7 @@ mod tests {
     }
 
     fn verify_python_syntax(script: &str, label: &str) {
+        use std::io::Write;
         let Some(py) = ["python3", "python"].into_iter().find(|cmd| {
             std::process::Command::new(cmd)
                 .arg("--version")
@@ -216,7 +217,6 @@ mod tests {
             .stderr(std::process::Stdio::piped())
             .spawn()
             .expect("spawn python");
-        use std::io::Write;
         child.stdin.take().unwrap().write_all(script.as_bytes()).unwrap();
         let out = child.wait_with_output().unwrap();
         assert!(

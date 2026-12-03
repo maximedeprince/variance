@@ -72,66 +72,33 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut UpdatesState) ->
     let mut open = true;
     let mut close = false;
     let current = variance_engine::core::APP_VERSION;
+    let fr = crate::i18n::is_french();
     window("Check for Updates").default_width(440.0).open(&mut open).show(ctx, |ui| {
         let p = crate::theme::ui_palette(ui);
-        ui.label(
-            egui::RichText::new(format!("Installed version: Variance v{current}"))
-                .size(12.5)
-                .color(p.text_weak),
-        );
+        let installed_line = if fr {
+            format!("Version installée : Variance v{current}")
+        } else {
+            format!("Installed version: Variance v{current}")
+        };
+        ui.label(egui::RichText::new(installed_line).size(12.5).color(p.text_weak));
         ui.add_space(6.0);
 
         match &st.status {
             CheckStatus::Checking(_) => {
                 ui.horizontal(|ui| {
                     ui.spinner();
-                    ui.label("Checking GitHub Releases…");
+                    ui.label(crate::i18n::tr("Checking GitHub Releases…").as_ref());
                 });
             }
             CheckStatus::Done(info) => {
-                if is_newer_version(current, &info.version) {
-                    ui.label(
-                        egui::RichText::new(format!(
-                            "A newer version is available: Variance {}",
-                            info.tag
-                        ))
-                        .font(crate::theme::semibold(13.5))
-                        .color(p.accent),
-                    );
-                    if !info.notes.is_empty() {
-                        ui.add_space(6.0);
-                        egui::ScrollArea::vertical().max_height(180.0).show(ui, |ui| {
-                            ui.label(egui::RichText::new(&info.notes).size(12.0));
-                        });
-                    }
-                    ui.add_space(8.0);
-                    ui.horizontal(|ui| {
-                        if crate::theme::primary_button(ui, "Open Release Page").clicked() {
-                            if let Err(e) = variance_engine::system::open(&info.url) {
-                                app.status(format!("Could not open browser: {e}"));
-                            } else {
-                                close = true;
-                            }
-                        }
-                    });
-                } else {
-                    ui.label(
-                        egui::RichText::new(format!("Variance v{current} is up to date."))
-                            .font(crate::theme::semibold(13.0))
-                            .color(p.green),
-                    );
-                    ui.add_space(4.0);
-                    ui.label(
-                        egui::RichText::new(format!("Latest published release: {}", info.tag))
-                            .size(12.0)
-                            .color(p.text_weak),
-                    );
+                if show_release_status(ui, app, p, current, info, fr) {
+                    close = true;
                 }
             }
             CheckStatus::Error(err) => {
                 ui.colored_label(p.red, err);
                 ui.add_space(6.0);
-                if ui.button("Retry").clicked() {
+                if ui.button(crate::i18n::tr("Retry").as_ref()).clicked() {
                     st.status = spawn_check();
                 }
             }
@@ -141,7 +108,7 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut UpdatesState) ->
         ui.separator();
         ui.add_space(4.0);
         ui.horizontal(|ui| {
-            if ui.link("View all releases on GitHub").clicked()
+            if ui.link(crate::i18n::tr("View all releases on GitHub").as_ref()).clicked()
                 && let Err(e) = variance_engine::system::open(RELEASES_URL)
             {
                 app.status(format!("Could not open browser: {e}"));
@@ -154,4 +121,56 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut UpdatesState) ->
         });
     });
     open && !close
+}
+
+/// Renders the comparison between `current` and the fetched latest GitHub release; returns `true`
+/// if the dialog should close (after launching the release page).
+fn show_release_status(
+    ui: &mut egui::Ui,
+    app: &mut App,
+    p: &'static crate::theme::Palette,
+    current: &str,
+    info: &ReleaseInfo,
+    fr: bool,
+) -> bool {
+    if is_newer_version(current, &info.version) {
+        let avail = if fr {
+            format!("Une nouvelle version est disponible : Variance {}", info.tag)
+        } else {
+            format!("A newer version is available: Variance {}", info.tag)
+        };
+        ui.label(egui::RichText::new(avail).font(crate::theme::semibold(13.5)).color(p.accent));
+        if !info.notes.is_empty() {
+            ui.add_space(6.0);
+            egui::ScrollArea::vertical().max_height(180.0).show(ui, |ui| {
+                ui.label(egui::RichText::new(&info.notes).size(12.0));
+            });
+        }
+        ui.add_space(8.0);
+        let mut close = false;
+        ui.horizontal(|ui| {
+            if crate::theme::primary_button(ui, "Open Release Page").clicked() {
+                if let Err(e) = variance_engine::system::open(&info.url) {
+                    app.status(format!("Could not open browser: {e}"));
+                } else {
+                    close = true;
+                }
+            }
+        });
+        return close;
+    }
+    let up_to_date = if fr {
+        format!("Variance v{current} est à jour.")
+    } else {
+        format!("Variance v{current} is up to date.")
+    };
+    let latest_line = if fr {
+        format!("Dernière version publiée : {}", info.tag)
+    } else {
+        format!("Latest published release: {}", info.tag)
+    };
+    ui.label(egui::RichText::new(up_to_date).font(crate::theme::semibold(13.0)).color(p.green));
+    ui.add_space(4.0);
+    ui.label(egui::RichText::new(latest_line).size(12.0).color(p.text_weak));
+    false
 }

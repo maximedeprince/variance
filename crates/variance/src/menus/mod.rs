@@ -326,6 +326,17 @@ fn view_menu(ui: &mut egui::Ui, app: &mut App, canvas: bool) {
                 check(ui, app, current == t, label, "", Cmd::SetTheme(t));
             }
         });
+        submenu(ui, true, Leading::Icon(Icon::Text), "Language", |ui| {
+            use variance_engine::core::prefs::Language;
+            let current = app.session.prefs.language;
+            for (label, lang) in [
+                ("System (auto)", Language::System),
+                ("English", Language::English),
+                ("Français", Language::French),
+            ] {
+                check(ui, app, current == lang, label, "", Cmd::SetLanguage(lang));
+            }
+        });
         submenu(ui, true, Leading::Icon(Icon::ZoomIn), "Zoom", |ui| {
             item(ui, app, Icon::ZoomIn, "Zoom In", "Ctrl+=", Cmd::ZoomIn);
             item(ui, app, Icon::ZoomOut, "Zoom Out", "Ctrl+-", Cmd::ZoomOut);

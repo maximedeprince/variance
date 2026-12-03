@@ -71,6 +71,7 @@ La fenêtre **Find** cherche dans les noms des feuilles, les titres des séries 
 | Commande | Raccourci | Rôle |
 |---|---|---|
 | **Theme › Light**, **Dark**, **Same as System** | | thème clair, thème sombre, ou celui du système |
+| **Language › System (auto)**, **English**, **Français** | | change la langue de l'interface à chaud sans redémarrer |
 | **Zoom › Zoom In**, **Zoom Out** | Ctrl+= (ou Ctrl++), Ctrl+- | zoom par pas de 25 % |
 | **Zoom › Actual Size (100%)** | Ctrl+0 | zoom 100 % |
 | **Zoom › Fit Page** | | règle le zoom pour voir toute la page du graphe ou du layout |
@@ -181,6 +182,7 @@ Ce menu place des objets sur un graphe ou un layout et les arrange (textes, form
 
 ### Tools
 
+- **Palette de commandes…** (Ctrl+K / Cmd+K) : recherche floue et exécution au clavier de toute feuille, commande ou analyse statistique ;
 - **Calculators…** : calculs rapides sans table (**P value from a statistic**, **Critical values**, **Descriptive statistics**, **CI of a mean**, **CI of a proportion**, **t test from mean, SD, n**, **2×2 table (Fisher, RR, OR)**, **Power and sample size (t test, proportions)**) ;
 - **Scripts** : **Script Editor…** et **Run a Script File…** (voir « Import, export, impression ») ;
 - **Check the XML Export…** : liste ce qui serait perdu à l'export vers le format d'échange XML ;
@@ -193,6 +195,7 @@ Ce menu place des objets sur un graphe ou un layout et les arrange (textes, form
 - **Keyboard Shortcuts** : la fenêtre des raccourcis clavier ;
 - **Open the Demo Project** : remplace le projet par le projet de démonstration ;
 - **Citing Variance** : la citation, avec un bouton **Copy the citation** ;
+- **Vérifier les mises à jour…** : vérification manuelle sur GitHub Releases (Variance ne se connecte jamais tout seul) ;
 - **About Variance** : version, auteur, licence, nombre d'analyses et d'équations de la bibliothèque.
 
 ## Le ruban

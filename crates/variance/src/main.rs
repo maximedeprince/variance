@@ -7,6 +7,7 @@ mod commands;
 mod dialogs;
 mod format;
 mod guide;
+mod i18n;
 mod icons;
 mod inspector;
 mod menus;

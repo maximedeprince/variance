@@ -71,6 +71,7 @@ The **Find** dialog searches the names of the sheets, the titles of data sets an
 | Command | Shortcut | Role |
 |---|---|---|
 | **Theme › Light**, **Dark**, **Same as System** | | light theme, dark theme, or that of the system |
+| **Language › System (auto)**, **English**, **Français** | | switches the interface language live without restarting |
 | **Zoom › Zoom In**, **Zoom Out** | Ctrl+= (or Ctrl++), Ctrl+- | zoom by steps of 25% |
 | **Zoom › Actual Size (100%)** | Ctrl+0 | zoom 100% |
 | **Zoom › Fit Page** | | sets the zoom to see the whole page of the graph or layout |
@@ -181,6 +182,7 @@ This menu places objects on a graph or layout and arranges them (texts, shapes, 
 
 ### Tools
 
+- **Command Palette…** (Ctrl+K / Cmd+K): fuzzy-search and run any sheet, command, or statistical analysis from the keyboard;
 - **Calculators…**: quick calculations without a table (**P value from a statistic**, **Critical values**, **Descriptive statistics**, **CI of a mean**, **CI of a proportion**, **t test from mean, SD, n**, **2×2 table (Fisher, RR, OR)**, **Power and sample size (t test, proportions)**);
 - **Scripts**: **Script Editor…** and **Run a Script File…** (see "Import, export, print");
 - **Check the XML Export…**: lists what would be lost when exporting to the XML exchange format;
@@ -193,6 +195,7 @@ This menu places objects on a graph or layout and arranges them (texts, shapes, 
 - **Keyboard Shortcuts**: the keyboard shortcuts window;
 - **Open the Demo Project**: replaces the project by the demonstration project;
 - **Citing Variance**: the citation, with a **Copy the citation** button;
+- **Check for Updates…**: opt-in check against GitHub Releases (Variance never connects on its own);
 - **About Variance**: version, author, license, number of analyses and of equations in the library.
 
 ## The ribbon

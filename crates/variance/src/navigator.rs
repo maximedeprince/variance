@@ -347,10 +347,11 @@ fn section_header(
         egui::vec2(14.0, 14.0),
     );
     icon.paint(ui.painter(), icon_rect, p, bg, true);
+    let shown_title = crate::i18n::tr(title);
     ui.painter().text(
         egui::pos2(rect.left() + 38.0, rect.center().y),
         Align2::LEFT_CENTER,
-        title,
+        shown_title.as_ref(),
         theme::semibold(12.5),
         p.text,
     );
@@ -392,8 +393,9 @@ fn new_row(ui: &mut egui::Ui, app: &mut App, label: &str, cmd: Cmd) {
         [c - egui::vec2(0.0, 3.5), c + egui::vec2(0.0, 3.5)],
         egui::Stroke::new(1.1, color),
     );
+    let shown = crate::i18n::tr(label);
     let job = LayoutJob::single_section(
-        label.to_string(),
+        shown.into_owned(),
         TextFormat { font_id: FontId::proportional(12.0), color, ..Default::default() },
     );
     let galley = ui.fonts(|f| f.layout_job(job));
@@ -460,7 +462,11 @@ pub fn show(ui: &mut egui::Ui, app: &mut App) {
 /// Renders the project title, file name, and sheet search input; returns the lowercased query.
 fn search_header(ui: &mut egui::Ui, app: &mut App, p: &'static theme::Palette) -> String {
     ui.horizontal(|ui| {
-        ui.label(egui::RichText::new("Project").font(theme::semibold(14.0)).color(p.text));
+        ui.label(
+            egui::RichText::new(crate::i18n::tr("Project").as_ref())
+                .font(theme::semibold(14.0))
+                .color(p.text),
+        );
         if let Some(path) = &app.session.path {
             let name =
                 path.file_name().map_or_else(String::new, |n| n.to_string_lossy().to_string());
@@ -470,7 +476,7 @@ fn search_header(ui: &mut egui::Ui, app: &mut App, p: &'static theme::Palette) -
     ui.add_space(2.0);
     let search = ui.add(
         egui::TextEdit::singleline(&mut app.ui.nav_search)
-            .hint_text("Search…")
+            .hint_text(crate::i18n::tr("Search…").as_ref())
             .desired_width(f32::INFINITY),
     );
     let query = app.ui.nav_search.trim().to_lowercase();
@@ -517,9 +523,9 @@ fn sections_tree(
                 let ids: Vec<SheetId> =
                     app.session.sheets(kind).into_iter().filter(|id| matches(app, *id)).collect();
                 let title = if combined && kind == SheetKind::Data {
-                    "Tables and Results".to_string()
+                    crate::i18n::tr("Tables and Results").into_owned()
                 } else {
-                    kind.section().to_string()
+                    crate::i18n::section_name(kind).to_string()
                 };
                 let gallery = section(
                     ui,
