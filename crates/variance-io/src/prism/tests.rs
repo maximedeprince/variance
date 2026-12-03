@@ -190,3 +190,91 @@ fn one_column_csv_preserves_blank_rows_and_multiline_labels() {
         ["Top\r\n\r\nBottom", "", "42", ""]
     );
 }
+
+#[test]
+fn imports_graph_sheets_linked_to_tables_with_axes_and_scales() {
+    use variance_core::graph::{AxisScale, GraphKind, Orientation};
+
+    let xy = xy_sheet();
+    let mut entries = Vec::from(xy_entries(&xy));
+    let graph_xy = json!({
+        "@class": "GraphSheet",
+        "title": {"string": "Dose Curve", "version": 1},
+        "graphType": "xy_points_lines",
+        "plottedDataSets": ["a", "b"],
+        "showLegend": true,
+        "xAxis": {
+            "title": {"string": "Concentration (nM)", "version": 1},
+            "scale": "log10"
+        },
+        "yAxis": {
+            "title": "Response (%)",
+            "scale": "linear",
+            "autoRange": false,
+            "min": 0.0,
+            "max": 120.0
+        }
+    })
+    .to_string();
+    let graph_bar = json!({
+        "@class": "GraphSheet",
+        "title": "Violin Summary",
+        "tableUid": "summary",
+        "graphType": "violin",
+        "orientation": "horizontal"
+    })
+    .to_string();
+    let graph_orphan = json!({
+        "@class": "GraphSheet",
+        "title": "Analysis-only graph",
+        "tableUid": "unimported-analysis-table"
+    })
+    .to_string();
+
+    entries.extend([
+        (
+            "document.json",
+            br#"{"@class":"Document","sheets":{"data":["first","xy"],"graphs":["g1","g2","g_orphan","g_missing"]}}"#
+                .as_slice(),
+        ),
+        (
+            "data/sheets/first/sheet.json",
+            br#"{"title":"Summary","table":{"uid":"summary","format":"column","dataFormat":"y_sd_n","dataSets":["averages"]}}"#,
+        ),
+        ("data/tables/summary/content.json", br#"{"version":1,"numberOfRows":1,"numberOfColumns":3}"#),
+        ("data/tables/summary/data.csv", b"31,2,5\n"),
+        ("data/sets/averages.json", br#"{"title":"Mean values","format":"y_sd_n"}"#),
+        ("graphs/g1/sheet.json", graph_xy.as_bytes()),
+        ("graphs/g2/sheet.json", graph_bar.as_bytes()),
+        ("graphs/g_orphan/sheet.json", graph_orphan.as_bytes()),
+    ]);
+
+    let imported = read(Cursor::new(archive(&entries))).unwrap();
+    let tables: Vec<_> =
+        imported.project.sheets.iter().filter(|s| s.as_table().is_some()).collect();
+    let graphs: Vec<_> =
+        imported.project.sheets.iter().filter(|s| s.as_graph().is_some()).collect();
+    assert_eq!(tables.len(), 2);
+    assert_eq!(graphs.len(), 2);
+
+    let g1 = graphs[0].as_graph().unwrap();
+    assert_eq!(graphs[0].name, "Dose Curve");
+    assert_eq!(g1.source, tables[1].id);
+    assert_eq!(g1.kind, GraphKind::XyPointsLines);
+    assert_eq!(g1.datasets.len(), 2);
+    assert_eq!(g1.x_axis.title, "Concentration (nM)");
+    assert_eq!(g1.x_axis.scale, AxisScale::Log10);
+    assert_eq!(g1.y_axis.title, "Response (%)");
+    assert!(!g1.y_axis.auto_range);
+    assert_eq!((g1.y_axis.min, g1.y_axis.max), (0.0, 120.0));
+
+    let g2 = graphs[1].as_graph().unwrap();
+    assert_eq!(graphs[1].name, "Violin Summary");
+    assert_eq!(g2.source, tables[0].id);
+    assert_eq!(g2.kind, GraphKind::ColumnViolin);
+    assert_eq!(g2.orientation, Orientation::Horizontal);
+
+    let notice = imported.import_notice.unwrap();
+    assert!(notice.contains("2 Prism data tables and 2 graphs"), "{notice}");
+    assert!(notice.contains("Prism analyses, results and layouts remain"), "{notice}");
+}

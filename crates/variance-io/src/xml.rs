@@ -674,6 +674,7 @@ pub(crate) fn import_xml_with_report(text: &str, prism_extension: bool) -> IoRes
         let report = ImportReport {
             imported_tables: project.sheets_of(SheetKind::Data).len(),
             imported_info: project.sheets_of(SheetKind::Info).len(),
+            imported_graphs: 0,
             failed_tables: 0,
             limit_skipped_tables: 0,
             failed_info: 0,

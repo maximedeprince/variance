@@ -5,6 +5,7 @@
 //! notes and named constants. Only those archive entries are read. See `GraphPad`'s
 //! format overview and FAQ 2254 for the container layout.
 
+mod graph;
 mod table;
 
 use crate::project::OpenedProject;
@@ -44,6 +45,8 @@ struct DocumentSheets {
     data: Vec<String>,
     #[serde(default)]
     info: Vec<String>,
+    #[serde(default)]
+    graphs: Vec<String>,
 }
 
 #[derive(Default, Deserialize)]
@@ -124,13 +127,15 @@ struct Archive<R> {
 pub(crate) struct ImportReport<'a> {
     pub(crate) imported_tables: usize,
     pub(crate) imported_info: usize,
+    pub(crate) imported_graphs: usize,
     pub(crate) failed_tables: usize,
     pub(crate) limit_skipped_tables: usize,
     pub(crate) failed_info: usize,
     pub(crate) details: &'a [String],
 }
 
-/// Opens the data tables and info sheets of a Prism archive in document index order.
+/// Opens the data tables, info sheets, and linked graph sheets of a Prism archive in document
+/// index order.
 pub(crate) fn read<R: Read + Seek>(reader: R) -> IoResult<OpenedProject> {
     let zip = ZipArchive::new(reader)
         .map_err(|error| invalid(format!("cannot open the .prism archive ({error})")))?;
@@ -146,6 +151,7 @@ pub(crate) fn read<R: Read + Seek>(reader: R) -> IoResult<OpenedProject> {
 
     let mut project = Project::new();
     let mut details = Vec::new();
+    let mut table_index = graph::TableIndex::default();
     let mut imported_tables = 0usize;
     let mut failed_tables = 0usize;
     let mut limit_skipped_tables = 0usize;
@@ -156,10 +162,18 @@ pub(crate) fn read<R: Read + Seek>(reader: R) -> IoResult<OpenedProject> {
         }
         let label = format!("Data table {}", index + 1);
         match archive.data_sheet(id, &label) {
-            Ok((title, data)) => {
-                project
+            Ok((title, data, table_uid, dataset_uids)) => {
+                let table_kind = data.kind;
+                let dataset_count = data.datasets.len();
+                let sheet_id = project
                     .add_sheet(&title, SheetContent::Data(data))
                     .map_err(|e| invalid(e.to_string()))?;
+                let target = graph::TableTarget { sheet_id, table_kind, dataset_count };
+                table_index.sheets.insert(id.clone(), target);
+                table_index.tables.insert(table_uid, target);
+                for (ds_idx, ds_uid) in dataset_uids.into_iter().enumerate() {
+                    table_index.datasets.insert(ds_uid, (target, ds_idx));
+                }
                 imported_tables += 1;
             }
             Err(error) => {
@@ -197,9 +211,20 @@ pub(crate) fn read<R: Read + Seek>(reader: R) -> IoResult<OpenedProject> {
         }
     }
 
+    let mut imported_graphs = 0usize;
+    for (index, id) in document.sheets.graphs.iter().enumerate() {
+        let label = format!("Graph {}", index + 1);
+        if let Ok(Some((title, spec))) = archive.graph_sheet(id, &label, &table_index)
+            && project.add_sheet(&title, SheetContent::Graph(spec)).is_ok()
+        {
+            imported_graphs += 1;
+        }
+    }
+
     let report = ImportReport {
         imported_tables,
         imported_info,
+        imported_graphs,
         failed_tables,
         limit_skipped_tables,
         failed_info,
@@ -211,23 +236,34 @@ pub(crate) fn read<R: Read + Seek>(reader: R) -> IoResult<OpenedProject> {
 
 /// Formats a concise user-facing summary of a Prism import (`.prism` or `.pzfx`).
 pub(crate) fn import_summary(report: &ImportReport<'_>) -> String {
+    let mut parts = Vec::new();
     let table_noun = if report.imported_tables == 1 { "table" } else { "tables" };
-    let mut summary = if report.imported_info > 0 {
+    parts.push(format!("{} Prism data {table_noun}", report.imported_tables));
+    if report.imported_info > 0 {
         let info_noun = if report.imported_info == 1 { "info sheet" } else { "info sheets" };
-        format!(
-            "Imported {} Prism data {table_noun} and {} {info_noun} \
-             (values, labels, subcolumns, exclusions, notes and constants).\n\n\
-             Prism analyses, results, graphs and layouts remain in the source file.",
-            report.imported_tables, report.imported_info
-        )
-    } else {
-        format!(
-            "Imported {} Prism data {table_noun} \
-             (values, labels, subcolumns and exclusions).\n\n\
-             Prism analyses, results, graphs and layouts remain in the source file.",
-            report.imported_tables
-        )
+        parts.push(format!("{} {info_noun}", report.imported_info));
+    }
+    if report.imported_graphs > 0 {
+        let graph_noun = if report.imported_graphs == 1 { "graph" } else { "graphs" };
+        parts.push(format!("{} {graph_noun}", report.imported_graphs));
+    }
+    let joined = match parts.as_slice() {
+        [a] => a.clone(),
+        [a, b] => format!("{a} and {b}"),
+        [a, b, c] => format!("{a}, {b} and {c}"),
+        _ => parts.join(", "),
     };
+    let detail_note = if report.imported_info > 0 {
+        "values, labels, subcolumns, exclusions, notes and constants"
+    } else {
+        "values, labels, subcolumns and exclusions"
+    };
+    let remaining_note = if report.imported_graphs > 0 {
+        "Prism analyses, results and layouts remain in the source file."
+    } else {
+        "Prism analyses, results, graphs and layouts remain in the source file."
+    };
+    let mut summary = format!("Imported {joined} ({detail_note}).\n\n{remaining_note}");
     let skipped_tables = report.failed_tables + report.limit_skipped_tables;
     if skipped_tables > 0 || report.failed_info > 0 {
         summary.push_str("\n\n");
@@ -276,7 +312,11 @@ fn append_skipped_header(summary: &mut String, skipped_tables: usize, skipped_in
 }
 
 impl<R: Read + Seek> Archive<R> {
-    fn data_sheet(&mut self, id: &str, fallback_title: &str) -> IoResult<(String, DataTable)> {
+    fn data_sheet(
+        &mut self,
+        id: &str,
+        fallback_title: &str,
+    ) -> IoResult<(String, DataTable, String, Vec<String>)> {
         let sheet: DataSheet = (|| {
             validate_id(id)?;
             self.json(&format!("data/sheets/{id}/sheet.json"))
@@ -289,7 +329,29 @@ impl<R: Read + Seek> Archive<R> {
         let table = self
             .load_table(&sheet.table)
             .map_err(|error| invalid(format!("{title}: {}", error_detail(&error))))?;
-        Ok((title, table))
+        Ok((title, table, sheet.table.uid, sheet.table.data_sets))
+    }
+
+    /// Reads an optional Prism 10+ graph sheet and converts it when it links to an imported table.
+    fn graph_sheet(
+        &mut self,
+        id: &str,
+        fallback_title: &str,
+        index: &graph::TableIndex,
+    ) -> IoResult<Option<(String, variance_core::GraphSpec)>> {
+        validate_id(id)?;
+        let raw = self
+            .entry(&format!("graphs/{id}/sheet.json"))?
+            .or(self.entry(&format!("graph/{id}/sheet.json"))?);
+        let Some(bytes) = raw else {
+            return Ok(None);
+        };
+        let bytes = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&bytes);
+        let value: serde_json::Value = match serde_json::from_slice(bytes) {
+            Ok(v) => v,
+            Err(_) => return Ok(None),
+        };
+        Ok(graph::import_graph(&value, fallback_title, index))
     }
 
     fn info_sheet(&mut self, id: &str, fallback_title: &str) -> IoResult<(String, InfoSheet)> {
