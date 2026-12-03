@@ -2,6 +2,7 @@
 
 pub mod analysis;
 pub mod batch_graphs;
+pub mod check_in_python;
 pub mod check_in_r;
 pub mod equations;
 pub mod export;
@@ -23,6 +24,7 @@ pub mod welcome;
 
 pub use analysis::{AnalyzeState, DataAnalyzed, DecimalFormat};
 pub use batch_graphs::BatchGraphsState;
+pub use check_in_python::CheckInPythonState;
 pub use check_in_r::CheckInRState;
 pub use equations::EquationsState;
 pub use export::{ExportOfficeState, ExportTableState};
@@ -180,6 +182,8 @@ pub enum Dialog {
     RepeatOnTable(RepeatState),
     /// Independent verification of a results sheet in R.
     CheckInR(Box<CheckInRState>),
+    /// Independent verification of a results sheet in Python (`NumPy` / `SciPy`).
+    CheckInPython(Box<CheckInPythonState>),
     /// Keyboard-first Command Palette (`Ctrl+K`).
     CommandPalette(Box<CommandPaletteState>),
     /// Opt-in check for newer Variance releases on GitHub.
@@ -327,6 +331,7 @@ fn show_dialog(ctx: &egui::Context, app: &mut App, dialog: &mut Dialog) -> bool 
         Dialog::Equations(st) => equations::show(ctx, app, st),
         Dialog::RepeatOnTable(st) => repeat::show(ctx, app, st),
         Dialog::CheckInR(st) => check_in_r::show(ctx, app, st),
+        Dialog::CheckInPython(st) => check_in_python::show(ctx, app, st),
         Dialog::CommandPalette(st) => palette::show(ctx, app, st),
         Dialog::Updates(st) => updates::show(ctx, app, st),
     }

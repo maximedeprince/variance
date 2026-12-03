@@ -139,6 +139,15 @@ fn results_header(ui: &mut egui::Ui, app: &mut App, rs: &ResultsSheet) {
         {
             app.cmd(Cmd::CheckInR);
         }
+        if button(ui, Icon::Script, "Check in Python…")
+            .on_hover_text(
+                "Verify these results independently in Python (NumPy / SciPy): run Python right \
+                 inside Variance or save the standalone .py script and .csv data",
+            )
+            .clicked()
+        {
+            app.cmd(Cmd::CheckInPython);
+        }
     });
     let input_name = app
         .session

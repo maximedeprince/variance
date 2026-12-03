@@ -403,4 +403,112 @@ impl Session {
         std::fs::write(&data_path, files.data)?;
         Ok((script_path, data_path))
     }
+
+    /// Builds the Python verification script and companion CSV for results sheet `id`.
+    fn python_export(
+        &self,
+        id: SheetId,
+        script_file: &str,
+    ) -> EngineResult<variance_pyexport::Export> {
+        let sheet = self.project.get(id)?;
+        let SheetContent::Results(r) = &sheet.content else {
+            return Err(other("Only a results sheet can be checked in Python."));
+        };
+        if r.frozen {
+            return Err(other(
+                "These results are locked: they may no longer match the data. Unlock the sheet \
+                 to check its results in Python.",
+            ));
+        }
+        let book = r.book.as_ref().ok_or_else(|| {
+            other("There are no results to check: the analysis could not be computed.")
+        })?;
+        let table = self
+            .project
+            .table(r.input, r.input_output)
+            .ok_or_else(|| other("The data analysed by this sheet no longer exist."))?;
+        let input_name = self.project.sheet(r.input).map_or_else(String::new, |s| s.name.clone());
+        let opts = variance_pyexport::Options {
+            lang: if self.prefs.python_script_french {
+                variance_pyexport::Lang::Fr
+            } else {
+                variance_pyexport::Lang::En
+            },
+            script_file: script_file.to_string(),
+            data_file: variance_pyexport::data_file_name(script_file),
+            decimal_comma: self.decimal_comma(),
+        };
+        let req = variance_pyexport::Request {
+            analysis: &r.analysis,
+            table,
+            datasets: &r.datasets,
+            params: &r.params,
+            book,
+            project: &self.project,
+            sheet_name: &sheet.name,
+            input_name: &input_name,
+        };
+        variance_pyexport::export(&req, &opts).map_err(|e| other(e.to_string()))
+    }
+
+    /// Generates the in-memory Python verification script and companion CSV for results sheet `id`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`super::EngineError`] if `id` is not a results sheet, is locked, failed to
+    /// compute, or is not covered by Python export.
+    pub fn prepare_python_export(
+        &self,
+        id: SheetId,
+        script_file: &str,
+    ) -> EngineResult<variance_pyexport::Export> {
+        self.python_export(id, script_file)
+    }
+
+    /// Saves the Python verification script at `path` and its companion `.csv` file next to it,
+    /// returning the companion data path.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`super::EngineError`] if the sheet cannot be exported or writing fails.
+    pub fn export_python(&self, id: SheetId, path: &Path) -> EngineResult<PathBuf> {
+        let script_file = path
+            .file_name()
+            .map(|n| n.to_string_lossy().to_string())
+            .ok_or_else(|| other("Choose a file name for the Python script."))?;
+        let files = self.python_export(id, &script_file)?;
+        let data_path = path.with_file_name(variance_pyexport::data_file_name(&script_file));
+        std::fs::write(path, files.script)?;
+        std::fs::write(&data_path, files.data)?;
+        Ok(data_path)
+    }
+
+    /// Writes the Python verification script and companion CSV into a fresh temporary folder,
+    /// returning `(script_path, data_path)`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`super::EngineError`] if exporting or writing the temporary files fails.
+    pub fn export_python_to_temp(&self, id: SheetId) -> EngineResult<(PathBuf, PathBuf)> {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static SEQ: AtomicU64 = AtomicU64::new(1);
+        let stem = self
+            .project
+            .sheet(id)
+            .map_or_else(|| "results".to_string(), |s| crate::safe_file_name(&s.name));
+        let script_file = format!("{stem}.py");
+        let files = self.python_export(id, &script_file)?;
+        let seq = SEQ.fetch_add(1, Ordering::Relaxed);
+        let dir = std::env::temp_dir().join("variance-check-in-python").join(format!(
+            "{}-{}-{seq}",
+            std::process::id(),
+            id.0
+        ));
+        std::fs::create_dir_all(&dir)?;
+        let script_path = dir.join(&script_file);
+        let data_path = dir.join(variance_pyexport::data_file_name(&script_file));
+        std::fs::write(&script_path, files.script)?;
+        std::fs::write(&data_path, files.data)?;
+        Ok((script_path, data_path))
+    }
 }

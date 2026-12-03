@@ -261,6 +261,7 @@ fn collect_items(app: &App) -> Vec<PaletteItem> {
     if kind == Some(SheetKind::Results) {
         add(Icon::File, "Copy Methods Paragraph", "Results", "", Cmd::CopyMethods);
         add(Icon::OpenLink, "Check in R…", "Results", "", Cmd::CheckInR);
+        add(Icon::Script, "Check in Python…", "Results", "", Cmd::CheckInPython);
         add(Icon::Params, "Analysis Settings…", "Results", "Ctrl+Shift+A", Cmd::ChangeParams);
         add(Icon::Export, "Export Results Table…", "Results", "", Cmd::ExportTable);
     }

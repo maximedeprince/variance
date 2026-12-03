@@ -23,6 +23,7 @@ variance-io = { path = "crates/variance-io" }
 variance-script = { path = "crates/variance-script" }
 variance-engine = { path = "crates/variance-engine" }
 variance-rexport = { path = "crates/variance-rexport" }
+variance-pyexport = { path = "crates/variance-pyexport" }
 
 # Third-party crates (kept deliberately small)
 serde = { version = "1", features = ["derive"] }

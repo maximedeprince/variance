@@ -132,6 +132,8 @@ pub struct Preferences {
     pub guide_english: bool,
     /// Generate R verification scripts with French comments (English by default).
     pub r_script_french: bool,
+    /// Generate Python verification scripts with French comments (English by default).
+    pub python_script_french: bool,
     /// Default folder for scripts.
     pub script_folder: String,
     /// Default folder for templates and examples.
@@ -252,6 +254,7 @@ impl Default for Preferences {
             analysis_defaults: Vec::new(),
             guide_english: false,
             r_script_french: false,
+            python_script_french: false,
             script_folder: String::new(),
             template_folder: String::new(),
         }

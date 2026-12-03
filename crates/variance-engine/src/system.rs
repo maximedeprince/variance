@@ -718,6 +718,194 @@ pub fn run_r_script(
     })
 }
 
+/// Result of running a Variance Python verification script (`python` / `python3`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PyCheckRun {
+    /// Path to the Python interpreter that ran the check.
+    pub python: PathBuf,
+    /// Path to the `.py` script executed.
+    pub script_path: PathBuf,
+    /// Path to the companion `.csv` data file.
+    pub data_path: PathBuf,
+    /// Whether Python exited with a zero status code.
+    pub success: bool,
+    /// Process exit code, when available.
+    pub exit_code: Option<i32>,
+    /// Captured standard output (UTF-8).
+    pub stdout: String,
+    /// Captured standard error (UTF-8).
+    pub stderr: String,
+    /// Structured comparison rows emitted via `VARIANCE_COMPARISON_TSV`.
+    pub rows: Vec<RComparisonRow>,
+    /// Missing Python module extracted from `ModuleNotFoundError` in `stderr`, if any.
+    pub missing_package: Option<String>,
+}
+
+impl PyCheckRun {
+    /// Whether Python succeeded, compared at least one quantity, and agreed with Variance on every row.
+    #[must_use]
+    pub fn all_agree(&self) -> bool {
+        self.success && !self.rows.is_empty() && self.rows.iter().all(|row| row.agree)
+    }
+
+    /// Number of compared quantities where Python and Variance differed.
+    #[must_use]
+    pub fn disagreement_count(&self) -> usize {
+        self.rows.iter().filter(|row| !row.agree).count()
+    }
+
+    /// Formats the structured comparison table as tab-separated values.
+    #[must_use]
+    pub fn format_tsv(&self) -> String {
+        let mut out = String::from("Quantity\tVariance\tPython\tAgreement\n");
+        for row in &self.rows {
+            let status = if row.agree { "yes" } else { "NO" };
+            out.push_str(&format!("{}\t{}\t{}\t{status}\n", row.quantity, row.variance, row.r));
+        }
+        out
+    }
+}
+
+/// Checks whether a candidate Python interpreter runs cleanly and reports Python 3.
+fn probe_python(program: &Path) -> bool {
+    let mut cmd = Command::new(program);
+    cmd.arg("--version").stdin(Stdio::null());
+    hide_console(&mut cmd);
+    cmd.output().is_ok_and(|o| {
+        o.status.success() && {
+            let ver = format!(
+                "{}{}",
+                String::from_utf8_lossy(&o.stdout),
+                String::from_utf8_lossy(&o.stderr)
+            );
+            ver.contains("Python 3.")
+        }
+    })
+}
+
+/// Locates a Python 3 interpreter on the user's machine.
+///
+/// Search order:
+/// 1. `VARIANCE_PYTHON` environment variable.
+/// 2. `python3` / `python` on `PATH`.
+/// 3. Standard platform locations (`%LOCALAPPDATA%\Programs\Python` on Windows; Homebrew and
+///    `/usr/bin/python3` on macOS/Linux).
+#[must_use]
+pub fn find_python() -> Option<PathBuf> {
+    if let Ok(p) = std::env::var("VARIANCE_PYTHON") {
+        let trimmed = p.trim();
+        if !trimmed.is_empty() {
+            let candidate = PathBuf::from(trimmed);
+            if candidate.exists() || probe_python(&candidate) {
+                return Some(candidate);
+            }
+        }
+    }
+    for name in if cfg!(windows) { ["python", "python3"] } else { ["python3", "python"] } {
+        let p = PathBuf::from(name);
+        if probe_python(&p) {
+            return Some(p);
+        }
+    }
+    #[cfg(target_os = "macos")]
+    {
+        ["/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/usr/bin/python3"]
+            .iter()
+            .map(PathBuf::from)
+            .find(|p| p.exists())
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        ["/usr/bin/python3", "/usr/local/bin/python3"]
+            .iter()
+            .map(PathBuf::from)
+            .find(|p| p.exists())
+    }
+    #[cfg(windows)]
+    {
+        let local = std::env::var("LOCALAPPDATA").ok()?;
+        let base = PathBuf::from(local).join("Programs").join("Python");
+        std::fs::read_dir(base).ok()?.filter_map(|e| e.ok().map(|e| e.path())).find_map(|dir| {
+            let exe = dir.join("python.exe");
+            exe.exists().then_some(exe)
+        })
+    }
+}
+
+/// Short human-readable label for a detected Python interpreter (for example `"Python 3.11.0"`).
+#[must_use]
+pub fn python_label(path: &Path) -> String {
+    let mut cmd = Command::new(path);
+    cmd.arg("--version").stdin(Stdio::null());
+    hide_console(&mut cmd);
+    if let Ok(out) = cmd.output()
+        && out.status.success()
+    {
+        let text = String::from_utf8_lossy(&out.stdout);
+        let trimmed = text.trim();
+        if !trimmed.is_empty() {
+            return trimmed.to_string();
+        }
+    }
+    path.file_name().map_or_else(|| "python3".into(), |n| n.to_string_lossy().into_owned())
+}
+
+/// Extracts the missing package name from `ModuleNotFoundError: No module named 'scipy'`.
+fn extract_missing_python_package(stderr: &str) -> Option<String> {
+    let marker = "No module named ";
+    let idx = stderr.find(marker)?;
+    let rest = &stderr[idx + marker.len()..];
+    let first = rest.chars().next()?;
+    let after = &rest[first.len_utf8()..];
+    let end = after.find(['\'', '"', '\r', '\n'])?;
+    let pkg = after[..end].split('.').next()?.trim();
+    (!pkg.is_empty()).then(|| pkg.to_string())
+}
+
+/// Runs a Variance Python verification script through `python`, capturing stdout, stderr, and the
+/// structured comparison TSV.
+///
+/// # Errors
+///
+/// Returns an I/O error if spawning `python` fails.
+pub fn run_python_script(
+    python: &Path,
+    script_path: &Path,
+    data_path: &Path,
+) -> std::io::Result<PyCheckRun> {
+    let parent = script_path.parent().unwrap_or_else(|| Path::new("."));
+    let tsv_path = parent.join("variance-py-comparison.tsv");
+    let _ = std::fs::remove_file(&tsv_path);
+
+    let mut cmd = Command::new(python);
+    cmd.arg(script_path)
+        .current_dir(parent)
+        .env("PYTHONIOENCODING", "utf-8")
+        .env("VARIANCE_COMPARISON_TSV", &tsv_path)
+        .stdin(Stdio::null());
+    hide_console(&mut cmd);
+
+    let output = cmd.output()?;
+    let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+    let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
+    let rows =
+        std::fs::read_to_string(&tsv_path).map(|s| parse_comparison_tsv(&s)).unwrap_or_default();
+    let _ = std::fs::remove_file(&tsv_path);
+    let missing_package = extract_missing_python_package(&stderr);
+
+    Ok(PyCheckRun {
+        python: python.to_path_buf(),
+        script_path: script_path.to_path_buf(),
+        data_path: data_path.to_path_buf(),
+        success: output.status.success(),
+        exit_code: output.status.code(),
+        stdout,
+        stderr,
+        rows,
+        missing_package,
+    })
+}
+
 /// Embedded PowerShell/C# helper that places vector `CF_ENHMETAFILE`, lossless `"PNG"`, and
 /// `CF_DIB` onto the Windows clipboard in a single atomic `OpenClipboard` transaction.
 #[cfg(windows)]
@@ -1061,6 +1249,12 @@ mod tests {
             Some("survival".into())
         );
         assert_eq!(extract_missing_package("other error"), None);
+        assert_eq!(
+            extract_missing_python_package(
+                "Traceback (most recent call last):\nModuleNotFoundError: No module named 'scipy.stats'\n"
+            ),
+            Some("scipy".into())
+        );
     }
 
     #[test]

@@ -3,7 +3,8 @@
 use super::Cmd;
 use crate::app::App;
 use crate::dialogs::{
-    self, CheckInRState, Dialog, PrintState, PrintWhat, ScriptState, WelcomeState,
+    self, CheckInPythonState, CheckInRState, Dialog, PrintState, PrintWhat, ScriptState,
+    WelcomeState,
 };
 use eframe::egui;
 use variance_engine::OfficeKind;
@@ -380,6 +381,7 @@ impl App {
             Cmd::Export => self.export_current(ctx),
             Cmd::ExportTable => self.export_table_dialog(),
             Cmd::CheckInR => self.check_in_r_dialog(),
+            Cmd::CheckInPython => self.check_in_python_dialog(),
             Cmd::ExportAllGraphs => self.export_all_graphs(),
             Cmd::ExportAllLayouts => self.export_all_layouts(),
             Cmd::Print | Cmd::PrintLinkedSheets | Cmd::PrintToPdf => {
@@ -492,6 +494,16 @@ impl App {
             match CheckInRState::prepare(&self.session, id) {
                 Ok(state) => self.ui.dialog = Dialog::CheckInR(Box::new(state)),
                 Err(e) => self.ui.dialog = Dialog::Message("Check in R".into(), e.to_string()),
+            }
+        }
+    }
+
+    /// Opens the Check in Python dialog for the active results sheet.
+    fn check_in_python_dialog(&mut self) {
+        if let Some((id, SheetKind::Results)) = self.current() {
+            match CheckInPythonState::prepare(&self.session, id) {
+                Ok(state) => self.ui.dialog = Dialog::CheckInPython(Box::new(state)),
+                Err(e) => self.ui.dialog = Dialog::Message("Check in Python".into(), e.to_string()),
             }
         }
     }

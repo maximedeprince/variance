@@ -1842,4 +1842,19 @@ fn command_palette_and_updates_dialog_work() {
     app.cmd(Cmd::CheckUpdates);
     d.idle(&mut app, 3);
     assert!(matches!(app.ui.dialog, Dialog::Updates(_)));
+
+    // Check in Python dialog opens cleanly for every demo results sheet.
+    app.ui.dialog = Dialog::None;
+    for rs in app.session.sheets(SheetKind::Results) {
+        app.cmd(Cmd::Goto(rs));
+        d.idle(&mut app, 1);
+        app.cmd(Cmd::CheckInPython);
+        d.idle(&mut app, 2);
+        assert!(
+            matches!(app.ui.dialog, Dialog::CheckInPython(_)),
+            "Check in Python should open for demo sheet {:?}",
+            app.session.project.sheet(rs).map(|s| &s.name)
+        );
+        app.ui.dialog = Dialog::None;
+    }
 }
