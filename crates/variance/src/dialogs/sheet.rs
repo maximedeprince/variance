@@ -79,6 +79,7 @@ pub(super) fn shortcuts(ctx: &egui::Context) -> bool {
         ("Ctrl+A", "Select all"),
         ("Ctrl+Shift+D", "Exclude or include the selected values"),
         ("Ctrl+F", "Find (also in cell values)"),
+        ("Ctrl+K", "Command Palette (sheets, analyses, commands)"),
         ("Data tables", ""),
         ("Typing", "Replaces the cell"),
         ("Enter / Shift+Enter", "Validate and go down / up"),

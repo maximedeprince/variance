@@ -847,9 +847,11 @@ fn objects_arrange_section(ui: &mut egui::Ui, app: &mut App, ctx: MenuContext) {
     });
 }
 
-/// Renders the Tools top-level menu (calculators, scripts, XML compatibility, preferences).
+/// Renders the Tools top-level menu (command palette, calculators, scripts, XML compatibility, preferences).
 fn tools_menu(ui: &mut egui::Ui, app: &mut App) {
     top_menu(ui, "Tools", |ui| {
+        item(ui, app, Icon::Find, "Command Palette…", "Ctrl+K", Cmd::CommandPalette);
+        sep(ui);
         item(ui, app, Icon::Calculator, "Calculators…", "", Cmd::Calculators);
         submenu(ui, true, Leading::Icon(Icon::Script), "Scripts", |ui| {
             item(ui, app, Icon::Script, "Script Editor…", "", Cmd::ScriptEditor);
@@ -862,7 +864,7 @@ fn tools_menu(ui: &mut egui::Ui, app: &mut App) {
     });
 }
 
-/// Renders the Help top-level menu (guides, shortcuts, demo project, citation, and about).
+/// Renders the Help top-level menu (guides, shortcuts, demo project, citation, updates, and about).
 fn help_menu(ui: &mut egui::Ui, app: &mut App) {
     top_menu(ui, "Help", |ui| {
         item(ui, app, Icon::Help, "User Guide", "F1", Cmd::Guide(Guide::User));
@@ -874,6 +876,7 @@ fn help_menu(ui: &mut egui::Ui, app: &mut App) {
         item(ui, app, Icon::Demo, "Open the Demo Project", "", Cmd::DemoProject);
         sep(ui);
         item(ui, app, Icon::Text, "Citing Variance", "", Cmd::Guide(Guide::Cite));
+        item(ui, app, Icon::Recalc, "Check for Updates…", "", Cmd::CheckUpdates);
         item(ui, app, Icon::InfoSheet, "About Variance", "", Cmd::About);
     });
 }

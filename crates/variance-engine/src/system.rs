@@ -881,6 +881,100 @@ pub fn copy_vector_image(emf: &[u8], png: &[u8]) -> std::io::Result<bool> {
     }
 }
 
+/// Metadata for the latest GitHub release returned by [`check_latest_github_release`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReleaseInfo {
+    /// Git tag name (for example `"v0.3.0"`).
+    pub tag: String,
+    /// Normalized semantic version without a leading `v` (for example `"0.3.0"`).
+    pub version: String,
+    /// Public web URL to the GitHub release page.
+    pub url: String,
+    /// Optional release notes body (first ~1,500 chars for preview).
+    pub notes: String,
+}
+
+/// Returns `true` when `latest` is strictly newer than `current` under numeric `major.minor.patch`
+/// comparison (ignoring a leading `v` and any pre-release/build suffix).
+#[must_use]
+pub fn is_newer_version(current: &str, latest: &str) -> bool {
+    parse_semver_tuple(latest) > parse_semver_tuple(current)
+}
+
+/// Parses `"v0.3.0"` or `"0.3.0-rc.1"` into `(0, 3, 0)`.
+fn parse_semver_tuple(version: &str) -> (u32, u32, u32) {
+    let clean = version.trim().trim_start_matches(['v', 'V']);
+    let core = clean.split(['-', '+']).next().unwrap_or("");
+    let mut parts = core.split('.').map(|p| p.parse::<u32>().unwrap_or(0));
+    (parts.next().unwrap_or(0), parts.next().unwrap_or(0), parts.next().unwrap_or(0))
+}
+
+/// Parses the JSON payload of `GET /repos/{owner}/{repo}/releases/latest`.
+fn parse_github_release_json(body: &str, repo: &str) -> Result<ReleaseInfo, String> {
+    let val: serde_json::Value =
+        serde_json::from_str(body).map_err(|e| format!("Invalid response from GitHub: {e}"))?;
+    let tag = val
+        .get("tag_name")
+        .and_then(serde_json::Value::as_str)
+        .filter(|s| !s.trim().is_empty())
+        .ok_or_else(|| "GitHub release response did not include a tag name.".to_string())?
+        .trim()
+        .to_string();
+    let version = tag.trim_start_matches(['v', 'V']).to_string();
+    let url = val
+        .get("html_url")
+        .and_then(serde_json::Value::as_str)
+        .filter(|s| s.starts_with("https://"))
+        .map_or_else(
+            || format!("https://github.com/{repo}/releases/tag/{tag}"),
+            ToString::to_string,
+        );
+    let raw_notes = val.get("body").and_then(serde_json::Value::as_str).unwrap_or("").trim();
+    let notes = raw_notes.chars().take(1_500).collect();
+    Ok(ReleaseInfo { tag, version, url, notes })
+}
+
+/// Queries the public GitHub Releases API for the latest published version of `repo`
+/// (for example `"maximedeprince/variance"`).
+///
+/// Strictly opt-in: Variance never calls this automatically on startup.
+///
+/// # Errors
+///
+/// Returns a concise human-readable message if `curl` is unavailable, the network is unreachable,
+/// or GitHub returns a non-success response.
+pub fn check_latest_github_release(repo: &str) -> Result<ReleaseInfo, String> {
+    let url = format!("https://api.github.com/repos/{repo}/releases/latest");
+    let mut cmd = Command::new(if cfg!(windows) { "curl.exe" } else { "curl" });
+    cmd.args([
+        "-fsSL",
+        "--max-time",
+        "8",
+        "-H",
+        "Accept: application/vnd.github+json",
+        "-H",
+        "User-Agent: Variance",
+        &url,
+    ])
+    .stdin(Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000);
+    }
+    let out = cmd.output().map_err(|e| format!("Could not contact GitHub ({e})."))?;
+    if !out.status.success() {
+        let err = String::from_utf8_lossy(&out.stderr);
+        let msg = err.trim();
+        return Err(if msg.is_empty() {
+            "Could not reach GitHub Releases (offline or rate-limited).".into()
+        } else {
+            format!("Could not reach GitHub Releases ({msg}).")
+        });
+    }
+    parse_github_release_json(&String::from_utf8_lossy(&out.stdout), repo)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -967,5 +1061,19 @@ mod tests {
             Some("survival".into())
         );
         assert_eq!(extract_missing_package("other error"), None);
+    }
+
+    #[test]
+    fn semver_and_github_release_parser() {
+        assert!(is_newer_version("0.2.0", "v0.3.0"));
+        assert!(is_newer_version("0.2.9", "0.10.0"));
+        assert!(!is_newer_version("0.3.0", "v0.3.0"));
+        assert!(!is_newer_version("0.3.0", "v0.2.9"));
+
+        let json = r#"{"tag_name":"v0.3.0","html_url":"https://github.com/maximedeprince/variance/releases/tag/v0.3.0","body":"Highlights"}"#;
+        let info = parse_github_release_json(json, "maximedeprince/variance").unwrap();
+        assert_eq!(info.tag, "v0.3.0");
+        assert_eq!(info.version, "0.3.0");
+        assert_eq!(info.notes, "Highlights");
     }
 }

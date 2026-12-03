@@ -154,6 +154,13 @@ impl App {
             Cmd::Help => self.exec(ctx, Cmd::Guide(Guide::User)),
             Cmd::Shortcuts => self.ui.dialog = Dialog::Shortcuts,
             Cmd::About => self.ui.dialog = Dialog::About,
+            Cmd::CommandPalette => {
+                self.ui.dialog =
+                    Dialog::CommandPalette(Box::new(dialogs::CommandPaletteState::open()));
+            }
+            Cmd::CheckUpdates => {
+                self.ui.dialog = Dialog::Updates(Box::new(dialogs::UpdatesState::start()));
+            }
             other => return Some(other),
         }
         None

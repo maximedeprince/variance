@@ -279,7 +279,7 @@ pub(crate) fn submenu(
 }
 
 /// Formats a keyboard shortcut label for the active OS (`⌘`/`⇧`/`⌥` on macOS).
-fn platform_shortcut(shortcut: &str) -> String {
+pub(crate) fn platform_shortcut(shortcut: &str) -> String {
     #[cfg(target_os = "macos")]
     {
         shortcut.replace("Ctrl+", "⌘").replace("Shift+", "⇧").replace("Alt+", "⌥")

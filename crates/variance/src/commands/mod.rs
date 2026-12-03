@@ -105,6 +105,8 @@ pub enum Cmd {
     Preferences,
     /// Opens the Find dialog.
     Find,
+    /// Opens the keyboard-first Command Palette (`Ctrl+K`).
+    CommandPalette,
     // View
     /// Increases canvas zoom by 25%.
     ZoomIn,
@@ -396,6 +398,8 @@ pub enum Cmd {
     Shortcuts,
     /// Opens the About Variance dialog.
     About,
+    /// Checks GitHub Releases for a newer version of Variance (opt-in).
+    CheckUpdates,
     /// Replaces the project by the demonstration project.
     DemoProject,
     /// The user allowed the automatic scripts of the project just opened.

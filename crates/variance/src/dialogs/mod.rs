@@ -10,6 +10,7 @@ pub mod import;
 pub mod import_sheets;
 pub mod layout;
 pub mod new_graph;
+pub mod palette;
 pub mod params;
 pub mod project;
 pub mod repeat;
@@ -17,6 +18,7 @@ pub mod sheet;
 pub mod table;
 mod table_icons;
 pub mod tools;
+pub mod updates;
 pub mod welcome;
 
 pub use analysis::{AnalyzeState, DataAnalyzed, DecimalFormat};
@@ -29,12 +31,14 @@ pub use import::ImportState;
 pub use import_sheets::ImportSheetsState;
 pub use layout::{EmbeddedTable, InsertConstant, LayoutState, PageSizeState, PlaceGraphState};
 pub use new_graph::{NewGraphState, has_plot_choice};
+pub use palette::CommandPaletteState;
 pub use params::ParamsState;
 pub use project::{ExportState, PrintState, PrintWhat, ScriptState};
 pub use repeat::RepeatState;
 pub use sheet::{ConfirmState, FindState};
 pub use table::{Cells, ColumnTitles, FormatPoints, PasteSpecial, SeriesState};
 pub use tools::{Calculators, CharMap, CharSet, Guide};
+pub use updates::UpdatesState;
 pub use welcome::WelcomeState;
 
 use crate::app::App;
@@ -176,6 +180,10 @@ pub enum Dialog {
     RepeatOnTable(RepeatState),
     /// Independent verification of a results sheet in R.
     CheckInR(Box<CheckInRState>),
+    /// Keyboard-first Command Palette (`Ctrl+K`).
+    CommandPalette(Box<CommandPaletteState>),
+    /// Opt-in check for newer Variance releases on GitHub.
+    Updates(Box<UpdatesState>),
 }
 
 impl Dialog {
@@ -319,6 +327,8 @@ fn show_dialog(ctx: &egui::Context, app: &mut App, dialog: &mut Dialog) -> bool 
         Dialog::Equations(st) => equations::show(ctx, app, st),
         Dialog::RepeatOnTable(st) => repeat::show(ctx, app, st),
         Dialog::CheckInR(st) => check_in_r::show(ctx, app, st),
+        Dialog::CommandPalette(st) => palette::show(ctx, app, st),
+        Dialog::Updates(st) => updates::show(ctx, app, st),
     }
 }
 

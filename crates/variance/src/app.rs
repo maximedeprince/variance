@@ -433,6 +433,7 @@ impl App {
             (K::new(M::SHIFT, Key::F9), Cmd::SimulateAgain),
             (K::new(M::NONE, Key::F1), Cmd::Guide(crate::dialogs::Guide::User)),
             (K::new(M::COMMAND, Key::F), Cmd::Find),
+            (K::new(M::COMMAND, Key::K), Cmd::CommandPalette),
             (K::new(M::COMMAND, Key::PageUp), Cmd::PrevSheet),
             (K::new(M::COMMAND, Key::PageDown), Cmd::NextSheet),
             (K::new(M::ALT, Key::Num1), Cmd::GotoSection(SheetKind::Data)),

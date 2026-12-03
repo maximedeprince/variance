@@ -1816,3 +1816,30 @@ fn selective_sheet_import_and_file_drop_work_cleanly() {
 
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn command_palette_and_updates_dialog_work() {
+    let (mut d, mut app) = Driver::new();
+    app.session.load_demo().expect("demo");
+    app.session.dirty = false;
+    app.ui.dialog = Dialog::None;
+    d.idle(&mut app, 2);
+
+    // Open Command Palette via Ctrl+K, filter to "About Variance", press Enter.
+    d.key(&mut app, egui::Key::K, egui::Modifiers::COMMAND);
+    d.idle(&mut app, 2);
+    let Dialog::CommandPalette(mut st) = std::mem::take(&mut app.ui.dialog) else {
+        panic!("Ctrl+K should open the Command Palette");
+    };
+    st.query = "About Variance".into();
+    app.ui.dialog = Dialog::CommandPalette(st);
+    d.idle(&mut app, 1);
+    d.key(&mut app, egui::Key::Enter, egui::Modifiers::NONE);
+    d.idle(&mut app, 2);
+    assert!(matches!(app.ui.dialog, Dialog::About), "Enter should execute the matched command");
+
+    // Opt-in Check for Updates dialog opens cleanly and resolves offline in tests.
+    app.cmd(Cmd::CheckUpdates);
+    d.idle(&mut app, 3);
+    assert!(matches!(app.ui.dialog, Dialog::Updates(_)));
+}
