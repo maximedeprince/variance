@@ -310,7 +310,7 @@ Download the latest release from the
 - `SHA256SUMS.txt` — SHA-256 verification checksums
 
 Between tagged releases, every push to `main` publishes fresh artifacts for 7 days under
-[**Actions › Windows build**](https://github.com/maximedeprince/variance/actions/workflows/windows.yml).
+[**Actions › Release builds**](https://github.com/maximedeprince/variance/actions/workflows/release.yml).
 
 ### Build from Source
 
@@ -446,7 +446,7 @@ cargo test --workspace                                  # 330+ tests (unit, head
 | Workflow | Trigger | Purpose |
 |---|---|---|
 | [**CI**](.github/workflows/ci.yml) | push to `main`, PR, manual | `rustfmt`, `clippy --all-targets -D warnings`, full workspace test suite |
-| [**Windows build**](.github/workflows/windows.yml) | push to `main`, tag `vX.Y.Z`, manual | Static-CRT Windows x64 `.exe` + `.zip` + `SHA256SUMS.txt` + GitHub Release on tags |
+| [**Release builds**](.github/workflows/release.yml) | push to `main`, tag `vX.Y.Z`, manual | Windows x64 (`.exe`/`.zip`), macOS arm64/x64 (`.dmg`), Linux x64 (`.tar.gz`), `SHA256SUMS.txt`, and GitHub Release on tags |
 | [**Dependency audit**](.github/workflows/audit.yml) | manifest/lockfile changes, weekly, manual | `cargo-deny` (`deny.toml`): RustSec advisories, permissive licenses, crates.io provenance |
 | [**Workflow lint**](.github/workflows/actionlint.yml) | workflow edits | `actionlint` + `shellcheck` validation |
 | [**Validation against R**](.github/workflows/validation.yml) | push to `main`, weekly, manual | Live differential campaign comparing Variance against R 4.6.2 |

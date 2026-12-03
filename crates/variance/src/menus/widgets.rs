@@ -278,6 +278,18 @@ pub(crate) fn submenu(
     }
 }
 
+/// Formats a keyboard shortcut label for the active OS (`⌘`/`⇧`/`⌥` on macOS).
+fn platform_shortcut(shortcut: &str) -> String {
+    #[cfg(target_os = "macos")]
+    {
+        shortcut.replace("Ctrl+", "⌘").replace("Shift+", "⇧").replace("Alt+", "⌥")
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        shortcut.to_string()
+    }
+}
+
 /// Paints a single full-width interactive menu row and returns its [`egui::Response`].
 fn menu_row(
     ui: &mut egui::Ui,
@@ -295,9 +307,11 @@ fn menu_row(
 
     let sc_col = p.text_weak.gamma_multiply(if enabled { 0.85 } else { 0.45 });
     let sc_galley = match trailing {
-        Trailing::Shortcut(sc) if !sc.is_empty() => {
-            Some(ui.painter().layout_no_wrap(sc.to_string(), FontId::proportional(11.5), sc_col))
-        }
+        Trailing::Shortcut(sc) if !sc.is_empty() => Some(ui.painter().layout_no_wrap(
+            platform_shortcut(sc),
+            FontId::proportional(11.5),
+            sc_col,
+        )),
         _ => None,
     };
 

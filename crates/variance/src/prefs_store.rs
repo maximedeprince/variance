@@ -3,11 +3,22 @@
 use std::path::PathBuf;
 use variance_engine::core::prefs::Preferences;
 
-/// Configuration folder (`%APPDATA%\Variance`, `~/.config/variance`…). Tests use a
-/// temporary folder, so that they never touch the preferences of the user.
+/// Configuration folder (`%APPDATA%\Variance` on Windows, `~/Library/Application Support/Variance`
+/// on macOS, `~/.config/Variance` on Linux). Tests use a temporary folder, so that they never
+/// touch the preferences of the user.
 pub fn config_dir() -> PathBuf {
     if cfg!(test) {
         return std::env::temp_dir().join("variance-tests");
+    }
+    #[cfg(target_os = "macos")]
+    {
+        if let Some(home) = std::env::var_os("HOME").map(PathBuf::from) {
+            let xdg = home.join(".config").join("Variance");
+            if xdg.exists() {
+                return xdg;
+            }
+            return home.join("Library").join("Application Support").join("Variance");
+        }
     }
     let base = std::env::var_os("APPDATA")
         .map(PathBuf::from)

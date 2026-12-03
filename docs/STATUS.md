@@ -8,7 +8,7 @@ Variance is feature-complete for its initial public release (`v0.1.0`). Across t
 
 - **Code quality:** `unsafe_code = "forbid"` is enforced workspace-wide; `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings` (with `clippy::pedantic`), and the full test suite (`cargo test --workspace`) pass cleanly.
 - **Statistical verification:** All **49 analyses** and all **104 built-in equations** are differentially validated against **R 4.6.2** and certified **NIST StRD** datasets (`validation/golden/` embeds **12,644 frozen R cases** checked offline by `cargo test`). Every analysis can also export a standalone, self-checking R script via **Check in R…** (`variance-rexport`).
-- **Continuous integration:** GitHub Actions runs formatting, Clippy, and workspace tests on every push (`ci.yml`), builds static-CRT Windows x64 executables and tagged `vX.Y.Z` releases with SHA-256 checksums (`windows.yml`), runs live differential validation campaigns against R (`validation.yml`), audits RustSec advisories and licenses weekly (`audit.yml`), and lints workflow definitions (`actionlint.yml`).
+- **Continuous integration:** GitHub Actions runs formatting, Clippy, and workspace tests across Windows, macOS, and Linux (`ci.yml`), builds multi-OS release packages for Windows x64, macOS arm64/x64, and Linux x64 with SHA-256 checksums (`release.yml`), runs live differential validation campaigns against R (`validation.yml`), audits RustSec advisories and licenses weekly (`audit.yml`), and lints workflow definitions (`actionlint.yml`).
 
 ## Workspace Architecture
 

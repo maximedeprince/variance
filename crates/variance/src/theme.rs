@@ -275,9 +275,11 @@ const SYSTEM_FONTS: [(&str, &[&str]); 7] = [
         "ui",
         &[
             "C:\\Windows\\Fonts\\segoeui.ttf",
+            "/System/Library/Fonts/SFNS.ttf",
             "/System/Library/Fonts/Supplemental/Arial.ttf",
             "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
             "/usr/share/fonts/noto/NotoSans-Regular.ttf",
+            "/usr/share/fonts/truetype/ubuntu/Ubuntu-R.ttf",
             "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
             "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
         ],
@@ -289,7 +291,9 @@ const SYSTEM_FONTS: [(&str, &[&str]); 7] = [
             "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
             "/usr/share/fonts/truetype/noto/NotoSans-SemiBold.ttf",
             "/usr/share/fonts/noto/NotoSans-SemiBold.ttf",
+            "/usr/share/fonts/truetype/ubuntu/Ubuntu-M.ttf",
             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
         ],
     ),
     (

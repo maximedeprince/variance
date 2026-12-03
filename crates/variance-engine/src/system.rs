@@ -231,8 +231,37 @@ fn detect_decimal_comma() -> bool {
     out.status.success() && parse_reg_decimal(&String::from_utf8_lossy(&out.stdout))
 }
 
+/// Queries macOS regional defaults (`AppleICUNumberSymbols` / `AppleLocale`) with POSIX env fallback
+/// so Finder-launched `.app` bundles detect decimal commas even when `LANG` is unset.
+#[cfg(target_os = "macos")]
+fn detect_decimal_comma() -> bool {
+    if let Ok(out) = Command::new("defaults")
+        .args(["read", "-g", "AppleICUNumberSymbols"])
+        .stdin(Stdio::null())
+        .output()
+        && out.status.success()
+        && let Some(comma) = parse_macos_icu_decimal(&String::from_utf8_lossy(&out.stdout))
+    {
+        return comma;
+    }
+    if let Ok(out) =
+        Command::new("defaults").args(["read", "-g", "AppleLocale"]).stdin(Stdio::null()).output()
+        && out.status.success()
+    {
+        let loc = String::from_utf8_lossy(&out.stdout);
+        if !loc.trim().is_empty() {
+            return locale_uses_decimal_comma(loc.trim());
+        }
+    }
+    let loc = ["LC_ALL", "LC_NUMERIC", "LANG"]
+        .iter()
+        .find_map(|k| std::env::var(k).ok().filter(|v| !v.is_empty()))
+        .unwrap_or_default();
+    locale_uses_decimal_comma(&loc)
+}
+
 /// Queries `LC_ALL` / `LC_NUMERIC` / `LANG` to infer whether the locale uses a decimal comma.
-#[cfg(not(windows))]
+#[cfg(all(unix, not(target_os = "macos")))]
 fn detect_decimal_comma() -> bool {
     let loc = ["LC_ALL", "LC_NUMERIC", "LANG"]
         .iter()
@@ -241,13 +270,118 @@ fn detect_decimal_comma() -> bool {
     locale_uses_decimal_comma(&loc)
 }
 
+/// Parses `defaults read -g AppleICUNumberSymbols` output for key `0` (decimal separator).
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn parse_macos_icu_decimal(stdout: &str) -> Option<bool> {
+    for line in stdout.lines() {
+        let trimmed = line.trim();
+        let Some(rest) = trimmed.strip_prefix('0') else {
+            continue;
+        };
+        let Some(after_eq) = rest.trim().strip_prefix('=') else {
+            continue;
+        };
+        let val = after_eq.trim().trim_end_matches(';').trim().trim_matches('"');
+        if val == "," {
+            return Some(true);
+        }
+        if val == "." {
+            return Some(false);
+        }
+    }
+    None
+}
+
+/// Whether the operating system's primary display language is French.
+///
+/// Queried once and cached for the lifetime of the process. Under `cfg!(test)` this always
+/// returns `false` (English) so unit and UI tests stay deterministic regardless of host locale.
+#[must_use]
+pub fn system_language_is_french() -> bool {
+    static FRENCH: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    if cfg!(test) {
+        return false;
+    }
+    *FRENCH.get_or_init(detect_system_french)
+}
+
+/// Queries Windows regional `LocaleName` (pure safe Rust, no console window).
+#[cfg(windows)]
+fn detect_system_french() -> bool {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    if let Ok(out) = Command::new("reg")
+        .args(["query", r"HKCU\Control Panel\International", "/v", "LocaleName"])
+        .creation_flags(CREATE_NO_WINDOW)
+        .stdin(Stdio::null())
+        .output()
+        && out.status.success()
+        && let Some(val) = parse_reg_sz(&String::from_utf8_lossy(&out.stdout), "LocaleName")
+    {
+        return locale_is_french(val);
+    }
+    std::env::var("LANG").is_ok_and(|loc| locale_is_french(&loc))
+}
+
+/// Queries macOS `AppleLanguages` preference with POSIX env fallback.
+#[cfg(target_os = "macos")]
+fn detect_system_french() -> bool {
+    if let Ok(out) = Command::new("defaults")
+        .args(["read", "-g", "AppleLanguages"])
+        .stdin(Stdio::null())
+        .output()
+        && out.status.success()
+        && let Some(first) = parse_macos_first_language(&String::from_utf8_lossy(&out.stdout))
+    {
+        return locale_is_french(first);
+    }
+    ["LC_ALL", "LC_MESSAGES", "LANG"]
+        .iter()
+        .find_map(|k| std::env::var(k).ok().filter(|v| !v.is_empty()))
+        .is_some_and(|loc| locale_is_french(&loc))
+}
+
+/// Queries `LC_ALL` / `LC_MESSAGES` / `LANG` to detect whether the host locale is French.
+#[cfg(all(unix, not(target_os = "macos")))]
+fn detect_system_french() -> bool {
+    ["LC_ALL", "LC_MESSAGES", "LANG"]
+        .iter()
+        .find_map(|k| std::env::var(k).ok().filter(|v| !v.is_empty()))
+        .is_some_and(|loc| locale_is_french(&loc))
+}
+
+/// Extracts a `REG_SZ` value named `key` from `reg query` stdout.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn parse_reg_sz<'a>(stdout: &'a str, key: &str) -> Option<&'a str> {
+    stdout.lines().find_map(|line| {
+        line.contains(key).then(|| line.split("REG_SZ").nth(1).map(str::trim)).flatten()
+    })
+}
+
+/// Extracts the first language tag from `defaults read -g AppleLanguages` output.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn parse_macos_first_language(stdout: &str) -> Option<&str> {
+    for line in stdout.lines() {
+        let t = line.trim().trim_end_matches(',').trim_matches('"').trim();
+        if !t.is_empty() && t != "(" && t != ")" {
+            return Some(t);
+        }
+    }
+    None
+}
+
+/// Returns `true` if a BCP-47 or POSIX locale tag (such as `fr-FR`, `fr_CA.UTF-8`, or `fr`)
+/// identifies French.
+fn locale_is_french(locale: &str) -> bool {
+    let base = locale.split(['.', '@']).next().unwrap_or("").trim();
+    let lang = base.split(['_', '-']).next().unwrap_or("");
+    lang.eq_ignore_ascii_case("fr")
+}
+
 /// Parses the output of `reg query "HKCU\Control Panel\International" /v sDecimal`.
 #[cfg_attr(not(windows), allow(dead_code))]
 fn parse_reg_decimal(stdout: &str) -> bool {
-    stdout.lines().any(|line| {
-        line.contains("sDecimal")
-            && line.split("REG_SZ").nth(1).is_some_and(|val| val.trim() == ",")
-    })
+    parse_reg_sz(stdout, "sDecimal") == Some(",")
 }
 
 /// Infers whether a POSIX locale identifier (such as `fr_FR.UTF-8` or `de_CH.UTF-8`) uses a
@@ -382,6 +516,7 @@ fn hide_console(cmd: &mut Command) {
 fn hide_console(_cmd: &mut Command) {}
 
 /// Extracts numeric version components from an installation folder name such as `R-4.6.2`.
+#[cfg_attr(not(windows), allow(dead_code))]
 fn r_version_key(name: &str) -> Vec<u32> {
     name.trim_start_matches("R-")
         .split(['.', '-', '_'])
@@ -478,13 +613,20 @@ pub fn find_rscript() -> Option<PathBuf> {
 /// Short human-readable label for a detected `Rscript` path (for example `"R-4.6.2"`).
 #[must_use]
 pub fn rscript_label(path: &Path) -> String {
-    for comp in path.components() {
-        let s = comp.as_os_str().to_string_lossy();
+    let text = path.to_string_lossy();
+    let parts: Vec<&str> = text.split(['/', '\\']).filter(|s| !s.is_empty()).collect();
+    for s in &parts {
         if s.starts_with("R-") {
-            return s.into_owned();
+            return (*s).to_string();
         }
     }
-    path.file_name().map_or_else(|| "Rscript".to_string(), |n| n.to_string_lossy().into_owned())
+    if let Some(i) = parts.iter().position(|&s| s == "Versions")
+        && let Some(ver) = parts.get(i + 1)
+        && ver.chars().next().is_some_and(|c| c.is_ascii_digit())
+    {
+        return format!("R-{}", ver.split('-').next().unwrap_or(ver));
+    }
+    parts.last().map_or_else(|| "Rscript".to_string(), |n| (*n).to_string())
 }
 
 /// Small R driver evaluated by [`run_r_script`] to run a Variance script in a clean environment
@@ -776,6 +918,33 @@ mod tests {
                 r"C:\Users\me\AppData\Local\Programs\R\R-4.6.2\bin\Rscript.exe"
             )),
             "R-4.6.2"
+        );
+        assert_eq!(
+            rscript_label(Path::new(
+                "/Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/bin/Rscript"
+            )),
+            "R-4.5"
+        );
+    }
+
+    #[test]
+    fn locale_and_macos_parsers_work_cross_platform() {
+        assert!(locale_is_french("fr-FR"));
+        assert!(locale_is_french("fr_CA.UTF-8"));
+        assert!(locale_is_french("fr"));
+        assert!(!locale_is_french("en-US"));
+        assert!(!locale_is_french("de_DE.UTF-8"));
+
+        let icu_fr = "{\n    0 = \",\";\n    1 = \"\\U202f\";\n}\n";
+        let icu_us = "{\n    0 = \".\";\n    1 = \",\";\n}\n";
+        assert_eq!(parse_macos_icu_decimal(icu_fr), Some(true));
+        assert_eq!(parse_macos_icu_decimal(icu_us), Some(false));
+
+        let langs = "(\n    \"fr-FR\",\n    \"en-US\"\n)\n";
+        assert_eq!(parse_macos_first_language(langs), Some("fr-FR"));
+        assert_eq!(
+            parse_reg_sz("    LocaleName    REG_SZ    fr-FR\r\n", "LocaleName"),
+            Some("fr-FR")
         );
     }
 

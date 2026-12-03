@@ -460,7 +460,7 @@ Les workflows sont dans `.github/workflows/` :
 | Workflow | Déclenchement | Résultat |
 |---|---|---|
 | **CI** (`ci.yml`) | envoi sur `main`, pull request, à la demande | formatage (`cargo fmt --check`), Clippy (avertissements refusés), tous les tests |
-| **Windows build** (`windows.yml`) | envoi sur `main`, étiquette `vX.Y.Z`, à la demande | exécutables Windows (release, `x86_64-pc-windows-msvc`) joints à l'exécution ; version GitHub pour une étiquette |
+| **Release builds** (`release.yml`) | envoi sur `main`, étiquette `vX.Y.Z`, à la demande | exécutables Windows x64, macOS arm64/x64 (`.dmg`) et Linux x64 (`.tar.gz`) + `SHA256SUMS.txt` ; version GitHub pour une étiquette |
 | **Dependency audit** (`audit.yml`) | changement des dépendances, chaque lundi, à la demande | cargo-deny (`deny.toml`) : vulnérabilités connues (base RustSec), licences, provenance des crates |
 | **Workflow lint** (`actionlint.yml`) | changement d'un workflow | vérification des workflows par actionlint |
 | **Validation against R** (`validation.yml`) | voir [validation/README.md](validation/README.md) | comparaison des analyses avec R |
@@ -495,7 +495,7 @@ puis crée la version GitHub `v0.2.0` avec `Variance-0.2.0-windows-x64.exe`, le 
 d'une version existante.
 
 **Entretien.** Les workflows utilisent Rust 1.92.0 (variable `RUSTUP_TOOLCHAIN` de `ci.yml`,
-`windows.yml` et `validation.yml`), la version avec laquelle le projet est développé : un
+`release.yml` et `validation.yml`), la version avec laquelle le projet est développé : un
 nouveau compilateur ne peut pas faire échouer une compilation à lui seul. Les actions sont
 figées par l'empreinte de leur commit ; chaque mois, Dependabot propose une pull request
 groupée pour les actions et une pour `Cargo.lock` (versions compatibles seulement). Sur un
