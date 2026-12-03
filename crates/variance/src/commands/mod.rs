@@ -46,6 +46,8 @@ pub enum Cmd {
     ExportTable,
     /// Exports the data and an R script that redoes the analysis of the results sheet.
     CheckInR,
+    /// Copies a manuscript-ready Methods paragraph describing the active results sheet.
+    CopyMethods,
     /// Exports all graphs (and linked layouts) to PDF files in a chosen folder.
     ExportAllGraphs,
     /// Opens the script editor dialog.

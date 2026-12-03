@@ -92,7 +92,7 @@ The other commands (**Bring to Front**, **Send to Back**, **Group**, **Ungroup**
 
 Sizes offered: A4 595 × 842 points (210 × 297 mm), Letter 612 × 792, Legal 612 × 1008, A3 842 × 1191, in points (1 point = 1/72 inch). Changing the page size does not move the graphs: if you go from A4 to A3, the figure stays in the upper-left corner. Then run **Graph Grid…** again, or use **Center on the Page**.
 
-> **Tip:** set the page size first (that of the journal or the printer), then place the graphs. A journal figure often fits one column (about 85 mm, or 240 points) or two (about 180 mm, or 510 points): use a custom size of that width.
+> **Tip:** set the page size first (that of the journal or the printer), then place the graphs. Use **Journal preset** (in **Page Size…**, the layout **Inspector**, or **Format Axes › Frame and Crossing**) to apply standard *Nature*, *Science*, *Cell*, *PNAS*, or *PLOS / Lancet* column widths and publication typography in one click.
 
 ### The general title
 
@@ -141,7 +141,7 @@ A results sheet is created by **Analyze** (see the chapter "Getting started" for
 
 From top to bottom:
 
-1. **The sheet's title bar**: the icon, the full name of the analysis (for example "Two-Group Comparisons"), then the buttons **Settings…** (Ctrl+Shift+A), **Run Simulation Again** (only for analyses of the Simulate family; F9), **Copy** (copies the displayed tab to the clipboard, Ctrl+C), **Export…** and **Check in R…** (exports the data and an R script that redoes the analysis and compares each result with Variance's: see "Checking a result in R" in the chapter "Import, export, print").
+1. **The sheet's title bar**: the icon, the full name of the analysis (for example "Two-Group Comparisons"), then the buttons **Settings…** (Ctrl+Shift+A), **Run Simulation Again** (only for analyses of the Simulate family; F9), **Copy** (copies the displayed tab to the clipboard, Ctrl+C), **Copy Methods** (copies a manuscript-ready *Statistical Analysis* paragraph citing the exact test, parameters, confidence level, and Variance version), **Export…**, and **Check in R…** (exports the data and an R script that redoes the analysis and compares each result with Variance's: see "Checking a result in R" in the chapter "Import, export, print").
 2. **The "Input table:" line**: the name of the analyzed table, followed by "· locked" if the results are locked. If the table has been deleted, an orange message says so: "The data table analysed by this sheet was deleted (orphaned results)." (see "Orphaned results" below).
 3. **The warnings**: the analysis's remarks (insufficient data, doubtful assumption, uncertain convergence...) are shown in orange, preceded by ⚠. Read them: they often explain a missing result or one to be interpreted with caution.
 4. **The tabs**: a row of buttons, one per results page, then those of the output tables (preceded by ⊞).

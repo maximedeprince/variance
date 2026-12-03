@@ -118,6 +118,15 @@ fn results_header(ui: &mut egui::Ui, app: &mut App, rs: &ResultsSheet) {
         {
             app.cmd(Cmd::Copy);
         }
+        if button(ui, Icon::File, "Copy Methods")
+            .on_hover_text(
+                "Copy a manuscript-ready Statistical Analysis / Methods paragraph describing this \
+                 analysis and its settings",
+            )
+            .clicked()
+        {
+            app.cmd(Cmd::CopyMethods);
+        }
         if button(ui, Icon::Export, "Export…").clicked() {
             app.cmd(Cmd::ExportTable);
         }

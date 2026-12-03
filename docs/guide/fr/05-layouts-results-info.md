@@ -92,7 +92,7 @@ Les autres commandes (**Bring to Front**, **Send to Back**, **Group**, **Ungroup
 
 Tailles proposées : A4 595 × 842 points (210 × 297 mm), Letter 612 × 792, Legal 612 × 1008, A3 842 × 1191, en points (1 point = 1/72 pouce). Changer le format de page ne déplace pas les graphes : si vous passez de A4 à A3, la figure reste dans le coin supérieur gauche. Relancez ensuite **Graph Grid…**, ou utilisez **Center on the Page**.
 
-> **Conseil** : réglez d'abord le format de page (celui de la revue ou de l'imprimante), puis placez les graphes. Une figure de revue tient souvent sur une colonne (environ 85 mm, soit 240 points) ou sur deux (environ 180 mm, soit 510 points) : prenez un format personnalisé de cette largeur.
+> **Conseil** : réglez d'abord le format de page (celui de la revue ou de l'imprimante), puis placez les graphes. Utilisez **Journal preset** (dans **Page Size…**, l'**Inspector** du layout ou **Format Axes › Frame and Crossing**) pour appliquer en un clic les largeurs de colonnes et la typographie de publication (*Nature*, *Science*, *Cell*, *PNAS*, *PLOS / Lancet*).
 
 ### Le titre général
 
@@ -141,7 +141,7 @@ Une feuille de résultats est créée par **Analyze** (voir le chapitre « Premi
 
 De haut en bas :
 
-1. **La barre de titre de la feuille** : l'icône, le nom complet de l'analyse (par exemple « Two-Group Comparisons »), puis les boutons **Settings…** (Ctrl+Maj+A), **Run Simulation Again** (seulement pour les analyses de la famille Simulate ; F9), **Copy** (copie l'onglet affiché dans le presse-papiers, Ctrl+C), **Export…** et **Check in R…** (exporte les données et un script R qui refait l'analyse et compare chaque résultat à celui de Variance : voir « Vérifier un résultat dans R » au chapitre « Importer, exporter, imprimer »).
+1. **La barre de titre de la feuille** : l'icône, le nom complet de l'analyse (par exemple « Two-Group Comparisons »), puis les boutons **Settings…** (Ctrl+Maj+A), **Run Simulation Again** (seulement pour les analyses de la famille Simulate ; F9), **Copy** (copie l'onglet affiché dans le presse-papiers, Ctrl+C), **Copy Methods** (copie un paragraphe *Statistical Analysis / Methods* prêt pour un manuscrit précisant le test, les paramètres, le seuil α et la version de Variance), **Export…** et **Check in R…** (exporte les données et un script R qui refait l'analyse et compare chaque résultat à celui de Variance : voir « Vérifier un résultat dans R » au chapitre « Importer, exporter, imprimer »).
 2. **La ligne « Input table: »** : le nom de la table analysée, suivi de « · locked » si les résultats sont figés. Si la table a été supprimée, un message orange le dit : « The data table analysed by this sheet was deleted (orphaned results). » (voir plus bas « Résultats orphelins »).
 3. **Les avertissements** : les remarques de l'analyse (données insuffisantes, hypothèse douteuse, convergence incertaine…) s'affichent en orange, précédées de ⚠. Lisez-les : ils expliquent souvent un résultat manquant ou à interpréter avec prudence.
 4. **Les onglets** : une rangée de boutons, un par page de résultats, puis ceux des tables de sortie (précédés de ⊞).

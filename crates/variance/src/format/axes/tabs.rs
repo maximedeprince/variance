@@ -39,7 +39,7 @@ pub(super) fn frame_tab(ui: &mut egui::Ui, app: &mut App, st: &mut FormatAxesSta
     frame_origin_section(ui, &mut st.spec);
 }
 
-/// Plot area dimensions and aspect-ratio presets.
+/// Plot area dimensions, aspect-ratio presets, and scientific journal figure presets.
 fn frame_size_section(ui: &mut egui::Ui, s: &mut GraphSpec, factor: f32, unit_name: &str) {
     section(ui, "Plot area size");
     egui::Grid::new("fa_size").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
@@ -62,6 +62,17 @@ fn frame_size_section(ui: &mut egui::Ui, s: &mut GraphSpec, factor: f32, unit_na
         ui.end_row();
         ui.label("Y axis length:");
         length(ui, &mut s.height, factor, unit_name, (40.0, 2000.0));
+        ui.label("Journal preset:");
+        crate::theme::combo_box("fa_journal").width(210.0).selected_text("Apply preset…").show_ui(
+            ui,
+            |ui| {
+                for preset in variance_engine::core::layout::JournalPreset::ALL {
+                    if ui.selectable_label(false, preset.label).clicked() {
+                        preset.apply_to_graph(s);
+                    }
+                }
+            },
+        );
         ui.end_row();
     });
 }

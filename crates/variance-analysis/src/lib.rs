@@ -15,7 +15,10 @@
 pub mod build;
 pub mod equations;
 pub mod input;
+pub mod methods;
 pub mod spec;
+
+pub use methods::methods_paragraph;
 
 mod cluster;
 mod explore;

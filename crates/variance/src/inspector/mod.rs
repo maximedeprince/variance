@@ -506,6 +506,20 @@ fn layout_editor(ui: &mut egui::Ui, app: &mut App, id: SheetId) {
         );
         ui.checkbox(&mut e.landscape, "Landscape");
     });
+    crate::theme::form_row(ui, LABEL_W, "Journal preset", |ui| {
+        let w = (ui.available_width() - 4.0).clamp(110.0, 310.0);
+        crate::theme::combo_box("layout_journal").width(w).selected_text("Apply preset…").show_ui(
+            ui,
+            |ui| {
+                for preset in variance_engine::core::layout::JournalPreset::ALL {
+                    if ui.selectable_label(false, preset.label).clicked() {
+                        e.page = preset.page_size();
+                        e.landscape = false;
+                    }
+                }
+            },
+        );
+    });
     ui.horizontal(|ui| {
         ui.label("Title:");
         ui.text_edit_singleline(&mut e.title);

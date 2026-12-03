@@ -61,6 +61,7 @@ impl App {
             Cmd::InsertDialog | Cmd::DeleteDialog => {
                 self.open_cells_dialog(cmd == Cmd::InsertDialog);
             }
+            Cmd::CopyMethods => self.copy_results_methods(ctx),
             Cmd::Preferences => {
                 self.ui.dialog = Dialog::Preferences(Box::new(self.session.prefs.clone()));
             }
@@ -116,6 +117,26 @@ impl App {
         let comma = self.session.decimal_comma();
         ctx.copy_text(crate::app::decimal_text(&text, comma));
         self.status(format!("\u{201c}{what}\u{201d} copied to the clipboard"));
+    }
+
+    /// Copies a manuscript-ready *Statistical Analysis / Methods* paragraph for the active
+    /// results sheet to the clipboard.
+    fn copy_results_methods(&mut self, ctx: &egui::Context) {
+        let Some((id, SheetKind::Results)) = self.current() else {
+            self.status("Select a results sheet first");
+            return;
+        };
+        let Some(rs) = self.session.project.sheet(id).and_then(|s| s.as_results()) else {
+            return;
+        };
+        let text = variance_engine::analysis::methods_paragraph(
+            &rs.analysis,
+            &rs.params,
+            rs.book.as_ref(),
+            env!("CARGO_PKG_VERSION"),
+        );
+        ctx.copy_text(text);
+        self.status("Methods paragraph copied to the clipboard");
     }
 
     /// Executes data-table sort, row-reversal, and data-set insert/delete commands.

@@ -394,6 +394,20 @@ pub(super) fn page_size(ctx: &egui::Context, app: &mut App, st: &mut PageSizeSta
                 ui.add(egui::DragValue::new(&mut st.page.height).range(100.0..=3000.0));
             });
         }
+        ui.horizontal(|ui| {
+            ui.label("Journal preset:");
+            crate::theme::combo_box("ps_journal")
+                .width(230.0)
+                .selected_text("Apply preset…")
+                .show_ui(ui, |ui| {
+                    for preset in variance_engine::core::layout::JournalPreset::ALL {
+                        if ui.selectable_label(false, preset.label).clicked() {
+                            st.page = preset.page_size();
+                            st.landscape = false;
+                        }
+                    }
+                });
+        });
         ui.checkbox(&mut st.landscape, "Landscape");
         let (ok, cancel) = buttons(ui);
         if ok {
