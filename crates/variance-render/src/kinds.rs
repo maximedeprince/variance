@@ -91,6 +91,8 @@ fn is_column(kind: GraphKind) -> bool {
             | GraphKind::ColumnEstimation
             | GraphKind::ColumnLowHigh
             | GraphKind::ColumnBoxViolin
+            | GraphKind::ColumnRaincloud
+            | GraphKind::NestedSuperPlot
     )
 }
 

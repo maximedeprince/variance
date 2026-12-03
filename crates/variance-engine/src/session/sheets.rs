@@ -90,7 +90,9 @@ fn suggest_kind_from_data(
     match effective_kind {
         TableKind::XY => suggest_xy_graph(table),
         TableKind::Column => suggest_column_graph(table),
-        TableKind::Nested => (GraphKind::ColumnScatter, "Individual values by nested subcolumn"),
+        TableKind::Nested => {
+            (GraphKind::NestedSuperPlot, "SuperPlot (replicate means over individual values)")
+        }
         TableKind::Grouped => suggest_grouped_graph(table),
         TableKind::Contingency => (GraphKind::GroupedInterleaved, "Side-by-side count bars"),
         TableKind::Survival => (GraphKind::Survival, "Kaplan-Meier survival curve"),

@@ -256,6 +256,7 @@ fn bars_and_spikes_section(ui: &mut egui::Ui, kind: GraphKind, f: &mut DataSetFo
             | GraphKind::GroupedScatterBars
             | GraphKind::ColumnViolin
             | GraphKind::ColumnBoxViolin
+            | GraphKind::ColumnRaincloud
             | GraphKind::GroupedViolin
             | GraphKind::ColumnFloatingBar
     );

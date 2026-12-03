@@ -62,9 +62,9 @@ Sous la liste, des **onglets** regroupent les types de la famille. Les familles 
 | Famille | Onglet | Types |
 |---|---|---|
 | XY | XY | **Points joined by a line**, **Points only**, **Individual replicates**, **Repeated measures, each replicate connected**, **Individual replicates, means or medians connected**, **Line only**, **Spikes**, **XY bars**, **Area fill**, **Staircase** |
-| One factor (et Nested) | Each value | **Dot plot**, **Dot plot with bar**, **Before-after**, **Estimation plot** |
+| One factor (et Nested) | Each value | **SuperPlot** *(défaut Nested)*, **Dot plot**, **Dot plot with bar**, **Before-after**, **Estimation plot** |
 | | Center and spread | **Bar graph**, **Mean with error, connected** |
-| | Distributions | **Box and whiskers**, **Violin plot**, **Box and violin**, **Range bars (min-max)**, **High-low** |
+| | Distributions | **Box and whiskers**, **Violin plot**, **Box and violin**, **Raincloud plot**, **Range bars (min-max)**, **High-low** |
 | Two factors | Summaries | **Side-by-side bars**, **Stacked bars**, **Bars in separate blocks**, **Points joined by lines**, **Area** |
 | | Each value | **Side-by-side points**, **Side-by-side points and bars**, **Overlaid points**, **Points in separate blocks**, **Repeated measures, each replicate connected** |
 | | Distributions | **Side-by-side high-low**, **Side-by-side box plots**, **Side-by-side violin plots** |
@@ -135,6 +135,8 @@ Onglet **Distributions** :
 - **Box and whiskers** : la boîte va du 1ᵉʳ au 3ᵉ quartile, avec un trait à la médiane, et les moustaches suivent le réglage **Whiskers** (Tukey, min-max ou percentiles). Avec la définition de Tukey, les valeurs au-delà des moustaches sont dessinées individuellement. Il résume la forme de la distribution sans hypothèse sur sa loi.
 - **Violin plot** : la densité des valeurs, estimée par noyau gaussien (largeur de bande de Silverman), dessinée symétriquement. Elle révèle une distribution bimodale ou très asymétrique que ni la moyenne ni la boîte ne montrent.
 - **Box and violin** : le violon avec, à l'intérieur, une boîte étroite et ses moustaches.
+- **Raincloud plot** : un demi-violon de densité d'un côté, une boîte fine au centre et les valeurs individuelles dispersées de l'autre côté.
+- **SuperPlot** (tables Nested) : mesures techniques individuelles colorées et formées par réplicat biologique (sous-colonne) derrière les grandes moyennes de chaque réplicat biologique et la moyenne globale ± erreur calculée sur les réplicats biologiques, avec une légende des réplicats.
 - **Range bars (min-max)** : une barre flottante du minimum au maximum de chaque groupe, avec un trait à la moyenne ou à la médiane. Pour montrer l'étendue complète.
 - **High-low** : un trait du minimum au maximum et un repère au centre.
 

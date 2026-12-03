@@ -26,6 +26,7 @@ pub fn family(kind: GraphKind) -> &'static str {
         | GraphKind::ColumnScatterBar
         | GraphKind::ColumnBeforeAfter
         | GraphKind::ColumnEstimation
+        | GraphKind::NestedSuperPlot
         | GraphKind::GroupedScatter
         | GraphKind::GroupedScatterBars
         | GraphKind::GroupedSuperimposed
@@ -34,6 +35,7 @@ pub fn family(kind: GraphKind) -> &'static str {
         GraphKind::ColumnBox
         | GraphKind::ColumnViolin
         | GraphKind::ColumnBoxViolin
+        | GraphKind::ColumnRaincloud
         | GraphKind::ColumnFloatingBar
         | GraphKind::ColumnLowHigh
         | GraphKind::GroupedBox
@@ -81,6 +83,7 @@ pub fn has_plot_choice(kind: GraphKind) -> bool {
             | GraphKind::ColumnScatterBar
             | GraphKind::ColumnBar
             | GraphKind::ColumnMeanError
+            | GraphKind::NestedSuperPlot
             | GraphKind::GroupedInterleaved
             | GraphKind::GroupedStacked
             | GraphKind::GroupedSeparated

@@ -318,6 +318,8 @@ fn settings_graph_section(ui: &mut egui::Ui, s: &mut GraphSpec) {
             kind,
             GraphKind::ColumnScatter
                 | GraphKind::ColumnScatterBar
+                | GraphKind::ColumnRaincloud
+                | GraphKind::NestedSuperPlot
                 | GraphKind::GroupedScatter
                 | GraphKind::ColumnEstimation
         ) || (kind.is_categorical() && s.show_points)
@@ -344,8 +346,13 @@ fn settings_graph_section(ui: &mut egui::Ui, s: &mut GraphSpec) {
                 });
             ui.end_row();
         }
-        if matches!(kind, GraphKind::ColumnBox | GraphKind::GroupedBox | GraphKind::ColumnBoxViolin)
-        {
+        if matches!(
+            kind,
+            GraphKind::ColumnBox
+                | GraphKind::GroupedBox
+                | GraphKind::ColumnBoxViolin
+                | GraphKind::ColumnRaincloud
+        ) {
             ui.label("Whiskers:");
             crate::theme::combo_box("fg_whisk").selected_text(s.whiskers.label()).show_ui(
                 ui,

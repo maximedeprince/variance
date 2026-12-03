@@ -62,9 +62,9 @@ Under the list, **tabs** group the types of the family. The XY and Survival fami
 | Family | Tab | Types |
 |---|---|---|
 | XY | XY | **Points joined by a line**, **Points only**, **Individual replicates**, **Repeated measures, each replicate connected**, **Individual replicates, means or medians connected**, **Line only**, **Spikes**, **XY bars**, **Area fill**, **Staircase** |
-| One factor (and Nested) | Each value | **Dot plot**, **Dot plot with bar**, **Before-after**, **Estimation plot** |
+| One factor (and Nested) | Each value | **SuperPlot** *(Nested default)*, **Dot plot**, **Dot plot with bar**, **Before-after**, **Estimation plot** |
 | | Center and spread | **Bar graph**, **Mean with error, connected** |
-| | Distributions | **Box and whiskers**, **Violin plot**, **Box and violin**, **Range bars (min-max)**, **High-low** |
+| | Distributions | **Box and whiskers**, **Violin plot**, **Box and violin**, **Raincloud plot**, **Range bars (min-max)**, **High-low** |
 | Two factors | Summaries | **Side-by-side bars**, **Stacked bars**, **Bars in separate blocks**, **Points joined by lines**, **Area** |
 | | Each value | **Side-by-side points**, **Side-by-side points and bars**, **Overlaid points**, **Points in separate blocks**, **Repeated measures, each replicate connected** |
 | | Distributions | **Side-by-side high-low**, **Side-by-side box plots**, **Side-by-side violin plots** |
@@ -135,6 +135,8 @@ One factor types plot each column as a group, with a categorical position on the
 - **Box and whiskers**: the box goes from the 1st to the 3rd quartile, with a line at the median, and the whiskers follow the **Whiskers** setting (Tukey, min-max or percentiles). With Tukey's definition, values beyond the whiskers are drawn individually. It summarizes the shape of the distribution with no assumption about its law.
 - **Violin plot**: the density of the values, estimated with a Gaussian kernel (Silverman bandwidth), drawn symmetrically. It reveals a bimodal or strongly skewed distribution that neither the mean nor the box shows.
 - **Box and violin**: the violin with, inside it, a narrow box and its whiskers.
+- **Raincloud plot**: a half-violin density on one side, a slender box plot in the middle, and the jittered individual values on the other side.
+- **SuperPlot** (Nested tables): individual technical measurements colored and shaped by biological replicate (subcolumn) behind the large replicate means and the grand mean ± error computed across biological replicates, with a replicate legend.
 - **Range bars (min-max)**: a floating bar from the minimum to the maximum of each group, with a line at the mean or the median. To show the full range.
 - **High-low**: a line from the minimum to the maximum and a marker at the center.
 
