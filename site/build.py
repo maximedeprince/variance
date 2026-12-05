@@ -8,13 +8,16 @@ and all 19 bilingual chapters in docs/guide/{en,fr}/.
 Usage:
     python site/build.py
     python site/build.py --base-url https://maximedeprince.github.io/variance --check
+    python site/build.py --release-version 0.3.0   # download links of a published release
 """
 
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import html.parser
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -142,13 +145,17 @@ def write_text(path: Path, content: str) -> None:
     path.write_text(content, encoding="utf-8", newline="\n")
 
 
-def build_site(out_dir: Path, base_url: str) -> list[str]:
+def build_site(out_dir: Path, base_url: str, release_version: str | None = None) -> list[str]:
     base_url = base_url.rstrip("/")
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     meta = load_project_meta(REPO_ROOT)
+    if release_version:
+        # The download links name the files of this release: Cargo.toml already carries the
+        # next version between the merge of a release pull request and its publication.
+        meta = dataclasses.replace(meta, version=release_version)
 
     # Copy static assets
     assets_out = out_dir / "assets"
@@ -271,10 +278,19 @@ def main() -> int:
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL, help="Canonical site base URL")
     parser.add_argument("--out", default=str(SITE_DIR / "_site"), help="Output directory")
     parser.add_argument("--check", action="store_true", help="Verify all local links and assets")
+    parser.add_argument(
+        "--release-version",
+        help="Version of the latest published release, for the download links and the version "
+        "shown (default: the version in Cargo.toml)",
+    )
     args = parser.parse_args()
 
+    release_version = args.release_version.removeprefix("v") if args.release_version else None
+    if release_version and not re.fullmatch(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?", release_version):
+        parser.error(f"--release-version: not a version number: {args.release_version!r}")
+
     out_dir = Path(args.out).resolve()
-    urls = build_site(out_dir, args.base_url)
+    urls = build_site(out_dir, args.base_url, release_version)
     print(f"Built {len(urls)} pages + 404 + search indices into {out_dir}")
 
     if args.check:

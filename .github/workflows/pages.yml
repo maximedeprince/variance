@@ -1,5 +1,8 @@
 # Builds and deploys the Variance documentation and product website to GitHub Pages.
 # On pull requests touching site sources, runs the build and broken-link check without deploying.
+# The download links name the files of the latest published release, and the site is rebuilt
+# after each "Release builds" run of a version tag so that they move to a new release once it
+# is out (whatever the outcome of that run: a late Zenodo DOI must not hold the links back).
 name: GitHub Pages
 
 on:
@@ -25,6 +28,9 @@ on:
       - "validation/REPORT.md"
       - "validation/PYTHON_REPORT.md"
       - ".github/workflows/pages.yml"
+  workflow_run:
+    workflows: [Release builds]
+    types: [completed]
   workflow_dispatch:
 
 permissions: {}
@@ -36,6 +42,8 @@ concurrency:
 jobs:
   build:
     name: Build & verify site
+    # A run of "Release builds" for a tag names the tag as its branch; runs for main are skipped.
+    if: github.event_name != 'workflow_run' || startsWith(github.event.workflow_run.head_branch, 'v')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -46,6 +54,15 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Find the latest release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          echo "Latest release: $tag"
+          echo "version=$tag" >> "$GITHUB_OUTPUT"
+
       - name: Configure GitHub Pages
         id: pages
         if: github.event_name != 'pull_request'
@@ -54,9 +71,11 @@ jobs:
       - name: Build static site and verify links
         env:
           PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
         run: |
           base_url="${PAGES_BASE_URL:-https://maximedeprince.github.io/variance}"
-          python3 site/build.py --base-url "$base_url" --out site/_site --check
+          python3 site/build.py --base-url "$base_url" --release-version "$RELEASE_VERSION" \
+            --out site/_site --check
 
       - name: Upload GitHub Pages artifact
         if: github.event_name != 'pull_request'
