@@ -36,62 +36,61 @@ def plain_text(text: str) -> str:
     return out.strip()
 
 
+_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+# Code spans and links stand in the text as \x00<n>\x00 while the emphasis is applied.
+_SPAN_RE = re.compile("\x00(\\d+)\x00")
+# A bold run: one character, or several that neither start nor end with a space or a star.
+# The one-character case comes first, so that `**X** and **Y**` gives two bold runs. The
+# delimiters may not touch a letter, a digit or another star, which keeps the significance
+# stars (`P < 0.01 (**)`) as they are.
+_BOLD_RE = re.compile(r"(?<![\w*])\*\*([^\s*]|[^\s*].*?[^\s*])\*\*(?![\w*])")
+
+
 def render_inline(text: str, link_resolver=None) -> str:
-    """Converts inline Markdown (`code`, **bold**, *italic*, [label](href)) into safe HTML."""
-    tokens: list[str] = []
+    """Converts inline Markdown (`code`, **bold**, *italic*, [label](href)) into safe HTML.
+
+    Code spans and links are set aside first, so that nothing inside them is formatted; the
+    emphasis is then applied to the whole line, so a bold run may contain code or a link.
+    """
+    pieces: list[str] = []
+    spans: list[str] = []
     n = len(text)
-    i = 0
+    i = start = 0
 
-    def push_escaped(chunk: str) -> None:
-        if chunk:
-            tokens.append(html.escape(chunk, quote=False))
-
-    # First extract inline code spans and markdown links so formatting inside them isn't touched.
-    buf: list[str] = []
-
-    def flush_buf() -> None:
-        if not buf:
-            return
-        raw = "".join(buf)
-        buf.clear()
-        tokens.append(_format_emphasis(html.escape(raw, quote=False)))
+    def set_aside(span_html: str, upto: int) -> None:
+        pieces.append(html.escape(text[start:upto], quote=False))
+        pieces.append(f"\x00{len(spans)}\x00")
+        spans.append(span_html)
 
     while i < n:
         ch = text[i]
         if ch == "`":
             end = text.find("`", i + 1)
             if end != -1:
-                flush_buf()
-                code = html.escape(text[i + 1 : end], quote=False)
-                tokens.append(f"<code>{code}</code>")
-                i = end + 1
+                set_aside(f"<code>{html.escape(text[i + 1 : end], quote=False)}</code>", i)
+                i = start = end + 1
                 continue
-        if ch == "[":
-            m = re.match(r"\[([^\]]+)\]\(([^)]+)\)", text[i:])
+        elif ch == "[":
+            m = _LINK_RE.match(text, i)
             if m:
-                flush_buf()
                 label_raw, href_raw = m.group(1), m.group(2)
                 href = link_resolver(href_raw) if link_resolver else href_raw
-                external = href.startswith("http://") or href.startswith("https://")
+                external = href.startswith(("http://", "https://"))
                 attrs = ' target="_blank" rel="noopener"' if external else ""
                 label_html = _format_emphasis(html.escape(label_raw, quote=False))
-                tokens.append(f'<a href="{html.escape(href, quote=True)}"{attrs}>{label_html}</a>')
-                i += m.end()
+                set_aside(f'<a href="{html.escape(href, quote=True)}"{attrs}>{label_html}</a>', i)
+                i = start = m.end()
                 continue
-        buf.append(ch)
         i += 1
-    flush_buf()
-    return "".join(tokens)
+    pieces.append(html.escape(text[start:], quote=False))
+    formatted = _format_emphasis("".join(pieces))
+    return _SPAN_RE.sub(lambda m: spans[int(m.group(1))], formatted)
 
 
 def _format_emphasis(escaped: str) -> str:
     """Applies **bold** and *italic* on already HTML-escaped text."""
     # Bold first
-    out = re.sub(
-        r"\*\*([^\s*](?:.*?[^\s*])?)\*\*",
-        r"<strong>\1</strong>",
-        escaped,
-    )
+    out = _BOLD_RE.sub(r"<strong>\1</strong>", escaped)
     # Italic: avoid matching ' * ' or '(*)' or '****'
     out = re.sub(
         r"(?<![A-Za-z0-9*])\*([^\s*](?:[^*]*?[^\s*])?)\*(?![A-Za-z0-9*])",

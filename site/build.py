@@ -3,18 +3,21 @@
 
 Zero third-party dependencies (Python 3.11+ standard library only). Reads project
 metadata from Cargo.toml, CITATION.cff, validation/REPORT.md, validation/PYTHON_REPORT.md,
-and all 19 bilingual chapters in docs/guide/{en,fr}/.
+and the bilingual chapters in docs/guide/{en,fr}/ (listed in CHAPTER_FILES, site/content.py).
 
 Usage:
     python site/build.py
     python site/build.py --base-url https://maximedeprince.github.io/variance --check
+    python site/build.py --release-version 0.3.0   # download links of a published release
 """
 
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import html.parser
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -65,7 +68,23 @@ SITE_IMAGES = [
 ]
 
 
+def check_chapter_list(lang: str) -> None:
+    """Stops the build when the guide folder and CHAPTER_FILES disagree, so that no chapter is
+    left off the site without anyone noticing."""
+    guide_dir = REPO_ROOT / "docs" / "guide" / lang
+    on_disk = {path.stem for path in guide_dir.glob("*.md")}
+    listed = set(CHAPTER_FILES)
+    problems = [f"docs/guide/{lang}/{stem}.md does not exist" for stem in sorted(listed - on_disk)]
+    problems += [
+        f"docs/guide/{lang}/{stem}.md is not listed in CHAPTER_FILES (site/content.py)"
+        for stem in sorted(on_disk - listed)
+    ]
+    if problems:
+        raise SystemExit("The guide chapters and the site disagree:\n  " + "\n  ".join(problems))
+
+
 def load_chapters(lang: str) -> list[ChapterInfo]:
+    check_chapter_list(lang)
     guide_dir = REPO_ROOT / "docs" / "guide" / lang
     index_text = (guide_dir / "00-index.md").read_text(encoding="utf-8")
     summaries = extract_index_summaries(index_text)
@@ -142,13 +161,17 @@ def write_text(path: Path, content: str) -> None:
     path.write_text(content, encoding="utf-8", newline="\n")
 
 
-def build_site(out_dir: Path, base_url: str) -> list[str]:
+def build_site(out_dir: Path, base_url: str, release_version: str | None = None) -> list[str]:
     base_url = base_url.rstrip("/")
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     meta = load_project_meta(REPO_ROOT)
+    if release_version:
+        # The download links name the files of this release: Cargo.toml already carries the
+        # next version between the merge of a release pull request and its publication.
+        meta = dataclasses.replace(meta, version=release_version)
 
     # Copy static assets
     assets_out = out_dir / "assets"
@@ -232,9 +255,13 @@ def verify_site(out_dir: Path, base_url: str) -> list[str]:
     errors: list[str] = []
     base_path = urlparse(base_url).path.rstrip("/") + "/"
 
+    chapter_count = sum(1 for stem in CHAPTER_FILES if chapter_part(stem) != 0)
+    # In each language: home, download, validation, Prism, Linux and the guide home, then one
+    # page per chapter; and the 404 page.
+    expected_pages = 2 * (6 + chapter_count) + 1
     html_files = sorted(out_dir.rglob("*.html"))
-    if len(html_files) < 48:
-        errors.append(f"Expected >= 48 HTML pages, found {len(html_files)}")
+    if len(html_files) < expected_pages:
+        errors.append(f"Expected >= {expected_pages} HTML pages, found {len(html_files)}")
 
     for html_path in html_files:
         collector = _LinkCollector()
@@ -260,8 +287,8 @@ def verify_site(out_dir: Path, base_url: str) -> list[str]:
     for lang in ("en", "fr"):
         idx_file = out_dir / "assets" / f"guide-index-{lang}.json"
         data = json.loads(idx_file.read_text(encoding="utf-8"))
-        if len(data) != 19:
-            errors.append(f"guide-index-{lang}.json expected 19 chapters, found {len(data)}")
+        if len(data) != chapter_count:
+            errors.append(f"guide-index-{lang}.json expected {chapter_count} chapters, found {len(data)}")
 
     return errors
 
@@ -271,10 +298,19 @@ def main() -> int:
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL, help="Canonical site base URL")
     parser.add_argument("--out", default=str(SITE_DIR / "_site"), help="Output directory")
     parser.add_argument("--check", action="store_true", help="Verify all local links and assets")
+    parser.add_argument(
+        "--release-version",
+        help="Version of the latest published release, for the download links and the version "
+        "shown (default: the version in Cargo.toml)",
+    )
     args = parser.parse_args()
 
+    release_version = args.release_version.removeprefix("v") if args.release_version else None
+    if release_version and not re.fullmatch(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?", release_version):
+        parser.error(f"--release-version: not a version number: {args.release_version!r}")
+
     out_dir = Path(args.out).resolve()
-    urls = build_site(out_dir, args.base_url)
+    urls = build_site(out_dir, args.base_url, release_version)
     print(f"Built {len(urls)} pages + 404 + search indices into {out_dir}")
 
     if args.check:

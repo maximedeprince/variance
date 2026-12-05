@@ -437,7 +437,8 @@ jobs:
       - name: Assemble dist and verify checksums
         run: |
           mkdir -p dist
-          find raw -type f ! -name 'SHA256SUMS-*.txt' -exec cp {} dist/ \;
+          # Only the packages are published: the run also holds the screenshots of the CI checks.
+          find raw -type f -name 'Variance-*' -exec cp {} dist/ \;
           find raw -type f -name 'SHA256SUMS-*.txt' -exec cat {} + | sort -k2 > dist/SHA256SUMS.txt
           (cd dist && ls -lh && sha256sum --check --strict SHA256SUMS.txt)
       - name: Create or update the release
@@ -462,7 +463,7 @@ jobs:
             echo "| Linux (x86_64) | \`Variance-$VERSION-linux-x64.tar.gz\` | \`variance\`, \`variance-cli\`, \`.desktop\` launcher, \`install.sh\`, licenses |"
             echo "| All | \`SHA256SUMS.txt\` | SHA-256 checksums of all release files |"
             echo
-            echo "The executables are not commercially code-signed: Windows SmartScreen or macOS Gatekeeper may ask for confirmation on first launch (on macOS, right-click \`Variance.app\` › Open, or run \`xattr -dr com.apple.quarantine /Applications/Variance.app\`)."
+            echo "The executables are not commercially code-signed: Windows SmartScreen may ask for confirmation on first launch, and macOS blocks it until you allow it (open \`Variance.app\` once, then click Open Anyway in System Settings › Privacy & Security, or run \`xattr -dr com.apple.quarantine /Applications/Variance.app\`)."
             echo
             echo '```text'
             cat dist/SHA256SUMS.txt

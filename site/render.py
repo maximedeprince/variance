@@ -153,7 +153,7 @@ def _download_cards_html(lang: str, meta: ProjectMeta, rel_dir: str) -> str:
     if lang == "fr":
         win_desc = "Exécutable autonome (zéro dépendance). L'archive .zip ajoute variance-cli.exe et les licences."
         mac_desc = "Contient Variance.app et variance-cli. Choisissez Apple Silicon (M1 à M4) ou Intel."
-        mac_note = "Signature ad-hoc : au premier lancement, clic droit › Ouvrir ou <code>xattr -dr com.apple.quarantine /Applications/Variance.app</code>."
+        mac_note = "Signature ad-hoc, sans notarisation Apple : macOS bloque le premier lancement. Ouvrez l'application une fois, puis cliquez sur « Ouvrir quand même » dans Réglages Système › Confidentialité et sécurité, ou lancez <code>xattr -dr com.apple.quarantine /Applications/Variance.app</code>."
         lin_desc = "Archive x64 incluant variance, variance-cli, l'icône, variance.desktop et install.sh."
         lin_note = "Décompressez puis lancez <code>./install.sh</code> pour installer dans <code>~/.local/bin</code>."
         btn_exe = f"Windows x64 (.exe)"
@@ -165,7 +165,7 @@ def _download_cards_html(lang: str, meta: ProjectMeta, rel_dir: str) -> str:
     else:
         win_desc = "Standalone binary (zero dependencies). The .zip archive also bundles variance-cli.exe and licenses."
         mac_desc = "Includes Variance.app and variance-cli. Pick Apple Silicon (M1 to M4) or Intel."
-        mac_note = "Ad-hoc signed: on first launch, right-click › Open or run <code>xattr -dr com.apple.quarantine /Applications/Variance.app</code>."
+        mac_note = "Ad-hoc signed, not notarized by Apple: macOS blocks the first launch. Open the app once, then click Open Anyway in System Settings › Privacy &amp; Security, or run <code>xattr -dr com.apple.quarantine /Applications/Variance.app</code>."
         lin_desc = "x64 archive with variance, variance-cli, icon, variance.desktop, and install.sh."
         lin_note = "Extract the archive and run <code>./install.sh</code> to install into <code>~/.local/bin</code>."
         btn_exe = "Windows x64 (.exe)"
@@ -248,8 +248,9 @@ def render_shell(
     fr_url = f"{base_url.rstrip('/')}{fr_path}"
     og_image = f"{base_url.rstrip('/')}/img/apercu.png"
 
-    other_target = fr_rel_dir if lang == "en" else en_rel_dir
-    other_href = page_rel_href(rel_dir, other_target)
+    # With its trailing slash, the link needs no redirect, and the 404 page makes it absolute.
+    other_target = (fr_rel_dir if lang == "en" else en_rel_dir).strip("/")
+    other_href = page_rel_href(rel_dir, f"{other_target}/" if other_target else "")
 
     nav_items = [
         ("home", nav["home"], lp),
@@ -329,9 +330,6 @@ def render_shell(
   <meta name="twitter:description" content="{esc(description)}">
   <meta name="twitter:image" content="{esc(og_image)}">
   <link rel="icon" type="image/png" href="{esc(p)}assets/variance.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
   {THEME_BOOTSTRAP}
   <link rel="stylesheet" href="{esc(p)}assets/style.css">{ld_tag}
 </head>
