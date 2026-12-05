@@ -13,6 +13,8 @@ identifiers:
     value: 10.5281/zenodo.24693963
     description: "Concept DOI representing all versions of Variance on Zenodo (resolves to the latest release)"
 license: GPL-3.0-or-later
+version: 0.3.0
+date-released: "2026-12-05"
 keywords:
   - biostatistics
   - scientific-graphing
