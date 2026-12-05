@@ -102,7 +102,7 @@ impl App {
                 self.ui.scripts_allowed = true;
                 let log = self.session.run_automatic_scripts(variance_engine::ScriptTrigger::Open);
                 if let Some(last) = log.last() {
-                    self.status(format!("Project scripts: {last}"));
+                    self.status(crate::i18n::tr_args("Project scripts: {}", &[&last]));
                 }
             }
             Cmd::Save => {
@@ -150,7 +150,7 @@ impl App {
         let r = self.session.open_with_report(&p);
         if let Some(notice) = self.report(r) {
             self.ui.dialog = Dialog::None;
-            self.status(format!("Opened {}", p.display()));
+            self.status(crate::i18n::tr_args("Opened {}", &[&p.display()]));
             crate::prefs_store::save(&self.session.prefs);
             if self.session.has_automatic_scripts() {
                 self.ui.dialog = Dialog::Confirm(dialogs::ConfirmState {
@@ -159,7 +159,10 @@ impl App {
                     on_yes: vec![Cmd::AllowProjectScripts],
                 });
             } else if let Some(notice) = notice {
-                let message = format!("{notice}\n\nSave this project as a Variance (.var) file.");
+                let message = crate::i18n::tr_args(
+                    "{}\n\nSave this project as a Variance (.var) file.",
+                    &[&notice],
+                );
                 let tables = self.session.sheets(SheetKind::Data);
                 self.ui.dialog = Dialog::ImportSummary(dialogs::ImportSummaryState {
                     title: "Prism import".into(),
@@ -181,7 +184,7 @@ impl App {
         if let Some(p) = dlg.save_file() {
             let r = self.session.save(Some(&p));
             if self.report(r).is_some() {
-                self.status(format!("Saved {}", p.display()));
+                self.status(crate::i18n::tr_args("Saved {}", &[&p.display()]));
                 crate::prefs_store::save(&self.session.prefs);
             }
         }
@@ -195,7 +198,7 @@ impl App {
             .save_file()
         {
             let r = self.session.save_copy(&p);
-            self.done(r, |()| format!("Copy saved: {}", p.display()));
+            self.done(r, |()| crate::i18n::tr_args("Copy saved: {}", &[&p.display()]));
         }
     }
 
@@ -214,7 +217,7 @@ impl App {
             .save_file()
         {
             let r = self.session.rename_file(&p);
-            self.done(r, |()| format!("Renamed to {}", p.display()));
+            self.done(r, |()| crate::i18n::tr_args("Renamed to {}", &[&p.display()]));
         }
     }
 
@@ -279,7 +282,10 @@ impl App {
             let ids: Vec<_> = opened.project.sheets.iter().map(|s| s.id).collect();
             let r = self.session.merge_selected(&opened.project, &ids);
             if let Some(created) = self.report(r) {
-                self.status(format!("Imported {} sheet from {file_name}", created.len()));
+                self.status(crate::i18n::tr_args(
+                    dialogs::import_sheets::imported_sheets_template(created.len()),
+                    &[&created.len(), &file_name],
+                ));
                 if let Some(notice) = opened.import_notice {
                     let tables: Vec<_> = created
                         .iter()
@@ -334,7 +340,7 @@ impl App {
             let name = p
                 .file_name()
                 .map_or_else(|| p.display().to_string(), |n| n.to_string_lossy().to_string());
-            self.status(format!("Unsupported file type: {name}"));
+            self.status(crate::i18n::tr_args("Unsupported file type: {}", &[&name]));
         }
     }
 
@@ -421,7 +427,9 @@ impl App {
                     return None;
                 }
                 let r = self.session.send_mail(&ids, project);
-                self.done(r, |p| format!("New message started: attach {}", p.display()));
+                self.done(r, |p| {
+                    crate::i18n::tr_args("New message started: attach {}", &[&p.display()])
+                });
             }
             other => return Some(other),
         }
@@ -469,7 +477,7 @@ impl App {
                 {
                     let r = self.session.export_info(id, &p);
                     if self.report(r).is_some() {
-                        self.status(format!("Exported {}", p.display()));
+                        self.status(crate::i18n::tr_args("Exported {}", &[&p.display()]));
                     }
                 }
             }
@@ -538,7 +546,10 @@ impl App {
                     n += 1;
                 }
             }
-            self.status(format!("{n} graph(s) exported to {}", folder.display()));
+            self.status(crate::i18n::tr_args(
+                "{} graph(s) exported to {}",
+                &[&n, &folder.display()],
+            ));
         }
     }
 
@@ -574,7 +585,10 @@ impl App {
                     n += 1;
                 }
             }
-            self.status(format!("{n} layout(s) exported to {}", folder.display()));
+            self.status(crate::i18n::tr_args(
+                "{} layout(s) exported to {}",
+                &[&n, &folder.display()],
+            ));
         }
     }
 
@@ -587,9 +601,9 @@ impl App {
                     "Everything in this project can be exported to the XML exchange format."
                         .to_string()
                 } else {
-                    format!(
+                    crate::i18n::tr_args(
                         "The XML exchange format keeps the data tables and the notes, but not:\n\n• {}",
-                        report.join("\n• ")
+                        &[&report.join("\n• ")],
                     )
                 };
                 self.ui.dialog = Dialog::Message("XML Export Check".into(), text);

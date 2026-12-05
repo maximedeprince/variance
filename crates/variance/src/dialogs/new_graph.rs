@@ -3,6 +3,7 @@
 
 use super::section;
 use crate::app::App;
+use crate::i18n::tr;
 use crate::thumbs;
 use eframe::egui;
 use variance_engine::core::graph::{Center, ErrorKind, GraphKind, LineFormat, PlottedCurve};
@@ -193,7 +194,7 @@ pub(super) fn new_graph_dialog(ctx: &egui::Context, app: &mut App, st: &mut NewG
     let mut open = true;
     let mut close = false;
     let title = if st.change.is_some() { "Graph Type" } else { "New Graph" };
-    crate::theme::dialog(title).resizable(true).default_width(640.0).open(&mut open).show(
+    crate::theme::dialog(title).resizable(true).default_width(692.0).open(&mut open).show(
         ctx,
         |ui| {
             if st.change.is_none() {
@@ -202,13 +203,13 @@ pub(super) fn new_graph_dialog(ctx: &egui::Context, app: &mut App, st: &mut NewG
             let table_kind =
                 st.source.and_then(|(id, out)| app.session.project.table(id, out)).map(|t| t.kind);
             let Some(table_kind) = table_kind else {
-                ui.label("Choose a data table to graph.");
+                ui.label(tr("Choose a data table to graph."));
                 return;
             };
             let family_tabs = graph_type_picker(ui, app, st, table_kind, &mut close);
-            ui.add_space(4.0);
+            ui.add_space(10.0);
             graph_options_and_preview(ui, app, st, table_kind, &family_tabs);
-            ui.add_space(4.0);
+            ui.add_space(8.0);
             ui.separator();
             ui.add_space(4.0);
             ui.horizontal(|ui| {
@@ -231,12 +232,12 @@ fn source_section(ui: &mut egui::Ui, app: &App, st: &mut NewGraphState) {
     let tables: Vec<SheetId> = app.session.sheets(SheetKind::Data);
     section(ui, "Data sets shown");
     ui.horizontal(|ui| {
-        ui.label("Table:");
+        ui.label(tr("Table:"));
         let name = |id: SheetId| {
             app.session.project.sheet(id).map_or_else(String::new, |s| s.name.clone())
         };
         let current = st.source.map_or_else(
-            || "Choose a table".to_string(),
+            || tr("Choose a table").into_owned(),
             |(id, out)| {
                 let n = name(id);
                 match out {
@@ -276,7 +277,7 @@ fn source_section(ui: &mut egui::Ui, app: &App, st: &mut NewGraphState) {
         .map(|t| t.datasets.iter().map(|d| d.title.clone()).collect())
         .unwrap_or_default();
     ui.indent("graph_sets", |ui| {
-        ui.checkbox(&mut st.selected_only, "Only the selected data sets");
+        ui.checkbox(&mut st.selected_only, tr("Only the selected data sets"));
         if st.selected_only {
             ui.horizontal_wrapped(|ui| {
                 for (i, n) in set_names.iter().enumerate() {
@@ -291,13 +292,13 @@ fn source_section(ui: &mut egui::Ui, app: &App, st: &mut NewGraphState) {
                 }
             });
         }
-        ui.checkbox(&mut st.curves, "Include the fitted curves");
-        ui.checkbox(&mut st.one_per_dataset, "One graph per data set");
+        ui.checkbox(&mut st.curves, tr("Include the fitted curves"));
+        ui.checkbox(&mut st.one_per_dataset, tr("One graph per data set"));
         ui.horizontal(|ui| {
-            ui.label("Y axis title:");
+            ui.label(tr("Y axis title:"));
             ui.add(
                 egui::TextEdit::singleline(&mut st.y_title)
-                    .hint_text("automatic")
+                    .hint_text(tr("automatic"))
                     .desired_width(260.0),
             );
         });
@@ -322,14 +323,14 @@ fn graph_type_picker(
         st.family = table_kind;
     }
     ui.horizontal(|ui| {
-        ui.label(egui::RichText::new("Graphs for:").strong());
+        ui.label(egui::RichText::new(tr("Graphs for:")).strong());
         let before = st.family;
         crate::theme::combo_box("graph_family")
-            .selected_text(st.family.label())
+            .selected_text(tr(st.family.label()))
             .width(200.0)
             .show_ui(ui, |ui| {
                 for &f in families {
-                    ui.selectable_value(&mut st.family, f, f.label());
+                    ui.selectable_value(&mut st.family, f, tr(f.label()));
                 }
             });
         if st.family != before {
@@ -338,7 +339,11 @@ fn graph_type_picker(
         }
         if st.family != table_kind {
             ui.label(
-                egui::RichText::new(format!("(data of a {} table)", table_kind.label())).weak(),
+                egui::RichText::new(crate::i18n::tr_args(
+                    "(data of a {} table)",
+                    &[&tr(table_kind.label())],
+                ))
+                .weak(),
             );
         }
     });
@@ -351,32 +356,42 @@ fn graph_type_picker(
     {
         st.kind = kinds[0];
     }
-    ui.add_space(4.0);
-    egui::Frame::group(ui.style()).show(ui, |ui| {
-        ui.set_min_height(116.0);
-        egui::ScrollArea::horizontal().id_salt("graph_tiles").show(ui, |ui| {
-            ui.horizontal(|ui| {
-                if let Some((_, kinds)) = family_tabs.get(st.tab) {
-                    for &k in kinds {
-                        let r = thumbs::graph_tile(
-                            ui,
-                            st.family,
-                            k,
-                            st.kind == k,
-                            egui::vec2(124.0, 96.0),
-                        );
-                        if r.clicked() {
-                            st.kind = k;
+    ui.add_space(6.0);
+    let p = crate::theme::ui_palette(ui);
+    egui::Frame::new()
+        .fill(if p.dark { p.panel } else { p.faint })
+        .stroke(egui::Stroke::new(1.0, p.border))
+        .corner_radius(4)
+        .inner_margin(egui::Margin::same(10))
+        .show(ui, |ui| {
+            ui.set_min_width(ui.available_width().max(0.0));
+            egui::ScrollArea::horizontal().id_salt("graph_tiles").auto_shrink([false, true]).show(
+                ui,
+                |ui| {
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 8.0;
+                        if let Some((_, kinds)) = family_tabs.get(st.tab) {
+                            for &k in kinds {
+                                let r = thumbs::graph_tile(
+                                    ui,
+                                    st.family,
+                                    k,
+                                    st.kind == k,
+                                    egui::vec2(124.0, 94.0),
+                                );
+                                if r.clicked() {
+                                    st.kind = k;
+                                }
+                                if crate::app::double_clicked(&r) {
+                                    st.kind = k;
+                                    *close = apply(app, st);
+                                }
+                            }
                         }
-                        if crate::app::double_clicked(&r) {
-                            st.kind = k;
-                            *close = apply(app, st);
-                        }
-                    }
-                }
-            });
+                    });
+                },
+            );
         });
-    });
     family_tabs
 }
 
@@ -389,10 +404,14 @@ fn graph_options_and_preview(
     family_tabs: &[(&'static str, Vec<GraphKind>)],
 ) {
     ui.horizontal_top(|ui| {
+        ui.spacing_mut().item_spacing.x = 16.0;
         ui.vertical(|ui| {
-            ui.set_width(260.0);
-            ui.label(egui::RichText::new(st.kind.label()).font(crate::theme::semibold(14.0)));
-            ui.add_space(4.0);
+            ui.set_min_width(264.0);
+            ui.label(
+                egui::RichText::new(tr(st.kind.label()).as_ref())
+                    .font(crate::theme::semibold(14.0)),
+            );
+            ui.add_space(6.0);
             if has_plot_choice(st.kind) {
                 crate::format::graph::plot_choice(ui, &mut st.center, &mut st.error);
             }
@@ -407,81 +426,144 @@ fn graph_options_and_preview(
             {
                 // Every replicate is plotted: aligned on its X, or side by side.
                 ui.horizontal(|ui| {
-                    ui.label(egui::RichText::new("Plot:").strong());
-                    ui.add_enabled(false, egui::Button::new("Each replicate"));
+                    ui.label(egui::RichText::new(tr("Plot:")).strong());
+                    ui.add_enabled(false, egui::Button::new(tr("Each replicate")));
                     crate::theme::combo_box("replicates_layout")
-                        .selected_text(if st.stagger { "Staggered" } else { "Aligned" })
+                        .selected_text(tr(if st.stagger { "Staggered" } else { "Aligned" }))
                         .show_ui(ui, |ui| {
-                            ui.selectable_value(&mut st.stagger, false, "Aligned");
-                            ui.selectable_value(&mut st.stagger, true, "Staggered");
+                            ui.selectable_value(&mut st.stagger, false, tr("Aligned"));
+                            ui.selectable_value(&mut st.stagger, true, tr("Staggered"));
                         });
                 });
             }
-            ui.add_space(4.0);
+            ui.add_space(6.0);
             ui.checkbox(
                 &mut st.set_default,
-                format!("Set as default for {} tables", table_kind.label()),
+                crate::i18n::tr_args("Set as default for {} tables", &[&tr(table_kind.label())]),
             );
         });
-        // Preview of the graph of these data, with the type chosen.
-        ui.vertical(|ui| {
-            ui.label(egui::RichText::new("Preview").strong());
-            let all: Vec<GraphKind> =
-                family_tabs.iter().flat_map(|(_, v)| v.iter().copied()).collect();
-            let pos = all.iter().position(|k| *k == st.kind).unwrap_or(0);
-            let kind_before = st.kind;
-            ui.horizontal(|ui| {
-                let step = |ui: &mut egui::Ui, label: &str, enabled: bool| {
-                    ui.add_enabled(
-                        enabled,
-                        egui::Button::new(egui::RichText::new(label).size(16.0))
-                            .min_size(egui::vec2(28.0, 28.0)),
-                    )
-                    .clicked()
-                };
-                if step(ui, "◀", pos > 0) {
+        graph_preview_column(ui, app, st, family_tabs);
+    });
+}
+
+/// Live graph preview card flanked by vertically centered previous/next stepping buttons.
+fn graph_preview_column(
+    ui: &mut egui::Ui,
+    app: &App,
+    st: &mut NewGraphState,
+    family_tabs: &[(&'static str, Vec<GraphKind>)],
+) {
+    let card_size = egui::vec2(326.0, 218.0);
+    let arrow_w = 28.0;
+    let gap = 8.0;
+    let row_w = arrow_w + gap + card_size.x + gap + arrow_w;
+    ui.vertical(|ui| {
+        ui.set_width(row_w);
+        let all: Vec<GraphKind> = family_tabs.iter().flat_map(|(_, v)| v.iter().copied()).collect();
+        let pos = all.iter().position(|k| *k == st.kind).unwrap_or(0);
+        let kind_before = st.kind;
+        // Align the header cleanly over the preview card (not over the left arrow).
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 0.0;
+            ui.add_space(arrow_w + gap);
+            ui.allocate_ui_with_layout(
+                egui::vec2(card_size.x, 16.0),
+                egui::Layout::left_to_right(egui::Align::Center),
+                |ui| {
+                    crate::theme::section_label(ui, "Preview");
+                    if !all.is_empty() {
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            ui.label(
+                                egui::RichText::new(format!("{} / {}", pos + 1, all.len()))
+                                    .small()
+                                    .weak(),
+                            );
+                        });
+                    }
+                },
+            );
+        });
+        ui.add_space(4.0);
+        // Fixed-height centered row so both stepping arrows sit dead-center beside the card.
+        ui.allocate_ui_with_layout(
+            egui::vec2(row_w, card_size.y),
+            egui::Layout::left_to_right(egui::Align::Center),
+            |ui| {
+                ui.spacing_mut().item_spacing.x = gap;
+                if preview_step_button(ui, crate::icons::Icon::ChevronLeft, arrow_w, pos > 0) {
                     st.kind = all[pos - 1];
                 }
-                let (rect, _) =
-                    ui.allocate_exact_size(egui::vec2(310.0, 215.0), egui::Sense::hover());
+                let (rect, _) = ui.allocate_exact_size(card_size, egui::Sense::hover());
                 let p = crate::theme::ui_palette(ui);
-                ui.painter().rect_filled(rect, 3.0, egui::Color32::WHITE);
-                ui.painter().rect_stroke(
-                    rect,
-                    3.0,
-                    egui::Stroke::new(0.7, p.border_strong),
-                    egui::StrokeKind::Inside,
-                );
-                if let Some(spec) = preview_spec(app, st) {
-                    let dl = variance_engine::render::graph::render_spec(
+                let dl = preview_spec(app, st).map(|spec| {
+                    variance_engine::render::graph::render_spec(
                         &app.session.project,
                         &spec,
                         RenderOptions::default(),
-                    );
-                    let inner = rect.shrink(8.0);
-                    let zoom = (inner.width() / dl.width.max(1.0))
-                        .min(inner.height() / dl.height.max(1.0));
-                    let size = egui::vec2(dl.width * zoom, dl.height * zoom);
-                    crate::paint::paint(
-                        &ui.painter().with_clip_rect(inner),
-                        &dl,
-                        inner.center() - size / 2.0,
-                        zoom,
-                        &[],
-                    );
+                    )
+                });
+                let bg = dl
+                    .as_ref()
+                    .and_then(|d| d.background)
+                    .map_or(egui::Color32::WHITE, crate::paint::c32);
+                ui.painter().rect_filled(rect, 4.0, bg);
+                ui.painter().rect_stroke(
+                    rect,
+                    4.0,
+                    egui::Stroke::new(1.0, p.border_strong),
+                    egui::StrokeKind::Inside,
+                );
+                if let Some(dl) = dl {
+                    thumbs::paint_fitted(ui.painter(), &dl, rect.shrink(12.0));
                 }
-                if step(ui, "▶", pos + 1 < all.len()) {
+                if preview_step_button(
+                    ui,
+                    crate::icons::Icon::ChevronRight,
+                    arrow_w,
+                    pos + 1 < all.len(),
+                ) {
                     st.kind = all[pos + 1];
                 }
-            });
-            // The arrows go from tab to tab: the tab of the type follows.
-            if st.kind != kind_before
-                && let Some(t) = family_tabs.iter().position(|(_, v)| v.contains(&st.kind))
-            {
-                st.tab = t;
-            }
-        });
+            },
+        );
+        // The arrows go from tab to tab: the tab of the type follows.
+        if st.kind != kind_before
+            && let Some(t) = family_tabs.iter().position(|(_, v)| v.contains(&st.kind))
+        {
+            st.tab = t;
+        }
     });
+}
+
+/// Square icon button stepping backward or forward through graph types in the preview row.
+fn preview_step_button(
+    ui: &mut egui::Ui,
+    icon: crate::icons::Icon,
+    side: f32,
+    enabled: bool,
+) -> bool {
+    let (rect, resp) = ui.allocate_exact_size(
+        egui::vec2(side, side),
+        if enabled { egui::Sense::click() } else { egui::Sense::hover() },
+    );
+    if ui.is_rect_visible(rect) {
+        let v = if enabled {
+            ui.style().interact(&resp)
+        } else {
+            &ui.style().visuals.widgets.noninteractive
+        };
+        ui.painter().rect(
+            rect,
+            v.corner_radius,
+            v.weak_bg_fill,
+            v.bg_stroke,
+            egui::StrokeKind::Inside,
+        );
+        let p = crate::theme::ui_palette(ui);
+        let ir = egui::Rect::from_center_size(rect.center(), egui::vec2(14.0, 14.0));
+        icon.paint(ui.painter(), ir, p, v.weak_bg_fill, enabled);
+    }
+    enabled && resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked()
 }
 
 /// Graph shown in the preview: the graph changed, or a new graph of the chosen data, with

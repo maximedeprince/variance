@@ -36,6 +36,8 @@ struct PaletteItem {
     icon: Icon,
     /// Primary title displayed on the left.
     title: String,
+    /// Whether `title` is a built-in UI label that should be localized (false for user sheet names).
+    translate_title: bool,
     /// Secondary category or description badge.
     subtitle: String,
     /// Optional keyboard shortcut hint shown on the right.
@@ -172,11 +174,7 @@ fn palette_list_and_footer(
                 .color(p.text_weak),
         );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            let count = if crate::i18n::is_french() {
-                format!("{} élément(s)", matches.len())
-            } else {
-                format!("{} item(s)", matches.len())
-            };
+            let count = crate::i18n::tr_args("{} item(s)", &[&matches.len()]);
             ui.label(egui::RichText::new(count).size(11.5).color(p.text_weak));
         });
     });
@@ -208,7 +206,11 @@ fn draw_palette_row(
     item.icon.paint(ui.painter(), icon_rect, p, bg, true);
 
     let title_color = if selected { p.accent } else { p.text };
-    let title_text = crate::i18n::tr(&item.title).into_owned();
+    let title_text = if item.translate_title {
+        crate::i18n::tr(&item.title).into_owned()
+    } else {
+        item.title.clone()
+    };
     let title_galley = ui.painter().layout_no_wrap(
         title_text,
         if selected { crate::theme::semibold(12.5) } else { egui::FontId::proportional(12.5) },
@@ -257,6 +259,7 @@ fn collect_items(app: &App) -> Vec<PaletteItem> {
         items.push(PaletteItem {
             icon,
             title: title.into(),
+            translate_title: true,
             subtitle: subtitle.into(),
             shortcut,
             cmd,
@@ -332,6 +335,7 @@ fn append_sheets_and_analyses(app: &App, items: &mut Vec<PaletteItem>) {
         items.push(PaletteItem {
             icon: icons::sheet_icon(sk),
             title: sheet.name.clone(),
+            translate_title: false,
             subtitle: format!("Go to {}", sk.section()),
             shortcut: "",
             cmd: Cmd::Goto(sheet.id),
@@ -356,6 +360,7 @@ fn append_sheets_and_analyses(app: &App, items: &mut Vec<PaletteItem>) {
             items.push(PaletteItem {
                 icon: family_icon(def.family),
                 title: def.name.into(),
+                translate_title: true,
                 subtitle: format!("Analyze · {}", def.family.label()),
                 shortcut: "",
                 cmd: Cmd::RunAnalysis(def.id),
@@ -394,7 +399,11 @@ fn filter_items(items: &[PaletteItem], query: &str) -> Vec<usize> {
         .filter_map(|(i, it)| {
             let mut best = score_pair(q, &it.title, &it.subtitle);
             if fr {
-                let tr_title = crate::i18n::tr(&it.title);
+                let tr_title = if it.translate_title {
+                    crate::i18n::tr(&it.title)
+                } else {
+                    std::borrow::Cow::Borrowed(it.title.as_str())
+                };
                 let tr_sub = crate::i18n::tr(&it.subtitle);
                 let tr_score = score_pair(q, tr_title.as_ref(), tr_sub.as_ref());
                 best = match (best, tr_score) {
@@ -479,5 +488,36 @@ mod tests {
         assert!(prefix > substr);
         assert!(substr > subseq);
         assert!(fuzzy_score("zzz", "ANOVA").is_none());
+    }
+
+    #[test]
+    fn user_sheet_names_are_not_translated_in_french_mode() {
+        let sheet_item = PaletteItem {
+            icon: Icon::ResultsSheet,
+            title: "Results".into(),
+            translate_title: false,
+            subtitle: "Go to Results".into(),
+            shortcut: "",
+            cmd: Cmd::Goto(variance_engine::core::SheetId(1)),
+            priority: 0,
+        };
+        let cmd_item = PaletteItem {
+            icon: Icon::File,
+            title: "Copy Methods Paragraph".into(),
+            translate_title: true,
+            subtitle: "Results".into(),
+            shortcut: "",
+            cmd: Cmd::CopyMethods,
+            priority: 1,
+        };
+        let items = [sheet_item, cmd_item];
+        crate::i18n::set_french(true);
+        // Searching for the French command matches the command item, not by mangling the sheet name.
+        let m = filter_items(&items, "paragraphe");
+        assert_eq!(m, vec![1]);
+        // Searching for the literal user sheet name finds the sheet.
+        let s = filter_items(&items, "Results");
+        assert_eq!(s[0], 0);
+        crate::i18n::set_french(false);
     }
 }

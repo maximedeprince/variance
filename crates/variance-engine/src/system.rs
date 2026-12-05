@@ -204,8 +204,9 @@ pub fn register_extension() -> crate::EngineResult<()> {
 
 /// Whether the operating system's regional format uses a comma as decimal separator.
 ///
-/// Queried once and cached for the lifetime of the process. Under `cfg!(test)` this always
-/// returns `false` so unit tests stay deterministic regardless of the host locale.
+/// Queried once and cached for the lifetime of the process. Inside `variance-engine`'s own unit
+/// tests (`cfg!(test)`), this returns `false` so unit tests stay deterministic regardless of the
+/// host locale (downstream crates running their own tests must guard if they need determinism).
 #[must_use]
 pub fn decimal_comma() -> bool {
     static COMMA: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
@@ -294,8 +295,9 @@ fn parse_macos_icu_decimal(stdout: &str) -> Option<bool> {
 
 /// Whether the operating system's primary display language is French.
 ///
-/// Queried once and cached for the lifetime of the process. Under `cfg!(test)` this always
-/// returns `false` (English) so unit and UI tests stay deterministic regardless of host locale.
+/// Queried once and cached for the lifetime of the process. Inside `variance-engine`'s own unit
+/// tests (`cfg!(test)`), this returns `false` (English); downstream test suites (such as `variance`
+/// UI tests) must guard on their own `cfg!(test)` when deterministic English is required.
 #[must_use]
 pub fn system_language_is_french() -> bool {
     static FRENCH: std::sync::OnceLock<bool> = std::sync::OnceLock::new();

@@ -97,7 +97,8 @@ impl App {
                 }
             }
             None => self.status(
-                "No analysis here: open a results sheet (or a graph of results) to                          change its parameters, or analyze these data first",
+                "No analysis here: open a results sheet (or a graph of results) to change its \
+                 parameters, or analyze these data first",
             ),
         }
     }

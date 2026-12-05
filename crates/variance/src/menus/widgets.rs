@@ -124,6 +124,30 @@ pub(crate) fn empty_hint(ui: &mut egui::Ui, text: &str) {
     }
 }
 
+/// Renders a quiet uppercase section header inside a popup menu.
+pub(crate) fn section_header(ui: &mut egui::Ui, text: &str) {
+    let p = theme::ui_palette(ui);
+    let shown = crate::i18n::tr(text).to_uppercase();
+    let mut job = egui::text::LayoutJob::default();
+    job.append(
+        &shown,
+        0.0,
+        egui::TextFormat {
+            font_id: theme::semibold(10.0),
+            color: p.text_weak,
+            extra_letter_spacing: 0.7,
+            ..Default::default()
+        },
+    );
+    let galley = ui.painter().layout_job(job);
+    let w = (PAD_X + 2.0 + galley.size().x + RIGHT_PAD).max(MIN_ROW_W);
+    let (rect, _) = ui.allocate_at_least(vec2(w, 18.0), Sense::hover());
+    if ui.is_rect_visible(rect) {
+        let pos = pos2(rect.left() + PAD_X + 2.0, rect.center().y - galley.size().y / 2.0);
+        ui.painter().galley(pos, galley, p.text_weak);
+    }
+}
+
 /// Renders an interactive menu row that closes the popup and returns `true` when clicked.
 pub(crate) fn action_row(
     ui: &mut egui::Ui,
@@ -150,8 +174,9 @@ pub(crate) fn action_row_with_tip(
     tip: &str,
 ) -> bool {
     let trailing = if shortcut.is_empty() { Trailing::None } else { Trailing::Shortcut(shortcut) };
-    let clicked =
-        menu_row(ui, enabled, leading, label, trailing, false).on_hover_text(tip).clicked();
+    let clicked = menu_row(ui, enabled, leading, label, trailing, false)
+        .on_hover_text(crate::i18n::tr(tip))
+        .clicked();
     if clicked {
         ui.close();
     }

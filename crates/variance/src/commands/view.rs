@@ -115,23 +115,14 @@ impl App {
             Cmd::SetTheme(theme) => {
                 self.session.prefs.theme = theme;
                 crate::prefs_store::save(&self.session.prefs);
+                ctx.request_repaint();
             }
             Cmd::SetLanguage(language) => {
                 self.session.prefs.language = language;
-                crate::i18n::sync(language);
-                match language {
-                    variance_engine::core::prefs::Language::English => {
-                        self.session.prefs.guide_english = true;
-                    }
-                    variance_engine::core::prefs::Language::French => {
-                        self.session.prefs.guide_english = false;
-                    }
-                    variance_engine::core::prefs::Language::System => {
-                        self.session.prefs.guide_english =
-                            !variance_engine::system::system_language_is_french();
-                    }
-                }
+                crate::i18n::sync(&self.session.prefs);
+                self.session.prefs.guide_english = !crate::i18n::is_french();
                 crate::prefs_store::save(&self.session.prefs);
+                ctx.request_repaint();
             }
             Cmd::ExpandFolders(open) => self.ui.folders_open = Some(open),
             Cmd::ToggleCombinedFolder => {

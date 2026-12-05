@@ -4,6 +4,7 @@
 use super::window;
 use crate::app::App;
 use crate::commands::Cmd;
+use crate::i18n::tr;
 use eframe::egui;
 use variance_engine::analysis::registry;
 use variance_engine::core::graph::Annotation;
@@ -44,19 +45,28 @@ pub(super) fn about(ctx: &egui::Context) -> bool {
     let mut open = true;
     window("About Variance").open(&mut open).show(ctx, |ui| {
         ui.heading(format!("Variance {}", variance_engine::core::APP_VERSION));
-        ui.label("Biostatistics, curve fitting and scientific graphing.");
-        ui.label(format!(
+        ui.label(tr("Biostatistics, curve fitting and scientific graphing."));
+        ui.label(crate::i18n::tr_args(
             "{} analyses · {} equations in the library",
-            registry().len(),
-            variance_engine::analysis::equations::LIBRARY.len()
+            &[&registry().len(), &variance_engine::analysis::equations::LIBRARY.len()],
         ));
-        ui.label("Written in Rust.");
+        ui.label(tr("Written in Rust."));
+        ui.add_space(6.0);
+        ui.horizontal(|ui| {
+            ui.label(tr("Zenodo DOI:"));
+            if ui.link(variance_engine::core::CONCEPT_DOI).clicked() {
+                let _ = variance_engine::system::open(variance_engine::core::CONCEPT_DOI_URL);
+            }
+            if ui.small_button(tr("Copy DOI").as_ref()).clicked() {
+                ui.ctx().copy_text(variance_engine::core::CONCEPT_DOI_URL.to_string());
+            }
+        });
         ui.add_space(6.0);
         ui.label(
-            "© 2026 Variance contributors. Free software under the GNU General Public License v3.0 or later.",
+            tr("© 2026 Variance contributors. Free software under the GNU General Public License v3.0 or later."),
         );
         ui.label(
-            "It includes open-source components whose licenses are listed in THIRD-PARTY-LICENSES.html, distributed with the program.",
+            tr("It includes open-source components whose licenses are listed in THIRD-PARTY-LICENSES.html, distributed with the program."),
         );
     });
     open
@@ -114,11 +124,11 @@ pub(super) fn shortcuts(ctx: &egui::Context) -> bool {
         egui::Grid::new("sc").striped(true).show(ui, |ui| {
             for (k, d) in list {
                 if d.is_empty() {
-                    ui.strong(k);
+                    ui.strong(tr(k));
                 } else {
-                    ui.monospace(k);
+                    ui.monospace(tr(k));
                 }
-                ui.label(d);
+                ui.label(tr(d));
                 ui.end_row();
             }
         });
@@ -162,7 +172,7 @@ pub(super) fn reorder(ctx: &egui::Context, app: &mut App, kind: &mut SheetKind) 
     window("Reorder Sheets").default_width(380.0).open(&mut open).show(ctx, |ui| {
         ui.horizontal(|ui| {
             for k in SheetKind::ALL {
-                ui.selectable_value(kind, k, k.section());
+                ui.selectable_value(kind, k, crate::i18n::section_name(k));
             }
         });
         ui.separator();
@@ -175,21 +185,21 @@ pub(super) fn reorder(ctx: &egui::Context, app: &mut App, kind: &mut SheetKind) 
                 ui.horizontal(|ui| {
                     if ui
                         .add_enabled(i > 0, egui::Button::new("⏶").small())
-                        .on_hover_text("Move up")
+                        .on_hover_text(tr("Move up"))
                         .clicked()
                     {
                         action = Some((*id, -1));
                     }
                     if ui
                         .add_enabled(i + 1 < ids.len(), egui::Button::new("⏷").small())
-                        .on_hover_text("Move down")
+                        .on_hover_text(tr("Move down"))
                         .clicked()
                     {
                         action = Some((*id, 1));
                     }
                     if ui
                         .add_enabled(i > 0, egui::Button::new("⏫").small())
-                        .on_hover_text("Move to top")
+                        .on_hover_text(tr("Move to top"))
                         .clicked()
                     {
                         action = Some((*id, -(i as i32)));
@@ -204,7 +214,7 @@ pub(super) fn reorder(ctx: &egui::Context, app: &mut App, kind: &mut SheetKind) 
             app.status(e.to_string());
         }
         ui.separator();
-        close = ui.button("Close").clicked();
+        close = ui.button(tr("Close").as_ref()).clicked();
     });
     open && !close
 }
@@ -214,12 +224,12 @@ pub(super) fn confirm(ctx: &egui::Context, app: &mut App, st: &mut ConfirmState)
     let mut open = true;
     let mut close = false;
     window(&st.title).open(&mut open).show(ctx, |ui| {
-        ui.label(&st.message);
+        ui.label(tr(&st.message).as_ref());
         ui.horizontal(|ui| {
             let quitting = st.on_yes.iter().any(|c| {
                 matches!(c, Cmd::Quit | Cmd::NewProject | Cmd::DemoProject | Cmd::OpenPath(_))
             });
-            if quitting && ui.button("Save").clicked() {
+            if quitting && ui.button(tr("Save").as_ref()).clicked() {
                 app.cmd(Cmd::Save);
                 // Issued again after saving: they go ahead once the project is saved, or
                 // ask again if saving was cancelled.
@@ -228,7 +238,7 @@ pub(super) fn confirm(ctx: &egui::Context, app: &mut App, st: &mut ConfirmState)
                 }
                 close = true;
             }
-            if ui.button(if quitting { "Discard" } else { "Yes" }).clicked() {
+            if ui.button(tr(if quitting { "Discard" } else { "Yes" }).as_ref()).clicked() {
                 for c in st.on_yes.drain(..) {
                     if c == Cmd::Quit {
                         app.ui.quit_confirmed = true;
@@ -240,7 +250,7 @@ pub(super) fn confirm(ctx: &egui::Context, app: &mut App, st: &mut ConfirmState)
                 }
                 close = true;
             }
-            if ui.button("Cancel").clicked() {
+            if ui.button(tr("Cancel").as_ref()).clicked() {
                 close = true;
             }
         });
@@ -254,18 +264,23 @@ pub(super) fn find(ctx: &egui::Context, app: &mut App, st: &mut FindState) -> bo
     window("Find").default_width(420.0).open(&mut open).show(ctx, |ui| {
         ui.horizontal(|ui| {
             let r = ui.text_edit_singleline(&mut st.query);
-            if (ui.button("Find").clicked()
+            if (ui.button(tr("Find").as_ref()).clicked()
                 || (r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter))))
                 && !st.query.is_empty()
             {
                 let q = st.query.to_lowercase();
                 st.results = find_in_project(app, &q);
                 if st.results.is_empty() {
-                    app.status(format!("\u{201c}{}\u{201d} was not found", st.query));
+                    app.status(crate::i18n::tr_args(
+                        "\u{201c}{}\u{201d} was not found",
+                        &[&st.query],
+                    ));
                 }
             }
         });
-        ui.label(egui::RichText::new(format!("{} result(s)", st.results.len())).weak());
+        ui.label(
+            egui::RichText::new(crate::i18n::tr_args("{} result(s)", &[&st.results.len()])).weak(),
+        );
         egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| {
             for hit in &st.results {
                 if ui.link(&hit.label).clicked() {
@@ -299,14 +314,18 @@ fn find_in_project(app: &App, q: &str) -> Vec<FindHit> {
     let has = |s: &str| s.to_lowercase().contains(q);
     for s in &app.session.project.sheets {
         if has(&s.name) {
-            out.push(FindHit { sheet: s.id, label: format!("{}: sheet name", s.name), cell: None });
+            out.push(FindHit {
+                sheet: s.id,
+                label: crate::i18n::tr_args("{}: sheet name", &[&s.name]),
+                cell: None,
+            });
         }
         if let Some(t) = s.as_table() {
             for (i, d) in t.datasets.iter().enumerate() {
                 if has(&d.title) {
                     out.push(FindHit {
                         sheet: s.id,
-                        label: format!("{}: data set {}", s.name, i + 1),
+                        label: crate::i18n::tr_args("{}: data set {}", &[&s.name, &(i + 1)]),
                         cell: Some((0, GridCol::Y(i, 0))),
                     });
                 }
@@ -319,7 +338,7 @@ fn find_in_project(app: &App, q: &str) -> Vec<FindHit> {
                     };
                     if !text.is_empty() && has(&text) {
                         let what = match col {
-                            GridCol::RowTitle => "row label".to_string(),
+                            GridCol::RowTitle => tr("row label").into_owned(),
                             GridCol::X | GridCol::XError => "X".to_string(),
                             GridCol::Y(d, _) => {
                                 t.datasets.get(d).map_or_else(String::new, |x| x.title.clone())
@@ -327,7 +346,10 @@ fn find_in_project(app: &App, q: &str) -> Vec<FindHit> {
                         };
                         out.push(FindHit {
                             sheet: s.id,
-                            label: format!("{}: row {}, {what}: {text}", s.name, r + 1),
+                            label: crate::i18n::tr_args(
+                                "{}: row {}, {}: {}",
+                                &[&s.name, &(r + 1), &what, &text],
+                            ),
                             cell: Some((r, col)),
                         });
                     }
@@ -337,7 +359,11 @@ fn find_in_project(app: &App, q: &str) -> Vec<FindHit> {
         if let Some(i) = s.as_info()
             && (has(&i.notes) || i.constants.iter().any(|c| has(&c.name) || has(&c.value)))
         {
-            out.push(FindHit { sheet: s.id, label: format!("{}: info", s.name), cell: None });
+            out.push(FindHit {
+                sheet: s.id,
+                label: crate::i18n::tr_args("{}: info", &[&s.name]),
+                cell: None,
+            });
         }
         if let Some(g) = s.as_graph() {
             let texts = [&g.title, &g.x_axis.title, &g.y_axis.title, &g.y2_axis.title];
@@ -348,7 +374,7 @@ fn find_in_project(app: &App, q: &str) -> Vec<FindHit> {
             {
                 out.push(FindHit {
                     sheet: s.id,
-                    label: format!("{}: graph text", s.name),
+                    label: crate::i18n::tr_args("{}: graph text", &[&s.name]),
                     cell: None,
                 });
             }
@@ -363,7 +389,7 @@ fn find_in_project(app: &App, q: &str) -> Vec<FindHit> {
             if found {
                 out.push(FindHit {
                     sheet: s.id,
-                    label: format!("{}: results", s.name),
+                    label: crate::i18n::tr_args("{}: results", &[&s.name]),
                     cell: None,
                 });
             }

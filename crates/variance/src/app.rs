@@ -2,6 +2,7 @@
 
 use crate::commands::Cmd;
 use crate::dialogs::Dialog;
+use crate::i18n::tr;
 use crate::icons::{self, Icon};
 use crate::objects::{ObjectOp, TextStyle};
 use crate::views::gallery::GalleryScope;
@@ -275,7 +276,7 @@ impl App {
             }
         }
         app.apply_theme(ctx);
-        crate::i18n::sync(app.session.prefs.language);
+        crate::i18n::sync(&app.session.prefs);
         app
     }
 
@@ -350,8 +351,12 @@ impl App {
     }
 
     /// Shows a message in the status bar (and in the log file with the extended log).
+    ///
+    /// A fixed English message is shown in the interface language; a message built from parts
+    /// is translated by its caller with [`crate::i18n::tr_args`].
     pub fn status(&mut self, msg: impl Into<String>) {
-        self.ui.status = msg.into();
+        let msg = msg.into();
+        self.ui.status = tr(&msg).into_owned();
         if self.session.prefs.extended_log {
             prefs_store::log(&self.ui.status);
         }
@@ -379,7 +384,7 @@ impl App {
         if std::mem::take(&mut self.ui.scripts_allowed) {
             let log = self.session.run_automatic_scripts(variance_engine::ScriptTrigger::Close);
             if let Some(last) = log.last() {
-                self.status(format!("Project scripts: {last}"));
+                self.status(crate::i18n::tr_args("Project scripts: {}", &[&last]));
             }
         }
         self.discard_backup();
@@ -547,8 +552,8 @@ impl App {
         }
         self.ui.last_autosave = Instant::now();
         match self.session.autosave(&prefs_store::autosave_dir()) {
-            Ok(p) => self.status(format!("Backup saved: {}", p.display())),
-            Err(e) => self.status(format!("Automatic backup failed: {e}")),
+            Ok(p) => self.status(crate::i18n::tr_args("Backup saved: {}", &[&p.display()])),
+            Err(e) => self.status(crate::i18n::tr_args("Automatic backup failed: {}", &[&e])),
         }
     }
 
@@ -580,15 +585,15 @@ impl App {
                 ui.centered_and_justified(|ui| {
                     ui.vertical_centered(|ui| {
                         ui.heading("Variance");
-                        ui.label("Biostatistics and scientific graphing");
+                        ui.label(tr("Biostatistics and scientific graphing"));
                         ui.add_space(12.0);
-                        if ui.button("New table…").clicked() {
+                        if ui.button(tr("New table…")).clicked() {
                             self.cmd(Cmd::NewTableDialog);
                         }
-                        if ui.button("Open a project…").clicked() {
+                        if ui.button(tr("Open a project…")).clicked() {
                             self.cmd(Cmd::Open);
                         }
-                        if ui.button("Open the demonstration project").clicked() {
+                        if ui.button(tr("Open the demonstration project")).clicked() {
                             self.cmd(Cmd::DemoProject);
                         }
                     });
@@ -606,7 +611,9 @@ impl App {
             self.status_sheet_summary(ui, p);
             if !self.ui.status.is_empty() {
                 ui.label(egui::RichText::new("│").size(11.5).color(p.border_strong));
-                ui.label(egui::RichText::new(self.ui.status.clone()).size(11.5).color(p.text_weak));
+                ui.label(
+                    egui::RichText::new(tr(&self.ui.status).as_ref()).size(11.5).color(p.text_weak),
+                );
             }
             self.status_zoom(ui, p);
         });
@@ -638,7 +645,6 @@ impl App {
 
     /// Sheet-navigation buttons, section jump icons, sheet chooser, and linked-sheet menu.
     fn status_navigation(&mut self, ui: &mut egui::Ui, p: &'static theme::Palette) {
-        let tr = crate::i18n::tr;
         if Self::status_icon_button(
             ui,
             p,
@@ -677,11 +683,8 @@ impl App {
                 bg,
                 !self.session.sheets(kind).is_empty(),
             );
-            let tip = if crate::i18n::is_french() {
-                format!("Aller à la section {}", crate::i18n::section_name(kind))
-            } else {
-                format!("Go to the {} section", kind.section())
-            };
+            let tip =
+                crate::i18n::tr_args("Go to the {} section", &[&crate::i18n::section_name(kind)]);
             if resp.on_hover_text(tip).clicked() {
                 self.cmd(Cmd::GotoSection(kind));
             }
@@ -737,8 +740,7 @@ impl App {
             })
             .inner
             .on_hover_text(
-                crate::i18n::tr("Go to a linked sheet (its data, analyses, graphs, layouts)")
-                    .as_ref(),
+                tr("Go to a linked sheet (its data, analyses, graphs, layouts)").as_ref(),
             );
         egui::Popup::menu(&r).show(|ui| {
             menus::widgets::style_menu(ui);
@@ -762,7 +764,6 @@ impl App {
     /// Active sheet icon, cursor coordinates, status badges, and attachment shortcut.
     fn status_sheet_summary(&mut self, ui: &mut egui::Ui, p: &'static theme::Palette) {
         let Some((id, kind)) = self.current() else { return };
-        let tr = crate::i18n::tr;
         let small = |t: String| egui::RichText::new(t).size(11.5);
         let badge = |ui: &mut egui::Ui, text: &str, color: egui::Color32| {
             ui.label(egui::RichText::new(text).size(11.0).color(color).strong());
@@ -772,15 +773,10 @@ impl App {
         let name = sheet.map_or_else(String::new, |s| s.name.clone());
         ui.label(small(format!("{}  ·  {name}", crate::i18n::section_name(kind))).color(p.text));
         if let Some(t) = sheet.and_then(|s| s.as_table()) {
-            let rows_txt = if crate::i18n::is_french() {
-                format!(
-                    "{}  ·  {} lignes utilisées",
-                    table_view::cursor_label(self, t),
-                    t.used_rows()
-                )
-            } else {
-                format!("{}  ·  {} rows used", table_view::cursor_label(self, t), t.used_rows())
-            };
+            let rows_txt = crate::i18n::tr_args(
+                "{}  ·  {} rows used",
+                &[&table_view::cursor_label(self, t), &t.used_rows()],
+            );
             ui.label(small(rows_txt).color(p.text_weak));
             if t.link.is_some() {
                 badge(ui, tr("LINKED").as_ref(), p.green);
@@ -795,11 +791,7 @@ impl App {
         let attached = self.session.project.attachments.iter().filter(|a| a.sheet == id).count();
         if attached > 0 {
             let r = icons::show(ui, Icon::Attach, 14.0).interact(egui::Sense::click());
-            let tip = if crate::i18n::is_french() {
-                format!("{attached} pièce(s) jointe(s) et mémo(s) vocal(aux)")
-            } else {
-                format!("{attached} attached file(s) and voice memo(s)")
-            };
+            let tip = crate::i18n::tr_args("{} attached file(s) and voice memo(s)", &[&attached]);
             if r.on_hover_text(tip).clicked() {
                 self.cmd(Cmd::AttachFile);
             }
@@ -808,7 +800,6 @@ impl App {
 
     /// Right-aligned zoom percentage, slider, and +/- buttons for graph and layout views.
     fn status_zoom(&mut self, ui: &mut egui::Ui, p: &'static theme::Palette) {
-        let tr = crate::i18n::tr;
         let canvas = matches!(self.current(), Some((_, SheetKind::Graph | SheetKind::Layout)));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.add_enabled_ui(canvas, |ui| {
@@ -843,7 +834,6 @@ impl App {
 
     /// Sheet chooser of the second pane.
     fn second_pane(&mut self, ui: &mut egui::Ui) {
-        let tr = crate::i18n::tr;
         ui.horizontal(|ui| {
             let name = self
                 .ui
@@ -989,7 +979,7 @@ impl App {
             painter.text(
                 box_rect.center(),
                 egui::Align2::CENTER_CENTER,
-                crate::i18n::tr("Drop file to open or import"),
+                tr("Drop file to open or import"),
                 theme::semibold(15.0),
                 p.text,
             );
@@ -1003,7 +993,7 @@ impl App {
 
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        crate::i18n::sync(self.session.prefs.language);
+        crate::i18n::sync(&self.session.prefs);
         self.apply_theme(ctx);
         theme::remember_screen(ctx);
         // Tooltips can be turned off (View preferences).

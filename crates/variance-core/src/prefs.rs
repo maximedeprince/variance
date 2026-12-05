@@ -277,7 +277,7 @@ impl Default for Preferences {
             suppressed_alerts: Vec::new(),
             recent_analyses: Vec::new(),
             analysis_defaults: Vec::new(),
-            guide_english: false,
+            guide_english: true,
             r_script_french: false,
             python_script_french: false,
             script_folder: String::new(),

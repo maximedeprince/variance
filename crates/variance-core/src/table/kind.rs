@@ -236,3 +236,23 @@ pub enum VariableType {
     /// Row label (not analysed).
     Label,
 }
+
+impl VariableType {
+    /// All types.
+    pub const ALL: [VariableType; 4] = [
+        VariableType::Auto,
+        VariableType::Continuous,
+        VariableType::Categorical,
+        VariableType::Label,
+    ];
+
+    /// Display name.
+    pub fn label(self) -> &'static str {
+        match self {
+            VariableType::Auto => "Auto",
+            VariableType::Continuous => "Continuous",
+            VariableType::Categorical => "Categorical",
+            VariableType::Label => "Label",
+        }
+    }
+}

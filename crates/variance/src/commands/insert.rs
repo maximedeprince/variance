@@ -421,7 +421,12 @@ impl App {
                 {
                     let r = self.session.import_info(id, &p);
                     self.done(r, |(n, notes)| {
-                        format!("{n} constant(s){} imported", if notes { " and notes" } else { "" })
+                        let tpl = if notes {
+                            "{} constant(s) and notes imported"
+                        } else {
+                            "{} constant(s) imported"
+                        };
+                        crate::i18n::tr_args(tpl, &[&n])
                     });
                 }
             }

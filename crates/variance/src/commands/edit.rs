@@ -116,7 +116,7 @@ impl App {
         };
         let comma = self.session.decimal_comma();
         ctx.copy_text(crate::app::decimal_text(&text, comma));
-        self.status(format!("\u{201c}{what}\u{201d} copied to the clipboard"));
+        self.status(crate::i18n::tr_args("\u{201c}{}\u{201d} copied to the clipboard", &[&what]));
     }
 
     /// Copies a manuscript-ready *Statistical Analysis / Methods* paragraph for the active
@@ -214,9 +214,9 @@ impl App {
                     let fam: Vec<SheetId> = self.session.project.family(id).into_iter().collect();
                     self.ui.dialog = Dialog::Confirm(dialogs::ConfirmState {
                         title: "Delete linked sheets".into(),
-                        message: format!(
+                        message: crate::i18n::tr_args(
                             "Delete these {} linked sheets (data, analyses, graphs, layouts)?",
-                            fam.len()
+                            &[&fam.len()],
                         ),
                         on_yes: vec![Cmd::DeleteSheetsNow(fam)],
                     });
@@ -288,9 +288,9 @@ impl App {
         if ids.len() > 1 {
             self.ui.dialog = Dialog::Confirm(dialogs::ConfirmState {
                 title: "Delete sheets".into(),
-                message: format!(
+                message: crate::i18n::tr_args(
                     "Delete the {} selected sheets? Analyses using them will become orphaned.",
-                    ids.len()
+                    &[&ids.len()],
                 ),
                 on_yes: vec![Cmd::DeleteSheetsNow(ids)],
             });
@@ -299,7 +299,10 @@ impl App {
             let name = self.session.project.sheet(id).map_or_else(String::new, |s| s.name.clone());
             self.ui.dialog = Dialog::Confirm(dialogs::ConfirmState {
                 title: "Delete sheet".into(),
-                message: format!("Delete '{name}'? Analyses using it will become orphaned."),
+                message: crate::i18n::tr_args(
+                    "Delete '{}'? Analyses using it will become orphaned.",
+                    &[&name],
+                ),
                 on_yes: vec![Cmd::DeleteSheetsNow(vec![id])],
             });
         }
@@ -384,7 +387,7 @@ impl App {
             if cut {
                 crate::objects::apply(self, crate::objects::ObjectOp::Delete);
             }
-            self.status(format!("{n} object(s) copied"));
+            self.status(crate::i18n::tr_args("{} object(s) copied", &[&n]));
         } else if let Some(g) = item_graph {
             self.copy_sheet_picture(g);
             if cut {
@@ -432,7 +435,7 @@ impl App {
                     );
                 }
             }
-            Err(e) => self.status(format!("Clipboard unavailable: {e}")),
+            Err(e) => self.status(crate::i18n::tr_args("Clipboard unavailable: {}", &[&e])),
         }
     }
 
@@ -516,7 +519,7 @@ impl App {
         match arboard::Clipboard::new().and_then(|mut cb| cb.set_text(text)) {
             Ok(()) => self
                 .status("Sheet copied to the clipboard: paste it in a spreadsheet or a document"),
-            Err(e) => self.status(format!("Could not copy: {e}")),
+            Err(e) => self.status(crate::i18n::tr_args("Could not copy: {}", &[&e])),
         }
     }
 
@@ -552,7 +555,7 @@ impl App {
             Ok(()) => {
                 self.status("Graph copied to the clipboard as a picture: paste it in any document");
             }
-            Err(e) => self.status(format!("Could not copy the picture: {e}")),
+            Err(e) => self.status(crate::i18n::tr_args("Could not copy the picture: {}", &[&e])),
         }
     }
 }

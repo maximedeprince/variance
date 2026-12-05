@@ -6,6 +6,7 @@ use super::{
 };
 use crate::app::App;
 use crate::format::{auto_color, dash_combo, section};
+use crate::i18n::tr;
 use eframe::egui;
 use variance_engine::core::graph::{
     AreaPosition, DataSetFormat, ErrorBarStyle, ErrorDirection, GraphKind, LineShape, YAxisSide,
@@ -46,10 +47,10 @@ fn symbol_picker(ui: &mut egui::Ui, shape: &mut SymbolShape, filled: &mut bool, 
         egui::vec2(14.0, 14.0),
     );
     crate::theme::combo_chevron(ui, chev_rect, visuals, false);
-    let resp = resp.on_hover_text(format!(
+    let state = tr(if *filled { "filled" } else { "open" });
+    let resp = resp.on_hover_text(crate::i18n::tr_args(
         "{} ({}): click to choose",
-        shape.label(),
-        if *filled { "filled" } else { "open" }
+        &[&tr(shape.label()), &state],
     ));
     let accent = crate::theme::ui_palette(ui).accent;
     egui::Popup::menu(&resp).show(|ui| {
@@ -71,7 +72,8 @@ fn symbol_picker(ui: &mut egui::Ui, shape: &mut SymbolShape, filled: &mut bool, 
                         ui.painter().rect_filled(r, 3.0, accent.gamma_multiply(a as f32 / 255.0));
                     }
                     paint_symbol(ui.painter(), r.center(), s, fill, Color::BLACK, 11.0);
-                    let label = format!("{} ({})", s.label(), if fill { "filled" } else { "open" });
+                    let fstate = tr(if fill { "filled" } else { "open" });
+                    let label = format!("{} ({fstate})", tr(s.label()));
                     if cell.on_hover_text(label).clicked() {
                         *shape = s;
                         *filled = fill;
@@ -99,7 +101,7 @@ pub(super) fn appearance(ui: &mut egui::Ui, app: &mut App, st: &mut FormatGraphS
     let n = st.spec.datasets.len();
     let m = st.spec.curves.len();
     if n + m == 0 {
-        ui.label("This graph shows no data set: add some in the Plotted Data Sets tab.");
+        ui.label(tr("This graph shows no data set: add some in the Plotted Data Sets tab."));
         return;
     }
     if st.curve.is_some_and(|c| c >= m) || (n == 0 && st.curve.is_none()) {
@@ -151,10 +153,10 @@ fn dataset_selector_row(
     let entry = st.curve.map_or(st.current, |c| n + c);
     let mut pick: Option<usize> = None;
     ui.horizontal(|ui| {
-        ui.label(egui::RichText::new("Data set:").strong());
+        ui.label(egui::RichText::new(tr("Data set:")).strong());
         let label = match st.curve {
             Some(c) => curve_name(app, &st.spec, c),
-            None if st.global => "All data sets (Global)".to_string(),
+            None if st.global => tr("All data sets (Global)").into_owned(),
             None => set_name(app, &st.spec, st.current),
         };
         crate::theme::combo_box("fg_set").width(300.0).selected_text(label).show_ui(ui, |ui| {
@@ -166,7 +168,7 @@ fn dataset_selector_row(
             }
             if m > 0 {
                 ui.separator();
-                ui.label(egui::RichText::new("Fitted curves").weak());
+                ui.label(egui::RichText::new(tr("Fitted curves")).weak());
                 for c in 0..m {
                     let on = st.curve == Some(c);
                     if ui.selectable_label(on, curve_name(app, &st.spec, c)).clicked() {
@@ -175,15 +177,20 @@ fn dataset_selector_row(
                 }
             }
         });
-        if ui.add_enabled(entry > 0, egui::Button::new("<")).on_hover_text("Previous").clicked() {
+        if ui.add_enabled(entry > 0, egui::Button::new("<")).on_hover_text(tr("Previous")).clicked()
+        {
             pick = Some(entry - 1);
         }
-        if ui.add_enabled(entry + 1 < n + m, egui::Button::new(">")).on_hover_text("Next").clicked()
+        if ui
+            .add_enabled(entry + 1 < n + m, egui::Button::new(">"))
+            .on_hover_text(tr("Next"))
+            .clicked()
         {
             pick = Some(entry + 1);
         }
         ui.add_enabled_ui(st.curve.is_none(), |ui| {
-            ui.checkbox(&mut st.global, "Global").on_hover_text("Change all the data sets at once");
+            ui.checkbox(&mut st.global, "Global")
+                .on_hover_text(tr("Change all the data sets at once"));
         });
     });
     if let Some(e) = pick {
@@ -203,10 +210,10 @@ fn style_and_color_section(
     if crate::dialogs::has_plot_choice(kind) {
         plot_choice(ui, &mut st.spec.center, &mut st.spec.error_kind);
     } else {
-        ui.label(egui::RichText::new(kind.label()).weak());
+        ui.label(egui::RichText::new(tr(kind.label()).as_ref()).weak());
     }
     egui::Grid::new("fg_color").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
-        ui.label("Color:");
+        ui.label(tr("Color:"));
         auto_color(ui, &mut f.color, auto);
         ui.end_row();
     });
@@ -215,19 +222,19 @@ fn style_and_color_section(
 /// Symbol visibility, shape picker, size, border, and fill toggle.
 fn symbols_section(ui: &mut egui::Ui, f: &mut DataSetFormat, shown_color: Color) {
     section(ui, "Symbols");
-    ui.checkbox(&mut f.show_symbols, "Show symbols");
+    ui.checkbox(&mut f.show_symbols, tr("Show symbols"));
     ui.add_enabled_ui(f.show_symbols, |ui| {
         egui::Grid::new("fg_sym").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
-            ui.label("Shape:");
+            ui.label(tr("Shape:"));
             symbol_picker(ui, &mut f.symbol, &mut f.symbol_filled, shown_color);
-            ui.label("Size:");
+            ui.label(tr("Size:"));
             ui.add(
                 egui::DragValue::new(&mut f.symbol_size).range(0.0..=30.0).speed(0.2).suffix(" pt"),
             );
             ui.end_row();
-            ui.label("Border color:");
+            ui.label(tr("Border color:"));
             auto_color(ui, &mut f.symbol_border, shown_color);
-            ui.label("Border thickness:");
+            ui.label(tr("Border thickness:"));
             ui.add(
                 egui::DragValue::new(&mut f.symbol_border_width)
                     .range(0.0..=6.0)
@@ -235,8 +242,8 @@ fn symbols_section(ui: &mut egui::Ui, f: &mut DataSetFormat, shown_color: Color)
                     .suffix(" pt"),
             );
             ui.end_row();
-            ui.label("Fill:");
-            ui.checkbox(&mut f.symbol_filled, "Filled symbols");
+            ui.label(tr("Fill:"));
+            ui.checkbox(&mut f.symbol_filled, tr("Filled symbols"));
             ui.end_row();
         });
     });
@@ -263,19 +270,19 @@ fn bars_and_spikes_section(ui: &mut egui::Ui, kind: GraphKind, f: &mut DataSetFo
     if bars {
         section(ui, "Bars, spikes and areas");
         egui::Grid::new("fg_bars").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
-            ui.label("Fill color:");
+            ui.label(tr("Fill color:"));
             auto_color(ui, &mut f.fill, auto);
-            ui.label("Pattern:");
-            crate::theme::combo_box("fg_pattern").selected_text(f.pattern.label()).show_ui(
+            ui.label(tr("Pattern:"));
+            crate::theme::combo_box("fg_pattern").selected_text(tr(f.pattern.label())).show_ui(
                 ui,
                 |ui| {
                     for p in FillPattern::ALL {
-                        ui.selectable_value(&mut f.pattern, p, p.label());
+                        ui.selectable_value(&mut f.pattern, p, tr(p.label()));
                     }
                 },
             );
             ui.end_row();
-            ui.label("Border thickness:");
+            ui.label(tr("Border thickness:"));
             ui.add(
                 egui::DragValue::new(&mut f.border_width)
                     .range(0.0..=6.0)
@@ -290,7 +297,7 @@ fn bars_and_spikes_section(ui: &mut egui::Ui, kind: GraphKind, f: &mut DataSetFo
         // (its connecting line is hidden).
         section(ui, "Spikes");
         ui.horizontal(|ui| {
-            ui.label("Thickness:");
+            ui.label(tr("Thickness:"));
             ui.add(
                 egui::DragValue::new(&mut f.line.width).range(0.25..=20.0).speed(0.1).suffix(" pt"),
             );
@@ -301,14 +308,14 @@ fn bars_and_spikes_section(ui: &mut egui::Ui, kind: GraphKind, f: &mut DataSetFo
 /// Drop-line / spike baseline controls for XY graphs.
 fn droplines_section(ui: &mut egui::Ui, f: &mut DataSetFormat, shown_color: Color) {
     section(ui, "Bars, spikes and droplines");
-    ui.checkbox(&mut f.droplines.show, "Show bars, spikes or drop lines").on_hover_text(
+    ui.checkbox(&mut f.droplines.show, tr("Show bars, spikes or drop lines")).on_hover_text(tr(
         "A line from each point down (or up) to a baseline; wide ones look like bars",
-    );
+    ));
     ui.add_enabled_ui(f.droplines.show, |ui| {
         egui::Grid::new("fg_drop").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
-            ui.label("Color:");
+            ui.label(tr("Color:"));
             auto_color(ui, &mut f.droplines.color, shown_color);
-            ui.label("Width:");
+            ui.label(tr("Width:"));
             ui.add(
                 egui::DragValue::new(&mut f.droplines.width)
                     .range(0.25..=40.0)
@@ -316,9 +323,9 @@ fn droplines_section(ui: &mut egui::Ui, f: &mut DataSetFormat, shown_color: Colo
                     .suffix(" pt"),
             );
             ui.end_row();
-            ui.label("Pattern:");
+            ui.label(tr("Pattern:"));
             dash_combo(ui, "fg_drop_dash", &mut f.droplines.dash);
-            ui.label("Begin at Y =");
+            ui.label(tr("Begin at Y ="));
             ui.add(egui::DragValue::new(&mut f.droplines.baseline).speed(0.1));
             ui.end_row();
         });
@@ -328,43 +335,29 @@ fn droplines_section(ui: &mut egui::Ui, f: &mut DataSetFormat, shown_color: Colo
 /// Error-bar visibility, color, direction, style, and line thickness controls.
 fn error_bars_section(ui: &mut egui::Ui, f: &mut DataSetFormat, auto: Color) {
     section(ui, "Error bars");
-    ui.checkbox(&mut f.error_bars.show, "Show error bars");
+    ui.checkbox(&mut f.error_bars.show, tr("Show error bars"));
     ui.add_enabled_ui(f.error_bars.show, |ui| {
         egui::Grid::new("fg_err").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
-            ui.label("Color:");
+            ui.label(tr("Color:"));
             auto_color(ui, &mut f.error_bars.color, auto);
-            ui.label("Direction:");
+            ui.label(tr("Direction:"));
             crate::theme::combo_box("fg_edir")
-                .selected_text(match f.error_bars.direction {
-                    ErrorDirection::Both => "Both",
-                    ErrorDirection::Up => "Above",
-                    ErrorDirection::Down => "Below",
-                })
+                .selected_text(tr(f.error_bars.direction.label()))
                 .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut f.error_bars.direction, ErrorDirection::Both, "Both");
-                    ui.selectable_value(&mut f.error_bars.direction, ErrorDirection::Up, "Above");
-                    ui.selectable_value(&mut f.error_bars.direction, ErrorDirection::Down, "Below");
+                    for d in ErrorDirection::ALL {
+                        ui.selectable_value(&mut f.error_bars.direction, d, tr(d.label()));
+                    }
                 });
             ui.end_row();
-            ui.label("Style:");
+            ui.label(tr("Style:"));
             crate::theme::combo_box("fg_estyle")
-                .selected_text(match f.error_bars.style {
-                    ErrorBarStyle::TBar => "T bar",
-                    ErrorBarStyle::ShortT => "Short T bar",
-                    ErrorBarStyle::Line => "Line",
-                    ErrorBarStyle::Band => "Band",
-                })
+                .selected_text(tr(f.error_bars.style.label()))
                 .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut f.error_bars.style, ErrorBarStyle::TBar, "T bar");
-                    ui.selectable_value(
-                        &mut f.error_bars.style,
-                        ErrorBarStyle::ShortT,
-                        "Short T bar",
-                    );
-                    ui.selectable_value(&mut f.error_bars.style, ErrorBarStyle::Line, "Line");
-                    ui.selectable_value(&mut f.error_bars.style, ErrorBarStyle::Band, "Band");
+                    for s in ErrorBarStyle::ALL {
+                        ui.selectable_value(&mut f.error_bars.style, s, tr(s.label()));
+                    }
                 });
-            ui.label("Thickness:");
+            ui.label(tr("Thickness:"));
             ui.add(
                 egui::DragValue::new(&mut f.error_bars.width)
                     .range(0.25..=6.0)
@@ -386,13 +379,13 @@ fn connecting_line_section(
 ) -> Option<usize> {
     section(ui, "Connecting line or curve");
     let no_line = matches!(kind, GraphKind::XyBars | GraphKind::XySpikes);
-    ui.add_enabled(!no_line, egui::Checkbox::new(&mut f.line.show, "Connect the points"))
-        .on_disabled_hover_text("Bars and spikes graphs have no connecting line (Graph Type…)");
+    ui.add_enabled(!no_line, egui::Checkbox::new(&mut f.line.show, tr("Connect the points")))
+        .on_disabled_hover_text(tr("Bars and spikes graphs have no connecting line (Graph Type…)"));
     ui.add_enabled_ui(f.line.show && !no_line, |ui| {
         egui::Grid::new("fg_line").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
-            ui.label("Color:");
+            ui.label(tr("Color:"));
             auto_color(ui, &mut f.line.color, auto);
-            ui.label("Thickness:");
+            ui.label(tr("Thickness:"));
             ui.add(
                 egui::DragValue::new(&mut f.line.width)
                     .range(0.25..=10.0)
@@ -400,37 +393,30 @@ fn connecting_line_section(
                     .suffix(" pt"),
             );
             ui.end_row();
-            ui.label("Pattern:");
-            crate::theme::combo_box("fg_dash").selected_text(f.line.dash.label()).show_ui(
+            ui.label(tr("Pattern:"));
+            crate::theme::combo_box("fg_dash").selected_text(tr(f.line.dash.label())).show_ui(
                 ui,
                 |ui| {
                     for d in LineDash::ALL {
-                        ui.selectable_value(&mut f.line.dash, d, d.label());
+                        ui.selectable_value(&mut f.line.dash, d, tr(d.label()));
                     }
                 },
             );
-            ui.label("Style:");
-            crate::theme::combo_box("fg_lshape")
-                .selected_text(match f.line.shape {
-                    LineShape::Straight => "Straight",
-                    LineShape::Stepped => "Staircase",
-                    LineShape::HalfStepped => "Staircase in the middle",
-                })
-                .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut f.line.shape, LineShape::Straight, "Straight");
-                    ui.selectable_value(&mut f.line.shape, LineShape::Stepped, "Staircase");
-                    ui.selectable_value(
-                        &mut f.line.shape,
-                        LineShape::HalfStepped,
-                        "Staircase in the middle",
-                    );
-                });
+            ui.label(tr("Style:"));
+            crate::theme::combo_box("fg_lshape").selected_text(tr(f.line.shape.label())).show_ui(
+                ui,
+                |ui| {
+                    for sh in LineShape::ALL {
+                        ui.selectable_value(&mut f.line.shape, sh, tr(sh.label()));
+                    }
+                },
+            );
             ui.end_row();
         });
         if is_xy(kind) {
             ui.horizontal(|ui| {
-                ui.checkbox(&mut f.line.start_at_origin, "Line starts at the origin");
-                ui.checkbox(&mut f.line.gap_at_symbols, "Break lines around symbols");
+                ui.checkbox(&mut f.line.start_at_origin, tr("Line starts at the origin"));
+                ui.checkbox(&mut f.line.gap_at_symbols, tr("Break lines around symbols"));
             });
         }
     });
@@ -439,10 +425,12 @@ fn connecting_line_section(
         // The fitted curve is not the connecting line: it has its own format.
         ui.horizontal_wrapped(|ui| {
             ui.label(
-                egui::RichText::new("This data set also has a fitted curve, formatted on its own:")
-                    .weak(),
+                egui::RichText::new(tr(
+                    "This data set also has a fitted curve, formatted on its own:",
+                ))
+                .weak(),
             );
-            if ui.link("Format the fitted curve").clicked() {
+            if ui.link(tr("Format the fitted curve")).clicked() {
                 jump = Some(fitted[0]);
             }
         });
@@ -460,20 +448,20 @@ fn area_fill_section(
     section(ui, "Area fill");
     if kind == GraphKind::XyArea {
         egui::Grid::new("fg_area").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
-            ui.label("Fill color:");
+            ui.label(tr("Fill color:"));
             auto_color(ui, &mut f.fill, shown_color);
             ui.end_row();
         });
     } else {
-        ui.checkbox(&mut f.area.show, "Fill the area below the line");
+        ui.checkbox(&mut f.area.show, tr("Fill the area below the line"));
         ui.add_enabled_ui(f.area.show, |ui| {
             egui::Grid::new("fg_area").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
-                ui.label("Fill color:");
+                ui.label(tr("Fill color:"));
                 auto_color(ui, &mut f.area.color, shown_color.with_alpha(70));
-                ui.label("Position:");
+                ui.label(tr("Position:"));
                 ui.horizontal(|ui| {
-                    ui.radio_value(&mut f.area.position, AreaPosition::Below, "Below");
-                    ui.radio_value(&mut f.area.position, AreaPosition::Above, "Above");
+                    ui.radio_value(&mut f.area.position, AreaPosition::Below, tr("Below"));
+                    ui.radio_value(&mut f.area.position, AreaPosition::Above, tr("Above"));
                 });
                 ui.end_row();
             });
@@ -485,29 +473,29 @@ fn area_fill_section(
 fn additional_options_section(ui: &mut egui::Ui, st: &mut FormatGraphState, f: &mut DataSetFormat) {
     section(ui, "Additional options");
     egui::Grid::new("fg_more").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
-        ui.label("Plot data on:");
+        ui.label(tr("Plot data on:"));
         ui.horizontal(|ui| {
-            ui.radio_value(&mut f.axis, YAxisSide::Left, "Y axis");
-            ui.radio_value(&mut f.axis, YAxisSide::Right, "Second Y axis");
+            ui.radio_value(&mut f.axis, YAxisSide::Left, tr("Y axis"));
+            ui.radio_value(&mut f.axis, YAxisSide::Right, tr("Second Y axis"));
         });
         ui.end_row();
-        ui.label("Labels:");
-        ui.checkbox(&mut f.label_points, "Show the row label next to each point");
+        ui.label(tr("Labels:"));
+        ui.checkbox(&mut f.label_points, tr("Show the row label next to each point"));
         ui.end_row();
-        ui.label("Legend:");
-        ui.checkbox(&mut st.spec.legend.show, "Show the legend");
+        ui.label(tr("Legend:"));
+        ui.checkbox(&mut st.spec.legend.show, tr("Show the legend"));
         ui.end_row();
         if !st.global
             && let Some(d) = st.spec.datasets.get_mut(st.current)
         {
             ui.label("");
-            ui.checkbox(&mut d.in_legend, "Show this data set in the legend");
+            ui.checkbox(&mut d.in_legend, tr("Show this data set in the legend"));
             ui.end_row();
-            ui.label("Legend text:");
+            ui.label(tr("Legend text:"));
             ui.add_enabled(
                 d.in_legend,
                 egui::TextEdit::singleline(&mut d.legend_text)
-                    .hint_text("the title of the data set")
+                    .hint_text(tr("the title of the data set"))
                     .desired_width(260.0),
             );
             ui.end_row();
@@ -568,17 +556,20 @@ fn curve_appearance(ui: &mut egui::Ui, app: &mut App, st: &mut FormatGraphState,
     section(ui, "Fitted curve");
     ui.label(
         egui::RichText::new(match &set_label {
-            Some(s) => format!("Curve computed by the analysis \"{analysis}\" for {s}."),
-            None => format!("Curve computed by the analysis \"{analysis}\"."),
+            Some(s) => crate::i18n::tr_args(
+                "Curve computed by the analysis \"{}\" for {}.",
+                &[&analysis, s],
+            ),
+            None => crate::i18n::tr_args("Curve computed by the analysis \"{}\".", &[&analysis]),
         })
         .weak(),
     );
-    ui.checkbox(&mut pc.line.show, "Show the curve");
+    ui.checkbox(&mut pc.line.show, tr("Show the curve"));
     ui.add_enabled_ui(pc.line.show, |ui| {
         egui::Grid::new("fg_curve").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
-            ui.label("Color:");
+            ui.label(tr("Color:"));
             auto_color(ui, &mut pc.line.color, auto);
-            ui.label("Thickness:");
+            ui.label(tr("Thickness:"));
             ui.add(
                 egui::DragValue::new(&mut pc.line.width)
                     .range(0.25..=10.0)
@@ -586,17 +577,20 @@ fn curve_appearance(ui: &mut egui::Ui, app: &mut App, st: &mut FormatGraphState,
                     .suffix(" pt"),
             );
             ui.end_row();
-            ui.label("Pattern:");
+            ui.label(tr("Pattern:"));
             dash_combo(ui, "fg_curve_dash", &mut pc.line.dash);
             ui.end_row();
         });
     });
     section(ui, "Confidence band");
-    ui.add_enabled(has_band, egui::Checkbox::new(&mut pc.show_band, "Show the confidence band"))
-        .on_disabled_hover_text("The analysis computed no band for this curve");
+    ui.add_enabled(
+        has_band,
+        egui::Checkbox::new(&mut pc.show_band, tr("Show the confidence band")),
+    )
+    .on_disabled_hover_text(tr("The analysis computed no band for this curve"));
     if let (Some(i), Some(s)) = (set, set_label) {
         ui.add_space(8.0);
-        if ui.link(format!("Format the symbols and lines of {s}")).clicked() {
+        if ui.link(crate::i18n::tr_args("Format the symbols and lines of {}", &[&s])).clicked() {
             st.current = i;
             st.curve = None;
         }

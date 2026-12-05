@@ -594,6 +594,25 @@ pub fn menu_button(ui: &mut egui::Ui, icon: Icon, text: &str) -> egui::Response 
     button_inner(ui, icon, text, true)
 }
 
+/// Compact icon-only button that opens a popup menu, matching the height and frame of [`button`].
+pub fn icon_menu_button(ui: &mut egui::Ui, icon: Icon) -> egui::Response {
+    let pad = ui.spacing().button_padding;
+    let text_h = ui.text_style_height(&egui::TextStyle::Button);
+    let height = ui.spacing().interact_size.y.max(text_h + 2.0 * pad.y).max(16.0 + 2.0 * pad.y);
+    let width = (16.0 + 2.0 * pad.x).max(height);
+    let (rect, resp) = ui.allocate_exact_size(egui::vec2(width, height), egui::Sense::click());
+    if ui.is_rect_visible(rect) {
+        let popup_open = egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&resp));
+        let v =
+            if popup_open { &ui.style().visuals.widgets.open } else { ui.style().interact(&resp) };
+        ui.painter().rect(rect, v.corner_radius, v.weak_bg_fill, v.bg_stroke, StrokeKind::Inside);
+        let p = theme::ui_palette(ui);
+        let icon_rect = Rect::from_center_size(rect.center(), egui::vec2(16.0, 16.0));
+        icon.paint(ui.painter(), icon_rect, p, v.weak_bg_fill, ui.is_enabled());
+    }
+    resp
+}
+
 /// Shared implementation of [`button`] and [`menu_button`].
 fn button_inner(ui: &mut egui::Ui, icon: Icon, text: &str, menu: bool) -> egui::Response {
     let font = egui::TextStyle::Button.resolve(ui.style());

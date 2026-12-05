@@ -260,7 +260,7 @@ impl App {
                     let i = schemes.iter().position(|s| s.name == cur).unwrap_or(0) as i32;
                     let n = schemes.len() as i32;
                     let next = schemes[((i + delta) % n + n) as usize % n as usize].name.clone();
-                    self.status(format!("Palette: {next}"));
+                    self.status(crate::i18n::tr_args("Palette: {}", &[&next]));
                     self.exec(ctx, Cmd::ColorScheme(next));
                 }
             }

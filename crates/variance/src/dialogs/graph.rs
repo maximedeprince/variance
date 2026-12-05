@@ -3,6 +3,7 @@
 
 use super::{buttons, window};
 use crate::app::App;
+use crate::i18n::tr;
 use crate::paint::{c32, from_c32};
 use eframe::egui;
 use variance_engine::core::graph::{PairwiseLabel, PairwiseSpec};
@@ -63,7 +64,7 @@ pub(super) fn match_graphs(ctx: &egui::Context, app: &mut App, st: &mut MatchGra
     let mut close = false;
     window("Match Graphs to an Example").default_width(680.0).open(&mut open).show(ctx, |ui| {
         let ex = app.session.project.sheet(st.example).map_or_else(String::new, |s| s.name.clone());
-        ui.label(format!("Example graph: {ex}"));
+        ui.label(crate::i18n::tr_args("Example graph: {}", &[&ex]));
         ui.add_space(4.0);
         ui.horizontal_top(|ui| {
             match_graphs_controls(ui, st);
@@ -80,7 +81,10 @@ pub(super) fn match_graphs(ctx: &egui::Context, app: &mut App, st: &mut MatchGra
                         st.targets.iter().filter(|t| t.2).map(|t| t.0).collect();
                     match app.session.match_graphs(st.example, &targets, st.parts()) {
                         Ok(()) => {
-                            app.status(format!("{} graph(s) updated", targets.len()));
+                            app.status(crate::i18n::tr_args(
+                                "{} graph(s) updated",
+                                &[&targets.len()],
+                            ));
                             close = true;
                         }
                         Err(e) => app.status(e.to_string()),
@@ -99,14 +103,14 @@ pub(super) fn match_graphs(ctx: &egui::Context, app: &mut App, st: &mut MatchGra
 fn match_graphs_controls(ui: &mut egui::Ui, st: &mut MatchGraphsState) {
     ui.vertical(|ui| {
         ui.set_min_width(250.0);
-        ui.strong("Apply to:");
+        ui.strong(tr("Apply to:"));
         egui::ScrollArea::vertical().max_height(190.0).show(ui, |ui| {
             for (id, name, on) in &mut st.targets {
                 ui.horizontal(|ui| {
                     ui.checkbox(on, "");
                     if ui
                         .selectable_label(st.preview == Some(*id), name.as_str())
-                        .on_hover_text("Preview this graph")
+                        .on_hover_text(tr("Preview this graph"))
                         .clicked()
                     {
                         st.preview = Some(*id);
@@ -115,11 +119,11 @@ fn match_graphs_controls(ui: &mut egui::Ui, st: &mut MatchGraphsState) {
             }
         });
         ui.add_space(6.0);
-        ui.strong("Properties:");
-        ui.checkbox(&mut st.axes, "Axes (range, ticks, scale, frame)");
-        ui.checkbox(&mut st.sizes, "Size of the plot area");
-        ui.checkbox(&mut st.fonts, "Fonts");
-        ui.checkbox(&mut st.datasets, "Symbols, bars, colors and error bars");
+        ui.strong(tr("Properties:"));
+        ui.checkbox(&mut st.axes, tr("Axes (range, ticks, scale, frame)"));
+        ui.checkbox(&mut st.sizes, tr("Size of the plot area"));
+        ui.checkbox(&mut st.fonts, tr("Fonts"));
+        ui.checkbox(&mut st.datasets, tr("Symbols, bars, colors and error bars"));
     });
 }
 
@@ -132,7 +136,7 @@ fn match_graphs_preview(ui: &mut egui::Ui, app: &App, st: &MatchGraphsState) {
     ui.vertical(|ui| {
         ui.set_min_width(370.0);
         let Some(target_id) = preview_id else {
-            ui.label(egui::RichText::new("No other graphs in this project to preview.").weak());
+            ui.label(egui::RichText::new(tr("No other graphs in this project to preview.")).weak());
             return;
         };
         let Some(ex) = app.session.project.sheet(st.example).and_then(|s| s.as_graph()) else {
@@ -143,7 +147,7 @@ fn match_graphs_preview(ui: &mut egui::Ui, app: &App, st: &MatchGraphsState) {
         };
         let name =
             app.session.project.sheet(target_id).map_or_else(String::new, |s| s.name.clone());
-        ui.strong(format!("Live preview — {name}"));
+        ui.strong(crate::i18n::tr_args("Live preview - {}", &[&name]));
         let mut after = before.clone();
         after.apply_format_of(ex, st.parts());
         ui.horizontal(|ui| {
@@ -161,31 +165,23 @@ fn paint_graph_thumbnail(
     caption: &str,
 ) {
     ui.vertical(|ui| {
-        ui.label(egui::RichText::new(caption).small().weak());
+        ui.label(egui::RichText::new(tr(caption)).small().weak());
         let (rect, _) = ui.allocate_exact_size(egui::vec2(180.0, 145.0), egui::Sense::hover());
         let p = crate::theme::ui_palette(ui);
-        ui.painter().rect_filled(rect, 3.0, egui::Color32::WHITE);
-        ui.painter().rect_stroke(
-            rect,
-            3.0,
-            egui::Stroke::new(0.7, p.border_strong),
-            egui::StrokeKind::Inside,
-        );
         let dl = variance_engine::render::graph::render_spec(
             &app.session.project,
             spec,
             variance_engine::render::RenderOptions::default(),
         );
-        let inner = rect.shrink(6.0);
-        let zoom = (inner.width() / dl.width.max(1.0)).min(inner.height() / dl.height.max(1.0));
-        let size = egui::vec2(dl.width * zoom, dl.height * zoom);
-        crate::paint::paint(
-            &ui.painter().with_clip_rect(inner),
-            &dl,
-            inner.center() - size / 2.0,
-            zoom,
-            &[],
+        let bg = dl.background.map_or(egui::Color32::WHITE, c32);
+        ui.painter().rect_filled(rect, 4.0, bg);
+        ui.painter().rect_stroke(
+            rect,
+            4.0,
+            egui::Stroke::new(1.0, p.border_strong),
+            egui::StrokeKind::Inside,
         );
+        crate::thumbs::paint_fitted(ui.painter(), &dl, rect.shrink(8.0));
     });
 }
 
@@ -213,7 +209,7 @@ pub(super) fn pairwise(ctx: &egui::Context, app: &mut App, st: &mut PairwiseStat
                 .sheet(st.graph)
                 .and_then(|s| s.as_graph())
                 .is_some_and(|g| g.pairwise.is_some());
-            if present && ui.button("Remove the comparisons").clicked() {
+            if present && ui.button(tr("Remove the comparisons")).clicked() {
                 let r =
                     app.session.edit_graph(st.graph, "Remove comparisons", |g| g.pairwise = None);
                 if let Err(e) = r {
@@ -221,7 +217,7 @@ pub(super) fn pairwise(ctx: &egui::Context, app: &mut App, st: &mut PairwiseStat
                 }
                 close = true;
             }
-            if !st.spec.offsets.is_empty() && ui.button("Reset positions").clicked() {
+            if !st.spec.offsets.is_empty() && ui.button(tr("Reset positions")).clicked() {
                 st.spec.offsets.clear();
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -265,11 +261,11 @@ fn pairwise_source_and_list(
         })
         .collect();
     ui.horizontal(|ui| {
-        ui.label(egui::RichText::new("Comparisons from:").strong());
+        ui.label(egui::RichText::new(tr("Comparisons from:")).strong());
         let current = analyses
             .iter()
             .find(|a| a.0 == st.spec.results)
-            .map_or_else(|| "(none)".to_string(), |a| a.1.clone());
+            .map_or_else(|| tr("(none)").into_owned(), |a| a.1.clone());
         crate::theme::combo_box("pw_analysis").selected_text(current).width(260.0).show_ui(
             ui,
             |ui| {
@@ -295,7 +291,7 @@ fn pairwise_source_and_list(
         .sheet(st.spec.results)
         .and_then(|s| s.as_results())
         .and_then(|r| r.book.clone());
-    ui.label(egui::RichText::new("Comparisons to plot:").strong());
+    ui.label(egui::RichText::new(tr("Comparisons to plot:")).strong());
     egui::Frame::group(ui.style()).show(ui, |ui| {
         egui::ScrollArea::vertical().max_height(200.0).show(ui, |ui| {
             if let Some(b) = &book {
@@ -323,22 +319,22 @@ fn pairwise_source_and_list(
 /// Styling options (label mode, P prefix, threshold, font size, line width, color) for brackets.
 fn pairwise_style_grid(ui: &mut egui::Ui, spec: &mut PairwiseSpec) {
     egui::Grid::new("pw_format").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
-        ui.label("Show:");
+        ui.label(tr("Show:"));
         ui.horizontal(|ui| {
-            ui.radio_value(&mut spec.label, PairwiseLabel::Asterisks, "Asterisks");
-            ui.radio_value(&mut spec.label, PairwiseLabel::PValues, "P values");
+            ui.radio_value(&mut spec.label, PairwiseLabel::Asterisks, tr("Asterisks"));
+            ui.radio_value(&mut spec.label, PairwiseLabel::PValues, tr("P values"));
         });
         ui.end_row();
-        ui.label("Prefix of P values:");
+        ui.label(tr("Prefix of P values:"));
         ui.add_enabled(
             spec.label == PairwiseLabel::PValues,
             egui::TextEdit::singleline(&mut spec.prefix).desired_width(80.0),
         );
         ui.end_row();
-        ui.label("Comparisons shown:");
+        ui.label(tr("Comparisons shown:"));
         ui.horizontal(|ui| {
             let mut only = spec.threshold.is_some();
-            if ui.checkbox(&mut only, "Only when P ≤").changed() {
+            if ui.checkbox(&mut only, tr("Only when P ≤")).changed() {
                 spec.threshold = only.then_some(0.05);
             }
             if let Some(t) = spec.threshold.as_mut() {
@@ -346,10 +342,10 @@ fn pairwise_style_grid(ui: &mut egui::Ui, spec: &mut PairwiseSpec) {
             }
         });
         ui.end_row();
-        ui.label("Font size:");
+        ui.label(tr("Font size:"));
         ui.add(egui::DragValue::new(&mut spec.font_size).range(4.0..=36.0).suffix(" pt"));
         ui.end_row();
-        ui.label("Brackets:");
+        ui.label(tr("Brackets:"));
         ui.horizontal(|ui| {
             ui.add(
                 egui::DragValue::new(&mut spec.line_width)
@@ -358,7 +354,7 @@ fn pairwise_style_grid(ui: &mut egui::Ui, spec: &mut PairwiseSpec) {
                     .suffix(" pt"),
             );
             let mut auto = spec.color.is_none();
-            if ui.checkbox(&mut auto, "Color of the axes").changed() {
+            if ui.checkbox(&mut auto, tr("Color of the axes")).changed() {
                 spec.color = (!auto).then_some(Color::BLACK);
             }
             if let Some(c) = spec.color.as_mut() {
@@ -381,14 +377,14 @@ pub(super) fn resize(ctx: &egui::Context, app: &mut App, v: &mut [f32; 2]) -> bo
         Units::Centimeters => (72.0 / 2.54, "cm"),
     };
     window("Graph Size").open(&mut open).show(ctx, |ui| {
-        ui.label("Size of the plot area:");
+        ui.label(tr("Size of the plot area:"));
         egui::Grid::new("rs").num_columns(2).show(ui, |ui| {
             let mut w = v[0] / factor;
             let mut h = v[1] / factor;
-            ui.label(format!("Width ({unit})"));
+            ui.label(crate::i18n::tr_args("Width ({})", &[&unit]));
             ui.add(egui::DragValue::new(&mut w).speed(0.05).range(0.5..=60.0));
             ui.end_row();
-            ui.label(format!("Height ({unit})"));
+            ui.label(crate::i18n::tr_args("Height ({})", &[&unit]));
             ui.add(egui::DragValue::new(&mut h).speed(0.05).range(0.5..=60.0));
             ui.end_row();
             v[0] = w * factor;
@@ -494,7 +490,7 @@ pub(super) fn datasets(ctx: &egui::Context, app: &mut App, st: &mut DataSetsStat
         .and_then(|s| s.as_graph())
         .is_some_and(|g| g.kind.supports_series_placement());
     window("Plotted Data Sets").default_width(500.0).open(&mut open).show(ctx, |ui| {
-        ui.label("Check the data sets to plot; the order sets the drawing and legend order.");
+        ui.label(tr("Check the data sets to plot; the order sets the drawing and legend order."));
         datasets_rows_list(ui, &mut st.rows, supports_placement);
         datasets_toolbar(ui, app, st);
         let (ok, cancel) = buttons(ui);
@@ -533,15 +529,15 @@ fn datasets_rows_list(ui: &mut egui::Ui, rows: &mut Vec<DataSetRow>, supports_pl
                 if supports_placement {
                     crate::theme::combo_box(format!("ds_place_{i}"))
                         .width(120.0)
-                        .selected_text(row.placement.label())
+                        .selected_text(tr(row.placement.label()))
                         .show_ui(ui, |ui| {
                             for p in SeriesPlacement::ALL {
-                                ui.selectable_value(&mut row.placement, p, p.label());
+                                ui.selectable_value(&mut row.placement, p, tr(p.label()));
                             }
                         });
                 }
                 if row.source.is_some()
-                    && ui.small_button("×").on_hover_text("Remove foreign series").clicked()
+                    && ui.small_button("×").on_hover_text(tr("Remove foreign series")).clicked()
                 {
                     remove = Some(i);
                 }
@@ -565,13 +561,13 @@ fn datasets_toolbar(ui: &mut egui::Ui, app: &App, st: &mut DataSetsState) {
         .and_then(|s| s.as_graph())
         .map(|g| (g.source, g.source_output));
     ui.horizontal(|ui| {
-        if ui.button("Reverse order").clicked() {
+        if ui.button(tr("Reverse order")).clicked() {
             st.rows.reverse();
         }
-        if ui.button("Check all").clicked() {
+        if ui.button(tr("Check all")).clicked() {
             st.rows.iter_mut().for_each(|r| r.visible = true);
         }
-        ui.menu_button("Add from table…", |ui| {
+        ui.menu_button(tr("Add from table…"), |ui| {
             add_foreign_dataset_menu(ui, app, primary, &mut st.rows);
         });
     });
@@ -696,7 +692,7 @@ impl ColorSchemeState {
             .unwrap_or_else(|| variance_engine::core::style::scheme_by_name(&name));
         scheme.colors.resize(10, Color::BLACK);
         if !app.session.project.color_schemes.iter().any(|s| s.name == scheme.name) {
-            scheme.name = format!("{} (custom)", scheme.name);
+            scheme.name = crate::i18n::tr_args("{} (custom)", &[&scheme.name]);
         }
         Self { scheme }
     }
@@ -708,10 +704,10 @@ pub(super) fn color_scheme(ctx: &egui::Context, app: &mut App, st: &mut ColorSch
     let mut close = false;
     window("Edit palettes").default_width(420.0).open(&mut open).show(ctx, |ui| {
         ui.horizontal(|ui| {
-            ui.label("Name");
+            ui.label(tr("Name"));
             ui.text_edit_singleline(&mut st.scheme.name);
         });
-        ui.label("Colors of data sets 1 to 10:");
+        ui.label(tr("Colors of data sets 1 to 10:"));
         ui.horizontal_wrapped(|ui| {
             for (i, c) in st.scheme.colors.iter_mut().enumerate() {
                 ui.vertical(|ui| {
@@ -725,12 +721,12 @@ pub(super) fn color_scheme(ctx: &egui::Context, app: &mut App, st: &mut ColorSch
         });
         ui.horizontal(|ui| {
             let mut bg = c32(st.scheme.background);
-            ui.label("Background");
+            ui.label(tr("Background"));
             if ui.color_edit_button_srgba(&mut bg).changed() {
                 st.scheme.background = from_c32(bg);
             }
             let mut fg = c32(st.scheme.foreground);
-            ui.label("Axes and text");
+            ui.label(tr("Axes and text"));
             if ui.color_edit_button_srgba(&mut fg).changed() {
                 st.scheme.foreground = from_c32(fg);
             }
@@ -762,16 +758,16 @@ pub(super) fn color_scheme(ctx: &egui::Context, app: &mut App, st: &mut ColorSch
                     app.status(e.to_string());
                 }
             };
-            if ui.button("Apply to the current graph").clicked() {
+            if ui.button(tr("Apply to the current graph")).clicked() {
                 save(app, &st.scheme);
                 app.cmd(crate::commands::Cmd::ColorScheme(st.scheme.name.clone()));
                 close = true;
             }
-            if ui.button("Save in the project").clicked() {
+            if ui.button(tr("Save in the project")).clicked() {
                 save(app, &st.scheme);
                 close = true;
             }
-            if ui.button("Cancel").clicked() {
+            if ui.button(tr("Cancel")).clicked() {
                 close = true;
             }
         });
@@ -815,14 +811,14 @@ pub(super) fn sheet_color(ctx: &egui::Context, app: &mut App, st: &mut SheetColo
         |ui| {
             let mut c = c32(st.color);
             ui.horizontal(|ui| {
-                ui.label("Color");
+                ui.label(tr("Color"));
                 if ui.color_edit_button_srgba(&mut c).changed() {
                     st.color = from_c32(c);
                     st.none = false;
                 }
             });
             if st.plot_area {
-                ui.checkbox(&mut st.none, "Transparent (no fill)");
+                ui.checkbox(&mut st.none, tr("Transparent (no fill)"));
             }
             let (ok, cancel) = buttons(ui);
             if ok {

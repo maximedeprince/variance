@@ -8,6 +8,7 @@ pub use graph::graph_editor;
 
 use crate::app::App;
 use crate::commands::Cmd;
+use crate::i18n::tr;
 use crate::paint::{c32, from_c32};
 use eframe::egui;
 use variance_engine::core::layout::PageSize;
@@ -21,14 +22,14 @@ pub fn show(ui: &mut egui::Ui, app: &mut App) {
     let p = crate::theme::ui_palette(ui);
     ui.horizontal(|ui| {
         ui.label(
-            egui::RichText::new(crate::i18n::tr("Inspector").as_ref())
+            egui::RichText::new(tr("Inspector").as_ref())
                 .font(crate::theme::semibold(14.0))
                 .color(p.text),
         );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if ui
                 .add(egui::Button::new("✕").frame(false))
-                .on_hover_text("Hide the Inspector (double-click the elements to edit them; View › Inspector shows it again)")
+                .on_hover_text(tr("Hide the Inspector (double-click the elements to edit them; View › Inspector shows it again)"))
                 .clicked()
             {
                 app.cmd(Cmd::ToggleInspector);
@@ -45,9 +46,7 @@ pub fn show(ui: &mut egui::Ui, app: &mut App) {
     ui.add_space(2.0);
     ui.separator();
     let Some((id, kind)) = app.current() else {
-        ui.label(
-            egui::RichText::new(crate::i18n::tr("No sheet selected.").as_ref()).color(p.text_weak),
-        );
+        ui.label(egui::RichText::new(tr("No sheet selected.").as_ref()).color(p.text_weak));
         return;
     };
     egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| match kind {
@@ -77,9 +76,10 @@ pub(super) fn combo<T: PartialEq + Copy>(
     crate::theme::form_row(ui, LABEL_W, clean, |ui| {
         let text = options.iter().find(|(v, _)| v == value).map_or("", |(_, l)| *l);
         let w = (ui.available_width() - 4.0).clamp(110.0, 310.0);
-        crate::theme::combo_box(id).selected_text(text).width(w).show_ui(ui, |ui| {
+        // Option labels are static English texts: shown in the interface language.
+        crate::theme::combo_box(id).selected_text(tr(text)).width(w).show_ui(ui, |ui| {
             for (v, l) in options {
-                ui.selectable_value(value, *v, *l);
+                ui.selectable_value(value, *v, tr(l));
             }
         });
     });
@@ -160,15 +160,15 @@ fn table_kind_selector(ui: &mut egui::Ui, app: &mut App, id: SheetId, current: T
     crate::theme::form_row(ui, LABEL_W, "Table type", |ui| {
         let w = (ui.available_width() - 4.0).clamp(110.0, 310.0);
         crate::theme::combo_box(("table_kind", id))
-            .selected_text(current.label())
+            .selected_text(tr(current.label()))
             .width(w)
             .show_ui(ui, |ui| {
                 for k in TableKind::ALL {
-                    ui.selectable_value(&mut kind, k, k.label());
+                    ui.selectable_value(&mut kind, k, tr(k.label()));
                 }
             });
     });
-    ui.label(egui::RichText::new(kind.description()).size(12.0).weak());
+    ui.label(egui::RichText::new(tr(kind.description())).size(12.0).weak());
     if kind == current {
         return false;
     }
@@ -178,7 +178,9 @@ fn table_kind_selector(ui: &mut egui::Ui, app: &mut App, id: SheetId, current: T
         Ok(()) if merged => app.status(
             "Table type changed: the replicates of each row became their mean (Undo restores them)",
         ),
-        Ok(()) => app.status(format!("Table type changed to {}", kind.label())),
+        Ok(()) => {
+            app.status(crate::i18n::tr_args("Table type changed to {}", &[&tr(kind.label())]));
+        }
         Err(err) => app.status(err.to_string()),
     }
     true
@@ -254,7 +256,7 @@ fn table_format_fields(ui: &mut egui::Ui, orig: &DataTable, e: &mut DataTable) {
         let mut n = e.n_rows;
         if ui
             .add_sized(egui::vec2(88.0, row_h), egui::DragValue::new(&mut n).range(1..=1_000_000))
-            .on_hover_text("Rows holding values are never removed")
+            .on_hover_text(tr("Rows holding values are never removed"))
             .changed()
         {
             e.set_row_count(n);
@@ -304,22 +306,17 @@ fn table_datasets_section(
             ui.add(egui::TextEdit::singleline(&mut ds.title).desired_width(text_w));
             if kind == TableKind::MultipleVariables {
                 crate::theme::combo_box(("vt", d))
-                    .selected_text(format!("{:?}", ds.var_type))
+                    .selected_text(tr(ds.var_type.label()))
                     .width(96.0)
                     .show_ui(ui, |ui| {
-                        for vt in [
-                            VariableType::Auto,
-                            VariableType::Continuous,
-                            VariableType::Categorical,
-                            VariableType::Label,
-                        ] {
-                            ui.selectable_value(&mut ds.var_type, vt, format!("{vt:?}"));
+                        for vt in VariableType::ALL {
+                            ui.selectable_value(&mut ds.var_type, vt, tr(vt.label()));
                         }
                     });
             }
             if ui
                 .add_sized(egui::vec2(del_w, 24.0), egui::Button::new("×").corner_radius(2))
-                .on_hover_text("Delete data set")
+                .on_hover_text(tr("Delete data set"))
                 .clicked()
             {
                 remove = Some(d);
@@ -333,7 +330,7 @@ fn table_datasets_section(
         }
         return true;
     }
-    if ui.button("+ Add data set").clicked() {
+    if ui.button(tr("+ Add data set")).clicked() {
         let title = variance_engine::core::table::default_title(e.kind, e.datasets.len());
         e.push_dataset(&title);
     }
@@ -362,34 +359,40 @@ fn table_default_section(
     ui.horizontal_wrapped(|ui| {
         if current == Some(format) {
             ui.label(
-                egui::RichText::new(format!("✔ New {} tables use this format", kind.label()))
-                    .weak(),
+                egui::RichText::new(crate::i18n::tr_args(
+                    "✔ New {} tables use this format",
+                    &[&tr(kind.label())],
+                ))
+                .weak(),
             );
         } else if ui
-            .button("Save as Default")
-            .on_hover_text(format!(
+            .button(tr("Save as Default"))
+            .on_hover_text(crate::i18n::tr_args(
                 "New {} tables will start with this format (X and Y values, replicates)",
-                kind.label()
+                &[&tr(kind.label())],
             ))
             .clicked()
         {
             app.session.prefs.set_table_default(kind, Some(format));
             crate::prefs_store::save(&app.session.prefs);
-            app.status(format!("New {} tables will use this format", kind.label()));
+            app.status(crate::i18n::tr_args(
+                "New {} tables will use this format",
+                &[&tr(kind.label())],
+            ));
         }
         if current.is_some()
             && ui
-                .small_button("Restore the original format")
-                .on_hover_text(
+                .small_button(tr("Restore the original format"))
+                .on_hover_text(tr(
                     "New tables of this type start again with the format Variance proposes",
-                )
+                ))
                 .clicked()
         {
             app.session.prefs.set_table_default(kind, None);
             crate::prefs_store::save(&app.session.prefs);
-            app.status(format!(
+            app.status(crate::i18n::tr_args(
                 "New {} tables will use the format Variance proposes",
-                kind.label()
+                &[&tr(kind.label())],
             ));
         }
     });
@@ -403,43 +406,45 @@ fn results_panel(ui: &mut egui::Ui, app: &mut App, id: SheetId) {
         return;
     };
     let def = variance_engine::analysis::find(&rs.analysis);
-    ui.strong(def.map_or(rs.analysis.as_str(), |d| d.name));
-    ui.label(format!("Family: {}", def.map_or("", |d| d.family.label())));
-    let input =
-        app.session.project.sheet(rs.input).map_or_else(|| "(deleted)".into(), |s| s.name.clone());
-    if ui.link(format!("Input table: {input}")).clicked() {
+    ui.strong(tr(def.map_or(rs.analysis.as_str(), |d| d.name)));
+    let fam = tr(def.map_or("", |d| d.family.label()));
+    ui.label(crate::i18n::tr_args("Family: {}", &[&fam]));
+    let input = app
+        .session
+        .project
+        .sheet(rs.input)
+        .map_or_else(|| tr("(deleted)").into_owned(), |s| s.name.clone());
+    if ui.link(crate::i18n::tr_args("Input table: {}", &[&input])).clicked() {
         app.cmd(Cmd::Goto(rs.input));
     }
-    ui.label(format!(
-        "Data sets: {}",
-        if rs.datasets.is_empty() {
-            "all".to_string()
-        } else {
-            rs.datasets
-                .iter()
-                .map(|d| variance_engine::core::table::letter(*d))
-                .collect::<Vec<_>>()
-                .join(", ")
-        }
-    ));
+    let datasets = if rs.datasets.is_empty() {
+        tr("all").into_owned()
+    } else {
+        rs.datasets
+            .iter()
+            .map(|d| variance_engine::core::table::letter(*d))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    ui.label(crate::i18n::tr_args("Data sets: {}", &[&datasets]));
     ui.separator();
-    if ui.button("⚙ Analysis settings… (Ctrl+Shift+A)").clicked() {
+    if ui.button(tr("⚙ Analysis settings… (Ctrl+Shift+A)")).clicked() {
         app.cmd(Cmd::ChangeParams);
     }
     let mut frozen = rs.frozen;
-    if ui.checkbox(&mut frozen, "Lock the results (no recalculation)").changed() {
+    if ui.checkbox(&mut frozen, tr("Lock the results (no recalculation)")).changed() {
         app.cmd(Cmd::FreezeSheet);
     }
     if let Some(book) = &rs.book {
         if !book.outputs.is_empty() {
             ui.separator();
-            ui.strong("Output tables");
+            ui.strong(tr("Output tables"));
             for (i, o) in book.outputs.iter().enumerate() {
                 ui.horizontal(|ui| {
                     ui.label(&o.name);
                     if crate::icons::show(ui, crate::icons::Icon::GraphSheet, 16.0)
                         .interact(egui::Sense::click())
-                        .on_hover_text("Graph this table")
+                        .on_hover_text(tr("Graph this table"))
                         .clicked()
                         && let Err(e) = app.session.new_graph(id, Some(i), None)
                     {
@@ -450,9 +455,9 @@ fn results_panel(ui: &mut egui::Ui, app: &mut App, id: SheetId) {
         }
         if !book.comparisons.is_empty() {
             ui.separator();
-            ui.label(format!(
+            ui.label(crate::i18n::tr_args(
                 "{} comparison(s) available for pairwise annotations on graphs.",
-                book.comparisons.len()
+                &[&book.comparisons.len()],
             ));
         }
     }
@@ -465,17 +470,17 @@ fn info_panel(ui: &mut egui::Ui, app: &mut App, id: SheetId) {
     let Some(info) = app.session.project.sheet(id).and_then(|s| s.as_info()).cloned() else {
         return;
     };
-    ui.strong("Notes sheet");
+    ui.strong(tr("Notes sheet"));
     let tables = app.session.sheets(SheetKind::Data);
     let mut linked = info.linked_table;
     let name = |x: Option<SheetId>| {
         x.and_then(|i| app.session.project.sheet(i))
-            .map_or_else(|| "Whole project".to_string(), |s| s.name.clone())
+            .map_or_else(|| tr("Whole project").into_owned(), |s| s.name.clone())
     };
     ui.horizontal(|ui| {
-        ui.label("Linked to:");
+        ui.label(tr("Linked to:"));
         crate::theme::combo_box("info_link").selected_text(name(linked)).show_ui(ui, |ui| {
-            ui.selectable_value(&mut linked, None, "Whole project");
+            ui.selectable_value(&mut linked, None, tr("Whole project"));
             for t in &tables {
                 ui.selectable_value(&mut linked, Some(*t), name(Some(*t)));
             }
@@ -497,46 +502,42 @@ fn layout_editor(ui: &mut egui::Ui, app: &mut App, id: SheetId) {
     if let Some(Tag::Annotation(i)) = app.ui.graph.selected
         && let Some(a) = e.annotations.get_mut(i)
     {
-        egui::CollapsingHeader::new("Selected object")
+        egui::CollapsingHeader::new(tr("Selected object"))
             .default_open(true)
             .show(ui, |ui| annotation_editor(ui, a));
     }
-    ui.strong("Page");
+    ui.strong(tr("Page"));
     ui.horizontal(|ui| {
-        crate::theme::combo_box("paper").selected_text(format!("{:?}", e.page.name)).show_ui(
-            ui,
-            |ui| {
-                for p in [PageSize::A4, PageSize::LETTER, PageSize::LEGAL, PageSize::A3] {
-                    if ui.selectable_label(e.page.name == p.name, format!("{:?}", p.name)).clicked()
-                    {
-                        e.page = p;
-                    }
+        crate::theme::combo_box("paper").selected_text(tr(e.page.name.label())).show_ui(ui, |ui| {
+            for p in PageSize::STANDARD {
+                if ui.selectable_label(e.page.name == p.name, tr(p.name.label())).clicked() {
+                    e.page = p;
                 }
-            },
-        );
-        ui.checkbox(&mut e.landscape, "Landscape");
+            }
+        });
+        ui.checkbox(&mut e.landscape, tr("Landscape"));
     });
     crate::theme::form_row(ui, LABEL_W, "Journal preset", |ui| {
         let w = (ui.available_width() - 4.0).clamp(110.0, 310.0);
-        crate::theme::combo_box("layout_journal").width(w).selected_text("Apply preset…").show_ui(
-            ui,
-            |ui| {
+        crate::theme::combo_box("layout_journal")
+            .width(w)
+            .selected_text(tr("Apply preset…"))
+            .show_ui(ui, |ui| {
                 for preset in variance_engine::core::layout::JournalPreset::ALL {
-                    if ui.selectable_label(false, preset.label).clicked() {
+                    if ui.selectable_label(false, tr(preset.label)).clicked() {
                         e.page = preset.page_size();
                         e.landscape = false;
                     }
                 }
-            },
-        );
+            });
     });
     ui.horizontal(|ui| {
-        ui.label("Title:");
+        ui.label(tr("Title:"));
         ui.text_edit_singleline(&mut e.title);
     });
     color_button(ui, "Background", &mut e.background);
     ui.separator();
-    ui.strong("Graphs on the page");
+    ui.strong(tr("Graphs on the page"));
     let mut action = None;
     for (i, it) in e.items.iter_mut().enumerate() {
         if let Some(a) = layout_item_editor(ui, app, i, it) {
@@ -570,7 +571,7 @@ fn layout_editor(ui: &mut egui::Ui, app: &mut App, id: SheetId) {
         None => {}
     }
     ui.horizontal_wrapped(|ui| {
-        if ui.button("Add placeholder").clicked() {
+        if ui.button(tr("Add placeholder")).clicked() {
             let (pw, _) = e.dimensions();
             let y = e.items.iter().map(|it| it.y + it.h).fold(36.0, f32::max) + 12.0;
             let w = (pw - 72.0).min(260.0);
@@ -578,10 +579,10 @@ fn layout_editor(ui: &mut egui::Ui, app: &mut App, id: SheetId) {
                 36.0, y, w, 190.0,
             ));
         }
-        if ui.button("Same size").clicked() {
+        if ui.button(tr("Same size")).clicked() {
             e.equalize_sizes();
         }
-        if ui.button("Arrange graphs…").clicked() {
+        if ui.button(tr("Arrange graphs…")).clicked() {
             app.cmd(Cmd::ArrangeLayoutDialog);
         }
     });
@@ -611,14 +612,14 @@ fn layout_item_editor(
 ) -> Option<LayoutItemAction> {
     let mut action = None;
     let name = if it.placeholder {
-        "(Placeholder)".to_string()
+        tr("(Placeholder)").into_owned()
     } else {
         let base = app
             .session
             .project
             .sheet(it.graph)
-            .map_or_else(|| "(deleted)".into(), |s| s.name.clone());
-        if it.snapshot.is_some() { format!("{base} [Snapshot]") } else { base }
+            .map_or_else(|| tr("(deleted)").into_owned(), |s| s.name.clone());
+        if it.snapshot.is_some() { crate::i18n::tr_args("{} [Snapshot]", &[&base]) } else { base }
     };
     egui::CollapsingHeader::new(format!(
         "{} {}",
@@ -635,15 +636,15 @@ fn layout_item_editor(
             ui.add(egui::DragValue::new(&mut it.w).prefix("w ").range(20.0..=3000.0));
             ui.add(egui::DragValue::new(&mut it.h).prefix("h ").range(20.0..=3000.0));
         });
-        ui.checkbox(&mut it.border, "Border");
+        ui.checkbox(&mut it.border, tr("Border"));
         if it.placeholder {
-            if ui.button("Assign graph…").clicked() {
+            if ui.button(tr("Assign graph…")).clicked() {
                 action = Some(LayoutItemAction::Assign);
             }
         } else if layout_item_transform_controls(ui, app, it) {
             action = Some(LayoutItemAction::Snapshot);
         }
-        if ui.small_button("Remove").clicked() {
+        if ui.small_button(tr("Remove")).clicked() {
             action = Some(LayoutItemAction::Remove);
         }
     });
@@ -659,17 +660,17 @@ fn layout_item_transform_controls(
     let mut snapshot = false;
     let mut custom_scale = it.scale_pct.is_some();
     ui.horizontal(|ui| {
-        if ui.checkbox(&mut custom_scale, "Scale:").changed() {
+        if ui.checkbox(&mut custom_scale, tr("Scale:")).changed() {
             it.scale_pct = custom_scale.then_some(100.0);
         }
         if let Some(pct) = it.scale_pct.as_mut() {
             ui.add(egui::DragValue::new(pct).range(10.0..=300.0).suffix("%"));
         } else {
-            ui.label(egui::RichText::new("Fit frame").weak());
+            ui.label(egui::RichText::new(tr("Fit frame")).weak());
         }
     });
     ui.horizontal(|ui| {
-        ui.label("Rotation:");
+        ui.label(tr("Rotation:"));
         ui.add(egui::DragValue::new(&mut it.rotation).range(-180.0..=180.0).suffix("°"));
         for deg in [0.0, 90.0, 180.0, 270.0] {
             if ui.small_button(format!("{deg:.0}°")).clicked() {
@@ -678,7 +679,7 @@ fn layout_item_transform_controls(
         }
     });
     ui.horizontal(|ui| {
-        ui.label("Crop:");
+        ui.label(tr("Crop:"));
         for (k, lbl) in ["L ", "T ", "R ", "B "].iter().enumerate() {
             let mut pct = it.crop[k] * 100.0;
             if ui
@@ -697,10 +698,10 @@ fn layout_item_transform_controls(
     });
     if it.snapshot.is_some() {
         let can_relink = app.session.project.sheet(it.graph).and_then(|s| s.as_graph()).is_some();
-        if ui.add_enabled(can_relink, egui::Button::new("Relink to live graph")).clicked() {
+        if ui.add_enabled(can_relink, egui::Button::new(tr("Relink to live graph"))).clicked() {
             it.snapshot = None;
         }
-    } else if ui.small_button("Freeze as snapshot").clicked() {
+    } else if ui.small_button(tr("Freeze as snapshot")).clicked() {
         snapshot = true;
     }
     snapshot

@@ -72,14 +72,9 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut UpdatesState) ->
     let mut open = true;
     let mut close = false;
     let current = variance_engine::core::APP_VERSION;
-    let fr = crate::i18n::is_french();
     window("Check for Updates").default_width(440.0).open(&mut open).show(ctx, |ui| {
         let p = crate::theme::ui_palette(ui);
-        let installed_line = if fr {
-            format!("Version installée : Variance v{current}")
-        } else {
-            format!("Installed version: Variance v{current}")
-        };
+        let installed_line = crate::i18n::tr_args("Installed version: Variance v{}", &[&current]);
         ui.label(egui::RichText::new(installed_line).size(12.5).color(p.text_weak));
         ui.add_space(6.0);
 
@@ -91,12 +86,12 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut UpdatesState) ->
                 });
             }
             CheckStatus::Done(info) => {
-                if show_release_status(ui, app, p, current, info, fr) {
+                if show_release_status(ui, app, p, current, info) {
                     close = true;
                 }
             }
             CheckStatus::Error(err) => {
-                ui.colored_label(p.red, err);
+                ui.colored_label(p.red, crate::i18n::tr(err).as_ref());
                 ui.add_space(6.0);
                 if ui.button(crate::i18n::tr("Retry").as_ref()).clicked() {
                     st.status = spawn_check();
@@ -111,7 +106,7 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut UpdatesState) ->
             if ui.link(crate::i18n::tr("View all releases on GitHub").as_ref()).clicked()
                 && let Err(e) = variance_engine::system::open(RELEASES_URL)
             {
-                app.status(format!("Could not open browser: {e}"));
+                app.status(crate::i18n::tr_args("Could not open browser: {}", &[&e]));
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if crate::theme::secondary_button(ui, "Close").clicked() {
@@ -131,14 +126,9 @@ fn show_release_status(
     p: &'static crate::theme::Palette,
     current: &str,
     info: &ReleaseInfo,
-    fr: bool,
 ) -> bool {
     if is_newer_version(current, &info.version) {
-        let avail = if fr {
-            format!("Une nouvelle version est disponible : Variance {}", info.tag)
-        } else {
-            format!("A newer version is available: Variance {}", info.tag)
-        };
+        let avail = crate::i18n::tr_args("A newer version is available: Variance {}", &[&info.tag]);
         ui.label(egui::RichText::new(avail).font(crate::theme::semibold(13.5)).color(p.accent));
         if !info.notes.is_empty() {
             ui.add_space(6.0);
@@ -151,7 +141,7 @@ fn show_release_status(
         ui.horizontal(|ui| {
             if crate::theme::primary_button(ui, "Open Release Page").clicked() {
                 if let Err(e) = variance_engine::system::open(&info.url) {
-                    app.status(format!("Could not open browser: {e}"));
+                    app.status(crate::i18n::tr_args("Could not open browser: {}", &[&e]));
                 } else {
                     close = true;
                 }
@@ -159,16 +149,8 @@ fn show_release_status(
         });
         return close;
     }
-    let up_to_date = if fr {
-        format!("Variance v{current} est à jour.")
-    } else {
-        format!("Variance v{current} is up to date.")
-    };
-    let latest_line = if fr {
-        format!("Dernière version publiée : {}", info.tag)
-    } else {
-        format!("Latest published release: {}", info.tag)
-    };
+    let up_to_date = crate::i18n::tr_args("Variance v{} is up to date.", &[&current]);
+    let latest_line = crate::i18n::tr_args("Latest published release: {}", &[&info.tag]);
     ui.label(egui::RichText::new(up_to_date).font(crate::theme::semibold(13.0)).color(p.green));
     ui.add_space(4.0);
     ui.label(egui::RichText::new(latest_line).size(12.0).color(p.text_weak));

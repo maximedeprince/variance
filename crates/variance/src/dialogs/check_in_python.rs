@@ -4,6 +4,7 @@
 
 use super::window;
 use crate::app::{App, clipboard_newlines, decimal_text};
+use crate::i18n::tr;
 use eframe::egui;
 use egui_extras::{Column, TableBuilder};
 use std::path::PathBuf;
@@ -69,7 +70,7 @@ impl CheckInPythonState {
         let (analysis_name, input_name) = match &sheet.content {
             SheetContent::Results(r) => {
                 let analysis = variance_engine::analysis::find(&r.analysis)
-                    .map_or_else(|| r.analysis.clone(), |d| d.name.to_string());
+                    .map_or_else(|| r.analysis.clone(), |d| tr(d.name).into_owned());
                 let input =
                     session.project.sheet(r.input).map_or_else(String::new, |s| s.name.clone());
                 (analysis, input)
@@ -116,9 +117,9 @@ impl CheckInPythonState {
     fn start_run(&mut self, ctx: &egui::Context, session: &Session) {
         let Some((python, _)) = self.python.clone() else {
             self.phase = RunPhase::Failed(
-                "Python 3 was not found on this machine. Install Python 3 (with numpy and scipy) \
-                 or set VARIANCE_PYTHON."
-                    .into(),
+                tr("Python 3 was not found on this machine. Install Python 3 (with numpy and scipy) \
+                 or set VARIANCE_PYTHON.")
+                    .into_owned(),
             );
             return;
         };
@@ -133,7 +134,7 @@ impl CheckInPythonState {
         let repaint = ctx.clone();
         std::thread::spawn(move || {
             let result = run_python_script(&python, &script_path, &data_path)
-                .map_err(|e| format!("Could not start Python: {e}"));
+                .map_err(|e| crate::i18n::tr_args("Could not start Python: {}", &[&e]));
             let _ = tx.send(result);
             repaint.request_repaint();
         });
@@ -150,9 +151,10 @@ impl CheckInPythonState {
                     ctx.request_repaint_after(Duration::from_millis(80));
                     None
                 }
-                Err(mpsc::TryRecvError::Disconnected) => Some(Err(
-                    "The background Python verification thread stopped unexpectedly.".into(),
-                )),
+                Err(mpsc::TryRecvError::Disconnected) => {
+                    Some(Err(tr("The background Python verification thread stopped unexpectedly.")
+                        .into_owned()))
+                }
             },
             _ => None,
         };
@@ -221,26 +223,28 @@ fn header_bar(ui: &mut egui::Ui, st: &CheckInPythonState) {
             {
                 st.sheet_name.clone()
             } else {
-                format!("{} — {}", st.sheet_name, st.analysis_name)
+                format!("{} - {}", st.sheet_name, st.analysis_name)
             };
             ui.label(egui::RichText::new(heading).font(crate::theme::semibold(14.0)).color(p.text));
             if !st.input_name.is_empty() {
+                let data_line = format!("Analysed data: {}", st.input_name);
                 ui.label(
-                    egui::RichText::new(format!("Analysed data: {}", st.input_name))
-                        .size(12.0)
-                        .color(p.text_weak),
+                    egui::RichText::new(tr(&data_line).as_ref()).size(12.0).color(p.text_weak),
                 );
             }
         });
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let (label, color, tip) = match &st.python {
-                Some((path, ver)) => {
-                    (format!("Python detected: {ver}"), p.green, path.display().to_string())
-                }
+                Some((path, ver)) => (
+                    tr(&format!("Python detected: {ver}")).into_owned(),
+                    p.green,
+                    path.display().to_string(),
+                ),
                 None => (
-                    "Python not detected".to_string(),
+                    tr("Python not detected").into_owned(),
                     p.warning,
-                    "Install Python 3 with numpy and scipy, or set VARIANCE_PYTHON".to_string(),
+                    tr("Install Python 3 with numpy and scipy, or set VARIANCE_PYTHON")
+                        .into_owned(),
                 ),
             };
             egui::Frame::new()
@@ -274,17 +278,20 @@ fn action_bar(ctx: &egui::Context, ui: &mut egui::Ui, app: &mut App, st: &mut Ch
             match st.ensure_temp_files(&app.session) {
                 Ok((script_path, data_path)) => match open_path(&script_path) {
                     Ok(()) => {
-                        let msg = format!(
+                        let data_name = data_path
+                            .file_name()
+                            .map_or_else(String::new, |n| n.to_string_lossy().into());
+                        let msg = crate::i18n::tr_args(
                             "Opened {} (companion data: {}).",
-                            script_path.display(),
-                            data_path
-                                .file_name()
-                                .map_or_else(String::new, |n| n.to_string_lossy().into())
+                            &[&script_path.display(), &data_name],
                         );
                         app.status(msg.clone());
                         st.feedback = Some(msg);
                     }
-                    Err(e) => st.feedback = Some(format!("Could not open script: {e}")),
+                    Err(e) => {
+                        st.feedback =
+                            Some(crate::i18n::tr_args("Could not open script: {}", &[&e]));
+                    }
                 },
                 Err(e) => st.feedback = Some(e.to_string()),
             }
@@ -297,7 +304,8 @@ fn action_bar(ctx: &egui::Context, ui: &mut egui::Ui, app: &mut App, st: &mut Ch
         {
             match app.session.export_python(st.sheet, &p) {
                 Ok(data) => {
-                    let msg = format!("Saved {} and {}.", p.display(), data.display());
+                    let msg =
+                        crate::i18n::tr_args("Saved {} and {}.", &[&p.display(), &data.display()]);
                     app.status(msg.clone());
                     st.feedback = Some(msg);
                 }
@@ -313,7 +321,7 @@ fn script_language(ui: &mut egui::Ui, app: &mut App, st: &mut CheckInPythonState
     let mut french = current_french;
     ui.add_enabled_ui(!matches!(st.phase, RunPhase::Running(_)), |ui| {
         ui.horizontal(|ui| {
-            ui.label("Script language");
+            ui.label(tr("Script language").as_ref());
             egui::ComboBox::from_id_salt("check_in_py_script_language")
                 .selected_text(if french { "Français" } else { "English" })
                 .show_ui(ui, |ui| {
@@ -350,11 +358,11 @@ fn missing_python_banner(ui: &mut egui::Ui) {
         .inner_margin(egui::Margin::symmetric(10, 8))
         .show(ui, |ui| {
             ui.label(
-                egui::RichText::new(
+                egui::RichText::new(tr(
                     "Python 3 was not found in PATH or standard installation folders. Install \
                      Python 3 with numpy and scipy (or set VARIANCE_PYTHON) to run checks directly \
                      here, or use \"Save script & data…\" to run on another machine.",
-                )
+                ))
                 .size(12.0)
                 .color(p.text),
             );
@@ -369,7 +377,8 @@ fn content_area(ctx: &egui::Context, ui: &mut egui::Ui, app: &App, st: &mut Chec
             ui.horizontal(|ui| {
                 ui.label(
                     egui::RichText::new(
-                        "Preview of the standalone Python script (requires numpy & scipy):",
+                        tr("Preview of the standalone Python script (requires numpy & scipy):")
+                            .as_ref(),
                     )
                     .size(12.0)
                     .color(p.text_weak),
@@ -377,7 +386,7 @@ fn content_area(ctx: &egui::Context, ui: &mut egui::Ui, app: &App, st: &mut Chec
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if crate::theme::secondary_button(ui, "Copy script").clicked() {
                         ctx.copy_text(clipboard_newlines(&st.script_preview));
-                        st.feedback = Some("Python script copied to clipboard.".into());
+                        st.feedback = Some(tr("Python script copied to clipboard.").into_owned());
                     }
                 });
             });
@@ -389,7 +398,7 @@ fn content_area(ctx: &egui::Context, ui: &mut egui::Ui, app: &App, st: &mut Chec
             ui.vertical_centered(|ui| {
                 ui.spinner();
                 ui.add_space(8.0);
-                ui.label("Running the independent verification script in Python…");
+                ui.label(tr("Running the independent verification script in Python…").as_ref());
             });
             ui.add_space(48.0);
         }
@@ -426,9 +435,10 @@ fn done_view(
     let mut feedback = verdict_banner(ctx, ui, run);
     ui.add_space(6.0);
     ui.horizontal(|ui| {
-        ui.selectable_value(tab, ViewTab::Comparison, format!("Comparison ({})", run.rows.len()));
-        ui.selectable_value(tab, ViewTab::Output, "Python output");
-        ui.selectable_value(tab, ViewTab::Script, "Python script");
+        let cmp_lbl = crate::i18n::tr_args("Comparison ({})", &[&run.rows.len()]);
+        ui.selectable_value(tab, ViewTab::Comparison, cmp_lbl);
+        ui.selectable_value(tab, ViewTab::Output, tr("Python output").as_ref());
+        ui.selectable_value(tab, ViewTab::Script, tr("Python script").as_ref());
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let copy_label = match *tab {
                 ViewTab::Comparison => "Copy table",
@@ -444,7 +454,12 @@ fn done_view(
                     ViewTab::Script => clipboard_newlines(script_preview),
                 };
                 ctx.copy_text(text);
-                feedback = Some(format!("{copy_label} copied to clipboard."));
+                let copied_what = match *tab {
+                    ViewTab::Comparison => "Table copied to clipboard.",
+                    ViewTab::Output => "Output copied to clipboard.",
+                    ViewTab::Script => "Script copied to clipboard.",
+                };
+                feedback = Some(tr(copied_what).into_owned());
             }
         });
     });
@@ -464,32 +479,45 @@ fn verdict_banner(ctx: &egui::Context, ui: &mut egui::Ui, run: &PyCheckRun) -> O
     let (stroke_color, title, detail) = if run.all_agree() {
         (
             p.green,
-            format!(
+            crate::i18n::tr_args(
                 "Python and Variance agree on every value compared ({} values).",
-                run.rows.len()
+                &[&run.rows.len()],
             ),
             None,
         )
     } else if !run.success {
-        let code = run.exit_code.map_or_else(String::new, |c| format!(" (exit code {c})"));
+        let code = run
+            .exit_code
+            .map_or_else(String::new, |c| crate::i18n::tr_args(" (exit code {})", &[&c]));
         let detail = run.missing_package.as_ref().map(|pkg| {
-            format!(
-                "This check requires the Python package '{pkg}'. Install it with: pip install {pkg}"
+            crate::i18n::tr_args(
+                "This check requires the Python package '{}'. Install it with: pip install {}",
+                &[pkg, pkg],
             )
         });
-        (p.red, format!("Python stopped with an error{code}. See \"Python output\"."), detail)
+        (
+            p.red,
+            crate::i18n::tr_args(
+                "Python stopped with an error{}. See \"Python output\".",
+                &[&code],
+            ),
+            detail,
+        )
     } else if run.disagreement_count() > 0 {
         (
             p.warning,
-            format!(
+            crate::i18n::tr_args(
                 "Warning: {} of {} compared value(s) differed (rows marked NO).",
-                run.disagreement_count(),
-                run.rows.len()
+                &[&run.disagreement_count(), &run.rows.len()],
             ),
             None,
         )
     } else {
-        (p.border_strong, "Python finished without emitting comparison rows.".into(), None)
+        (
+            p.border_strong,
+            tr("Python finished without emitting comparison rows.").into_owned(),
+            None,
+        )
     };
 
     egui::Frame::new()
@@ -507,10 +535,11 @@ fn verdict_banner(ctx: &egui::Context, ui: &mut egui::Ui, run: &PyCheckRun) -> O
                 ui.horizontal_wrapped(|ui| {
                     ui.label(egui::RichText::new(d).size(12.0).color(p.text));
                     if let Some(pkg) = &run.missing_package
-                        && ui.small_button("Copy pip command").clicked()
+                        && ui.small_button(tr("Copy pip command")).clicked()
                     {
-                        ctx.copy_text(format!("pip install {pkg}"));
-                        feedback = Some(format!("Copied: pip install {pkg}"));
+                        let cmd = format!("pip install {pkg}");
+                        ctx.copy_text(cmd.clone());
+                        feedback = Some(crate::i18n::tr_args("Copied: {}", &[&cmd]));
                     }
                 });
             }
@@ -531,7 +560,7 @@ fn comparison_table(ui: &mut egui::Ui, rows: &[RComparisonRow]) {
             .column(Column::initial(74.0).at_least(60.0))
             .header(22.0, |mut h| {
                 h.col(|ui| {
-                    ui.strong("Quantity");
+                    ui.strong(tr("Quantity"));
                 });
                 h.col(|ui| {
                     ui.strong("Variance");
@@ -540,7 +569,7 @@ fn comparison_table(ui: &mut egui::Ui, rows: &[RComparisonRow]) {
                     ui.strong("Python");
                 });
                 h.col(|ui| {
-                    ui.strong("Match");
+                    ui.strong(tr("Match"));
                 });
             })
             .body(|body| {
@@ -556,7 +585,8 @@ fn comparison_table(ui: &mut egui::Ui, rows: &[RComparisonRow]) {
                         ui.monospace(&row.r);
                     });
                     r.col(|ui| {
-                        let (lbl, col) = if row.agree { ("yes", p.green) } else { ("NO", p.red) };
+                        let (lbl, col) =
+                            if row.agree { (tr("yes"), p.green) } else { (tr("NO"), p.red) };
                         ui.label(egui::RichText::new(lbl).color(col).strong());
                     });
                 });

@@ -1,6 +1,7 @@
 //! Property editor for graph and layout [`Annotation`] objects.
 
 use super::{color_button, combo, opt_color};
+use crate::i18n::tr;
 use eframe::egui;
 use variance_engine::core::graph::{Annotation, Arrows, TextAlign};
 use variance_engine::core::style::{Color, LineDash};
@@ -41,7 +42,7 @@ pub fn annotation_editor(ui: &mut egui::Ui, a: &mut Annotation) {
                 ui.add(egui::DragValue::new(h).prefix("h ").range(1.0..=2000.0));
             });
             ui.horizontal(|ui| {
-                ui.label("Rounded corners");
+                ui.label(tr("Rounded corners"));
                 ui.add(egui::DragValue::new(radius).range(0.0..=200.0));
             });
             color_button(ui, "Border", stroke);
@@ -55,7 +56,7 @@ pub fn annotation_editor(ui: &mut egui::Ui, a: &mut Annotation) {
                 ui.add(egui::DragValue::new(h).prefix("h ").range(1.0..=2000.0));
             });
             let mut is_arc = arc.is_some();
-            if ui.checkbox(&mut is_arc, "Arc (open portion of the ellipse)").changed() {
+            if ui.checkbox(&mut is_arc, tr("Arc (open portion of the ellipse)")).changed() {
                 *arc = is_arc.then_some((0.0, 180.0));
             }
             if let Some((start, sweep)) = arc.as_mut() {
@@ -80,22 +81,22 @@ pub fn annotation_editor(ui: &mut egui::Ui, a: &mut Annotation) {
             }
         }
         Annotation::Table { x, y, size, grid, bold_header, max_rows, .. } => {
-            ui.label("Embedded table (kept up to date with its sheet)");
+            ui.label(tr("Embedded table (kept up to date with its sheet)"));
             ui.horizontal(|ui| {
                 ui.add(egui::DragValue::new(x).prefix("x "));
                 ui.add(egui::DragValue::new(y).prefix("y "));
-                ui.label("Font");
+                ui.label(tr("Font"));
                 ui.add(egui::DragValue::new(size).range(5.0..=24.0));
-                ui.label("Rows");
+                ui.label(tr("Rows"));
                 ui.add(egui::DragValue::new(max_rows).range(1..=500));
             });
-            ui.checkbox(grid, "Grid lines");
-            ui.checkbox(bold_header, "Bold header");
+            ui.checkbox(grid, tr("Grid lines"));
+            ui.checkbox(bold_header, tr("Bold header"));
         }
         Annotation::Image { .. } => edit_image(ui, a),
         Annotation::Group { items, locked } => {
-            ui.label(format!("Group of {} object(s)", items.len()));
-            ui.checkbox(locked, "Locked (cannot be moved)");
+            ui.label(crate::i18n::tr_args("Group of {} object(s)", &[&items.len()]));
+            ui.checkbox(locked, tr("Locked (cannot be moved)"));
         }
     }
 }
@@ -119,7 +120,7 @@ fn edit_text(ui: &mut egui::Ui, a: &mut Annotation) {
     else {
         return;
     };
-    ui.label("Text ({info:Name} and {result:Sheet|tab|row|col} are replaced by values; \\alpha, x^{2}, CO_{2} are understood):");
+    ui.label(tr("Text ({info:Name} and {result:Sheet|tab|row|col} are replaced by values; \\alpha, x^{2}, CO_{2} are understood):"));
     let id = ui.make_persistent_id("annotation_text");
     let out = egui::TextEdit::multiline(text)
         .id(id)
@@ -150,25 +151,26 @@ fn edit_text(ui: &mut egui::Ui, a: &mut Annotation) {
         }
     }
     ui.horizontal(|ui| {
-        if ui.button("x²").on_hover_text("Superscript the selection (Ctrl+Shift+=)").clicked() {
+        if ui.button("x²").on_hover_text(tr("Superscript the selection (Ctrl+Shift+=)")).clicked()
+        {
             wrap_selection(ui, id, text, "^{");
         }
-        if ui.button("x₂").on_hover_text("Subscript the selection (Ctrl+=)").clicked() {
+        if ui.button("x₂").on_hover_text(tr("Subscript the selection (Ctrl+=)")).clicked() {
             wrap_selection(ui, id, text, "_{");
         }
-        ui.label("Size");
+        ui.label(tr("Size"));
         ui.add(egui::DragValue::new(size).range(4.0..=144.0));
-        ui.toggle_value(bold, egui::RichText::new("B").strong()).on_hover_text("Bold (Ctrl+B)");
+        ui.toggle_value(bold, egui::RichText::new("B").strong()).on_hover_text(tr("Bold (Ctrl+B)"));
         ui.toggle_value(italic, egui::RichText::new("I").italics())
-            .on_hover_text("Italic (Ctrl+I)");
+            .on_hover_text(tr("Italic (Ctrl+I)"));
         ui.toggle_value(underline, egui::RichText::new("U").underline())
-            .on_hover_text("Underline (Ctrl+U)");
+            .on_hover_text(tr("Underline (Ctrl+U)"));
     });
     ui.horizontal(|ui| {
         for al in TextAlign::ALL {
-            ui.selectable_value(align, al, al.label());
+            ui.selectable_value(align, al, tr(al.label()));
         }
-        ui.checkbox(boxed, "Border");
+        ui.checkbox(boxed, tr("Border"));
     });
     ui.horizontal(|ui| {
         ui.label("Angle");
@@ -188,7 +190,7 @@ fn edit_line(ui: &mut egui::Ui, a: &mut Annotation) {
         return;
     };
     ui.horizontal(|ui| {
-        ui.label("Text along the line:");
+        ui.label(tr("Text along the line:"));
         ui.text_edit_singleline(label);
     });
     ui.horizontal(|ui| {
@@ -198,7 +200,7 @@ fn edit_line(ui: &mut egui::Ui, a: &mut Annotation) {
         ui.add(egui::DragValue::new(y2).prefix("y2 "));
     });
     ui.horizontal(|ui| {
-        ui.label("Width");
+        ui.label(tr("Width"));
         ui.add(egui::DragValue::new(width).range(0.25..=10.0).speed(0.1));
     });
     let dashes: Vec<(LineDash, &str)> = LineDash::ALL.iter().map(|d| (*d, d.label())).collect();
@@ -210,9 +212,9 @@ fn edit_line(ui: &mut egui::Ui, a: &mut Annotation) {
         arrows,
         &[
             (Arrows::None, "None"),
-            (Arrows::End, "End"),
-            (Arrows::Start, "Start"),
-            (Arrows::Both, "Both"),
+            (Arrows::End, "At the end"),
+            (Arrows::Start, "At the start"),
+            (Arrows::Both, "At both ends"),
         ],
     );
     color_button(ui, "Color", color);
@@ -223,7 +225,8 @@ fn edit_image(ui: &mut egui::Ui, a: &mut Annotation) {
     let Annotation::Image { x, y, w, h, border, data, crop, quarter_turns } = a else {
         return;
     };
-    ui.label(format!("Picture ({:.0} kB)", data.len() as f64 / 1024.0));
+    let kb = format!("{:.0}", data.len() as f64 / 1024.0);
+    ui.label(crate::i18n::tr_args("Picture ({} kB)", &[&kb]));
     ui.horizontal(|ui| {
         ui.add(egui::DragValue::new(x).prefix("x "));
         ui.add(egui::DragValue::new(y).prefix("y "));
@@ -238,7 +241,7 @@ fn edit_image(ui: &mut egui::Ui, a: &mut Annotation) {
         ui.add(egui::DragValue::new(h).prefix("h ").range(4.0..=3000.0));
     });
     if let Some((pw, ph, _)) = variance_engine::render::picture::header(data)
-        && ui.button("Original proportions").clicked()
+        && ui.button(tr("Original proportions")).clicked()
     {
         let (pw, ph) = if *quarter_turns % 2 == 1 { (ph, pw) } else { (pw, ph) };
         let visible_w = pw as f32 * (1.0 - crop[0] - crop[2]);
@@ -246,7 +249,7 @@ fn edit_image(ui: &mut egui::Ui, a: &mut Annotation) {
         *h = *w * visible_h.max(1.0) / visible_w.max(1.0);
     }
     ui.horizontal(|ui| {
-        ui.label("Rotate:");
+        ui.label(tr("Rotate:"));
         if ui.button("⟲ 90°").clicked() {
             *quarter_turns = (*quarter_turns + 3) % 4;
             std::mem::swap(w, h);
@@ -256,7 +259,7 @@ fn edit_image(ui: &mut egui::Ui, a: &mut Annotation) {
             std::mem::swap(w, h);
         }
     });
-    ui.label("Crop (% of each side):");
+    ui.label(tr("Crop (% of each side):"));
     ui.horizontal(|ui| {
         for (k, side) in ["left", "top", "right", "bottom"].into_iter().enumerate() {
             let mut pct = crop[k] * 100.0;
@@ -274,5 +277,5 @@ fn edit_image(ui: &mut egui::Ui, a: &mut Annotation) {
             }
         }
     });
-    ui.checkbox(border, "Border");
+    ui.checkbox(border, tr("Border"));
 }

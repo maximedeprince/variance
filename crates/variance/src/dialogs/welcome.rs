@@ -4,6 +4,7 @@
 use crate::app::App;
 use crate::commands::Cmd;
 use crate::dialogs::{Guide, table_icons, window};
+use crate::i18n::tr;
 use crate::icons::{self, Icon};
 use crate::thumbs;
 use eframe::egui;
@@ -192,18 +193,24 @@ pub(super) fn welcome(ctx: &egui::Context, app: &mut App, st: &mut WelcomeState)
 }
 
 /// Top bar of the Start window with quiet utility shortcuts to Open, Recent, Demo project,
-/// Guide, and Tutorial.
+/// Guide, Tutorial, and quick theme/language options.
 fn welcome_header(ui: &mut egui::Ui, app: &mut App) -> bool {
     let mut close = false;
     ui.horizontal(|ui| {
         ui.label(
-            egui::RichText::new(crate::i18n::tr("New table").as_ref())
+            egui::RichText::new(tr("New table").as_ref())
                 .font(crate::theme::semibold(16.0)),
         );
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 6.0;
+            let opts_btn = icons::icon_menu_button(ui, Icon::Preferences)
+                .on_hover_text(tr("Theme and language"));
+            egui::Popup::menu(&opts_btn)
+                .align(egui::RectAlign::BOTTOM_END)
+                .show(|ui| options_menu(ui, app));
+            header_divider(ui);
             if icons::button(ui, Icon::Info, "Tutorial")
-                .on_hover_text("Complete statistics tutorial, in French and English")
+                .on_hover_text(tr("Complete statistics tutorial, in French and English"))
                 .clicked()
             {
                 app.cmd(Cmd::Guide(Guide::Statistics));
@@ -211,7 +218,7 @@ fn welcome_header(ui: &mut egui::Ui, app: &mut App) -> bool {
             }
             if icons::button(ui, Icon::Help, "Guide")
                 .on_hover_text(
-                    "The user guide and the statistics tutorial, in French and English (F1)",
+                    tr("The user guide and the statistics tutorial, in French and English (F1)"),
                 )
                 .clicked()
             {
@@ -221,7 +228,7 @@ fn welcome_header(ui: &mut egui::Ui, app: &mut App) -> bool {
             header_divider(ui);
             if icons::button(ui, Icon::Demo, "Demo project")
                 .on_hover_text(
-                    "A project with every table type, typical analyses, graphs and a layout",
+                    tr("A project with every table type, typical analyses, graphs and a layout"),
                 )
                 .clicked()
             {
@@ -230,7 +237,7 @@ fn welcome_header(ui: &mut egui::Ui, app: &mut App) -> bool {
             }
             header_divider(ui);
             let recent_btn = icons::menu_button(ui, Icon::Recent, "Recent")
-                .on_hover_text("Open a recent file or user template");
+                .on_hover_text(tr("Open a recent file or user template"));
             egui::Popup::menu(&recent_btn).show(|ui| {
                 if recent_menu(ui, app) {
                     close = true;
@@ -238,7 +245,7 @@ fn welcome_header(ui: &mut egui::Ui, app: &mut App) -> bool {
             });
             if icons::button(ui, Icon::Open, "Open…")
                 .on_hover_text(
-                    "Open a Variance, Prism (.prism/.prismt/.pzfx), or XML file (Ctrl+O) — or drop a file onto the window",
+                    tr("Open a Variance, Prism (.prism/.prismt/.pzfx), or XML file (Ctrl+O), or drop a file onto the window"),
                 )
                 .clicked()
             {
@@ -260,6 +267,31 @@ fn header_divider(ui: &mut egui::Ui) {
             rect.y_range().shrink(3.0),
             egui::Stroke::new(1.0, p.border),
         );
+    }
+}
+
+/// Quick appearance menu (theme and interface language) shown from the Start window header.
+fn options_menu(ui: &mut egui::Ui, app: &mut App) {
+    use crate::menus::widgets::{check, section_header, sep, style_menu};
+    use variance_engine::core::prefs::{Language, Theme};
+
+    style_menu(ui);
+    section_header(ui, "Theme");
+    let current_theme = app.session.prefs.theme;
+    for (label, theme) in
+        [("Light", Theme::Light), ("Dark", Theme::Dark), ("Same as System", Theme::System)]
+    {
+        check(ui, app, current_theme == theme, label, "", Cmd::SetTheme(theme));
+    }
+    sep(ui);
+    section_header(ui, "Language");
+    let current_lang = app.session.prefs.language;
+    for (label, lang) in [
+        ("System (auto)", Language::System),
+        ("English", Language::English),
+        ("Français", Language::French),
+    ] {
+        check(ui, app, current_lang == lang, label, "", Cmd::SetLanguage(lang));
     }
 }
 
@@ -378,13 +410,13 @@ fn card(ui: &mut egui::Ui, kind: TableKind, selected: bool, width: f32) -> egui:
         let text_w = (rect.right() - text_x - 8.0).max(40.0);
         let title_col = p.text;
         let title = painter.layout(
-            crate::i18n::tr(kind.label()).into_owned(),
+            tr(kind.label()).into_owned(),
             crate::theme::semibold(13.0),
             title_col,
             text_w,
         );
         let sub = painter.layout(
-            crate::i18n::tr(purpose(kind)).into_owned(),
+            tr(purpose(kind)).into_owned(),
             egui::FontId::proportional(11.0),
             p.text_weak,
             text_w,
@@ -400,7 +432,7 @@ fn card(ui: &mut egui::Ui, kind: TableKind, selected: bool, width: f32) -> egui:
 /// Quiet one-line description of the currently selected table type.
 fn kind_caption(ui: &mut egui::Ui, description: &str) {
     let p = crate::theme::ui_palette(ui);
-    ui.label(egui::RichText::new(description).size(12.5).color(p.text_weak));
+    ui.label(egui::RichText::new(tr(description)).size(12.5).color(p.text_weak));
 }
 
 /// Fixed label column width for settings rows in the Start window.
@@ -422,7 +454,6 @@ fn setting_number(ui: &mut egui::Ui, value: &mut usize, range: std::ops::RangeIn
 
 /// How the Y values of an XY or two-factor table are entered.
 fn y_entry(ui: &mut egui::Ui, st: &mut WelcomeState) {
-    let tr = crate::i18n::tr;
     let label = |c: YChoice| match c {
         YChoice::Replicates => tr("Replicates side by side"),
         YChoice::Summary => tr("Center and error, computed elsewhere"),
@@ -451,11 +482,11 @@ fn summary_entry(ui: &mut egui::Ui, st: &mut WelcomeState) {
     if st.y_choice == YChoice::Summary {
         setting(ui, "Entered as", |ui| {
             crate::theme::combo_box("start_summary")
-                .selected_text(st.summary.label())
+                .selected_text(tr(st.summary.label()))
                 .width(SETTING_COMBO_W)
                 .show_ui(ui, |ui| {
                     for f in SUMMARY_FORMATS {
-                        ui.selectable_value(&mut st.summary, f, f.label());
+                        ui.selectable_value(&mut st.summary, f, tr(f.label()));
                     }
                 });
         });
@@ -464,7 +495,6 @@ fn summary_entry(ui: &mut egui::Ui, st: &mut WelcomeState) {
 
 /// X-value format chooser for XY tables.
 fn xy_settings(ui: &mut egui::Ui, st: &mut WelcomeState) {
-    let tr = crate::i18n::tr;
     let label = |f: XFormat| match f {
         XFormat::NumbersWithError => tr("Numbers ± error (horizontal bars)"),
         XFormat::Dates => tr("Dates"),
@@ -492,7 +522,6 @@ fn xy_settings(ui: &mut egui::Ui, st: &mut WelcomeState) {
 /// Time format and unit controls for Survival tables.
 fn survival_settings(ui: &mut egui::Ui, st: &mut WelcomeState) {
     let p = crate::theme::ui_palette(ui);
-    let tr = crate::i18n::tr;
     setting(ui, "Times", |ui| {
         let text = if st.survival_dates { tr("Start and end dates") } else { tr("Elapsed times") };
         crate::theme::combo_box("start_survival")
@@ -528,7 +557,6 @@ fn survival_settings(ui: &mut egui::Ui, st: &mut WelcomeState) {
 /// Settings of the chosen table type (left column of the Start window).
 fn settings(ui: &mut egui::Ui, st: &mut WelcomeState) {
     let p = crate::theme::ui_palette(ui);
-    let tr = crate::i18n::tr;
     crate::theme::section_label(ui, "Settings");
     ui.add_space(6.0);
     ui.add_enabled_ui(!st.use_sample, |ui| {
@@ -680,8 +708,7 @@ fn segmented_toggle(ui: &mut egui::Ui, use_sample: &mut bool) {
                         egui::FontId::proportional(12.5)
                     };
                     let col = if active { p.accent } else { p.text_weak };
-                    let galley =
-                        ui.painter().layout_no_wrap(crate::i18n::tr(label).into_owned(), font, col);
+                    let galley = ui.painter().layout_no_wrap(tr(label).into_owned(), font, col);
                     let size = egui::vec2(galley.size().x + 20.0, 24.0);
                     let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
                     if ui.is_rect_visible(rect) {
@@ -721,7 +748,6 @@ fn segmented_toggle(ui: &mut egui::Ui, use_sample: &mut bool) {
 /// Bottom action bar of the Start window: empty vs. example toggle, graph checkbox, Create button.
 fn welcome_footer(ui: &mut egui::Ui, app: &mut App, st: &mut WelcomeState) -> bool {
     let p = crate::theme::ui_palette(ui);
-    let tr = crate::i18n::tr;
     let mut created = false;
     ui.horizontal(|ui| {
         ui.label(egui::RichText::new(tr("Start with").as_ref()).color(p.text_weak));
@@ -729,14 +755,14 @@ fn welcome_footer(ui: &mut egui::Ui, app: &mut App, st: &mut WelcomeState) -> bo
         if st.use_sample {
             let names = sample_names(st.kind);
             let current = names.get(st.sample).copied().unwrap_or_default();
-            crate::theme::combo_box("start_sample").selected_text(current).width(232.0).show_ui(
-                ui,
-                |ui| {
+            crate::theme::combo_box("start_sample")
+                .selected_text(tr(current).as_ref())
+                .width(232.0)
+                .show_ui(ui, |ui| {
                     for (i, n) in names.iter().enumerate() {
-                        ui.selectable_value(&mut st.sample, i, *n);
+                        ui.selectable_value(&mut st.sample, i, tr(n).as_ref());
                     }
-                },
-            );
+                });
         }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if crate::theme::primary_button(ui, "Create").clicked() {

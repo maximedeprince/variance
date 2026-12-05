@@ -8,6 +8,7 @@ pub use grid::show;
 
 use crate::app::App;
 use crate::commands::Cmd;
+use crate::i18n::tr;
 use eframe::egui::{self, Color32};
 use variance_engine::core::table::{Cell, CellValue, DataTable, GridCol, XFormat};
 use variance_engine::core::{SheetId, TableKind};
@@ -88,9 +89,13 @@ pub(super) fn header_target(col: GridCol) -> Option<usize> {
 /// Returns `(group_title, subcolumn_label)` displayed in the two-row header of `col`.
 pub(super) fn header_label(t: &DataTable, col: GridCol) -> (String, String) {
     match col {
-        GridCol::RowTitle => (String::new(), "Label".into()),
-        GridCol::X if t.x_format == XFormat::StartEndDates => ("Start date".into(), "X".into()),
-        GridCol::XError if t.x_format == XFormat::StartEndDates => ("End date".into(), "X".into()),
+        GridCol::RowTitle => (String::new(), tr("Label").into_owned()),
+        GridCol::X if t.x_format == XFormat::StartEndDates => {
+            (tr("Start date").into_owned(), "X".into())
+        }
+        GridCol::XError if t.x_format == XFormat::StartEndDates => {
+            (tr("End date").into_owned(), "X".into())
+        }
         GridCol::X => (t.x_title.clone(), "X".into()),
         GridCol::XError => (String::new(), "Err-X".into()),
         GridCol::Y(d, s) => {
@@ -153,11 +158,13 @@ pub(super) fn group_of(col: GridCol) -> ColumnGroup {
 pub(super) fn group_texts(t: &DataTable, col: GridCol) -> (String, String, String) {
     match col {
         GridCol::RowTitle => (String::new(), String::new(), String::new()),
-        GridCol::X | GridCol::XError => ("X".into(), t.x_title.clone(), "Name of X".into()),
+        GridCol::X | GridCol::XError => {
+            ("X".into(), t.x_title.clone(), tr("Name of X").into_owned())
+        }
         GridCol::Y(d, _) => {
             let letter = variance_engine::core::table::letter(d);
             let title = t.datasets.get(d).map_or_else(String::new, |s| s.title.clone());
-            (letter, title, "Name".into())
+            (letter, title, tr("Name").into_owned())
         }
     }
 }
@@ -221,21 +228,26 @@ pub(super) fn kind_text(t: &DataTable) -> String {
     let fmt = if t.kind.supports_subcolumns() && t.kind != TableKind::Nested {
         if t.y_format == variance_engine::core::table::YFormat::Replicates {
             let n = t.subcolumns();
-            if n == 1 { "1 replicate".to_string() } else { format!("{n} replicates") }
+            if n == 1 {
+                tr("1 replicate").into_owned()
+            } else {
+                crate::i18n::tr_args("{} replicates", &[&n])
+            }
         } else {
-            t.y_format.label().to_string()
+            tr(t.y_format.label()).into_owned()
         }
     } else if t.kind == TableKind::Nested {
         let n = t.subcolumns();
-        if n == 1 { "1 subcolumn".to_string() } else { format!("{n} subcolumns") }
+        if n == 1 {
+            tr("1 subcolumn").into_owned()
+        } else {
+            crate::i18n::tr_args("{} subcolumns", &[&n])
+        }
     } else {
         String::new()
     };
-    format!(
-        "{} table{}",
-        t.kind.label(),
-        if fmt.is_empty() { String::new() } else { format!(" ({fmt})") }
-    )
+    let head = crate::i18n::tr_args("{} table", &[&tr(t.kind.label())]);
+    if fmt.is_empty() { head } else { format!("{head} ({fmt})") }
 }
 
 /// Columns shown by the editor (the row titles column can be hidden).
@@ -266,7 +278,7 @@ pub fn grid_cursor(app: &App, t: &DataTable) -> (usize, usize) {
 pub fn cursor_label(app: &App, t: &DataTable) -> String {
     let (r, c) = app.ui.table.cursor;
     let col = column_at(app, t, c).map_or_else(String::new, |g| header_label(t, g).1);
-    format!("Row {} · {col}", r + 1)
+    crate::i18n::tr_args("Row {} · {}", &[&(r + 1), &col])
 }
 
 /// Whether a column holds numbers only (text typed there is ignored by analyses).
@@ -415,9 +427,9 @@ pub(super) fn commit_edit(
     if let Err(e) = app.session.set_cell(id, col, row, text) {
         app.status(e.to_string());
     } else if is_text && numeric_column(t, col) {
-        app.status(format!(
+        app.status(crate::i18n::tr_args(
             "\u{201c}{}\u{201d} is not a number: it is kept as text and ignored by analyses",
-            text.trim()
+            &[&text.trim()],
         ));
     }
 }

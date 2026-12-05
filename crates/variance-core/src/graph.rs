@@ -130,6 +130,21 @@ pub enum ScatterStyle {
     Expanded,
 }
 
+impl ScatterStyle {
+    /// All styles.
+    pub const ALL: [ScatterStyle; 3] =
+        [ScatterStyle::Standard, ScatterStyle::Classic, ScatterStyle::Expanded];
+
+    /// Display name.
+    pub fn label(self) -> &'static str {
+        match self {
+            ScatterStyle::Standard => "Standard (by density)",
+            ScatterStyle::Classic => "Classic",
+            ScatterStyle::Expanded => "Expanded (random)",
+        }
+    }
+}
+
 /// Labels written above bars (or next to horizontal bars).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct BarLabels {

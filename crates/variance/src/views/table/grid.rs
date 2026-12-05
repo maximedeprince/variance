@@ -7,6 +7,7 @@ use super::{
 };
 use crate::app::App;
 use crate::commands::Cmd;
+use crate::i18n::tr;
 use crate::paint::c32;
 use crate::theme::Palette;
 use eframe::egui::{self, Color32, Sense};
@@ -112,7 +113,7 @@ pub fn show(ui: &mut egui::Ui, app: &mut App, id: SheetId) {
     );
     let cols = visible_columns(&t, app.ui.table.hide_row_titles);
     if cols.is_empty() {
-        ui.label("This table has no column to show.");
+        ui.label(tr("This table has no column to show."));
         return;
     }
     let n_rows = (t.used_rows() + 50).max(t.n_rows).max(60);
@@ -189,7 +190,9 @@ fn table_toolbar(
             app.cmd(Cmd::NewGraph);
         }
         if frozen {
-            ui.label(egui::RichText::new("LOCKED · READ-ONLY").size(11.0).strong().color(p.blue));
+            ui.label(
+                egui::RichText::new(tr("LOCKED · READ-ONLY")).size(11.0).strong().color(p.blue),
+            );
         }
     });
 }
@@ -352,8 +355,11 @@ fn render_header(
         *corner = ui.max_rect();
         // A click on the corner changes the format (and the type) of the table.
         let r = ui.interact(*corner, ui.id().with("table_corner"), Sense::CLICK);
-        if r.on_hover_text(format!("Table type: {} — click to change it", view.table.kind.label()))
-            .clicked()
+        if r.on_hover_text(crate::i18n::tr_args(
+            "Table type: {} (click to change it)",
+            &[&tr(view.table.kind.label())],
+        ))
+        .clicked()
             && view.interactive
         {
             events.change_format = true;
@@ -441,20 +447,16 @@ fn render_col_header(
     if sub.clicked() {
         events.select_col = Some((ci, shift));
     }
-    let group = group.on_hover_text("Click to select the data set, double-click to edit its title");
-    let sub = sub.on_hover_text("Click to select the column");
+    let group =
+        group.on_hover_text(tr("Click to select the data set, double-click to edit its title"));
+    let sub = sub.on_hover_text(tr("Click to select the column"));
     if let GridCol::Y(d, _) = c
         && view.table.kind == TableKind::MultipleVariables
     {
         for r in [&group, &sub] {
             r.context_menu(|ui| {
-                for vt in [
-                    VariableType::Auto,
-                    VariableType::Continuous,
-                    VariableType::Categorical,
-                    VariableType::Label,
-                ] {
-                    if ui.button(format!("{vt:?}")).clicked() {
+                for vt in VariableType::ALL {
+                    if ui.button(tr(vt.label())).clicked() {
                         events.var_type = Some((d, vt));
                         ui.close();
                     }
@@ -741,7 +743,7 @@ fn render_data_cell(
         return;
     }
     let resp = if stray_text {
-        resp.on_hover_text("Not a number: kept as text, ignored by analyses")
+        resp.on_hover_text(tr("Not a number: kept as text, ignored by analyses"))
     } else {
         resp
     };

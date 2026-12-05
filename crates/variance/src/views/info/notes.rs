@@ -6,6 +6,7 @@ use super::{
 use crate::app::App;
 use crate::commands::Cmd;
 use crate::dialogs::CharSet;
+use crate::i18n::tr;
 use crate::icons::Icon;
 use eframe::egui;
 use egui::text::{CCursor, CCursorRange, LayoutJob, LayoutSection, TextFormat};
@@ -383,23 +384,21 @@ fn notes_toolbar(ui: &mut egui::Ui, f: &NotesFormat, action: &mut Option<NotesAc
         ui.add_space(8.0);
         ui.spacing_mut().item_spacing.x = 6.0;
         if crate::icons::button(ui, Icon::Text, "Font…")
-            .on_hover_text("Typeface, size and color of all the notes")
+            .on_hover_text(tr("Typeface, size and color of all the notes"))
             .clicked()
         {
             *action = Some(NotesAction::Cmd(Cmd::NotesFontDialog));
         }
         if crate::icons::button(ui, Icon::AlignLeft, "Format…")
-            .on_hover_text("Indents, tab stops, line spacing and wrapping")
+            .on_hover_text(tr("Indents, tab stops, line spacing and wrapping"))
             .clicked()
         {
             *action = Some(NotesAction::Cmd(Cmd::NotesFormatDialog));
         }
         ui.label(
-            egui::RichText::new(format!(
+            egui::RichText::new(crate::i18n::tr_args(
                 "{} {} pt · line spacing {} · Ctrl+click opens a link",
-                f.font.family(),
-                f.size,
-                f.line_spacing
+                &[&f.font.family(), &f.size, &f.line_spacing],
             ))
             .size(11.0)
             .color(p.text_weak),
@@ -436,7 +435,7 @@ fn insert_menu(ui: &mut egui::Ui, action: &mut Option<NotesAction>) {
         ("Accented Letters…", CharSet::European),
         ("Pictograms…", CharSet::Symbols),
     ] {
-        if ui.button(label).clicked() {
+        if ui.button(tr(label)).clicked() {
             *action = Some(NotesAction::Cmd(Cmd::CharMap(set)));
             ui.close();
         }
@@ -446,17 +445,17 @@ fn insert_menu(ui: &mut egui::Ui, action: &mut Option<NotesAction>) {
 /// Draws the right-click context menu for the notes text editor.
 fn notes_menu(ui: &mut egui::Ui, action: &mut Option<NotesAction>) {
     for (label, op) in [("Cut", RowOp::Cut), ("Copy", RowOp::Copy), ("Paste", RowOp::Paste)] {
-        if ui.button(label).clicked() {
+        if ui.button(tr(label)).clicked() {
             *action = Some(NotesAction::Clipboard(op));
             ui.close();
         }
     }
     ui.separator();
-    if ui.button("Font…").clicked() {
+    if ui.button(tr("Font…")).clicked() {
         *action = Some(NotesAction::Cmd(Cmd::NotesFontDialog));
         ui.close();
     }
-    ui.menu_button("Size", |ui| {
+    ui.menu_button(tr("Size"), |ui| {
         for s in [8.0, 9.0, 10.0, 11.0, 12.0, 14.0, 16.0, 18.0, 20.0, 24.0] {
             if ui.button(format!("{s} pt")).clicked() {
                 *action = Some(NotesAction::Mark(NotesMark::Size(s)));
@@ -464,7 +463,7 @@ fn notes_menu(ui: &mut egui::Ui, action: &mut Option<NotesAction>) {
             }
         }
     });
-    ui.menu_button("Color", |ui| color_menu(ui, action));
+    ui.menu_button(tr("Color"), |ui| color_menu(ui, action));
     ui.separator();
     for (label, mark) in [
         ("Bold\tCtrl+B", NotesMark::Bold),
@@ -474,7 +473,7 @@ fn notes_menu(ui: &mut egui::Ui, action: &mut Option<NotesAction>) {
         ("Subscript\tCtrl+=", NotesMark::Subscript),
     ] {
         let (name, keys) = label.split_once('\t').unwrap_or((label, ""));
-        if ui.add(egui::Button::new(name).shortcut_text(keys)).clicked() {
+        if ui.add(egui::Button::new(tr(name)).shortcut_text(keys)).clicked() {
             *action = Some(NotesAction::Mark(mark));
             ui.close();
         }
@@ -482,11 +481,11 @@ fn notes_menu(ui: &mut egui::Ui, action: &mut Option<NotesAction>) {
     ui.separator();
     insert_menu(ui, action);
     ui.separator();
-    if ui.button("Text Format…").clicked() {
+    if ui.button(tr("Text Format…")).clicked() {
         *action = Some(NotesAction::Cmd(Cmd::NotesFormatDialog));
         ui.close();
     }
-    if ui.button("Import Text…").clicked() {
+    if ui.button(tr("Import Text…")).clicked() {
         *action = Some(NotesAction::Cmd(Cmd::ImportNotes));
         ui.close();
     }
@@ -540,7 +539,7 @@ pub(super) fn notes(ui: &mut egui::Ui, app: &mut App, id: SheetId, info: &InfoSh
                         .frame(false)
                         .desired_width(width)
                         .desired_rows(16)
-                        .hint_text("Notes about the experiment. <b>bold</b>, <i>italic</i>, CO<sub>2</sub>, x<sup>2</sup>; links such as https://… open with Ctrl+click.")
+                        .hint_text(tr("Notes about the experiment. <b>bold</b>, <i>italic</i>, CO<sub>2</sub>, x<sup>2</sup>; links such as https://… open with Ctrl+click."))
                         .layouter(&mut layouter)
                         .show(ui)
                 })
@@ -569,7 +568,7 @@ pub(super) fn notes(ui: &mut egui::Ui, app: &mut App, id: SheetId, info: &InfoSh
         if ui.input(|i| i.modifiers.command) {
             ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
         }
-        resp.clone().on_hover_text(format!("Ctrl+click to open {link}"));
+        resp.clone().on_hover_text(crate::i18n::tr_args("Ctrl+click to open {}", &[&link]));
         if resp.clicked() && ui.input(|i| i.modifiers.command) {
             open_url(app, &link);
         }

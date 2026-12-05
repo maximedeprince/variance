@@ -2,6 +2,7 @@
 //! of a text file or a spreadsheet, with defaults remembered between sessions.
 
 use crate::app::App;
+use crate::i18n::tr;
 use eframe::egui;
 use std::path::PathBuf;
 use variance_engine::core::table::TableKind;
@@ -225,10 +226,10 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut ImportState) -> 
     crate::theme::dialog("Import").resizable(true).default_width(680.0).open(&mut open).show(
         ctx,
         |ui| {
-            ui.label(format!("File: {}", st.path.display()));
+            ui.label(crate::i18n::tr_args("File: {}", &[&st.path.display()]));
             ui.horizontal(|ui| {
                 for p in Page::ALL {
-                    ui.selectable_value(&mut st.page, p, p.label());
+                    ui.selectable_value(&mut st.page, p, tr(p.label()));
                 }
             });
             ui.separator();
@@ -241,14 +242,14 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut ImportState) -> 
             }
             ui.separator();
             ui.horizontal(|ui| {
-                if ui.button("Import").clicked() && run(app, st) {
+                if ui.button(tr("Import")).clicked() && run(app, st) {
                     close = true;
                 }
-                if ui.button("Cancel").clicked() {
+                if ui.button(tr("Cancel")).clicked() {
                     close = true;
                 }
                 ui.add_space(20.0);
-                if ui.button("Save these settings as the default").clicked() {
+                if ui.button(tr("Save these settings as the default")).clicked() {
                     crate::prefs_store::save_import_defaults(&st.options());
                     app.status("Import choices saved as the default");
                 }
@@ -298,8 +299,10 @@ fn run(app: &mut App, st: &ImportState) -> bool {
             }
             imported += 1;
         }
-        let noun = if imported == 1 { "worksheet" } else { "worksheets" };
-        app.status(format!("Imported {imported} {noun}"));
+        // One template per number, so each language can agree its words with it.
+        let template =
+            if imported == 1 { "Imported {} worksheet" } else { "Imported {} worksheets" };
+        app.status(crate::i18n::tr_args(template, &[&imported]));
         return true;
     }
     let r = match (st.as_new, st.into) {
@@ -335,44 +338,47 @@ fn run(app: &mut App, st: &ImportState) -> bool {
 fn source_page(ui: &mut egui::Ui, app: &App, st: &mut ImportState) {
     if let Some(id) = st.into {
         let name = app.session.project.sheet(id).map_or_else(String::new, |s| s.name.clone());
-        ui.radio_value(&mut st.as_new, false, format!("Insert into the data table \"{name}\""));
+        ui.radio_value(
+            &mut st.as_new,
+            false,
+            crate::i18n::tr_args("Insert into the data table \"{}\"", &[&name]),
+        );
     }
-    ui.radio_value(&mut st.as_new, true, "Into a new table");
+    ui.radio_value(&mut st.as_new, true, tr("Into a new table"));
     if st.as_new {
         ui.indent("new_table", |ui| {
-            crate::theme::combo_box_label("Table type").selected_text(st.kind.label()).show_ui(
-                ui,
-                |ui| {
+            crate::theme::combo_box_label(tr("Table type"))
+                .selected_text(tr(st.kind.label()))
+                .show_ui(ui, |ui| {
                     for k in TableKind::ALL {
-                        ui.selectable_value(&mut st.kind, k, k.label());
+                        ui.selectable_value(&mut st.kind, k, tr(k.label()));
                     }
-                },
-            );
-            ui.checkbox(&mut st.with_graph, "Create a graph of the new table");
+                });
+            ui.checkbox(&mut st.with_graph, tr("Create a graph of the new table"));
         });
     }
     ui.checkbox(
         &mut st.link,
-        "Link to the file: import it again automatically whenever it changes",
+        tr("Link to the file: import it again automatically whenever it changes"),
     );
     ui.separator();
     if st.sheets.is_empty() {
-        crate::theme::combo_box_label("Separator of the values")
+        crate::theme::combo_box_label(tr("Separator of the values"))
             .selected_text(match st.opts.delimiter {
-                None => "Detect automatically".into(),
-                Some('\t') => "Tab".into(),
-                Some(' ') => "Spaces".into(),
+                None => tr("Detect automatically").into_owned(),
+                Some('\t') => tr("Tab").into_owned(),
+                Some(' ') => tr("Spaces").into_owned(),
                 Some(c) => format!("'{c}'"),
             })
             .show_ui(ui, |ui| {
-                ui.selectable_value(&mut st.opts.delimiter, None, "Detect automatically");
-                ui.selectable_value(&mut st.opts.delimiter, Some('\t'), "Tab");
-                ui.selectable_value(&mut st.opts.delimiter, Some(','), "Comma");
-                ui.selectable_value(&mut st.opts.delimiter, Some(';'), "Semicolon");
-                ui.selectable_value(&mut st.opts.delimiter, Some(' '), "Spaces");
+                ui.selectable_value(&mut st.opts.delimiter, None, tr("Detect automatically"));
+                ui.selectable_value(&mut st.opts.delimiter, Some('\t'), tr("Tab"));
+                ui.selectable_value(&mut st.opts.delimiter, Some(','), tr("Comma"));
+                ui.selectable_value(&mut st.opts.delimiter, Some(';'), tr("Semicolon"));
+                ui.selectable_value(&mut st.opts.delimiter, Some(' '), tr("Spaces"));
             });
     } else {
-        crate::theme::combo_box_label("Worksheet")
+        crate::theme::combo_box_label(tr("Worksheet"))
             .selected_text(st.opts.sheet.clone().unwrap_or_default())
             .show_ui(ui, |ui| {
                 for s in &st.sheets {
@@ -382,22 +388,21 @@ fn source_page(ui: &mut egui::Ui, app: &App, st: &mut ImportState) {
         if st.as_new && st.sheets.len() > 1 {
             ui.checkbox(
                 &mut st.multi_sheet,
-                "Import multiple worksheets (one table per worksheet)",
+                tr("Import multiple worksheets (one table per worksheet)"),
             );
             if st.multi_sheet {
                 ui.indent("multi_sheets", |ui| {
                     ui.horizontal(|ui| {
-                        if ui.small_button("All").clicked() {
+                        if ui.small_button(tr("All")).clicked() {
                             st.selected_sheets = st.sheets.clone();
                         }
-                        if ui.small_button("None").clicked() {
+                        if ui.small_button(tr("None")).clicked() {
                             st.selected_sheets.clear();
                         }
                         ui.label(
-                            egui::RichText::new(format!(
+                            egui::RichText::new(crate::i18n::tr_args(
                                 "{} of {} selected",
-                                st.selected_sheets.len(),
-                                st.sheets.len()
+                                &[&st.selected_sheets.len(), &st.sheets.len()],
                             ))
                             .small()
                             .weak(),
@@ -421,13 +426,13 @@ fn source_page(ui: &mut egui::Ui, app: &App, st: &mut ImportState) {
         }
     }
     ui.horizontal(|ui| {
-        ui.label("Subcolumns (replicates) per data set:");
+        ui.label(tr("Subcolumns (replicates) per data set:"));
         ui.add(egui::DragValue::new(&mut st.opts.replicates).range(1..=50));
     });
     ui.label(
-        egui::RichText::new(
+        egui::RichText::new(tr(
             "Text files (.txt, .csv, .dat, .prn) and spreadsheets (.xlsx, .xls, .xlsb, .ods).",
-        )
+        ))
         .small()
         .weak(),
     );
@@ -436,8 +441,8 @@ fn source_page(ui: &mut egui::Ui, app: &App, st: &mut ImportState) {
 /// Renders the View tab showing a live preview of filtered rows.
 fn view_page(ui: &mut egui::Ui, st: &mut ImportState) {
     ui.horizontal(|ui| {
-        ui.radio_value(&mut st.all_rows, false, "Show the first 500 rows");
-        ui.radio_value(&mut st.all_rows, true, "Show all rows (up to 10,000)");
+        ui.radio_value(&mut st.all_rows, false, tr("Show the first 500 rows"));
+        ui.radio_value(&mut st.all_rows, true, tr("Show all rows (up to 10,000)"));
     });
     if st
         .preview
@@ -452,9 +457,9 @@ fn view_page(ui: &mut egui::Ui, st: &mut ImportState) {
         ui.colored_label(egui::Color32::RED, e);
         return;
     }
-    ui.label(format!(
+    ui.label(crate::i18n::tr_args(
         "{} row(s) will be imported, with the current Filter and Placement choices.",
-        p.total
+        &[&p.total],
     ));
     egui::ScrollArea::both().max_height(320.0).auto_shrink([false, true]).show(ui, |ui| {
         egui::Grid::new("import_preview").striped(true).show(ui, |ui| {
@@ -479,7 +484,7 @@ fn view_page(ui: &mut egui::Ui, st: &mut ImportState) {
 /// Renders the Filter tab (missing tokens, excluded markers, row limits, unstacking).
 fn filter_page(ui: &mut egui::Ui, st: &mut ImportState) {
     egui::Grid::new("import_filter").num_columns(2).show(ui, |ui| {
-        ui.label("Text meaning a missing value:");
+        ui.label(tr("Text meaning a missing value:"));
         ui.add(
             egui::TextEdit::singleline(&mut st.missing)
                 .desired_width(220.0)
@@ -489,26 +494,26 @@ fn filter_page(ui: &mut egui::Ui, st: &mut ImportState) {
         ui.label("");
         ui.checkbox(
             &mut st.opts.asterisk_excluded,
-            "Values followed by an asterisk (12*) are imported as excluded",
+            tr("Values followed by an asterisk (12*) are imported as excluded"),
         );
         ui.end_row();
-        ui.label("Skip rows at the top of the file:");
+        ui.label(tr("Skip rows at the top of the file:"));
         ui.add(egui::DragValue::new(&mut st.opts.skip_rows).range(0..=1_000_000));
         ui.end_row();
-        ui.label("Import at most (0 = all rows):");
+        ui.label(tr("Import at most (0 = all rows):"));
         ui.add(egui::DragValue::new(&mut st.max_rows).range(0..=10_000_000));
         ui.end_row();
-        ui.label("Keep one row out of (decimation):");
+        ui.label(tr("Keep one row out of (decimation):"));
         ui.add(egui::DragValue::new(&mut st.opts.every_nth).range(1..=100_000));
         ui.end_row();
     });
     ui.separator();
-    ui.checkbox(&mut st.unstack, "Unstack: one data set per value of a group column");
+    ui.checkbox(&mut st.unstack, tr("Unstack: one data set per value of a group column"));
     ui.add_enabled_ui(st.unstack, |ui| {
         ui.horizontal(|ui| {
-            ui.label("Group column:");
+            ui.label(tr("Group column:"));
             ui.add(egui::DragValue::new(&mut st.unstack_cols.0).range(1..=1000));
-            ui.label("Value column:");
+            ui.label(tr("Value column:"));
             ui.add(egui::DragValue::new(&mut st.unstack_cols.1).range(1..=1000));
         });
     });
@@ -518,58 +523,58 @@ fn filter_page(ui: &mut egui::Ui, st: &mut ImportState) {
 fn placement_page(ui: &mut egui::Ui, st: &mut ImportState) {
     egui::Grid::new("import_place").num_columns(2).show(ui, |ui| {
         if st.as_new {
-            ui.label("Name of the new table:");
+            ui.label(tr("Name of the new table:"));
             let mut name = st.opts.table_name.clone().unwrap_or_default();
             if ui.add(egui::TextEdit::singleline(&mut name).desired_width(240.0)).changed() {
                 st.opts.table_name = Some(name);
             }
             ui.end_row();
         } else {
-            ui.label("Insert at row:");
+            ui.label(tr("Insert at row:"));
             ui.add(egui::DragValue::new(&mut st.at.0).range(1..=1_000_000));
             ui.end_row();
-            ui.label("and column (0 = X or row labels):");
+            ui.label(tr("and column (0 = X or row labels):"));
             ui.add(egui::DragValue::new(&mut st.at.1).range(0..=10_000));
             ui.end_row();
         }
-        ui.label("Column titles:");
+        ui.label(tr("Column titles:"));
         crate::theme::combo_box("import_header")
-            .selected_text(match st.opts.header {
+            .selected_text(tr(match st.opts.header {
                 Header::Auto => "Detect automatically",
                 Header::Yes => "First row of the file",
                 Header::No => "None",
-            })
+            }))
             .show_ui(ui, |ui| {
-                ui.selectable_value(&mut st.opts.header, Header::Auto, "Detect automatically");
-                ui.selectable_value(&mut st.opts.header, Header::Yes, "First row of the file");
-                ui.selectable_value(&mut st.opts.header, Header::No, "None");
+                ui.selectable_value(&mut st.opts.header, Header::Auto, tr("Detect automatically"));
+                ui.selectable_value(&mut st.opts.header, Header::Yes, tr("First row of the file"));
+                ui.selectable_value(&mut st.opts.header, Header::No, tr("None"));
             });
         ui.end_row();
-        ui.label("First column:");
+        ui.label(tr("First column:"));
         crate::theme::combo_box("import_first")
-            .selected_text(match st.opts.first_column {
+            .selected_text(tr(match st.opts.first_column {
                 FirstColumn::Auto => "Detect automatically",
                 FirstColumn::X => "X values",
                 FirstColumn::RowTitles => "Row labels",
                 FirstColumn::Data => "Data",
-            })
+            }))
             .show_ui(ui, |ui| {
                 ui.selectable_value(
                     &mut st.opts.first_column,
                     FirstColumn::Auto,
-                    "Detect automatically",
+                    tr("Detect automatically"),
                 );
-                ui.selectable_value(&mut st.opts.first_column, FirstColumn::X, "X values");
+                ui.selectable_value(&mut st.opts.first_column, FirstColumn::X, tr("X values"));
                 ui.selectable_value(
                     &mut st.opts.first_column,
                     FirstColumn::RowTitles,
-                    "Row labels",
+                    tr("Row labels"),
                 );
-                ui.selectable_value(&mut st.opts.first_column, FirstColumn::Data, "Data");
+                ui.selectable_value(&mut st.opts.first_column, FirstColumn::Data, tr("Data"));
             });
         ui.end_row();
         ui.label("");
-        ui.checkbox(&mut st.opts.transpose, "Transpose: rows of the file become columns");
+        ui.checkbox(&mut st.opts.transpose, tr("Transpose: rows of the file become columns"));
         ui.end_row();
     });
 }
@@ -582,56 +587,58 @@ fn section_ui(
     c: &mut SectionChoice,
     rows: &mut (usize, usize),
 ) {
-    ui.radio_value(c, SectionChoice::Skip, format!("Don't import {what}"));
+    ui.radio_value(c, SectionChoice::Skip, crate::i18n::tr_args("Don't import {}", &[&tr(what)]));
     ui.radio_value(
         c,
         SectionChoice::Tagged,
-        format!("Import only what lies between <{tag}> and </{tag}>"),
+        crate::i18n::tr_args("Import only what lies between <{}> and </{}>", &[&tag, &tag]),
     );
     ui.horizontal(|ui| {
-        ui.radio_value(c, SectionChoice::Rows, "From row");
+        ui.radio_value(c, SectionChoice::Rows, tr("From row"));
         ui.add(egui::DragValue::new(&mut rows.0).range(1..=1_000_000));
-        ui.label("to row");
+        ui.label(tr("to row"));
         ui.add(egui::DragValue::new(&mut rows.1).range(1..=1_000_000));
     });
 }
 
 /// Renders the Notes tab (info constants, notes, target info sheet, and detected counts).
 fn info_page(ui: &mut egui::Ui, app: &App, st: &mut ImportState) {
-    ui.strong("Constants");
-    section_ui(ui, "info constants", "Notes", &mut st.info, &mut st.info_rows);
+    ui.strong(tr("Constants"));
+    section_ui(ui, "info constants", "Info", &mut st.info, &mut st.info_rows);
     ui.separator();
-    ui.strong("Notes");
+    ui.strong(tr("Notes"));
     section_ui(ui, "notes", "Notes", &mut st.notes, &mut st.notes_rows);
     ui.separator();
-    ui.strong("Notes sheet");
+    ui.strong(tr("Notes sheet"));
     let infos = app.session.sheets(SheetKind::Info);
     let name = |x: Option<SheetId>| {
         x.and_then(|i| app.session.project.sheet(i)).map_or_else(
-            || "The notes of the table (created if needed)".to_string(),
+            || tr("The notes of the table (created if needed)").into_owned(),
             |s| s.name.clone(),
         )
     };
-    crate::theme::combo_box_label("Import into").selected_text(name(st.opts.info_sheet)).show_ui(
-        ui,
-        |ui| {
+    crate::theme::combo_box_label(tr("Import into"))
+        .selected_text(name(st.opts.info_sheet))
+        .show_ui(ui, |ui| {
             ui.selectable_value(&mut st.opts.info_sheet, None, name(None));
             for i in infos {
                 ui.selectable_value(&mut st.opts.info_sheet, Some(i), name(Some(i)));
             }
-        },
-    );
+        });
     ui.label(
-        egui::RichText::new("In the file, the <Info> and <Notes> sections must precede the data.")
-            .small()
-            .weak(),
+        egui::RichText::new(tr(
+            "In the file, the <Info> and <Notes> sections must precede the data.",
+        ))
+        .small()
+        .weak(),
     );
     if let Ok(s) = import::read_info_sections(&st.path, &st.options()) {
-        ui.label(format!(
-            "Found: {} constant(s){}",
-            s.constants.len(),
-            if s.notes.is_some() { " and notes" } else { "" }
-        ));
+        let tpl = if s.notes.is_some() {
+            "Found: {} constant(s) and notes"
+        } else {
+            "Found: {} constant(s)"
+        };
+        ui.label(crate::i18n::tr_args(tpl, &[&s.constants.len()]));
     }
 }
 

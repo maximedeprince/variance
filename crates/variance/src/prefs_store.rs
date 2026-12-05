@@ -35,17 +35,25 @@ pub fn autosave_dir() -> PathBuf {
 
 /// Loads the preferences (defaults when missing or invalid).
 pub fn load() -> Preferences {
+    let sys_fr = !cfg!(test) && variance_engine::system::system_language_is_french();
     let Ok(raw) = std::fs::read_to_string(config_dir().join("preferences.json")) else {
-        return Preferences::default();
+        let mut prefs = Preferences::default();
+        prefs.guide_english = !prefs.is_french(sys_fr);
+        return prefs;
     };
     let mut prefs: Preferences = serde_json::from_str(&raw).unwrap_or_default();
-    // Migrate legacy boolean preference: an explicit `true` keeps Comma, while the old
-    // untouched `false` default becomes `System` (automatic).
-    if let Ok(v) = serde_json::from_str::<serde_json::Value>(&raw)
-        && v.get("decimal_separator").is_none()
-        && v.get("decimal_comma").and_then(serde_json::Value::as_bool) == Some(true)
-    {
-        prefs.decimal_separator = variance_engine::core::prefs::DecimalSeparator::Comma;
+    if let Ok(v) = serde_json::from_str::<serde_json::Value>(&raw) {
+        // Migrate legacy boolean preference: an explicit `true` keeps Comma, while the old
+        // untouched `false` default becomes `System` (automatic).
+        if v.get("decimal_separator").is_none()
+            && v.get("decimal_comma").and_then(serde_json::Value::as_bool) == Some(true)
+        {
+            prefs.decimal_separator = variance_engine::core::prefs::DecimalSeparator::Comma;
+        }
+        // Align the initial guide language with the active UI language if never saved explicitly.
+        if v.get("guide_english").is_none() {
+            prefs.guide_english = !prefs.is_french(sys_fr);
+        }
     }
     prefs
 }

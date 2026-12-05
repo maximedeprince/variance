@@ -3,6 +3,7 @@
 
 use crate::app::App;
 use crate::commands::Cmd;
+use crate::i18n::tr;
 use crate::icons::{self, Icon};
 use crate::paint::c32;
 use crate::theme;
@@ -192,12 +193,14 @@ fn paint_sheet_row(
     let pos = egui::pos2(left, rect.center().y - galley.size().y / 2.0);
     let name = sheet.name.clone();
     ui.painter().galley(pos, galley, color);
-    let mut tip = format!("{} — {name}", row.kind.section());
+    let mut tip = format!("{} - {name}", crate::i18n::section_name(row.kind));
     if notes > 0 {
-        tip.push_str(&format!("\n{notes} sticky note(s)"));
+        tip.push('\n');
+        tip.push_str(&crate::i18n::tr_args("{} sticky note(s)", &[&notes]));
     }
     if failed {
-        tip.push_str("\nThe analysis could not be computed (see the results sheet)");
+        tip.push('\n');
+        tip.push_str(&tr("The analysis could not be computed (see the results sheet)"));
     }
     (name, tip)
 }
@@ -328,7 +331,7 @@ fn section_header(
     );
     let gallery = ui
         .interact(gallery_rect, resp.id.with("gallery"), Sense::click())
-        .on_hover_text("Show the sheets of this section as pictures (gallery)");
+        .on_hover_text(tr("Show the sheets of this section as pictures (gallery)"));
     let bg = if resp.hovered() {
         ui.painter().rect_filled(rect, 3.0, p.hover);
         p.hover
@@ -347,7 +350,7 @@ fn section_header(
         egui::vec2(14.0, 14.0),
     );
     icon.paint(ui.painter(), icon_rect, p, bg, true);
-    let shown_title = crate::i18n::tr(title);
+    let shown_title = tr(title);
     ui.painter().text(
         egui::pos2(rect.left() + 38.0, rect.center().y),
         Align2::LEFT_CENTER,
@@ -393,7 +396,7 @@ fn new_row(ui: &mut egui::Ui, app: &mut App, label: &str, cmd: Cmd) {
         [c - egui::vec2(0.0, 3.5), c + egui::vec2(0.0, 3.5)],
         egui::Stroke::new(1.1, color),
     );
-    let shown = crate::i18n::tr(label);
+    let shown = tr(label);
     let job = LayoutJob::single_section(
         shown.into_owned(),
         TextFormat { font_id: FontId::proportional(12.0), color, ..Default::default() },
@@ -463,9 +466,7 @@ pub fn show(ui: &mut egui::Ui, app: &mut App) {
 fn search_header(ui: &mut egui::Ui, app: &mut App, p: &'static theme::Palette) -> String {
     ui.horizontal(|ui| {
         ui.label(
-            egui::RichText::new(crate::i18n::tr("Project").as_ref())
-                .font(theme::semibold(14.0))
-                .color(p.text),
+            egui::RichText::new(tr("Project").as_ref()).font(theme::semibold(14.0)).color(p.text),
         );
         if let Some(path) = &app.session.path {
             let name =
@@ -476,7 +477,7 @@ fn search_header(ui: &mut egui::Ui, app: &mut App, p: &'static theme::Palette) -
     ui.add_space(2.0);
     let search = ui.add(
         egui::TextEdit::singleline(&mut app.ui.nav_search)
-            .hint_text(crate::i18n::tr("Search…").as_ref())
+            .hint_text(tr("Search…").as_ref())
             .desired_width(f32::INFINITY),
     );
     let query = app.ui.nav_search.trim().to_lowercase();
@@ -523,7 +524,7 @@ fn sections_tree(
                 let ids: Vec<SheetId> =
                     app.session.sheets(kind).into_iter().filter(|id| matches(app, *id)).collect();
                 let title = if combined && kind == SheetKind::Data {
-                    crate::i18n::tr("Tables and Results").into_owned()
+                    tr("Tables and Results").into_owned()
                 } else {
                     crate::i18n::section_name(kind).to_string()
                 };

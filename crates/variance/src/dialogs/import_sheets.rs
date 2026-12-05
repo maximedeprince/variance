@@ -4,6 +4,7 @@
 use super::{BatchGraphsState, Dialog, window};
 use crate::app::App;
 use crate::commands::Cmd;
+use crate::i18n::tr;
 use crate::theme::{self, Palette};
 use eframe::egui;
 use std::collections::VecDeque;
@@ -113,31 +114,38 @@ fn summarize_sheet(sheet: &Sheet) -> String {
             let rows = t.used_rows();
             let sets = t.datasets.len();
             if rows == 0 {
-                format!("Table · {} · empty", t.kind.label())
+                crate::i18n::tr_args("Table · {} · empty", &[&tr(t.kind.label())])
             } else {
-                let row_noun = if rows == 1 { "row" } else { "rows" };
-                let set_noun = if sets == 1 { "set" } else { "sets" };
-                format!("Table · {} · {rows} {row_noun} × {sets} {set_noun}", t.kind.label())
+                let row_noun = tr(if rows == 1 { "row" } else { "rows" });
+                let set_noun = tr(if sets == 1 { "set" } else { "sets" });
+                crate::i18n::tr_args(
+                    "Table · {} · {} {} × {} {}",
+                    &[&tr(t.kind.label()), &rows, &row_noun, &sets, &set_noun],
+                )
             }
         }
         SheetContent::Info(info) => {
             let n = info.constants.len();
             let has_notes = !info.notes.trim().is_empty();
             match (n, has_notes) {
-                (0, true) => "Info · notes".into(),
-                (0, false) => "Info · empty".into(),
-                (1, true) => "Info · 1 constant · notes".into(),
-                (1, false) => "Info · 1 constant".into(),
-                (k, true) => format!("Info · {k} constants · notes"),
-                (k, false) => format!("Info · {k} constants"),
+                (0, true) => tr("Info · notes").into_owned(),
+                (0, false) => tr("Info · empty").into_owned(),
+                (1, true) => tr("Info · 1 constant · notes").into_owned(),
+                (1, false) => tr("Info · 1 constant").into_owned(),
+                (k, true) => crate::i18n::tr_args("Info · {} constants · notes", &[&k]),
+                (k, false) => crate::i18n::tr_args("Info · {} constants", &[&k]),
             }
         }
-        SheetContent::Results(r) => format!("Analysis · {}", r.analysis),
-        SheetContent::Graph(g) => format!("Graph · {}", g.kind.label()),
+        SheetContent::Results(r) => {
+            let name = variance_engine::analysis::find(&r.analysis)
+                .map_or(r.analysis.as_str(), |d| d.name);
+            crate::i18n::tr_args("Analysis · {}", &[&tr(name)])
+        }
+        SheetContent::Graph(g) => crate::i18n::tr_args("Graph · {}", &[&tr(g.kind.label())]),
         SheetContent::Layout(l) => {
             let n = l.items.len();
-            let noun = if n == 1 { "item" } else { "items" };
-            format!("Layout · {n} {noun}")
+            let noun = tr(if n == 1 { "item" } else { "items" });
+            crate::i18n::tr_args("Layout · {} {}", &[&n, &noun])
         }
     }
 }
@@ -147,14 +155,14 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut ImportSheetsStat
     let mut open = true;
     let mut close = false;
     let mut import = false;
-    let title = format!("Import Sheets — {}", st.source_name);
+    let title = format!("Import Sheets - {}", st.source_name);
     window(&title).default_width(580.0).max_width(720.0).open(&mut open).show(ctx, |ui| {
         let p = theme::ui_palette(ui);
         ui.label(
-            egui::RichText::new(
+            egui::RichText::new(tr(
                 "Choose which sheets to add to the current project. Everything is added in one \
                  undoable step.",
-            )
+            ))
             .size(12.0)
             .color(p.text_weak),
         );
@@ -177,7 +185,7 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut ImportSheetsStat
             } else {
                 "Open Create Graphs… after import"
             };
-            ui.checkbox(&mut st.open_create_graphs, label);
+            ui.checkbox(&mut st.open_create_graphs, tr(label));
         }
         ui.add_space(6.0);
         ui.separator();
@@ -196,8 +204,10 @@ fn apply_import(app: &mut App, st: &ImportSheetsState) {
     let selected = st.selected_ids();
     let r = app.session.merge_selected(&st.project, &selected);
     if let Some(created) = app.report(r) {
-        let noun = if created.len() == 1 { "sheet" } else { "sheets" };
-        app.status(format!("Imported {} {noun} from {}", created.len(), st.source_name));
+        app.status(crate::i18n::tr_args(
+            imported_sheets_template(created.len()),
+            &[&created.len(), &st.source_name],
+        ));
         if st.open_create_graphs {
             let tables: Vec<SheetId> = created
                 .iter()
@@ -225,27 +235,30 @@ fn toolbar(ui: &mut egui::Ui, st: &mut ImportSheetsState, p: &Palette) {
     let selected = st.rows.iter().filter(|r| r.selected).count();
     let total = st.rows.len();
     ui.horizontal(|ui| {
-        ui.label(egui::RichText::new("Select:").size(12.0).color(p.text_weak));
-        if ui.small_button("All").clicked() {
+        ui.label(egui::RichText::new(tr("Select:")).size(12.0).color(p.text_weak));
+        if ui.small_button(tr("All")).clicked() {
             for r in &mut st.rows {
                 r.selected = true;
             }
         }
-        if has_non_data && ui.small_button("Tables only").clicked() {
+        if has_non_data && ui.small_button(tr("Tables only")).clicked() {
             for r in &mut st.rows {
                 r.selected = r.kind == SheetKind::Data;
             }
         }
-        if ui.small_button("None").clicked() {
+        if ui.small_button(tr("None")).clicked() {
             for r in &mut st.rows {
                 r.selected = false;
             }
         }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.label(
-                egui::RichText::new(format!("{selected} of {total} selected"))
-                    .size(12.0)
-                    .color(p.text_weak),
+                egui::RichText::new(crate::i18n::tr_args(
+                    "{} of {} selected",
+                    &[&selected, &total],
+                ))
+                .size(12.0)
+                .color(p.text_weak),
             );
         });
     });
@@ -308,18 +321,18 @@ fn footer(
     ui.horizontal(|ui| {
         if st.import_notice.is_some() {
             ui.label(
-                egui::RichText::new(
+                egui::RichText::new(tr(
                     "Prism analyses, graphs and layouts remain in the source file.",
-                )
+                ))
                 .size(11.5)
                 .color(p.text_weak),
             );
         }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let label = match selected {
-                0 => "Import".to_string(),
-                1 => "Import 1 Sheet".to_string(),
-                n => format!("Import {n} Sheets"),
+                0 => tr("Import").into_owned(),
+                1 => tr("Import 1 Sheet").into_owned(),
+                n => crate::i18n::tr_args("Import {} Sheets", &[&n]),
             };
             if theme::primary_button_enabled(ui, selected > 0, &label).clicked() {
                 *import = true;
@@ -329,4 +342,10 @@ fn footer(
             }
         });
     });
+}
+
+/// Status message after sheets were imported from another project: one template per number
+/// (`{}` = count, then the source name), so each language can agree its words with it.
+pub(crate) fn imported_sheets_template(count: usize) -> &'static str {
+    if count == 1 { "Imported {} sheet from {}" } else { "Imported {} sheets from {}" }
 }

@@ -2,6 +2,7 @@
 //! analyses and graphs made for another table.
 
 use crate::app::App;
+use crate::i18n::tr;
 use crate::icons::Icon;
 use eframe::egui;
 use variance_engine::core::{SheetId, SheetKind};
@@ -41,7 +42,7 @@ fn examples_list(
                 if groups.is_empty() {
                     ui.label(
                         egui::RichText::new(
-                            "Analyze or graph another table of the same type in this project: its analyses and graphs will be offered here.",
+                            tr("Analyze or graph another table of the same type in this project: its analyses and graphs will be offered here."),
                         )
                         .weak(),
                     );
@@ -93,8 +94,9 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut RepeatState) -> 
         .open(&mut open)
         .show(ctx, |ui| {
             ui.set_width(500.0);
-            ui.label(format!(
-                "Analyze and/or graph \"{target}\" to match the analyses and graphs of another table:"
+            ui.label(crate::i18n::tr_args(
+                "Analyze and/or graph \"{}\" to match the analyses and graphs of another table:",
+                &[&target],
             ));
             ui.add_space(4.0);
             examples_list(ui, app, st, &groups);
@@ -106,13 +108,14 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut RepeatState) -> 
                     .count()
             };
             let (analyses, graphs) = (count(SheetKind::Results), count(SheetKind::Graph));
-            ui.label(format!(
-                "{analyses} {} and {graphs} {} will be created.",
-                if analyses == 1 { "analysis" } else { "analyses" },
-                if graphs == 1 { "graph" } else { "graphs" }
+            let a_noun = tr(if analyses == 1 { "analysis" } else { "analyses" });
+            let g_noun = tr(if graphs == 1 { "graph" } else { "graphs" });
+            ui.label(crate::i18n::tr_args(
+                "{} {} and {} {} will be created.",
+                &[&analyses, &a_noun, &graphs, &g_noun],
             ));
             ui.horizontal(|ui| {
-                ui.label("Name prefix of the new sheets:");
+                ui.label(tr("Name prefix of the new sheets:"));
                 ui.add(egui::TextEdit::singleline(&mut st.prefix).desired_width(160.0));
             });
             ui.separator();
@@ -121,12 +124,15 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut RepeatState) -> 
                     let prefix = st.prefix.clone();
                     match app.session.analyze_like(st.target, &st.checked, &prefix) {
                         Ok((created, errors)) => {
-                            let mut msg = format!(
-                                "{} sheet(s) created for \"{target}\" by example",
-                                created.len()
+                            let mut msg = crate::i18n::tr_args(
+                                "{} sheet(s) created for \"{}\" by example",
+                                &[&created.len(), &target],
                             );
                             if !errors.is_empty() {
-                                msg.push_str(&format!(" — not repeated: {}", errors.join("; ")));
+                                msg.push_str(&crate::i18n::tr_args(
+                                    ", not repeated: {}",
+                                    &[&errors.join("; ")],
+                                ));
                             }
                             app.status(msg);
                             close = true;
@@ -134,7 +140,7 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut RepeatState) -> 
                         Err(e) => app.status(e.to_string()),
                     }
                 }
-                if ui.button("Cancel").clicked() {
+                if ui.button(tr("Cancel")).clicked() {
                     close = true;
                 }
             });

@@ -31,7 +31,24 @@ pub enum PaperName {
     Custom,
 }
 
+impl PaperName {
+    /// Display name.
+    pub fn label(self) -> &'static str {
+        match self {
+            PaperName::A4 => "A4",
+            PaperName::Letter => "Letter",
+            PaperName::Legal => "Legal",
+            PaperName::A3 => "A3",
+            PaperName::Custom => "Custom",
+        }
+    }
+}
+
 impl PageSize {
+    /// The standard paper sizes, in the order offered to the user.
+    pub const STANDARD: [PageSize; 4] =
+        [PageSize::A4, PageSize::LETTER, PageSize::LEGAL, PageSize::A3];
+
     /// A4 (595 × 842 pt).
     pub const A4: PageSize = PageSize { width: 595.0, height: 842.0, name: PaperName::A4 };
     /// Letter (612 × 792 pt).

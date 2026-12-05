@@ -7,6 +7,7 @@ mod tabs;
 
 use super::record_cancel;
 use crate::app::App;
+use crate::i18n::tr;
 use eframe::egui;
 use tabs::{AxisInfo, axis_tab, frame_tab, titles_tab};
 use variance_engine::core::SheetId;
@@ -131,7 +132,7 @@ fn set_font(spec: &mut GraphSpec, t: FontTarget, font: TextFont, size: f32) {
 fn font_list(ui: &mut egui::Ui, title: &str, width: f32, add: impl FnOnce(&mut egui::Ui)) {
     let p = crate::theme::ui_palette(ui);
     ui.vertical(|ui| {
-        ui.label(title);
+        ui.label(tr(title));
         egui::Frame::new()
             .fill(p.surface)
             .stroke(egui::Stroke::new(1.0, p.border_strong))
@@ -171,7 +172,7 @@ fn font_lists_row(
                 ("Italic", false, true),
                 ("Bold italic", true, true),
             ] {
-                let mut text = egui::RichText::new(label).size(14.0);
+                let mut text = egui::RichText::new(tr(label)).size(14.0);
                 if b {
                     text = text.strong();
                 }
@@ -199,7 +200,7 @@ fn font_lists_row(
             if ui.add(egui::Button::new("OK").min_size(egui::vec2(80.0, 24.0))).clicked() {
                 *ok = true;
             }
-            if ui.add(egui::Button::new("Cancel").min_size(egui::vec2(80.0, 24.0))).clicked() {
+            if ui.add(egui::Button::new(tr("Cancel")).min_size(egui::vec2(80.0, 24.0))).clicked() {
                 *cancel = true;
             }
         });
@@ -216,8 +217,8 @@ fn font_effects_and_preview(
     ui.horizontal_top(|ui| {
         egui::Frame::group(ui.style()).show(ui, |ui| {
             ui.set_width(150.0);
-            ui.label(egui::RichText::new("Effects").strong());
-            ui.label("Color:");
+            ui.label(egui::RichText::new(tr("Effects")).strong());
+            ui.label(tr("Color:"));
             ui.horizontal(|ui| {
                 let mut auto = fe.font.color.is_none();
                 if ui.checkbox(&mut auto, "Auto").changed() {
@@ -234,7 +235,7 @@ fn font_effects_and_preview(
         egui::Frame::group(ui.style()).show(ui, |ui| {
             ui.set_width(250.0);
             ui.set_height(70.0);
-            ui.label(egui::RichText::new("Preview").strong());
+            ui.label(egui::RichText::new(tr("Preview")).strong());
             let mono = fe.font.family.as_deref().unwrap_or(graph_family).contains("Courier");
             let name = match (mono, fe.font.bold) {
                 (false, false) => crate::theme::GRAPH,
@@ -324,14 +325,14 @@ fn x_axis_tab(ui: &mut egui::Ui, app: &App, st: &mut FormatAxesState, shown: Opt
     if times {
         use variance_engine::core::graph::TimeLabels;
         ui.horizontal(|ui| {
-            ui.label(egui::RichText::new("Dates and times:").strong());
+            ui.label(egui::RichText::new(tr("Dates and times:")).strong());
             let a = &mut st.spec.x_axis;
             crate::theme::combo_box("fa_times")
                 .width(300.0)
-                .selected_text(a.time_labels.label())
+                .selected_text(tr(a.time_labels.label()))
                 .show_ui(ui, |ui| {
                     for t in TimeLabels::ALL {
-                        ui.selectable_value(&mut a.time_labels, t, t.label());
+                        ui.selectable_value(&mut a.time_labels, t, tr(t.label()));
                     }
                 });
         });
@@ -340,7 +341,7 @@ fn x_axis_tab(ui: &mut egui::Ui, app: &App, st: &mut FormatAxesState, shown: Opt
     if categorical && horizontal {
         ui.label(
             egui::RichText::new(
-                "Horizontal graph: this tab formats the axis of the categories (vertical). The scale of the values (horizontal axis) is set in the Left Y axis tab.",
+                tr("Horizontal graph: this tab formats the axis of the categories (vertical). The scale of the values (horizontal axis) is set in the Left Y axis tab."),
             )
             .weak(),
         );
@@ -355,16 +356,18 @@ fn x_axis_tab(ui: &mut egui::Ui, app: &App, st: &mut FormatAxesState, shown: Opt
 fn y2_axis_tab(ui: &mut egui::Ui, st: &mut FormatAxesState, shown: Option<(f64, f64)>) {
     let used = st.spec.datasets.iter().any(|d| d.format.axis == YAxisSide::Right);
     if used {
-        ui.checkbox(&mut st.spec.y2_axis.visible, "Show the right Y axis");
+        ui.checkbox(&mut st.spec.y2_axis.visible, tr("Show the right Y axis"));
         let info = AxisInfo { letter: "Y", numeric: true, left: false, shown };
         axis_tab(ui, &mut st.spec.y2_axis, info);
     } else {
         ui.add_space(20.0);
         ui.vertical_centered(|ui| {
-            ui.label("No data set is plotted on the right Y axis.");
+            ui.label(tr("No data set is plotted on the right Y axis."));
             ui.label(
-                egui::RichText::new("Right-click a data set of the graph › Plot on Second Y Axis.")
-                    .weak(),
+                egui::RichText::new(tr(
+                    "Right-click a data set of the graph › Plot on Second Y Axis.",
+                ))
+                .weak(),
             );
         });
     }

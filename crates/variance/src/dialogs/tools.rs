@@ -1,6 +1,7 @@
 //! Tools: the statistical calculators, character maps and the built-in short guides.
 
 use crate::app::App;
+use crate::i18n::{tr, tr_args};
 use eframe::egui;
 use variance_engine::core::graph::Annotation;
 use variance_engine::render::Tag;
@@ -148,7 +149,7 @@ fn fmt_p(p: f64) -> String {
 
 /// Adds a labeled floating-point input row to a two-column grid.
 fn num(ui: &mut egui::Ui, label: &str, v: &mut f64) {
-    ui.label(label);
+    ui.label(tr(label));
     ui.add(egui::DragValue::new(v).speed(0.1));
     ui.end_row();
 }
@@ -161,7 +162,7 @@ pub(super) fn calculators(ctx: &egui::Context, st: &mut Calculators) -> bool {
             ui.vertical(|ui| {
                 ui.set_width(170.0);
                 for c in Calc::ALL {
-                    if ui.selectable_label(st.calc == c, c.label()).clicked() {
+                    if ui.selectable_label(st.calc == c, tr(c.label())).clicked() {
                         st.calc = c;
                     }
                 }
@@ -227,10 +228,10 @@ fn calc_p_value(ui: &mut egui::Ui, st: &mut Calculators) {
         }
     };
     if matches!(st.statistic, 1 | 2) {
-        ui.label(format!("P value (upper tail): {}", fmt_p(one)));
+        ui.label(tr_args("P value (upper tail): {}", &[&fmt_p(one)]));
     } else {
-        ui.label(format!("Two-tailed P value: {}", fmt_p(two)));
-        ui.label(format!("One-tailed P value: {}", fmt_p(one)));
+        ui.label(tr_args("Two-tailed P value: {}", &[&fmt_p(two)]));
+        ui.label(tr_args("One-tailed P value: {}", &[&fmt_p(one)]));
     }
 }
 
@@ -245,19 +246,20 @@ fn calc_critical(ui: &mut egui::Ui, st: &mut Calculators) {
     let df = st.df1.max(1e-9);
     ui.separator();
     ui.label(format!("z: ±{}", fmt(variance_engine::stats::special::norm_quantile(1.0 - a / 2.0))));
-    ui.label(format!("t ({} df): ±{}", fmt(df), fmt(StudentT::new(df).quantile(1.0 - a / 2.0))));
-    ui.label(format!("χ² ({} df): {}", fmt(df), fmt(ChiSquared::new(df).quantile(1.0 - a))));
-    ui.label(format!(
+    ui.label(tr_args(
+        "t ({} df): ±{}",
+        &[&fmt(df), &fmt(StudentT::new(df).quantile(1.0 - a / 2.0))],
+    ));
+    ui.label(tr_args("χ² ({} df): {}", &[&fmt(df), &fmt(ChiSquared::new(df).quantile(1.0 - a))]));
+    ui.label(tr_args(
         "F ({}, {} df): {}",
-        fmt(df),
-        fmt(st.df2),
-        fmt(FisherF::new(df, st.df2.max(1e-9)).quantile(1.0 - a))
+        &[&fmt(df), &fmt(st.df2), &fmt(FisherF::new(df, st.df2.max(1e-9)).quantile(1.0 - a))],
     ));
 }
 
 /// Descriptive statistics calculator over pasted whitespace/comma-separated numbers.
 fn calc_describe(ui: &mut egui::Ui, st: &mut Calculators) {
-    ui.label("Values (separated by spaces, commas, tabs or new lines):");
+    ui.label(tr("Values (separated by spaces, commas, tabs or new lines):"));
     ui.add(egui::TextEdit::multiline(&mut st.values).desired_rows(5).desired_width(300.0));
     let v: Vec<f64> = st
         .values
@@ -278,13 +280,13 @@ fn calc_describe(ui: &mut egui::Ui, st: &mut Calculators) {
                     ("Maximum", d.max),
                     ("Geometric mean", d.geo_mean),
                 ] {
-                    ui.label(k);
+                    ui.label(tr(k));
                     ui.label(fmt(val));
                     ui.end_row();
                 }
                 if let Some(ci) = d.ci_mean {
-                    ui.label(format!("{}% CI of the mean", st.confidence));
-                    ui.label(format!("{} to {}", fmt(ci.lower), fmt(ci.upper)));
+                    ui.label(tr_args("{}% CI of the mean", &[&st.confidence]));
+                    ui.label(tr_args("{} to {}", &[&fmt(ci.lower), &fmt(ci.upper)]));
                     ui.end_row();
                 }
             });
@@ -307,16 +309,14 @@ fn calc_mean_ci(ui: &mut egui::Ui, st: &mut Calculators) {
     if st.n >= 2.0 {
         let sem = st.sd / st.n.sqrt();
         let t = StudentT::new(st.n - 1.0).quantile(0.5 + st.confidence.clamp(1.0, 99.99) / 200.0);
-        ui.label(format!("SEM: {}", fmt(sem)));
-        ui.label(format!(
+        ui.label(tr_args("SEM: {}", &[&fmt(sem)]));
+        ui.label(tr_args(
             "{}% CI: {} to {}",
-            st.confidence,
-            fmt(st.mean - t * sem),
-            fmt(st.mean + t * sem)
+            &[&st.confidence, &fmt(st.mean - t * sem), &fmt(st.mean + t * sem)],
         ));
-        ui.label(format!("Margin of error: ±{}", fmt(t * sem)));
+        ui.label(tr_args("Margin of error: ±{}", &[&fmt(t * sem)]));
     } else {
-        ui.label("n must be at least 2.");
+        ui.label(tr("n must be at least 2."));
     }
 }
 
@@ -330,51 +330,51 @@ fn calc_proportion_ci(ui: &mut egui::Ui, st: &mut Calculators) {
     ui.separator();
     if st.trials > 0.0 && st.successes >= 0.0 && st.successes <= st.trials {
         let c = st.confidence.clamp(1.0, 99.99) / 100.0;
-        ui.label(format!("Proportion: {}", fmt(st.successes / st.trials)));
+        ui.label(tr_args("Proportion: {}", &[&fmt(st.successes / st.trials)]));
         for (name, m) in [
             ("Wilson score", ProportionCi::WilsonBrown),
             ("Clopper-Pearson (exact)", ProportionCi::ClopperPearson),
             ("Wald", ProportionCi::Wald),
         ] {
             let ci = proportion_ci(st.successes, st.trials, c, m);
-            ui.label(format!("{name}: {} to {}", fmt(ci.lower), fmt(ci.upper)));
+            ui.label(tr_args("{}: {} to {}", &[&tr(name), &fmt(ci.lower), &fmt(ci.upper)]));
         }
     } else {
-        ui.label("Enter 0 ≤ successes ≤ trials.");
+        ui.label(tr("Enter 0 ≤ successes ≤ trials."));
     }
 }
 
 /// Power and sample-size calculator for unpaired t, paired t, and two proportions.
 fn calc_power(ui: &mut egui::Ui, st: &mut Calculators) {
     ui.horizontal(|ui| {
-        ui.radio_value(&mut st.power_design, 0, "Two independent groups (t)");
-        ui.radio_value(&mut st.power_design, 1, "Paired data (t)");
-        ui.radio_value(&mut st.power_design, 2, "Two proportions");
+        ui.radio_value(&mut st.power_design, 0, tr("Two independent groups (t)"));
+        ui.radio_value(&mut st.power_design, 1, tr("Paired data (t)"));
+        ui.radio_value(&mut st.power_design, 2, tr("Two proportions"));
     });
     let (paired, props) = (st.power_design == 1, st.power_design == 2);
     egui::Grid::new("qc_power").num_columns(2).show(ui, |ui| {
         if props {
-            ui.label("Proportion in group 1");
+            ui.label(tr("Proportion in group 1"));
             ui.add(egui::DragValue::new(&mut st.p1).speed(0.005).range(0.0..=1.0));
             ui.end_row();
-            ui.label("Proportion in group 2");
+            ui.label(tr("Proportion in group 2"));
             ui.add(egui::DragValue::new(&mut st.p2).speed(0.005).range(0.0..=1.0));
             ui.end_row();
         } else {
-            ui.label("Difference to detect (Δ)");
+            ui.label(tr("Difference to detect (Δ)"));
             ui.add(egui::DragValue::new(&mut st.effect).speed(0.1));
             ui.end_row();
-            ui.label(if paired { "SD of the differences" } else { "SD in each group" });
+            ui.label(tr(if paired { "SD of the differences" } else { "SD in each group" }));
             ui.add(egui::DragValue::new(&mut st.sd).speed(0.1).range(1e-9..=1e300));
             ui.end_row();
         }
-        ui.label("Alpha (two-tailed)");
+        ui.label(tr("Alpha (two-tailed)"));
         ui.add(egui::DragValue::new(&mut st.alpha).speed(0.001).range(0.0001..=0.5));
         ui.end_row();
-        ui.label(if paired { "Number of pairs" } else { "n per group" });
+        ui.label(tr(if paired { "Number of pairs" } else { "n per group" }));
         ui.add(egui::DragValue::new(&mut st.n).speed(1.0).range(2.0..=1e7));
         ui.end_row();
-        ui.label("Target power (%)");
+        ui.label(tr("Target power (%)"));
         ui.add(egui::DragValue::new(&mut st.power).speed(0.5).range(1.0..=99.9));
         ui.end_row();
     });
@@ -388,39 +388,38 @@ fn calc_power(ui: &mut egui::Ui, st: &mut Calculators) {
         )
     } else {
         let design = if paired { PowerDesign::Paired } else { PowerDesign::Unpaired };
-        ui.label(format!("Effect size d = Δ / SD = {}", fmt(st.effect / st.sd)));
+        ui.label(tr_args("Effect size d = Δ / SD = {}", &[&fmt(st.effect / st.sd)]));
         (
             t_test_power(design, st.effect, st.sd, n, st.alpha),
             t_test_sample_size(design, st.effect, st.sd, st.alpha, target),
         )
     };
-    ui.label(format!(
-        "Power with {} {}: {} %",
-        n,
-        if paired { "pairs" } else { "per group" },
-        fmt(100.0 * pw)
-    ));
+    let unit = tr(if paired { "pairs" } else { "per group" });
+    ui.label(tr_args("Power with {} {}: {} %", &[&n, &unit, &fmt(100.0 * pw)]));
     match needed {
         Some(k) if paired => {
-            ui.label(format!("Pairs needed for {} % power: {k}", fmt(st.power)));
+            ui.label(tr_args("Pairs needed for {} % power: {}", &[&fmt(st.power), &k]));
         }
         Some(k) => {
-            ui.label(format!("n per group for {} % power: {k} (total {})", fmt(st.power), 2 * k));
+            ui.label(tr_args(
+                "n per group for {} % power: {} (total {})",
+                &[&fmt(st.power), &k, &(2 * k)],
+            ));
         }
         None => {
-            ui.label(if props {
+            ui.label(tr(if props {
                 "Sample size: enter two different proportions"
             } else {
                 "Sample size: enter a difference and an SD above 0"
-            });
+            }));
         }
     }
     ui.label(
-        egui::RichText::new(if props {
+        egui::RichText::new(tr(if props {
             "Two-tailed comparison of two proportions (chi-square or z test), normal approximation without continuity correction (Fleiss)."
         } else {
             "Exact power of the two-tailed t test (noncentral t distribution)."
-        })
+        }))
         .weak(),
     );
 }
@@ -429,11 +428,11 @@ fn calc_power(ui: &mut egui::Ui, st: &mut Calculators) {
 fn calc_ttest(ui: &mut egui::Ui, st: &mut Calculators) {
     egui::Grid::new("qc_t").num_columns(3).show(ui, |ui| {
         ui.label("");
-        ui.strong("Group A");
-        ui.strong("Group B");
+        ui.strong(tr("Group A"));
+        ui.strong(tr("Group B"));
         ui.end_row();
         for (k, name) in ["Mean", "SD", "n"].iter().enumerate() {
-            ui.label(*name);
+            ui.label(tr(name));
             for g in &mut st.groups {
                 let v = match k {
                     0 => &mut g.0,
@@ -445,7 +444,7 @@ fn calc_ttest(ui: &mut egui::Ui, st: &mut Calculators) {
             ui.end_row();
         }
     });
-    ui.checkbox(&mut st.welch, "Welch's correction (unequal SDs)");
+    ui.checkbox(&mut st.welch, tr("Welch's correction (unequal SDs)"));
     ui.separator();
     let sd = |g: (f64, f64, f64)| SummaryData { mean: g.0, sd: g.1, n: g.2 };
     match variance_engine::stats::ttest::unpaired_summary(
@@ -456,13 +455,11 @@ fn calc_ttest(ui: &mut egui::Ui, st: &mut Calculators) {
         0.95,
     ) {
         Ok(r) => {
-            ui.label(format!("t = {}, df = {}", fmt(r.t), fmt(r.df)));
-            ui.label(format!("Two-tailed P value: {}", fmt_p(r.p)));
-            ui.label(format!(
+            ui.label(tr_args("t = {}, df = {}", &[&fmt(r.t), &fmt(r.df)]));
+            ui.label(tr_args("Two-tailed P value: {}", &[&fmt_p(r.p)]));
+            ui.label(tr_args(
                 "Difference (B − A): {} (95% CI {} to {})",
-                fmt(r.difference),
-                fmt(r.ci.lower),
-                fmt(r.ci.upper)
+                &[&fmt(r.difference), &fmt(r.ci.lower), &fmt(r.ci.upper)],
             ));
         }
         Err(e) => {
@@ -475,11 +472,11 @@ fn calc_ttest(ui: &mut egui::Ui, st: &mut Calculators) {
 fn calc_contingency(ui: &mut egui::Ui, st: &mut Calculators) {
     egui::Grid::new("qc_ct").num_columns(3).show(ui, |ui| {
         ui.label("");
-        ui.strong("Outcome +");
-        ui.strong("Outcome −");
+        ui.strong(tr("Outcome +"));
+        ui.strong(tr("Outcome −"));
         ui.end_row();
         for (r, name) in ["Group 1", "Group 2"].iter().enumerate() {
-            ui.label(*name);
+            ui.label(tr(name));
             for c in 0..2 {
                 ui.add(egui::DragValue::new(&mut st.cells[r * 2 + c]).range(0.0..=1e9));
             }
@@ -495,14 +492,13 @@ fn calc_contingency(ui: &mut egui::Ui, st: &mut Calculators) {
         d as u64,
         Tail::Two,
     );
-    ui.label(format!("Fisher's exact test, two-tailed P = {}", fmt_p(p)));
+    ui.label(tr_args("Fisher's exact test, two-tailed P = {}", &[&fmt_p(p)]));
     if let Ok(chi) =
         variance_engine::stats::contingency::chi_square(&[vec![a, b], vec![c, d]], true)
     {
-        ui.label(format!(
+        ui.label(tr_args(
             "Chi-square with Yates' correction = {}, P = {}",
-            fmt(chi.statistic),
-            fmt_p(chi.p)
+            &[&fmt(chi.statistic), &fmt_p(chi.p)],
         ));
     }
     let t = variance_engine::stats::contingency::two_by_two(
@@ -513,19 +509,15 @@ fn calc_contingency(ui: &mut egui::Ui, st: &mut Calculators) {
         0.95,
         ProportionCi::WilsonBrown,
     );
-    ui.label(format!(
+    ui.label(tr_args(
         "Relative risk: {} (95% CI {} to {})",
-        fmt(t.relative_risk.0),
-        fmt(t.relative_risk.1.lower),
-        fmt(t.relative_risk.1.upper)
+        &[&fmt(t.relative_risk.0), &fmt(t.relative_risk.1.lower), &fmt(t.relative_risk.1.upper)],
     ));
-    ui.label(format!(
+    ui.label(tr_args(
         "Odds ratio: {} (95% CI {} to {})",
-        fmt(t.odds_ratio.0),
-        fmt(t.odds_ratio.1.lower),
-        fmt(t.odds_ratio.1.upper)
+        &[&fmt(t.odds_ratio.0), &fmt(t.odds_ratio.1.lower), &fmt(t.odds_ratio.1.upper)],
     ));
-    ui.label(format!("Risk difference: {} — NNT: {}", fmt(t.risk_difference.0), fmt(t.nnt)));
+    ui.label(tr_args("Risk difference: {}, NNT: {}", &[&fmt(t.risk_difference.0), &fmt(t.nnt)]));
 }
 
 // ================================================================ characters
@@ -588,7 +580,7 @@ impl CharMap {
 fn insert_char(app: &mut App, ctx: &egui::Context, c: char) {
     if let Some((id, variance_engine::core::SheetKind::Info)) = app.current() {
         crate::views::info::insert_text(app, ctx, id, &c.to_string());
-        app.status(format!("'{c}' inserted in the notes"));
+        app.status(tr_args("'{}' inserted in the notes", &[&c]));
         return;
     }
     let target = app.current().zip(match app.ui.graph.selected {
@@ -611,12 +603,12 @@ fn insert_char(app: &mut App, ctx: &egui::Context, c: char) {
             _ => Ok(()),
         };
         if r.is_ok() {
-            app.status(format!("'{c}' added to the selected text"));
+            app.status(tr_args("'{}' added to the selected text", &[&c]));
             return;
         }
     }
     ctx.copy_text(c.to_string());
-    app.status(format!("'{c}' copied to the clipboard: paste it in any text"));
+    app.status(tr_args("'{}' copied to the clipboard: paste it in any text", &[&c]));
 }
 
 /// Draws the character map; returns `false` when closed.
@@ -631,14 +623,15 @@ pub(super) fn charmap(ctx: &egui::Context, app: &mut App, st: &mut CharMap) -> b
                 CharSet::Symbols,
                 CharSet::Unicode,
             ] {
-                let name = s.label().trim_start_matches("Insert ").trim_end_matches('…');
+                let label = tr(s.label());
+                let name = label.trim_start_matches("Insert ").trim_end_matches('…');
                 if ui.selectable_label(st.set == s, name).clicked() {
                     st.set = s;
                 }
             }
         });
         ui.label(
-            egui::RichText::new("Click a character: it is added to the selected text object, or copied to the clipboard. In text objects, \\alpha, x^{2} and CO_{2} are also understood.")
+            egui::RichText::new(tr("Click a character: it is added to the selected text object, or copied to the clipboard. In text objects, \\alpha, x^{2} and CO_{2} are also understood."))
                 .small()
                 .weak(),
         );
@@ -652,7 +645,7 @@ pub(super) fn charmap(ctx: &egui::Context, app: &mut App, st: &mut CharMap) -> b
         };
         if st.set == CharSet::Unicode {
             ui.horizontal(|ui| {
-                ui.label("Hexadecimal code U+");
+                ui.label(tr("Hexadecimal code U+"));
                 ui.text_edit_singleline(&mut st.code);
                 let c = u32::from_str_radix(st.code.trim(), 16).ok().and_then(char::from_u32);
                 match c {
@@ -662,7 +655,7 @@ pub(super) fn charmap(ctx: &egui::Context, app: &mut App, st: &mut CharMap) -> b
                         }
                     }
                     None => {
-                        ui.label("(invalid code)");
+                        ui.label(tr("(invalid code)"));
                     }
                 }
             });
@@ -820,10 +813,17 @@ const GUIDE_TIPS: &[(&str, &str)] = &[
 
 /// Sections of the Citing Variance guide.
 const GUIDE_CITE: &[(&str, &str)] = &[
-    ("Citation", "Variance version {version}. Biostatistics and scientific graphing software."),
+    (
+        "Citation",
+        "Deprince, M. Variance (version {version}). Biostatistics and scientific graphing software. Zenodo. {doi_url}",
+    ),
+    (
+        "Zenodo DOI",
+        "DOI {doi} is the permanent Zenodo Concept DOI representing all versions of Variance (it always resolves to the latest release and lists the version-specific DOI of every archived release).",
+    ),
     (
         "Methods",
-        "Describe the analyses as you would for any software: test or model, options (paired or not, one- or two-tailed, correction for multiple comparisons, weighting, constraints), software version, and the significance level.",
+        "Describe the analyses as you would for any software: test or model, options (paired or not, one- or two-tailed, correction for multiple comparisons, weighting, constraints), software version, and the significance level. Each results sheet also provides a one-click Copy Methods button.",
     ),
 ];
 
@@ -860,16 +860,35 @@ pub(super) fn guide(ctx: &egui::Context, g: Guide) -> bool {
         .open(&mut open)
         .show(ctx, |ui| {
             egui::ScrollArea::vertical().show(ui, |ui| {
+                let ver = variance_engine::core::APP_VERSION;
+                let doi = variance_engine::core::CONCEPT_DOI;
+                let doi_url = variance_engine::core::CONCEPT_DOI_URL;
                 for (title, text) in g.sections() {
-                    ui.heading(*title);
-                    ui.label(text.replace("{version}", variance_engine::core::APP_VERSION));
+                    ui.heading(tr(title));
+                    ui.label(
+                        tr(text)
+                            .replace("{version}", ver)
+                            .replace("{doi_url}", doi_url)
+                            .replace("{doi}", doi),
+                    );
                     ui.add_space(8.0);
                 }
-                if g == Guide::Cite && ui.button("Copy the citation").clicked() {
-                    ui.ctx().copy_text(format!(
-                        "Variance version {}. Biostatistics and scientific graphing software.",
-                        variance_engine::core::APP_VERSION
-                    ));
+                if g == Guide::Cite {
+                    ui.horizontal(|ui| {
+                        if ui.button(tr("Copy the citation").as_ref()).clicked() {
+                            ui.ctx().copy_text(format!(
+                                "Deprince, M. Variance (version {ver}). Biostatistics and scientific graphing software. Zenodo. {doi_url}"
+                            ));
+                        }
+                        if ui.button(tr("Copy BibTeX").as_ref()).clicked() {
+                            ui.ctx().copy_text(format!(
+                                "@software{{deprince_variance,\n  author = {{Deprince, Maxime}},\n  title = {{Variance}},\n  version = {{{ver}}},\n  publisher = {{Zenodo}},\n  doi = {{{doi}}},\n  url = {{{doi_url}}}\n}}"
+                            ));
+                        }
+                        if ui.link(doi_url).clicked() {
+                            let _ = variance_engine::system::open(doi_url);
+                        }
+                    });
                 }
             });
         });

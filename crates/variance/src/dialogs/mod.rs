@@ -342,7 +342,7 @@ fn show_message(ctx: &egui::Context, title: &str, msg: &str) -> bool {
     let mut open = true;
     let mut ok = false;
     window(title).open(&mut open).show(ctx, |ui| {
-        ui.label(msg);
+        ui.label(crate::i18n::tr(msg).as_ref());
         ui.add_space(8.0);
         ui.separator();
         ui.add_space(4.0);
@@ -374,13 +374,15 @@ fn show_import_summary(ctx: &egui::Context, app: &mut App, st: &ImportSummarySta
                 "Use Format Table… above a table to change its type (for example XY to \
                  Two factors), or Graph to plot it."
             };
-            ui.label(egui::RichText::new(tip).size(12.0).color(p.text_weak));
+            ui.label(
+                egui::RichText::new(crate::i18n::tr(tip).as_ref()).size(12.0).color(p.text_weak),
+            );
         });
         ui.add_space(6.0);
         ui.separator();
         ui.add_space(4.0);
         ui.horizontal(|ui| {
-            if ui.link("Coming from GraphPad Prism?").clicked() {
+            if ui.link(crate::i18n::tr("Coming from GraphPad Prism?").as_ref()).clicked() {
                 open_guide = true;
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
