@@ -43,7 +43,9 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg",
 eframe = { version = "0.32", default-features = false, features = ["default_fonts", "glow", "accesskit", "wayland", "x11"] }
 egui = "0.32"
 egui_extras = { version = "0.32", default-features = false }
-rfd = { version = "0.15", default-features = false, features = ["xdg-portal"] }
+# File dialogs. On Linux the desktop portal needs an executor: "async-std" selects zbus's
+# async-io one (no async-std crate, no runtime to start); without it rfd does not build.
+rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "async-std"] }
 # Audio input (recording audio notes).
 cpal = "0.15"
 
