@@ -276,21 +276,6 @@ jobs:
             <key>CFBundleIconFile</key><string>Variance</string>
             <key>NSHighResolutionCapable</key><true/>
             <key>LSMinimumSystemVersion</key><string>12.0</string>
-            <key>CFBundleDocumentTypes</key>
-            <array>
-              <dict>
-                <key>CFBundleTypeName</key><string>Variance Project</string>
-                <key>CFBundleTypeRole</key><string>Editor</string>
-                <key>CFBundleTypeExtensions</key>
-                <array><string>var</string><string>vart</string></array>
-              </dict>
-              <dict>
-                <key>CFBundleTypeName</key><string>GraphPad Prism File</string>
-                <key>CFBundleTypeRole</key><string>Viewer</string>
-                <key>CFBundleTypeExtensions</key>
-                <array><string>prism</string><string>prismt</string><string>pzfx</string></array>
-              </dict>
-            </array>
           </dict>
           </plist>
           PLIST
@@ -383,6 +368,7 @@ jobs:
           Comment=Biostatistics and scientific graphing
           Exec=variance %f
           Icon=variance
+          StartupWMClass=variance
           Terminal=false
           Categories=Science;Math;Education;
           DESKTOP
@@ -397,7 +383,15 @@ jobs:
           mkdir -p "$BIN_DIR" "$APP_DIR" "$ICON_DIR"
           cp "$DIR/variance" "$DIR/variance-cli" "$BIN_DIR/"
           cp "$DIR/variance.png" "$ICON_DIR/variance.png"
-          sed "s|^Exec=variance|Exec=${BIN_DIR}/variance|" "$DIR/variance.desktop" > "$APP_DIR/variance.desktop"
+          sed -e "s|^Exec=variance|Exec=${BIN_DIR}/variance|" \
+              -e "s|^Icon=variance|Icon=${ICON_DIR}/variance.png|" \
+              "$DIR/variance.desktop" > "$APP_DIR/variance.desktop"
+          if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+            gtk-update-icon-cache -f -t "${HOME}/.local/share/icons/hicolor" >/dev/null 2>&1 || true
+          fi
+          if command -v update-desktop-database >/dev/null 2>&1; then
+            update-desktop-database "$APP_DIR" >/dev/null 2>&1 || true
+          fi
           echo "Installed Variance to $BIN_DIR and desktop launcher to $APP_DIR."
           INSTALL
           chmod +x "$folder/install.sh"
@@ -463,7 +457,7 @@ jobs:
             echo "| Linux (x86_64) | \`Variance-$VERSION-linux-x64.tar.gz\` | \`variance\`, \`variance-cli\`, \`.desktop\` launcher, \`install.sh\`, licenses |"
             echo "| All | \`SHA256SUMS.txt\` | SHA-256 checksums of all release files |"
             echo
-            echo "The executables are not commercially code-signed: Windows SmartScreen or macOS Gatekeeper may ask for confirmation on first launch."
+            echo "The executables are not commercially code-signed: Windows SmartScreen or macOS Gatekeeper may ask for confirmation on first launch (on macOS, right-click \`Variance.app\` › Open, or run \`xattr -dr com.apple.quarantine /Applications/Variance.app\`)."
             echo
             echo '```text'
             cat dist/SHA256SUMS.txt
