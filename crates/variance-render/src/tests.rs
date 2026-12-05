@@ -907,3 +907,20 @@ fn raincloud_and_superplot_render_cleanly_with_legend() {
     assert!(svg_sp.contains("Mouse 1") && svg_sp.contains("Mouse 3"), "legend lists replicates");
     assert!(dl_sp.items.iter().filter(|i| i.tag == Tag::DataSet(0)).count() >= 18);
 }
+
+#[test]
+fn content_bounds_ignores_transparent_placeholders() {
+    use crate::display::DisplayList;
+    use variance_core::style::Color;
+
+    let mut dl = DisplayList::new(200.0, 150.0, Some(Color::WHITE));
+    // Invisible hit-test rect covering a large canvas area must not expand content_bounds.
+    dl.rect(0.0, 0.0, 200.0, 150.0, Some(Color::TRANSPARENT), None, Tag::PlotArea);
+    assert_eq!(dl.content_bounds(), None);
+    dl.line((40.0, 20.0), (120.0, 80.0), crate::Stroke::solid(Color::BLACK, 2.0), Tag::XAxis);
+    let (x0, y0, x1, y1) = dl.content_bounds().expect("visible line has bounds");
+    assert!((x0 - 39.0).abs() < 1e-4);
+    assert!((y0 - 19.0).abs() < 1e-4);
+    assert!((x1 - 121.0).abs() < 1e-4);
+    assert!((y1 - 81.0).abs() < 1e-4);
+}

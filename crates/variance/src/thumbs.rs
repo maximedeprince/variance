@@ -49,15 +49,33 @@ pub fn preview(table: TableKind, graph: GraphKind) -> Option<DisplayList> {
     })
 }
 
-/// Paints a display list scaled into `rect`, without its texts: a pictogram.
+/// Paints a display list centered on its tight visual bounds inside `rect`.
+fn paint_centered(painter: &egui::Painter, d: &DisplayList, rect: Rect, pad: f32) {
+    let (bx0, by0, bx1, by1) =
+        d.content_bounds().unwrap_or((0.0, 0.0, d.width.max(1.0), d.height.max(1.0)));
+    let (bx0, by0, bx1, by1) = (bx0 - pad, by0 - pad, bx1 + pad, by1 + pad);
+    let bw = (bx1 - bx0).max(1.0);
+    let bh = (by1 - by0).max(1.0);
+    let zoom = (rect.width() / bw).min(rect.height() / bh);
+    let size = egui::vec2(bw * zoom, bh * zoom);
+    let top_left = rect.center() - size / 2.0;
+    let origin = top_left - egui::vec2(bx0 * zoom, by0 * zoom);
+    crate::paint::paint(&painter.with_clip_rect(rect), d, origin, zoom, &[]);
+}
+
+/// Paints a display list scaled and centered into `rect`, without its texts: a pictogram.
 pub fn paint_pictogram(painter: &egui::Painter, dl: &DisplayList, rect: Rect) {
     let mut d = dl.clone();
     d.items.retain(|it| !matches!(it.prim, Prim::Text { .. }));
     d.background = None;
-    let zoom = (rect.width() / d.width.max(1.0)).min(rect.height() / d.height.max(1.0));
-    let size = egui::vec2(d.width * zoom, d.height * zoom);
-    let origin = rect.center() - size / 2.0;
-    crate::paint::paint(&painter.with_clip_rect(rect), &d, origin, zoom, &[]);
+    paint_centered(painter, &d, rect, 2.0);
+}
+
+/// Paints a full display list (including text) scaled and visually centered inside `rect`.
+pub fn paint_fitted(painter: &egui::Painter, dl: &DisplayList, rect: Rect) {
+    let mut d = dl.clone();
+    d.background = None;
+    paint_centered(painter, &d, rect, 2.0);
 }
 
 /// A selectable tile showing the preview of a graph type. Returns the response.
@@ -70,17 +88,24 @@ pub fn graph_tile(
 ) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
     paint_tile(ui, rect, table, graph, selected, resp.hovered());
-    resp.on_hover_text(graph.label())
+    resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+        .on_hover_text(crate::i18n::tr(graph.label()).as_ref())
 }
 
 /// Picture of a graph type that is not a choice (the Start window shows the graph a new
 /// table gets): no highlight under the pointer.
 pub fn graph_picture(ui: &mut egui::Ui, table: TableKind, graph: GraphKind, size: egui::Vec2) {
     let (rect, _) = ui.allocate_exact_size(size, Sense::hover());
-    paint_tile(ui, rect, table, graph, false, false);
+    let p = crate::theme::ui_palette(ui);
+    ui.painter().rect_filled(rect, 4.0, Color32::WHITE);
+    ui.painter().rect_stroke(rect, 4.0, egui::Stroke::new(1.0, p.border), egui::StrokeKind::Inside);
+    if let Some(dl) = preview(table, graph) {
+        paint_pictogram(ui.painter(), &dl, rect.shrink(9.0));
+    }
 }
 
-/// Paints a graph thumbnail card (frame, rendered preview, and hover/selection highlight).
+/// Paints a graph thumbnail card (uniform white paper card, centered pictogram, and outer
+/// hover/selection ring so every tile aligns identically).
 fn paint_tile(
     ui: &egui::Ui,
     rect: Rect,
@@ -90,29 +115,29 @@ fn paint_tile(
     hovered: bool,
 ) {
     let p = crate::theme::ui_palette(ui);
-    let fill = if selected {
-        p.selection
+    let card = rect.shrink(2.5);
+    if selected {
+        ui.painter().rect_filled(rect, 6.0, p.selection);
+        ui.painter().rect_stroke(
+            rect,
+            6.0,
+            egui::Stroke::new(1.5, p.accent),
+            egui::StrokeKind::Inside,
+        );
     } else if hovered {
-        p.hover
+        ui.painter().rect_filled(rect, 6.0, p.hover);
+    }
+    ui.painter().rect_filled(card, 4.0, Color32::WHITE);
+    let card_stroke = if selected {
+        egui::Stroke::new(1.0, p.accent.gamma_multiply(0.45))
+    } else if hovered {
+        egui::Stroke::new(1.0, p.accent.gamma_multiply(0.65))
     } else {
-        Color32::WHITE
+        egui::Stroke::new(1.0, p.border)
     };
-    ui.painter().rect_filled(rect, 2.0, fill);
-    ui.painter().rect_stroke(
-        rect,
-        2.0,
-        egui::Stroke::new(
-            if selected { 1.5 } else { 1.0 },
-            if selected { p.accent } else { p.border },
-        ),
-        egui::StrokeKind::Inside,
-    );
+    ui.painter().rect_stroke(card, 4.0, card_stroke, egui::StrokeKind::Inside);
     if let Some(dl) = preview(table, graph) {
-        let inner = rect.shrink(6.0);
-        if selected || hovered {
-            ui.painter().rect_filled(inner, 2.0, Color32::WHITE);
-        }
-        paint_pictogram(ui.painter(), &dl, inner);
+        paint_pictogram(ui.painter(), &dl, card.shrink(9.0));
     }
 }
 
