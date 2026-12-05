@@ -153,7 +153,7 @@ def _download_cards_html(lang: str, meta: ProjectMeta, rel_dir: str) -> str:
     if lang == "fr":
         win_desc = "Exécutable autonome (zéro dépendance). L'archive .zip ajoute variance-cli.exe et les licences."
         mac_desc = "Contient Variance.app et variance-cli. Choisissez Apple Silicon (M1 à M4) ou Intel."
-        mac_note = "Signature ad-hoc : au premier lancement, clic droit › Ouvrir ou <code>xattr -dr com.apple.quarantine /Applications/Variance.app</code>."
+        mac_note = "Signature ad-hoc, sans notarisation Apple : macOS bloque le premier lancement. Ouvrez l'application une fois, puis cliquez sur « Ouvrir quand même » dans Réglages Système › Confidentialité et sécurité, ou lancez <code>xattr -dr com.apple.quarantine /Applications/Variance.app</code>."
         lin_desc = "Archive x64 incluant variance, variance-cli, l'icône, variance.desktop et install.sh."
         lin_note = "Décompressez puis lancez <code>./install.sh</code> pour installer dans <code>~/.local/bin</code>."
         btn_exe = f"Windows x64 (.exe)"
@@ -165,7 +165,7 @@ def _download_cards_html(lang: str, meta: ProjectMeta, rel_dir: str) -> str:
     else:
         win_desc = "Standalone binary (zero dependencies). The .zip archive also bundles variance-cli.exe and licenses."
         mac_desc = "Includes Variance.app and variance-cli. Pick Apple Silicon (M1 to M4) or Intel."
-        mac_note = "Ad-hoc signed: on first launch, right-click › Open or run <code>xattr -dr com.apple.quarantine /Applications/Variance.app</code>."
+        mac_note = "Ad-hoc signed, not notarized by Apple: macOS blocks the first launch. Open the app once, then click Open Anyway in System Settings › Privacy &amp; Security, or run <code>xattr -dr com.apple.quarantine /Applications/Variance.app</code>."
         lin_desc = "x64 archive with variance, variance-cli, icon, variance.desktop, and install.sh."
         lin_note = "Extract the archive and run <code>./install.sh</code> to install into <code>~/.local/bin</code>."
         btn_exe = "Windows x64 (.exe)"

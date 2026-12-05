@@ -361,9 +361,11 @@ Download the latest release from the
 | **Linux (x64)** | `Variance-<version>-linux-x64.tar.gz` | `variance`, `variance-cli`, `variance.desktop`, `install.sh`, and licenses |
 | **All platforms** | `SHA256SUMS.txt` | Verified SHA-256 checksums for every release file |
 
-- **macOS first launch:** The `.dmg` bundle is ad-hoc signed (not Apple-notarized). After dragging
-  `Variance.app` to `/Applications`, right-click `Variance.app` › **Open** on first launch (or run
-  `xattr -dr com.apple.quarantine /Applications/Variance.app`). Open projects via **File › Open…**
+- **macOS first launch:** The `.dmg` bundle is ad-hoc signed (not Apple-notarized), so macOS
+  blocks its first launch. After dragging `Variance.app` to `/Applications`, open it once, then
+  click **Open Anyway** in **System Settings › Privacy & Security** (on macOS 14 and earlier,
+  right-click `Variance.app` › **Open** also works), or run
+  `xattr -dr com.apple.quarantine /Applications/Variance.app`. Open projects via **File › Open…**
   or drag-and-drop onto the Variance window.
 - **Linux desktop launcher:** Extract the archive and run `./install.sh` to install `variance` and
   `variance-cli` into `~/.local/bin` along with the icon and desktop entry (`variance.desktop`).

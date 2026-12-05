@@ -380,11 +380,12 @@ sommes de contrôle `SHA256SUMS.txt` :
 | **Linux (x64)** | `Variance-<version>-linux-x64.tar.gz` | `variance`, `variance-cli`, `variance.desktop`, `install.sh` + licences |
 | **Toutes plateformes** | `SHA256SUMS.txt` | Sommes SHA-256 vérifiées de tous les fichiers publiés |
 
-- **Premier lancement sous macOS** : le paquet `.dmg` est signé en *ad-hoc* (non notarié Apple).
-  Après avoir glissé `Variance.app` dans `/Applications`, faites un clic droit sur `Variance.app` ›
-  **Ouvrir** lors du premier lancement (ou exécutez
-  `xattr -dr com.apple.quarantine /Applications/Variance.app`). Ouvrez vos projets via **Fichier ›
-  Ouvrir…** ou par glisser-déposer dans la fenêtre de Variance.
+- **Premier lancement sous macOS** : le paquet `.dmg` est signé en *ad-hoc* (non notarié Apple),
+  macOS bloque donc son premier lancement. Après avoir glissé `Variance.app` dans `/Applications`,
+  ouvrez l'application une fois, puis cliquez sur **Ouvrir quand même** dans **Réglages Système ›
+  Confidentialité et sécurité** (jusqu'à macOS 14, un clic droit sur `Variance.app` › **Ouvrir**
+  suffit aussi), ou exécutez `xattr -dr com.apple.quarantine /Applications/Variance.app`. Ouvrez
+  vos projets via **Fichier › Ouvrir…** ou par glisser-déposer dans la fenêtre de Variance.
 - **Lanceur de bureau Linux** : extrayez l'archive et lancez `./install.sh` pour installer
   `variance`, `variance-cli`, l'icône et l'entrée de menu (`variance.desktop`) dans `~/.local/`.
 

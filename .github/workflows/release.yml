@@ -462,7 +462,7 @@ jobs:
             echo "| Linux (x86_64) | \`Variance-$VERSION-linux-x64.tar.gz\` | \`variance\`, \`variance-cli\`, \`.desktop\` launcher, \`install.sh\`, licenses |"
             echo "| All | \`SHA256SUMS.txt\` | SHA-256 checksums of all release files |"
             echo
-            echo "The executables are not commercially code-signed: Windows SmartScreen or macOS Gatekeeper may ask for confirmation on first launch (on macOS, right-click \`Variance.app\` › Open, or run \`xattr -dr com.apple.quarantine /Applications/Variance.app\`)."
+            echo "The executables are not commercially code-signed: Windows SmartScreen may ask for confirmation on first launch, and macOS blocks it until you allow it (open \`Variance.app\` once, then click Open Anyway in System Settings › Privacy & Security, or run \`xattr -dr com.apple.quarantine /Applications/Variance.app\`)."
             echo
             echo '```text'
             cat dist/SHA256SUMS.txt
