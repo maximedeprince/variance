@@ -600,7 +600,7 @@ fn prism_open_and_merge_report_omissions_and_preserve_the_source() {
     session.save(Some(&destination)).unwrap();
     let notice = session.open_with_report(&source).unwrap().unwrap();
     assert!(notice.contains("Imported 1 Prism data table"));
-    assert!(notice.contains("graphs"));
+    assert!(notice.contains("1 graph"));
     assert!(session.path.is_none());
     assert!(session.save(None).is_err());
     assert!(session.save(Some(&source)).is_err());

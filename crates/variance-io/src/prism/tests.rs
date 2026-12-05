@@ -276,5 +276,35 @@ fn imports_graph_sheets_linked_to_tables_with_axes_and_scales() {
 
     let notice = imported.import_notice.unwrap();
     assert!(notice.contains("2 Prism data tables and 2 graphs"), "{notice}");
-    assert!(notice.contains("Prism analyses, results and layouts remain"), "{notice}");
+    assert!(notice.contains("2 unlinked or unsupported graphs remain"), "{notice}");
+}
+
+#[test]
+fn ignores_unrelated_top_level_ids_and_reports_unimported_graphs() {
+    let graph_unrelated_id = json!({
+        "@class": "GraphSheet",
+        "uid": "t1",
+        "title": "Unrelated ID graph",
+        "xAxis": { "id": "d1", "title": "X" }
+    })
+    .to_string();
+    let entries: &[(&str, &[u8])] = &[
+        ("document.json", br#"{"@class":"Document","sheets":{"data":["s1"],"graphs":["g1"]}}"#),
+        (
+            "data/sheets/s1/sheet.json",
+            br#"{"title":"Data 1","table":{"uid":"t1","format":"column","dataFormat":"y_single","dataSets":["d1"]}}"#,
+        ),
+        ("data/sets/d1.json", br#"{"title":"Ctrl","format":"y_single"}"#),
+        ("data/tables/t1/content.json", br#"{"version":1,"numberOfRows":1,"numberOfColumns":1}"#),
+        ("data/tables/t1/data.csv", b"4.5\n"),
+        ("graphs/g1/sheet.json", graph_unrelated_id.as_bytes()),
+    ];
+
+    let imported = read(Cursor::new(archive(entries))).unwrap();
+    assert_eq!(imported.project.sheets.iter().filter(|s| s.as_graph().is_some()).count(), 0);
+    let notice = imported.import_notice.unwrap();
+    assert!(
+        notice.contains("1 graph (unsupported or not linked to an imported table)"),
+        "{notice}"
+    );
 }

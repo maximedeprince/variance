@@ -1,9 +1,12 @@
-//! Read-only import of data tables and info sheets from the ZIP-based Prism project format.
+//! Read-only import of data tables, info sheets, and linked graph sheets from the ZIP-based
+//! Prism 10+ project format (`.prism` / `.prismt`).
 //!
-//! The document index gives the sheet order. Each data sheet points to its CSV
-//! storage and to the metadata for its columns, and each info sheet stores plain-text
-//! notes and named constants. Only those archive entries are read. See `GraphPad`'s
-//! format overview and FAQ 2254 for the container layout.
+//! The document index gives the sheet order. Each data sheet points to its CSV storage and to
+//! the metadata for its columns, and each info sheet stores plain-text notes and named
+//! constants. Graph sheets linked to imported data tables are imported on a best-effort basis
+//! (Prism does not publish a formal graph JSON schema; unlinked or unrecognized graph sheets
+//! are skipped and reported in the import summary). See `GraphPad`'s format overview and FAQ
+//! 2254 for the container layout.
 
 mod graph;
 mod table;
@@ -128,6 +131,7 @@ pub(crate) struct ImportReport<'a> {
     pub(crate) imported_tables: usize,
     pub(crate) imported_info: usize,
     pub(crate) imported_graphs: usize,
+    pub(crate) skipped_graphs: usize,
     pub(crate) failed_tables: usize,
     pub(crate) limit_skipped_tables: usize,
     pub(crate) failed_info: usize,
@@ -212,12 +216,15 @@ pub(crate) fn read<R: Read + Seek>(reader: R) -> IoResult<OpenedProject> {
     }
 
     let mut imported_graphs = 0usize;
+    let mut skipped_graphs = 0usize;
     for (index, id) in document.sheets.graphs.iter().enumerate() {
         let label = format!("Graph {}", index + 1);
         if let Ok(Some((title, spec))) = archive.graph_sheet(id, &label, &table_index)
             && project.add_sheet(&title, SheetContent::Graph(spec)).is_ok()
         {
             imported_graphs += 1;
+        } else {
+            skipped_graphs += 1;
         }
     }
 
@@ -225,6 +232,7 @@ pub(crate) fn read<R: Read + Seek>(reader: R) -> IoResult<OpenedProject> {
         imported_tables,
         imported_info,
         imported_graphs,
+        skipped_graphs,
         failed_tables,
         limit_skipped_tables,
         failed_info,
@@ -258,10 +266,23 @@ pub(crate) fn import_summary(report: &ImportReport<'_>) -> String {
     } else {
         "values, labels, subcolumns and exclusions"
     };
-    let remaining_note = if report.imported_graphs > 0 {
-        "Prism analyses, results and layouts remain in the source file."
-    } else {
-        "Prism analyses, results, graphs and layouts remain in the source file."
+    let remaining_note = match (report.imported_graphs, report.skipped_graphs) {
+        (0, 0) => "Prism analyses, results, graphs and layouts remain in the source file.".into(),
+        (0, s) => {
+            let noun = if s == 1 { "graph" } else { "graphs" };
+            format!(
+                "Prism analyses, results, layouts and {s} {noun} (unsupported or not linked to an \
+                 imported table) remain in the source file."
+            )
+        }
+        (_, 0) => "Prism analyses, results and layouts remain in the source file.".into(),
+        (_, s) => {
+            let noun = if s == 1 { "graph" } else { "graphs" };
+            format!(
+                "Prism analyses, results, layouts and {s} unlinked or unsupported {noun} remain \
+                 in the source file."
+            )
+        }
     };
     let mut summary = format!("Imported {joined} ({detail_note}).\n\n{remaining_note}");
     let skipped_tables = report.failed_tables + report.limit_skipped_tables;
@@ -333,6 +354,10 @@ impl<R: Read + Seek> Archive<R> {
     }
 
     /// Reads an optional Prism 10+ graph sheet and converts it when it links to an imported table.
+    ///
+    /// Prism does not document where graph sheets are stored: the plausible locations are tried
+    /// in turn (`graphs/sheets/…` following the layout of the data sheets), and only the first
+    /// one present is read, since each read counts against the import size budget.
     fn graph_sheet(
         &mut self,
         id: &str,
@@ -340,9 +365,17 @@ impl<R: Read + Seek> Archive<R> {
         index: &graph::TableIndex,
     ) -> IoResult<Option<(String, variance_core::GraphSpec)>> {
         validate_id(id)?;
-        let raw = self
-            .entry(&format!("graphs/{id}/sheet.json"))?
-            .or(self.entry(&format!("graph/{id}/sheet.json"))?);
+        let mut raw = None;
+        for path in [
+            format!("graphs/{id}/sheet.json"),
+            format!("graphs/sheets/{id}/sheet.json"),
+            format!("graph/{id}/sheet.json"),
+        ] {
+            raw = self.entry(&path)?;
+            if raw.is_some() {
+                break;
+            }
+        }
         let Some(bytes) = raw else {
             return Ok(None);
         };

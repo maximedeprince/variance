@@ -88,7 +88,7 @@ fn resolve_source_table(json: &Value, index: &TableIndex) -> Option<(TableTarget
     let mut matched_target: Option<TableTarget> = None;
     let mut matched_datasets: Vec<usize> = Vec::new();
     let mut referenced_ids = Vec::new();
-    collect_candidate_ids(json, &mut referenced_ids, 0);
+    collect_candidate_ids(json, &mut referenced_ids, 0, false);
 
     for id in &referenced_ids {
         if let Some(&(target, ds_idx)) = index.datasets.get(id) {
@@ -120,8 +120,12 @@ fn resolve_source_table(json: &Value, index: &TableIndex) -> Option<(TableTarget
     None
 }
 
-/// Recursively collects string UIDs from likely table/dataset reference fields (depth-bounded).
-fn collect_candidate_ids(val: &Value, out: &mut Vec<String>, depth: usize) {
+/// Recursively collects string UIDs from table/dataset reference fields (depth-bounded).
+///
+/// Generic `"uid"` and `"id"` keys are only collected once inside an explicit data-reference
+/// container (`datasets`, `series`, `table`, etc.) so a graph's own UID or unrelated axis/style
+/// identifiers are never mistaken for a source table or dataset reference.
+fn collect_candidate_ids(val: &Value, out: &mut Vec<String>, depth: usize, in_data_context: bool) {
     if depth > 6 {
         return;
     }
@@ -129,7 +133,7 @@ fn collect_candidate_ids(val: &Value, out: &mut Vec<String>, depth: usize) {
         Value::Object(map) => {
             for (k, v) in map {
                 let kl = k.to_ascii_lowercase();
-                let is_ref_key = matches!(
+                let is_explicit_ref = matches!(
                     kl.as_str(),
                     "dataset"
                         | "datasets"
@@ -146,33 +150,36 @@ fn collect_candidate_ids(val: &Value, out: &mut Vec<String>, depth: usize) {
                         | "series"
                         | "curves"
                         | "plots"
-                        | "uid"
-                        | "id"
                 );
+                let is_generic_id = in_data_context && matches!(kl.as_str(), "uid" | "id");
+                let accept = is_explicit_ref || is_generic_id;
                 match v {
-                    Value::String(s) if is_ref_key && !s.is_empty() && s.len() <= 80 => {
+                    Value::String(s) if accept && !s.is_empty() && s.len() <= 80 => {
                         out.push(s.clone());
                     }
-                    Value::Array(arr) if is_ref_key => {
+                    Value::Array(arr) if is_explicit_ref => {
                         for item in arr {
                             match item {
                                 Value::String(s) if !s.is_empty() && s.len() <= 80 => {
                                     out.push(s.clone());
                                 }
-                                _ => collect_candidate_ids(item, out, depth + 1),
+                                _ => collect_candidate_ids(item, out, depth + 1, true),
                             }
                         }
                     }
-                    Value::Object(_) | Value::Array(_) if is_ref_key || kl == "graph" => {
-                        collect_candidate_ids(v, out, depth + 1);
+                    Value::Object(_) | Value::Array(_) if is_explicit_ref => {
+                        collect_candidate_ids(v, out, depth + 1, true);
+                    }
+                    Value::Object(_) if kl == "graph" || kl == "plot" => {
+                        collect_candidate_ids(v, out, depth + 1, false);
                     }
                     _ => {}
                 }
             }
         }
-        Value::Array(arr) => {
+        Value::Array(arr) if in_data_context => {
             for item in arr {
-                collect_candidate_ids(item, out, depth + 1);
+                collect_candidate_ids(item, out, depth + 1, true);
             }
         }
         _ => {}
