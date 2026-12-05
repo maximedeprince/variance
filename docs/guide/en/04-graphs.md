@@ -120,6 +120,7 @@ One factor types plot each column as a group, with a categorical position on the
 
 **Each value** tab:
 
+- **SuperPlot** *(Nested tables default)*: individual technical measurements colored and shaped by biological replicate (subcolumn) behind the larger biological-replicate means and the grand mean ± error computed across biological replicates (Lord et al., 2020), with a replicate legend.
 - **Dot plot**: one dot per value, with a horizontal line marking the mean (or the median) and, depending on the setting, error bars. This is the default type of One factor tables and the one we recommend: it shows the number of observations, their spread and the outliers. When several values fall at the same level, Variance spreads them horizontally (see **Scatter appearance** in **Graph Settings**).
 - **Dot plot with bar**: the same dots, laid on a bar whose height is the mean (or the median). Handy for readers used to bar charts, while keeping the data visible.
 - **Before-after**: each row of the table is a subject; its values in the different columns are joined by a line. For paired data or repeated measurements (before and after a treatment): you see each subject's trajectory, not just the mean.
@@ -136,7 +137,6 @@ One factor types plot each column as a group, with a categorical position on the
 - **Violin plot**: the density of the values, estimated with a Gaussian kernel (Silverman bandwidth), drawn symmetrically. It reveals a bimodal or strongly skewed distribution that neither the mean nor the box shows.
 - **Box and violin**: the violin with, inside it, a narrow box and its whiskers.
 - **Raincloud plot**: a half-violin density on one side, a slender box plot in the middle, and the jittered individual values on the other side.
-- **SuperPlot** (Nested tables): individual technical measurements colored and shaped by biological replicate (subcolumn) behind the large replicate means and the grand mean ± error computed across biological replicates, with a replicate legend.
 - **Range bars (min-max)**: a floating bar from the minimum to the maximum of each group, with a line at the mean or the median. To show the full range.
 - **High-low**: a line from the minimum to the maximum and a marker at the center.
 
@@ -568,13 +568,13 @@ To remove one of these elements, use **Remove** at the right of its line, in the
 
 ## The Format Axes dialog
 
-**Format Axes** sets the frame of the graph, its size, each axis and the titles. Open it with **Format › Axes › Frame and Crossing…**, **X Axis…**, **Y Axis…**, **Second Y Axis…** or **Axis Titles…** (each command opens the corresponding tab), by double-clicking an axis or the plot area, or from the context menu (**Format Axes…**, **Format Axis…**). Like **Format Graph**, it works on a copy and has **OK**, **Apply** ("Format axes" operation) and **Cancel**. The title of the dialog is "Format Axes — " followed by the name of the graph. Five tabs: **Frame and Crossing**, **X axis**, **Y axis**, **Second Y axis** and **Text**.
+**Format Axes** sets the frame of the graph, its size, each axis and the titles. Open it with **Format › Axes › Frame and Crossing…**, **X Axis…**, **Y Axis…**, **Second Y Axis…** or **Axis Titles…** (each command opens the corresponding tab), by double-clicking an axis or the plot area, or from the context menu (**Format Axes…**, **Format Axis…**). Like **Format Graph**, it works on a copy and has **OK**, **Apply** ("Format axes" operation) and **Cancel**. The title of the dialog is "Format Axes - " followed by the name of the graph. Five tabs: **Frame and Crossing**, **X axis**, **Y axis**, **Second Y axis** and **Text**.
 
 Lengths are expressed in centimeters or inches according to the units in the preferences (**Tools › Preferences…**).
 
 ### The Frame and Crossing tab
 
-**Plot area size**: **X axis length** and **Y axis length** give the size of the plot area (from 40 to 2,000 points). The **Shape:** list (**Choose…**) imposes a width/height ratio computed from the width: **Square**, **Wide (4:3)**, **Very wide (16:9)** or **Tall (3:4)**. What you set here is the size of the plot area, not that of the whole graph with its margins; it can also be set with the mouse (handles) and with **Graph Size**.
+**Plot area size**: **X axis length** and **Y axis length** give the size of the plot area (from 40 to 2,000 points). The **Shape:** list (**Choose…**) imposes a width/height ratio computed from the width: **Square**, **Wide (4:3)**, **Very wide (16:9)** or **Tall (3:4)**. The **Journal preset:** list applies one of 9 publication figure presets matching published journal artwork rules (*Nature* single (89 mm) and double column (183 mm, 5–7 pt text), *Science* single (55 mm) and 2-column (120 mm, 6–8 pt text), *Cell* single (85 mm) and full width (174 mm, 6–8 pt text), *PNAS* single (87 mm) and double column (178 mm, 6–8 pt text, never below the 6 pt minimum PNAS asks for), and *PLOS* full width (190.5 mm, 8–12 pt text)), setting plot size, axis thickness, and typography in one click (also available in the **Inspector** and in layout **Page Size…**). What you set here is the size of the plot area, not that of the whole graph with its margins; it can also be set with the mouse (handles) and with **Graph Size**.
 
 **Axes: thickness and color**:
 
@@ -743,6 +743,8 @@ The following table links a question to a graph type.
 | You want to… | Recommended type |
 |---|---|
 | compare groups while showing every observation | **Dot plot** (One factor), **Side-by-side points** (Two factors) |
+| show biological and technical replicates together | **SuperPlot** (Nested tables) |
+| combine distribution density, summary quartiles, and raw points | **Raincloud plot** (One factor / Nested) |
 | compare groups without cluttering the picture, with many observations | **Box and whiskers**, **Violin plot**, **Box and violin** |
 | show a central value and its precision | **Mean with error, connected**, **Dot plot** with mean and SD or CI |
 | show the effect of a treatment in the same subjects | **Before-after** (or **Repeated measures, each replicate connected**) |
@@ -768,7 +770,7 @@ The following table links a question to a graph type.
 - **For survival, give the number at risk** and the censoring: it is the necessary complement of a Kaplan-Meier curve.
 - **Do not let a graph stand in for an analysis.** Error bars that overlap or not do not replace a test; significance stars say nothing about the size of the effect or its importance. Give the exact P value when possible and a confidence interval of the difference (the **Estimation plot** shows it).
 - **Think of all your readers.** Choose a scheme suited to color vision deficiencies (**Okabe-Ito**, **Tol Bright**…), double the color with the shape of the symbols or the pattern of the bars, check that the figure stays readable in black and white.
-- **Make the figures of one article consistent** (same axes, same fonts, same colors per group) with **Match Graphs to an Example…**, and choose the size and fonts so that the text stays readable (at least 8 points) at publication size.
+- **Make the figures of one article consistent** (same axes, same fonts, same colors per group) with **Match Graphs to an Example…**, and use **Journal preset** (or set sizes manually) so that dimensions and typography match your target journal at final print size (for example 5–7 pt for *Nature*, 6–8 pt for *Science*, *Cell* and *PNAS*, 8–12 pt for *PLOS*).
 - **Avoid pie charts** for comparing parts: the eye reads angles poorly; a bar graph is more precise.
 - **Use two Y axes** with caution: they allow any curves to be superimposed, and the apparent correlation depends on the scale chosen.
 

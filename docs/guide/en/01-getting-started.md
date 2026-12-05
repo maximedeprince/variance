@@ -25,7 +25,7 @@ The **Start** window creates a data table (and its graph) or opens a file. It op
 
 ### At the top
 
-On the left, the title **New table**; on the right, five buttons: **Open…** (the file dialog, see "Opening a project"), **Recent** (dropdown listing recent files and user templates), **Demo project** (replaces the current project by the demonstration project, after a confirmation if there are unsaved changes), **Guide** (this guide, at its home page) and **Tutorial** (the first chapter of the statistics tutorial).
+On the left, the title **New table**; on the right, **Open…** (the file dialog, see "Opening a project"), **Recent** (dropdown listing recent files and user templates), **Demo project** (replaces the current project by the demonstration project, after a confirmation if there are unsaved changes), **Guide** (this guide, at its home page), **Tutorial** (the first chapter of the statistics tutorial) and a compact options icon (**Theme and language**) to switch between light, dark or system theme and between English, French or system language right from startup.
 
 ### The cards of the table types
 
@@ -129,7 +129,8 @@ The type of graph created depends on the type of table:
 | Table type | Graph created |
 |---|---|
 | XY | **Points joined by a line** |
-| One factor and Nested | **Dot plot** (each value, with the mean and the standard deviation); **Before-after** for paired data |
+| One factor | **Dot plot** (each value, with the mean and the standard deviation); **Before-after** for paired data |
+| Nested | **SuperPlot** (technical replicates colored by biological replicate behind biological-replicate means and the grand mean ± error) |
 | Two factors and Contingency | **Side-by-side bars** |
 | Survival | **Survival curve (staircase)** |
 | Proportions | **Pie chart** |
@@ -231,7 +232,7 @@ Depending on the file:
 - a **.var** file opens with its name: **Save** saves it in the same place;
 - a **.vart** template creates a new untitled project, with the structure of the template and empty tables; the template itself is left unchanged;
 - a **.pzfx** or **.xml** exchange file is read (tables, subcolumn titles, dates/elapsed times, categorical levels, info sheets, constants and notes) and gives an untitled project, to be saved as .var. For a Prism `.pzfx`/`.xml` file, Variance shows an import summary with a direct link to the transition guide and optional **Create Graphs…**;
-- a **.prism** or **.prismt** file opens its supported data tables and info sheets (notes and constants) in an untitled project. Variance shows an import summary with optional **Create Graphs…**. Analyses, results, graphs and layouts stay in the source file. Save the imported project as .var.
+- a **.prism** or **.prismt** file opens its supported data tables, info sheets (notes and constants), and best-effort linked graph sheets (type, titles, orientation, legend, axis titles/scales/ranges) in an untitled project. Variance shows an import summary reporting any skipped tables or graphs, with optional **Create Graphs…** for tables without an imported graph. Analyses, results, and layouts stay in the source file. Save the imported project as .var.
 
 If the project holds scripts that run automatically when it is opened or closed, Variance first asks for your consent (**Project scripts** dialog: "This project contains scripts that run automatically when it is opened or closed. A script can modify the project and write files. Allow these scripts to run?"). **Yes** runs them, **Cancel** opens the project without running them.
 

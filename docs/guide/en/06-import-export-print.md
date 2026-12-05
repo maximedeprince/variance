@@ -1,6 +1,6 @@
 # Import, export, print
 
-This chapter covers everything that brings data into Variance and everything that takes a result out of it: **importing** text files and workbooks (with automatic updating of linked files), **exporting** graphs and layouts (PDF, SVG, PNG, TIFF…), exporting tables and results, **checking a result in R**, **copying** to another program, sending to **Word** and **PowerPoint**, sending by **e-mail**, **printing**, and finally automation: **scripts** and the command-line tool `variance-cli`.
+This chapter covers everything that brings data into Variance and everything that takes a result out of it: **importing** text files and workbooks (with automatic updating of linked files), **exporting** graphs and layouts (PDF, SVG, PNG, TIFF…), exporting tables and results, **checking a result in R or Python**, **copying** to another program, sending to **Word** and **PowerPoint**, sending by **e-mail**, **printing**, and finally automation: **scripts** and the command-line tool `variance-cli`.
 
 Menus, the ribbon and the navigator are described in the chapter "The interface"; typing and pasting in tables, in the chapter "Data tables"; layouts, results and Notes sheets, in the chapter "Layouts, results and notes sheets". Saving projects and templates is in the chapter "Getting started".
 
@@ -264,11 +264,11 @@ A reviewer, a co-author or you yourself may want to confirm a result with anothe
 
 1. Open the results sheet to check.
 2. Click **Check in R…**, in the title bar of the sheet, to the right of **Export…**.
-3. In the dialog, **Script language** controls the comments. English is the default, and Variance remembers your choice. To export the files, click **Save script & data…**, choose the folder and name, then confirm.
+3. In the dialog, **Script language** controls the comments (English by default; Variance remembers your choice). Three actions are available: **Run in R now** (detects your local R installation, executes the script in the background, and displays the comparison table inside Variance), **Open in R / RStudio** (writes the files to a temporary folder and opens the `.R` script in your default R editor), or **Save script & data…** (exports the `.R` script and companion `.csv` data to a folder of your choice).
 
 Variance writes the **script** (`.R`) and the **data file** with the same name and the `.csv` extension. Results labels match the interface. After printing the comparison, the script uses `sessionInfo()` to record the R version and the versions of packages loaded during the run. If you run the script from Variance, you can find this information in the **R output** tab.
 
-If the analysis or one of its options is not covered, a **Check in R** window says so before any file is chosen, for example "The R export does not cover this analysis yet (ROC Curve).", followed by the list of the analyses covered (see below).
+If the results sheet is locked or uses an option that cannot be exported, Variance displays a clear explanation before any file is written.
 
 ### The data file
 
@@ -336,6 +336,36 @@ The export covers **all 49 analyses in Variance** with their options:
 Optional R packages are requested only when required by the chosen model (`survival` / `MASS` for survival and Cox models, `lme4` for mixed-effects models and random slopes, `nlme` for AR(1)/diagonal/unstructured REML covariance structures). Locked results sheets must be unlocked before checking in R because their stored results may no longer match the data.
 
 Variance's automated tests export hundreds of generated analyses across all 49 analyses with their options, run the scripts in R and require every value compared to agree, in French and in English, with a decimal point or a decimal comma.
+
+---
+
+## Checking a result in Python
+
+If you or a collaborator prefer Python over R, the **Check in Python…** button on supported results sheets exports the analyzed data (`.csv`) and a standalone, commented Python script (`.py`) using **NumPy** and **SciPy** that reruns the analysis with the exact same options and compares every value side by side against Variance.
+
+### Running or exporting the script
+
+1. Open a supported results sheet and click **Check in Python…** in its title bar (next to **Check in R…**).
+2. Choose **Script language** (English or French) for the comments in the generated `.py` script.
+3. Choose one of three workflows:
+   - **Run in Python now**: detects your local Python 3 interpreter (`VARIANCE_PYTHON`, `PATH`, or standard system folders), runs the script in the background, and displays the side-by-side **Comparison** table, raw **Python output**, and agreement verdict directly inside Variance;
+   - **Open in editor**: writes the `.py` script and companion `.csv` data to a temporary folder and opens the script in your default editor;
+   - **Save script & data…**: saves both files to a folder of your choice for archiving or publication supplementary materials.
+
+Running the script requires **Python 3** with **NumPy** and **SciPy** 1.9 or later installed (`pip install numpy scipy`); with an older SciPy, the script stops at once and says so. At the end of the run, the script prints the Python, NumPy, and SciPy versions alongside the comparison table.
+
+### What is covered
+
+**Check in Python…** covers **all 49 analyses** in Variance:
+
+- **Describe and explore**: Descriptive Statistics, Normality Tests, Per-Row Summary, Frequency Distribution, Observed vs. Expected Frequencies, Curve Smoothing / Derivative / Integral, Outlier Detection (ROUT & Grubbs), Area Under Curve, Principal Component Analysis (PCA), Hierarchical Clustering, *k*-Means Clustering;
+- **Compare groups**: Two-Group Comparisons (*t*, Welch, Mann-Whitney, paired *t*, Wilcoxon), One-Sample Tests, One-Way ANOVA (ordinary, Welch/Brown-Forsythe, Kruskal-Wallis, repeated measures, Friedman, and post-hoc multiple comparisons), Two-Way ANOVA (ordinary with multiple comparisons), Three-Way ANOVA (ordinary and matched REML mixed model), Row-by-Row *t* Tests, Multiple P Values (FDR), Nested *t* Test, Nested One-Way ANOVA, Contingency Table Tests, McNemar's Test, Bland-Altman Agreement, ROC Curve;
+- **Curves, regression and survival**: Correlation (Pearson / Spearman), Simple Linear Regression, Multiple Linear Regression (OLS and Poisson), Deming Regression, Simple & Multiple Logistic Regression, Cox Proportional Hazards Regression (Efron/Breslow ties, Harrell's C, Schoenfeld residuals), Nonlinear Regression and Standard Curve Interpolation (built-in and custom explicit, implicit, or differential equations, asymptotic and profile-likelihood confidence intervals), Spline / LOWESS curves, Plot a Function, Survival Curves (Kaplan-Meier, log-rank, Gehan-Breslow-Wilcoxon, hazard ratios);
+- **Process and simulate**: Transform (standard, pharmacological, and custom expressions), Rescale X (Concentrations), Normalize, Baseline Subtraction and Column Arithmetic, Share of Total, Thin Out Rows, Transpose Table, Reshape Table, Filter Rows and Compute Variables, Random XY Data, Random Groups, Random 2×2 Table, and Monte Carlo Simulation.
+
+> **Tip:** A few specialized options cannot be reproduced faithfully with pure `NumPy` and `SciPy` alone, notably the mixed-effects model (REML) of one-way repeated measures, two-way repeated-measures ANOVA, data entered as mean, SD and N (the scripts need the individual values), and, in nonlinear regression, the robust and Poisson fitting methods, `1/SD²` weighting and ROUT outlier elimination. In those cases, Variance refuses cleanly with a message directing you to **Check in R…**. Locked results sheets must also be unlocked first.
+
+Like **Check in R…**, Variance's automated integration tests generate thousands of randomized cases across all 49 analyses (in English and French, with decimal point or decimal comma), execute them in Python (`NumPy`/`SciPy`), and require every compared value to match Variance.
 
 ---
 

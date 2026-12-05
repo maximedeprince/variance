@@ -29,7 +29,7 @@ The menus are always the same, except **Format**, whose content follows the type
 |---|---|---|
 | **New Project** | Ctrl+N | replaces the project by an empty one and opens the Start window |
 | **New Table…** | | Start window: adds a table (and its graph) to the open project |
-| **Open…** | Ctrl+O | opens a project (.var), a template (.vart), an XML exchange file (.xml, .pzfx), or data tables from a Prism file (.prism) |
+| **Open…** | Ctrl+O | opens a project (.var), a template (.vart), an XML exchange file (.xml, .pzfx), or supported tables, notes, and linked graphs from a Prism file (.prism, .prismt) |
 | **Recent Files** | | the last ten files |
 | **Add Sheets from a File…** | | adds the sheets of another project or exchange file to the open project |
 | **Save** | Ctrl+S | saves the project |
@@ -303,7 +303,7 @@ The central area shows the active sheet. Tables, results and notes are shown on 
 A tool line sits above each sheet:
 
 - table: the type of table ("XY table (3 replicate(s))"…), then **Format Table…**, **Analyze…** and **Graph**;
-- results: the name of the analysis, then **Settings…**, **Run Simulation Again** (simulations only), **Copy** and **Export…**;
+- results: the name of the analysis, then **Settings…**, **Run Simulation Again** (simulations only), **Copy**, **Copy Methods**, **Export…**, **Check in R…**, and **Check in Python…**;
 - graph: **Format Graph…**, **Export…** and a reminder: "Click to select · drag to move · handles resize · double-click to edit · right-click for more" (or the instruction of the active drawing tool);
 - layout: **Arrange Graphs…** and **Export…**;
 - notes: "Notes", the **Documents:** list and **Import Text…**.
@@ -404,6 +404,7 @@ Editing shortcuts (undo, cut, copy, paste, select all, exclude…) do not apply 
 
 | Shortcut | Action |
 |---|---|
+| Ctrl+K | open the Command Palette (fuzzy search for sheets, commands, analyses, theme, and language) |
 | Ctrl+PgUp / Ctrl+PgDn | previous / next sheet |
 | Alt+1 | go to the Tables section |
 | Alt+2 | go to the Notes section |
@@ -470,6 +471,7 @@ In the text field of an object (Inspector or **Format Object** dialog), Ctrl+Shi
 
 | Setting | Effect | Default |
 |---|---|---|
+| **Language** | System (auto), English, or Français; also **View › Language** and the Command Palette | System (auto) |
 | **Theme** | System (that of the system), Light or Dark; also **View › Theme** and the moon/sun button | Light |
 | **Units** | Centimeters or Inches: rulers, grid, size of pages and graphs | Centimeters |
 | **Read 1-2-2030 as** | **1 February** (day first) or **2 January** (month first): reading of ambiguous dates | 1 February |
@@ -532,5 +534,5 @@ Four folders offered by the file dialogs: **Projects** (open, save, import), **E
 - **"The Inspector has disappeared."** It is hidden by default; show it with the button at the right of the menu bar or **View › Inspector**.
 - **"Ctrl+Z does not undo my last operation."** A text field has the keyboard: validate or leave it first.
 - **"F2 does not rename the sheet."** In a table, F2 edits the cell; rename by double-clicking in the navigator or with **Sheet › Rename…**.
-- **Finding a sheet in a large project**: the **Search…** box of the navigator, **Edit › Find…** (Ctrl+F), the list of the status bar or the **Linked sheets** pane.
+- **Finding a sheet or command in a large project**: press **Ctrl+K** (**Command Palette…**), use the **Search…** box of the navigator, **Edit › Find…** (Ctrl+F), the list of the status bar or the **Linked sheets** pane.
 - **Comparing two sheets**: **View › Split View › Two Sheets Side by Side** or **Two Sheets, One Above the Other**.

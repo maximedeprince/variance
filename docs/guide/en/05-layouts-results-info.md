@@ -92,7 +92,7 @@ The other commands (**Bring to Front**, **Send to Back**, **Group**, **Ungroup**
 
 Sizes offered: A4 595 × 842 points (210 × 297 mm), Letter 612 × 792, Legal 612 × 1008, A3 842 × 1191, in points (1 point = 1/72 inch). Changing the page size does not move the graphs: if you go from A4 to A3, the figure stays in the upper-left corner. Then run **Graph Grid…** again, or use **Center on the Page**.
 
-> **Tip:** set the page size first (that of the journal or the printer), then place the graphs. Use **Journal preset** (in **Page Size…**, the layout **Inspector**, or **Format Axes › Frame and Crossing**) to apply standard *Nature*, *Science*, *Cell*, *PNAS*, or *PLOS / Lancet* column widths and publication typography in one click.
+> **Tip:** set the page size first (that of the journal or the printer), then place the graphs. Use **Journal preset** (in **Page Size…**, the layout **Inspector**, or **Format Axes › Frame and Crossing**) to apply any of 9 standard column widths and publication typography presets (*Nature* 89/183 mm, *Science* 55/120 mm, *Cell* 85/174 mm, *PNAS* 87/178 mm, or *PLOS* 190.5 mm) in one click.
 
 ### The general title
 
@@ -141,7 +141,7 @@ A results sheet is created by **Analyze** (see the chapter "Getting started" for
 
 From top to bottom:
 
-1. **The sheet's title bar**: the icon, the full name of the analysis (for example "Two-Group Comparisons"), then the buttons **Settings…** (Ctrl+Shift+A), **Run Simulation Again** (only for analyses of the Simulate family; F9), **Copy** (copies the displayed tab to the clipboard, Ctrl+C), **Copy Methods** (copies a manuscript-ready *Statistical Analysis* paragraph citing the exact test, parameters, confidence level, and Variance version), **Export…**, **Check in R…**, and **Check in Python…** (exports the data and a standalone R or NumPy/SciPy Python script that redoes the analysis and compares each result with Variance's).
+1. **The sheet's title bar**: the icon, the full name of the analysis (for example "Two-Group Comparisons"), then the buttons **Settings…** (Ctrl+Shift+A), **Run Simulation Again** (only for analyses of the Simulate family; Shift+F9), **Copy** (copies the displayed tab to the clipboard, Ctrl+C), **Copy Methods** (copies a manuscript-ready *Statistical Analysis* paragraph citing the exact test, model options, confidence level, and Variance version across all 49 analyses), **Export…**, **Check in R…** (all 49 analyses), and **Check in Python…** (all 49 analyses with NumPy/SciPy; exports the data and a standalone script that redoes the analysis and compares each result with Variance's).
 2. **The "Input table:" line**: the name of the analyzed table, followed by "· locked" if the results are locked. If the table has been deleted, an orange message says so: "The data table analysed by this sheet was deleted (orphaned results)." (see "Orphaned results" below).
 3. **The warnings**: the analysis's remarks (insufficient data, doubtful assumption, uncertain convergence...) are shown in orange, preceded by ⚠. Read them: they often explain a missing result or one to be interpreted with caution.
 4. **The tabs**: a row of buttons, one per results page, then those of the output tables (preceded by ⊞).
@@ -224,7 +224,7 @@ Results are **live**. Changing a value, adding a row, excluding a point or chang
 
 ### Simulations: Run Simulation Again
 
-The analyses of the **Simulate** family draw random numbers. **Analysis › Run Simulation Again** (F9, the **Run Simulation Again** button of the sheet or the ribbon, **Format › Run Simulation Again** on a results graph) draws new numbers and recomputes. On an analysis that is not a simulation, the command answers "Run Simulation Again applies to the results of a simulation": another analysis would give exactly the same results. See the chapter "Simulate" of the tutorial.
+The analyses of the **Simulate** family draw random numbers. **Analysis › Run Simulation Again** (Shift+F9, the **Run Simulation Again** button of the sheet or the ribbon, **Format › Run Simulation Again** on a results graph) draws new numbers and recomputes. On an analysis that is not a simulation, the command answers "Run Simulation Again applies to the results of a simulation": another analysis would give exactly the same results. See the chapter "Simulate" of the tutorial.
 
 ### Locking results
 

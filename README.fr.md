@@ -17,29 +17,32 @@
   <img src="https://img.shields.io/badge/Rust-1.89%2B-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust 1.89 ou plus récent">
   <img src="https://img.shields.io/badge/unsafe-interdit-16A34A?style=flat-square" alt="unsafe interdit">
   <a href="validation/REPORT.md"><img src="https://img.shields.io/badge/valid%C3%A9%20vs%20R-100%25%20(60%2C062)-059669?style=flat-square&logo=r&logoColor=white" alt="Validé contre R"></a>
+  <a href="validation/PYTHON_REPORT.md"><img src="https://img.shields.io/badge/v%C3%A9rifi%C3%A9%20vs%20Python-100%25%20(49%2F49%20%C2%B7%202%2C704%20scripts)-0284C7?style=flat-square&logo=python&logoColor=white" alt="Vérifié contre Python (NumPy/SciPy)"></a>
+  <a href="https://doi.org/10.5281/zenodo.24693963"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fzenodo.org%2Fapi%2Frecords%2F24693963&query=%24.doi&label=DOI&color=1682D4&style=flat-square&logo=zenodo&logoColor=white" alt="DOI Zenodo (dernière version)"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PR-bienvenues-2563EB?style=flat-square" alt="PR bienvenues"></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/maximedeprince/variance/releases/latest"><b>Télécharger</b></a> ·
   <a href="docs/guide/fr/00-index.md"><b>Guide</b></a> ·
-  <a href="validation/REPORT.md"><b>Rapport de validation</b></a> ·
+  <a href="validation/REPORT.md"><b>Rapport R</b></a> ·
+  <a href="validation/PYTHON_REPORT.md"><b>Rapport Python</b></a> ·
   <a href="ARCHITECTURE.md"><b>Architecture</b></a> ·
   <a href="CONTRIBUTING.md"><b>Contribuer</b></a> ·
   <a href="https://github.com/maximedeprince/variance/issues"><b>Issues</b></a>
 </p>
 
 <p align="center">
-  <img src="docs/images/readme/demo.gif" alt="Aperçu animé de Variance : fenêtre Start avec import Prism/Excel, table structurée et inspecteur, ajustement non linéaire, résultats d'ANOVA, vérification en 1 clic dans R, mise en page à quatre graphes et thème sombre">
+  <img src="docs/images/readme/demo.gif" alt="Aperçu animé de Variance : fenêtre Start avec import Prism/Excel, table structurée et Inspector, ajustement non linéaire, résultats d'ANOVA, vérification en 1 clic dans Python, graphe raincloud, mise en page à quatre graphes, puis interface en français et thème sombre">
 </p>
 
-<p align="center"><sub>Tour rapide en 15 secondes du projet de démonstration (<b>Help › Open the Demo Project</b>) : tables structurées, ajustement de courbes, résultats statistiques vérifiés dans R en 1 clic, mises en page multi-graphes et thème sombre.</sub></p>
+<p align="center"><sub>Tour rapide en 21 secondes du projet de démonstration (<b>Aide › Ouvrir le projet de démonstration</b>) : tables structurées, ajustement de courbes, résultats statistiques vérifiés dans R ou Python en 1 clic, graphes raincloud, mises en page multi-graphes, interface en français et thème sombre.</sub></p>
 
-| **8** | **49** | **104** | **46** | **19** | **0** |
+| **8** | **49** | **104** | **48** | **19** | **0** |
 |:-:|:-:|:-:|:-:|:-:|:-:|
 | types de tables | analyses statistiques | équations dans la bibliothèque | types de graphes | chapitres de guide, en français et en anglais | écart avec R sur 60 062 comparaisons |
 
-**Sommaire** : [Fonctionnalités](#fonctionnalités) · [Vérifier dans R](#vérifier-un-résultat-dans-r) ·
+**Sommaire** : [Fonctionnalités](#fonctionnalités) · [Vérifier dans R ou Python](#vérifier-un-résultat-dans-r-ou-python) ·
 [Validé contre R](#validé-contre-r) · [Installation et lancement](#installation-et-lancement) ·
 [Documentation](#documentation) · [Organisation du code](#organisation-du-code) ·
 [Qualité](#qualité) · [Licence](#licence)
@@ -66,12 +69,14 @@ réplicats sans retaper les données.
 - Import souple et glisser-déposer : CSV, TXT, Excel/ODS simple ou multi-feuilles (`.xlsx`,
   `.xls`, `.xlsb`, `.ods`) et fichiers d'échange XML (`.xml`, `.pzfx`) avec aperçu, filtres,
   dépivotage et liens optionnels vers le fichier source.
-- Import Prism complet : ouvrez ou glissez-déposez un fichier `.prism`, `.prismt` ou `.pzfx` (ou
-  n'importez que les tables voulues via **File › Import Data…** / **File › Add Sheets from a
-  File…**) pour récupérer tables de données (réplicats, titres de sous-colonnes, dates, durées,
-  exclusions et niveaux catégoriels) et feuilles d’informations (notes et constantes), avec un
-  bilan d’import clair, un lien direct vers le guide de transition Prism et une création sélective
-  de graphes (**Create Graphs…**) avec suggestions par table.
+- Import Prism : ouvrez ou glissez-déposez un fichier `.prism`, `.prismt` ou `.pzfx` (ou
+  n'importez que les feuilles voulues via **Fichier › Importer des données…** / **Fichier › Ajouter
+  des feuilles depuis un fichier…**) pour récupérer tables de données (réplicats, titres de
+  sous-colonnes, dates, durées, exclusions et niveaux catégoriels), feuilles d’informations (notes
+  et constantes) et (pour les archives `.prism`/`.prismt`) un import au mieux des feuilles de
+  graphes liées (type de graphe, titres, orientation, légende, titres/échelles/bornes d'axes). Un
+  bilan d'import signale les éventuelles tables ou graphes ignorés, renvoie vers le guide de
+  transition Prism et propose une création sélective de graphes (**Create Graphs…**).
 
 ### Des graphes prêts à publier
 
@@ -105,11 +110,16 @@ régressions y tracent leurs courbes.
   </tr>
 </table>
 
-- **46 types de graphes**, selon le type de table : XY (points, lignes, aires, barres,
-  réplicats individuels…), un facteur (nuages de points, barres, boîtes, violons,
+- **48 types de graphes**, selon le type de table : XY (points, lignes, aires, barres,
+  réplicats individuels…), un facteur et emboîté (**SuperPlot** natif pour les réplicats
+  biologiques/techniques, **Raincloud plot**, nuages de points, barres, boîtes, violons,
   avant-après, estimation…), deux facteurs (barres côte à côte, empilées ou séparées,
   carte de chaleur, forest plot…), survie, proportions, multivariable (bulles, carte de
   chaleur, dendrogramme).
+- **9 préréglages de revues scientifiques** : appliquez en un clic les largeurs de colonnes et la
+  typographie recommandées par *Nature* (89 / 183 mm), *Science* (55 / 120 mm), *Cell* (85 /
+  174 mm), *PNAS* (87 / 178 mm) et *PLOS* (190,5 mm) depuis **Format Axes**, l'**Inspecteur** ou
+  **Format de page…**.
 - Accolades de significativité (astérisques ou P) et lettres de groupes tirées des résultats ;
   axes logarithmiques, de probabilité ou coupés ; table « Number at risk » des courbes de
   survie.
@@ -129,9 +139,12 @@ Une analyse se lance depuis la table (**Analyze**) et crée une feuille de résu
 qu'une valeur change, et les résultats se recalculent, comme les graphes qui en dépendent.
 Chaque feuille range ses résultats en onglets, selon l'analyse : tableau principal,
 comparaisons multiples, résidus, statistiques descriptives, compte rendu rédigé en phrases.
-Ses tables de sortie se représentent ou s'analysent à leur tour.
+Ses tables de sortie se représentent ou s'analysent à leur tour. Chaque feuille de résultats
+propose en outre **Copier les méthodes** (**Copy Methods**), qui rédige un paragraphe
+*Statistical Analysis* prêt pour un manuscrit précisant le test exact, les paramètres, le niveau
+de confiance et la version de Variance sur l'ensemble des 49 analyses.
 
-![Feuille de résultats d'une ANOVA à un facteur : F, P, R², tests de Brown-Forsythe et de Bartlett ; onglets ANOVA table, Multiple comparisons, Compact letter display, Residuals, Descriptive statistics, Narrative results ; bouton Check in R…](docs/images/readme/resultats-anova.png)
+![Feuille de résultats d'une ANOVA à un facteur : F, P, R², tests de Brown-Forsythe et de Bartlett ; onglets ANOVA table, Multiple comparisons, Compact letter display, Residuals, Descriptive statistics, Narrative results ; boutons Copy Methods, Check in R… et Check in Python…](docs/images/readme/resultats-anova.png)
 
 | Famille | Analyses |
 |---|---|
@@ -171,23 +184,25 @@ Les mesures répétées incomplètes et les plans emboîtés passent par un mod�
   et de prédiction, comparaison de modèles (AICc, test F), interpolation d'inconnues sur une
   courbe étalon.
 
-### Vérifier un résultat dans R
+### Vérifier un résultat dans R ou Python
 
-Le bouton **Check in R…** d'une feuille de résultats ouvre un dialogue proposant trois choix :
+#### Vérifier dans R (les 49 analyses)
 
-- **Run in R now** — détecte automatiquement votre installation locale de R (`PATH`,
+Le bouton **Vérifier dans R…** (**Check in R…**) d'une feuille de résultats ouvre un dialogue proposant trois choix :
+
+- **Exécuter dans R maintenant** : détecte automatiquement votre installation locale de R (`PATH`,
   `VARIANCE_RSCRIPT` ou dossiers standards), exécute le script indépendant en arrière-plan et
   affiche directement dans Variance le tableau comparatif ainsi que le verdict.
-- **Open in R / RStudio** — écrit le script `.R` commenté et le `.csv` dans un dossier temporaire
+- **Ouvrir dans R / RStudio** : écrit le script `.R` commenté et le `.csv` dans un dossier temporaire
   et ouvre le script dans votre éditeur R par défaut.
-- **Save script & data…** — enregistre le script R et les données analysées (CSV)
+- **Enregistrer script & données…** : enregistre le script R et les données analysées (CSV)
   dans le dossier de votre choix (archivage, matériel
   supplémentaire d'un article).
 
-Les scripts sont en anglais par défaut. Utilisez **Script language** pour changer la langue.
+Les scripts sont en anglais par défaut. Utilisez **Langue du script** pour changer la langue.
 Après la comparaison, le script affiche les versions de R et des paquets via `sessionInfo()`.
 
-![Barre d'une feuille de résultats avec le bouton Check in R…, qui exporte les données analysées (CSV) et un script R commenté qui refait l'analyse avec les mêmes options et compare chaque résultat à celui de Variance](docs/images/readme/check-in-r.png)
+![Barre d'une feuille de résultats avec les boutons Check in R… et Check in Python…, qui exportent les données analysées (CSV) et un script commenté (R, ou Python avec NumPy et SciPy) qui refait l'analyse avec les mêmes options et compare chaque résultat à celui de Variance](docs/images/readme/check-in-r.png)
 
 Le script refait l'analyse pas à pas avec les fonctions de R (`aov`, `t.test`,
 `chisq.test`, `survival::survdiff`…) et les mêmes options, puis place chaque valeur de R à
@@ -217,6 +232,32 @@ logistique, de Poisson, de Cox, non linéaire, interpolation, splines et LOWESS,
 contingence, McNemar, survie, ACP, clustering, transformations et simulations). Les paquets R
 éventuellement nécessaires (`survival`, `lme4`, `nlme`…) sont indiqués en tête du script.
 
+#### Vérifier dans Python (`NumPy` / `SciPy`, les 49 analyses)
+
+Chaque feuille de résultats sur **l'ensemble des 49 analyses** propose également **Vérifier dans
+Python…** (`variance-pyexport`), avec les mêmes trois modes (**Exécuter dans Python maintenant**,
+**Ouvrir dans l'éditeur**, **Enregistrer script & données…**), des commentaires FR/EN, l'affichage
+des versions Python / `NumPy` / `SciPy` et la comparaison automatique valeur par valeur, des
+statistiques descriptives, normalité et valeurs aberrantes aux comparaisons de groupes, ANOVA à un,
+deux et trois facteurs (y compris modèle mixte REML à trois facteurs et analyses emboîtées),
+corrélation, régressions linéaire simple et multiple, de Poisson, de Deming, logistique, de Cox
+(Efron/Breslow et résidus de Schoenfeld), régression non linéaire et interpolation sur courbe
+étalon, splines et LOWESS, tracé de fonctions, ROC, Bland-Altman, contingence et McNemar, survie de
+Kaplan-Meier, ACP, clustering hiérarchique et *k*-moyennes, transformations/reformatages et
+simulations.
+
+Les options spécialisées que `NumPy` / `SciPy` seuls ne peuvent pas reproduire fidèlement sans
+dépendance supplémentaire (modèle mixte REML des mesures répétées à un facteur, ANOVA à deux
+facteurs à mesures répétées, données saisies en moyenne, SD et N, ajustements robuste, de Poisson,
+pondéré par 1/SD² ou avec élimination ROUT en régression non linéaire) affichent un message clair orientant vers **Vérifier dans R…**.
+
+Les scripts Python générés disposent de leur propre campagne de vérification et de leur propre
+workflow CI ([**Verification against Python**](.github/workflows/python-verification.yml)) :
+**2 704** scripts exécutés sur les 49 analyses (FR et EN, point et virgule décimale), **89 267**
+grandeurs comparées, **0 écart** (voir le rapport dédié
+[`validation/PYTHON_REPORT.md`](validation/PYTHON_REPORT.md) et les versions figées dans
+[`validation/python/requirements.txt`](validation/python/requirements.txt)).
+
 ### Un guide intégré, en français et en anglais
 
 <table>
@@ -230,8 +271,8 @@ contingence, McNemar, survie, ACP, clustering, transformations et simulations). 
   </tr>
 </table>
 
-Le guide s'ouvre par F1 (**Help › User Guide**). Il réunit un guide de
-l'utilisateur en 6 chapitres, de la première table au fichier exporté, et un tutoriel de
+Le guide s'ouvre par F1 (**Aide › Guide utilisateur**). Il réunit un guide de
+l'utilisateur en 7 chapitres, de la première table au fichier exporté, et un tutoriel de
 statistiques en 12 chapitres : à quoi sert chaque analyse, ses hypothèses, les calculs
 exacts de Variance (formules, degrés de liberté, méthode des P et des intervalles), un
 exemple recalculé pas à pas et les pièges à éviter. La recherche ignore majuscules et
@@ -244,7 +285,8 @@ fichiers Markdown compilés dans l'application, et se lisent aussi sur GitHub (v
 - **Mises en page** : plusieurs graphes, espaces réservés (*placeholders*), instantanés figés ou
   liés avec échelle, recadrage et rotation libre, tables, images (matricielles ou vectorielles
   `SVG`/`EMF`/`WMF`) et textes enrichis (fractions empilées, radicaux, surlignements) sur une page,
-  placés à la souris ou en grille (**Arrange Graphs…**).
+  placés à la souris ou en grille (**Arrange Graphs…**) ; 9 préréglages de revues scientifiques
+  accessibles directement dans **Format de page…** ou l'**Inspecteur**.
 - **Feuilles de notes** : constantes réutilisables sur les graphes, notes mises en forme (gras,
   italique, indices, couleurs, retraits, tabulations), liens web, import des sections
   `<Info>` et `<Notes>` d'un fichier texte.
@@ -256,14 +298,22 @@ fichiers Markdown compilés dans l'application, et se lisent aussi sur GitHub (v
   sauvegarde automatique et récupération, annulation multiniveau, feuilles liées,
   feuilles verrouillées.
 
-### Une interface native, claire ou sombre
+### Interface native, bilingue EN / FR, claire ou sombre
 
 ![La même mise en page en thème sombre : interface sombre, pages blanches comme à l'impression](docs/images/readme/theme-sombre.png)
 
-L'interface (egui/eframe) est compilée en natif : ruban en groupes (Project, Edit,
-Sheets, Analyses, Format, Annotate, Font, Output) aux icônes vectorielles nettes à toutes les tailles, navigateur du projet, Inspector, barre d'état avec
-zoom, raccourcis clavier. Le thème clair est celui par défaut ; le thème sombre se choisit en
-haut à droite ou dans **View › Theme**.
+L'interface (egui/eframe) est compilée en natif pour **Windows, macOS et Linux** : ruban en groupes
+aux icônes vectorielles nettes à toutes les tailles, navigateur du projet, Inspecteur, barre d'état
+avec zoom, raccourcis clavier adaptés à la plateforme (`⌘`/`⇧`/`⌥` sous macOS).
+
+- **Bilingue français / anglais à chaud** : détection automatique de la langue du système
+  (français sur système FR, anglais sinon) et bascule instantanée sans redémarrage via
+  **Affichage › Langue**, **Préférences › Affichage** ou la palette de commandes.
+- **Thème clair ou sombre** : bascule en un clic en haut à droite ou via **Affichage › Thème**.
+- **Palette de commandes (`Ctrl+K` / `⌘K`)** : recherche floue au clavier des feuilles, commandes,
+  analyses compatibles, thème et langue.
+- **Vérifier les mises à jour… (`Aide › Vérifier les mises à jour…`)** : vérification strictement
+  manuelle / opt-in sur GitHub Releases (zéro connexion réseau automatique).
 
 ### Scripts et ligne de commande
 
@@ -315,14 +365,31 @@ tolérances et les commandes dans [validation/README.md](validation/README.md).
 
 ## Installation et lancement
 
-### Exécutable Windows
+### Paquets précompilés (Windows, macOS & Linux)
 
-Une version publiée (onglet **Releases**, étiquette `vX.Y.Z`) fournit
-`Variance-<version>-windows-x64.exe`, l'application seule, prête à lancer, et un zip qui
-ajoute l'outil en ligne de commande. Entre deux versions, chaque envoi sur `main` produit les
-mêmes fichiers, nommés avec le commit, dans l'onglet **Actions** (workflow **Windows
-build**, rubrique **Artifacts**, pendant 7 jours). Rien à installer : la bibliothèque
-d'exécution C est liée aux exécutables.
+Une version publiée (onglet [**Releases**](https://github.com/maximedeprince/variance/releases/latest),
+étiquette `vX.Y.Z`) fournit des paquets prêts à l'emploi pour les trois plateformes ainsi que les
+sommes de contrôle `SHA256SUMS.txt` :
+
+| Plateforme | Fichier | Contenu |
+|---|---|---|
+| **Windows (x64)** | `Variance-<version>-windows-x64.exe` | Application autonome (bibliothèque C liée statiquement, rien à installer) |
+| **Windows (x64)** | `Variance-<version>-windows-x64.zip` | Application + `variance-cli.exe` + licences |
+| **macOS (Apple Silicon)** | `Variance-<version>-macos-arm64.dmg` | `Variance.app` (avec `variance-cli`) + licences |
+| **macOS (Intel)** | `Variance-<version>-macos-x64.dmg` | `Variance.app` (avec `variance-cli`) + licences |
+| **Linux (x64)** | `Variance-<version>-linux-x64.tar.gz` | `variance`, `variance-cli`, `variance.desktop`, `install.sh` + licences |
+| **Toutes plateformes** | `SHA256SUMS.txt` | Sommes SHA-256 vérifiées de tous les fichiers publiés |
+
+- **Premier lancement sous macOS** : le paquet `.dmg` est signé en *ad-hoc* (non notarié Apple).
+  Après avoir glissé `Variance.app` dans `/Applications`, faites un clic droit sur `Variance.app` ›
+  **Ouvrir** lors du premier lancement (ou exécutez
+  `xattr -dr com.apple.quarantine /Applications/Variance.app`). Ouvrez vos projets via **Fichier ›
+  Ouvrir…** ou par glisser-déposer dans la fenêtre de Variance.
+- **Lanceur de bureau Linux** : extrayez l'archive et lancez `./install.sh` pour installer
+  `variance`, `variance-cli`, l'icône et l'entrée de menu (`variance.desktop`) dans `~/.local/`.
+
+Entre deux versions, chaque envoi sur `main` produit les mêmes fichiers, nommés avec le commit,
+dans l'onglet **Actions** (workflow **Release builds**, rubrique **Artifacts**, pendant 7 jours).
 
 ### Compiler depuis les sources
 
@@ -349,7 +416,7 @@ cargo run --release -p variance
 
 La fenêtre Start propose de créer une table de l'un des huit types, choisi sur des cartes
 selon son usage, vide ou remplie de données d'exemple, avec son graphe ; d'ouvrir un projet ou le projet de démonstration
-(**Help › Open the Demo Project**, qui présente chaque type de table, des analyses typiques, des
+(**Aide › Ouvrir le projet de démonstration**, qui présente chaque type de table, des analyses typiques, des
 graphes annotés et une mise en page) ; et d'ouvrir le guide.
 
 <p align="center">
@@ -359,10 +426,13 @@ graphes annotés et une mise en page) ; et d'ouvrir le guide.
 Un fichier passé en argument est ouvert au démarrage (`variance projet.var`). Pour la
 documentation et les vérifications visuelles, l'application peut aussi enregistrer une
 capture de sa fenêtre puis se fermer ; `--dialog` ouvre en plus une fenêtre (`analyze`,
-`graph-type`, `guide:fr:17`…) :
+`graph-type`, `guide:fr:17`…) et `--zoom` agrandit l'interface comme `Ctrl+=`, pour des
+figures plus nettes :
 
 ```bash
 variance --screenshot capture.png --demo --theme light --sheet "Graph:Three groups" --size 1440x900
+# la même mise en page de 1440 × 900 points, dessinée à 1,5 pixel par point
+variance --screenshot capture.png --demo --theme light --sheet "Graph:Three groups" --size 2160x1350 --zoom 1.5
 ```
 
 ### Ligne de commande
@@ -416,33 +486,38 @@ Autres documents :
   d'extension (ajouter une analyse, un type de graphe, une équation, une commande de script).
 - [docs/STATUS.md](docs/STATUS.md) : état de la version, architecture, périmètre et limites connues.
 - [validation/README.md](validation/README.md), [validation/REPORT.md](validation/REPORT.md)
-  et [validation/DISCREPANCIES.md](validation/DISCREPANCIES.md) : le banc de validation contre R, le
-  rapport de la dernière grande campagne et les écarts instruits.
+  et [validation/DISCREPANCIES.md](validation/DISCREPANCIES.md) : le banc de validation contre R
+  (49 analyses + NIST StRD), le rapport de la dernière grande campagne et les écarts instruits.
+- [validation/PYTHON_REPORT.md](validation/PYTHON_REPORT.md) et
+  [validation/python/requirements.txt](validation/python/requirements.txt) : le rapport indépendant
+  de vérification contre Python (`NumPy` / `SciPy`) pour **Vérifier dans Python…** (les 49
+  analyses).
 
 ## Organisation du code
 
-Le dépôt est un workspace Cargo de douze crates, chacune avec une responsabilité unique
+Le dépôt est un workspace Cargo de **treize crates**, chacune avec une responsabilité unique
 (détails dans [ARCHITECTURE.md](ARCHITECTURE.md)) :
 
 | Crate | Rôle |
 |---|---|
 | `variance-stats` | numérique et statistiques pures (lois, tests, régressions, survie, clustering) |
-| `variance-expr` | langage d'équations (explicites, implicites, différentielles) |
-| `variance-core` | modèle de données : projet, feuilles, tables, graphes, layouts, annulation |
-| `variance-analysis` | catalogue des analyses et bibliothèque d'équations |
-| `variance-render` | rendu des graphes, layouts et pages imprimées ; exports PDF/SVG/EPS/EMF/WMF/PNG/JPEG/TIFF/BMP/PCX |
-| `variance-io` | format de projet, import et export des données, documents Word et PowerPoint |
+| `variance-expr` | langage d'équations (explicites, implicites, différentielles) et génération de fonctions R / Python |
+| `variance-core` | modèle de données : projet, feuilles, tables, graphes, layouts (avec 9 préréglages revues), annulation |
+| `variance-analysis` | catalogue des 49 analyses, générateur **Copier les méthodes** et bibliothèque de 104 équations |
+| `variance-render` | rendu des graphes (48 types), layouts et pages imprimées ; exports PDF/SVG/EPS/EMF/WMF/PNG/JPEG/TIFF/BMP/PCX |
+| `variance-io` | format de projet, import/export (dont `.pzfx` et `.prism`/`.prismt` avec graphes liés au mieux), documents Word et PowerPoint |
 | `variance-script` | analyse et exécution des scripts |
-| `variance-rexport` | export d'une analyse pour R : données analysées (CSV) et script R commenté qui refait l'analyse et compare ses résultats |
-| `variance-engine` | façade applicative : session, recalcul, historique, hôte de scripts |
+| `variance-rexport` | export d'une analyse pour R (**Vérifier dans R…**, les 49 analyses) : données CSV et script R commenté avec comparaison automatique |
+| `variance-pyexport` | export d'une analyse pour Python `NumPy` / `SciPy` (**Vérifier dans Python…**, les 49 analyses) : données CSV et script `.py` commenté avec comparaison automatique |
+| `variance-engine` | façade applicative : session, recalcul, historique, hôte de scripts, helpers multi-OS |
 | `variance-cli` | outil en ligne de commande |
-| `variance` | interface graphique (egui/eframe) |
+| `variance` | interface graphique native (egui/eframe), bilingue EN / FR à chaud (`i18n`), palette de commandes (`Ctrl+K`) |
 | `variance-validate` | banc de validation différentielle contre R et les valeurs certifiées du NIST (non publié) |
 
 ## Qualité
 
 ```bash
-cargo test --workspace                     # plus de 330 tests (unitaires, UI headless, 12 644 cas R figés)
+cargo test --workspace                     # plus de 390 tests (unitaires, UI headless, 12 644 cas R figés)
 cargo clippy --workspace --all-targets     # aucun avertissement attendu
 cargo fmt --all --check                    # formatage standard (rustfmt.toml)
 ```
@@ -459,38 +534,39 @@ Les workflows sont dans `.github/workflows/` :
 
 | Workflow | Déclenchement | Résultat |
 |---|---|---|
-| **CI** (`ci.yml`) | envoi sur `main`, pull request, à la demande | formatage (`cargo fmt --check`), Clippy (avertissements refusés), tous les tests |
+| **CI** (`ci.yml`) | envoi sur `main`, pull request, à la demande | formatage (`cargo fmt --check`), Clippy (avertissements refusés), tous les tests (Windows, macOS, Linux) |
 | **Release builds** (`release.yml`) | envoi sur `main`, étiquette `vX.Y.Z`, à la demande | exécutables Windows x64, macOS arm64/x64 (`.dmg`) et Linux x64 (`.tar.gz`) + `SHA256SUMS.txt` ; version GitHub pour une étiquette |
 | **Dependency audit** (`audit.yml`) | changement des dépendances, chaque lundi, à la demande | cargo-deny (`deny.toml`) : vulnérabilités connues (base RustSec), licences, provenance des crates |
 | **Workflow lint** (`actionlint.yml`) | changement d'un workflow | vérification des workflows par actionlint |
-| **Validation against R** (`validation.yml`) | voir [validation/README.md](validation/README.md) | comparaison des analyses avec R |
+| **Validation against R** (`validation.yml`) | voir [validation/README.md](validation/README.md) | comparaison différentielle des 49 analyses avec R 4.6.2 |
+| **Verification against Python** (`python-verification.yml`) | envoi sur `main`, PR, chaque lundi, à la demande | exécution et vérification des scripts `NumPy` / `SciPy` exportés sur les 49 analyses ([rapport](validation/PYTHON_REPORT.md)) |
 
 « À la demande » : onglet **Actions**, choisir le workflow, puis **Run workflow**. Un envoi
 qui ne touche que la documentation Markdown ne relance ni la CI ni la compilation, sauf le
 guide (`docs/guide/fr`, `docs/guide/en`), compilé dans l'application.
 
-**Exécutables d'un commit.** Page de l'exécution de **Windows build** (onglet **Actions**),
+**Paquets d'un commit.** Page de l'exécution de **Release builds** (onglet **Actions**),
 rubrique **Artifacts**, pendant 7 jours :
 
-- `Variance-<version>-<commit>-windows-x64.exe` : l'application seule, prête à lancer ;
-- `Variance-<version>-<commit>-windows-x64.zip` : l'application, l'outil en ligne de
-  commande `variance-cli.exe` et les licences ;
-- `SHA256SUMS.txt` : les sommes SHA-256 des deux fichiers.
+- `Variance-<version>-<commit>-windows-x64.exe` et `.zip` : exécutable autonome Windows et archive complète (`variance-cli.exe` + licences) ;
+- `Variance-<version>-<commit>-macos-arm64.dmg` et `macos-x64.dmg` : paquets `Variance.app` Apple Silicon et Intel ;
+- `Variance-<version>-<commit>-linux-x64.tar.gz` : archive Linux (`variance`, `variance-cli`, `variance.desktop`, `install.sh`, licences) ;
+- `SHA256SUMS-*.txt` : sommes SHA-256 par plateforme (fusionnées et vérifiées dans `SHA256SUMS.txt` lors d'une publication).
 
-La bibliothèque d'exécution C est liée aux exécutables (`+crt-static`) : ils n'ont pas
+Sous Windows, la bibliothèque d'exécution C est liée aux exécutables (`+crt-static`) : ils n'ont pas
 besoin du redistribuable Visual C++.
 
 **Publier une version.** Mettez le numéro dans `Cargo.toml` (`[workspace.package]`),
 validez et envoyez, puis envoyez l'étiquette du même numéro :
 
 ```bash
-git tag v0.2.0
-git push origin v0.2.0
+git tag v0.3.0
+git push origin v0.3.0
 ```
 
-**Windows build** vérifie que l'étiquette correspond à la version, relance la CI, compile,
-puis crée la version GitHub `v0.2.0` avec `Variance-0.2.0-windows-x64.exe`, le zip et
-`SHA256SUMS.txt` (un numéro à suffixe, `0.2.0-beta.1`, est publié en préversion).
+**Release builds** vérifie que l'étiquette correspond à la version, relance la CI multi-OS, compile
+pour Windows, macOS et Linux, contrôle les sommes SHA-256, puis crée la version GitHub avec tous
+les paquets et `SHA256SUMS.txt` (un numéro à suffixe, `0.3.0-rc.1`, est publié en préversion).
 **Run workflow** sur l'étiquette (« Use workflow from » › **Tags**) republie les fichiers
 d'une version existante.
 
@@ -501,6 +577,23 @@ figées par l'empreinte de leur commit ; chaque mois, Dependabot propose une pul
 groupée pour les actions et une pour `Cargo.lock` (versions compatibles seulement). Sur un
 dépôt privé, les minutes des runners Windows comptent double dans le quota d'Actions, et
 les fichiers joints aux exécutions (environ 40 Mo par compilation) occupent son stockage.
+
+## Citer Variance
+
+Si vous utilisez Variance dans une publication, vous pouvez le citer via son DOI de concept
+Zenodo permanent (**[10.5281/zenodo.24693963](https://doi.org/10.5281/zenodo.24693963)**, qui
+pointe toujours vers la dernière version et répertorie le DOI propre à chaque version archivée), ou
+utiliser le bouton **Cite this repository** de GitHub alimenté par [`CITATION.cff`](CITATION.cff) :
+
+```bibtex
+@software{deprince_variance,
+  author    = {Deprince, Maxime},
+  title     = {Variance},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24693963},
+  url       = {https://doi.org/10.5281/zenodo.24693963}
+}
+```
 
 ## Contribuer
 
