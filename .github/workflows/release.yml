@@ -437,7 +437,8 @@ jobs:
       - name: Assemble dist and verify checksums
         run: |
           mkdir -p dist
-          find raw -type f ! -name 'SHA256SUMS-*.txt' -exec cp {} dist/ \;
+          # Only the packages are published: the run also holds the screenshots of the CI checks.
+          find raw -type f -name 'Variance-*' -exec cp {} dist/ \;
           find raw -type f -name 'SHA256SUMS-*.txt' -exec cat {} + | sort -k2 > dist/SHA256SUMS.txt
           (cd dist && ls -lh && sha256sum --check --strict SHA256SUMS.txt)
       - name: Create or update the release
