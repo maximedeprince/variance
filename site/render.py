@@ -329,9 +329,6 @@ def render_shell(
   <meta name="twitter:description" content="{esc(description)}">
   <meta name="twitter:image" content="{esc(og_image)}">
   <link rel="icon" type="image/png" href="{esc(p)}assets/variance.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
   {THEME_BOOTSTRAP}
   <link rel="stylesheet" href="{esc(p)}assets/style.css">{ld_tag}
 </head>
