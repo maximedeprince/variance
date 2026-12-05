@@ -1,6 +1,6 @@
 # Differential Validation of Variance Against R
 
-This directory and the `crates/variance-validate` crate implement a differential testing harness. Large batches of test cases are generated deterministically from a seed. Variance evaluates them through its public analysis registry—the exact same code path used by the desktop application—while R recomputes them with its own statistical functions. Every numerical output is then compared: test statistics, degrees of freedom, P values, parameter estimates, standard errors, and confidence interval bounds. R is used strictly as an external oracle: no R source code is incorporated into Variance.
+This directory and the `crates/variance-validate` crate implement a differential testing harness. Large batches of test cases are generated deterministically from a seed. Variance evaluates them through its public analysis registry (the exact same code path used by the desktop application) while R recomputes them with its own statistical functions. Every numerical output is then compared: test statistics, degrees of freedom, P values, parameter estimates, standard errors, and confidence interval bounds. R is used strictly as an external oracle: no R source code is incorporated into Variance.
 
 ## Contents
 
@@ -94,7 +94,7 @@ Against NIST certified values, the comparator additionally accounts for the unav
 Special rules:
 
 - **P values**: relative agreement on the logarithmic scale is also accepted; any two P values below `1e-300` agree.
-- **Display-rounded text values**: half a unit in the last displayed place would be accepted, though none of the covered analyses rely on this—*t*, df, *F*, and χ² are stored in numeric cells and compared at full precision.
+- **Display-rounded text values**: half a unit in the last displayed place would be accepted, though none of the covered analyses rely on this (*t*, df, *F*, and χ² are stored in numeric cells and compared at full precision).
 - **Non-finite values**: `NaN`, `NA`, and infinities agree with each other, except `+∞` against `−∞`.
 - **Exponentiated ratios** (odds ratio, hazard ratio, rate ratio, and their CI bounds): an absolute error in the exponent becomes a relative error, so the relative tolerance scales by `|ln(value)|`.
 - **Mixed-effects models** (one-, two-, and three-way ANOVA, nested analyses): R reports the attainable precision per case, derived from the curvature of the REML deviance and residual conditioning. Difference CI bounds are scaled by the interval magnitude; three-way mixed-model contrasts by their SE; and Wald *F* statistics by `2·√(F/q)` (precision near `F = 0`).
@@ -102,3 +102,25 @@ Special rules:
 - ***k*-means**: compared on well-separated clusters only when two independent 100-start R runs reach the exact same objective minimum (confirming a unique optimum, which Variance also reaches with 100 starts).
 
 Tolerances are **never** widened to hide a discrepancy. Every discrepancy is investigated: either it is a documented methodological choice (R is aligned with Variance's documented method and the difference is noted in the Guide), or it is a defect in Variance (fixed with a dedicated regression test; see [`DISCREPANCIES.md`](DISCREPANCIES.md)).
+
+---
+
+## Independent Verification Against Python (`NumPy` / `SciPy`)
+
+Separate from the full 49-analysis R / NIST StRD oracle above, Variance also verifies every standalone script exported by **Check in Python…** (`crates/variance-pyexport`, all 49 analyses) against a pinned `NumPy` / `SciPy` environment:
+
+| Path | Role |
+|---|---|
+| `crates/variance-pyexport/tests/py_scripts.rs` | Generates pairwise cases via `variance-validate` across all 49 analyses, exports real `.py` + `.csv` pairs (EN/FR, dot/comma decimals), executes them in Python, and checks every row of the comparison table |
+| `validation/python/requirements.txt` | Pinned `numpy` and `scipy` versions used for reproducible verification |
+| `validation/PYTHON_REPORT.md` | Latest verification report (2,704 executed scripts across all 49 analyses, 89,267 quantities compared, 0 disagreements) |
+| `.github/workflows/python-verification.yml` | Dedicated CI workflow running on pushes/PRs touching analysis or Python-export code, plus weekly and manual runs |
+
+Reproduce the report locally:
+
+```bash
+pip install -r validation/python/requirements.txt
+VARIANCE_PYEXPORT_SEED=2026 VARIANCE_PYEXPORT_COUNT=3000 \
+  VARIANCE_PYEXPORT_REPORT=validation/PYTHON_REPORT.md \
+  cargo test --release -p variance-pyexport --test py_scripts -- --nocapture
+```

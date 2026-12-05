@@ -82,8 +82,9 @@ pub(crate) fn top_menu(ui: &mut egui::Ui, label: &str, add_contents: impl FnOnce
         .ctx()
         .data(|d| d.get_temp::<String>(egui::Id::new("variance_screenshot_menu")))
         .is_some_and(|m| m.eq_ignore_ascii_case(label));
+    let shown = crate::i18n::tr(label);
     let resp = ui
-        .menu_button(label, |ui| {
+        .menu_button(shown.as_ref(), |ui| {
             style_menu(ui);
             add_contents(ui);
         })
@@ -112,12 +113,37 @@ pub(crate) fn sep(ui: &mut egui::Ui) {
 pub(crate) fn empty_hint(ui: &mut egui::Ui, text: &str) {
     let p = theme::ui_palette(ui);
     let font = FontId::proportional(12.5);
-    let galley = ui.painter().layout_no_wrap(text.to_string(), font, p.text_weak);
+    let shown = crate::i18n::tr(text);
+    let galley = ui.painter().layout_no_wrap(shown.into_owned(), font, p.text_weak);
     let w = (PAD_X + GUTTER + ICON_GAP + galley.size().x + RIGHT_PAD).max(MIN_ROW_W);
     let (rect, _) = ui.allocate_at_least(vec2(w, ROW_H), Sense::hover());
     if ui.is_rect_visible(rect) {
         let pos =
             pos2(rect.left() + PAD_X + GUTTER + ICON_GAP, rect.center().y - galley.size().y / 2.0);
+        ui.painter().galley(pos, galley, p.text_weak);
+    }
+}
+
+/// Renders a quiet uppercase section header inside a popup menu.
+pub(crate) fn section_header(ui: &mut egui::Ui, text: &str) {
+    let p = theme::ui_palette(ui);
+    let shown = crate::i18n::tr(text).to_uppercase();
+    let mut job = egui::text::LayoutJob::default();
+    job.append(
+        &shown,
+        0.0,
+        egui::TextFormat {
+            font_id: theme::semibold(10.0),
+            color: p.text_weak,
+            extra_letter_spacing: 0.7,
+            ..Default::default()
+        },
+    );
+    let galley = ui.painter().layout_job(job);
+    let w = (PAD_X + 2.0 + galley.size().x + RIGHT_PAD).max(MIN_ROW_W);
+    let (rect, _) = ui.allocate_at_least(vec2(w, 18.0), Sense::hover());
+    if ui.is_rect_visible(rect) {
+        let pos = pos2(rect.left() + PAD_X + 2.0, rect.center().y - galley.size().y / 2.0);
         ui.painter().galley(pos, galley, p.text_weak);
     }
 }
@@ -148,8 +174,9 @@ pub(crate) fn action_row_with_tip(
     tip: &str,
 ) -> bool {
     let trailing = if shortcut.is_empty() { Trailing::None } else { Trailing::Shortcut(shortcut) };
-    let clicked =
-        menu_row(ui, enabled, leading, label, trailing, false).on_hover_text(tip).clicked();
+    let clicked = menu_row(ui, enabled, leading, label, trailing, false)
+        .on_hover_text(crate::i18n::tr(tip))
+        .clicked();
     if clicked {
         ui.close();
     }
@@ -278,6 +305,18 @@ pub(crate) fn submenu(
     }
 }
 
+/// Formats a keyboard shortcut label for the active OS (`⌘`/`⇧`/`⌥` on macOS).
+pub(crate) fn platform_shortcut(shortcut: &str) -> String {
+    #[cfg(target_os = "macos")]
+    {
+        shortcut.replace("Ctrl+", "⌘").replace("Shift+", "⇧").replace("Alt+", "⌥")
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        shortcut.to_string()
+    }
+}
+
 /// Paints a single full-width interactive menu row and returns its [`egui::Response`].
 fn menu_row(
     ui: &mut egui::Ui,
@@ -291,13 +330,16 @@ fn menu_row(
     let p = theme::ui_palette(ui);
     let label_col = if enabled { p.text } else { p.text_weak.gamma_multiply(0.55) };
     let label_font = TextStyle::Button.resolve(ui.style());
-    let label_galley = ui.painter().layout_no_wrap(label.to_string(), label_font, label_col);
+    let shown = crate::i18n::tr(label);
+    let label_galley = ui.painter().layout_no_wrap(shown.into_owned(), label_font, label_col);
 
     let sc_col = p.text_weak.gamma_multiply(if enabled { 0.85 } else { 0.45 });
     let sc_galley = match trailing {
-        Trailing::Shortcut(sc) if !sc.is_empty() => {
-            Some(ui.painter().layout_no_wrap(sc.to_string(), FontId::proportional(11.5), sc_col))
-        }
+        Trailing::Shortcut(sc) if !sc.is_empty() => Some(ui.painter().layout_no_wrap(
+            platform_shortcut(sc),
+            FontId::proportional(11.5),
+            sc_col,
+        )),
         _ => None,
     };
 

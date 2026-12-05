@@ -19,7 +19,7 @@ La corrélation mesure à quel point deux variables varient ensemble. Le coeffic
 ### Hypothèses et vérifications
 
 - **Échantillon aléatoire et indépendance** : chaque paire (X, Y) provient d'un sujet différent. Plusieurs mesures du même sujet, ou des sujets regroupés (familles, cages), violent cette hypothèse.
-- **Pearson : relation linéaire et normalité bivariée.** Le test et l'intervalle de confiance supposent que (X, Y) suivent une loi normale à deux dimensions. Vérification : tracez le nuage de points (graphe XY, ou graphe des variables deux à deux) ; recherchez une courbure, des sous-groupes ou des points isolés. Les tests de normalité (**Analysis › Describe and Explore › Normality Tests**) appliqués à chaque variable donnent une indication partielle (la normalité de chaque variable ne garantit pas la normalité conjointe).
+- **Pearson : relation linéaire et normalité bivariée.** Le test et l'intervalle de confiance supposent que (X, Y) suivent une loi normale à deux dimensions. Vérification : tracez le nuage de points (graphe XY, ou graphe des variables deux à deux) ; recherchez une courbure, des sous-groupes ou des points isolés. Les tests de normalité (**Analyse › Décrire et explorer › Tests de normalité**) appliqués à chaque variable donnent une indication partielle (la normalité de chaque variable ne garantit pas la normalité conjointe).
 - **Spearman : relation monotone.** Aucune hypothèse de distribution pour r_s lui-même, mais le P et l'intervalle de confiance calculés par Variance sont des approximations (voir Calculs).
 - **Pas de valeurs aberrantes influentes** pour Pearson : un seul point éloigné peut créer ou masquer une corrélation. Comparez Pearson et Spearman : un grand écart signale souvent un point influent ou une relation non linéaire.
 - **Étendue représentative** : restreindre l'étendue d'une variable (par exemple n'étudier que des adultes de taille moyenne) diminue r ; combiner deux groupes très différents peut créer une corrélation artificielle.
@@ -30,7 +30,7 @@ La corrélation mesure à quel point deux variables varient ensemble. Le coeffic
   - une table **XY** : Variance calcule, pour chaque jeu de données, la corrélation entre la colonne X et la colonne Y. Si le jeu a des réplicats, leur moyenne est utilisée (une paire par ligne) ;
   - une table **One factor** : chaque colonne est une variable, et les valeurs d'une même ligne appartiennent au même sujet ; Variance calcule la matrice de toutes les paires de colonnes sélectionnées ;
   - une table **Multivariable** : chaque variable numérique sélectionnée entre dans la matrice ; les variables catégorielles (texte) sont ignorées.
-2. Choisissez **Analysis › Describe and Explore › Correlation** (ou le bouton **Analyze** du ruban, puis « Correlation » dans la fenêtre « Choose an Analysis », où vous cochez les jeux de données ou variables à analyser).
+2. Choisissez **Analyse › Décrire et explorer › Corrélation** (ou le bouton **Analyser** du ruban, puis « Correlation » dans la fenêtre « Choisir une analyse », où vous cochez les jeux de données ou variables à analyser).
 3. La fenêtre « Correlation – settings » s'ouvre. Onglet **Options** :
   - « Correlation coefficient » : « Pearson (assume Gaussian distribution) » (par défaut) ou « Spearman (nonparametric) » ;
   - « Missing values » (matrices seulement) : « Use all available pairs for each correlation » (par défaut : chaque coefficient utilise toutes les lignes où les deux variables sont présentes ; les n peuvent différer d'une paire à l'autre) ou « Delete the entire row if any value is missing » (suppression de toute ligne incomplète : toutes les paires portent sur les mêmes sujets) ;
@@ -39,7 +39,7 @@ La corrélation mesure à quel point deux variables varient ensemble. Le coeffic
   - « Significance level (alpha) » : seuil utilisé pour la ligne « Significant correlation » (0,05 par défaut) ;
   - « Significant digits » et « P value format » : présentation des nombres et des P.
 4. Onglet **Data sets** : cochez les jeux de données (ou variables) à analyser.
-5. Cliquez sur **OK**. Une feuille de résultats est créée ; pour une matrice, Variance crée aussi un graphe « heat map » de la table de sortie « Correlation matrix ». Pour modifier les choix plus tard : **Format › Analysis Settings…** (Ctrl+Maj+A).
+5. Cliquez sur **OK**. Une feuille de résultats est créée ; pour une matrice, Variance crée aussi un graphe « heat map » de la table de sortie « Correlation matrix ». Pour modifier les choix plus tard : **Format › Paramètres d’analyse…** (Ctrl+Maj+A).
 
 ### Calculs
 
@@ -98,7 +98,7 @@ Pour une table XY, le dernier onglet, « Narrative results », énonce en phrase
 
 ### Exemple travaillé
 
-Données : fenêtre Start, type de table **Multivariable**, « an example », exemple « Clinical study (continuous, categorical and outcome variables) » : 40 sujets, avec l'âge (Age, années), le poids (Weight, kg), la taille (Height, m), le sexe (Sex, M/F), une réponse au traitement (Response, 0/1), un temps de suivi (Time) et un événement (Event, 0/1).
+Données : fenêtre Démarrer, type de table **Multivariable**, « an example », exemple « Clinical study (continuous, categorical and outcome variables) » : 40 sujets, avec l'âge (Age, années), le poids (Weight, kg), la taille (Height, m), le sexe (Sex, M/F), une réponse au traitement (Response, 0/1), un temps de suivi (Time) et un événement (Event, 0/1).
 
 **Matrice.** Lancez **Correlation** avec toutes les variables (Pearson, options par défaut). Sex, catégorielle, est ignorée ; la matrice porte sur 6 variables, soit 15 paires. Quelques valeurs :
 
@@ -138,7 +138,7 @@ Pour une matrice : « Les corrélations de Pearson entre les six variables conti
 - **Corrélation ≠ concordance** : deux méthodes peuvent être corrélées à r = 0,99 et différer systématiquement de 20 %.
 - **X choisi par l'expérimentateur** : r dépend alors de l'étendue choisie ; utilisez la régression.
 - **Données non indépendantes** : plusieurs points par sujet gonflent artificiellement n et rendent le P trop petit.
-- **Multiplicité** : une matrice de 10 variables contient 45 tests ; quelques P < 0,05 sont attendus par hasard. Les P de la matrice ne sont pas corrigés ; utilisez au besoin **Analysis › Describe and Explore › Multiple P Values (FDR)** sur les P qui vous intéressent.
+- **Multiplicité** : une matrice de 10 variables contient 45 tests ; quelques P < 0,05 sont attendus par hasard. Les P de la matrice ne sont pas corrigés ; utilisez au besoin **Analyse › Décrire et explorer › Valeurs P multiples (FDR)** sur les P qui vous intéressent.
 - **Paires différentes selon les cellules** : avec l'option par défaut des valeurs manquantes, chaque coefficient peut porter sur un sous-ensemble différent de sujets.
 - **Spearman avec beaucoup d'ex aequo** (scores à quelques niveaux) : le P approché par la loi de Student devient moins fiable.
 
@@ -161,15 +161,15 @@ La régression linéaire simple ajuste une droite Y = a + b·X à des données X
 
 - **Linéarité** : la moyenne de Y est une fonction linéaire de X. Vérification : le graphe des données avec la droite ; la table des résidus tracée en fonction de X (les résidus doivent se répartir au hasard autour de 0, sans courbure) ; le test des séquences.
 - **Indépendance** : chaque point apporte une information indépendante. Des mesures répétées dans le temps sur un même sujet, ou des réplicats techniques d'un même échantillon, ne sont pas indépendants (voir l'option « Replicates »).
-- **Distribution normale des résidus** : les écarts à la droite suivent une loi normale ; les intervalles de confiance et le P en dépendent. Vérification : copiez la colonne des résidus dans une table One factor et lancez **Analysis › Describe and Explore › Normality Tests**. Avec beaucoup de points, des écarts modérés à la normalité sont sans conséquence.
+- **Distribution normale des résidus** : les écarts à la droite suivent une loi normale ; les intervalles de confiance et le P en dépendent. Vérification : copiez la colonne des résidus dans une table One factor et lancez **Analyse › Décrire et explorer › Tests de normalité**. Avec beaucoup de points, des écarts modérés à la normalité sont sans conséquence.
 - **Variance constante** : la dispersion des points autour de la droite est la même sur toute l'étendue de X. Un graphe des résidus en entonnoir (dispersion qui croît avec X ou avec Y) signale une variance non constante. Cette analyse n'est pas pondérée : utilisez alors **Nonlinear Regression** avec l'équation « Straight line » et une option « Weighting » (par exemple « Weights 1/Y² »), ou transformez Y.
 - **X connu sans erreur importante** : une erreur de mesure sur X biaise la pente vers 0 (atténuation, ou dilution de la régression).
 - **Pas de point influent aberrant** : un point isolé à une extrémité de l'étendue des X peut déterminer à lui seul la pente. Examinez le graphe et les résidus, et vérifiez la donnée avant toute exclusion.
 
 ### Pas à pas dans Variance
 
-1. Créez une table **XY** : les valeurs de X dans la colonne X, chaque groupe dans un jeu de données. Les réplicats de Y (sous-colonnes) sont acceptés, ainsi que les formats de données résumées (moyenne avec SD, SEM, %CV ou limites) : seules les moyennes sont alors utilisées, sans pondération. Pour suivre l'exemple : fenêtre Start, type XY, « an example », exemple « Simple linear regression ».
-2. Choisissez **Analysis › Curves and Regression › Simple Linear Regression**, le bouton de régression linéaire du groupe Analyses du ruban (info-bulle « Simple linear regression »), ou **Analyze** puis « Simple Linear Regression » dans la fenêtre « Choose an Analysis ».
+1. Créez une table **XY** : les valeurs de X dans la colonne X, chaque groupe dans un jeu de données. Les réplicats de Y (sous-colonnes) sont acceptés, ainsi que les formats de données résumées (moyenne avec SD, SEM, %CV ou limites) : seules les moyennes sont alors utilisées, sans pondération. Pour suivre l'exemple : fenêtre Démarrer, type XY, « an example », exemple « Simple linear regression ».
+2. Choisissez **Analyse › Courbes et régression › Régression linéaire simple**, le bouton de régression linéaire du groupe Analyses du ruban (info-bulle « Simple linear regression »), ou **Analyser** puis « Simple Linear Regression » dans la fenêtre « Choisir une analyse ».
 3. La fenêtre « Simple Linear Regression – settings » s'ouvre sur l'onglet **Options** :
   - « Interpolate the unknowns on the standard curve » (décochée) : pour chaque ligne qui a une valeur Y mais pas de X, calcule le X correspondant sur la droite et son intervalle de confiance ;
   - « Compare the slopes and the intercepts » (cochée) : compare les droites des jeux de données analysés ; il faut au moins deux jeux, d'au moins 3 points chacun, et aucune contrainte ;
@@ -391,7 +391,7 @@ La régression de Deming ajuste une droite quand X et Y sont tous deux mesurés 
 ### Pas à pas dans Variance
 
 1. Créez une table **XY** : en X la méthode de référence (ou la première méthode), en Y l'autre méthode, une ligne par échantillon. Chaque jeu de données est une comparaison distincte. Si Y a des réplicats, chacun compte comme un point associé au même X ; pour utiliser des moyennes, saisissez-les directement.
-2. Choisissez **Analysis › Curves and Regression › Deming Regression**.
+2. Choisissez **Analyse › Courbes et régression › Régression de Deming**.
 3. Onglet **Options** :
   - « Errors » : « X and Y have the same SD of errors » (par défaut) ou « Enter SD of X and Y errors » ;
   - « SD of X errors » et « SD of Y errors » (1 par défaut), utilisés seulement avec la seconde option, chacun dans l'unité de sa variable ; seul leur rapport compte (deux valeurs égales équivalent à la première option) ;
@@ -518,7 +518,7 @@ La régression linéaire multiple explique une variable continue Y par plusieurs
 ### Pas à pas dans Variance
 
 1. Créez une table **Multivariable** : une ligne par sujet, une colonne par variable. Une variable contenant du texte (M/F) est catégorielle ; une variable codée par des nombres est traitée comme continue, sauf si vous lui donnez le type **Categorical** (clic droit sur l'en-tête de la colonne : **Auto**, **Continuous**, **Categorical**, **Label**). Le niveau de référence d'une variable catégorielle est son premier niveau, c'est-à-dire en pratique le premier rencontré en parcourant la table de haut en bas. Pour suivre l'exemple : type Multivariable, données d'exemple « Clinical study (continuous, categorical and outcome variables) ».
-2. Choisissez **Analysis › Curves and Regression › Multiple Linear Regression**.
+2. Choisissez **Analyse › Courbes et régression › Régression linéaire multiple**.
 3. Onglet **Model** :
   - « Dependent variable (Y) » : la variable à expliquer (liste) ;
   - « Independent variables » : les variables explicatives (cases à cocher). Si aucune n'est cochée, Variance prend toutes les autres variables cochées dans l'onglet « Data sets », sauf celles de type Label ;
@@ -699,7 +699,7 @@ La régression logistique simple relie une variable binaire Y (1 = oui, 0 = non 
 ### Pas à pas dans Variance
 
 1. Créez une table **XY** : le prédicteur en X, la réponse (0 ou 1) en Y. Plusieurs sujets ayant le même X peuvent être saisis en réplicats (chaque réplicat est un sujet) ou sur des lignes distinctes. Chaque jeu de données est analysé séparément. Pour suivre l'exemple, copiez les colonnes Age (en X) et Response (en Y) des données d'exemple « Clinical study » dans une table XY.
-2. Choisissez **Analysis › Curves and Regression › Simple Logistic Regression**.
+2. Choisissez **Analyse › Courbes et régression › Régression logistique simple**.
 3. Onglet **Options** :
   - « Report ROC curve and area under the curve » (cochée) : ajoute l'aire sous la courbe ROC des probabilités prédites, avec son erreur type, son intervalle de confiance et le P du test « aire = 0,5 », et une table de sortie « ROC curve: <jeu> » (100 % − spécificité en X, sensibilité en Y) pour tracer la courbe ;
   - « Confidence level (%) », « Significant digits » et « P value format ».
@@ -852,7 +852,7 @@ La régression logistique multiple étend la régression logistique simple à pl
 ### Pas à pas dans Variance
 
 1. Créez une table **Multivariable**, une ligne par sujet. L'issue peut être une colonne numérique codée 0/1, ou une variable catégorielle à exactement deux niveaux : le second niveau (dans l'ordre d'apparition) est alors codé 1 ; par exemple, si « No » apparaît avant « Yes », « Yes » vaut 1. Les variables explicatives catégorielles sont codées par des indicatrices, comme en régression linéaire multiple (niveau de référence : le premier rencontré). Pour suivre l'exemple : données d'exemple « Clinical study ».
-2. Choisissez **Analysis › Curves and Regression › Multiple Logistic Regression**.
+2. Choisissez **Analyse › Courbes et régression › Régression logistique multiple**.
 3. Onglet **Model** :
   - « Outcome variable (0/1) » : l'issue ;
   - « Independent variables » : les variables explicatives ; si aucune n'est cochée, Variance prend toutes les autres variables cochées dans l'onglet « Data sets », sauf celles de type Label ;
@@ -1016,7 +1016,7 @@ Articles :
 - Hosmer DW, Lemeshow S. Goodness of fit tests for the multiple logistic regression model. *Communications in Statistics – Theory and Methods* 1980;9:1043-1069.
 - McFadden D. Conditional logit analysis of qualitative choice behavior. In : Zarembka P (dir.). *Frontiers in Econometrics*. Academic Press, 1974:105-142.
 - Nagelkerke NJD. A note on a general definition of the coefficient of determination. *Biometrika* 1991;78:691-692.
-- Tjur T. Coefficients of determination in logistic regression models — a new proposal: the coefficient of discrimination. *The American Statistician* 2009;63:366-372.
+- Tjur T. Coefficients of determination in logistic regression models: a new proposal, the coefficient of discrimination. *The American Statistician* 2009;63:366-372.
 - Hanley JA, McNeil BJ. The meaning and use of the area under a receiver operating characteristic (ROC) curve. *Radiology* 1982;143:29-36.
 - Peduzzi P, Concato J, Kemper E, Holford TR, Feinstein AR. A simulation study of the number of events per variable in logistic regression analysis. *Journal of Clinical Epidemiology* 1996;49:1373-1379.
 

@@ -162,7 +162,8 @@ impl Equation {
     /// Emits a self-contained base-R function `fn_name(x, p)` evaluating this equation on any
     /// numeric vector `x` and numeric parameter vector `p` (ordered like [`Equation::parameters`]).
     ///
-    /// Supports explicit, implicit (root-found via expanding bracket + `uniroot`), and
+    /// Supports explicit, implicit (the root of `y − f(x, y)` nearest to 0, found as Variance
+    /// finds it: brackets `[0, w]` then `[−w, 0]` doubled from `w = 1`, then `uniroot`), and
     /// differential (`Y' = ...`, integrated with classical 4th-order Runge-Kutta) equations.
     #[must_use]
     pub fn to_r_function(&self, fn_name: &str) -> String {
@@ -175,14 +176,17 @@ impl Equation {
             EquationKind::Implicit => format!(
                 "{fn_name}_rhs <- function(x, y, p) {{\n{body}\n}}\n\
                  {fn_name}_one <- function(x, p) {{\n\
-                   f <- function(y) {fn_name}_rhs(x, y, p) - y\n\
-                   a <- -1; b <- 1\n\
-                   for (k in 1:40) {{\n\
-                     fa <- suppressWarnings(f(a)); fb <- suppressWarnings(f(b))\n\
-                     if (is.finite(fa) && is.finite(fb) && fa * fb <= 0) {{\n\
-                       return(stats::uniroot(f, c(a, b), tol = 1e-12)$root)\n\
+                   g <- function(y) y - {fn_name}_rhs(x, y, p)\n\
+                   if (isTRUE(suppressWarnings(g(0)) == 0)) return(0)\n\
+                   w <- 1\n\
+                   for (k in 1:80) {{\n\
+                     for (ab in list(c(0, w), c(-w, 0))) {{\n\
+                       fa <- suppressWarnings(g(ab[1])); fb <- suppressWarnings(g(ab[2]))\n\
+                       if (is.finite(fa) && is.finite(fb) && fa * fb <= 0) {{\n\
+                         return(stats::uniroot(g, ab, tol = 1e-12, maxiter = 200)$root)\n\
+                       }}\n\
                      }}\n\
-                     a <- a * 2; b <- b * 2\n\
+                     w <- w * 2\n\
                    }}\n\
                    NaN\n\
                  }}\n\

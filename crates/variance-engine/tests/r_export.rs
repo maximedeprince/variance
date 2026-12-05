@@ -15,7 +15,7 @@ fn demo_results_are_checked_in_r() {
     std::fs::create_dir_all(&dir).unwrap();
     let mut scripts = Vec::new();
     for (french, suffix, header) in
-        [(false, "en", "Variance — checking in R"), (true, "fr", "Variance — vérification dans R")]
+        [(false, "en", "Variance - checking in R"), (true, "fr", "Variance - vérification dans R")]
     {
         s.prefs.r_script_french = french;
         s.prefs.guide_english = french;
@@ -103,7 +103,7 @@ fn run_r_script_executes_temp_export_and_parses_comparison() {
     let export = s
         .prepare_r_export(id, &script_path.file_name().unwrap().to_string_lossy())
         .expect("R script preview");
-    assert!(export.script.contains("Variance — checking in R"));
+    assert!(export.script.contains("Variance - checking in R"));
     assert_eq!(std::fs::read_to_string(&script_path).unwrap(), export.script);
     assert!(data_path.exists());
     let Some(rscript) = variance_engine::system::find_rscript() else {

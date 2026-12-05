@@ -2,17 +2,17 @@
 //!
 //! File formats:
 //!
-//! * [`project`] — native project files (`.var`, a zip container holding JSON) and
+//! * [`project`]: native project files (`.var`, a zip container holding JSON) and
 //!   templates (`.vart`, same format with data cleared);
-//! * [`import`] — delimited text (`.csv`, `.txt`, `.tsv`, `.dat`, `.prn`) and spreadsheets
+//! * [`import`]: delimited text (`.csv`, `.txt`, `.tsv`, `.dat`, `.prn`) and spreadsheets
 //!   (`.xlsx`, `.xls`, `.xlsb`, `.ods`) into data tables, with filtering and placement
 //!   options;
-//! * [`xml`] — XML exchange format (tables, constants and notes); the reader also imports
+//! * [`xml`]: XML exchange format (tables, constants and notes); the reader also imports
 //!   `.pzfx` exchange files written by other software (Variance does not write them);
-//! * `prism` — read-only import of supported data tables and info sheets (notes and constants)
+//! * `prism`: read-only import of supported data tables and info sheets (notes and constants)
 //!   from `.prism` archives, exposed through [`project::open`] and [`project::open_with_report`];
-//! * [`export`] — data tables and results to CSV, tab-separated text, XML or HTML;
-//! * [`office`] — Word (`.docx`) and PowerPoint (`.pptx`) documents.
+//! * [`export`]: data tables and results to CSV, tab-separated text, XML or HTML;
+//! * [`office`]: Word (`.docx`) and PowerPoint (`.pptx`) documents.
 
 pub mod export;
 pub mod import;

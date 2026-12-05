@@ -498,6 +498,71 @@ impl DisplayList {
         }
     }
 
+    /// Tight visual bounding box `(min_x, min_y, max_x, max_y)` of all visible primitives.
+    ///
+    /// Invisible hit-test placeholders (zero-alpha fill with no stroke) are skipped so
+    /// thumbnails and preview cards can center the actual artwork cleanly.
+    pub fn content_bounds(&self) -> Option<(f32, f32, f32, f32)> {
+        let mut x0 = f32::INFINITY;
+        let mut y0 = f32::INFINITY;
+        let mut x1 = f32::NEG_INFINITY;
+        let mut y1 = f32::NEG_INFINITY;
+        let mut include = |ax: f32, ay: f32, bx: f32, by: f32| {
+            if ax.is_finite() && ay.is_finite() && bx.is_finite() && by.is_finite() {
+                x0 = x0.min(ax);
+                y0 = y0.min(ay);
+                x1 = x1.max(bx);
+                y1 = y1.max(by);
+            }
+        };
+        let stroke_pad =
+            |s: Option<&Stroke>| s.filter(|s| s.color.a > 0).map_or(0.0, |s| s.width * 0.5);
+        for it in &self.items {
+            match &it.prim {
+                Prim::Line { points, stroke } if stroke.color.a > 0 => {
+                    let pad = stroke.width * 0.5;
+                    for &(px, py) in points {
+                        include(px - pad, py - pad, px + pad, py + pad);
+                    }
+                }
+                Prim::Polygon { points, fill, stroke } => {
+                    let visible = fill.is_some_and(|c| c.a > 0)
+                        || stroke.as_ref().is_some_and(|s| s.color.a > 0);
+                    if visible {
+                        let pad = stroke_pad(stroke.as_ref());
+                        for &(px, py) in points {
+                            include(px - pad, py - pad, px + pad, py + pad);
+                        }
+                    }
+                }
+                Prim::Rect { x, y, w, h, fill, stroke } => {
+                    let visible = fill.is_some_and(|c| c.a > 0)
+                        || stroke.as_ref().is_some_and(|s| s.color.a > 0);
+                    if visible {
+                        let pad = stroke_pad(stroke.as_ref());
+                        include(*x - pad, *y - pad, *x + *w + pad, *y + *h + pad);
+                    }
+                }
+                Prim::Circle { cx, cy, r, fill, stroke } => {
+                    let visible = fill.is_some_and(|c| c.a > 0)
+                        || stroke.as_ref().is_some_and(|s| s.color.a > 0);
+                    if visible {
+                        let pad = *r + stroke_pad(stroke.as_ref());
+                        include(*cx - pad, *cy - pad, *cx + pad, *cy + pad);
+                    }
+                }
+                Prim::Text { x, y, text, font, color, halign, valign, angle } if color.a > 0 => {
+                    let (ax, ay, bx, by) =
+                        crate::metrics::text_bounds(*x, *y, text, font, *halign, *valign, *angle);
+                    include(ax, ay, bx, by);
+                }
+                Prim::Image { x, y, w, h, .. } => include(*x, *y, *x + *w, *y + *h),
+                _ => {}
+            }
+        }
+        (x0 < x1 && y0 < y1).then_some((x0, y0, x1, y1))
+    }
+
     /// Topmost tag at a point (simple bounding-box hit test, tolerance in points).
     pub fn hit_test(&self, px: f32, py: f32, tol: f32) -> Tag {
         for it in self.items.iter().rev() {

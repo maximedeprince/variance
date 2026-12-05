@@ -21,36 +21,36 @@ comparaisons multiples…) sont expliquées au chapitre « Principes de statisti
 5. **Quelle distribution ?** À peu près normale, lognormale (le logarithme est normal),
    franchement asymétrique ou ordinale ; avec quelle taille d'échantillon ?
 6. **Quel type de table ?** La structure des données détermine le type de table
-   Variance, et donc les analyses proposées : le menu **Analyze** grise celles qui ne
-   conviennent pas à la table active, et la fenêtre **Analysis › Choose an Analysis…** (« Which
+   Variance, et donc les analyses proposées : le menu **Analyser** grise celles qui ne
+   conviennent pas à la table active, et la fenêtre **Analyse › Choisir une analyse…** (« Which
    analysis? ») les présente par famille, avec leur description en info-bulle.
 
 ## Du but à l'analyse
 
-| But | Type de table | Analyse Variance (menu **Analyze**) |
+| But | Type de table | Analyse Variance (menu **Analyser**) |
 |---|---|---|
-| Décrire un échantillon | One factor, XY, Two factors, Nested, Multivariable | **Describe and Explore › Descriptive Statistics** |
-| Décrire une distribution | One factor, XY, Two factors | **Describe and Explore › Frequency Distribution** |
-| Vérifier la normalité | One factor | **Describe and Explore › Normality Tests** |
-| Comparer une moyenne ou une médiane à une valeur | One factor | **Compare Groups › One-Sample Tests** |
-| Comparer deux groupes | One factor | **Compare Groups › Two-Group Comparisons** |
-| Comparer trois groupes ou plus | One factor | **Compare Groups › One-Way ANOVA** |
-| Deux ou trois facteurs | Two factors | **Compare Groups › Two-Way ANOVA**, **Three-Way ANOVA** |
-| Deux groupes, une variable par ligne (omique) | Two factors | **Compare Groups › Row-by-Row t Tests** |
-| Réplicats techniques emboîtés | Nested | **Compare Groups › Nested t Test**, **Nested One-way ANOVA** |
-| Comparer des proportions | Contingency | **Compare Groups › Contingency Table Tests** |
-| Comparer une répartition à une répartition attendue | Proportions, One factor | **Describe and Explore › Observed vs. Expected Frequencies** |
-| Comparer des survies | Survival | **Survival › Survival Curves (Kaplan-Meier)** |
-| Relier deux variables | XY, One factor, Multivariable | **Describe and Explore › Correlation** |
-| Prédire Y à partir de X | XY | **Curves and Regression › Simple Linear Regression**, **Simple Logistic Regression** |
-| Prédire avec plusieurs variables | Multivariable | **Curves and Regression › Multiple Linear Regression**, **Multiple Logistic Regression**, **Cox Proportional Hazards Regression** |
-| Ajuster une courbe, un modèle | XY | **Curves and Regression › Nonlinear Regression**, **Standard Curve Interpolation**, **Smoothing Curve (Spline, LOWESS)** |
-| Accord entre deux méthodes de mesure | One factor ; XY | **Compare Groups › Bland-Altman Agreement** ; **Curves and Regression › Deming Regression** |
-| Performance d'un test diagnostique | One factor ; Contingency | **Compare Groups › ROC Curve** ; Contingency Table Tests avec « Diagnostic measures (sensitivity, specificity, predictive values) » |
-| Réduire le nombre de variables | Multivariable | **Describe and Explore › Principal Component Analysis (PCA)** |
-| Regrouper des individus | Multivariable | **Clusters › Hierarchical Clustering**, **K-means Clustering** |
-| Analyser une liste de P | One factor | **Describe and Explore › Multiple P Values (FDR)** |
-| Planifier (puissance) | aucune | **Tools › Calculators…** › « Power and sample size (t test, proportions) » (test t, deux proportions) ; pour les autres plans, **Simulate › Random Groups** puis **Monte Carlo Simulation** |
+| Décrire un échantillon | One factor, XY, Two factors, Nested, Multivariable | **Décrire et explorer › Statistiques descriptives** |
+| Décrire une distribution | One factor, XY, Two factors | **Décrire et explorer › Distribution de fréquences** |
+| Vérifier la normalité | One factor | **Décrire et explorer › Tests de normalité** |
+| Comparer une moyenne ou une médiane à une valeur | One factor | **Comparer des groupes › Tests sur un échantillon** |
+| Comparer deux groupes | One factor | **Comparer des groupes › Comparaisons de deux groupes** |
+| Comparer trois groupes ou plus | One factor | **Comparer des groupes › ANOVA à un facteur** |
+| Deux ou trois facteurs | Two factors | **Comparer des groupes › ANOVA à deux facteurs**, **Three-Way ANOVA** |
+| Deux groupes, une variable par ligne (omique) | Two factors | **Comparer des groupes › Tests t ligne par ligne** |
+| Réplicats techniques emboîtés | Nested | **Comparer des groupes › Test t emboîté**, **Nested One-way ANOVA** |
+| Comparer des proportions | Contingency | **Comparer des groupes › Tests sur une table de contingence** |
+| Comparer une répartition à une répartition attendue | Proportions, One factor | **Décrire et explorer › Fréquences observées et attendues** |
+| Comparer des survies | Survival | **Survie › Courbes de survie (Kaplan-Meier)** |
+| Relier deux variables | XY, One factor, Multivariable | **Décrire et explorer › Corrélation** |
+| Prédire Y à partir de X | XY | **Courbes et régression › Régression linéaire simple**, **Simple Logistic Regression** |
+| Prédire avec plusieurs variables | Multivariable | **Courbes et régression › Régression linéaire multiple**, **Multiple Logistic Regression**, **Cox Proportional Hazards Regression** |
+| Ajuster une courbe, un modèle | XY | **Courbes et régression › Régression non linéaire**, **Standard Curve Interpolation**, **Smoothing Curve (Spline, LOWESS)** |
+| Accord entre deux méthodes de mesure | One factor ; XY | **Comparer des groupes › Concordance de Bland-Altman** ; **Courbes et régression › Régression de Deming** |
+| Performance d'un test diagnostique | One factor ; Contingency | **Comparer des groupes › Courbe ROC** ; Contingency Table Tests avec « Diagnostic measures (sensitivity, specificity, predictive values) » |
+| Réduire le nombre de variables | Multivariable | **Décrire et explorer › Analyse en composantes principales (ACP)** |
+| Regrouper des individus | Multivariable | **Classification › Classification hiérarchique**, **K-means Clustering** |
+| Analyser une liste de P | One factor | **Décrire et explorer › Valeurs P multiples (FDR)** |
+| Planifier (puissance) | aucune | **Outils › Calculateurs…** › « Puissance et effectif (test t, proportions) » (test t, deux proportions) ; pour les autres plans, **Simuler › Groupes aléatoires** puis **Monte Carlo Simulation** |
 
 Les analyses de la famille **Prepare Data** (Transform, Normalize, Outlier Detection,
 Baseline Subtraction and Column Arithmetic…) préparent les données ; elles ne testent rien.
@@ -115,7 +115,7 @@ method », « Repeated measures: assume sphericity? ») ; onglet « Multiple Com
 
 | Situation | Analyse et réglage |
 |---|---|
-| Une proportion comparée à une valeur théorique (deux catégories) | **Observed vs. Expected Frequencies**, « Binomial test (two categories) » (test binomial exact) ; IC : **Tools › Calculators…** › « CI of a proportion » |
+| Une proportion comparée à une valeur théorique (deux catégories) | **Observed vs. Expected Frequencies**, « Binomial test (two categories) » (test binomial exact) ; IC : **Outils › Calculateurs…** › « IC d’une proportion » |
 | Répartition en k catégories comparée à une répartition attendue | **Observed vs. Expected Frequencies**, « Chi-square goodness of fit » |
 | Deux groupes, issue binaire (table 2 × 2) | **Contingency Table Tests** : test exact de Fisher (choix automatique pour une 2 × 2), risque relatif, odds ratio, NNT |
 | Plus de deux groupes ou issues (table r × c) | **Contingency Table Tests**, « Chi-square » |
@@ -123,7 +123,7 @@ method », « Repeated measures: assume sphericity? ») ; onglet « Multiple Com
 | Test diagnostique contre une référence | table 2 × 2, « Diagnostic measures (sensitivity, specificity, predictive values) » |
 | Issue binaire expliquée par une ou plusieurs variables | **Simple Logistic Regression**, **Multiple Logistic Regression** |
 | Comptages d'événements | **Multiple Linear Regression** avec « Poisson (Y is a count) » ; régression non linéaire avec « Poisson regression » |
-| Proportions appariées (mêmes sujets deux fois) | **Compare Groups › McNemar's Test (Paired Proportions)** (table Contingency des paires) |
+| Proportions appariées (mêmes sujets deux fois) | **Comparer des groupes › Test de McNemar (proportions appariées)** (table Contingency des paires) |
 
 Le khi-deux est une approximation : Variance affiche un avertissement quand un effectif
 attendu est inférieur à 5 ; pour une table 2 × 2, le test exact de Fisher n'a pas cette

@@ -8,6 +8,7 @@ mod tabs;
 
 use super::record_cancel;
 use crate::app::App;
+use crate::i18n::tr;
 use appearance::appearance;
 use eframe::egui;
 use tabs::{annotations_tab, datasets_tab, settings_tab};
@@ -73,11 +74,11 @@ pub(super) fn set_name(app: &App, spec: &GraphSpec, i: usize) -> String {
         .and_then(|p| p.source.map(|s| (s, p.source_output)))
         .unwrap_or((spec.source, spec.source_output));
     let base = app.session.project.table(src, out).and_then(|t| t.datasets.get(d)).map_or_else(
-        || format!("Data set {}", d + 1),
+        || crate::i18n::tr_args("Data set {}", &[&(d + 1)]),
         |ds| {
             let letter = variance_engine::core::table::letter(d);
             if ds.title.is_empty() {
-                format!("Data set-{letter}")
+                crate::i18n::tr_args("Data set-{}", &[&letter])
             } else {
                 format!("{letter}: {}", ds.title)
             }
@@ -104,12 +105,14 @@ pub(super) fn book_curve<'a>(app: &'a App, c: &PlottedCurve) -> Option<&'a Curve
 
 /// Name of a fitted curve: its own name and the analysis it comes from.
 pub(super) fn curve_name(app: &App, spec: &GraphSpec, i: usize) -> String {
-    let Some(c) = spec.curves.get(i) else { return format!("Curve {}", i + 1) };
+    let Some(c) = spec.curves.get(i) else {
+        return crate::i18n::tr_args("Curve {}", &[&(i + 1)]);
+    };
     let analysis =
         app.session.project.sheet(c.results).map_or_else(|| "?".to_string(), |s| s.name.clone());
     match book_curve(app, c).map(|cv| cv.name.clone()).filter(|n| !n.is_empty()) {
-        Some(n) => format!("Curve: {n} ({analysis})"),
-        None => format!("Curve {} ({analysis})", c.curve + 1),
+        Some(n) => crate::i18n::tr_args("Curve: {} ({})", &[&n, &analysis]),
+        None => crate::i18n::tr_args("Curve {} ({})", &[&(c.curve + 1), &analysis]),
     }
 }
 
@@ -184,24 +187,24 @@ pub(super) fn propagate(
 /// "Plot:" choice of the center and of the error bars.
 pub fn plot_choice(ui: &mut egui::Ui, center: &mut Center, error: &mut ErrorKind) {
     ui.horizontal(|ui| {
-        ui.label(egui::RichText::new("Plot:").strong());
+        ui.label(egui::RichText::new(tr("Plot:")).strong());
         crate::theme::combo_box("plot_center")
-            .selected_text(match center {
+            .selected_text(tr(match center {
                 Center::Mean => "Mean",
                 Center::Median => "Median",
                 Center::GeometricMean => "Geometric mean",
-            })
+            }))
             .show_ui(ui, |ui| {
-                ui.selectable_value(center, Center::Mean, "Mean");
-                ui.selectable_value(center, Center::Median, "Median");
-                ui.selectable_value(center, Center::GeometricMean, "Geometric mean");
+                ui.selectable_value(center, Center::Mean, tr("Mean"));
+                ui.selectable_value(center, Center::Median, tr("Median"));
+                ui.selectable_value(center, Center::GeometricMean, tr("Geometric mean"));
             });
-        ui.label("with");
-        crate::theme::combo_box("plot_error").selected_text(error_label(*error)).show_ui(
+        ui.label(tr("with"));
+        crate::theme::combo_box("plot_error").selected_text(tr(error_label(*error))).show_ui(
             ui,
             |ui| {
                 for e in ErrorKind::ALL {
-                    ui.selectable_value(error, e, error_label(e));
+                    ui.selectable_value(error, e, tr(error_label(e)));
                 }
             },
         );
@@ -260,7 +263,7 @@ pub fn show(ctx: &egui::Context, app: &mut App, st: &mut FormatGraphState) -> bo
     else {
         return false;
     };
-    crate::theme::dialog(format!("Format Graph — {name}"))
+    crate::theme::dialog(format!("Format Graph - {name}"))
         .resizable(false)
         .default_width(600.0)
         .open(&mut open)

@@ -2,6 +2,7 @@
 
 use crate::app::App;
 use crate::commands::Cmd;
+use crate::i18n::tr;
 use eframe::egui::{self, Color32};
 use egui_extras::{Column, TableBuilder};
 use variance_engine::core::SheetId;
@@ -18,7 +19,7 @@ pub fn show(ui: &mut egui::Ui, app: &mut App, id: SheetId) {
     if rs.orphaned {
         ui.colored_label(
             p.warning,
-            "The data table analysed by this sheet was deleted (orphaned results).",
+            tr("The data table analysed by this sheet was deleted (orphaned results).").as_ref(),
         );
     }
     if let Some(e) = &rs.error {
@@ -27,7 +28,7 @@ pub fn show(ui: &mut egui::Ui, app: &mut App, id: SheetId) {
         return;
     }
     let Some(book) = rs.book else {
-        ui.label("Not computed yet.");
+        ui.label(tr("Not computed yet.").as_ref());
         return;
     };
     for w in &book.warnings {
@@ -48,7 +49,7 @@ pub fn show(ui: &mut egui::Ui, app: &mut App, id: SheetId) {
         ui.add_space(4.0);
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = egui::vec2(6.0, 4.0);
-            ui.label(egui::RichText::new("Outputs:").size(11.5).color(p.text_weak));
+            ui.label(egui::RichText::new(tr("Outputs:").as_ref()).size(11.5).color(p.text_weak));
             for (i, o) in book.outputs.iter().enumerate() {
                 let idx = book.tabs.len() + i;
                 let active = app.ui.results_tab == idx;
@@ -94,49 +95,70 @@ fn results_header(ui: &mut egui::Ui, app: &mut App, rs: &ResultsSheet) {
         crate::icons::show(ui, Icon::ResultsSheet, 17.0);
         let p = crate::theme::ui_palette(ui);
         ui.label(
-            egui::RichText::new(def.map_or(rs.analysis.as_str(), |d| d.name))
+            egui::RichText::new(tr(def.map_or(rs.analysis.as_str(), |d| d.name)))
                 .font(crate::theme::semibold(15.0))
                 .color(p.text),
         );
         ui.add_space(10.0);
         if button(ui, Icon::Params, "Settings…")
-            .on_hover_text("Analysis settings (Ctrl+Shift+A)")
+            .on_hover_text(tr("Analysis settings (Ctrl+Shift+A)").as_ref())
             .clicked()
         {
             app.cmd(Cmd::ChangeParams);
         }
         if def.is_some_and(|d| d.family == variance_engine::analysis::Family::Simulation)
             && button(ui, Icon::Dice, "Run Simulation Again")
-                .on_hover_text("New random data (Shift+F9)")
+                .on_hover_text(tr("New random data (Shift+F9)").as_ref())
                 .clicked()
         {
             app.cmd(Cmd::SimulateAgain);
         }
         if button(ui, Icon::Copy, "Copy")
-            .on_hover_text("Copy the tab shown to the clipboard (Ctrl+C)")
+            .on_hover_text(tr("Copy the tab shown to the clipboard (Ctrl+C)").as_ref())
             .clicked()
         {
             app.cmd(Cmd::Copy);
+        }
+        if button(ui, Icon::File, "Copy Methods")
+            .on_hover_text(
+                tr("Copy a manuscript-ready Statistical Analysis / Methods paragraph describing this analysis and its settings")
+                    .as_ref(),
+            )
+            .clicked()
+        {
+            app.cmd(Cmd::CopyMethods);
         }
         if button(ui, Icon::Export, "Export…").clicked() {
             app.cmd(Cmd::ExportTable);
         }
         if button(ui, Icon::OpenLink, "Check in R…")
             .on_hover_text(
-                "Verify these results independently in R: run Rscript right inside Variance, open \
-                 the commented script in R / RStudio, or save the .R script and .csv data",
+                tr("Verify these results independently in R: run Rscript right inside Variance, open the commented script in R / RStudio, or save the .R script and .csv data")
+                    .as_ref(),
             )
             .clicked()
         {
             app.cmd(Cmd::CheckInR);
+        }
+        if button(ui, Icon::Script, "Check in Python…")
+            .on_hover_text(
+                tr("Verify these results independently in Python (NumPy / SciPy): run Python right inside Variance or save the standalone .py script and .csv data")
+                    .as_ref(),
+            )
+            .clicked()
+        {
+            app.cmd(Cmd::CheckInPython);
         }
     });
     let input_name = app
         .session
         .project
         .sheet(rs.input)
-        .map_or_else(|| "(deleted)".to_string(), |s| s.name.clone());
-    ui.label(format!("Input table: {input_name}{}", if rs.frozen { "  ·  locked" } else { "" }));
+        .map_or_else(|| tr("(deleted)").into_owned(), |s| s.name.clone());
+    let locked_suffix = if rs.frozen { tr("  ·  locked") } else { std::borrow::Cow::Borrowed("") };
+    let line =
+        format!("{}{locked_suffix}", crate::i18n::tr_args("Input table: {}", &[&input_name]));
+    ui.label(line);
 }
 
 /// Renders an analysis output data table (with plot/analyze buttons and per-cell exclusion menu).
@@ -149,7 +171,10 @@ fn output_table_view(
     digits: usize,
 ) {
     ui.horizontal(|ui| {
-        ui.label(format!("{} table, {} rows", out.table.kind.label(), out.table.used_rows()));
+        ui.label(crate::i18n::tr_args(
+            "{} table, {} rows",
+            &[&tr(out.table.kind.label()), &out.table.used_rows()],
+        ));
         if crate::icons::button(ui, crate::icons::Icon::GraphSheet, "Plot These Results").clicked()
             && let Err(e) = app.session.new_graph(id, Some(oi), None)
         {
@@ -173,7 +198,7 @@ fn output_table_view(
                     let title = match c {
                         variance_engine::core::table::GridCol::RowTitle => String::new(),
                         variance_engine::core::table::GridCol::X => t.x_title.clone(),
-                        variance_engine::core::table::GridCol::XError => "X error".into(),
+                        variance_engine::core::table::GridCol::XError => tr("X error").into_owned(),
                         variance_engine::core::table::GridCol::Y(d, _) => {
                             t.datasets[d].title.clone()
                         }

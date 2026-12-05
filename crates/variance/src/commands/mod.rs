@@ -46,6 +46,10 @@ pub enum Cmd {
     ExportTable,
     /// Exports the data and an R script that redoes the analysis of the results sheet.
     CheckInR,
+    /// Exports the data and a Python (`NumPy` / `SciPy`) script that redoes the analysis.
+    CheckInPython,
+    /// Copies a manuscript-ready Methods paragraph describing the active results sheet.
+    CopyMethods,
     /// Exports all graphs (and linked layouts) to PDF files in a chosen folder.
     ExportAllGraphs,
     /// Opens the script editor dialog.
@@ -103,6 +107,8 @@ pub enum Cmd {
     Preferences,
     /// Opens the Find dialog.
     Find,
+    /// Opens the keyboard-first Command Palette (`Ctrl+K`).
+    CommandPalette,
     // View
     /// Increases canvas zoom by 25%.
     ZoomIn,
@@ -323,6 +329,8 @@ pub enum Cmd {
     // Appearance
     /// Switches the application color theme and persists preferences.
     SetTheme(variance_engine::core::prefs::Theme),
+    /// Switches the user interface language and persists preferences.
+    SetLanguage(variance_engine::core::prefs::Language),
     // Info sheets
     /// Prompts for a text file and imports constants and notes into the active info sheet.
     ImportNotes,
@@ -394,6 +402,8 @@ pub enum Cmd {
     Shortcuts,
     /// Opens the About Variance dialog.
     About,
+    /// Checks GitHub Releases for a newer version of Variance (opt-in).
+    CheckUpdates,
     /// Replaces the project by the demonstration project.
     DemoProject,
     /// The user allowed the automatic scripts of the project just opened.

@@ -3,6 +3,7 @@
 
 use super::{buttons, window};
 use crate::app::App;
+use crate::i18n::tr;
 use eframe::egui;
 use variance_engine::core::style::{Color, SymbolShape};
 use variance_engine::core::table::GridCol;
@@ -43,25 +44,29 @@ pub(super) fn series(ctx: &egui::Context, app: &mut App, st: &mut SeriesState) -
     let mut open = true;
     let mut close = false;
     window("Fill with a Series").open(&mut open).show(ctx, |ui| {
-        ui.label("Fills the column of the cursor, starting at the cursor row.");
+        ui.label(tr("Fills the column of the cursor, starting at the cursor row."));
         ui.horizontal(|ui| {
-            ui.label("First value");
+            ui.label(tr("First value"));
             ui.add(egui::DragValue::new(&mut st.start).speed(0.1));
-            ui.label("Count");
+            ui.label(tr("Count"));
             ui.add(egui::DragValue::new(&mut st.count).range(1..=100_000));
         });
         ui.horizontal(|ui| {
-            ui.label("Each value is the one above it");
+            ui.label(tr("Each value is the one above it"));
             crate::theme::combo_box("series_rule")
-                .selected_text(match st.rule {
+                .selected_text(tr(match st.rule {
                     SeriesRule::Add => "plus",
                     SeriesRule::Multiply => "times",
                     SeriesRule::Divide => "divided by",
-                })
+                }))
                 .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut st.rule, SeriesRule::Add, "plus");
-                    ui.selectable_value(&mut st.rule, SeriesRule::Multiply, "times");
-                    ui.selectable_value(&mut st.rule, SeriesRule::Divide, "divided by (dilution)");
+                    ui.selectable_value(&mut st.rule, SeriesRule::Add, tr("plus"));
+                    ui.selectable_value(&mut st.rule, SeriesRule::Multiply, tr("times"));
+                    ui.selectable_value(
+                        &mut st.rule,
+                        SeriesRule::Divide,
+                        tr("divided by (dilution)"),
+                    );
                 });
             ui.add(egui::DragValue::new(&mut st.step).speed(0.1));
         });
@@ -94,7 +99,7 @@ pub(super) fn series(ctx: &egui::Context, app: &mut App, st: &mut SeriesState) -
                 }
                 close = true;
             }
-            if ui.button("Cancel").clicked() {
+            if ui.button(tr("Cancel")).clicked() {
                 close = true;
             }
         });
@@ -197,25 +202,25 @@ pub(super) fn format_points(ctx: &egui::Context, app: &mut App, st: &mut FormatP
     let mut open = true;
     let mut close = false;
     window("Point Style").default_width(380.0).open(&mut open).show(ctx, |ui| {
-        ui.label("Points (or bars) given their own format in every graph of these values:");
+        ui.label(tr("Points (or bars) given their own format in every graph of these values:"));
         egui::Grid::new("fp_cells").num_columns(4).show(ui, |ui| {
-            ui.label("Data sets from");
+            ui.label(tr("Data sets from"));
             ui.add(egui::DragValue::new(&mut st.datasets.0).range(1..=st.n_datasets));
-            ui.label("to");
+            ui.label(tr("to"));
             ui.add(egui::DragValue::new(&mut st.datasets.1).range(1..=st.n_datasets));
             ui.end_row();
-            ui.label("Rows from");
+            ui.label(tr("Rows from"));
             ui.add(egui::DragValue::new(&mut st.rows.0).range(1..=st.n_rows));
-            ui.label("to");
+            ui.label(tr("to"));
             ui.add(egui::DragValue::new(&mut st.rows.1).range(1..=st.n_rows));
             ui.end_row();
         });
         ui.separator();
-        ui.radio_value(&mut st.revert, false, "Give these points this format:");
+        ui.radio_value(&mut st.revert, false, tr("Give these points this format:"));
         ui.add_enabled_ui(!st.revert, |ui| {
             ui.horizontal(|ui| {
                 let mut on = st.color.is_some();
-                if ui.checkbox(&mut on, "Color").changed() {
+                if ui.checkbox(&mut on, tr("Color")).changed() {
                     st.color = on.then_some(Color::rgb(220, 30, 30));
                 }
                 if let Some(c) = st.color.as_mut() {
@@ -227,26 +232,18 @@ pub(super) fn format_points(ctx: &egui::Context, app: &mut App, st: &mut FormatP
             });
             ui.horizontal(|ui| {
                 let mut on = st.symbol.is_some();
-                if ui.checkbox(&mut on, "Symbol").changed() {
+                if ui.checkbox(&mut on, tr("Symbol")).changed() {
                     st.symbol = on.then_some(SymbolShape::Diamond);
                 }
                 if let Some(s) = st.symbol.as_mut() {
-                    crate::theme::combo_box("fp_symbol").selected_text(format!("{s:?}")).show_ui(
+                    crate::theme::combo_box("fp_symbol").selected_text(tr(s.label())).show_ui(
                         ui,
                         |ui| {
-                            for x in [
-                                SymbolShape::Circle,
-                                SymbolShape::Square,
-                                SymbolShape::TriangleUp,
-                                SymbolShape::TriangleDown,
-                                SymbolShape::Diamond,
-                                SymbolShape::Plus,
-                                SymbolShape::Cross,
-                                SymbolShape::Star,
-                                SymbolShape::Hexagon,
-                                SymbolShape::Dash,
-                            ] {
-                                ui.selectable_value(s, x, format!("{x:?}"));
+                            // Every visible shape (a "None" symbol would hide the points).
+                            for x in
+                                SymbolShape::ALL.into_iter().filter(|x| *x != SymbolShape::None)
+                            {
+                                ui.selectable_value(s, x, tr(x.label()));
                             }
                         },
                     );
@@ -254,7 +251,7 @@ pub(super) fn format_points(ctx: &egui::Context, app: &mut App, st: &mut FormatP
             });
             ui.horizontal(|ui| {
                 let mut on = st.size.is_some();
-                if ui.checkbox(&mut on, "Size").changed() {
+                if ui.checkbox(&mut on, tr("Size")).changed() {
                     st.size = on.then_some(9.0);
                 }
                 if let Some(z) = st.size.as_mut() {
@@ -262,7 +259,7 @@ pub(super) fn format_points(ctx: &egui::Context, app: &mut App, st: &mut FormatP
                 }
             });
         });
-        ui.radio_value(&mut st.revert, true, "Restore the data set format for these points");
+        ui.radio_value(&mut st.revert, true, tr("Restore the data set format for these points"));
         let (ok, cancel) = buttons(ui);
         if ok {
             let look = if st.revert {
@@ -279,7 +276,7 @@ pub(super) fn format_points(ctx: &egui::Context, app: &mut App, st: &mut FormatP
             let n = cells.len();
             let r = app.session.format_points(st.sheet, st.output, &cells, &look);
             match r {
-                Ok(()) => app.status(format!("{n} point(s) formatted")),
+                Ok(()) => app.status(crate::i18n::tr_args("{} point(s) formatted", &[&n])),
                 Err(e) => app.status(e.to_string()),
             }
             close = true;
@@ -355,10 +352,12 @@ impl PasteSpecial {
 
 /// Shows the Paste Special dialog; returns `false` once closed.
 pub(super) fn paste_special(ctx: &egui::Context, app: &mut App, st: &mut PasteSpecial) -> bool {
+    // Index order matches `delimiter` (0 = detect automatically).
+    const SEPARATORS: [&str; 5] = ["Detect", "Tab", "Comma", "Semicolon", "Space"];
     let mut open = true;
     let mut close = false;
     window("Paste Special").default_width(560.0).open(&mut open).show(ctx, |ui| {
-        ui.label("Text from the clipboard (you can edit it):");
+        ui.label(tr("Text from the clipboard (you can edit it):"));
         ui.add(
             egui::TextEdit::multiline(&mut st.text)
                 .desired_rows(6)
@@ -366,51 +365,47 @@ pub(super) fn paste_special(ctx: &egui::Context, app: &mut App, st: &mut PasteSp
                 .code_editor(),
         );
         egui::Grid::new("ps").num_columns(2).show(ui, |ui| {
-            ui.label("Separator");
+            ui.label(tr("Separator"));
             crate::theme::combo_box("ps_sep")
-                .selected_text(
-                    ["Detect", "Tab", "Comma", "Semicolon", "Space"][st.delimiter.min(4)],
-                )
+                .selected_text(tr(SEPARATORS[st.delimiter.min(SEPARATORS.len() - 1)]))
                 .show_ui(ui, |ui| {
-                    for (i, n) in
-                        ["Detect", "Tab", "Comma", "Semicolon", "Space"].iter().enumerate()
-                    {
-                        ui.selectable_value(&mut st.delimiter, i, *n);
+                    for (i, n) in SEPARATORS.into_iter().enumerate() {
+                        ui.selectable_value(&mut st.delimiter, i, tr(n));
                     }
                 });
             ui.end_row();
-            ui.label("First row");
-            crate::theme::combo_box("ps_head").selected_text(format!("{:?}", st.header)).show_ui(
-                ui,
-                |ui| {
-                    ui.selectable_value(&mut st.header, Header::No, "Data");
-                    ui.selectable_value(&mut st.header, Header::Yes, "Column titles");
-                    ui.selectable_value(&mut st.header, Header::Auto, "Detect");
-                },
-            );
+            ui.label(tr("First row"));
+            let header = match st.header {
+                Header::No => "Data",
+                Header::Yes => "Column titles",
+                Header::Auto => "Detect",
+            };
+            crate::theme::combo_box("ps_head").selected_text(tr(header)).show_ui(ui, |ui| {
+                ui.selectable_value(&mut st.header, Header::No, tr("Data"));
+                ui.selectable_value(&mut st.header, Header::Yes, tr("Column titles"));
+                ui.selectable_value(&mut st.header, Header::Auto, tr("Detect"));
+            });
             ui.end_row();
-            ui.label("Skip first rows");
+            ui.label(tr("Skip first rows"));
             ui.add(egui::DragValue::new(&mut st.skip).range(0..=10_000));
             ui.end_row();
-            ui.label("Keep one row out of");
+            ui.label(tr("Keep one row out of"));
             ui.add(egui::DragValue::new(&mut st.every).range(1..=1000));
             ui.end_row();
-            ui.label("Missing values");
+            ui.label(tr("Missing values"));
             ui.text_edit_singleline(&mut st.missing);
             ui.end_row();
         });
-        ui.checkbox(&mut st.transpose, "Transpose (rows become columns)");
-        ui.checkbox(&mut st.asterisk, "Values followed by * are pasted as excluded");
+        ui.checkbox(&mut st.transpose, tr("Transpose (rows become columns)"));
+        ui.checkbox(&mut st.asterisk, tr("Values followed by * are pasted as excluded"));
         let opts = st.options();
         let preview = variance_engine::io::import::parse_text(&st.text, &opts)
             .map(|g| variance_engine::io::import::filter_grid(g, &opts).0)
             .unwrap_or_default();
-        ui.label(format!(
+        let cols = preview.iter().map(Vec::len).max().unwrap_or(0);
+        ui.label(crate::i18n::tr_args(
             "{} row(s) × {} column(s) will be pasted at row {}, column {}.",
-            preview.len(),
-            preview.iter().map(Vec::len).max().unwrap_or(0),
-            st.at.0 + 1,
-            st.at.1
+            &[&preview.len(), &cols, &(st.at.0 + 1), &st.at.1],
         ));
         let (ok, cancel) = buttons(ui);
         if ok {
@@ -457,20 +452,24 @@ pub(super) fn cells(ctx: &egui::Context, app: &mut App, st: &mut Cells) -> bool 
     let mut close = false;
     let title = if st.insert { "Insert" } else { "Delete" };
     window(title).open(&mut open).show(ctx, |ui| {
-        ui.radio_value(&mut st.rows, true, if st.insert { "Insert rows" } else { "Delete rows" });
+        ui.radio_value(
+            &mut st.rows,
+            true,
+            tr(if st.insert { "Insert rows" } else { "Delete rows" }),
+        );
         ui.radio_value(
             &mut st.rows,
             false,
-            if st.insert { "Insert data sets (columns)" } else { "Delete data sets (columns)" },
+            tr(if st.insert { "Insert data sets (columns)" } else { "Delete data sets (columns)" }),
         );
         egui::Grid::new("cells").num_columns(2).show(ui, |ui| {
-            ui.label(if st.rows { "First row (1 = top)" } else { "First data set (1 = A)" });
+            ui.label(tr(if st.rows { "First row (1 = top)" } else { "First data set (1 = A)" }));
             let slot = if st.rows { &mut st.row } else { &mut st.dataset };
             let mut first = *slot + 1;
             ui.add(egui::DragValue::new(&mut first).range(1..=1_000_000));
             *slot = first - 1;
             ui.end_row();
-            ui.label("How many");
+            ui.label(tr("How many"));
             ui.add(egui::DragValue::new(&mut st.count).range(1..=100_000));
             ui.end_row();
         });
@@ -511,13 +510,13 @@ pub(super) fn number_format(
     let mut close = false;
     window("Decimal Places").open(&mut open).show(ctx, |ui| {
         let mut auto = d.is_none();
-        ui.checkbox(&mut auto, "Automatic (as entered)");
+        ui.checkbox(&mut auto, tr("Automatic (as entered)"));
         if auto {
             *d = None;
         } else {
             let mut v = d.unwrap_or(2);
             ui.horizontal(|ui| {
-                ui.label("Decimal places");
+                ui.label(tr("Decimal places"));
                 ui.add(egui::DragValue::new(&mut v).range(0..=12));
             });
             *d = Some(v);
@@ -547,7 +546,7 @@ pub(super) fn column_width(ctx: &egui::Context, app: &mut App, w: &mut f32) -> b
     let mut close = false;
     window("Column Width").open(&mut open).show(ctx, |ui| {
         ui.horizontal(|ui| {
-            ui.label("Width of data columns (pixels)");
+            ui.label(tr("Width of data columns (pixels)"));
             ui.add(egui::DragValue::new(w).range(30.0..=400.0));
         });
         let (ok, cancel) = buttons(ui);

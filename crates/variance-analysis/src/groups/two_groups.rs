@@ -249,8 +249,13 @@ impl<'a> TwoGroups<'a> {
 
     /// The rows every test shares: its P value, its significance and its tails.
     fn summarize_p(&self, tab: &mut ResultTab, pv: f64) {
+        self.summarize_p_with_tail(tab, pv, self.tail);
+    }
+
+    /// [`Self::summarize_p`] for a test whose P value has the tails `tail`, whatever the option.
+    fn summarize_p_with_tail(&self, tab: &mut ResultTab, pv: f64, tail: Tail) {
         let alpha = self.alpha;
-        let p_label = match self.tail {
+        let p_label = match tail {
             Tail::Two => "Two-tailed",
             _ => "One-tailed",
         };
@@ -295,7 +300,8 @@ impl<'a> TwoGroups<'a> {
         } else if input.params.str("nonparam", "mann_whitney") == "ks" {
             let r = nonparam::ks_two_sample(&ga.values, &gb.values)?;
             tab.header("Kolmogorov-Smirnov test");
-            self.summarize_p(tab, r.p);
+            // The Kolmogorov-Smirnov P value is two-sided whatever the option.
+            self.summarize_p_with_tail(tab, r.p, Tail::Two);
             tab.row("Kolmogorov-Smirnov D", vec![num(r.statistic)]);
             tab.row("Difference between medians (B - A)", vec![num(r.median_difference)]);
         } else {

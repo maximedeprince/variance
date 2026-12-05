@@ -4,6 +4,7 @@
 use super::{FontEdit, FontTarget, FormatAxesState, axis_of, font_of};
 use crate::app::App;
 use crate::format::{color_edit, length, section, unit};
+use crate::i18n::tr;
 use eframe::egui;
 use variance_engine::core::graph::{
     Axis, AxisGap, AxisScale, BreakStyle, ExtraTick, FrameStyle, GraphSpec, TickDirection,
@@ -39,29 +40,40 @@ pub(super) fn frame_tab(ui: &mut egui::Ui, app: &mut App, st: &mut FormatAxesSta
     frame_origin_section(ui, &mut st.spec);
 }
 
-/// Plot area dimensions and aspect-ratio presets.
+/// Plot area dimensions, aspect-ratio presets, and scientific journal figure presets.
 fn frame_size_section(ui: &mut egui::Ui, s: &mut GraphSpec, factor: f32, unit_name: &str) {
     section(ui, "Plot area size");
     egui::Grid::new("fa_size").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
-        ui.label("X axis length:");
+        ui.label(tr("X axis length:"));
         length(ui, &mut s.width, factor, unit_name, (40.0, 2000.0));
-        ui.label("Shape:");
+        ui.label(tr("Shape:"));
         let shapes = [
             ("Square", 1.0f32),
             ("Wide (4:3)", 0.75),
             ("Very wide (16:9)", 9.0 / 16.0),
             ("Tall (3:4)", 4.0 / 3.0),
         ];
-        crate::theme::combo_box("fa_shape").selected_text("Choose…").show_ui(ui, |ui| {
+        crate::theme::combo_box("fa_shape").selected_text(tr("Choose…")).show_ui(ui, |ui| {
             for (label, ratio) in shapes {
-                if ui.selectable_label(false, label).clicked() {
+                if ui.selectable_label(false, tr(label)).clicked() {
                     s.height = (s.width * ratio).clamp(40.0, 2000.0);
                 }
             }
         });
         ui.end_row();
-        ui.label("Y axis length:");
+        ui.label(tr("Y axis length:"));
         length(ui, &mut s.height, factor, unit_name, (40.0, 2000.0));
+        ui.label(tr("Journal preset:"));
+        crate::theme::combo_box("fa_journal")
+            .width(210.0)
+            .selected_text(tr("Apply preset…"))
+            .show_ui(ui, |ui| {
+                for preset in variance_engine::core::layout::JournalPreset::ALL {
+                    if ui.selectable_label(false, tr(preset.label)).clicked() {
+                        preset.apply_to_graph(s);
+                    }
+                }
+            });
         ui.end_row();
     });
 }
@@ -70,7 +82,7 @@ fn frame_size_section(ui: &mut egui::Ui, s: &mut GraphSpec, factor: f32, unit_na
 fn frame_colors_section(ui: &mut egui::Ui, s: &mut GraphSpec) {
     section(ui, "Axes: thickness and color");
     egui::Grid::new("fa_colors").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
-        ui.label("Thickness of axes:");
+        ui.label(tr("Thickness of axes:"));
         crate::theme::combo_box("fa_thick").selected_text(format!("{} pt", s.axis_width)).show_ui(
             ui,
             |ui| {
@@ -79,7 +91,7 @@ fn frame_colors_section(ui: &mut egui::Ui, s: &mut GraphSpec) {
                 }
             },
         );
-        ui.label("Plot area color:");
+        ui.label(tr("Plot area color:"));
         ui.horizontal(|ui| {
             let mut filled = s.plot_background.is_some();
             if ui.checkbox(&mut filled, "").changed() {
@@ -88,13 +100,13 @@ fn frame_colors_section(ui: &mut egui::Ui, s: &mut GraphSpec) {
             if let Some(c) = s.plot_background.as_mut() {
                 color_edit(ui, c);
             } else {
-                ui.label(egui::RichText::new("transparent").weak());
+                ui.label(egui::RichText::new(tr("transparent")).weak());
             }
         });
         ui.end_row();
-        ui.label("Color of axes and texts:");
+        ui.label(tr("Color of axes and texts:"));
         color_edit(ui, &mut s.foreground);
-        ui.label("Page background:");
+        ui.label(tr("Page background:"));
         color_edit(ui, &mut s.background);
         ui.end_row();
     });
@@ -135,14 +147,14 @@ fn grid_combo(ui: &mut egui::Ui, id: &str, x: &mut bool, y: &mut bool) {
         (true, false) => "Vertical (X)",
         (true, true) => "Both",
     };
-    crate::theme::combo_box(id).width(200.0).selected_text(current).show_ui(ui, |ui| {
+    crate::theme::combo_box(id).width(200.0).selected_text(tr(current)).show_ui(ui, |ui| {
         for (label, vx, vy) in [
             ("None", false, false),
             ("Horizontal (Y)", false, true),
             ("Vertical (X)", true, false),
             ("Both", true, true),
         ] {
-            if ui.selectable_label(current == label, label).clicked() {
+            if ui.selectable_label(current == label, tr(label)).clicked() {
                 *x = vx;
                 *y = vy;
             }
@@ -153,44 +165,55 @@ fn grid_combo(ui: &mut egui::Ui, id: &str, x: &mut bool, y: &mut bool) {
 /// Frame style, axis visibility, major/minor grid toggles, and grid stroke styling.
 fn frame_grid_controls(ui: &mut egui::Ui, s: &mut GraphSpec) {
     egui::Grid::new("fa_frame").num_columns(2).spacing([10.0, 8.0]).show(ui, |ui| {
-        ui.label("Frame style:");
+        ui.label(tr("Frame style:"));
         crate::theme::combo_box("fa_fstyle")
             .width(200.0)
-            .selected_text(match s.frame {
+            .selected_text(tr(match s.frame {
                 FrameStyle::Axes => "No frame (X and Y axes)",
                 FrameStyle::OffsetAxes => "Offset X and Y axes",
                 FrameStyle::Frame => "Plain frame",
                 FrameStyle::FrameWithTicks => "Frame with ticks",
-            })
+            }))
             .show_ui(ui, |ui| {
-                ui.selectable_value(&mut s.frame, FrameStyle::Axes, "No frame (X and Y axes)");
-                ui.selectable_value(&mut s.frame, FrameStyle::OffsetAxes, "Offset X and Y axes");
-                ui.selectable_value(&mut s.frame, FrameStyle::Frame, "Plain frame");
-                ui.selectable_value(&mut s.frame, FrameStyle::FrameWithTicks, "Frame with ticks");
+                ui.selectable_value(&mut s.frame, FrameStyle::Axes, tr("No frame (X and Y axes)"));
+                ui.selectable_value(
+                    &mut s.frame,
+                    FrameStyle::OffsetAxes,
+                    tr("Offset X and Y axes"),
+                );
+                ui.selectable_value(&mut s.frame, FrameStyle::Frame, tr("Plain frame"));
+                ui.selectable_value(
+                    &mut s.frame,
+                    FrameStyle::FrameWithTicks,
+                    tr("Frame with ticks"),
+                );
             });
         ui.end_row();
-        ui.label("Hide axes:");
+        ui.label(tr("Hide axes:"));
         let current = match (s.x_axis.visible, s.y_axis.visible) {
             (true, true) => "Show X and Y",
             (false, true) => "Hide X",
             (true, false) => "Hide Y",
             (false, false) => "Hide X and Y",
         };
-        crate::theme::combo_box("fa_hide").width(200.0).selected_text(current).show_ui(ui, |ui| {
-            for (label, x, y) in [
-                ("Show X and Y", true, true),
-                ("Hide X", false, true),
-                ("Hide Y", true, false),
-                ("Hide X and Y", false, false),
-            ] {
-                if ui.selectable_label(current == label, label).clicked() {
-                    s.x_axis.visible = x;
-                    s.y_axis.visible = y;
+        crate::theme::combo_box("fa_hide").width(200.0).selected_text(tr(current)).show_ui(
+            ui,
+            |ui| {
+                for (label, x, y) in [
+                    ("Show X and Y", true, true),
+                    ("Hide X", false, true),
+                    ("Hide Y", true, false),
+                    ("Hide X and Y", false, false),
+                ] {
+                    if ui.selectable_label(current == label, tr(label)).clicked() {
+                        s.x_axis.visible = x;
+                        s.y_axis.visible = y;
+                    }
                 }
-            }
-        });
+            },
+        );
         ui.end_row();
-        ui.label("Major grid:");
+        ui.label(tr("Major grid:"));
         {
             let (mut x, mut y) = (s.x_axis.grid, s.y_axis.grid);
             grid_combo(ui, "fa_major", &mut x, &mut y);
@@ -198,7 +221,7 @@ fn frame_grid_controls(ui: &mut egui::Ui, s: &mut GraphSpec) {
             s.y_axis.grid = y;
         }
         ui.end_row();
-        ui.label("Minor grid:");
+        ui.label(tr("Minor grid:"));
         {
             let (mut x, mut y) = (s.x_axis.minor_grid, s.y_axis.minor_grid);
             grid_combo(ui, "fa_minor", &mut x, &mut y);
@@ -207,7 +230,7 @@ fn frame_grid_controls(ui: &mut egui::Ui, s: &mut GraphSpec) {
         }
         ui.end_row();
         // Color, thickness and pattern of the grid lines.
-        ui.label("Grid lines:");
+        ui.label(tr("Grid lines:"));
         ui.horizontal(|ui| {
             let g = &mut s.grid_style;
             let mut auto = g.color.is_none();
@@ -225,14 +248,14 @@ fn frame_grid_controls(ui: &mut egui::Ui, s: &mut GraphSpec) {
                         ui.selectable_value(&mut g.width, w, format!("{w} pt"));
                     }
                 });
-            crate::theme::combo_box("fa_gridd").width(90.0).selected_text(g.dash.label()).show_ui(
-                ui,
-                |ui| {
+            crate::theme::combo_box("fa_gridd")
+                .width(90.0)
+                .selected_text(tr(g.dash.label()))
+                .show_ui(ui, |ui| {
                     for d in LineDash::ALL {
-                        ui.selectable_value(&mut g.dash, d, d.label());
+                        ui.selectable_value(&mut g.dash, d, tr(d.label()));
                     }
-                },
-            );
+                });
         });
         ui.end_row();
     });
@@ -243,11 +266,11 @@ fn frame_origin_section(ui: &mut egui::Ui, s: &mut GraphSpec) {
     section(ui, "Origin");
     let categorical = s.kind.is_categorical();
     egui::Grid::new("fa_origin").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
-        ui.label("X axis:");
+        ui.label(tr("X axis:"));
         ui.horizontal(|ui| {
             let mut at = s.x_axis_at.is_some();
-            ui.radio_value(&mut at, false, "At the bottom");
-            ui.radio_value(&mut at, true, "Crosses the Y axis at Y =");
+            ui.radio_value(&mut at, false, tr("At the bottom"));
+            ui.radio_value(&mut at, true, tr("Crosses the Y axis at Y ="));
             if at != s.x_axis_at.is_some() {
                 s.x_axis_at = at.then_some(0.0);
             }
@@ -256,12 +279,12 @@ fn frame_origin_section(ui: &mut egui::Ui, s: &mut GraphSpec) {
             }
         });
         ui.end_row();
-        ui.label("Y axis:");
+        ui.label(tr("Y axis:"));
         ui.add_enabled_ui(!categorical, |ui| {
             ui.horizontal(|ui| {
                 let mut at = s.y_axis_at.is_some();
-                ui.radio_value(&mut at, false, "At the left");
-                ui.radio_value(&mut at, true, "Crosses the X axis at X =");
+                ui.radio_value(&mut at, false, tr("At the left"));
+                ui.radio_value(&mut at, true, tr("Crosses the X axis at X ="));
                 if at != s.y_axis_at.is_some() {
                     s.y_axis_at = at.then_some(0.0);
                 }
@@ -271,7 +294,7 @@ fn frame_origin_section(ui: &mut egui::Ui, s: &mut GraphSpec) {
             });
         })
         .response
-        .on_disabled_hover_text("The X axis of this graph shows categories");
+        .on_disabled_hover_text(tr("The X axis of this graph shows categories"));
         ui.end_row();
     });
 }
@@ -280,7 +303,7 @@ fn frame_origin_section(ui: &mut egui::Ui, s: &mut GraphSpec) {
 pub(super) fn axis_tab(ui: &mut egui::Ui, a: &mut Axis, info: AxisInfo) {
     axis_breaks_row(ui, a, info);
     if info.numeric {
-        ui.checkbox(&mut a.auto_range, "Automatic range and tick spacing");
+        ui.checkbox(&mut a.auto_range, tr("Automatic range and tick spacing"));
     }
     axis_range_section(ui, a, info);
     axis_ticks_section(ui, a, info);
@@ -291,7 +314,7 @@ pub(super) fn axis_tab(ui: &mut egui::Ui, a: &mut Axis, info: AxisInfo) {
 /// Segment count / reverse direction and scale pickers at the top of an axis tab.
 fn axis_breaks_row(ui: &mut egui::Ui, a: &mut Axis, info: AxisInfo) {
     ui.horizontal(|ui| {
-        ui.label("Breaks and direction:");
+        ui.label(tr("Breaks and direction:"));
         let segments = if a.gap.is_none() {
             1
         } else if a.gap2.is_some() {
@@ -310,7 +333,7 @@ fn axis_breaks_row(ui: &mut egui::Ui, a: &mut Axis, info: AxisInfo) {
         ui.add_enabled_ui(info.numeric, |ui| {
             crate::theme::combo_box(("fa_dir", info.letter, info.left))
                 .width(190.0)
-                .selected_text(current)
+                .selected_text(tr(current))
                 .show_ui(ui, |ui| {
                     for (label, n, rev) in [
                         ("Standard", 1, false),
@@ -320,21 +343,21 @@ fn axis_breaks_row(ui: &mut egui::Ui, a: &mut Axis, info: AxisInfo) {
                         ("Three segments", 3, false),
                         ("Three segments, reversed", 3, true),
                     ] {
-                        if ui.selectable_label(current == label, label).clicked() {
+                        if ui.selectable_label(current == label, tr(label)).clicked() {
                             apply_axis_segments(a, n, rev, info.shown);
                         }
                     }
                 });
         });
         ui.add_space(12.0);
-        ui.label("Scale:");
+        ui.label(tr("Scale:"));
         ui.add_enabled_ui(info.numeric, |ui| {
             crate::theme::combo_box(("fa_scale", info.letter, info.left))
                 .width(150.0)
-                .selected_text(a.scale.label())
+                .selected_text(tr(a.scale.label()))
                 .show_ui(ui, |ui| {
                     for s in AxisScale::ALL {
-                        ui.selectable_value(&mut a.scale, s, s.label());
+                        ui.selectable_value(&mut a.scale, s, tr(s.label()));
                     }
                 });
         });
@@ -380,9 +403,9 @@ fn axis_range_section(ui: &mut egui::Ui, a: &mut Axis, info: AxisInfo) {
     if !info.numeric {
         ui.vertical_centered(|ui| {
             ui.label(
-                egui::RichText::new(
+                egui::RichText::new(tr(
                     "The categories are evenly spaced: the range of this axis cannot be changed.",
-                )
+                ))
                 .weak(),
             );
         });
@@ -393,9 +416,9 @@ fn axis_range_section(ui: &mut egui::Ui, a: &mut Axis, info: AxisInfo) {
             .num_columns(4)
             .spacing([12.0, 6.0])
             .show(ui, |ui| {
-                ui.label("Minimum:");
+                ui.label(tr("Minimum:"));
                 ui.add(egui::DragValue::new(&mut a.min).speed(0.1));
-                ui.label("Maximum:");
+                ui.label(tr("Maximum:"));
                 ui.add(egui::DragValue::new(&mut a.max).speed(0.1));
                 ui.end_row();
             });
@@ -408,11 +431,11 @@ fn axis_range_section(ui: &mut egui::Ui, a: &mut Axis, info: AxisInfo) {
             .show(ui, |ui| {
                 // The position of each break along the axis (fraction of its length).
                 let gap_row = |ui: &mut egui::Ui, g: &mut AxisGap, label: &str, end: &str| {
-                    ui.label(label);
+                    ui.label(tr(label));
                     ui.add(egui::DragValue::new(&mut g.from).speed(0.1));
-                    ui.label("to:");
+                    ui.label(tr("to:"));
                     ui.add(egui::DragValue::new(&mut g.to).speed(0.1));
-                    ui.label(end);
+                    ui.label(tr(end));
                     let mut pct = g.split * 100.0;
                     if ui
                         .add(egui::DragValue::new(&mut pct).range(10.0..=90.0).suffix(" %"))
@@ -431,12 +454,12 @@ fn axis_range_section(ui: &mut egui::Ui, a: &mut Axis, info: AxisInfo) {
                 }
             });
         ui.horizontal(|ui| {
-            ui.label("Break marks:");
+            ui.label(tr("Break marks:"));
             crate::theme::combo_box(("fa_break", info.letter, info.left))
-                .selected_text(a.break_style.label())
+                .selected_text(tr(a.break_style.label()))
                 .show_ui(ui, |ui| {
                     for s in BreakStyle::ALL {
-                        ui.selectable_value(&mut a.break_style, s, s.label());
+                        ui.selectable_value(&mut a.break_style, s, tr(s.label()));
                     }
                 });
         });
@@ -449,21 +472,21 @@ fn axis_ticks_section(ui: &mut egui::Ui, a: &mut Axis, info: AxisInfo) {
     egui::Grid::new(("fa_ticks", info.letter, info.left)).num_columns(4).spacing([12.0, 6.0]).show(
         ui,
         |ui| {
-            ui.label("Ticks direction:");
+            ui.label(tr("Ticks direction:"));
             crate::theme::combo_box(("fa_tdir", info.letter, info.left))
-                .selected_text(match a.ticks {
+                .selected_text(tr(match a.ticks {
                     TickDirection::Out => "Out",
                     TickDirection::In => "In",
                     TickDirection::Cross => "Crossing",
                     TickDirection::None => "None",
-                })
+                }))
                 .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut a.ticks, TickDirection::Out, "Out");
-                    ui.selectable_value(&mut a.ticks, TickDirection::In, "In");
-                    ui.selectable_value(&mut a.ticks, TickDirection::Cross, "Crossing");
-                    ui.selectable_value(&mut a.ticks, TickDirection::None, "None");
+                    ui.selectable_value(&mut a.ticks, TickDirection::Out, tr("Out"));
+                    ui.selectable_value(&mut a.ticks, TickDirection::In, tr("In"));
+                    ui.selectable_value(&mut a.ticks, TickDirection::Cross, tr("Crossing"));
+                    ui.selectable_value(&mut a.ticks, TickDirection::None, tr("None"));
                 });
-            ui.label("Tick label angle:");
+            ui.label(tr("Tick label angle:"));
             crate::theme::combo_box(("fa_angle", info.letter, info.left))
                 .selected_text(format!("{}°", a.label_angle))
                 .show_ui(ui, |ui| {
@@ -472,7 +495,7 @@ fn axis_ticks_section(ui: &mut egui::Ui, a: &mut Axis, info: AxisInfo) {
                     }
                 });
             ui.end_row();
-            ui.label("Ticks length:");
+            ui.label(tr("Ticks length:"));
             let current = if a.tick_length <= 3.0 {
                 "Short"
             } else if a.tick_length <= 5.0 {
@@ -483,12 +506,12 @@ fn axis_ticks_section(ui: &mut egui::Ui, a: &mut Axis, info: AxisInfo) {
                 "Very long"
             };
             crate::theme::combo_box(("fa_tlen", info.letter, info.left))
-                .selected_text(current)
+                .selected_text(tr(current))
                 .show_ui(ui, |ui| {
                     for (label, v) in
                         [("Short", 3.0f32), ("Normal", 5.0), ("Long", 8.0), ("Very long", 12.0)]
                     {
-                        ui.selectable_value(&mut a.tick_length, v, label);
+                        ui.selectable_value(&mut a.tick_length, v, tr(label));
                     }
                 });
             ui.end_row();
@@ -502,7 +525,7 @@ fn axis_regular_ticks_section(ui: &mut egui::Ui, a: &mut Axis, info: AxisInfo) {
     egui::Grid::new(("fa_reg", info.letter, info.left)).num_columns(4).spacing([12.0, 6.0]).show(
         ui,
         |ui| {
-            ui.label("Major tick spacing:");
+            ui.label(tr("Major tick spacing:"));
             ui.horizontal(|ui| {
                 let mut auto = a.major.is_none() || a.auto_range;
                 ui.add_enabled_ui(info.numeric && !a.auto_range, |ui| {
@@ -518,7 +541,7 @@ fn axis_regular_ticks_section(ui: &mut egui::Ui, a: &mut Axis, info: AxisInfo) {
                     }
                 });
             });
-            ui.label("Decimals:");
+            ui.label(tr("Decimals:"));
             ui.add_enabled_ui(info.numeric, |ui| {
                 crate::theme::combo_box(("fa_dec", info.letter, info.left))
                     .selected_text(a.decimals.map_or_else(|| "Auto".to_string(), |d| d.to_string()))
@@ -530,40 +553,40 @@ fn axis_regular_ticks_section(ui: &mut egui::Ui, a: &mut Axis, info: AxisInfo) {
                     });
             });
             ui.end_row();
-            ui.label("Minor ticks:");
+            ui.label(tr("Minor ticks:"));
             ui.add_enabled_ui(info.numeric, |ui| {
                 crate::theme::combo_box(("fa_minor", info.letter, info.left))
                     .selected_text(if a.minor == 0 {
-                        "None".to_string()
+                        tr("None").into_owned()
                     } else {
                         a.minor.to_string()
                     })
                     .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut a.minor, 0, "None");
+                        ui.selectable_value(&mut a.minor, 0, tr("None"));
                         for m in 1u8..=9 {
                             ui.selectable_value(&mut a.minor, m, m.to_string());
                         }
                     });
             });
-            ui.label("Thousands:");
+            ui.label(tr("Thousands:"));
             ui.add_enabled_ui(info.numeric, |ui| {
-                ui.checkbox(&mut a.thousands, "Separate thousands (10,000)");
+                ui.checkbox(&mut a.thousands, tr("Separate thousands (10,000)"));
             });
             ui.end_row();
-            ui.label("Prefix:");
+            ui.label(tr("Prefix:"));
             ui.add_enabled(
                 info.numeric,
                 egui::TextEdit::singleline(&mut a.prefix).desired_width(70.0),
             );
-            ui.label("Suffix:");
+            ui.label(tr("Suffix:"));
             ui.add_enabled(
                 info.numeric,
                 egui::TextEdit::singleline(&mut a.suffix).desired_width(70.0),
             );
             ui.end_row();
             if matches!(a.scale, AxisScale::Log10 | AxisScale::Log2) {
-                ui.label("Log axis:");
-                ui.checkbox(&mut a.power_labels, "Label as powers of 10");
+                ui.label(tr("Log axis:"));
+                ui.checkbox(&mut a.power_labels, tr("Label as powers of 10"));
                 ui.end_row();
             }
         },
@@ -576,8 +599,10 @@ fn axis_extra_ticks_section(ui: &mut egui::Ui, a: &mut Axis, info: AxisInfo) {
     if !info.numeric {
         ui.vertical_centered(|ui| {
             ui.label(
-                egui::RichText::new("Additional ticks cannot be placed on an axis of categories.")
-                    .weak(),
+                egui::RichText::new(tr(
+                    "Additional ticks cannot be placed on an axis of categories.",
+                ))
+                .weak(),
             );
         });
         return;
@@ -588,9 +613,9 @@ fn axis_extra_ticks_section(ui: &mut egui::Ui, a: &mut Axis, info: AxisInfo) {
         .striped(true)
         .spacing([12.0, 4.0])
         .show(ui, |ui| {
-            ui.strong(format!("At {} =", info.letter));
-            ui.strong("Line");
-            ui.strong("Text");
+            ui.strong(crate::i18n::tr_args("At {} =", &[&info.letter]));
+            ui.strong(tr("Line"));
+            ui.strong(tr("Text"));
             ui.label("");
             ui.end_row();
             for (i, e) in a.extra.iter_mut().enumerate() {
@@ -598,10 +623,10 @@ fn axis_extra_ticks_section(ui: &mut egui::Ui, a: &mut Axis, info: AxisInfo) {
                 ui.checkbox(&mut e.line, "");
                 ui.add(
                     egui::TextEdit::singleline(&mut e.text)
-                        .hint_text("the value")
+                        .hint_text(tr("the value"))
                         .desired_width(220.0),
                 );
-                if ui.small_button("✖").on_hover_text("Remove").clicked() {
+                if ui.small_button("✖").on_hover_text(tr("Remove")).clicked() {
                     remove = Some(i);
                 }
                 ui.end_row();
@@ -610,7 +635,7 @@ fn axis_extra_ticks_section(ui: &mut egui::Ui, a: &mut Axis, info: AxisInfo) {
     if let Some(i) = remove {
         a.extra.remove(i);
     }
-    if ui.button("+ Add a tick or a grid line").clicked() {
+    if ui.button(tr("+ Add a tick or a grid line")).clicked() {
         let value = if a.auto_range { 0.0 } else { (a.min + a.max) / 2.0 };
         a.extra.push(ExtraTick {
             value,
@@ -628,19 +653,19 @@ pub(super) fn titles_tab(ui: &mut egui::Ui, app: &mut App, st: &mut FormatAxesSt
     let s = &mut st.spec;
     let font_button =
         |ui: &mut egui::Ui, enabled: bool, t: FontTarget, open: &mut Option<FontTarget>| {
-            if ui.add_enabled(enabled, egui::Button::new("Font…")).clicked() {
+            if ui.add_enabled(enabled, egui::Button::new(tr("Font…"))).clicked() {
                 *open = Some(t);
             }
         };
     section(ui, "Graph title");
     egui::Grid::new("fa_title").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
-        ui.checkbox(&mut s.show_title, "Show graph title");
+        ui.checkbox(&mut s.show_title, tr("Show graph title"));
         ui.add_enabled_ui(s.show_title, |ui| {
             ui.add_sized([280.0, 22.0], egui::TextEdit::singleline(&mut s.title));
         });
         font_button(ui, s.show_title, FontTarget::Title, &mut open_font);
         ui.end_row();
-        ui.label("Distance from top of graph:");
+        ui.label(tr("Distance from top of graph:"));
         let mut top = 8.0 + s.title_offset.1;
         length(ui, &mut top, factor, unit_name, (0.0, 400.0));
         s.title_offset.1 = top - 8.0;
@@ -650,9 +675,9 @@ pub(super) fn titles_tab(ui: &mut egui::Ui, app: &mut App, st: &mut FormatAxesSt
     let right_used = s.datasets.iter().any(|d| d.format.axis == YAxisSide::Right);
     egui::Grid::new("fa_axis_titles").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
         ui.label("");
-        ui.strong("Title");
+        ui.strong(tr("Title"));
         ui.label("");
-        ui.strong("Shift from automatic place");
+        ui.strong(tr("Shift from automatic place"));
         ui.end_row();
         for (k, label, enabled, vertical) in [
             (0u8, "X axis", true, false),
@@ -660,7 +685,7 @@ pub(super) fn titles_tab(ui: &mut egui::Ui, app: &mut App, st: &mut FormatAxesSt
             (2u8, "Second Y axis", right_used, true),
         ] {
             let a = axis_of(s, k);
-            ui.label(label);
+            ui.label(tr(label));
             ui.add_enabled_ui(enabled, |ui| {
                 ui.add_sized([240.0, 22.0], egui::TextEdit::singleline(&mut a.title));
             });
@@ -679,27 +704,23 @@ pub(super) fn titles_tab(ui: &mut egui::Ui, app: &mut App, st: &mut FormatAxesSt
             [(0u8, "X axis:", true), (1u8, "Y axis:", true), (2u8, "Second Y axis:", right_used)]
         {
             let a = axis_of(s, k);
-            ui.label(label);
+            ui.label(tr(label));
             font_button(ui, enabled, FontTarget::Numbers(k), &mut open_font);
+            let bold_txt = if a.label_font.bold { tr(", bold") } else { "".into() };
+            let italic_txt = if a.label_font.italic { tr(", italic") } else { "".into() };
             ui.label(
-                egui::RichText::new(format!(
-                    "{} pt{}{}",
-                    a.font_size,
-                    if a.label_font.bold { ", bold" } else { "" },
-                    if a.label_font.italic { ", italic" } else { "" }
-                ))
-                .weak(),
+                egui::RichText::new(format!("{} pt{bold_txt}{italic_txt}", a.font_size)).weak(),
             );
             ui.end_row();
         }
-        ui.label("Legend:");
+        ui.label(tr("Legend:"));
         font_button(ui, true, FontTarget::Legend, &mut open_font);
         ui.label(egui::RichText::new(format!("{} pt", s.legend.font_size)).weak());
         ui.end_row();
     });
     section(ui, "Font of the graph");
     ui.horizontal(|ui| {
-        ui.label("Every text uses, unless its own font says otherwise:");
+        ui.label(tr("Every text uses, unless its own font says otherwise:"));
         crate::theme::combo_box("fa_family").selected_text(&s.font_family).show_ui(ui, |ui| {
             for &f in variance_engine::render::metrics::GRAPH_FONTS {
                 ui.selectable_value(&mut s.font_family, f.to_string(), f);

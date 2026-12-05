@@ -52,6 +52,11 @@ pub enum GraphKind {
     ColumnLowHigh,
     /// Violin plot with a box and whiskers inside.
     ColumnBoxViolin,
+    /// Raincloud plot: half-violin density, slender box plot, and jittered raw values.
+    ColumnRaincloud,
+    /// `SuperPlot` (Lord et al.): technical replicates colored by biological replicate behind
+    /// biological-replicate means and their grand mean with error bars.
+    NestedSuperPlot,
     // --- Grouped ---
     /// Interleaved (side by side) bars.
     GroupedInterleaved,
@@ -129,6 +134,8 @@ impl GraphKind {
             GraphKind::XyStaircase => "Staircase",
             GraphKind::ColumnLowHigh => "High-low",
             GraphKind::ColumnBoxViolin => "Box and violin",
+            GraphKind::ColumnRaincloud => "Raincloud plot",
+            GraphKind::NestedSuperPlot => "SuperPlot",
             GraphKind::GroupedScatterBars => "Side-by-side points and bars",
             GraphKind::GroupedSuperimposed => "Overlaid points",
             GraphKind::GroupedSeparatedScatter => "Points in separate blocks",
@@ -170,14 +177,14 @@ impl GraphKind {
     pub fn for_table(kind: TableKind) -> &'static [GraphKind] {
         use GraphKind::{
             Bubble, ColumnBar, ColumnBeforeAfter, ColumnBox, ColumnBoxViolin, ColumnEstimation,
-            ColumnFloatingBar, ColumnLowHigh, ColumnMeanError, ColumnScatter, ColumnScatterBar,
-            ColumnViolin, Dendrogram, Donut, DotMatrix, Forest, GroupedArea, GroupedBox,
-            GroupedHeatmap, GroupedInterleaved, GroupedLowHigh, GroupedPointsLines,
+            ColumnFloatingBar, ColumnLowHigh, ColumnMeanError, ColumnRaincloud, ColumnScatter,
+            ColumnScatterBar, ColumnViolin, Dendrogram, Donut, DotMatrix, Forest, GroupedArea,
+            GroupedBox, GroupedHeatmap, GroupedInterleaved, GroupedLowHigh, GroupedPointsLines,
             GroupedReplicatesConnected, GroupedScatter, GroupedScatterBars, GroupedSeparated,
             GroupedSeparatedScatter, GroupedStacked, GroupedSuperimposed, GroupedViolin, MvHeatmap,
-            PartsStacked, Pie, Survival, SurvivalErrors, SurvivalPoints, XyArea, XyBars, XyLines,
-            XyPoints, XyPointsLines, XyReplicates, XyReplicatesConnected, XyReplicatesMeans,
-            XySpikes, XyStaircase,
+            NestedSuperPlot, PartsStacked, Pie, Survival, SurvivalErrors, SurvivalPoints, XyArea,
+            XyBars, XyLines, XyPoints, XyPointsLines, XyReplicates, XyReplicatesConnected,
+            XyReplicatesMeans, XySpikes, XyStaircase,
         };
         match kind {
             TableKind::XY => &[
@@ -192,13 +199,29 @@ impl GraphKind {
                 XyArea,
                 XyStaircase,
             ],
-            TableKind::Column | TableKind::Nested => &[
+            TableKind::Column => &[
                 ColumnScatter,
                 ColumnBar,
                 ColumnScatterBar,
                 ColumnBox,
                 ColumnViolin,
                 ColumnBoxViolin,
+                ColumnRaincloud,
+                ColumnBeforeAfter,
+                ColumnMeanError,
+                ColumnFloatingBar,
+                ColumnLowHigh,
+                ColumnEstimation,
+            ],
+            TableKind::Nested => &[
+                NestedSuperPlot,
+                ColumnScatter,
+                ColumnBar,
+                ColumnScatterBar,
+                ColumnBox,
+                ColumnViolin,
+                ColumnBoxViolin,
+                ColumnRaincloud,
                 ColumnBeforeAfter,
                 ColumnMeanError,
                 ColumnFloatingBar,

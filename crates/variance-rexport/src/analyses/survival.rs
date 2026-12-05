@@ -437,8 +437,8 @@ results$pw_padj <- setNames(pairwise$p_adj, pair_keys)"#,
             continue;
         }
         let at = |c: &str| format!("pairwise[{}, \"{c}\"]", rstr(&r.label));
-        s.check(format!("{} — P value", r.label), at("p_raw"), cell(Some(r), 0));
-        s.check(format!("{} — adjusted P", r.label), at("p_adj"), cell(Some(r), 1));
+        s.check(format!("{} - P value", r.label), at("p_raw"), cell(Some(r), 0));
+        s.check(format!("{} - adjusted P", r.label), at("p_adj"), cell(Some(r), 1));
     }
 }
 

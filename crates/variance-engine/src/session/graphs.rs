@@ -110,8 +110,8 @@ impl Session {
         })
     }
 
-    /// "Point Style": gives the points `cells` — `(data set, row)` pairs of a data table,
-    /// or of output `output` of a results sheet — the color, symbol and size of `look`,
+    /// "Point Style": gives the points `cells` (`(data set, row)` pairs of a data table,
+    /// or of output `output` of a results sheet) the color, symbol and size of `look`,
     /// in every graph. A look without any setting reverts them to the format of their
     /// data set.
     ///

@@ -13,7 +13,8 @@ Native desktop application for Variance built with `egui` and `eframe` on top of
 | `navigator` | Left project tree grouped by section or linked family, with search and multi-selection |
 | `views` | Central editors for every sheet kind: spreadsheet data grid (`table`), results tabs and output tables (`results`), rich-text info sheets (`info`), interactive graph/layout canvas (`graph`), thumbnail gallery (`gallery`), and sticky notes (`notes`) |
 | `format` | Non-destructive formatting dialogs (`axes`, `graph`) editing a working copy of `GraphSpec`, plus inline quick-format menus (`quick`) |
-| `dialogs` | Unified `Dialog` enum and modal/tool windows by domain (`welcome`, `new_graph`, `analysis`, `check_in_r`, `params`, `equations`, `graph`, `layout`, `table`, `sheet`, `project`, `import`, `repeat`, `tools`) |
+| `dialogs` | Unified `Dialog` enum and modal/tool windows by domain (`welcome`, `new_graph`, `analysis`, `check_in_r`, `check_in_python`, `palette`, `updates`, `params`, `equations`, `graph`, `layout`, `table`, `sheet`, `project`, `import`, `repeat`, `tools`) |
+| `i18n` | Live bilingual English / French UI dictionary (`tr`, `sync`) with system-language auto-detection and zero-restart switching |
 | `inspector` | Right-hand property panel (`graph`, `annotation`, and table format editors) |
 | `objects`, `paint`, `thumbs` | Multi-object selection/alignment/grouping, `DisplayList` painter onto `egui`, and graph-type preview tiles |
 | `guide` | Built-in bilingual (French/English) User Guide and Statistics Tutorial reader compiled from `docs/guide/` (`markdown`, `blocks`, `pages`) |
@@ -42,4 +43,6 @@ Headless screenshot capture (used for visual checks and documentation figures):
 
 ```bash
 cargo run -p variance -- --screenshot out.png --demo --theme light --sheet "Graph:Three groups"
+# Sharper: the 1440 x 900 layout drawn at 1.5 pixels per point (--zoom acts as Ctrl+=)
+cargo run -p variance -- --screenshot out.png --demo --size 2160x1350 --zoom 1.5
 ```

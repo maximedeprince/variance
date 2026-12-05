@@ -1,7 +1,6 @@
-# Continuous integration: formatting, Clippy lints (warnings refused) and the whole test
-# suite, on every push to main and every pull request that changes the code, and on demand
-# (Actions > CI > Run workflow). The Windows build (windows.yml) also runs these checks
-# before it publishes a version. The executables are built by windows.yml.
+# Continuous integration: formatting, Clippy lints (warnings refused) and the test suite
+# across Windows, macOS, and Linux on every push to main, every pull request that changes
+# the code, and before every tagged release (release.yml).
 name: CI
 
 on:
@@ -39,7 +38,7 @@ concurrency:
 env:
   # The compiler the project is developed and checked with. rust-toolchain.toml asks for
   # "stable"; the workflows pin the version so that a new compiler cannot fail a build by
-  # itself. To move to a newer Rust, change it here, in windows.yml and in validation.yml.
+  # itself. To move to a newer Rust, change it here, in release.yml and in validation.yml.
   RUSTUP_TOOLCHAIN: "1.92.0"
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: "0"
@@ -64,8 +63,8 @@ jobs:
         run: cargo fmt --all --check
 
   test:
-    name: Lints and tests
-    # The application targets Windows: lints and tests run there, Windows-only code included.
+    name: Lints and tests (Windows)
+    # Full workspace suite including golden R validation tests.
     runs-on: windows-2025
     timeout-minutes: 45
     permissions:
@@ -86,3 +85,111 @@ jobs:
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Tests
         run: cargo test --workspace --locked
+
+  test-macos:
+    name: Lints and tests (macOS)
+    runs-on: macos-15
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master, 2026-11-15
+        with:
+          toolchain: ${{ env.RUSTUP_TOOLCHAIN }}
+          components: clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Tests
+        run: cargo test --workspace --locked --exclude variance-validate
+      - name: Launch the application
+        # Opens the demo project in the real window, saves screenshots and quits: Variance
+        # starts and draws on macOS. The screenshots are kept below, to be looked at.
+        timeout-minutes: 10
+        run: |
+          cargo build -p variance --locked
+          mkdir -p screenshots
+          shot() { target/debug/variance --demo --size 1440x900 --screenshot "$@"; }
+          shot screenshots/macos-graph.png --sheet "graph:Dose-response"
+          shot screenshots/macos-table.png --sheet "data:Clinical study"
+          shot screenshots/macos-dark.png --sheet "graph:Survival" --theme dark
+          for f in screenshots/*.png; do
+            size=$(wc -c < "$f" | tr -d ' ')
+            echo "$f: $size bytes"
+            if [ "$size" -lt 20000 ]; then
+              echo "::error title=Screenshot::$f is almost empty: the window drew nothing."
+              exit 1
+            fi
+          done
+      - name: Keep the screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots-macos
+          path: screenshots/
+          if-no-files-found: warn
+          retention-days: 30
+
+  test-linux:
+    name: Lints and tests (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: System libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libasound2-dev libxkbcommon-dev libwayland-dev \
+            libxcb-shape0-dev libxcb-xfixes0-dev libgtk-3-dev libfontconfig1-dev
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master, 2026-11-15
+        with:
+          toolchain: ${{ env.RUSTUP_TOOLCHAIN }}
+          components: clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Tests
+        run: cargo test --workspace --locked --exclude variance-validate
+      - name: Launch the application
+        # Same check as on macOS, in a virtual X display drawn by Mesa's software OpenGL.
+        timeout-minutes: 10
+        run: |
+          sudo apt-get install -y --no-install-recommends \
+            xvfb libgl1-mesa-dri libegl1 libxkbcommon-x11-0
+          cargo build -p variance --locked
+          mkdir -p screenshots
+          shot() {
+            xvfb-run -a -s "-screen 0 1920x1080x24" \
+              target/debug/variance --demo --size 1440x900 --screenshot "$@"
+          }
+          shot screenshots/linux-graph.png --sheet "graph:Dose-response"
+          shot screenshots/linux-table.png --sheet "data:Clinical study"
+          shot screenshots/linux-dark.png --sheet "graph:Survival" --theme dark
+          for f in screenshots/*.png; do
+            size=$(wc -c < "$f" | tr -d ' ')
+            echo "$f: $size bytes"
+            if [ "$size" -lt 20000 ]; then
+              echo "::error title=Screenshot::$f is almost empty: the window drew nothing."
+              exit 1
+            fi
+          done
+      - name: Keep the screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots-linux
+          path: screenshots/
+          if-no-files-found: warn
+          retention-days: 30

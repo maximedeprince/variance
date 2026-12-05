@@ -1,5 +1,5 @@
 # Configuration of cargo-about (https://github.com/EmbarkStudios/cargo-about), run by the
-# "Windows build" workflow (.github/workflows/windows.yml): it writes the license texts of
+# "Release builds" workflow (.github/workflows/release.yml): it writes the license texts of
 # every crate compiled into the executables to THIRD-PARTY-LICENSES.html, shipped with them.
 # To run it locally:
 #

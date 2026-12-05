@@ -1,6 +1,6 @@
 # Importer, exporter, imprimer
 
-Ce chapitre traite de tout ce qui fait entrer des données dans Variance et de tout ce qui en fait sortir un résultat : l'**import** de fichiers texte et de classeurs (avec la mise à jour automatique des fichiers liés), l'**export** des graphes et des mises en page (PDF, SVG, PNG, TIFF…), l'export des tables et des résultats, la **vérification d'un résultat dans R**, la **copie** vers un autre logiciel, l'envoi vers **Word** et **PowerPoint**, l'envoi par **e-mail**, l'**impression**, puis l'automatisation : les **scripts** et l'outil en ligne de commande `variance-cli`.
+Ce chapitre traite de tout ce qui fait entrer des données dans Variance et de tout ce qui en fait sortir un résultat : l'**import** de fichiers texte et de classeurs (avec la mise à jour automatique des fichiers liés), l'**export** des graphes et des mises en page (PDF, SVG, PNG, TIFF…), l'export des tables et des résultats, la **vérification d'un résultat dans R ou Python**, la **copie** vers un autre logiciel, l'envoi vers **Word** et **PowerPoint**, l'envoi par **e-mail**, l'**impression**, puis l'automatisation : les **scripts** et l'outil en ligne de commande `variance-cli`.
 
 Les menus, le ruban et le navigateur sont décrits au chapitre « L'interface » ; la saisie et le collage dans les tables, au chapitre « Les tables de données » ; les layouts, les résultats et les feuilles de notes, au chapitre « Layouts, résultats et feuilles de notes ». L'enregistrement des projets et des modèles est au chapitre « Premiers pas ».
 
@@ -12,19 +12,19 @@ Variance dispose de cinq façons d'amener des données dans une table :
 
 | Voie | Pour quoi faire |
 |---|---|
-| **File › Import Data…** (bouton **Import** du groupe Project du ruban, ou glisser-déposer) | lire un fichier texte (.txt, .csv, .dat, .prn…), une ou plusieurs feuilles d'un classeur (.xlsx, .xls, .xlsb, .ods), ou une sélection de feuilles d'un fichier `.prism`, `.prismt`, `.pzfx`, `.xml` ou `.var` |
-| **Edit › Paste Special…** (Ctrl+Maj+V) | coller le texte du presse-papiers (copié depuis un tableur, un site web, un document) avec les mêmes options de séparateur, de titres et de valeurs manquantes |
-| **Sheet › Links Between Sheets…** | importer un fichier **et le lier** à la table, ou mettre à jour / rompre les liens existants |
-| **File › Open…** ou **File › Add Sheets from a File…** | ouvrir un projet `.var`, un fichier d'échange `.pzfx`/`.xml` ou un fichier `.prism`/`.prismt` (ou choisir les feuilles à ajouter au projet ouvert ; voir « Ouvrir un projet » au chapitre « Premiers pas ») |
+| **Fichier › Importer des données…** (bouton **Importer** du groupe Projet du ruban, ou glisser-déposer) | lire un fichier texte (.txt, .csv, .dat, .prn…), une ou plusieurs feuilles d'un classeur (.xlsx, .xls, .xlsb, .ods), ou une sélection de feuilles d'un fichier `.prism`, `.prismt`, `.pzfx`, `.xml` ou `.var` |
+| **Édition › Collage spécial…** (Ctrl+Maj+V) | coller le texte du presse-papiers (copié depuis un tableur, un site web, un document) avec les mêmes options de séparateur, de titres et de valeurs manquantes |
+| **Feuille › Liens entre feuilles…** | importer un fichier **et le lier** à la table, ou mettre à jour / rompre les liens existants |
+| **Fichier › Ouvrir…** ou **Fichier › Ajouter des feuilles d’un fichier…** | ouvrir un projet `.var`, un fichier d'échange `.pzfx`/`.xml` ou un fichier `.prism`/`.prismt` (ou choisir les feuilles à ajouter au projet ouvert ; voir « Ouvrir un projet » au chapitre « Premiers pas ») |
 | Un script (commandes `Import`, `InsertData`) | automatiser l'import de nombreux fichiers (voir « Les scripts » plus bas) |
 
-Pour les images, **Objects › Picture…** place un fichier image sur un graphe ou un layout (voir « Images » au chapitre « Les graphes ») ; pour les notes d'une feuille de notes, **Import Text…** (voir « Importer des notes » au chapitre « Layouts, résultats et feuilles de notes »).
+Pour les images, **Objets › Image…** place un fichier image sur un graphe ou un layout (voir « Images » au chapitre « Les graphes ») ; pour les notes d'une feuille de notes, **Importer du texte…** (voir « Importer des notes » au chapitre « Layouts, résultats et feuilles de notes »).
 
 ### Importer un fichier texte ou un classeur
 
 1. Si vous voulez insérer les données dans une table existante, affichez d'abord cette table (et, si vous voulez les placer à un endroit précis, cliquez la cellule de départ). Pour créer une nouvelle table, n'importe quelle feuille convient.
-2. **File › Import Data…** (ou le bouton **Import** du ruban, ou glisser-déposer le fichier sur Variance). Le sélecteur s'ouvre sur « All supported data and Prism files » (texte, classeurs, `.prism`/`.prismt`, `.pzfx`/`.xml`, `.var`/`.vart`). Pour un fichier Prism, XML ou Variance à plusieurs feuilles, le sélecteur **Import Sheets** vous permet de ne cocher que les tables ou feuilles voulues ; pour un fichier texte ou un classeur, l'assistant **Import** s'ouvre.
-3. La fenêtre **Import** s'ouvre. Elle rappelle le fichier (« File : … ») et propose cinq pages sous forme d'onglets : **Source**, **View**, **Filter**, **Placement** et **Notes**. Les pages sont décrites une à une ci-dessous.
+2. **Fichier › Importer des données…** (ou le bouton **Importer** du ruban, ou glisser-déposer le fichier sur Variance). Le sélecteur s'ouvre sur « All supported data and Prism files » (texte, classeurs, `.prism`/`.prismt`, `.pzfx`/`.xml`, `.var`/`.vart`). Pour un fichier Prism, XML ou Variance à plusieurs feuilles, le sélecteur **Importer des feuilles** vous permet de ne cocher que les tables ou feuilles voulues ; pour un fichier texte ou un classeur, l'assistant **Importer** s'ouvre.
+3. La fenêtre **Importer** s'ouvre. Elle rappelle le fichier (« File : … ») et propose cinq pages sous forme d'onglets : **Source**, **View**, **Filter**, **Placement** et **Notes**. Les pages sont décrites une à une ci-dessous.
 4. Réglez les options. L'aperçu de la page **View** montre, en direct, ce qui sera importé avec les réglages courants.
 5. Cliquez **Import**. En cas de succès, la barre d'état affiche « Data imported » (ou « Data imported and linked to the file » si vous avez coché l'option de lien) et la fenêtre se ferme ; en cas d'erreur, le message d'erreur apparaît dans la barre d'état et la fenêtre reste ouverte pour que vous corrigiez.
 
@@ -83,15 +83,15 @@ Pour chacune des deux rubriques, **Constants** et **Notes**, trois choix :
 
 La liste **Import into** de la rubrique **Notes sheet** désigne la feuille de notes qui reçoit les constantes et les notes : par défaut « The notes sheet of the table (created if needed) », sinon l'une des feuilles de notes existantes. Un rappel précise que les sections `<Info>` et `<Notes>` doivent précéder les données. La page indique aussi ce qu'elle trouve : « Found : N constant(s) and notes ».
 
-> **Conseil** : un fichier texte écrit par Variance pour une feuille de notes (**File › Export › This Sheet…** sur une feuille de notes) contient justement ces sections ; voir « Exporter une feuille de notes » plus bas.
+> **Conseil** : un fichier texte écrit par Variance pour une feuille de notes (**Fichier › Exporter › Cette feuille…** sur une feuille de notes) contient justement ces sections ; voir « Exporter une feuille de notes » plus bas.
 
 ### Importer dans une table existante ou dans une nouvelle table
 
 Deux situations reviennent sans cesse.
 
-**Un fichier par expérience, une table par fichier.** Choisissez **Into a new table**, le **Table type** adapté, laissez la case du graphe cochée, vérifiez l'aperçu, cliquez **Import**. La nouvelle table prend le nom du fichier ; si les préférences le demandent, elle reçoit aussi sa feuille de notes (voir **Preferences › Notes Sheet › Create a notes sheet with each new table** au chapitre « L'interface »).
+**Un fichier par expérience, une table par fichier.** Choisissez **Into a new table**, le **Table type** adapté, laissez la case du graphe cochée, vérifiez l'aperçu, cliquez **Import**. La nouvelle table prend le nom du fichier ; si les préférences le demandent, elle reçoit aussi sa feuille de notes (voir **Préférences › Feuille de notes › Créer une feuille de notes avec chaque nouvelle table** au chapitre « L'interface »).
 
-**Compléter une table qui existe déjà.** Affichez la table, cliquez la cellule de départ, **File › Import Data…**, laissez **Insert into the data table "nom"**, et réglez au besoin **Insert at row:** et **and column (0 = X or row labels):** dans **Placement**. Les valeurs importées remplacent le contenu du rectangle visé ; le reste de la table est inchangé. Pour importer plusieurs fichiers dans des colonnes successives, relancez l'import en augmentant le numéro de colonne.
+**Compléter une table qui existe déjà.** Affichez la table, cliquez la cellule de départ, **Fichier › Importer des données…**, laissez **Insert into the data table "nom"**, et réglez au besoin **Insert at row:** et **and column (0 = X or row labels):** dans **Placement**. Les valeurs importées remplacent le contenu du rectangle visé ; le reste de la table est inchangé. Pour importer plusieurs fichiers dans des colonnes successives, relancez l'import en augmentant le numéro de colonne.
 
 > **Attention** : l'import dans une table existante **écrase** les cellules du rectangle visé sans avertissement (Ctrl+Z annule). Vérifiez la position avant de cliquer **Import**.
 
@@ -109,29 +109,29 @@ Deux situations reviennent sans cesse.
 
 ### Coller depuis le presse-papiers : Paste Special
 
-Pour des données copiées dans un tableur, une page web ou un document, **Edit › Paste Special…** (Ctrl+Maj+V) ouvre la fenêtre **Paste Special**, qui offre **Separator**, **First row**, **Skip first rows**, **Keep one row out of**, **Missing values**, **Transpose (rows become columns)** et **Values followed by * are pasted as excluded**, avec un résumé de ce qui sera collé et un texte modifiable avant le collage. Toutes ces options, et la différence avec le collage direct (Ctrl+V), sont décrites à la section « Collage spécial (Paste Special) » du chapitre « Les tables de données ». Elles reprennent, en plus léger, celles de la fenêtre **Import** : choisissez **Paste Special** pour un texte que vous venez de copier, **Import** pour un fichier.
+Pour des données copiées dans un tableur, une page web ou un document, **Édition › Collage spécial…** (Ctrl+Maj+V) ouvre la fenêtre **Collage spécial**, qui offre **Separator**, **First row**, **Skip first rows**, **Keep one row out of**, **Missing values**, **Transpose (rows become columns)** et **Values followed by * are pasted as excluded**, avec un résumé de ce qui sera collé et un texte modifiable avant le collage. Toutes ces options, et la différence avec le collage direct (Ctrl+V), sont décrites à la section « Collage spécial (Paste Special) » du chapitre « Les tables de données ». Elles reprennent, en plus léger, celles de la fenêtre **Importer** : choisissez **Collage spécial** pour un texte que vous venez de copier, **Importer** pour un fichier.
 
 ### Fichiers liés et mise à jour
 
 Un **lien** est une table qui se souvient du fichier d'où viennent ses données, de la façon dont elles ont été lues et de la date de modification de ce fichier. Il sert pour un fichier que l'instrument (ou un autre logiciel) réécrit régulièrement : l'analyse et le graphe se mettent à jour d'eux-mêmes.
 
-**Créer un lien.** Cochez **Link to the file: import it again automatically whenever it changes** dans la page **Source** de la fenêtre **Import**. Deux cas :
+**Créer un lien.** Cochez **Link to the file: import it again automatically whenever it changes** dans la page **Source** de la fenêtre **Importer**. Deux cas :
 
 - avec **Into a new table**, la table entière est liée au fichier (lien « table entière ») : à chaque mise à jour, elle est reconstruite à partir du fichier avec les mêmes options ;
 - avec **Insert into the data table**, c'est le rectangle importé qui est lié (lien « insertion »), à la position choisie.
 
-**Sheet › Links Between Sheets…** ouvre la fenêtre **Links**, qui liste, pour chaque table liée, son nom, le chemin du fichier et deux boutons. Elle propose aussi un moyen de créer un lien sans passer par la fenêtre **Import**.
+**Feuille › Liens entre feuilles…** ouvre la fenêtre **Liens**, qui liste, pour chaque table liée, son nom, le chemin du fichier et deux boutons. Elle propose aussi un moyen de créer un lien sans passer par la fenêtre **Importer**.
 
 - **Update now** : relit tout de suite le fichier lié.
 - **Break link** : supprime le lien ; les données restent dans la table, qui n'est plus mise à jour.
-- **Import and link a file into the current table…** : choisit un fichier (filtre « Data files » : csv, txt, tsv, xlsx, xls) et l'importe, avec les options **par défaut**, dans la table affichée, à partir de la ligne 1 et de la colonne 1, puis la lie. Ce bouton n'est actif que si une table est affichée. Pour régler le séparateur, les titres ou les filtres d'un lien, passez par **File › Import Data…** et la case de lien.
+- **Import and link a file into the current table…** : choisit un fichier (filtre « Data files » : csv, txt, tsv, xlsx, xls) et l'importe, avec les options **par défaut**, dans la table affichée, à partir de la ligne 1 et de la colonne 1, puis la lie. Ce bouton n'est actif que si une table est affichée. Pour régler le séparateur, les titres ou les filtres d'un lien, passez par **Fichier › Importer des données…** et la case de lien.
 - **Close** ferme la fenêtre. Si aucune table n'est liée, la fenêtre l'indique.
 
 **Quand la mise à jour a-t-elle lieu ?** Variance compare la date de modification du fichier lié à celle de la dernière lecture, environ toutes les deux secondes tant que le projet est ouvert. Quand le fichier est plus récent, la table est relue, les analyses qui en dépendent sont recalculées et les graphes redessinés ; la barre d'état affiche « 'nom' updated from … » (ou l'erreur). La mise à jour est une opération d'annulation (« Update linked data »). Un fichier introuvable ou illisible n'efface rien : la barre d'état affiche l'erreur.
 
 > **Attention** : lors d'une mise à jour d'un lien « insertion », le **rectangle importé la fois précédente** (même nombre de lignes et de colonnes, à la même position) est d'abord effacé, puis les données du fichier sont réinsérées à leur position : les valeurs saisies ailleurs dans la table sont conservées, mais une valeur saisie à la main dans ce rectangle disparaît à la prochaine mise à jour. Pour un lien créé avant cette règle, dont la taille n'est pas connue, la première mise à jour efface la table à partir de la position d'insertion (lignes suivantes, colonnes de droite). Si vous voulez retoucher à la main des données venues d'un fichier, rompez le lien (**Break link**) d'abord.
 
-> **Attention** : le lien enregistre le **chemin** du fichier. Si vous déplacez le projet sur un autre ordinateur ou si vous renommez le dossier du fichier, le lien ne trouve plus rien : mettez-le à jour en rompant le lien et en important de nouveau. **Tools › Check the XML Export…** signale aussi que les liens ne sont pas conservés dans l'export au format d'échange XML.
+> **Attention** : le lien enregistre le **chemin** du fichier. Si vous déplacez le projet sur un autre ordinateur ou si vous renommez le dossier du fichier, le lien ne trouve plus rien : mettez-le à jour en rompant le lien et en important de nouveau. **Outils › Vérifier l’export XML…** signale aussi que les liens ne sont pas conservés dans l'export au format d'échange XML.
 
 > **Conseil** : pour suivre un instrument qui écrit un fichier CSV pendant la manipulation, liez la table, gardez le graphe affiché : il se redessine à chaque nouvelle lecture.
 
@@ -141,22 +141,22 @@ Un **lien** est une table qui se souvient du fichier d'où viennent ses données
 
 ### Quel format pour quel usage
 
-**File › Export › This Sheet…** (Ctrl+Maj+E, bouton **Export** du ruban, bouton **Export…** au-dessus d'un graphe ou d'un layout, ou **Export…** du menu contextuel) exporte la feuille affichée. Pour un graphe ou un layout, la fenêtre **Export** s'ouvre ; pour une table ou des résultats, voir « Exporter des tables et des résultats » plus bas.
+**Fichier › Exporter › Cette feuille…** (Ctrl+Maj+E, bouton **Exporter** du ruban, bouton **Exporter…** au-dessus d'un graphe ou d'un layout, ou **Exporter…** du menu contextuel) exporte la feuille affichée. Pour un graphe ou un layout, la fenêtre **Exporter** s'ouvre ; pour une table ou des résultats, voir « Exporter des tables et des résultats » plus bas.
 
 La fenêtre propose dix formats, dont cinq vectoriels et cinq matriciels. Un format **vectoriel** décrit le dessin par des traits, des formes et du texte : on peut l'agrandir sans perte et le retoucher dans un logiciel de dessin. Un format **matriciel** (« raster ») est une grille de pixels, figée à une résolution.
 
 | Libellé dans la liste **Format** | Extension | Usage |
 |---|---|---|
-| **PDF — vector, for publications** | .pdf | le choix par défaut ; figures d'articles, thèses, envoi à un éditeur, affiches. Le texte reste du texte (polices standard Helvetica, plus Symbol pour les lettres grecques et les signes mathématiques) : rien à incorporer |
-| **SVG — vector, for the web and editing** | .svg | pages web, retouche dans un logiciel de dessin vectoriel |
-| **EPS — vector, PostScript** | .eps | revues et éditeurs qui exigent du PostScript encapsulé ; texte en polices standard (les caractères hors ASCII sont remplacés par « ? ») |
-| **EMF — vector, Microsoft Office** | .emf | insertion dans Word, PowerPoint et autres programmes Office de Windows, où l'image reste vectorielle |
-| **WMF — vector, older Windows programs** | .wmf | anciens programmes Windows ; format plus limité (coordonnées sur 16 bits) |
-| **PNG — raster, lossless** | .png | diapositives, pages web, documents ; sans perte, gère la transparence |
-| **TIFF — raster, for journals** | .tif | revues qui demandent une image matricielle ; seul format qui offre le modèle **CMYK** et le choix de compression |
-| **JPEG — raster, photos** | .jpg | à éviter pour les graphes (compression avec perte, qualité fixe de 92 sur 100, halos autour des traits fins) ; réservé aux cas où le format est imposé |
-| **BMP — raster, Windows bitmap** | .bmp | bitmap Windows 24 bits, sans compression, fichiers volumineux |
-| **PCX — raster, legacy** | .pcx | format ancien, 24 bits |
+| **PDF - vector, for publications** | .pdf | le choix par défaut ; figures d'articles, thèses, envoi à un éditeur, affiches. Le texte reste du texte (polices standard Helvetica, plus Symbol pour les lettres grecques et les signes mathématiques) : rien à incorporer |
+| **SVG - vector, for the web and editing** | .svg | pages web, retouche dans un logiciel de dessin vectoriel |
+| **EPS - vector, PostScript** | .eps | revues et éditeurs qui exigent du PostScript encapsulé ; texte en polices standard (les caractères hors ASCII sont remplacés par « ? ») |
+| **EMF - vector, Microsoft Office** | .emf | insertion dans Word, PowerPoint et autres programmes Office de Windows, où l'image reste vectorielle |
+| **WMF - vector, older Windows programs** | .wmf | anciens programmes Windows ; format plus limité (coordonnées sur 16 bits) |
+| **PNG - raster, lossless** | .png | diapositives, pages web, documents ; sans perte, gère la transparence |
+| **TIFF - raster, for journals** | .tif | revues qui demandent une image matricielle ; seul format qui offre le modèle **CMYK** et le choix de compression |
+| **JPEG - raster, photos** | .jpg | à éviter pour les graphes (compression avec perte, qualité fixe de 92 sur 100, halos autour des traits fins) ; réservé aux cas où le format est imposé |
+| **BMP - raster, Windows bitmap** | .bmp | bitmap Windows 24 bits, sans compression, fichiers volumineux |
+| **PCX - raster, legacy** | .pcx | format ancien, 24 bits |
 
 > **Conseil** : pour une publication, exportez en **PDF** (ou en EPS si l'éditeur l'exige) : la figure reste nette à toutes les échelles. Si l'éditeur veut une image matricielle, choisissez **TIFF** ou **PNG** à 300 dpi au moins pour une figure en demi-teintes ou en couleurs, 600 dpi pour un graphe en traits fins (courbes, barres d'erreur) ou contenant du texte. Pour une diapositive ou une page web, **PNG** à 150 ou 300 dpi suffit.
 
@@ -165,9 +165,9 @@ La fenêtre propose dix formats, dont cinq vectoriels et cinq matriciels. Un for
 ### Pas à pas : exporter une figure
 
 1. Affichez le graphe ou le layout (un layout assemble plusieurs graphes sur une page : voir le chapitre « Layouts, résultats et feuilles de notes »).
-2. **File › Export › This Sheet…** (Ctrl+Maj+E). La fenêtre **Export** s'ouvre, réglée sur **PDF**, **Color (RGB)**, 300 dpi.
+2. **Fichier › Exporter › Cette feuille…** (Ctrl+Maj+E). La fenêtre **Exporter** s'ouvre, réglée sur **PDF**, **Color (RGB)**, 300 dpi.
 3. Choisissez le **Format**, puis les options qui s'affichent (voir ci-dessous).
-4. Cliquez **Export…**. Un sélecteur de fichier s'ouvre dans le dossier d'export des préférences (**Preferences › Folders**, dossier **Exports**), avec le nom de la feuille comme nom de fichier proposé (les caractères interdits dans un nom de fichier sont remplacés) et l'extension du format.
+4. Cliquez **Export…**. Un sélecteur de fichier s'ouvre dans le dossier d'export des préférences (**Préférences › Dossiers**, dossier **Exports**), avec le nom de la feuille comme nom de fichier proposé (les caractères interdits dans un nom de fichier sont remplacés) et l'extension du format.
 5. Enregistrez. La barre d'état affiche « Exported » suivi du chemin et la fenêtre se ferme. En cas d'échec, le message d'erreur est dans la barre d'état et la fenêtre reste ouverte.
 
 **Cancel** ferme sans exporter.
@@ -199,7 +199,7 @@ Dans les formats vectoriels, **Grayscale** et **Monochrome** convertissent chaqu
 
 ### Exporter en une fois tous les graphes ou tous les layouts
 
-Le sous-menu **File › Export** propose **All Graphs…** et **All Layouts…** : Variance demande un dossier et y écrit un fichier **PDF** par graphe (ou par layout) des feuilles liées à la feuille active, ou de tout le projet si aucune feuille n'est active. Le nom des fichiers est « nom de la feuille_numéro.pdf » (le numéro interne de la feuille évite les doublons). Ces deux commandes écrivent toujours des PDF en 300 dpi, couleur : pour un autre format ou d'autres options, utilisez la case **Export every graph and layout of the linked sheets (one file each)** de la fenêtre **Export**.
+Le sous-menu **Fichier › Exporter** propose **Tous les graphes…** et **Toutes les planches…** : Variance demande un dossier et y écrit un fichier **PDF** par graphe (ou par layout) des feuilles liées à la feuille active, ou de tout le projet si aucune feuille n'est active. Le nom des fichiers est « nom de la feuille_numéro.pdf » (le numéro interne de la feuille évite les doublons). Ces deux commandes écrivent toujours des PDF en 300 dpi, couleur : pour un autre format ou d'autres options, utilisez la case **Export every graph and layout of the linked sheets (one file each)** de la fenêtre **Exporter**.
 
 ### Pièges de l'export de figures
 
@@ -216,7 +216,7 @@ Le sous-menu **File › Export** propose **All Graphs…** et **All Layouts…**
 
 ### Exporter une table de données ou des résultats
 
-Sur une **table de données** ou une feuille de **résultats**, **File › Export › This Sheet…** (Ctrl+Maj+E, ou le bouton **Export…** de la feuille de résultats) ne passe pas par la fenêtre **Export** : un sélecteur de fichier s'ouvre directement. Il propose quatre filtres : **CSV**, **Tab-delimited text** (.txt), **XML** et **HTML (results)**, avec le nom « export.csv » par défaut. Le format est déterminé par l'**extension** que vous donnez au fichier (tapez-la dans le nom).
+Sur une **table de données** ou une feuille de **résultats**, **Fichier › Exporter › Cette feuille…** (Ctrl+Maj+E, ou le bouton **Exporter…** de la feuille de résultats) ne passe pas par la fenêtre **Exporter** : un sélecteur de fichier s'ouvre directement. Il propose quatre filtres : **CSV**, **Tab-delimited text** (.txt), **XML** et **HTML (results)**, avec le nom « export.csv » par défaut. Le format est déterminé par l'**extension** que vous donnez au fichier (tapez-la dans le nom).
 
 | Extension | Table de données | Résultats |
 |---|---|---|
@@ -231,10 +231,10 @@ Sur une **table de données** ou une feuille de **résultats**, **File › Expor
 - une ligne par ligne utilisée de la table ;
 - les nombres écrits avec leur précision complète (et non avec le nombre de décimales affiché), avec le point comme séparateur décimal ;
 - les cellules vides laissées vides ;
-- les valeurs **exclues** suivies d'un astérisque (« 12.5* »), ce qui permet de les ré-importer comme exclues (case **Values followed by an asterisk (12*) are imported as excluded** de la fenêtre **Import**) ;
+- les valeurs **exclues** suivies d'un astérisque (« 12.5* »), ce qui permet de les ré-importer comme exclues (case **Values followed by an asterisk (12*) are imported as excluded** de la fenêtre **Importer**) ;
 - les textes entre guillemets quand ils contiennent le séparateur, un guillemet ou un retour à la ligne.
 
-Lorsque **Preferences › Saving and Printing › Decimal separator (copy and export)** utilise la virgule décimale (automatiquement sur un système francophone/européen, ou forcé sur **Comma**), les nombres d'une table ou de résultats s'écrivent avec la virgule décimale, et le fichier CSV utilise alors le **point-virgule** comme séparateur (la convention des tableurs en français) ; le fichier texte reste tabulé.
+Lorsque **Préférences › Enregistrement et impression › Séparateur décimal (copie et export)** utilise la virgule décimale (automatiquement sur un système francophone/européen, ou forcé sur **Comma**), les nombres d'une table ou de résultats s'écrivent avec la virgule décimale, et le fichier CSV utilise alors le **point-virgule** comme séparateur (la convention des tableurs en français) ; le fichier texte reste tabulé.
 
 **Résultats en CSV ou en texte.** Chaque onglet de résultats est écrit l'un après l'autre : une ligne avec le nom de l'onglet, une ligne de titres de colonnes (première cellule vide), les lignes de l'onglet avec leur libellé en première colonne, puis une ligne vide. Les nombres sont ceux **affichés**, avec le nombre de chiffres et le style de P réglés dans la feuille (voir « Le format des nombres » au chapitre « Layouts, résultats et feuilles de notes »).
 
@@ -244,31 +244,31 @@ Lorsque **Preferences › Saving and Printing › Decimal separator (copy and ex
 
 ### Exporter une table en fichier d'échange XML
 
-L'extension **.xml** sur une table de données écrit un fichier d'échange XML qui contient cette table (avec sa feuille de notes liée, le cas échéant) ; Variance lit les fichiers .pzfx mais ne les écrit pas. Pour exporter **toutes les tables du projet** en XML, utilisez un script : `ExportTable fichier.xml All` (voir « Les scripts »). Les analyses, les graphes, les layouts, les notes autocollantes, les fichiers joints, les équations personnalisées et les liens ne sont pas conservés dans ce format : **Tools › Check the XML Export…** les énumère pour le projet ouvert (« Everything in this project can be exported to the XML exchange format. » si rien ne se perd).
+L'extension **.xml** sur une table de données écrit un fichier d'échange XML qui contient cette table (avec sa feuille de notes liée, le cas échéant) ; Variance lit les fichiers .pzfx mais ne les écrit pas. Pour exporter **toutes les tables du projet** en XML, utilisez un script : `ExportTable fichier.xml All` (voir « Les scripts »). Les analyses, les graphes, les layouts, les notes autocollantes, les fichiers joints, les équations personnalisées et les liens ne sont pas conservés dans ce format : **Outils › Vérifier l’export XML…** les énumère pour le projet ouvert (« Everything in this project can be exported to the XML exchange format. » si rien ne se perd).
 
 ### Exporter une feuille de notes
 
-Sur une feuille de notes, **File › Export › This Sheet…** ouvre un sélecteur avec trois filtres : texte avec sections `<Info>` et `<Notes>` (.txt, relisible par **Import Text…** et par la page **Notes** de la fenêtre **Import**), **PDF** et document **Word** (.docx). Voir « Importer des notes » au chapitre « Layouts, résultats et feuilles de notes ».
+Sur une feuille de notes, **Fichier › Exporter › Cette feuille…** ouvre un sélecteur avec trois filtres : texte avec sections `<Info>` et `<Notes>` (.txt, relisible par **Importer du texte…** et par la page **Notes** de la fenêtre **Importer**), **PDF** et document **Word** (.docx). Voir « Importer des notes » au chapitre « Layouts, résultats et feuilles de notes ».
 
 ### Obtenir un PDF d'une table ou de résultats
 
-L'interface n'exporte pas une table de données ou des résultats en PDF par **Export…** : pour obtenir une version PDF mise en page, utilisez **File › Print to PDF…** (voir « Imprimer et créer un PDF »), ou la commande `variance-cli export` (voir « L'outil en ligne de commande : variance-cli »), qui accepte toutes les feuilles.
+L'interface n'exporte pas une table de données ou des résultats en PDF par **Exporter…** : pour obtenir une version PDF mise en page, utilisez **Fichier › Imprimer en PDF…** (voir « Imprimer et créer un PDF »), ou la commande `variance-cli export` (voir « L'outil en ligne de commande : variance-cli »), qui accepte toutes les feuilles.
 
 ---
 
 ## Vérifier un résultat dans R
 
-Un relecteur, un co-auteur ou vous-même pouvez vouloir confirmer un résultat avec un autre logiciel. Le bouton **Check in R…** de la feuille de résultats exporte tout ce qu'il faut pour refaire l'analyse dans R, le logiciel libre de statistiques : les données analysées et un script commenté qui refait le calcul avec les mêmes options, puis met chaque résultat de R à côté de celui de Variance. Il n'est pas nécessaire de connaître R : le script s'exécute tel quel et chaque étape y est expliquée.
+Un relecteur, un co-auteur ou vous-même pouvez vouloir confirmer un résultat avec un autre logiciel. Le bouton **Vérifier dans R…** de la feuille de résultats exporte tout ce qu'il faut pour refaire l'analyse dans R, le logiciel libre de statistiques : les données analysées et un script commenté qui refait le calcul avec les mêmes options, puis met chaque résultat de R à côté de celui de Variance. Il n'est pas nécessaire de connaître R : le script s'exécute tel quel et chaque étape y est expliquée.
 
 ### Exporter le script et les données
 
 1. Ouvrez la feuille de résultats à vérifier.
-2. Cliquez sur **Check in R…**, dans la barre de titre de la feuille, à droite d'**Export…**.
-3. Dans la fenêtre, **Script language** permet de choisir la langue des commentaires. L'anglais est sélectionné par défaut et Variance mémorise votre choix. Pour exporter les fichiers, cliquez sur **Save script & data…**, choisissez le dossier et le nom, puis validez.
+2. Cliquez sur **Vérifier dans R…**, dans la barre de titre de la feuille, à droite d'**Exporter…**.
+3. Dans la fenêtre, **Script language** *(Langue du script)* choisit la langue des commentaires (anglais par défaut ; Variance mémorise votre choix). Trois modes sont proposés : **Run in R now** *(Exécuter dans R maintenant)* (détecte R localement, lance le script en arrière-plan et affiche le tableau comparatif dans Variance), **Open in R / RStudio** *(Ouvrir dans R / RStudio)* (écrit les fichiers dans un dossier temporaire et ouvre le script `.R` dans votre éditeur R) ou **Save script & data…** *(Enregistrer script & données…)* (enregistre le script `.R` et le `.csv` dans le dossier de votre choix).
 
 Variance écrit le **script** (`.R`) et le **fichier de données** de même nom avec l'extension `.csv`. Les libellés des résultats correspondent à ceux de l'interface. Après la comparaison, le script utilise `sessionInfo()` pour indiquer la version de R et celles des paquets chargés pendant l'exécution. Si vous lancez le script depuis Variance, ces informations apparaissent dans l'onglet **R output**.
 
-Si l'analyse ou l'une de ses options n'est pas couverte, une fenêtre **Check in R** le dit avant tout choix de fichier, par exemple « The R export does not cover this analysis yet (ROC Curve). », suivi de la liste des analyses couvertes (voir plus bas).
+Si la feuille de résultats est verrouillée ou utilise une option non exportable, Variance affiche une explication claire avant tout enregistrement.
 
 ### Le fichier de données
 
@@ -277,7 +277,7 @@ Le fichier contient les valeurs **telles que l'analyse les a utilisées** :
 - seulement les jeux de données analysés (pour une comparaison de deux groupes, les deux colonnes A et B comparées) ;
 - les valeurs **exclues** n'y figurent pas (cellules vides) ;
 - les nombres écrits avec toute leur précision, pour que R calcule sur exactement les mêmes valeurs ;
-- encodage UTF-8 avec une marque d'ordre des octets, pour que les tableurs affichent correctement les accents ; lorsque **Preferences › Saving and Printing › Decimal separator (copy and export)** utilise la virgule décimale, les nombres prennent la virgule et le point-virgule comme séparateur (le script lit alors le fichier avec `read.csv2`).
+- encodage UTF-8 avec une marque d'ordre des octets, pour que les tableurs affichent correctement les accents ; lorsque **Préférences › Enregistrement et impression › Séparateur décimal (copie et export)** utilise la virgule décimale, les nombres prennent la virgule et le point-virgule comme séparateur (le script lit alors le fichier avec `read.csv2`).
 
 Sa disposition dépend du type de table :
 
@@ -339,18 +339,48 @@ Les tests automatisés de Variance exportent des centaines d'analyses générée
 
 ---
 
+## Vérifier un résultat dans Python
+
+Si vous ou un collaborateur préférez Python à R, le bouton **Vérifier dans Python…** des feuilles de résultats prises en charge exporte les données analysées (`.csv`) et un script Python autonome commenté (`.py`) utilisant **NumPy** et **SciPy**, qui refait l'analyse avec les mêmes options et compare chaque résultat à celui de Variance.
+
+### Exécuter ou exporter le script
+
+1. Ouvrez une feuille de résultats prise en charge et cliquez sur **Vérifier dans Python…** dans sa barre de titre (à côté de **Vérifier dans R…**).
+2. Choisissez **Script language** *(Langue du script)* (anglais ou français) pour les commentaires du script `.py`.
+3. Choisissez l'un des trois modes :
+   - **Run in Python now** *(Exécuter dans Python maintenant)* : détecte automatiquement votre interpréteur Python 3 (`VARIANCE_PYTHON`, `PATH` ou dossiers système standards), exécute le script en arrière-plan et affiche directement dans Variance le tableau **Comparison**, la sortie brute **Python output** et le verdict d'accord ;
+   - **Open in editor** *(Ouvrir dans l'éditeur)* : écrit le script `.py` et le `.csv` associé dans un dossier temporaire et ouvre le script dans votre éditeur par défaut ;
+   - **Save script & data…** *(Enregistrer script & données…)* : enregistre les deux fichiers dans le dossier de votre choix pour l'archivage ou le matériel supplémentaire d'une publication.
+
+L'exécution du script requiert **Python 3** avec **NumPy** et **SciPy** 1.9 ou plus récent (`pip install numpy scipy`) ; avec un SciPy plus ancien, le script s'arrête aussitôt en le signalant. En fin d'exécution, le script affiche les versions de Python, NumPy et SciPy en plus du tableau de comparaison.
+
+### Ce qui est couvert
+
+**Vérifier dans Python…** couvre **l'ensemble des 49 analyses** de Variance :
+
+- **Décrire et explorer** : statistiques descriptives, tests de normalité, statistiques par ligne, distribution de fréquences, effectifs observés vs attendus, lissage / dérivée / intégrale, détection des valeurs aberrantes (ROUT et Grubbs), aire sous la courbe, analyse en composantes principales (ACP), classification hiérarchique, *k*-moyennes ;
+- **Comparer des groupes** : comparaisons de deux groupes (test *t*, Welch, Mann-Whitney, *t* apparié, Wilcoxon), tests à un échantillon, ANOVA à un facteur (ordinaire, Welch/Brown-Forsythe, Kruskal-Wallis, mesures répétées, Friedman et comparaisons multiples), ANOVA à deux facteurs (ordinaire avec comparaisons multiples), ANOVA à trois facteurs (ordinaire et modèle mixte REML apparié), tests *t* ligne par ligne, liste de valeurs P (FDR), test *t* emboîté, ANOVA emboîtée, tables de contingence, test de McNemar, accord de Bland-Altman, courbe ROC ;
+- **Courbes, régression et survie** : corrélation (Pearson / Spearman), régression linéaire simple, régression linéaire multiple (MCO et Poisson), régression de Deming, régressions logistiques simple et multiple, régression de Cox (Efron/Breslow, indice C de Harrell, résidus de Schoenfeld), régression non linéaire et interpolation sur courbe étalon (équations intégrées et personnalisées explicites, implicites ou différentielles, intervalles de confiance asymptotiques ou par profil de vraisemblance), splines / LOWESS, tracé de fonction, courbes de survie (Kaplan-Meier, log-rank, Gehan-Breslow-Wilcoxon, rapports de risque) ;
+- **Traiter et simuler** : transformation (standard, pharmacologique et expressions personnalisées), transformation des concentrations (X), normalisation, ligne de base et calcul entre colonnes, fraction du total, réduction des lignes, transposition, extraction et réarrangement, filtrage et calcul de variables, simulation XY, simulation de groupes, simulation d'une table 2×2 et simulation Monte Carlo.
+
+> **Conseil** : quelques options spécialisées ne peuvent pas être reproduites fidèlement avec `NumPy` et `SciPy` seuls, notamment le modèle mixte (REML) des mesures répétées à un facteur, l'ANOVA à deux facteurs à mesures répétées, les données saisies en moyenne, SD et N (les scripts ont besoin des valeurs individuelles) et, en régression non linéaire, les ajustements robuste et de Poisson, la pondération `1/SD²` et l'élimination des valeurs aberrantes (ROUT). Dans ces cas, Variance renvoie un message clair orientant vers **Vérifier dans R…**. Les feuilles de résultats verrouillées doivent aussi être déverrouillées au préalable.
+
+Comme pour **Vérifier dans R…**, les tests d'intégration automatisés de Variance génèrent des milliers de cas aléatoires sur les 49 analyses (en français et en anglais, avec point ou virgule décimale), les exécutent dans Python (`NumPy`/`SciPy`) et vérifient la concordance de toutes les valeurs comparées.
+
+---
+
 ## Copier vers un autre logiciel : le bouton Copy
 
-Le groupe **Output** du ruban se termine par trois petits boutons : **Export to PowerPoint**, **Export to Word** et **Copy**. Le bouton **Copy** copie **toute la feuille** affichée dans le presse-papiers, quelle que soit la sélection :
+Le groupe **Sortie** du ruban se termine par trois petits boutons : **Export to PowerPoint**, **Export to Word** et **Copy**. Le bouton **Copy** copie **toute la feuille** affichée dans le presse-papiers, quelle que soit la sélection :
 
 - **graphe ou layout** : sous Windows, un métafichier vectoriel **Enhanced Metafile (EMF)** (préféré par Word, PowerPoint et les éditeurs vectoriels) et une image **PNG/bitmap à 300 dpi** (pour les navigateurs et logiciels matriciels) sont placés ensemble dans le presse-papiers ; sous macOS et Linux, une image à 300 dpi est copiée ;
 - **table de données** : le texte de toute la table, séparé par des tabulations, avec la ligne de titres (comme l'export en texte, valeurs exclues suivies d'un astérisque) ; collez-le dans un tableur ou un document ;
 - **résultats** : l'onglet affiché (page de résultats ou table de sortie), séparé par des tabulations ;
 - **feuille de notes** : les constantes (nom, tabulation, valeur) puis les notes.
 
-Pour le texte, la barre d'état confirme « Sheet copied to the clipboard: paste it in a spreadsheet or a document ». Le séparateur décimal suit **Preferences › Saving and Printing › Decimal separator (copy and export)** (réglage régional du système par défaut). Une feuille vide répond « Nothing to copy on this sheet ».
+Pour le texte, la barre d'état confirme « Sheet copied to the clipboard: paste it in a spreadsheet or a document ». Le séparateur décimal suit **Préférences › Enregistrement et impression › Séparateur décimal (copie et export)** (réglage régional du système par défaut). Une feuille vide répond « Nothing to copy on this sheet ».
 
-Ce bouton est différent de **Edit › Copy** (Ctrl+C), qui copie la **sélection** : les cellules sélectionnées d'une table (voir « Copier, couper et coller » au chapitre « Les tables de données »), l'onglet d'une feuille de résultats, ou, sur un graphe ou un layout, les **objets** sélectionnés (textes, formes, images…) pour les coller dans un autre graphe ou layout. Un graphe sélectionné sur un layout est copié comme image, et un graphe ou un layout sans objet sélectionné aussi.
+Ce bouton est différent de **Édition › Copier** (Ctrl+C), qui copie la **sélection** : les cellules sélectionnées d'une table (voir « Copier, couper et coller » au chapitre « Les tables de données »), l'onglet d'une feuille de résultats, ou, sur un graphe ou un layout, les **objets** sélectionnés (textes, formes, images…) pour les coller dans un autre graphe ou layout. Un graphe sélectionné sur un layout est copié comme image, et un graphe ou un layout sans objet sélectionné aussi.
 
 > **Attention** : l'image copiée est un instantané : si vous modifiez ensuite le graphe, l'image déjà collée ne change pas. Elle n'est pas liée au projet. Pour la refaire, gardez le projet.
 
@@ -358,9 +388,9 @@ Ce bouton est différent de **Edit › Copy** (Ctrl+C), qui copie la **sélectio
 
 ## Envoyer vers Word ou PowerPoint
 
-**File › Export › To Word** (Ctrl+Maj+W) et **File › Export › To PowerPoint** (Ctrl+Maj+P), ou les boutons du groupe **Output** du ruban, ouvrent la fenêtre d'options **Export to Word (.docx)** / **Export to PowerPoint (.pptx)**. Vous pouvez y choisir les feuilles incluses (feuille active, famille liée, sélection, tous les graphes et layouts, ou projet entier), le format des figures (**PNG** à 150/300/600 dpi avec fond transparent optionnel, ou **Vector EMF** pour Microsoft Office), et la mise en page (A4/Letter, portrait/paysage, largeur de figure, sauts de page, titres pour Word ; format 16:9/4:3, titres, lignes par diapositive pour PowerPoint).
+**Fichier › Exporter › Vers Word** (Ctrl+Maj+W) et **Fichier › Exporter › Vers PowerPoint** (Ctrl+Maj+P), ou les boutons du groupe **Sortie** du ruban, ouvrent la fenêtre d'options **Export to Word (.docx)** / **Export to PowerPoint (.pptx)**. Vous pouvez y choisir les feuilles incluses (feuille active, famille liée, sélection, tous les graphes et layouts, ou projet entier), le format des figures (**PNG** à 150/300/600 dpi avec fond transparent optionnel, ou **Vector EMF** pour Microsoft Office), et la mise en page (A4/Letter, portrait/paysage, largeur de figure, sauts de page, titres pour Word ; format 16:9/4:3, titres, lignes par diapositive pour PowerPoint).
 
-1. Choisissez **File › Export › To Word** (Ctrl+Maj+W) ou **To PowerPoint** (Ctrl+Maj+P).
+1. Choisissez **Fichier › Exporter › Vers Word** (Ctrl+Maj+W) ou **To PowerPoint** (Ctrl+Maj+P).
 2. Réglez les feuilles à inclure, le format des figures et les options de mise en page.
 3. Cliquez sur **Create & Open** pour créer un document temporaire et l'ouvrir immédiatement, ou sur **Save As…** pour enregistrer le fichier `.docx` ou `.pptx` à l'emplacement de votre choix.
 
@@ -370,7 +400,7 @@ Ce bouton est différent de **Edit › Copy** (Ctrl+C), qui copie la **sélectio
 |---|---|---|
 | Graphe, layout | une légende (le nom de la feuille) et l'image à 300 dpi ; une image plus large que la colonne de texte est réduite | une diapositive par image |
 | Table de données | une légende et la table entière (titres compris) en tableau Word modifiable | le tableau, réparti sur autant de diapositives que nécessaire |
-| Résultats | un tableau par onglet de résultats, précédé de « nom — onglet » | idem, sur plusieurs diapositives |
+| Résultats | un tableau par onglet de résultats, précédé de « nom - onglet » | idem, sur plusieurs diapositives |
 | Feuille de notes | la table des constantes, puis les notes avec leur mise en forme (gras, italique, liens…) | idem |
 
 Les documents sont des paquets Office Open XML standard, lisibles par Microsoft Office, LibreOffice et Google Docs. Ils ne sont pas liés au projet : ce sont des copies.
@@ -383,17 +413,17 @@ Les documents sont des paquets Office Open XML standard, lisibles par Microsoft 
 
 ## Envoyer par e-mail
 
-**File › Email** propose **Project**, **Linked Sheets** et **Sheet** ; le groupe **Output** du ruban a un bouton e-mail avec **Send the Sheet (PDF) by E-mail…** et **Send the Project by E-mail…** ; le menu **Linked sheets** a **Email**.
+**Fichier › Courriel** propose **Projet**, **Feuilles liées** et **Feuille active** ; le groupe **Sortie** du ruban a un bouton e-mail avec **Send the Sheet (PDF) by E-mail…** et **Send the Project by E-mail…** ; le menu **Feuilles liées** a **Courriel**.
 
-- **Sheet** : la feuille active (graphe, layout, table, résultats, feuille de notes), en **PDF** (mise en page comme à l'impression : voir « Imprimer et créer un PDF ») ;
-- **Linked sheets** : un projet réduit aux feuilles liées à la feuille active, au format **.var** ;
-- **Project** : une copie du projet entier, au format **.var**.
+- **Feuille active** : la feuille affichée (graphe, layout, table, résultats, feuille de notes), en **PDF** (mise en page comme à l'impression : voir « Imprimer et créer un PDF ») ;
+- **Feuilles liées** : un projet réduit aux feuilles liées à la feuille active, au format **.var** ;
+- **Projet** : une copie du projet entier, au format **.var**.
 
 Variance écrit le fichier dans le dossier temporaire (sous-dossier « Variance »), ouvre un **nouveau message** dans le programme de messagerie par défaut (objet = nom du fichier, texte « Please find attached … ») et **affiche le fichier dans l'explorateur de fichiers**, prêt à être glissé dans le message. La barre d'état dit « New message started: attach » suivi du chemin.
 
 > **Attention** : Variance ne peut pas joindre le fichier lui-même : un lien `mailto:` ne transporte pas de pièce jointe. Vous devez **glisser le fichier** de l'explorateur vers le message, ou l'attacher avec le bouton de pièce jointe de votre messagerie. Un message sans pièce jointe n'est pas une erreur de Variance : vérifiez avant d'envoyer. Si aucun programme de messagerie n'est défini, le système peut ne rien ouvrir ; le fichier reste alors dans le dossier temporaire.
 
-> **Conseil** : **Project** et **Linked sheets** envoient l'état courant du projet en mémoire, avec les modifications non enregistrées. Un projet contient aussi ses données : n'envoyez pas de données de patients par un canal non protégé.
+> **Conseil** : **Projet** et **Feuilles liées** envoient l'état courant du projet en mémoire, avec les modifications non enregistrées. Un projet contient aussi ses données : n'envoyez pas de données de patients par un canal non protégé.
 
 ---
 
@@ -401,7 +431,7 @@ Variance écrit le fichier dans le dossier temporaire (sous-dossier « Variance 
 
 ### La fenêtre Print
 
-**File › Print…** (Ctrl+P, ou le bouton d'impression du groupe **Output** du ruban) ouvre la fenêtre **Print**. **File › Print to PDF…** ouvre la même fenêtre avec **A PDF file** déjà choisi, et **Sheet › Linked Sheets › Print** la règle sur les feuilles liées.
+**Fichier › Imprimer…** (Ctrl+P, ou le bouton d'impression du groupe **Sortie** du ruban) ouvre la fenêtre **Imprimer**. **Fichier › Imprimer en PDF…** ouvre la même fenêtre avec **A PDF file** déjà choisi, et **Feuille › Feuilles liées › Imprimer** la règle sur les feuilles liées.
 
 **Print:** (quoi imprimer) :
 
@@ -418,7 +448,7 @@ Sous les choix, une ligne grisée donne « N sheet(s) » : le nombre de feuilles
 - **The printer** : le bouton d'action s'appelle **Print** ;
 - **A PDF file** : le bouton s'appelle **Save PDF…** ; il demande un nom de fichier (dossier d'export des préférences ; nom proposé : le nom de la feuille si une seule feuille est imprimée, sinon « Variance.pdf »). La barre d'état affiche « PDF saved: » suivi du chemin.
 
-Le bouton **Printer…** de la fenêtre (comme **File › Printer…** et le bouton de mise en page du groupe **Output** du ruban) ouvre les réglages d'imprimantes du système (sous Windows, la fenêtre des imprimantes). **Cancel** ferme.
+Le bouton **Printer…** de la fenêtre (comme **Fichier › Imprimante…** et le bouton de mise en page du groupe **Sortie** du ruban) ouvre les réglages d'imprimantes du système (sous Windows, la fenêtre des imprimantes). **Cancel** ferme.
 
 ### Ce qui est imprimé
 
@@ -437,7 +467,7 @@ Variance écrit le PDF dans le dossier temporaire, puis le confie au programme a
 
 > **Conseil** : pour voir ce que donnera l'impression sans gaspiller de papier, enregistrez un PDF et regardez-le.
 
-> **Conseil** : pour une figure de publication, préférez **File › Export › This Sheet…** (PDF vectoriel, sans en-tête ni numéro de page ajoutés). **Print** sert à relire ou à archiver.
+> **Conseil** : pour une figure de publication, préférez **Fichier › Exporter › Cette feuille…** (PDF vectoriel, sans en-tête ni numéro de page ajoutés). **Imprimer** sert à relire ou à archiver.
 
 ---
 
@@ -462,7 +492,7 @@ Les scripts sont des fichiers **.vrs** (l'extension .txt est aussi acceptée à 
 
 ### La fenêtre Script
 
-**Tools › Scripts › Script Editor…** ouvre la fenêtre **Script** (vide). **Tools › Scripts › Run a Script File…** choisit d'abord un fichier .vrs ou .txt (dossier des scripts des préférences, **Preferences › Folders**, dossier **Scripts**) et l'ouvre dans la même fenêtre.
+**Outils › Scripts › Éditeur de scripts…** ouvre la fenêtre **Script** (vide). **Outils › Scripts › Exécuter un fichier script…** choisit d'abord un fichier .vrs ou .txt (dossier des scripts des préférences, **Préférences › Dossiers**, dossier **Scripts**) et l'ouvre dans la même fenêtre.
 
 Les boutons de la barre du haut :
 
@@ -470,21 +500,21 @@ Les boutons de la barre du haut :
 - **Open…** : charge un fichier de script dans l'éditeur.
 - **Save…** : enregistre le texte de l'éditeur dans un fichier **.vrs** (« script.vrs » proposé).
 - **Store in Project** : enregistre le texte de l'éditeur parmi les scripts du projet ; pour un script chargé depuis le projet, le bouton devient **Update in Project** (mise à jour de ce script) et **Store as New** en crée un nouveau (voir ci-dessous).
-- **Project scripts** : menu des scripts enregistrés dans le projet ; un clic sur un nom charge le script dans l'éditeur (avec ses cases d'exécution automatique) ; le bouton **✖** à côté le retire du projet.
+- **Scripts du projet** : menu des scripts enregistrés dans le projet ; un clic sur un nom charge le script dans l'éditeur (avec ses cases d'exécution automatique) ; le bouton **✖** à côté le retire du projet.
 - **Examples** : deux exemples à adapter, **Monte Carlo simulation** et **Repeatedly import files**.
 
 Sous les boutons, la ligne « When stored in the project, run automatically: » offre les cases **when the project opens** et **when it closes**, puis l'éditeur de texte à chasse fixe.
 
 ### Scripts enregistrés dans le projet
 
-**Store in Project** copie le texte de l'éditeur dans le projet, sous le nom « Script 1 », « Script 2 »… (le premier numéro libre), avec l'état des deux cases au moment du clic. Les scripts voyagent avec le fichier .var. Pour **modifier** un script enregistré : menu **Project scripts**, cliquez son nom (il se charge dans l'éditeur, avec ses cases), modifiez-le, puis cliquez **Update in Project** : le script est remplacé sous le même nom. **Store as New** l'enregistre au contraire comme un nouveau script ; **✖** retire un script du projet ; on ne peut pas renommer un script. Enregistrez ensuite le projet (Ctrl+S).
+**Store in Project** copie le texte de l'éditeur dans le projet, sous le nom « Script 1 », « Script 2 »… (le premier numéro libre), avec l'état des deux cases au moment du clic. Les scripts voyagent avec le fichier .var. Pour **modifier** un script enregistré : menu **Scripts du projet**, cliquez son nom (il se charge dans l'éditeur, avec ses cases), modifiez-le, puis cliquez **Update in Project** : le script est remplacé sous le même nom. **Store as New** l'enregistre au contraire comme un nouveau script ; **✖** retire un script du projet ; on ne peut pas renommer un script. Enregistrez ensuite le projet (Ctrl+S).
 
-**Exécution automatique.** À l'ouverture d'un projet qui contient des scripts marqués **when the project opens** ou **when it closes**, Variance demande d'abord la permission (fenêtre **Project scripts** : « This project contains scripts that run automatically when it is opened or closed. A script can modify the project and write files. Allow these scripts to run? »).
+**Exécution automatique.** À l'ouverture d'un projet qui contient des scripts marqués **when the project opens** ou **when it closes**, Variance demande d'abord la permission (fenêtre **Scripts du projet** : « This project contains scripts that run automatically when it is opened or closed. A script can modify the project and write files. Allow these scripts to run? »).
 
 - **Yes** : les scripts « à l'ouverture » s'exécutent tout de suite, dans l'ordre où ils ont été enregistrés, depuis le dossier du projet ; un script qui échoue n'empêche pas les suivants ; la barre d'état affiche « Project scripts: » suivi de la dernière ligne du journal. Les scripts « à la fermeture » s'exécuteront quand vous fermerez le projet (ou quitterez Variance).
 - **Cancel** : le projet s'ouvre sans exécuter aucun script, ni à l'ouverture ni à la fermeture.
 
-> **Attention** : un script peut modifier le projet, écrire des fichiers sur le disque, en lire, et lancer l'impression. N'acceptez jamais d'exécuter les scripts d'un projet reçu d'une source que vous ne connaissez pas. En cas de doute, répondez **Cancel**, ouvrez la fenêtre **Script** (**Tools › Scripts › Script Editor…**), puis le menu **Project scripts** : vous pouvez lire chaque script avant de décider.
+> **Attention** : un script peut modifier le projet, écrire des fichiers sur le disque, en lire, et lancer l'impression. N'acceptez jamais d'exécuter les scripts d'un projet reçu d'une source que vous ne connaissez pas. En cas de doute, répondez **Cancel**, ouvrez la fenêtre **Script** (**Outils › Scripts › Éditeur de scripts…**), puis le menu **Scripts du projet** : vous pouvez lire chaque script avant de décider.
 
 > **Attention** : un script enregistré avec **when it closes** dans un projet que vous n'avez pas ouvert (par exemple dans une session où vous venez de le créer) ne s'exécute pas à la fermeture de cette session : la permission est demandée à l'ouverture. Fermez et rouvrez le projet.
 
@@ -542,9 +572,9 @@ Les arguments entre crochets sont facultatifs.
 | Commande | Effet |
 |---|---|
 | `ExportPDF fichier`, `ExportSVG`, `ExportEPS`, `ExportPNG`, `ExportTIF`, `ExportJPG`, `ExportBMP` | exporte le graphe ou le layout actif. `ExportPNG fichier [, dpi]` (idem pour `ExportTIF`, `ExportJPG`, `ExportBMP`) : résolution en dpi, 300 par défaut ; ignorée pour les formats vectoriels. Si le nom n'a pas d'extension, celle du format est ajoutée ; pour `ExportSVG`, l'extension est toujours .svg |
-| `ExportEMF`, `ExportWMF` | exportent le graphe actif en EMF ou en WMF, comme la fenêtre **Export** |
+| `ExportEMF`, `ExportWMF` | exportent le graphe actif en EMF ou en WMF, comme la fenêtre **Exporter** |
 | `ExportAllPDF fichier` | exporte **chaque graphe** (pas les layouts) en PDF, dans le dossier de `fichier`, sous les noms « nom_01.pdf », « nom_02.pdf »… où *nom* est le nom de `fichier` sans extension |
-| `ExportTable fichier [All]` | exporte la table de données ou les résultats actifs ; le format dépend de l'extension (csv, txt ou xml pour une table ; csv, txt ou html pour des résultats), comme pour **File › Export › This Sheet…** ; avec `All`, écrit **toutes les tables du projet** dans un fichier d'échange XML |
+| `ExportTable fichier [All]` | exporte la table de données ou les résultats actifs ; le format dépend de l'extension (csv, txt ou xml pour une table ; csv, txt ou html pour des résultats), comme pour **Fichier › Exporter › Cette feuille…** ; avec `All`, écrit **toutes les tables du projet** dans un fichier d'échange XML |
 | `Print` | imprime la feuille active (imprimante par défaut, voir « Imprimer et créer un PDF ») |
 | `SendToWord`, `SendToPP` | crée et ouvre un document Word ou PowerPoint avec la feuille active |
 
@@ -642,7 +672,7 @@ Next
 
 ### Exemple 4 : un script enregistré dans le projet
 
-Pour qu'un projet exporte automatiquement sa figure principale à la fermeture, ouvrez **Tools › Scripts › Script Editor…**, tapez :
+Pour qu'un projet exporte automatiquement sa figure principale à la fermeture, ouvrez **Outils › Scripts › Éditeur de scripts…**, tapez :
 
 ```
 GoTo L 1
@@ -653,7 +683,7 @@ cochez **when it closes**, cliquez **Store in Project**, puis enregistrez le pro
 
 ### Conseils et pièges des scripts
 
-- **Testez sur une copie.** Enregistrez le projet (Ctrl+S) avant de lancer un script qui modifie des tables, ou travaillez sur une copie (**File › Save Other › Copy of the Project…**).
+- **Testez sur une copie.** Enregistrez le projet (Ctrl+S) avant de lancer un script qui modifie des tables, ou travaillez sur une copie (**Fichier › Autres enregistrements › Copie du projet…**).
 - **Commencez petit.** Lancez une boucle de 3 itérations avant celle de 300, et lisez le **Log**.
 - **Les numéros de feuilles changent.** `GoTo D 1` désigne la première table dans l'ordre du navigateur ; si vous avez ajouté, supprimé ou déplacé des feuilles, le script agit sur une autre. Préférez le **nom** de la feuille quand il est stable : `GoTo R "Table 1 – Two-Group Comparisons"` (guillemets si le nom contient des espaces).
 - **`Import` écrase.** Placez `ClearTable` avant `Import` quand les fichiers n'ont pas tous le même nombre de lignes, sinon les valeurs en trop du fichier précédent restent.
@@ -674,7 +704,7 @@ Syntaxe générale : `variance-cli commande arguments`. Les noms de fichiers et 
 | `recalc projet [--save]` | recalcule toutes les analyses ; avertit sur la sortie d'erreur pour chaque analyse en échec ; avec `--save`, enregistre le projet **sous le même nom** (il est écrasé) |
 | `run script.vrs [--project projet] [--save sortie.var]` | exécute un script ; sans `--project`, part d'un projet vide ; avec `--save`, enregistre le projet résultant (le script peut aussi appeler `Save`). Affiche le journal du script, puis « N command(s) executed » |
 | `export projet feuille sortie [--format fmt] [--dpi n]` | exporte un graphe ou un layout (par son nom, sans tenir compte des majuscules) ; avec `all` à la place de la feuille, exporte **tous** les graphes puis tous les layouts dans le **dossier** `sortie` (créé si besoin), sous les noms « nom_numéro.ext » |
-| `table projet feuille sortie` | exporte une table de données ou des résultats ; format déterminé par l'extension (csv, txt, xml, html), comme **File › Export › This Sheet…** |
+| `table projet feuille sortie` | exporte une table de données ou des résultats ; format déterminé par l'extension (csv, txt, xml, html), comme **Fichier › Exporter › Cette feuille…** |
 | `convert entrée sortie.var` | convertit un fichier d’échange .pzfx / .xml, les tables prises en charge d’un fichier .prism ou un autre projet en projet .var |
 | `demo dossier [--format fmt] [--dpi n]` | crée le projet de démonstration (« demo.var ») et exporte ses graphes (PNG à 150 dpi par défaut) |
 | `analyses` | liste les analyses disponibles (par famille, avec leur identifiant) |
@@ -701,7 +731,7 @@ Pour traiter tous les projets d'un dossier, sous PowerShell :
 Get-ChildItem *.var | ForEach-Object { variance-cli export $_.Name all "figures_$($_.BaseName)" --format pdf }
 ```
 
-> **Attention** : `variance-cli` n'offre pas le choix du modèle de couleur, de la transparence ni de la compression TIFF : il exporte toujours en RVB, fond opaque, TIFF compressé en LZW. Pour ces options, utilisez la fenêtre **Export** de l'application.
+> **Attention** : `variance-cli` n'offre pas le choix du modèle de couleur, de la transparence ni de la compression TIFF : il exporte toujours en RVB, fond opaque, TIFF compressé en LZW. Pour ces options, utilisez la fenêtre **Exporter** de l'application.
 
 > **Attention** : `recalc --save` écrase le projet d'origine. Travaillez sur une copie si vous voulez garder l'ancien fichier. Pour `run`, les chemins relatifs du script partent du dossier du **fichier de script**, pas du dossier courant du terminal.
 
@@ -723,15 +753,15 @@ Get-ChildItem *.var | ForEach-Object { variance-cli export $_.Name all "figures_
 - **Rien n'est imprimé.** Créez un PDF puis imprimez-le depuis votre lecteur de PDF.
 - **Un script qui s'arrête avec « line N ».** Lisez le numéro de ligne et la commande ; vérifiez le nom de la section (D, I, R, G, L) et que la feuille existe.
 - **Des résultats d'une boucle qui manquent.** `EndTable` avant `CloseOutput`.
-- **Des fichiers EMF et WMF demandés dans un script.** Ils ne sont pas disponibles par script (un SVG est écrit à la place) : exportez-les depuis la fenêtre **Export**.
+- **Des fichiers EMF et WMF demandés dans un script.** Ils ne sont pas disponibles par script (un SVG est écrit à la place) : exportez-les depuis la fenêtre **Exporter**.
 
 ---
 
 ## Pour aller plus loin
 
 - Chapitre « Premiers pas » : enregistrer le projet, les modèles, la sauvegarde automatique ; le parcours complet « deux groupes, de la table au PDF » (étapes 6 à 8).
-- Chapitre « L'interface » : le menu **File**, le sous-menu **Sheet › Linked Sheets**, le groupe **Output** du ruban, les préférences **Saving and Printing** et **Folders**.
-- Chapitre « Les tables de données » : le collage direct, **Paste Special**, l'exclusion de valeurs, les types de tables que l'import remplit.
+- Chapitre « L'interface » : le menu **Fichier**, le sous-menu **Feuille › Feuilles liées**, le groupe **Sortie** du ruban, les préférences **Enregistrement et impression** et **Dossiers**.
+- Chapitre « Les tables de données » : le collage direct, **Collage spécial**, l'exclusion de valeurs, les types de tables que l'import remplit.
 - Chapitre « Les graphes » : régler la taille, les polices et les couleurs d'un graphe avant de l'exporter.
 - Chapitre « Layouts, résultats et feuilles de notes » : assembler les figures, le format de page, l'export des notes, les feuilles liées.
 - Chapitre « Simulate » : ce que fait la simulation que `Regenerate` répète par script.

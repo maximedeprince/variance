@@ -469,7 +469,7 @@ pub fn check_pairs(s: &mut Script, p: &PairsCheck<'_>) {
             continue;
         }
         let at = |col: &str| format!("{}[{}, {}]", p.frame, rstr(&r.label), rstr(col));
-        let label = |q: &str| format!("{}{} — {q}", p.prefix, r.label);
+        let label = |q: &str| format!("{}{} - {q}", p.prefix, r.label);
         s.check(label("mean diff."), at("diff"), cell(Some(r), 0));
         if p.ci {
             let (lo, hi) = interval(Some(r), 1);
@@ -524,7 +524,7 @@ fn check_pairs_mixed(s: &mut Script, p: &PairsCheck<'_>) {
             continue;
         }
         let at = |col: &str| format!("{}[{}, {}]", p.frame, rstr(&r.label), rstr(col));
-        let label = |q: &str| format!("{}{} — {q}", p.prefix, r.label);
+        let label = |q: &str| format!("{}{} - {q}", p.prefix, r.label);
         s.check(label("mean diff."), at("diff"), cell(Some(r), 0));
         if p.ci {
             let (lo, hi) = interval(Some(r), 1);

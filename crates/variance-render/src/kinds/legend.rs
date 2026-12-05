@@ -28,6 +28,7 @@ fn legend_entries_in_order(ctx: &Ctx<'_>) -> Vec<LegendEntry> {
         return transposed_entries(ctx);
     }
     match spec.kind {
+        GraphKind::NestedSuperPlot => superplot_entries(ctx),
         k if is_column(k) => Vec::new(),
         GraphKind::Pie | GraphKind::Donut | GraphKind::PartsStacked | GraphKind::DotMatrix => (0
             ..t.used_rows())
@@ -65,6 +66,46 @@ fn legend_entries_in_order(ctx: &Ctx<'_>) -> Vec<LegendEntry> {
             .map(|(i, d)| dataset_entry(ctx, i, d))
             .collect(),
     }
+}
+
+/// Legend entries for a `SuperPlot`: one color + shape entry per biological replicate subcolumn.
+fn superplot_entries(ctx: &Ctx<'_>) -> Vec<LegendEntry> {
+    let mut n_sub = 0usize;
+    for d in ctx.spec.datasets.iter().filter(|d| d.visible) {
+        if let Some(ds) = ctx.table_of(d).datasets.get(d.dataset) {
+            n_sub = n_sub.max(ds.subcolumns.len());
+        }
+    }
+    if n_sub <= 1 {
+        return Vec::new();
+    }
+    let first_ds = ctx
+        .spec
+        .datasets
+        .iter()
+        .find(|d| d.visible)
+        .and_then(|d| ctx.table_of(d).datasets.get(d.dataset));
+    (0..n_sub)
+        .map(|sub| {
+            let label = first_ds
+                .and_then(|ds| ds.subcolumn_titles.get(sub))
+                .map(|s| s.trim())
+                .filter(|s| !s.is_empty())
+                .map_or_else(|| format!("Replicate {}", sub + 1), ToString::to_string);
+            let shape =
+                super::column::SUPERPLOT_SHAPES[sub % super::column::SUPERPLOT_SHAPES.len()];
+            LegendEntry {
+                label,
+                color: ctx.scheme.color(sub),
+                symbol: Some(shape),
+                line: false,
+                tag: Tag::Legend,
+                filled: true,
+                border: Some((Color::BLACK, 0.9)),
+                line_style: None,
+            }
+        })
+        .collect()
 }
 
 /// Transposed grouped graphs: one entry per row of the table.

@@ -5,11 +5,11 @@
 //!
 //! | Section | Content |
 //! |---|---|
-//! | Data tables | [`DataTable`] — eight table types (XY, Column, Grouped, Contingency, Survival, Parts of whole, Multiple variables, Nested) |
-//! | Info | [`InfoSheet`] — named constants and notes |
-//! | Results | [`ResultsSheet`] — an analysis, its parameters and its [`ResultBook`] |
-//! | Graphs | [`GraphSpec`] — what is plotted and how it is formatted |
-//! | Layouts | [`LayoutSpec`] — pages arranging several graphs |
+//! | Data tables | [`DataTable`]: eight table types (XY, Column, Grouped, Contingency, Survival, Parts of whole, Multiple variables, Nested) |
+//! | Info | [`InfoSheet`]: named constants and notes |
+//! | Results | [`ResultsSheet`]: an analysis, its parameters and its [`ResultBook`] |
+//! | Graphs | [`GraphSpec`]: what is plotted and how it is formatted |
+//! | Layouts | [`LayoutSpec`]: pages arranging several graphs |
 //!
 //! Sheets reference each other by [`SheetId`] (analysis input, graph source, layout
 //! items); connected sheets form a *family*. The crate has no knowledge of statistics or
@@ -47,6 +47,12 @@ pub const APP_NAME: &str = "Variance";
 
 /// Application version (from Cargo).
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// Zenodo Concept DOI representing all versions of Variance (always resolves to the latest release).
+pub const CONCEPT_DOI: &str = "10.5281/zenodo.24693963";
+
+/// Permanent URL of Variance's Zenodo Concept DOI.
+pub const CONCEPT_DOI_URL: &str = "https://doi.org/10.5281/zenodo.24693963";
 
 /// Maximum number of data tables in a project.
 pub const MAX_DATA_TABLES: usize = 100;

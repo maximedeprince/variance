@@ -21,6 +21,7 @@ functions and operators.
 | `parser` | Tokens, then a recursive-descent parser building the syntax tree (`ast`) |
 | `program` | Compilation: names become slots of a flat array (inputs, parameters, locals); `Program` and `Equation` |
 | `eval` | Evaluation of the compiled tree at given slot values |
+| `rcode`, `pycode` | Translation of compiled `Program` / `Equation` models (explicit, implicit, and ODE) into standalone R and Python (`NumPy` / `SciPy`) functions for `variance-rexport` and `variance-pyexport` |
 
 `Equation` implements the `Model` trait of `variance-stats::nonlin`, so that the
 nonlinear regression fits any equation of the language.

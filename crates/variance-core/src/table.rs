@@ -116,7 +116,7 @@ impl PointFormat {
     }
 }
 
-/// Gives the points `cells` — `(data set, row)` pairs — the settings of `look`; a look
+/// Gives the points `cells` (`(data set, row)` pairs) the settings of `look`; a look
 /// without any setting reverts them to the format of their data set.
 pub fn set_point_formats(
     list: &mut Vec<PointFormat>,

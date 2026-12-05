@@ -1,0 +1,124 @@
+# Independent verification of Variance's Check in Python exports (variance-pyexport)
+# against NumPy and SciPy across all 49 analyses (see validation/PYTHON_REPORT.md).
+# Kept separate from validation.yml (the 49-analysis R / NIST StRD differential oracle).
+name: Verification against Python
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/variance-stats/**"
+      - "crates/variance-expr/**"
+      - "crates/variance-core/**"
+      - "crates/variance-analysis/**"
+      - "crates/variance-pyexport/**"
+      - "crates/variance-validate/**"
+      - "validation/python/**"
+      - ".github/workflows/python-verification.yml"
+  pull_request:
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/variance-stats/**"
+      - "crates/variance-expr/**"
+      - "crates/variance-core/**"
+      - "crates/variance-analysis/**"
+      - "crates/variance-pyexport/**"
+      - "crates/variance-validate/**"
+      - "validation/python/**"
+      - ".github/workflows/python-verification.yml"
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Target number of generated cases across all 49 analyses"
+        required: false
+        default: "3000"
+      seed:
+        description: "RNG seed for generated cases"
+        required: false
+        default: "2026"
+
+permissions: {}
+
+concurrency:
+  group: python-verification-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+env:
+  # Same compiler as CI (ci.yml), releases (release.yml), and R validation (validation.yml).
+  RUSTUP_TOOLCHAIN: "1.92.0"
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  RUST_BACKTRACE: short
+
+jobs:
+  verify-python:
+    name: Variance compared with Python (NumPy / SciPy)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master, 2026-11-15
+        with:
+          toolchain: ${{ env.RUSTUP_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: python-verification
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Set up pinned NumPy / SciPy environment
+        shell: bash
+        run: |
+          venv="$RUNNER_TEMP/pyexport-venv"
+          if ! python3 -m venv "$venv"; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends python3-venv
+            python3 -m venv "$venv"
+          fi
+          "$venv/bin/python" -m pip install --upgrade pip
+          "$venv/bin/python" -m pip install --only-binary=:all: -r validation/python/requirements.txt
+          "$venv/bin/python" -c "import platform, numpy, scipy; print(f'Python {platform.python_version()}, NumPy {numpy.__version__}, SciPy {scipy.__version__}')"
+      - name: Run Python export verification
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+          INPUT_COUNT: ${{ inputs.count }}
+          INPUT_SEED: ${{ inputs.seed }}
+        run: |
+          venv="$RUNNER_TEMP/pyexport-venv"
+          report="target/pyexport-report/PYTHON_REPORT.md"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            count="${INPUT_COUNT:-3000}"
+            seed="${INPUT_SEED:-2026}"
+          elif [ "$EVENT_NAME" = "schedule" ]; then
+            count="3000"
+            seed="$((2026 + RUN_NUMBER))"
+          else
+            count="500"
+            seed="2026"
+          fi
+          echo "Running Check in Python verification (seed=$seed, count=$count)"
+          VARIANCE_PYTHON="$venv/bin/python" \
+          VARIANCE_PYEXPORT_SEED="$seed" \
+          VARIANCE_PYEXPORT_COUNT="$count" \
+          VARIANCE_PYEXPORT_REPORT="$report" \
+          cargo test --release --locked -p variance-pyexport --test py_scripts -- --nocapture
+          if [ -f "$report" ]; then
+            sed '/^## Tested Variants by Analysis$/,$d' "$report" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload Python verification report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: python-verification-report
+          path: target/pyexport-report/PYTHON_REPORT.md
+          if-no-files-found: ignore
+          retention-days: 14

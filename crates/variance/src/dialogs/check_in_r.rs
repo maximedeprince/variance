@@ -4,6 +4,7 @@
 
 use super::window;
 use crate::app::{App, clipboard_newlines, decimal_text};
+use crate::i18n::tr;
 use eframe::egui;
 use egui_extras::{Column, TableBuilder};
 use std::path::PathBuf;
@@ -81,7 +82,7 @@ impl CheckInRState {
         let (analysis_name, input_name) = match &sheet.content {
             SheetContent::Results(r) => {
                 let analysis = variance_engine::analysis::find(&r.analysis)
-                    .map_or_else(|| r.analysis.clone(), |d| d.name.to_string());
+                    .map_or_else(|| r.analysis.clone(), |d| tr(d.name).into_owned());
                 let input =
                     session.project.sheet(r.input).map_or_else(String::new, |s| s.name.clone());
                 (analysis, input)
@@ -121,8 +122,8 @@ impl CheckInRState {
     fn start_run(&mut self, ctx: &egui::Context, session: &Session) {
         let Some(rscript) = self.rscript.clone() else {
             self.phase = RunPhase::Failed(
-                "R (Rscript) was not found on this machine. Install R or set VARIANCE_RSCRIPT."
-                    .into(),
+                tr("R (Rscript) was not found on this machine. Install R or set VARIANCE_RSCRIPT.")
+                    .into_owned(),
             );
             return;
         };
@@ -137,7 +138,7 @@ impl CheckInRState {
         let repaint = ctx.clone();
         std::thread::spawn(move || {
             let result = run_r_script(&rscript, &script_path, &data_path)
-                .map_err(|e| format!("Could not start Rscript: {e}"));
+                .map_err(|e| crate::i18n::tr_args("Could not start Rscript: {}", &[&e]));
             let _ = tx.send(result);
             repaint.request_repaint();
         });
@@ -155,7 +156,8 @@ impl CheckInRState {
                     None
                 }
                 Err(mpsc::TryRecvError::Disconnected) => {
-                    Some(Err("The background R verification thread stopped unexpectedly.".into()))
+                    Some(Err(tr("The background R verification thread stopped unexpectedly.")
+                        .into_owned()))
                 }
             },
             _ => None,
@@ -227,28 +229,27 @@ fn header_bar(ui: &mut egui::Ui, st: &CheckInRState) {
             {
                 st.sheet_name.clone()
             } else {
-                format!("{} — {}", st.sheet_name, st.analysis_name)
+                format!("{} - {}", st.sheet_name, st.analysis_name)
             };
             ui.label(egui::RichText::new(heading).font(crate::theme::semibold(14.0)).color(p.text));
             if !st.input_name.is_empty() {
+                let data_line = format!("Analysed data: {}", st.input_name);
                 ui.label(
-                    egui::RichText::new(format!("Analysed data: {}", st.input_name))
-                        .size(12.0)
-                        .color(p.text_weak),
+                    egui::RichText::new(tr(&data_line).as_ref()).size(12.0).color(p.text_weak),
                 );
             }
         });
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let (label, color, tip) = match &st.rscript {
                 Some(path) => (
-                    format!("R detected: {}", rscript_label(path)),
+                    tr(&format!("R detected: {}", rscript_label(path))).into_owned(),
                     p.green,
                     path.display().to_string(),
                 ),
                 None => (
-                    "R not detected".to_string(),
+                    tr("R not detected").into_owned(),
                     p.warning,
-                    "Install R or set the VARIANCE_RSCRIPT environment variable".to_string(),
+                    tr("Install R or set the VARIANCE_RSCRIPT environment variable").into_owned(),
                 ),
             };
             egui::Frame::new()
@@ -276,31 +277,31 @@ fn action_bar(ctx: &egui::Context, ui: &mut egui::Ui, app: &mut App, st: &mut Ch
     };
     ui.horizontal_wrapped(|ui| {
         let run_resp = crate::theme::primary_button_enabled(ui, has_r && !running, run_label)
-            .on_hover_text(if has_r {
+            .on_hover_text(tr(if has_r {
                 "Write the script and CSV to a temporary folder, run Rscript in the background, \
                  and display the side-by-side comparison here"
             } else {
                 "R (Rscript) was not found on this machine"
-            });
+            }));
         if run_resp.clicked() {
             st.start_run(ctx, &app.session);
         }
 
         if crate::theme::secondary_button(ui, "Open in R / RStudio")
-            .on_hover_text(
+            .on_hover_text(tr(
                 "Write the script and CSV to a temporary folder and open the .R file with your \
                  default application (RStudio, R, VS Code…)",
-            )
+            ))
             .clicked()
         {
             open_in_external_app(app, st);
         }
 
         if crate::theme::secondary_button(ui, "Save script & data…")
-            .on_hover_text(
+            .on_hover_text(tr(
                 "Save the commented .R script and companion .csv file to a folder of your choice \
                  (for archiving or supplementary materials)",
-            )
+            ))
             .clicked()
         {
             save_script_and_data(app, st);
@@ -314,7 +315,7 @@ fn script_language(ui: &mut egui::Ui, app: &mut App, st: &mut CheckInRState) {
     let mut french = current_french;
     ui.add_enabled_ui(!matches!(st.phase, RunPhase::Running(_)), |ui| {
         ui.horizontal(|ui| {
-            ui.label("Script language");
+            ui.label(tr("Script language").as_ref());
             egui::ComboBox::from_id_salt("check_in_r_script_language")
                 .selected_text(if french { "Français" } else { "English" })
                 .show_ui(ui, |ui| {
@@ -346,18 +347,19 @@ fn open_in_external_app(app: &mut App, st: &mut CheckInRState) {
     match st.ensure_temp_files(&app.session) {
         Ok((script_path, data_path)) => match open_path(&script_path) {
             Ok(()) => {
-                let msg = format!(
+                let data_name =
+                    data_path.file_name().map_or_else(String::new, |n| n.to_string_lossy().into());
+                let msg = crate::i18n::tr_args(
                     "Opened {} (companion data: {}).",
-                    script_path.display(),
-                    data_path.file_name().map_or_else(String::new, |n| n.to_string_lossy().into())
+                    &[&script_path.display(), &data_name],
                 );
                 app.status(msg.clone());
                 st.feedback = Some(msg);
             }
             Err(e) => {
-                st.feedback = Some(format!(
-                    "Could not open {}: {e}. Use \"Save script & data…\" to open it manually.",
-                    script_path.display()
+                st.feedback = Some(crate::i18n::tr_args(
+                    "Could not open {}: {}. Use \"Save script & data…\" to open it manually.",
+                    &[&script_path.display(), &e],
                 ));
             }
         },
@@ -374,7 +376,8 @@ fn save_script_and_data(app: &mut App, st: &mut CheckInRState) {
     {
         match app.session.export_r(st.sheet, &p) {
             Ok(data) => {
-                let msg = format!("Saved {} and {}.", p.display(), data.display());
+                let msg =
+                    crate::i18n::tr_args("Saved {} and {}.", &[&p.display(), &data.display()]);
                 app.status(msg.clone());
                 st.feedback = Some(msg);
             }
@@ -393,12 +396,12 @@ fn missing_r_banner(ui: &mut egui::Ui) {
         .inner_margin(egui::Margin::symmetric(10, 8))
         .show(ui, |ui| {
             ui.label(
-                egui::RichText::new(
+                egui::RichText::new(tr(
                     "R (Rscript) was not found in PATH or standard installation folders. Install \
                      R from cran.r-project.org (or set the VARIANCE_RSCRIPT environment variable) \
                      to run checks directly here, or use \"Save script & data…\" to run the \
                      verification on another machine.",
-                )
+                ))
                 .size(12.0)
                 .color(p.text),
             );
@@ -412,17 +415,17 @@ fn content_area(ctx: &egui::Context, ui: &mut egui::Ui, app: &App, st: &mut Chec
             let p = crate::theme::ui_palette(ui);
             ui.horizontal(|ui| {
                 ui.label(
-                    egui::RichText::new(
+                    egui::RichText::new(tr(
                         "Preview of the R verification script (click \"Run in R now\" to compare \
                          every value automatically):",
-                    )
+                    ))
                     .size(12.0)
                     .color(p.text_weak),
                 );
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if crate::theme::secondary_button(ui, "Copy script").clicked() {
                         ctx.copy_text(clipboard_newlines(&st.script_preview));
-                        st.feedback = Some("R script copied to clipboard.".into());
+                        st.feedback = Some(tr("R script copied to clipboard.").into_owned());
                     }
                 });
             });
@@ -434,7 +437,7 @@ fn content_area(ctx: &egui::Context, ui: &mut egui::Ui, app: &App, st: &mut Chec
             ui.vertical_centered(|ui| {
                 ui.spinner();
                 ui.add_space(8.0);
-                ui.label("Running the independent verification script in R…");
+                ui.label(tr("Running the independent verification script in R…").as_ref());
             });
             ui.add_space(48.0);
         }
@@ -471,9 +474,10 @@ fn done_view(
     let mut feedback = verdict_banner(ctx, ui, run);
     ui.add_space(6.0);
     ui.horizontal(|ui| {
-        ui.selectable_value(tab, ViewTab::Comparison, format!("Comparison ({})", run.rows.len()));
-        ui.selectable_value(tab, ViewTab::Output, "R output");
-        ui.selectable_value(tab, ViewTab::Script, "R script");
+        let cmp_lbl = crate::i18n::tr_args("Comparison ({})", &[&run.rows.len()]);
+        ui.selectable_value(tab, ViewTab::Comparison, cmp_lbl);
+        ui.selectable_value(tab, ViewTab::Output, tr("R output").as_ref());
+        ui.selectable_value(tab, ViewTab::Script, tr("R script").as_ref());
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let copy_label = match *tab {
                 ViewTab::Comparison => "Copy table",
@@ -489,7 +493,12 @@ fn done_view(
                     ViewTab::Script => clipboard_newlines(script_preview),
                 };
                 ctx.copy_text(text);
-                feedback = Some(format!("{copy_label} copied to clipboard."));
+                let copied_what = match *tab {
+                    ViewTab::Comparison => "Table copied to clipboard.",
+                    ViewTab::Output => "Output copied to clipboard.",
+                    ViewTab::Script => "Script copied to clipboard.",
+                };
+                feedback = Some(tr(copied_what).into_owned());
             }
         });
     });
@@ -509,30 +518,39 @@ fn verdict_banner(ctx: &egui::Context, ui: &mut egui::Ui, run: &RCheckRun) -> Op
     let (stroke_color, title, detail) = if run.all_agree() {
         (
             p.green,
-            format!("R and Variance agree on every value compared ({} values).", run.rows.len()),
+            crate::i18n::tr_args(
+                "R and Variance agree on every value compared ({} values).",
+                &[&run.rows.len()],
+            ),
             None,
         )
     } else if !run.success {
-        let code = run.exit_code.map_or_else(String::new, |c| format!(" (exit code {c})"));
+        let code = run
+            .exit_code
+            .map_or_else(String::new, |c| crate::i18n::tr_args(" (exit code {})", &[&c]));
         let detail = run.missing_package.as_ref().map(|pkg| {
-            format!(
-                "This analysis requires the R package '{pkg}'. Install it once in R with: \
-                 install.packages(\"{pkg}\")"
+            crate::i18n::tr_args(
+                "This analysis requires the R package '{}'. Install it once in R with: \
+                 install.packages(\"{}\")",
+                &[pkg, pkg],
             )
         });
-        (p.red, format!("R stopped with an error{code}. See the \"R output\" tab."), detail)
+        (
+            p.red,
+            crate::i18n::tr_args("R stopped with an error{}. See the \"R output\" tab.", &[&code]),
+            detail,
+        )
     } else if run.disagreement_count() > 0 {
         (
             p.warning,
-            format!(
+            crate::i18n::tr_args(
                 "Warning: {} of {} compared value(s) differed (rows marked NO).",
-                run.disagreement_count(),
-                run.rows.len()
+                &[&run.disagreement_count(), &run.rows.len()],
             ),
             None,
         )
     } else {
-        (p.border_strong, "R finished without emitting comparison rows.".into(), None)
+        (p.border_strong, tr("R finished without emitting comparison rows.").into_owned(), None)
     };
 
     egui::Frame::new()
@@ -552,9 +570,9 @@ fn verdict_banner(ctx: &egui::Context, ui: &mut egui::Ui, run: &RCheckRun) -> Op
                     if let Some(pkg) = &run.missing_package
                         && crate::theme::secondary_button(ui, "Copy install command").clicked()
                     {
-                        ctx.copy_text(format!("install.packages(\"{pkg}\")"));
-                        feedback =
-                            Some(format!("Copied install.packages(\"{pkg}\") to clipboard."));
+                        let cmd = format!("install.packages(\"{pkg}\")");
+                        ctx.copy_text(cmd.clone());
+                        feedback = Some(crate::i18n::tr_args("Copied {} to clipboard.", &[&cmd]));
                     }
                 });
             }
@@ -567,8 +585,10 @@ fn comparison_table(ui: &mut egui::Ui, rows: &[RComparisonRow]) {
     let p = crate::theme::ui_palette(ui);
     if rows.is_empty() {
         ui.label(
-            egui::RichText::new("No comparison table was produced. Check the \"R output\" tab.")
-                .color(p.text_weak),
+            egui::RichText::new(tr(
+                "No comparison table was produced. Check the \"R output\" tab.",
+            ))
+            .color(p.text_weak),
         );
         return;
     }
@@ -590,7 +610,7 @@ fn comparison_table(ui: &mut egui::Ui, rows: &[RComparisonRow]) {
                 .header(24.0, |mut h| {
                     h.col(|ui| {
                         ui.add_space(6.0);
-                        ui.strong("Quantity");
+                        ui.strong(tr("Quantity"));
                     });
                     h.col(|ui| {
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -606,7 +626,7 @@ fn comparison_table(ui: &mut egui::Ui, rows: &[RComparisonRow]) {
                     });
                     h.col(|ui| {
                         ui.centered_and_justified(|ui| {
-                            ui.strong("Agreement");
+                            ui.strong(tr("Agreement"));
                         });
                     });
                 })
@@ -644,7 +664,7 @@ fn comparison_table(ui: &mut egui::Ui, rows: &[RComparisonRow]) {
                         row.col(|ui| {
                             ui.centered_and_justified(|ui| {
                                 let (txt, color) =
-                                    if r.agree { ("yes", p.green) } else { ("NO", p.red) };
+                                    if r.agree { (tr("yes"), p.green) } else { (tr("NO"), p.red) };
                                 ui.label(
                                     egui::RichText::new(txt)
                                         .font(crate::theme::semibold(12.0))

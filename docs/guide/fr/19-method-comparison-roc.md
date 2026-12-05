@@ -1,6 +1,6 @@
 # Comparaison de méthodes et courbes ROC
 
-Ce chapitre présente deux analyses qui évaluent une méthode de mesure plutôt qu'un effet : **Bland-Altman Agreement**, qui décrit l'accord entre deux méthodes mesurant la même grandeur chez les mêmes sujets, et **ROC Curve**, qui décrit la capacité d'un test quantitatif à distinguer des malades de non-malades. Toutes deux se trouvent dans **Analysis › Compare Groups** et utilisent une table **One factor** (chapitre 03). Les notions générales (intervalle de confiance, valeur P, tests multiples) sont exposées au chapitre 10 ; le choix d'une analyse, au chapitre 11. La courbe ROC d'un modèle de régression logistique, construite sur des probabilités prédites, est traitée au chapitre 16.
+Ce chapitre présente deux analyses qui évaluent une méthode de mesure plutôt qu'un effet : **Bland-Altman Agreement**, qui décrit l'accord entre deux méthodes mesurant la même grandeur chez les mêmes sujets, et **ROC Curve**, qui décrit la capacité d'un test quantitatif à distinguer des malades de non-malades. Toutes deux se trouvent dans **Analyse › Comparer des groupes** et utilisent une table **One factor** (chapitre 03). Les notions générales (intervalle de confiance, valeur P, tests multiples) sont exposées au chapitre 10 ; le choix d'une analyse, au chapitre 11. La courbe ROC d'un modèle de régression logistique, construite sur des probabilités prédites, est traitée au chapitre 16.
 
 ---
 
@@ -24,7 +24,7 @@ La corrélation et son test sont souvent présentés, à tort, comme une preuve 
 - Le test de r = 0 est sans intérêt : deux méthodes qui mesurent la même grandeur sont forcément liées.
 - Dans l'exemple travaillé, r = 0,94 (P < 0,0001), mais les deux appareils peuvent différer de plus de 70 l/min chez un même sujet.
 
-De même, une pente de régression ordinaire de B sur A différente de 1 ne prouve pas un biais proportionnel : l'erreur de mesure de A atténue la pente (chapitre 16). Un graphe de B en fonction de A (table XY) se juge par rapport à la droite d'identité (**Format › Y = X Line**), non à la droite de régression.
+De même, une pente de régression ordinaire de B sur A différente de 1 ne prouve pas un biais proportionnel : l'erreur de mesure de A atténue la pente (chapitre 16). Un graphe de B en fonction de A (table XY) se juge par rapport à la droite d'identité (**Format › Droite Y = X**), non à la droite de régression.
 
 ### Hypothèses et vérifications
 
@@ -38,7 +38,7 @@ De même, une pente de régression ordinaire de B sur A différente de 1 ne prou
 ### Pas à pas dans Variance
 
 1. Créez une table **One factor** : une colonne par méthode, une ligne par sujet. Une ligne où l'une des deux valeurs manque est ignorée.
-2. Choisissez **Analysis › Compare Groups › Bland-Altman Agreement** (ou le bouton **Analyze** du ruban).
+2. Choisissez **Analyse › Comparer des groupes › Concordance de Bland-Altman** (ou le bouton **Analyser** du ruban).
 3. Onglet **Options** de la fenêtre « Bland-Altman Agreement – settings » :
   - « Method A » et « Method B » : les deux colonnes à comparer (par défaut, les deux premières colonnes cochées dans l'onglet « Data sets ») ;
   - « Calculate » : « A − B against the mean of A and B » (par défaut), « B − A against the mean of A and B », « A / B against the mean of A and B » ou « `100 × (A − B) / mean, against the mean` » ;
@@ -46,7 +46,7 @@ De même, une pente de régression ordinaire de B sur A différente de 1 ne prou
   - « Confidence level (%) » (95 par défaut) : niveau des intervalles de confiance du biais et des deux limites ;
   - « Significant digits » et « P value format » (sans objet : l'analyse ne donne pas de P).
 4. Onglet **Data sets**, puis **OK**. Avec moins de deux paires complètes, l'analyse s'arrête (« Bland-Altman needs at least two pairs »).
-5. Variance crée la feuille de résultats et un graphe XY (points) de la table de sortie « Difference vs. average », avec la droite du biais (trait plein) et les deux limites d'agrément (tirets), d'un bord à l'autre des moyennes. **Format Graph** les présente comme les courbes ajustées : couleur, épaisseur, style, affichage. Un nouveau graphe de cette table (**New Graph**, case « Include the fitted curves ») les reprend aussi.
+5. Variance crée la feuille de résultats et un graphe XY (points) de la table de sortie « Difference vs. average », avec la droite du biais (trait plein) et les deux limites d'agrément (tirets), d'un bord à l'autre des moyennes. **Formater le graphe** les présente comme les courbes ajustées : couleur, épaisseur, style, affichage. Un nouveau graphe de cette table (**Nouveau graphe**, case « Include the fitted curves ») les reprend aussi.
 
 ### Calculs
 
@@ -208,7 +208,7 @@ Quand la maladie est rare, même un bon test donne surtout des faux positifs (vo
 ### Pas à pas dans Variance
 
 1. Créez une table **One factor** à deux colonnes : les valeurs des contrôles (non-malades) et celles des patients (malades). Les colonnes peuvent avoir des longueurs différentes ; les cellules vides sont ignorées.
-2. Choisissez **Analysis › Compare Groups › ROC Curve**.
+2. Choisissez **Analyse › Comparer des groupes › Courbe ROC**.
 3. Onglet **Options** de la fenêtre « ROC Curve – settings » :
   - « Control values » et « Patient values » : les deux colonnes (par défaut, la première et la deuxième colonne cochées) ;
   - « Patients have » : « Higher values than controls » (par défaut) ou « Lower values than controls » (voir Hypothèses) ;
@@ -280,7 +280,7 @@ Variance donne l'indice de Youden de chaque seuil et son maximum, mais aucun seu
 
 ### Exemple travaillé
 
-Exemple « Two groups (t test) » (fenêtre Start, type **One factor**, « an example ») : une variable mesurée chez 12 souris « Wild type » et 10 souris « Knock-out ». Peut-on reconnaître les knock-out par cette mesure ? Réglages par défaut (contrôles = Wild type, patients = Knock-out) ; valeurs triées :
+Exemple « Two groups (t test) » (fenêtre Démarrer, type **One factor**, « an example ») : une variable mesurée chez 12 souris « Wild type » et 10 souris « Knock-out ». Peut-on reconnaître les knock-out par cette mesure ? Réglages par défaut (contrôles = Wild type, patients = Knock-out) ; valeurs triées :
 
 ```
 Wild type   4.432  4.836  5.128  5.206  5.235  5.238  5.303  5.348  5.378  5.584  5.605  5.718

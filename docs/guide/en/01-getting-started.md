@@ -8,14 +8,14 @@ Conventions: menus, buttons and windows of Variance are written in bold, exactly
 
 At startup, Variance opens its main window with an empty, untitled project ("Untitled") and shows the **Start** dialog on top of it. A project is a single file that holds all your sheets: data tables, notes sheets, analysis results, graphs and page layouts. Variance works on one project at a time.
 
-The title bar shows the file name of the project followed by "— Variance", for example "Assay 12.var — Variance". An asterisk after the name ("Untitled *") marks unsaved changes.
+The title bar shows the file name of the project followed by "- Variance", for example "Assay 12.var - Variance". An asterisk after the name ("Untitled *") marks unsaved changes.
 
 Two situations change this startup:
 
 - if Variance was closed abruptly while a project had unsaved changes, the **Recover Unsaved Work** dialog replaces the Start window (see "Automatic backups and recovery");
 - if Variance is started with a file (double-click on a .var file after **Tools › Associate .var Files**, or a file name given on the command line), that file opens directly, without the Start window.
 
-If you close the Start window without creating anything, the central area shows "Variance — Biostatistics and scientific graphing" and three buttons: **New table…** (opens the Start window again), **Open a project…** and **Open the demonstration project**.
+If you close the Start window without creating anything, the central area shows "Variance - Biostatistics and scientific graphing" and three buttons: **New table…** (opens the Start window again), **Open a project…** and **Open the demonstration project**.
 
 > **Tip:** the demonstration project (**Help › Open the Demo Project**, or **Demo project** in the Start window) holds one table of each type, typical analyses (nonlinear regression, ANOVA with comparisons, paired t test, two-way ANOVA, Kaplan-Meier, PCA, chi-square, nested t test), annotated graphs, a layout and a notes sheet. Browse it in the navigator to see what Variance can do.
 
@@ -25,7 +25,7 @@ The **Start** window creates a data table (and its graph) or opens a file. It op
 
 ### At the top
 
-On the left, the title **New table**; on the right, five buttons: **Open…** (the file dialog, see "Opening a project"), **Recent** (dropdown listing recent files and user templates), **Demo project** (replaces the current project by the demonstration project, after a confirmation if there are unsaved changes), **Guide** (this guide, at its home page) and **Tutorial** (the first chapter of the statistics tutorial).
+On the left, the title **New table**; on the right, **Open…** (the file dialog, see "Opening a project"), **Recent** (dropdown listing recent files and user templates), **Demo project** (replaces the current project by the demonstration project, after a confirmation if there are unsaved changes), **Guide** (this guide, at its home page), **Tutorial** (the first chapter of the statistics tutorial) and a compact options icon (**Theme and language**) to switch between light, dark or system theme and between English, French or system language right from startup.
 
 ### The cards of the table types
 
@@ -129,7 +129,8 @@ The type of graph created depends on the type of table:
 | Table type | Graph created |
 |---|---|
 | XY | **Points joined by a line** |
-| One factor and Nested | **Dot plot** (each value, with the mean and the standard deviation); **Before-after** for paired data |
+| One factor | **Dot plot** (each value, with the mean and the standard deviation); **Before-after** for paired data |
+| Nested | **SuperPlot** (technical replicates colored by biological replicate behind biological-replicate means and the grand mean ± error) |
 | Two factors and Contingency | **Side-by-side bars** |
 | Survival | **Survival curve (staircase)** |
 | Proportions | **Pie chart** |
@@ -231,7 +232,7 @@ Depending on the file:
 - a **.var** file opens with its name: **Save** saves it in the same place;
 - a **.vart** template creates a new untitled project, with the structure of the template and empty tables; the template itself is left unchanged;
 - a **.pzfx** or **.xml** exchange file is read (tables, subcolumn titles, dates/elapsed times, categorical levels, info sheets, constants and notes) and gives an untitled project, to be saved as .var. For a Prism `.pzfx`/`.xml` file, Variance shows an import summary with a direct link to the transition guide and optional **Create Graphs…**;
-- a **.prism** or **.prismt** file opens its supported data tables and info sheets (notes and constants) in an untitled project. Variance shows an import summary with optional **Create Graphs…**. Analyses, results, graphs and layouts stay in the source file. Save the imported project as .var.
+- a **.prism** or **.prismt** file opens its supported data tables, info sheets (notes and constants), and best-effort linked graph sheets (type, titles, orientation, legend, axis titles/scales/ranges) in an untitled project. Variance shows an import summary reporting any skipped tables or graphs, with optional **Create Graphs…** for tables without an imported graph. Analyses, results, and layouts stay in the source file. Save the imported project as .var.
 
 If the project holds scripts that run automatically when it is opened or closed, Variance first asks for your consent (**Project scripts** dialog: "This project contains scripts that run automatically when it is opened or closed. A script can modify the project and write files. Allow these scripts to run?"). **Yes** runs them, **Cancel** opens the project without running them.
 
@@ -308,7 +309,7 @@ Useful rules:
 
 This walkthrough goes through every step of real work on the sample data **Two groups (t test)**: an expression level measured in 12 wild-type mice ("Wild type") and 10 knock-out mice ("Knock-out"). Question: does the mean level differ between the two genotypes? Allow about ten minutes. The values being fixed, you should get exactly the results shown.
 
-### Step 1 — Create the table
+### Step 1: Create the table
 
 1. Open the Start window (at startup, or Ctrl+N).
 2. Click **One factor**.
@@ -322,7 +323,7 @@ The table "Table 1" holds two data sets:
 | A: Wild type (n = 12) | 5.584, 5.303, 5.128, 4.836, 5.718, 5.605, 5.206, 5.238, 5.235, 4.432, 5.348, 5.378 |
 | B: Knock-out (n = 10) | 6.222, 7.028, 6.113, 6.26, 5.928, 7.277, 6.778, 7.058, 7.034, 5.578 |
 
-### Step 2 — Look at the data
+### Step 2: Look at the data
 
 1. Click **Graphs › Table 1** in the navigator.
 2. The **Dot plot** shows each mouse as a point, with the mean and the standard deviation (SD) of each group. Look at it before any analysis: outliers, skewness, very different scatter?
@@ -330,7 +331,7 @@ The table "Table 1" holds two data sets:
 
 Here the two clouds overlap little; the scatter looks somewhat larger in the knock-out mice.
 
-### Step 3 — Run the t test
+### Step 3: Run the t test
 
 1. Click the **Analyze** button of the ribbon (Analyses group). The **Choose an Analysis** dialog opens on the table "Table 1" (from a graph, its table is offered), with both data sets checked.
 2. Under **Compare Groups**, click **Two-Group Comparisons**, then **OK**.
@@ -339,7 +340,7 @@ Here the two clouds overlap little; the scatter looks somewhat larger in the kno
 
 The sheet "Table 1 – Two-Group Comparisons" appears in the **Results** section.
 
-### Step 4 — Read the results
+### Step 4: Read the results
 
 The **Results** tab gives:
 
@@ -389,7 +390,7 @@ A careful interpretation:
 
 The details of the calculations, assumptions and variants of the t test are in the "Comparing groups" chapter of the statistics tutorial.
 
-### Step 5 — Show the comparison on the graph
+### Step 5: Show the comparison on the graph
 
 1. Go back to the graph (**Graphs › Table 1**).
 2. **Objects › Significance Brackets…** (or, in the Annotate group of the ribbon, the comparisons button, then **Significance Brackets…**).
@@ -397,7 +398,7 @@ The details of the calculations, assumptions and variants of the t test are in t
 
 A bracket labeled `****` joins the two groups. It follows the analysis: if the data change, the annotation changes too.
 
-### Step 6 — Lay out the page
+### Step 6: Lay out the page
 
 1. **Sheet › New Layout…** opens the **Arrange Graphs on a Layout** dialog.
 2. Every graph of the project is checked; here there is only one. Keep **Rows** = 1 and **Columns** = 1; **Landscape** is unchecked (portrait page).
@@ -405,15 +406,15 @@ A bracket labeled `****` joins the two groups. It follows the analysis: if the d
 
 To place more graphs, drag them from the navigator onto the page, or use **Format › Graph Grid…** (see the "Layouts, results and notes sheets" chapter).
 
-### Step 7 — Export
+### Step 7: Export
 
 1. With the layout shown, click the **Export…** button above the page (or **File › Export › This Sheet…**, Ctrl+Shift+E).
-2. In the **Export** dialog, keep **Format** on **PDF — vector, for publications** and **Color model** on **Color (RGB)**.
+2. In the **Export** dialog, keep **Format** on **PDF - vector, for publications** and **Color model** on **Color (RGB)**.
 3. Click **Export…**, choose the folder (the name offered is "Layout.pdf") and save. The status bar confirms "Exported" followed by the path.
 
-For a journal that asks for a TIFF image: **Format** = **TIFF — raster, for journals**, **Resolution (dpi):** 300 or 600, **TIFF compression** = **LZW**, and **Color model** = **CMYK (TIFF)** if the journal requires it. The export options are detailed in the "Import, export, print" chapter.
+For a journal that asks for a TIFF image: **Format** = **TIFF - raster, for journals**, **Resolution (dpi):** 300 or 600, **TIFF compression** = **LZW**, and **Color model** = **CMYK (TIFF)** if the journal requires it. The export options are detailed in the "Import, export, print" chapter.
 
-### Step 8 — Save
+### Step 8: Save
 
 Press Ctrl+S. The project having no name yet, the save dialog opens: name it, for example "Two groups.var". Table, graph, analysis, annotation and layout are saved together; when the project is opened again, the analysis is recalculated.
 

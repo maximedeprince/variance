@@ -1,14 +1,14 @@
 # Traitement des données
 
-Ce chapitre présente les analyses de la famille **Analysis › Prepare Data** : transformer des valeurs (**Transform**, **Rescale X (Concentrations)**), les normaliser (**Normalize**), réduire le nombre de lignes (**Thin Out Rows**), soustraire une ligne de base ou combiner des colonnes (**Baseline Subtraction and Column Arithmetic**), permuter lignes et jeux de données (**Transpose Table**), exprimer chaque valeur en fraction d'un total (**Share of Total**), repérer les valeurs aberrantes (**Outlier Detection**), et réorganiser une table à variables multiples (**Reshape Table**, **Filter Rows and Compute Variables**). Ces analyses ne font presque aucun test statistique, mais elles décident de ce qui sera testé ensuite : une transformation, une normalisation ou le retrait d'un point changent les conclusions. Chaque section dit donc précisément ce que fait Variance, puis quand l'opération est justifiée.
+Ce chapitre présente les analyses de la famille **Analyse › Préparer les données** : transformer des valeurs (**Transform**, **Rescale X (Concentrations)**), les normaliser (**Normalize**), réduire le nombre de lignes (**Thin Out Rows**), soustraire une ligne de base ou combiner des colonnes (**Baseline Subtraction and Column Arithmetic**), permuter lignes et jeux de données (**Transpose Table**), exprimer chaque valeur en fraction d'un total (**Share of Total**), repérer les valeurs aberrantes (**Outlier Detection**), et réorganiser une table à variables multiples (**Reshape Table**, **Filter Rows and Compute Variables**). Ces analyses ne font presque aucun test statistique, mais elles décident de ce qui sera testé ensuite : une transformation, une normalisation ou le retrait d'un point changent les conclusions. Chaque section dit donc précisément ce que fait Variance, puis quand l'opération est justifiée.
 
-Les exemples utilisent les données d'exemple de la fenêtre Start (« an example ») : tables XY « Enzyme velocity vs. substrate », « Dose-response (log dose, replicates) » et « Exponential decay (time course) », tables One factor « Paired data (before/after) » et « Two groups (t test) », table Two factors « Two-way ANOVA (3 rows × 2 data sets, triplicates) », table Proportions « Distribution of categories », table Multivariable « Clinical study (continuous, categorical and outcome variables) ».
+Les exemples utilisent les données d'exemple de la fenêtre Démarrer (« an example ») : tables XY « Enzyme velocity vs. substrate », « Dose-response (log dose, replicates) » et « Exponential decay (time course) », tables One factor « Paired data (before/after) » et « Two groups (t test) », table Two factors « Two-way ANOVA (3 rows × 2 data sets, triplicates) », table Proportions « Distribution of categories », table Multivariable « Clinical study (continuous, categorical and outcome variables) ».
 
 ## Principes communs
 
-- **Les données ne sont jamais modifiées.** Chaque analyse crée une feuille de résultats qui contient un onglet de résumé et une **table de sortie** (onglet précédé de ⊞) : la table transformée, normalisée, nettoyée… Ouvrez son onglet : le bouton **Analyze These Results** l'analyse (elle figure aussi dans la liste **Table:** de la fenêtre « Choose an Analysis », sous la forme « nom des résultats › nom de la table de sortie ») et **Plot These Results** la trace ; certaines analyses (Transform, Rescale X (Concentrations), Normalize, Thin Out Rows, Baseline Subtraction and Column Arithmetic, Outlier Detection) créent ce graphe d'elles-mêmes.
-- **Le lien avec les données est conservé.** Si vous corrigez une valeur de la table d'origine, la table de sortie est recalculée, ainsi que les analyses qui en dépendent (sauf si la case « Lock the results (no recalculation) » est cochée). Une chaîne « données › transformation › test » reste donc à jour, et la feuille de résultats garde la trace de chaque étape et de ses options (**Format › Analysis Settings…**, Ctrl+Maj+A).
-- **Les valeurs exclues sont ignorées.** Une valeur exclue (**Edit › Exclude or Include Values**, Ctrl+Maj+D) ne participe à aucun calcul de ce chapitre ; elle reste visible dans la table d'origine, en bleu, suivie d'un astérisque.
+- **Les données ne sont jamais modifiées.** Chaque analyse crée une feuille de résultats qui contient un onglet de résumé et une **table de sortie** (onglet précédé de ⊞) : la table transformée, normalisée, nettoyée… Ouvrez son onglet : le bouton **Analyze These Results** l'analyse (elle figure aussi dans la liste **Table:** de la fenêtre « Choisir une analyse », sous la forme « nom des résultats › nom de la table de sortie ») et **Plot These Results** la trace ; certaines analyses (Transform, Rescale X (Concentrations), Normalize, Thin Out Rows, Baseline Subtraction and Column Arithmetic, Outlier Detection) créent ce graphe d'elles-mêmes.
+- **Le lien avec les données est conservé.** Si vous corrigez une valeur de la table d'origine, la table de sortie est recalculée, ainsi que les analyses qui en dépendent (sauf si la case « Lock the results (no recalculation) » est cochée). Une chaîne « données › transformation › test » reste donc à jour, et la feuille de résultats garde la trace de chaque étape et de ses options (**Format › Paramètres d’analyse…**, Ctrl+Maj+A).
+- **Les valeurs exclues sont ignorées.** Une valeur exclue (**Édition › Exclure ou inclure des valeurs**, Ctrl+Maj+D) ne participe à aucun calcul de ce chapitre ; elle reste visible dans la table d'origine, en bleu, suivie d'un astérisque.
 - **Un résultat non défini donne une cellule vide**, sans message : logarithme d'une valeur nulle ou négative, division par zéro, racine d'un nombre négatif… Comparez toujours le nombre de valeurs avant et après l'opération.
 - **Chaque analyse a un onglet « Data sets »** (« Data sets to analyze: ») qui choisit les jeux de données traités, et un onglet « Options » qui contient au moins « Significant digits » (4 par défaut) et « P value format ».
 
@@ -29,7 +29,7 @@ Une transformation doit être **justifiée et décidée avant d'analyser** : par
 
 ### Pas à pas dans Variance
 
-1. Affichez la table (XY, One factor, Two factors, Nested, Contingency ou Proportions) et choisissez **Analysis › Prepare Data › Transform** (ou le bouton **Analyze** du ruban, puis « Transform » dans la fenêtre « Choose an Analysis »).
+1. Affichez la table (XY, One factor, Two factors, Nested, Contingency ou Proportions) et choisissez **Analyse › Préparer les données › Transformation** (ou le bouton **Analyser** du ruban, puis « Transform » dans la fenêtre « Choisir une analyse »).
 2. Onglet **Transform** :
   - « Y transform » : la fonction appliquée à Y (par défaut « Y = log(Y) », logarithme décimal). La liste complète est donnée plus bas.
   - « K » : la constante utilisée par les fonctions qui la citent (1 par défaut).
@@ -141,7 +141,7 @@ Le logarithme de 0 n'existe pas : le témoin sans agoniste ne peut pas être pla
 
 ### Pas à pas dans Variance
 
-1. Affichez la table XY et choisissez **Analysis › Prepare Data › Rescale X (Concentrations)**.
+1. Affichez la table XY et choisissez **Analyse › Préparer les données › Remise à l’échelle de X (concentrations)**.
 2. Onglet **Options** :
   - « Replace X = 0 with » : la valeur qui remplace les X exactement nuls (vide par défaut : pas de remplacement) ;
   - « Then » : « No change » (par défaut), « Multiply by K » ou « Divide by K », avec « K » (1 par défaut) ; par exemple « Multiply by K » avec K = 10⁻⁶ pour passer de µM en M, « Divide by K » avec K = 10⁹ pour passer de nM en M ;
@@ -188,7 +188,7 @@ Normaliser n'est pas neutre :
 
 ### Pas à pas dans Variance
 
-1. Affichez la table (XY, One factor, Two factors, Nested, Contingency ou Proportions) et choisissez **Analysis › Prepare Data › Normalize**.
+1. Affichez la table (XY, One factor, Two factors, Nested, Contingency ou Proportions) et choisissez **Analyse › Préparer les données › Normalisation**.
 2. Onglet **Options** :
   - « Define 0% as » : « Minimum of the data set » (par défaut), « First value of the data set » ou « Y = value below », avec « 0% value » (0 par défaut) ;
   - « Define 100% as » : « Maximum of the data set » (par défaut), « Last value of the data set », « Y = value below » (avec « 100% value », 100 par défaut), « Total of the data set » ou « Mean of the data set » ;
@@ -254,7 +254,7 @@ L'intervalle doit être fixé **avant** de regarder le résultat, pour une raiso
 
 ### Pas à pas dans Variance
 
-1. Affichez la table XY et choisissez **Analysis › Prepare Data › Thin Out Rows**.
+1. Affichez la table XY et choisissez **Analyse › Préparer les données › Sous-échantillonnage des lignes**.
 2. Onglet **Options** :
   - « Method » : « Exclude rows outside a range of X » (par défaut) ou « Sort by X and average every K rows » ;
   - « Keep rows with X ≥ » et « Keep rows with X ≤ » : les bornes (vides par défaut : pas de borne ; les bornes elles-mêmes sont gardées) ;
@@ -305,7 +305,7 @@ Le choix entre différence et rapport dépend de la nature de l'artefact : un fo
 
 ### Pas à pas dans Variance
 
-1. Affichez la table (XY, One factor, Two factors, Nested, Contingency ou Proportions) et choisissez **Analysis › Prepare Data › Baseline Subtraction and Column Arithmetic**.
+1. Affichez la table (XY, One factor, Two factors, Nested, Contingency ou Proportions) et choisissez **Analyse › Préparer les données › Soustraction d’une ligne de base et calculs entre colonnes**.
 2. Onglet **Options** :
   - « Baseline » : « A data set (column) is the baseline » (par défaut), « First row », « Last row », « Mean of the first N rows » ou « Mean of the last N rows » ;
   - « Baseline data set » : le jeu qui sert de référence avec la première option (par défaut le premier jeu) ;
@@ -357,11 +357,11 @@ L'analyse Transpose Table échange lignes et jeux de données : chaque jeu de do
 - Pour changer l'organisation d'un graphe à barres groupées : regrouper les barres par sexe plutôt que par dose, par exemple.
 - Pour présenter en colonnes des mesures saisies en lignes, avant une analyse qui compare des colonnes.
 
-Si vous voulez seulement réorganiser un graphe, **Format › Order and Orientation › Swap Rows and Columns** (menu du graphe) suffit et ne crée pas de nouvelle table. Pour transposer des valeurs brutes au moment de la saisie, **Edit › Paste Transposed** (Ctrl+Maj+T) colle le presse-papiers en échangeant lignes et colonnes.
+Si vous voulez seulement réorganiser un graphe, **Format › Ordre et orientation › Permuter lignes et colonnes** (menu du graphe) suffit et ne crée pas de nouvelle table. Pour transposer des valeurs brutes au moment de la saisie, **Édition › Coller transposé** (Ctrl+Maj+T) colle le presse-papiers en échangeant lignes et colonnes.
 
 ### Pas à pas dans Variance
 
-1. Affichez la table et choisissez **Analysis › Prepare Data › Transpose Table**.
+1. Affichez la table et choisissez **Analyse › Préparer les données › Transposition de la table**.
 2. Il n'y a pas d'option de calcul : l'onglet **Options** ne contient que les options d'affichage. Dans l'onglet **Data sets**, cochez les jeux à transposer, puis **OK**.
 
 ### Calculs
@@ -396,7 +396,7 @@ Les intervalles de confiance supposent que les valeurs sont des **effectifs** d'
 
 ### Pas à pas dans Variance
 
-1. Affichez la table et choisissez **Analysis › Prepare Data › Share of Total**.
+1. Affichez la table et choisissez **Analyse › Préparer les données › Part du total**.
 2. Onglet **Options** :
   - « Divide by » : « Its column total » (par défaut), « Its row total » ou « The grand total » ;
   - « Express as percentages » (cochée ; décochée : fractions de 0 à 1) ;
@@ -465,13 +465,13 @@ L'analyse Outlier Detection recherche, dans chaque colonne d'une table One facto
 - **Ne retirez jamais un point sans raison.** Cherchez d'abord la cause (cahier de laboratoire, données brutes de l'appareil). Si une erreur est identifiée, corrigez-la, ou excluez la valeur pour cette raison. Sans cause, gardez la valeur, ou présentez l'analyse avec et sans elle.
 - **Fixez la méthode et le seuil au protocole**, et appliquez-les à tous les groupes. Changer de méthode ou de seuil après avoir vu les résultats annule toute garantie.
 - **Signalez toujours les points retirés** : combien, lesquels, pourquoi, par quelle méthode, et si les conclusions changent.
-- **Préférez l'exclusion à l'effacement** : **Edit › Exclude or Include Values** (Ctrl+Maj+D) retire la valeur des analyses tout en la laissant visible dans la table (en bleu, avec un astérisque), ce qui garde la trace de la décision.
+- **Préférez l'exclusion à l'effacement** : **Édition › Exclure ou inclure des valeurs** (Ctrl+Maj+D) retire la valeur des analyses tout en la laissant visible dans la table (en bleu, avec un astérisque), ce qui garde la trace de la décision.
 - **Hypothèses des tests** : hors aberrants, les valeurs d'une colonne suivent une loi normale, sont indépendantes et forment un seul groupe (ne réunissez pas des groupes différents dans une colonne). Avec moins de 3 valeurs, aucun test n'est fait ; avec moins d'une dizaine, la puissance est faible.
 - **Multiplicité** : chaque colonne est testée séparément. Avec Grubbs au seuil α = 5 %, environ une colonne sur vingt sans aucun aberrant en fera apparaître un. ROUT contrôle le taux de fausses découvertes Q parmi les valeurs déclarées aberrantes.
 
 ### Pas à pas dans Variance
 
-1. Entrez chaque groupe dans un jeu de données d'une table **One factor** et choisissez **Analysis › Prepare Data › Outlier Detection**.
+1. Entrez chaque groupe dans un jeu de données d'une table **One factor** et choisissez **Analyse › Préparer les données › Détection des valeurs aberrantes**.
 2. Onglet **Options** : « Method » : « ROUT (default) » (par défaut), « Grubbs (one outlier) » ou « Iterative Grubbs » ; « ROUT coefficient Q (%) » (1 par défaut, de 0,0001 à 10, grisé avec Grubbs) ; « Grubbs alpha » (0,05 par défaut, de 0,0001 à 0,5, grisé avec ROUT).
 3. Onglet **Data sets** : cochez les colonnes à examiner, puis **OK**.
 
@@ -542,7 +542,7 @@ Une table Multivariable contient une ligne par sujet et une colonne par variable
 
 ### Pas à pas dans Variance
 
-1. Affichez la table Multivariable et choisissez **Analysis › Prepare Data › Reshape Table**.
+1. Affichez la table Multivariable et choisissez **Analyse › Préparer les données › Restructuration de la table**.
 2. Onglet **Options** :
   - « Create » : « One factor table: response grouped by a categorical variable » (par défaut) ou « XY table: one variable vs another » ;
   - « Outcome variable (Y) » : la variable étudiée (par défaut la première variable continue, autre que la variable de groupement) ;
@@ -576,7 +576,7 @@ Une sélection décidée après avoir vu les données, ou multipliée sur de nom
 
 ### Pas à pas dans Variance
 
-1. Affichez la table Multivariable et choisissez **Analysis › Prepare Data › Filter Rows and Compute Variables**.
+1. Affichez la table Multivariable et choisissez **Analyse › Préparer les données › Filtrage des lignes et calcul de variables**.
 2. Onglet **Options** :
   - « Keep rows where » : une condition, par exemple `Age >= 50 AND Response = 1` (vide : toutes les lignes) ;
   - « New variables » : une variable par ligne, sous la forme `Nom = expression`, par exemple `BMI = Weight/Height^2` ;

@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 /// Multiple comparison test.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum McTest {
-    /// Tukey (Tukey-Kramer for unequal n) — all pairs.
+    /// Tukey (Tukey-Kramer for unequal n): all pairs.
     Tukey,
     /// Bonferroni.
     Bonferroni,
@@ -19,7 +19,7 @@ pub enum McTest {
     HolmSidak,
     /// Hochberg step-up.
     Hochberg,
-    /// Dunnett — each group vs a control.
+    /// Dunnett: each group vs a control.
     Dunnett,
     /// Fisher's Least Significant Difference (no correction).
     FisherLsd,
@@ -124,10 +124,10 @@ pub fn vs_control(k: usize, control: usize) -> Vec<(usize, usize)> {
 
 /// Performs a family of comparisons.
 ///
-/// * `mse`, `df` — pooled error mean square and its degrees of freedom (from the ANOVA);
+/// * `mse`, `df`: pooled error mean square and its degrees of freedom (from the ANOVA);
 ///   ignored by Games-Howell and Dunnett T3 which use group variances.
-/// * `alpha` — family-wise significance level (or FDR Q for FDR methods).
-/// * `confidence` — confidence level for intervals (normally `1 − alpha`).
+/// * `alpha`: family-wise significance level (or FDR Q for FDR methods).
+/// * `confidence`: confidence level for intervals (normally `1 − alpha`).
 pub fn compare(
     groups: &[GroupStats],
     pairs: &[(usize, usize)],

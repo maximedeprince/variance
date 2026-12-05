@@ -1,0 +1,5 @@
+# Pinned scientific Python stack used by Variance's Check in Python verification suite
+# (crates/variance-pyexport/tests/py_scripts.rs and .github/workflows/python-verification.yml).
+# Mirrors validation/r/packages.txt for R.
+numpy==2.4.6
+scipy==1.17.1

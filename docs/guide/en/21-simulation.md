@@ -31,7 +31,7 @@ The polar method is a variant of the Box-Muller transform (1958) that avoids com
 
 Each analysis in the family has a "Random seed" option:
 
-- **0** (default): automatic seed. Variance draws one when the analysis is created and keeps it with the analysis: changing the parameters does not change the numbers drawn. **Run Simulation Again** (F9; **Analyze** menu, ribbon, or the **Run Simulation Again** button of the results sheet) draws a new seed, hence new data, and the analyses that depend on it are recomputed. The three data simulations do not display this seed: you will not be able to cite it.
+- **0** (default): automatic seed. Variance draws one when the analysis is created and keeps it with the analysis: changing the parameters does not change the numbers drawn. **Run Simulation Again** (Shift+F9; **Analysis** menu, ribbon, or the **Run Simulation Again** button of the results sheet) draws a new seed, hence new data, and the analyses that depend on it are recomputed. The three data simulations do not display this seed: you will not be able to cite it.
 - **An integer ≥ 1**: fixed seed. The data are identical at every computation, even after **Run Simulation Again**.
 
 Two simulations started with the same seed draw the same random numbers: in this chapter, the first normal deviate of seed 1 is 1.884, whether it is added to a curve or to a group of values. Comparing two scenarios with the same seed ("common random numbers") isolates the effect of the parameters; in return, the two results are not independent.
@@ -97,7 +97,7 @@ Before using a simulation, compare it with real or pilot data: same curve shape,
   - "Number of data sets" (1, from 1 to 100) and "Replicates per X" (1, from 1 to 100).
 4. **Random error** tab: distribution, SD, degrees of freedom, fraction of outliers and seed (see "Error models" above).
 5. **OK**. Variance creates the results sheet "Random XY Data of …" and an XY graph of the simulated points.
-6. To analyze the simulated data, keep this results sheet (or its graph) active and choose the analysis, for example **Analysis › Curves and Regression › Nonlinear Regression**; you can also use **Analyze These Results** on the ⊞ "Simulated data" tab. **Run Simulation Again** (F9) then draws new data and the fit is redone.
+6. To analyze the simulated data, keep this results sheet (or its graph) active and choose the analysis, for example **Analysis › Curves and Regression › Nonlinear Regression**; you can also use **Analyze These Results** on the ⊞ "Simulated data" tab. **Run Simulation Again** (Shift+F9) then draws new data and the fit is redone.
 
 ### Calculations
 

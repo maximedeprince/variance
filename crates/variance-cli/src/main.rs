@@ -1,4 +1,4 @@
-//! `variance-cli` — batch operations without the graphical interface.
+//! `variance-cli`: batch operations without the graphical interface.
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -69,7 +69,7 @@ fn cmd_info(args: &[String]) -> Result<(), String> {
                 SheetContent::Results(r) => format!(
                     " [{}{}]",
                     r.analysis,
-                    r.error.as_ref().map_or(String::new(), |e| format!(" — error: {e}"))
+                    r.error.as_ref().map_or(String::new(), |e| format!(" (error: {e})"))
                 ),
                 SheetContent::Graph(g) => format!(" [{}]", g.kind.label()),
                 _ => String::new(),

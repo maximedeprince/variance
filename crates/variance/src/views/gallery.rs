@@ -3,6 +3,7 @@
 
 use crate::app::App;
 use crate::commands::Cmd;
+use crate::i18n::tr;
 use eframe::egui;
 use variance_engine::core::{SheetContent, SheetId, SheetKind};
 use variance_engine::render::Tag;
@@ -22,20 +23,25 @@ const THUMB: egui::Vec2 = egui::vec2(170.0, 120.0);
 fn icon(content: &SheetContent) -> (crate::icons::Icon, String) {
     use crate::icons::Icon;
     match content {
-        SheetContent::Data(t) => {
-            (Icon::DataSheet, format!("{} table, {} rows", t.kind.label(), t.used_rows()))
+        SheetContent::Data(t) => (
+            Icon::DataSheet,
+            crate::i18n::tr_args("{} table, {} rows", &[&tr(t.kind.label()), &t.used_rows()]),
+        ),
+        SheetContent::Info(i) => {
+            (Icon::InfoSheet, crate::i18n::tr_args("{} constant(s)", &[&i.constants.len()]))
         }
-        SheetContent::Info(i) => (Icon::InfoSheet, format!("{} constant(s)", i.constants.len())),
         SheetContent::Results(r) => (
             Icon::ResultsSheet,
             match (&r.book, &r.error) {
-                (_, Some(e)) => format!("Error: {e}"),
-                (Some(b), _) => format!("{} tab(s)", b.tabs.len()),
-                _ => "Not computed".into(),
+                (_, Some(e)) => crate::i18n::tr_args("Error: {}", &[e]),
+                (Some(b), _) => crate::i18n::tr_args("{} tab(s)", &[&b.tabs.len()]),
+                _ => tr("Not computed").into_owned(),
             },
         ),
-        SheetContent::Graph(g) => (Icon::GraphSheet, g.kind.label().to_string()),
-        SheetContent::Layout(l) => (Icon::LayoutSheet, format!("{} graph(s)", l.items.len())),
+        SheetContent::Graph(g) => (Icon::GraphSheet, tr(g.kind.label()).into_owned()),
+        SheetContent::Layout(l) => {
+            (Icon::LayoutSheet, crate::i18n::tr_args("{} graph(s)", &[&l.items.len()]))
+        }
     }
 }
 
@@ -56,18 +62,20 @@ pub fn show(ui: &mut egui::Ui, app: &mut App, scope: GalleryScope) {
     };
     ui.horizontal(|ui| {
         ui.heading(match scope {
-            GalleryScope::Section(k) => format!("Gallery — {}", k.section()),
-            GalleryScope::LinkedSheets(_) => "Linked sheets gallery".to_string(),
+            GalleryScope::Section(k) => {
+                crate::i18n::tr_args("Gallery - {}", &[&crate::i18n::section_name(k)])
+            }
+            GalleryScope::LinkedSheets(_) => tr("Linked sheets gallery").into_owned(),
         });
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if ui.button("Back to sheet view").clicked() {
+            if ui.button(tr("Back to sheet view")).clicked() {
                 app.ui.gallery = None;
             }
         });
     });
     ui.separator();
     if ids.is_empty() {
-        ui.label("No sheet.");
+        ui.label(tr("No sheet."));
         return;
     }
     egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
@@ -149,5 +157,5 @@ fn gallery_card(
         app.cmd(Cmd::Goto(id));
         app.ui.gallery = None;
     }
-    resp.on_hover_text(format!("{} — {}", sheet.kind().section(), sheet.name));
+    resp.on_hover_text(format!("{} - {}", crate::i18n::section_name(sheet.kind()), sheet.name));
 }

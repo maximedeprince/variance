@@ -17,7 +17,7 @@ pub(super) fn select_params() -> Vec<ParamSpec> {
             ..ParamSpec::new("filter", "Keep rows where", "Options", ParamKind::Text(""))
         },
         ParamSpec {
-            help: "One per line: NewName = expression, e.g. BMI = Weight/Height^2, Z = standardize(Age) is not available — use (Age - 40)/10.",
+            help: "One per line: NewName = expression, e.g. BMI = Weight/Height^2, Z = standardize(Age) is not available; use (Age - 40)/10.",
             ..ParamSpec::new("new_vars", "New variables", "Options", ParamKind::MultiText(""))
         },
         ParamSpec::new(

@@ -115,6 +115,14 @@ impl App {
             Cmd::SetTheme(theme) => {
                 self.session.prefs.theme = theme;
                 crate::prefs_store::save(&self.session.prefs);
+                ctx.request_repaint();
+            }
+            Cmd::SetLanguage(language) => {
+                self.session.prefs.language = language;
+                crate::i18n::sync(&self.session.prefs);
+                self.session.prefs.guide_english = !crate::i18n::is_french();
+                crate::prefs_store::save(&self.session.prefs);
+                ctx.request_repaint();
             }
             Cmd::ExpandFolders(open) => self.ui.folders_open = Some(open),
             Cmd::ToggleCombinedFolder => {
@@ -154,6 +162,13 @@ impl App {
             Cmd::Help => self.exec(ctx, Cmd::Guide(Guide::User)),
             Cmd::Shortcuts => self.ui.dialog = Dialog::Shortcuts,
             Cmd::About => self.ui.dialog = Dialog::About,
+            Cmd::CommandPalette => {
+                self.ui.dialog =
+                    Dialog::CommandPalette(Box::new(dialogs::CommandPaletteState::open()));
+            }
+            Cmd::CheckUpdates => {
+                self.ui.dialog = Dialog::Updates(Box::new(dialogs::UpdatesState::start()));
+            }
             other => return Some(other),
         }
         None

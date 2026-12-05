@@ -459,11 +459,11 @@ pub fn export(ctx: &Ctx<'_>, g: &Grouped) -> Result<Export, RExportError> {
     }
     let title = if mixed {
         ctx.tr(
-            "ANOVA à deux facteurs — modèle mixte (mesures répétées)",
-            "Two-way ANOVA — mixed-effects model (repeated measures)",
+            "ANOVA à deux facteurs - modèle mixte (mesures répétées)",
+            "Two-way ANOVA - mixed-effects model (repeated measures)",
         )
     } else {
-        ctx.tr("ANOVA à deux facteurs — mesures répétées", "Two-way ANOVA — repeated measures")
+        ctx.tr("ANOVA à deux facteurs - mesures répétées", "Two-way ANOVA - repeated measures")
     };
     Ok(ctx.finish(s, title.to_string(), CH_GROUPS, data))
 }

@@ -4,6 +4,7 @@
 use super::{buttons, window};
 use crate::app::App;
 use crate::commands::Cmd;
+use crate::i18n::tr;
 use eframe::egui;
 use variance_engine::analysis::{AnalysisDef, Family, registry};
 use variance_engine::core::{ParamValue, SheetId, SheetKind, TableKind};
@@ -133,15 +134,20 @@ fn analysis_list_column(
     let mut run = None;
     ui.vertical(|ui| {
         ui.set_width(330.0);
-        ui.label(egui::RichText::new("Analysis").strong());
-        ui.add(egui::TextEdit::singleline(&mut st.filter).hint_text("Search…"));
+        ui.label(egui::RichText::new(tr("Analysis")).strong());
+        ui.add(egui::TextEdit::singleline(&mut st.filter).hint_text(tr("Search…")));
         egui::Frame::group(ui.style()).show(ui, |ui| {
             ui.set_min_size(egui::vec2(310.0, 340.0));
             egui::ScrollArea::vertical().id_salt("analyses").max_height(340.0).show(ui, |ui| {
                 crate::theme::clean_list_style(ui);
                 ui.set_min_width(300.0);
                 let f = st.filter.to_lowercase();
-                let matches = |d: &AnalysisDef| f.is_empty() || d.name.to_lowercase().contains(&f);
+                // The search matches the English and the displayed names.
+                let matches = |d: &AnalysisDef| {
+                    f.is_empty()
+                        || d.name.to_lowercase().contains(&f)
+                        || tr(d.name).to_lowercase().contains(&f)
+                };
                 let recent: Vec<&AnalysisDef> = app
                     .session
                     .prefs
@@ -162,21 +168,26 @@ fn analysis_list_column(
                     }
                 }
                 for (title, defs) in groups {
-                    egui::CollapsingHeader::new(egui::RichText::new(title).strong())
+                    egui::CollapsingHeader::new(egui::RichText::new(tr(title)).strong())
                         .id_salt(("analysis_group", title))
                         .default_open(true)
                         .show(ui, |ui| {
                             for d in defs {
                                 let ok = st.kind.is_some_and(|k| d.accepts(k));
-                                let r =
-                                    ui.add_enabled(
+                                let r = ui
+                                    .add_enabled(
                                         ok,
-                                        egui::Button::selectable(st.selected == Some(d.id), d.name),
+                                        egui::Button::selectable(
+                                            st.selected == Some(d.id),
+                                            tr(d.name),
+                                        ),
                                     )
-                                    .on_hover_text(d.description)
-                                    .on_disabled_hover_text(
-                                        format!("{} — not for this kind of table", d.description),
-                                    );
+                                    .on_hover_text(tr(d.description))
+                                    .on_disabled_hover_text(format!(
+                                        "{} - {}",
+                                        tr(d.description),
+                                        tr("not for this kind of table")
+                                    ));
                                 if r.clicked() {
                                     st.selected = Some(d.id);
                                 }
@@ -202,14 +213,14 @@ fn analysis_datasets_column(
 ) {
     ui.vertical(|ui| {
         ui.set_width(270.0);
-        ui.label(egui::RichText::new("Data sets to analyze").strong());
+        ui.label(egui::RichText::new(tr("Data sets to analyze")).strong());
         let current = st
             .input
             .and_then(|(id, o)| sources.iter().find(|s| s.0 == id && s.1 == o))
-            .map_or_else(|| "Choose a table".to_string(), |s| s.2.clone());
+            .map_or_else(|| tr("Choose a table").into_owned(), |s| s.2.clone());
         let mut chosen = None;
         ui.horizontal(|ui| {
-            ui.label("Table:");
+            ui.label(tr("Table:"));
             crate::theme::combo_box("analyze_table").selected_text(current).width(220.0).show_ui(
                 ui,
                 |ui| {
@@ -255,17 +266,17 @@ fn analysis_datasets_column(
                     }
                 }
                 if names.is_empty() {
-                    ui.label(egui::RichText::new("Choose the table to analyze.").weak());
+                    ui.label(egui::RichText::new(tr("Choose the table to analyze.")).weak());
                 }
             });
         });
         ui.horizontal(|ui| {
             let all = st.datasets.iter().all(|b| *b);
             let none = st.datasets.iter().all(|b| !*b);
-            if ui.add_enabled(!all, egui::Button::new("Select All")).clicked() {
+            if ui.add_enabled(!all, egui::Button::new(tr("Select All"))).clicked() {
                 st.datasets.iter_mut().for_each(|b| *b = true);
             }
-            if ui.add_enabled(!none, egui::Button::new("Deselect All")).clicked() {
+            if ui.add_enabled(!none, egui::Button::new(tr("Deselect All"))).clicked() {
                 st.datasets.iter_mut().for_each(|b| *b = false);
             }
         });
@@ -331,8 +342,8 @@ pub(super) fn data_analyzed(ctx: &egui::Context, app: &mut App, st: &mut DataAna
         let current = sources
             .iter()
             .find(|(id, o, _)| *id == st.input && *o == st.output)
-            .map_or_else(|| "(missing)".to_string(), |s| s.2.clone());
-        crate::theme::combo_box_label("Analyze").selected_text(current).width(300.0).show_ui(
+            .map_or_else(|| tr("(missing)").into_owned(), |s| s.2.clone());
+        crate::theme::combo_box_label(tr("Analyze")).selected_text(current).width(300.0).show_ui(
             ui,
             |ui| {
                 for (id, o, name) in &sources {
@@ -346,10 +357,10 @@ pub(super) fn data_analyzed(ctx: &egui::Context, app: &mut App, st: &mut DataAna
             },
         );
         if let Some(t) = app.session.project.table(st.input, st.output) {
-            ui.label("Analyzed data sets:");
+            ui.label(tr("Analyzed data sets:"));
             for (d, on) in st.datasets.iter_mut().enumerate() {
                 let title = t.datasets.get(d).map_or_else(String::new, |x| x.title.clone());
-                ui.checkbox(on, format!("{} — {title}", variance_engine::core::table::letter(d)));
+                ui.checkbox(on, format!("{} - {title}", variance_engine::core::table::letter(d)));
             }
         }
         let (ok, cancel) = buttons(ui);
@@ -397,7 +408,7 @@ pub(super) fn decimal_format(ctx: &egui::Context, app: &mut App, st: &mut Decima
     let mut close = false;
     window("Decimal Places of Results").open(&mut open).show(ctx, |ui| {
         ui.horizontal(|ui| {
-            ui.label("Significant digits");
+            ui.label(tr("Significant digits"));
             ui.add(egui::DragValue::new(&mut st.digits).range(1.0..=15.0));
         });
         let shown = match st.style.as_str() {
@@ -406,16 +417,19 @@ pub(super) fn decimal_format(ctx: &egui::Context, app: &mut App, st: &mut Decima
             "apa" => "APA: no leading zero, * to ***",
             _ => "Standard: 4 decimals, * to ****",
         };
-        crate::theme::combo_box_label("P value format").selected_text(shown).show_ui(ui, |ui| {
-            for (id, label) in [
-                ("standard", "Standard: 4 decimals, * to ****"),
-                ("detailed", "Detailed: 6 decimals, * to ****"),
-                ("nejm", "NEJM: 2 or 3 decimals, * to ***"),
-                ("apa", "APA: no leading zero, * to ***"),
-            ] {
-                ui.selectable_value(&mut st.style, id.to_string(), label);
-            }
-        });
+        crate::theme::combo_box_label(tr("P value format")).selected_text(tr(shown)).show_ui(
+            ui,
+            |ui| {
+                for (id, label) in [
+                    ("standard", "Standard: 4 decimals, * to ****"),
+                    ("detailed", "Detailed: 6 decimals, * to ****"),
+                    ("nejm", "NEJM: 2 or 3 decimals, * to ***"),
+                    ("apa", "APA: no leading zero, * to ***"),
+                ] {
+                    ui.selectable_value(&mut st.style, id.to_string(), tr(label));
+                }
+            },
+        );
         let (ok, cancel) = buttons(ui);
         if ok {
             if let Some(r) = app.session.project.sheet(st.results).and_then(|s| s.as_results()) {
