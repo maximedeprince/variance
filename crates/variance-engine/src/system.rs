@@ -6,9 +6,24 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 /// Quotes a string for a single-quoted PowerShell literal.
+///
+/// PowerShell also ends a single-quoted literal at the typographic quotes ‘ ’ ‚ ‛ (U+2018,
+/// U+2019, U+201A, U+201B), so every quote character of these kinds is doubled, as
+/// PowerShell's own `EscapeSingleQuotedStringContent` does. Doubling only `'` let a name such
+/// as `l’essai` end the literal early: nothing opened, and the rest of the text (a sheet,
+/// attachment or link from a project file) ran as a command.
 #[cfg(windows)]
 fn ps_quote(s: &str) -> String {
-    format!("'{}'", s.replace('\'', "''"))
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('\'');
+    for c in s.chars() {
+        out.push(c);
+        if matches!(c, '\'' | '\u{2018}' | '\u{2019}' | '\u{201A}' | '\u{201B}') {
+            out.push(c);
+        }
+    }
+    out.push('\'');
+    out
 }
 
 /// Spawns a hidden PowerShell process running `script`.
@@ -1217,6 +1232,26 @@ mod tests {
     #[test]
     fn mail_links_are_encoded() {
         assert_eq!(mailto("Graph 1", "a&b"), "mailto:?subject=Graph%201&body=a%26b");
+    }
+
+    /// PowerShell reads the quoted text back unchanged: typographic quotes stay inside the
+    /// literal, and what follows them is not run as a command.
+    #[cfg(windows)]
+    #[test]
+    fn powershell_literals_keep_typographic_quotes() {
+        assert_eq!(ps_quote("l'essai"), "'l''essai'");
+        assert_eq!(ps_quote("l\u{2019}essai"), "'l\u{2019}\u{2019}essai'");
+        let text = "C:\\Temp\\l\u{2019};Write-Output INJECTED;\u{2018}\u{201A}\u{201B}' $x `n";
+        let script = format!(
+            "[Console]::OutputEncoding = [Text.Encoding]::UTF8; Write-Output {}",
+            ps_quote(text)
+        );
+        let out = Command::new("powershell")
+            .args(["-NoProfile", "-NonInteractive", "-Command", &script])
+            .stdin(Stdio::null())
+            .output()
+            .expect("PowerShell runs");
+        assert_eq!(String::from_utf8_lossy(&out.stdout).trim_end(), text);
     }
 
     #[test]

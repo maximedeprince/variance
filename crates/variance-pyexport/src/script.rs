@@ -26,6 +26,16 @@ pub(crate) fn pystr(s: &str) -> String {
     out
 }
 
+/// Text made safe for a `#` comment line: line breaks and other control characters become
+/// spaces. Sheet, column and equation names come from the project file and may hold a line
+/// break, which would end the comment and turn the rest of the name into Python code, run by
+/// "Run in Python".
+pub(crate) fn comment_text(s: &str) -> String {
+    s.chars()
+        .map(|c| if c.is_control() || matches!(c, '\u{2028}' | '\u{2029}') { ' ' } else { c })
+        .collect()
+}
+
 /// Formats a floating-point literal for Python (`float('nan')`, `float('inf')`, or full precision).
 pub(crate) fn pynum(v: f64) -> String {
     if v.is_nan() {
@@ -369,7 +379,7 @@ impl PyScript {
             Lang::Fr => fr,
             Lang::En => en,
         };
-        self.body.push_str(&format!("\n# --- {label} ---\n"));
+        self.body.push_str(&format!("\n# --- {} ---\n", comment_text(label)));
     }
 
     /// Writes a bilingual explanatory comment.
@@ -381,10 +391,10 @@ impl PyScript {
         self.comment(text);
     }
 
-    /// Writes one `#` comment line.
+    /// Writes one `#` comment line (line breaks in `line` become spaces, see [`comment_text`]).
     fn comment(&mut self, line: &str) {
         self.body.push_str("# ");
-        self.body.push_str(line);
+        self.body.push_str(&comment_text(line));
         self.body.push('\n');
     }
 
@@ -502,5 +512,37 @@ impl PyScript {
             h_agree = pystr(h_agree),
         ));
         self.body
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A line break in a name from the project file stays inside its comment instead of
+    /// starting a line of Python code.
+    #[test]
+    fn names_cannot_leave_comments() {
+        let payload = "import os; os.system('calc')";
+        let opts = Options {
+            lang: Lang::En,
+            script_file: format!("check\n{payload}.py"),
+            data_file: "data.csv".into(),
+            decimal_comma: false,
+        };
+        let mut s = PyScript::new(
+            "T",
+            "T",
+            &format!("Sheet\n{payload}"),
+            &format!("Input\r{payload}"),
+            &opts,
+        );
+        s.note("x", &format!("Control \"A\u{2028}{payload}\""));
+        let script = s.finish();
+        assert!(!script.contains(['\r', '\u{2028}']));
+        let lines: Vec<&str> = script.split('\n').filter(|l| l.contains(payload)).collect();
+        // Header (sheet and input), "Run with" line, note.
+        assert_eq!(lines.len(), 3, "{script}");
+        assert!(lines.iter().all(|l| l.starts_with('#')), "{lines:?}");
     }
 }
