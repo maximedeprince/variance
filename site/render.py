@@ -248,8 +248,9 @@ def render_shell(
     fr_url = f"{base_url.rstrip('/')}{fr_path}"
     og_image = f"{base_url.rstrip('/')}/img/apercu.png"
 
-    other_target = fr_rel_dir if lang == "en" else en_rel_dir
-    other_href = page_rel_href(rel_dir, other_target)
+    # With its trailing slash, the link needs no redirect, and the 404 page makes it absolute.
+    other_target = (fr_rel_dir if lang == "en" else en_rel_dir).strip("/")
+    other_href = page_rel_href(rel_dir, f"{other_target}/" if other_target else "")
 
     nav_items = [
         ("home", nav["home"], lp),

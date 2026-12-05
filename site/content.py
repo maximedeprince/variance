@@ -400,7 +400,7 @@ STRINGS: dict[str, dict[str, object]] = {
         },
         "direct_dl": {
             "title": "Download Variance v{version}",
-            "lead": "Standalone prebuilt packages with zero runtime dependencies. No account, no license key, and no automatic background connections.",
+            "lead": "Self-contained prebuilt packages, with nothing else to install. No account, no license key, and no automatic background connections.",
             "more_link": "SHA-256 verification, macOS first launch & source build",
         },
         "extras_sec": {
@@ -645,7 +645,7 @@ STRINGS: dict[str, dict[str, object]] = {
         },
         "direct_dl": {
             "title": "Télécharger Variance v{version}",
-            "lead": "Paquets autonomes prêts à lancer, sans dépendance externe. Aucun compte, aucune clé de licence et aucune connexion réseau automatique.",
+            "lead": "Paquets autonomes prêts à lancer, sans rien d'autre à installer. Aucun compte, aucune clé de licence et aucune connexion réseau automatique.",
             "more_link": "Vérification SHA-256, premier lancement macOS et compilation",
         },
         "extras_sec": {
