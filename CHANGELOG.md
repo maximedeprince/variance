@@ -43,6 +43,9 @@ All notable changes to Variance are listed here. The format follows
   escaped.
 - A line break in a sheet, column or equation name could turn the rest of the name into code in
   the R and Python scripts that Variance runs. Names now stay on their comment line.
+- A crafted `.xls`, `.xlsb` or `.ods` file could crash Variance or exhaust its memory on import
+  ([RUSTSEC-2026-0628](https://rustsec.org/advisories/RUSTSEC-2026-0628)). Variance now reads
+  spreadsheets with calamine 0.39.
 
 ### Known issues
 
