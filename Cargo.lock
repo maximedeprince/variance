@@ -3787,6 +3787,7 @@ dependencies = [
  "variance-analysis",
  "variance-core",
  "variance-expr",
+ "variance-validate",
 ]
 
 [[package]]

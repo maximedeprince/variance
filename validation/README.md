@@ -102,3 +102,25 @@ Special rules:
 - ***k*-means**: compared on well-separated clusters only when two independent 100-start R runs reach the exact same objective minimum (confirming a unique optimum, which Variance also reaches with 100 starts).
 
 Tolerances are **never** widened to hide a discrepancy. Every discrepancy is investigated: either it is a documented methodological choice (R is aligned with Variance's documented method and the difference is noted in the Guide), or it is a defect in Variance (fixed with a dedicated regression test; see [`DISCREPANCIES.md`](DISCREPANCIES.md)).
+
+---
+
+## Independent Verification Against Python (`NumPy` / `SciPy`)
+
+Separate from the full 49-analysis R / NIST StRD oracle above, Variance also verifies every standalone script exported by **Check in Python…** (`crates/variance-pyexport`, all 49 analyses) against a pinned `NumPy` / `SciPy` environment:
+
+| Path | Role |
+|---|---|
+| `crates/variance-pyexport/tests/py_scripts.rs` | Generates pairwise cases via `variance-validate` across all 49 analyses, exports real `.py` + `.csv` pairs (EN/FR, dot/comma decimals), executes them in Python, and checks every row of the comparison table |
+| `validation/python/requirements.txt` | Pinned `numpy` and `scipy` versions used for reproducible verification |
+| `validation/PYTHON_REPORT.md` | Latest verification report (2,704 executed scripts across all 49 analyses, 89,267 quantities compared, 0 disagreements) |
+| `.github/workflows/python-verification.yml` | Dedicated CI workflow running on pushes/PRs touching analysis or Python-export code, plus weekly and manual runs |
+
+Reproduce the report locally:
+
+```bash
+pip install -r validation/python/requirements.txt
+VARIANCE_PYEXPORT_SEED=2026 VARIANCE_PYEXPORT_COUNT=3000 \
+  VARIANCE_PYEXPORT_REPORT=validation/PYTHON_REPORT.md \
+  cargo test --release -p variance-pyexport --test py_scripts -- --nocapture
+```

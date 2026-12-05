@@ -14,5 +14,8 @@ variance-analysis.workspace = true
 variance-expr.workspace = true
 thiserror.workspace = true
 
+[dev-dependencies]
+variance-validate = { path = "../variance-validate" }
+
 [lints]
 workspace = true

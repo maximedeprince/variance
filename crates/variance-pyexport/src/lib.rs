@@ -5,7 +5,6 @@
 //! independently and compares every value against Variance.
 
 mod analyses;
-mod regression;
 mod script;
 
 use variance_core::{DataTable, ParamSet, Project, ResultBook};
@@ -78,28 +77,57 @@ pub struct Export {
     pub data: String,
 }
 
-/// Registered analysis identifiers covered by Python verification export.
+/// Registered analysis identifiers covered by Python verification export (all 49 analyses).
 pub const COVERED: &[&str] = &[
     "descriptive",
     "normality",
+    "row_stats",
+    "frequency",
+    "compare_expected",
+    "smooth",
+    "outliers",
     "ttest",
     "one_sample",
     "anova1",
     "anova2",
+    "anova3",
     "nested_t",
     "nested_anova",
     "multiple_t",
+    "pstack",
     "correlation",
     "linear",
     "multiple_linear",
     "nonlin",
+    "interpolate",
+    "deming",
+    "logistic_simple",
+    "multiple_logistic",
+    "cox",
+    "spline",
+    "plot_function",
     "contingency",
     "mcnemar",
     "survival",
     "roc",
     "bland_altman",
     "pca",
+    "hclust",
+    "kmeans",
     "auc",
+    "transform",
+    "transform_conc",
+    "normalize",
+    "baseline",
+    "fraction_total",
+    "prune",
+    "transpose",
+    "extract",
+    "select_transform",
+    "sim_xy",
+    "sim_column",
+    "sim_contingency",
+    "monte_carlo",
 ];
 
 /// Derives the companion `.csv` file name from a `.py` script file name.
@@ -149,6 +177,19 @@ mod tests {
     use variance_core::table::{Cell, TableKind, YFormat};
 
     #[test]
+    fn covers_every_registered_analysis() {
+        let reg = variance_analysis::registry();
+        assert_eq!(COVERED.len(), reg.len(), "COVERED must match registry count");
+        for def in reg {
+            assert!(
+                COVERED.contains(&def.id),
+                "registered analysis '{}' is missing from variance_pyexport::COVERED",
+                def.id
+            );
+        }
+    }
+
+    #[test]
     fn generates_valid_python_for_ttest_and_anova1_in_en_and_fr() {
         let mut table = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 3, 5);
         table.datasets[0].title = "Control".into();
@@ -169,10 +210,16 @@ mod tests {
             table.datasets[2].subcolumns[0][r] = Cell::number(c);
         }
         let project = Project::new();
-        for analysis in ["ttest", "anova1", "descriptive", "normality"] {
+        for analysis in
+            ["ttest", "one_sample", "anova1", "descriptive", "normality", "roc", "bland_altman"]
+        {
             let def = variance_analysis::find(analysis).unwrap();
             let params = def.default_params();
-            let ds = if analysis == "ttest" { vec![0, 1] } else { vec![0, 1, 2] };
+            let ds = if matches!(analysis, "ttest" | "roc" | "bland_altman") {
+                vec![0, 1]
+            } else {
+                vec![0, 1, 2]
+            };
             let book = variance_analysis::run(def, &table, &ds, &params, &project, "Data 1", None)
                 .unwrap();
             for lang in [Lang::En, Lang::Fr] {
@@ -199,6 +246,99 @@ mod tests {
                 verify_python_syntax(&out.script, analysis);
             }
         }
+    }
+
+    #[test]
+    fn generates_valid_python_for_xy_and_multivariate_analyses() {
+        let mut xy = DataTable::new(TableKind::XY, YFormat::Replicates, 1, 1, 6);
+        xy.datasets[0].title = "Curve".into();
+        for (r, (x, y)) in
+            [(0.0, 100.0), (1.0, 62.0), (2.0, 38.0), (4.0, 16.0), (6.0, 9.0), (10.0, 5.5)]
+                .into_iter()
+                .enumerate()
+        {
+            xy.x[r] = Cell::number(x);
+            xy.datasets[0].subcolumns[0][r] = Cell::number(y);
+        }
+        let project = Project::new();
+        for (analysis, extra) in [
+            ("linear", ParamSet::new()),
+            ("auc", ParamSet::new()),
+            (
+                "nonlin",
+                ParamSet::new().with(
+                    "equation",
+                    variance_core::ParamValue::Text("Exponential decay, one phase".into()),
+                ),
+            ),
+        ] {
+            let def = variance_analysis::find(analysis).unwrap();
+            let params = def.default_params().merged(&extra);
+            let book =
+                variance_analysis::run(def, &xy, &[0], &params, &project, "XY 1", None).unwrap();
+            let req = Request {
+                analysis,
+                table: &xy,
+                datasets: &[0],
+                params: &params,
+                book: &book,
+                project: &project,
+                sheet_name: "Results",
+                input_name: "XY 1",
+            };
+            let opts = Options {
+                lang: Lang::En,
+                script_file: format!("{analysis}.py"),
+                data_file: format!("{analysis}.csv"),
+                decimal_comma: false,
+            };
+            let out = export(&req, &opts).unwrap();
+            assert!(out.script.contains("add_check("), "{analysis}");
+            verify_python_syntax(&out.script, analysis);
+        }
+
+        let mut mv = DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 3, 6);
+        mv.datasets[0].title = "V1".into();
+        mv.datasets[1].title = "V2".into();
+        mv.datasets[2].title = "V3".into();
+        for (r, (a, b, c)) in [
+            (1.0, 2.1, 0.5),
+            (2.0, 3.9, 1.2),
+            (3.0, 6.2, 0.9),
+            (4.0, 8.1, 2.1),
+            (5.0, 9.8, 1.8),
+            (6.0, 12.1, 2.7),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            mv.datasets[0].subcolumns[0][r] = Cell::number(a);
+            mv.datasets[1].subcolumns[0][r] = Cell::number(b);
+            mv.datasets[2].subcolumns[0][r] = Cell::number(c);
+        }
+        let def = variance_analysis::find("pca").unwrap();
+        let params = def.default_params();
+        let book =
+            variance_analysis::run(def, &mv, &[0, 1, 2], &params, &project, "MV 1", None).unwrap();
+        let req = Request {
+            analysis: "pca",
+            table: &mv,
+            datasets: &[0, 1, 2],
+            params: &params,
+            book: &book,
+            project: &project,
+            sheet_name: "PCA",
+            input_name: "MV 1",
+        };
+        let opts = Options {
+            lang: Lang::Fr,
+            script_file: "pca.py".into(),
+            data_file: "pca.csv".into(),
+            decimal_comma: true,
+        };
+        let out = export(&req, &opts).unwrap();
+        assert!(out.script.contains("add_check("));
+        verify_python_syntax(&out.script, "pca");
     }
 
     fn verify_python_syntax(script: &str, label: &str) {

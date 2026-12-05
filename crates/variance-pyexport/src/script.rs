@@ -2,7 +2,10 @@
 
 use crate::{Lang, Options};
 use variance_core::results::{
-    ResultBook, ResultRow, ResultTab, ResultValue, find_row, parse_shown,
+    ResultBook, ResultRow, ResultTab, ResultValue, RowStyle, numbers_in, parse_shown, section,
+};
+pub(crate) use variance_core::results::{
+    find_row as find, find_row_prefix as find_prefix, find_row_suffix as find_suffix,
 };
 
 /// Escapes a string as a double-quoted Python string literal.
@@ -34,16 +37,42 @@ pub(crate) fn pynum(v: f64) -> String {
     }
 }
 
+/// Fills a code template: each `@key@` is replaced by its value.
+pub(crate) fn fill(template: &str, vars: &[(&str, &str)]) -> String {
+    let mut out = template.to_string();
+    for (k, v) in vars {
+        out = out.replace(&format!("@{k}@"), v);
+    }
+    out
+}
+
+/// Python boolean literal.
+pub(crate) fn pybool(b: bool) -> &'static str {
+    if b { "True" } else { "False" }
+}
+
 /// Formats a list of strings as a Python list literal `["a", "b"]`.
 pub(crate) fn pystr_list(items: &[String]) -> String {
     let inner: Vec<String> = items.iter().map(|s| pystr(s)).collect();
     format!("[{}]", inner.join(", "))
 }
 
-/// Formats a slice of `f64` values as a Python list literal.
-pub(crate) fn pynum_list(values: &[f64]) -> String {
-    let inner: Vec<String> = values.iter().map(|&v| pynum(v)).collect();
-    format!("[{}]", inner.join(", "))
+/// Formats a slice of `f64` values as a Python list literal, wrapped every 70 characters
+/// (continuation lines indented by `indent` spaces).
+pub(crate) fn pynum_list(values: &[f64], indent: usize) -> String {
+    let mut lines: Vec<String> = Vec::new();
+    let mut line = String::new();
+    for v in values.iter().map(|&v| pynum(v)) {
+        if !line.is_empty() && line.len() + v.len() > 70 {
+            lines.push(std::mem::take(&mut line));
+        }
+        if !line.is_empty() {
+            line.push_str(", ");
+        }
+        line.push_str(&v);
+    }
+    lines.push(line);
+    format!("[{}]", lines.join(&format!(",\n{}", " ".repeat(indent + 1))))
 }
 
 /// Produces unique, non-empty column names suitable for CSV headers.
@@ -142,21 +171,81 @@ pub(crate) enum CsvField<'a> {
     Num(Option<f64>),
 }
 
-/// Extracts a numeric expected value from a [`ResultRow`] cell.
-pub(crate) fn cell_num(row: Option<&ResultRow>, col: usize) -> Option<f64> {
-    let row = row?;
-    match row.cells.get(col) {
-        Some(ResultValue::Number(v) | ResultValue::P(v)) => Some(*v),
-        Some(ResultValue::Integer(i)) => Some(*i as f64),
-        Some(ResultValue::Text(s)) => parse_shown(s),
+/// Read access to the results Variance computed, whose numbers the script compares.
+#[derive(Clone, Copy)]
+pub(crate) struct Book<'a> {
+    /// The results.
+    pub(crate) book: &'a ResultBook,
+}
+
+impl<'a> Book<'a> {
+    /// Tab by name.
+    pub(crate) fn tab(self, name: &str) -> Option<&'a ResultTab> {
+        self.book.tabs.iter().find(|t| t.name == name)
+    }
+
+    /// Rows of a tab (empty when the tab is absent).
+    pub(crate) fn rows(self, tab: &str) -> &'a [ResultRow] {
+        self.tab(tab).map_or(&[], |t| &t.rows[..])
+    }
+
+    /// Rows of a tab from the header `header` (excluded) to the next header.
+    pub(crate) fn section(self, tab: &str, header: &str) -> &'a [ResultRow] {
+        self.tab(tab).and_then(|t| section(t, header)).unwrap_or(&[])
+    }
+
+    /// Rows of a tab from the first header whose label starts with `prefix`.
+    pub(crate) fn section_prefix(self, tab: &str, prefix: &str) -> &'a [ResultRow] {
+        let Some(t) = self.tab(tab) else { return &[] };
+        let Some(h) =
+            t.rows.iter().find(|r| r.style == RowStyle::Header && r.label.starts_with(prefix))
+        else {
+            return &[];
+        };
+        section(t, &h.label).unwrap_or(&[])
+    }
+
+    /// Output table by name.
+    pub(crate) fn output(self, name: &str) -> Option<&'a variance_core::results::OutputTable> {
+        self.book.outputs.iter().find(|o| o.name == name)
+    }
+
+    /// Column titles of a tab.
+    pub(crate) fn columns(self, tab: &str) -> Vec<String> {
+        self.tab(tab).map(|t| t.columns.clone()).unwrap_or_default()
+    }
+}
+
+/// Number of a cell: a number stored with full precision or read from a short text ("12",
+/// "∞"); `None` when there is no such cell or it holds no number.
+pub(crate) fn num(row: Option<&ResultRow>, col: usize) -> Option<f64> {
+    match row?.cells.get(col)? {
+        ResultValue::Number(v) | ResultValue::P(v) => Some(*v),
+        ResultValue::Integer(i) => Some(*i as f64),
+        ResultValue::Text(s) => parse_shown(s),
         _ => None,
     }
 }
 
-/// Looks up a row by exact label inside a named results tab and returns column `col` as `f64`.
-pub(crate) fn book_num(book: &ResultBook, tab: &str, label: &str, col: usize) -> Option<f64> {
-    let t: &ResultTab = book.tabs.iter().find(|t| t.name == tab)?;
-    cell_num(find_row(&t.rows, label), col)
+/// Both limits of an interval cell.
+pub(crate) fn interval(row: Option<&ResultRow>, col: usize) -> (Option<f64>, Option<f64>) {
+    match row.and_then(|r| r.cells.get(col)) {
+        Some(ResultValue::Interval(a, b)) => (Some(*a), Some(*b)),
+        _ => (None, None),
+    }
+}
+
+/// Text of a cell.
+pub(crate) fn text(row: Option<&ResultRow>, col: usize) -> Option<&str> {
+    match row?.cells.get(col)? {
+        ResultValue::Text(s) => Some(s.as_str()),
+        _ => None,
+    }
+}
+
+/// The `i`-th number written in a text cell ("410, 55" → 410 then 55).
+pub(crate) fn text_num(row: Option<&ResultRow>, col: usize, i: usize) -> Option<f64> {
+    text(row, col).and_then(|s| numbers_in(s).get(i).copied())
 }
 
 /// One Variance-vs-Python comparison item appended at the bottom of the script.
@@ -224,8 +313,20 @@ impl PyScript {
              import platform\n\
              from pathlib import Path\n\
              import numpy as np\n\
+             import scipy\n\
              from scipy import stats\n",
         );
+        // The scripts call pearsonr(alternative=…) (SciPy 1.9), binomtest and studentized_range
+        // (SciPy 1.7): an older SciPy stops here with a clear message instead of a TypeError.
+        let too_old = match opts.lang {
+            Lang::Fr => "Ce script demande SciPy 1.9 ou plus récent (version trouvée : {}).",
+            Lang::En => "This script needs SciPy 1.9 or later (found {}).",
+        };
+        s.code(&format!(
+            "if tuple(int(p) for p in scipy.__version__.split('.')[:2]) < (1, 9):\n\
+             \x20   raise SystemExit({}.format(scipy.__version__))\n",
+            pystr(too_old)
+        ));
 
         let sep = if opts.decimal_comma { ";" } else { "," };
         let dec_comma = if opts.decimal_comma { "True" } else { "False" };
@@ -327,6 +428,17 @@ impl PyScript {
         }
     }
 
+    /// Registers a quantity Variance leaves empty (not computable): Python must give NaN too.
+    pub(crate) fn check_empty(&mut self, label: impl Into<String>, expr: impl Into<String>) {
+        self.checks.push(Check {
+            label: label.into(),
+            expr: expr.into(),
+            expected: f64::NAN,
+            rtol: 0.0,
+            atol: 0.0,
+        });
+    }
+
     /// Finalizes the script with the formatted comparison table, optional TSV export for Variance's
     /// in-app runner, and Python/NumPy/SciPy version summary.
     pub(crate) fn finish(mut self) -> String {
@@ -350,7 +462,12 @@ impl PyScript {
              \x20       return fa == fb\n\
              \x20   return abs(fa - fb) <= max(atol, rtol * max(abs(fa), abs(fb)))\n\n\
              comparison = []\n\
-             def add_check(label, variance_val, py_val, rtol=1e-4, atol=1e-6):\n\
+             def add_check(label, variance_val, python_val, rtol=1e-4, atol=1e-6):\n\
+             \x20   # python_val computes the value; a value Python could not compute shows as NaN.\n\
+             \x20   try:\n\
+             \x20       py_val = python_val()\n\
+             \x20   except (KeyError, IndexError, TypeError, ValueError, ZeroDivisionError):\n\
+             \x20       py_val = None\n\
              \x20   ok = close_enough(variance_val, py_val, rtol, atol)\n\
              \x20   comparison.append((label, fmt_val(variance_val), fmt_val(py_val), {yes} if ok else {no}))\n",
             yes = pystr(yes_lbl),
@@ -359,7 +476,7 @@ impl PyScript {
         let checks = std::mem::take(&mut self.checks);
         for c in &checks {
             self.code(&format!(
-                "add_check({lbl}, {exp}, {expr}, rtol={rtol}, atol={atol})",
+                "add_check({lbl}, {exp}, lambda: {expr}, rtol={rtol}, atol={atol})",
                 lbl = pystr(&c.label),
                 exp = pynum(c.expected),
                 expr = c.expr,
