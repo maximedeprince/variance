@@ -440,7 +440,7 @@ Finally, a text can contain **link brackets** that are replaced by a live value:
 
 ## The Format Graph dialog
 
-**Format Graph** sets the presentation of the data sets and of the graph as a whole. Open it with the **Format the graph** button of the ribbon's **Format** group, with **Format › Data Set Style…** (which opens the **Appearance** tab), by double-clicking a data set, the legend or the background, or from the context menu (**Format Graph…**, **Format This Data Set…**, **Format Legend…**). The title of the dialog carries the name of the graph: "Format Graph — Graph 1", for example.
+**Format Graph** sets the presentation of the data sets and of the graph as a whole. Open it with the **Format the graph** button of the ribbon's **Format** group, with **Format › Data Set Style…** (which opens the **Appearance** tab), by double-clicking a data set, the legend or the background, or from the context menu (**Format Graph…**, **Format This Data Set…**, **Format Legend…**). The title of the dialog carries the name of the graph: "Format Graph - Graph 1", for example.
 
 The dialog works on a copy of the graph: nothing changes until you click **Apply** (applies and leaves the dialog open) or **OK** (applies and closes). Each application is an undo operation ("Format graph"). **Cancel** discards the changes not yet applied. The preview is seen directly on the sheet behind the dialog, after **Apply**. The **Graph Type…** button, at bottom left, first applies your changes and then opens the type-change dialog.
 

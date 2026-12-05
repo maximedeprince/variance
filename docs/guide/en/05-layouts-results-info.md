@@ -205,7 +205,7 @@ If no analysis is associated with the active sheet, Variance answers "No analysi
 To redo the same analysis on other data, without recreating it, use **Format › Analyzed Data…** (or **Analyzed Data…** in the context menu of a results tab). The **Analyzed Data** window offers:
 
 - the **Analyze** list: all the tables the analysis can use, that is, data tables of a type accepted by the analysis and output tables of other results, shown in the form "Sheet › Output table". The results themselves and those derived from them are not in the list: an analysis cannot analyze its own results;
-- **Analyzed data sets:** one box per data set of the chosen table ("A — Control", "B — Treated"...). Untick those that should not enter the analysis. Keeping **all** the data sets ticked amounts to "all of them, including those added later";
+- **Analyzed data sets:** one box per data set of the chosen table ("A - Control", "B - Treated"...). Untick those that should not enter the analysis. Keeping **all** the data sets ticked amounts to "all of them, including those added later";
 - **OK** applies and recomputes; **Cancel** closes.
 
 If the sheet's name followed the old table ("Table 1 – Two-Group Comparisons"), it follows the new one ("Table 2 – Two-Group Comparisons"). A name you have customized does not change.

@@ -1142,7 +1142,7 @@ statistique), « Data summary » (« Mean rank of … ») ; onglet « Multiple c
 
 Comparaisons multiples (ANOVA) : onglet « Multiple comparisons » (« Mean Diff. », IC ou « SE of difference », « Significant? » ou « Discovery? », « Summary », « Adjusted P Value » ou « q
 value ») ; onglet « Multiple comparisons (details) » (« Mean Diff. », « SE of difference », « t or
-q » — q pour Tukey, Games-Howell et Newman-Keuls, t sinon —, « DF », « Unadjusted P » ; les
+q » (q pour Tukey, Games-Howell et Newman-Keuls, t sinon), « DF », « Unadjusted P » ; les
 colonnes « Mean 1 » et « Mean 2 » sont laissées vides) ; onglet « Compact letter display ».
 
 Autres sorties : onglets « Residuals » et « Descriptive statistics » (pas d'onglet Residuals

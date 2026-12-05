@@ -8,14 +8,14 @@ Conventions: menus, buttons and windows of Variance are written in bold, exactly
 
 At startup, Variance opens its main window with an empty, untitled project ("Untitled") and shows the **Start** dialog on top of it. A project is a single file that holds all your sheets: data tables, notes sheets, analysis results, graphs and page layouts. Variance works on one project at a time.
 
-The title bar shows the file name of the project followed by "— Variance", for example "Assay 12.var — Variance". An asterisk after the name ("Untitled *") marks unsaved changes.
+The title bar shows the file name of the project followed by "- Variance", for example "Assay 12.var - Variance". An asterisk after the name ("Untitled *") marks unsaved changes.
 
 Two situations change this startup:
 
 - if Variance was closed abruptly while a project had unsaved changes, the **Recover Unsaved Work** dialog replaces the Start window (see "Automatic backups and recovery");
 - if Variance is started with a file (double-click on a .var file after **Tools › Associate .var Files**, or a file name given on the command line), that file opens directly, without the Start window.
 
-If you close the Start window without creating anything, the central area shows "Variance — Biostatistics and scientific graphing" and three buttons: **New table…** (opens the Start window again), **Open a project…** and **Open the demonstration project**.
+If you close the Start window without creating anything, the central area shows "Variance - Biostatistics and scientific graphing" and three buttons: **New table…** (opens the Start window again), **Open a project…** and **Open the demonstration project**.
 
 > **Tip:** the demonstration project (**Help › Open the Demo Project**, or **Demo project** in the Start window) holds one table of each type, typical analyses (nonlinear regression, ANOVA with comparisons, paired t test, two-way ANOVA, Kaplan-Meier, PCA, chi-square, nested t test), annotated graphs, a layout and a notes sheet. Browse it in the navigator to see what Variance can do.
 
@@ -308,7 +308,7 @@ Useful rules:
 
 This walkthrough goes through every step of real work on the sample data **Two groups (t test)**: an expression level measured in 12 wild-type mice ("Wild type") and 10 knock-out mice ("Knock-out"). Question: does the mean level differ between the two genotypes? Allow about ten minutes. The values being fixed, you should get exactly the results shown.
 
-### Step 1 — Create the table
+### Step 1: Create the table
 
 1. Open the Start window (at startup, or Ctrl+N).
 2. Click **One factor**.
@@ -322,7 +322,7 @@ The table "Table 1" holds two data sets:
 | A: Wild type (n = 12) | 5.584, 5.303, 5.128, 4.836, 5.718, 5.605, 5.206, 5.238, 5.235, 4.432, 5.348, 5.378 |
 | B: Knock-out (n = 10) | 6.222, 7.028, 6.113, 6.26, 5.928, 7.277, 6.778, 7.058, 7.034, 5.578 |
 
-### Step 2 — Look at the data
+### Step 2: Look at the data
 
 1. Click **Graphs › Table 1** in the navigator.
 2. The **Dot plot** shows each mouse as a point, with the mean and the standard deviation (SD) of each group. Look at it before any analysis: outliers, skewness, very different scatter?
@@ -330,7 +330,7 @@ The table "Table 1" holds two data sets:
 
 Here the two clouds overlap little; the scatter looks somewhat larger in the knock-out mice.
 
-### Step 3 — Run the t test
+### Step 3: Run the t test
 
 1. Click the **Analyze** button of the ribbon (Analyses group). The **Choose an Analysis** dialog opens on the table "Table 1" (from a graph, its table is offered), with both data sets checked.
 2. Under **Compare Groups**, click **Two-Group Comparisons**, then **OK**.
@@ -339,7 +339,7 @@ Here the two clouds overlap little; the scatter looks somewhat larger in the kno
 
 The sheet "Table 1 – Two-Group Comparisons" appears in the **Results** section.
 
-### Step 4 — Read the results
+### Step 4: Read the results
 
 The **Results** tab gives:
 
@@ -389,7 +389,7 @@ A careful interpretation:
 
 The details of the calculations, assumptions and variants of the t test are in the "Comparing groups" chapter of the statistics tutorial.
 
-### Step 5 — Show the comparison on the graph
+### Step 5: Show the comparison on the graph
 
 1. Go back to the graph (**Graphs › Table 1**).
 2. **Objects › Significance Brackets…** (or, in the Annotate group of the ribbon, the comparisons button, then **Significance Brackets…**).
@@ -397,7 +397,7 @@ The details of the calculations, assumptions and variants of the t test are in t
 
 A bracket labeled `****` joins the two groups. It follows the analysis: if the data change, the annotation changes too.
 
-### Step 6 — Lay out the page
+### Step 6: Lay out the page
 
 1. **Sheet › New Layout…** opens the **Arrange Graphs on a Layout** dialog.
 2. Every graph of the project is checked; here there is only one. Keep **Rows** = 1 and **Columns** = 1; **Landscape** is unchecked (portrait page).
@@ -405,15 +405,15 @@ A bracket labeled `****` joins the two groups. It follows the analysis: if the d
 
 To place more graphs, drag them from the navigator onto the page, or use **Format › Graph Grid…** (see the "Layouts, results and notes sheets" chapter).
 
-### Step 7 — Export
+### Step 7: Export
 
 1. With the layout shown, click the **Export…** button above the page (or **File › Export › This Sheet…**, Ctrl+Shift+E).
-2. In the **Export** dialog, keep **Format** on **PDF — vector, for publications** and **Color model** on **Color (RGB)**.
+2. In the **Export** dialog, keep **Format** on **PDF - vector, for publications** and **Color model** on **Color (RGB)**.
 3. Click **Export…**, choose the folder (the name offered is "Layout.pdf") and save. The status bar confirms "Exported" followed by the path.
 
-For a journal that asks for a TIFF image: **Format** = **TIFF — raster, for journals**, **Resolution (dpi):** 300 or 600, **TIFF compression** = **LZW**, and **Color model** = **CMYK (TIFF)** if the journal requires it. The export options are detailed in the "Import, export, print" chapter.
+For a journal that asks for a TIFF image: **Format** = **TIFF - raster, for journals**, **Resolution (dpi):** 300 or 600, **TIFF compression** = **LZW**, and **Color model** = **CMYK (TIFF)** if the journal requires it. The export options are detailed in the "Import, export, print" chapter.
 
-### Step 8 — Save
+### Step 8: Save
 
 Press Ctrl+S. The project having no name yet, the save dialog opens: name it, for example "Two groups.var". Table, graph, analysis, annotation and layout are saved together; when the project is opened again, the analysis is recalculated.
 

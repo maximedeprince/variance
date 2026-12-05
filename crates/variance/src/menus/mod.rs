@@ -399,7 +399,7 @@ fn view_goto_submenu(ui: &mut egui::Ui, app: &mut App) {
             .project
             .sheets
             .iter()
-            .map(|s| (s.id, s.kind(), format!("{} — {}", s.kind().section(), s.name)))
+            .map(|s| (s.id, s.kind(), format!("{} - {}", s.kind().section(), s.name)))
             .collect();
         egui::ScrollArea::vertical().max_height(360.0).show(ui, |ui| {
             ui.with_layout(egui::Layout::top_down_justified(egui::Align::Min), |ui| {

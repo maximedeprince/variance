@@ -41,7 +41,7 @@ fn emit_wilcoxon<'c>(ctx: &'c Ctx<'_>, s: &mut Script, alt: &str, conf: &str) ->
         x = "data[[name]]",
         pratt = if ctx.params.bool("pratt", false) { "TRUE" } else { "FALSE" },
     ));
-    ctx.tr("Test à un échantillon — Wilcoxon", "One-sample test — Wilcoxon")
+    ctx.tr("Test à un échantillon - Wilcoxon", "One-sample test - Wilcoxon")
 }
 
 /// Emits the log-ratio one-sample t-test block.
@@ -89,8 +89,8 @@ fn emit_ratio_t<'c>(
 }}"#
     ));
     ctx.tr(
-        "Test à un échantillon — test t sur les logarithmes",
-        "One-sample test — t test on logarithms",
+        "Test à un échantillon - test t sur les logarithmes",
+        "One-sample test - t test on logarithms",
     )
 }
 
@@ -123,7 +123,7 @@ fn emit_student_t<'c>(ctx: &'c Ctx<'_>, s: &mut Script, alt: &str, conf: &str) -
   results$ci_hi[name] <- ci[2] - mu
 }}"#
     ));
-    ctx.tr("Test à un échantillon — test t", "One-sample test — t test")
+    ctx.tr("Test à un échantillon - test t", "One-sample test - t test")
 }
 
 /// Emits the R code of the one-sample test chosen (`"wilcoxon"`, `"ratio"` or `"t"`) and

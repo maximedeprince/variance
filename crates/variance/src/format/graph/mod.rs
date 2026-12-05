@@ -263,7 +263,7 @@ pub fn show(ctx: &egui::Context, app: &mut App, st: &mut FormatGraphState) -> bo
     else {
         return false;
     };
-    crate::theme::dialog(format!("Format Graph — {name}"))
+    crate::theme::dialog(format!("Format Graph - {name}"))
         .resizable(false)
         .default_width(600.0)
         .open(&mut open)

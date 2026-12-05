@@ -203,7 +203,7 @@ Comparaison avec Variance
  Between groups: SS                        1285.528     1285.528     oui
  Brown-Forsythe test: P value              0.4604015    0.4604015    oui
  Bartlett's statistic (corrected)          2.589494     2.589494     oui
- Control vs. Treated A — CI, lower limit   -10.23395    -10.23395    oui
+ Control vs. Treated A - CI, lower limit   -10.23395    -10.23395    oui
  …
 
 R et Variance concordent sur toutes les valeurs comparées (42 valeurs).

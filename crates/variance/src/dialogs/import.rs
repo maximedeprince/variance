@@ -281,7 +281,7 @@ fn run(app: &mut App, st: &ImportState) -> bool {
             let mut sheet_opts = opts.clone();
             sheet_opts.sheet = Some(sheet_name.clone());
             sheet_opts.table_name = Some(match custom_prefix {
-                Some(prefix) => format!("{prefix} — {sheet_name}"),
+                Some(prefix) => format!("{prefix} - {sheet_name}"),
                 None => sheet_name.clone(),
             });
             let r = app.session.import_new(&st.path, st.kind, &sheet_opts, st.with_graph).and_then(

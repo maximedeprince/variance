@@ -1016,7 +1016,7 @@ Articles :
 - Hosmer DW, Lemeshow S. Goodness of fit tests for the multiple logistic regression model. *Communications in Statistics – Theory and Methods* 1980;9:1043-1069.
 - McFadden D. Conditional logit analysis of qualitative choice behavior. In : Zarembka P (dir.). *Frontiers in Econometrics*. Academic Press, 1974:105-142.
 - Nagelkerke NJD. A note on a general definition of the coefficient of determination. *Biometrika* 1991;78:691-692.
-- Tjur T. Coefficients of determination in logistic regression models — a new proposal: the coefficient of discrimination. *The American Statistician* 2009;63:366-372.
+- Tjur T. Coefficients of determination in logistic regression models: a new proposal, the coefficient of discrimination. *The American Statistician* 2009;63:366-372.
 - Hanley JA, McNeil BJ. The meaning and use of the area under a receiver operating characteristic (ROC) curve. *Radiology* 1982;143:29-36.
 - Peduzzi P, Concato J, Kemper E, Holford TR, Feinstein AR. A simulation study of the number of events per variable in logistic regression analysis. *Journal of Clinical Epidemiology* 1996;49:1373-1379.
 

@@ -521,7 +521,7 @@ fn datasets_rows_list(ui: &mut egui::Ui, rows: &mut Vec<DataSetRow>, supports_pl
                 ui.checkbox(
                     &mut row.visible,
                     format!(
-                        "{} — {}",
+                        "{} - {}",
                         variance_engine::core::table::letter(row.dataset),
                         row.title
                     ),

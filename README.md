@@ -7,7 +7,7 @@
 <h1 align="center">Variance</h1>
 
 <p align="center">
-  <b>Native biostatistics, curve fitting, and publication-grade scientific graphing — written in pure Rust.</b><br>
+  <b>Native biostatistics, curve fitting, and publication-grade scientific graphing, written in pure Rust.</b><br>
   Enter data, run validated statistical analyses, and export crisp figures: tables, analyses,
   graphs, and page layouts stay linked and recompute together.
 </p>
@@ -208,13 +208,13 @@ Comparison with Variance
  Between groups: SS                        1285.528     1285.528     yes
  Brown-Forsythe test: P value              0.4604015    0.4604015    yes
  Bartlett's statistic (corrected)          2.589494     2.589494     yes
- Control vs. Treated A — CI, lower limit   -10.23395    -10.23395    yes
+ Control vs. Treated A - CI, lower limit   -10.23395    -10.23395    yes
  …
 
 R and Variance agree on all compared values (42 values).
 ```
 
-**All 49 analyses in Variance are covered** — including descriptive statistics, two-group and
+**All 49 analyses in Variance are covered**, including descriptive statistics, two-group and
 one-sample tests, one-/two-/three-way ANOVA (ordinary, repeated measures, REML mixed-effects models
 with random slopes and AR(1)/diagonal/unstructured covariance structures via `lme4`/`nlme`,
 Kruskal-Wallis, Friedman, and multiple comparisons), correlation, simple and multiple linear,
@@ -374,7 +374,7 @@ variance-cli equations                            # print 104-equation library
 
 | # | English | Français |
 |---:|---|---|
-| — | [Guide home](docs/guide/en/00-index.md) | [Accueil du guide](docs/guide/fr/00-index.md) |
+| - | [Guide home](docs/guide/en/00-index.md) | [Accueil du guide](docs/guide/fr/00-index.md) |
 | **User Guide** | | |
 | 1 | [Getting started](docs/guide/en/01-getting-started.md) | [Premiers pas](docs/guide/fr/01-getting-started.md) |
 | 2 | [The interface](docs/guide/en/02-interface.md) | [L'interface](docs/guide/fr/02-interface.md) |

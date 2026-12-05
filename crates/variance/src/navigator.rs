@@ -43,7 +43,7 @@ fn sheet_menu(ui: &mut egui::Ui, app: &mut App, id: SheetId, kind: SheetKind) {
     submenu(ui, !links.is_empty(), Leading::Icon(Icon::LinkedSheets), "Open Linked Sheet", |ui| {
         for l in links {
             if let Some(s) = app.session.project.sheet(l) {
-                let label = format!("{} — {}", s.kind().section(), s.name);
+                let label = format!("{} - {}", s.kind().section(), s.name);
                 item(ui, app, icons::sheet_icon(s.kind()), &label, "", Cmd::Goto(l));
             }
         }

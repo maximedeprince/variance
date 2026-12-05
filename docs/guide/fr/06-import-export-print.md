@@ -370,7 +370,7 @@ Ce bouton est différent de **Edit › Copy** (Ctrl+C), qui copie la **sélectio
 |---|---|---|
 | Graphe, layout | une légende (le nom de la feuille) et l'image à 300 dpi ; une image plus large que la colonne de texte est réduite | une diapositive par image |
 | Table de données | une légende et la table entière (titres compris) en tableau Word modifiable | le tableau, réparti sur autant de diapositives que nécessaire |
-| Résultats | un tableau par onglet de résultats, précédé de « nom — onglet » | idem, sur plusieurs diapositives |
+| Résultats | un tableau par onglet de résultats, précédé de « nom - onglet » | idem, sur plusieurs diapositives |
 | Feuille de notes | la table des constantes, puis les notes avec leur mise en forme (gras, italique, liens…) | idem |
 
 Les documents sont des paquets Office Open XML standard, lisibles par Microsoft Office, LibreOffice et Google Docs. Ils ne sont pas liés au projet : ce sont des copies.

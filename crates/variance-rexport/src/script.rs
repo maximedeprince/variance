@@ -193,7 +193,7 @@ impl Script {
         out.push(rule.clone());
         out.push(format!(
             "# {}",
-            self.tr("Variance — vérification dans R", "Variance — checking in R")
+            self.tr("Variance - vérification dans R", "Variance - checking in R")
         ));
         match self.lang {
             Lang::Fr => {

@@ -1,6 +1,6 @@
 # Differential Validation of Variance Against R
 
-This directory and the `crates/variance-validate` crate implement a differential testing harness. Large batches of test cases are generated deterministically from a seed. Variance evaluates them through its public analysis registry—the exact same code path used by the desktop application—while R recomputes them with its own statistical functions. Every numerical output is then compared: test statistics, degrees of freedom, P values, parameter estimates, standard errors, and confidence interval bounds. R is used strictly as an external oracle: no R source code is incorporated into Variance.
+This directory and the `crates/variance-validate` crate implement a differential testing harness. Large batches of test cases are generated deterministically from a seed. Variance evaluates them through its public analysis registry (the exact same code path used by the desktop application) while R recomputes them with its own statistical functions. Every numerical output is then compared: test statistics, degrees of freedom, P values, parameter estimates, standard errors, and confidence interval bounds. R is used strictly as an external oracle: no R source code is incorporated into Variance.
 
 ## Contents
 
@@ -94,7 +94,7 @@ Against NIST certified values, the comparator additionally accounts for the unav
 Special rules:
 
 - **P values**: relative agreement on the logarithmic scale is also accepted; any two P values below `1e-300` agree.
-- **Display-rounded text values**: half a unit in the last displayed place would be accepted, though none of the covered analyses rely on this—*t*, df, *F*, and χ² are stored in numeric cells and compared at full precision.
+- **Display-rounded text values**: half a unit in the last displayed place would be accepted, though none of the covered analyses rely on this (*t*, df, *F*, and χ² are stored in numeric cells and compared at full precision).
 - **Non-finite values**: `NaN`, `NA`, and infinities agree with each other, except `+∞` against `−∞`.
 - **Exponentiated ratios** (odds ratio, hazard ratio, rate ratio, and their CI bounds): an absolute error in the exponent becomes a relative error, so the relative tolerance scales by `|ln(value)|`.
 - **Mixed-effects models** (one-, two-, and three-way ANOVA, nested analyses): R reports the attainable precision per case, derived from the curvature of the REML deviance and residual conditioning. Difference CI bounds are scaled by the interval magnitude; three-way mixed-model contrasts by their SE; and Wald *F* statistics by `2·√(F/q)` (precision near `F = 0`).

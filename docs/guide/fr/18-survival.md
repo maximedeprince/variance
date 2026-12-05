@@ -226,7 +226,7 @@ L'onglet « Data summary » indique 12 sujets, 10 décès et 2 censurés dans ch
 | 30 | 4 | 1 | 0 | 0,3571 | 0,18214 | 0,1524 | 0,0983 à 0,6332 |
 | 33 | 3 | 1 | 0 | 0,2381 | 0,34881 | 0,1406 | 0,0402 à 0,5270 |
 | 42 | 2 | 1 | 0 | 0,1190 | 0,84881 | 0,1097 | 0,0069 à 0,4021 |
-| 46 | 1 | 1 | 0 | 0 | — | 0 | — |
+| 46 | 1 | 1 | 0 | 0 | - | 0 | - |
 
 Détail de la ligne du jour 26 (le sujet censuré ce jour-là compte encore parmi les 7 sujets à risque) :
 

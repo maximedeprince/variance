@@ -147,16 +147,16 @@ The window offers ten formats, five vector and five raster. A **vector** format 
 
 | Label in the **Format** list | Extension | Use |
 |---|---|---|
-| **PDF — vector, for publications** | .pdf | the default choice; paper figures, theses, sending to a publisher, posters. Text stays text (standard Helvetica fonts, plus Symbol for Greek letters and mathematical signs): nothing to embed |
-| **SVG — vector, for the web and editing** | .svg | web pages, touching up in a vector drawing program |
-| **EPS — vector, PostScript** | .eps | journals and publishers that require encapsulated PostScript; text in standard fonts (non-ASCII characters are replaced by "?") |
-| **EMF — vector, Microsoft Office** | .emf | insertion into Word, PowerPoint and other Windows Office programs, where the image stays vector |
-| **WMF — vector, older Windows programs** | .wmf | older Windows programs; more limited format (16-bit coordinates) |
-| **PNG — raster, lossless** | .png | slides, web pages, documents; lossless, supports transparency |
-| **TIFF — raster, for journals** | .tif | journals that ask for a raster image; the only format that offers the **CMYK** model and the choice of compression |
-| **JPEG — raster, photos** | .jpg | to be avoided for graphs (lossy compression, fixed quality of 92 out of 100, halos around thin lines); reserved for cases where the format is imposed |
-| **BMP — raster, Windows bitmap** | .bmp | 24-bit Windows bitmap, uncompressed, large files |
-| **PCX — raster, legacy** | .pcx | old format, 24-bit |
+| **PDF - vector, for publications** | .pdf | the default choice; paper figures, theses, sending to a publisher, posters. Text stays text (standard Helvetica fonts, plus Symbol for Greek letters and mathematical signs): nothing to embed |
+| **SVG - vector, for the web and editing** | .svg | web pages, touching up in a vector drawing program |
+| **EPS - vector, PostScript** | .eps | journals and publishers that require encapsulated PostScript; text in standard fonts (non-ASCII characters are replaced by "?") |
+| **EMF - vector, Microsoft Office** | .emf | insertion into Word, PowerPoint and other Windows Office programs, where the image stays vector |
+| **WMF - vector, older Windows programs** | .wmf | older Windows programs; more limited format (16-bit coordinates) |
+| **PNG - raster, lossless** | .png | slides, web pages, documents; lossless, supports transparency |
+| **TIFF - raster, for journals** | .tif | journals that ask for a raster image; the only format that offers the **CMYK** model and the choice of compression |
+| **JPEG - raster, photos** | .jpg | to be avoided for graphs (lossy compression, fixed quality of 92 out of 100, halos around thin lines); reserved for cases where the format is imposed |
+| **BMP - raster, Windows bitmap** | .bmp | 24-bit Windows bitmap, uncompressed, large files |
+| **PCX - raster, legacy** | .pcx | old format, 24-bit |
 
 > **Tip:** for a publication, export to **PDF** (or to EPS if the publisher requires it): the figure stays sharp at every scale. If the publisher wants a raster image, choose **TIFF** or **PNG** at 300 dpi at least for a halftone or color figure, 600 dpi for a graph with thin lines (curves, error bars) or containing text. For a slide or a web page, **PNG** at 150 or 300 dpi is enough.
 
@@ -370,7 +370,7 @@ This button is different from **Edit › Copy** (Ctrl+C), which copies the **sel
 |---|---|---|
 | Graph, layout | a caption (the sheet's name) and the picture at 300 dpi; a picture wider than the text column is reduced | one slide per picture |
 | Data table | a caption and the whole table (titles included) as an editable Word table | the table, spread over as many slides as needed |
-| Results | one table per results tab, preceded by "name — tab" | same, over several slides |
+| Results | one table per results tab, preceded by "name - tab" | same, over several slides |
 | Notes sheet | the table of constants, then the notes with their formatting (bold, italic, links…) | same |
 
 The documents are standard Office Open XML packages, readable by Microsoft Office, LibreOffice and Google Docs. They are not linked to the project: they are copies.

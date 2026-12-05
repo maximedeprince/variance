@@ -1,4 +1,4 @@
-//! `variance-validate` — compares Variance's analyses with R on generated cases.
+//! `variance-validate`: compares Variance's analyses with R on generated cases.
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -142,7 +142,7 @@ fn cmd_campaign(args: &[String]) -> ValidateResult<bool> {
     let extra = vec![format!("Suite `{suite}`, seed {seed}")];
     let checks = compare_and_report(&cases_path, &cases, &variance, &r, &dir, extra)?;
     let (n, bad) = summary(&checks);
-    println!("{n} comparisons, {bad} discrepancies — report: {}", dir.join("report.md").display());
+    println!("{n} comparisons, {bad} discrepancies (report: {})", dir.join("report.md").display());
     Ok(bad == 0)
 }
 

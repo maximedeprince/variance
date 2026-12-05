@@ -406,7 +406,7 @@ pub fn show(ctx: &egui::Context, app: &mut App, st: &mut FormatAxesState) -> boo
     if app.session.project.sheet(st.graph).and_then(|s| s.as_graph()).is_none() {
         return false;
     }
-    crate::theme::dialog(format!("Format Axes — {name}"))
+    crate::theme::dialog(format!("Format Axes - {name}"))
         .resizable(false)
         .default_width(680.0)
         .open(&mut open)

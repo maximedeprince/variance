@@ -10,7 +10,7 @@ publish = false
 license = "GPL-3.0-or-later"
 authors = ["Variance contributors"]
 repository = "https://github.com/maximedeprince/variance"
-description = "Variance — biostatistics and scientific graphing"
+description = "Variance: biostatistics and scientific graphing"
 
 [workspace.dependencies]
 # Internal crates

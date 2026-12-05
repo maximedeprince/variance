@@ -243,7 +243,7 @@ Each section ends with an entry in italics, preceded by a ⊕, which creates a s
 
 ### Galleries
 
-The » button of a section header, **View › Gallery** or the gallery button at the right of the menu bar replace the sheet by a gallery: one thumbnail per sheet of the section (the actual rendering for graphs and layouts; for other sheets, an icon and a summary such as "One factor table, 12 rows", "3 tab(s)" or "6 constant(s)"). The title gives the section ("Gallery — Graphs"). A click on a thumbnail opens the sheet; **Back to sheet view** or **View › Single Sheet** return to the normal display. The gallery of the linked sheets ("Linked sheets gallery") opens with **Sheet › Linked Sheets › Gallery of Linked Sheets** or with the » button of the Linked sheets pane.
+The » button of a section header, **View › Gallery** or the gallery button at the right of the menu bar replace the sheet by a gallery: one thumbnail per sheet of the section (the actual rendering for graphs and layouts; for other sheets, an icon and a summary such as "One factor table, 12 rows", "3 tab(s)" or "6 constant(s)"). The title gives the section ("Gallery - Graphs"). A click on a thumbnail opens the sheet; **Back to sheet view** or **View › Single Sheet** return to the normal display. The gallery of the linked sheets ("Linked sheets gallery") opens with **Sheet › Linked Sheets › Gallery of Linked Sheets** or with the » button of the Linked sheets pane.
 
 ### The Linked sheets pane
 

@@ -5,11 +5,11 @@
 //!
 //! | Section | Content |
 //! |---|---|
-//! | Data tables | [`DataTable`] — eight table types (XY, Column, Grouped, Contingency, Survival, Parts of whole, Multiple variables, Nested) |
-//! | Info | [`InfoSheet`] — named constants and notes |
-//! | Results | [`ResultsSheet`] — an analysis, its parameters and its [`ResultBook`] |
-//! | Graphs | [`GraphSpec`] — what is plotted and how it is formatted |
-//! | Layouts | [`LayoutSpec`] — pages arranging several graphs |
+//! | Data tables | [`DataTable`]: eight table types (XY, Column, Grouped, Contingency, Survival, Parts of whole, Multiple variables, Nested) |
+//! | Info | [`InfoSheet`]: named constants and notes |
+//! | Results | [`ResultsSheet`]: an analysis, its parameters and its [`ResultBook`] |
+//! | Graphs | [`GraphSpec`]: what is plotted and how it is formatted |
+//! | Layouts | [`LayoutSpec`]: pages arranging several graphs |
 //!
 //! Sheets reference each other by [`SheetId`] (analysis input, graph source, layout
 //! items); connected sheets form a *family*. The crate has no knowledge of statistics or

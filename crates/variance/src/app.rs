@@ -750,7 +750,7 @@ impl App {
                         ui,
                         true,
                         menus::widgets::Leading::Icon(icons::sheet_icon(s.kind())),
-                        &format!("{} — {}", crate::i18n::section_name(s.kind()), s.name),
+                        &format!("{} - {}", crate::i18n::section_name(s.kind()), s.name),
                         "",
                     )
                 {
@@ -845,7 +845,7 @@ impl App {
                     ui.selectable_value(
                         &mut self.ui.split_sheet,
                         Some(s.id),
-                        format!("{} — {}", crate::i18n::section_name(s.kind()), s.name),
+                        format!("{} - {}", crate::i18n::section_name(s.kind()), s.name),
                     );
                 }
             });
@@ -1034,7 +1034,7 @@ impl eframe::App for App {
         self.check_links();
         self.autosave();
         self.capture(ctx);
-        let title = format!("{} — Variance", self.session.title());
+        let title = format!("{} - Variance", self.session.title());
         if title != self.window_title {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
             self.window_title = title;

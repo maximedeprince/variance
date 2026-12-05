@@ -239,7 +239,7 @@ impl ResultBook {
         self.tabs.iter().find(|t| t.name.eq_ignore_ascii_case(name))
     }
 
-    /// Cell value by (tab index, row label, column index) — used by scripts (`WTable`) and
+    /// Cell value by (tab index, row label, column index), used by scripts (`WTable`) and
     /// hooked constants.
     pub fn lookup(&self, tab: usize, row: &str, col: usize) -> Option<&ResultValue> {
         self.tabs.get(tab)?.find(row)?.cells.get(col)
