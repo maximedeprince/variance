@@ -3,7 +3,7 @@
 
 Zero third-party dependencies (Python 3.11+ standard library only). Reads project
 metadata from Cargo.toml, CITATION.cff, validation/REPORT.md, validation/PYTHON_REPORT.md,
-and all 19 bilingual chapters in docs/guide/{en,fr}/.
+and the bilingual chapters in docs/guide/{en,fr}/ (listed in CHAPTER_FILES, site/content.py).
 
 Usage:
     python site/build.py
@@ -68,7 +68,23 @@ SITE_IMAGES = [
 ]
 
 
+def check_chapter_list(lang: str) -> None:
+    """Stops the build when the guide folder and CHAPTER_FILES disagree, so that no chapter is
+    left off the site without anyone noticing."""
+    guide_dir = REPO_ROOT / "docs" / "guide" / lang
+    on_disk = {path.stem for path in guide_dir.glob("*.md")}
+    listed = set(CHAPTER_FILES)
+    problems = [f"docs/guide/{lang}/{stem}.md does not exist" for stem in sorted(listed - on_disk)]
+    problems += [
+        f"docs/guide/{lang}/{stem}.md is not listed in CHAPTER_FILES (site/content.py)"
+        for stem in sorted(on_disk - listed)
+    ]
+    if problems:
+        raise SystemExit("The guide chapters and the site disagree:\n  " + "\n  ".join(problems))
+
+
 def load_chapters(lang: str) -> list[ChapterInfo]:
+    check_chapter_list(lang)
     guide_dir = REPO_ROOT / "docs" / "guide" / lang
     index_text = (guide_dir / "00-index.md").read_text(encoding="utf-8")
     summaries = extract_index_summaries(index_text)
@@ -239,9 +255,13 @@ def verify_site(out_dir: Path, base_url: str) -> list[str]:
     errors: list[str] = []
     base_path = urlparse(base_url).path.rstrip("/") + "/"
 
+    chapter_count = sum(1 for stem in CHAPTER_FILES if chapter_part(stem) != 0)
+    # In each language: home, download, validation, Prism, Linux and the guide home, then one
+    # page per chapter; and the 404 page.
+    expected_pages = 2 * (6 + chapter_count) + 1
     html_files = sorted(out_dir.rglob("*.html"))
-    if len(html_files) < 48:
-        errors.append(f"Expected >= 48 HTML pages, found {len(html_files)}")
+    if len(html_files) < expected_pages:
+        errors.append(f"Expected >= {expected_pages} HTML pages, found {len(html_files)}")
 
     for html_path in html_files:
         collector = _LinkCollector()
@@ -267,8 +287,8 @@ def verify_site(out_dir: Path, base_url: str) -> list[str]:
     for lang in ("en", "fr"):
         idx_file = out_dir / "assets" / f"guide-index-{lang}.json"
         data = json.loads(idx_file.read_text(encoding="utf-8"))
-        if len(data) != 19:
-            errors.append(f"guide-index-{lang}.json expected 19 chapters, found {len(data)}")
+        if len(data) != chapter_count:
+            errors.append(f"guide-index-{lang}.json expected {chapter_count} chapters, found {len(data)}")
 
     return errors
 
