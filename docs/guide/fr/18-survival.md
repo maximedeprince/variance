@@ -27,7 +27,7 @@ L'analyse de Kaplan-Meier utilise une table **Survival** (chapitre 03) : une lig
 
 Le modèle de Cox utilise une table **Multivariable** : une ligne par sujet, une colonne pour le temps, une pour l'événement (1 ou 0) et une par covariable (âge, sexe, stade…).
 
-Pour suivre les exemples : fenêtre Start « Start », type **Survival**, « an example », exemple « Survival of two groups » (24 patients, 12 par traitement, « Standard » et « New treatment », temps en jours). Pour le modèle de Cox : type **Multivariable**, exemple « Clinical study (continuous, categorical and outcome variables) », dont les variables Time et Event donnent la survie de 40 sujets.
+Pour suivre les exemples : fenêtre Démarrer, type **Survival**, « an example », exemple « Survival of two groups » (24 patients, 12 par traitement, « Standard » et « New treatment », temps en jours). Pour le modèle de Cox : type **Multivariable**, exemple « Clinical study (continuous, categorical and outcome variables) », dont les variables Time et Event donnent la survie de 40 sujets.
 
 ---
 
@@ -53,7 +53,7 @@ Cette analyse estime, pour chaque groupe, la courbe de survie S(t), probabilité
 ### Pas à pas dans Variance
 
 1. Saisissez une table **Survival** (voir « Saisir les données ») ou ouvrez l'exemple « Survival of two groups ».
-2. Choisissez **Analysis › Survival › Survival Curves (Kaplan-Meier)**, ou le bouton **Analyze** du ruban puis l'analyse dans la fenêtre « Choose an Analysis ».
+2. Choisissez **Analyse › Survie › Courbes de survie (Kaplan-Meier)**, ou le bouton **Analyser** du ruban puis l'analyse dans la fenêtre « Choisir une analyse ».
 3. La fenêtre « Survival Curves (Kaplan-Meier) – settings » s'ouvre. Onglet **Input** :
   - « Plot » : « Survival probability » (S(t), courbe descendante ; par défaut) ou « Probability of the event » (1 − S(t), courbe montante) ;
   - « Show results as percentages » (cochée) : survie en pourcentage (0 à 100) plutôt qu'en fraction (0 à 1), dans la table de sortie et sur le graphe ;
@@ -65,7 +65,7 @@ Cette analyse estime, pour chaque groupe, la courbe de survie S(t), probabilité
 6. Onglet **Options** : « Confidence level (%) » (95 par défaut ; il règle l'IC de la médiane, ceux des hazard ratios et la bande de confiance), « Significance level (alpha) » (0,05 ; seuil de la ligne « Survival curves differ significantly at α = … »), « Significant digits » et « P value format ».
 7. Onglet **Data sets** : cochez les groupes à analyser, puis cliquez sur **OK**. Variance crée la feuille de résultats et ajoute les courbes de l'analyse aux graphes de la table de données (il en crée un s'il n'y en a pas) : une marche à chaque temps d'événement, un petit trait vertical à chaque temps de censure, et les bandes demandées.
 
-> **Conseil** : la table des effectifs à risque sous les courbes (**Objects › Number-at-Risk Table**) se place sur un graphe de la table de données Survival, par exemple celui que montre l'analyse. Elle donne le nombre de sujets à risque aux graduations principales de l'axe X. Publiez toujours une courbe de survie avec ces effectifs : ils disent jusqu'où la courbe est fiable.
+> **Conseil** : la table des effectifs à risque sous les courbes (**Objets › Tableau des sujets à risque**) se place sur un graphe de la table de données Survival, par exemple celui que montre l'analyse. Elle donne le nombre de sujets à risque aux graduations principales de l'axe X. Publiez toujours une courbe de survie avec ces effectifs : ils disent jusqu'où la courbe est fiable.
 
 ### Calculs
 
@@ -320,7 +320,7 @@ Le modèle de Cox relie le risque instantané de l'événement (le « hazard » 
 ### Pas à pas dans Variance
 
 1. Créez une table **Multivariable** : une ligne par sujet, une variable de temps (nombres ≥ 0), une variable d'événement (1 = événement, 0 = censure) et les covariables. Une variable texte (M/F) est catégorielle ; une variable numérique est continue, sauf si vous lui donnez le type **Categorical** (clic droit sur l'en-tête de la colonne). Le niveau de référence est le premier niveau rencontré en lisant la table de haut en bas (chapitre 16, « Multiple Linear Regression »). Pour suivre l'exemple : données « Clinical study ».
-2. Choisissez **Analysis › Curves and Regression › Cox Proportional Hazards Regression**.
+2. Choisissez **Analyse › Courbes et régression › Régression de Cox à risques proportionnels**.
 3. Onglet **Model** :
   - « Elapsed time variable » : la variable de temps (par défaut, la première variable de la table ; choisissez Time dans l'exemple) ;
   - « Event variable (1 = event, 0 = censored) » : la variable d'événement (par défaut, la deuxième ; choisissez Event). elle ne doit contenir que des 1 et des 0 : toute autre valeur, comme un temps négatif, est refusée avec un message (« the event variable must be 1 (event) or 0 (censored)… », « elapsed times cannot be negative ») ;

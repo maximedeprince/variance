@@ -1,6 +1,6 @@
 # Comparer des groupes
 
-Ce chapitre présente les analyses du sous-menu **Analysis › Compare Groups** qui comparent
+Ce chapitre présente les analyses du sous-menu **Analyse › Comparer des groupes** qui comparent
 des moyennes, des médianes ou des distributions entre groupes : tests t et leurs équivalents
 non paramétriques, test sur un échantillon, tests t multiples, ANOVA à un, deux et trois
 facteurs (avec mesures répétées et modèle mixte), et analyses emboîtées. Les tables de
@@ -8,7 +8,7 @@ contingence (khi-deux, test exact de Fisher) font l'objet du chapitre suivant ; 
 les courbes ROC sont traités dans le chapitre « Comparaison de méthodes et courbes ROC ».
 
 Pour chaque analyse, le tutoriel décrit exactement ce que calcule Variance. Les exemples
-travaillés utilisent les données d'exemple de la fenêtre Start ; les valeurs indiquées ont
+travaillés utilisent les données d'exemple de la fenêtre Démarrer ; les valeurs indiquées ont
 été recalculées avec le code de Variance.
 
 ## Éléments communs aux analyses de ce chapitre
@@ -17,8 +17,8 @@ travaillés utilisent les données d'exemple de la fenêtre Start ; les valeurs 
 
 1. Ouvrez la table de données à analyser (le type de table requis est indiqué pour chaque
    analyse : **One factor**, **Two factors** ou **Nested**).
-2. Choisissez l'analyse dans **Analysis › Compare Groups**, ou cliquez sur le bouton
-   **Analyze** du ruban (ou **Analysis › Choose an Analysis…**) : la fenêtre « Choose an Analysis » liste
+2. Choisissez l'analyse dans **Analyse › Comparer des groupes**, ou cliquez sur le bouton
+   **Analyser** du ruban (ou **Analyse › Choisir une analyse…**) : la fenêtre « Choisir une analyse » liste
    à gauche les analyses (« Analysis », avec un champ de recherche et le groupe
    « Recent »), à droite la table (« Table: ») et les jeux de données à analyser
    (« Data sets to analyze », boutons **Select All** et **Deselect All**). Les analyses
@@ -29,8 +29,8 @@ travaillés utilisent les données d'exemple de la fenêtre Start ; les valeurs 
    **Defaults** (rétablir les réglages par défaut) et la case « Save these settings as the default
    for future analyses » sont en bas de la fenêtre.
 4. Après **OK**, une feuille de résultats est créée. Elle affiche le nom de l'analyse, les
-   boutons **Settings…** (Ctrl+Maj+A, aussi **Analysis › Analysis Settings…**),
-   **Copy** et **Export…**, la ligne « Input table: … », d'éventuels avertissements
+   boutons **Paramètres…** (Ctrl+Maj+A, aussi **Analyse › Paramètres d’analyse…**),
+   **Copier** et **Exporter…**, la ligne « Input table: … », d'éventuels avertissements
    (précédés de ⚠), puis les onglets de résultats et les tables de sortie (onglets précédés
    de ⊞), que l'on peut représenter (**Plot These Results**) ou analyser à leur tour
    (**Analyze These Results**). Les résultats sont recalculés quand les données changent.
@@ -87,8 +87,8 @@ et de sa colonne (mesures répétées). L'onglet donne :
 ### Annoter un graphe
 
 Les P des comparaisons calculées sont mémorisés avec les résultats : sur un graphe des données,
-**Objects › Significance Brackets…** trace les crochets et les P (ou astérisques), et
-**Objects › Compact Letter Display…** place les lettres de l'affichage compact quand
+**Objets › Barres de significativité…** trace les crochets et les P (ou astérisques), et
+**Objets › Lettres de groupes…** place les lettres de l'affichage compact quand
 l'analyse les a calculées.
 
 ---
@@ -153,7 +153,7 @@ Tests non paramétriques :
 
 ### Pas à pas dans Variance
 
-1. Créez une table **One factor** (fenêtre « Start », type « One factor ») :
+1. Créez une table **One factor** (fenêtre « Démarrer », type « One factor ») :
    « Replicates one below the other, one group per column » pour des groupes indépendants, ou « Paired or repeated measures: one subject per row » pour des données
    appariées. Pour suivre l'exemple, choisissez « an example » puis « Two groups (t test) » ou « Paired data (before/after) ».
 2. Saisissez une colonne par groupe. En apparié, chaque ligne contient les deux valeurs d'une
@@ -161,7 +161,7 @@ Tests non paramétriques :
 3. Vous pouvez aussi saisir des données résumées (« Center and error, computed elsewhere » avec « Mean, SD, N », « Mean, SEM, N » ou « Mean, %CV, N ») : seuls
    les tests t non appariés (Student et Welch) sont alors possibles ; les autres options
    demandent les valeurs brutes, et sans N le test ne peut pas être calculé.
-4. Menu **Analysis › Compare Groups › Two-Group Comparisons**.
+4. Menu **Analyse › Comparer des groupes › Comparaisons de deux groupes**.
 5. Onglet « Experimental Design » :
    - « Experimental design » : « Unpaired » ou « Paired » ;
    - « Distribution of the data » : « Gaussian: parametric test », « Lognormal: test on
@@ -550,7 +550,7 @@ colonne des résultats.
 
 - Observations indépendantes (plan d'expérience).
 - Test t : distribution normale de la population (ou effectif suffisant) ; vérifiez la forme
-  des données avec **Analysis › Describe and Explore › Normality Tests** ou un graphe des valeurs individuelles.
+  des données avec **Analyse › Décrire et explorer › Tests de normalité** ou un graphe des valeurs individuelles.
 - Test sur les logarithmes : toutes les valeurs et μ0 doivent être > 0.
 - Wilcoxon : distribution continue et symétrique autour de la médiane ; le test porte alors
   sur la médiane.
@@ -566,7 +566,7 @@ colonne des résultats.
 1. Table **One factor**, une colonne par échantillon, valeurs brutes (les données résumées
    moyenne/SD/N ne conviennent pas : chaque cellule de résultat affiche alors un message
    d'erreur).
-2. **Analysis › Compare Groups › One-Sample Tests**.
+2. **Analyse › Comparer des groupes › Tests sur un échantillon**.
 3. Onglet « Options » :
    - « Test » : « One sample t test », « One sample t test on logarithms (ratio) » ou
      « Wilcoxon signed rank test » ;
@@ -702,8 +702,8 @@ produit un tableau d'un test par ligne et un « volcano plot ».
 ### Pas à pas dans Variance
 
 1. Table **Two factors** : une ligne par variable (libellé de ligne = nom du gène, du temps…), un
-   jeu de données par groupe, réplicats dans les sous-colonnes (« Replicates per point » dans la fenêtre Start). En apparié, le réplicat i de A correspond au réplicat i de B.
-2. **Analysis › Compare Groups › Row-by-Row t Tests**.
+   jeu de données par groupe, réplicats dans les sous-colonnes (« Replicates per point » dans la fenêtre Démarrer). En apparié, le réplicat i de A correspond au réplicat i de B.
+2. **Analyse › Comparer des groupes › Tests t ligne par ligne**.
 3. Onglet « Experimental Design » :
    - « First data set (A) », « Second data set (B) » : les deux groupes (différence B − A) ;
    - « Design » : « Unpaired » ou « Paired (replicates are matched) » ; en apparié, le test
@@ -882,7 +882,7 @@ douze méthodes de comparaisons multiples avec affichage compact par lettres.
 1. Table **One factor**, une colonne par groupe, valeurs brutes (les données résumées ne sont pas
    acceptées : message « one-way ANOVA needs raw replicate values »). Pour des mesures répétées,
    une ligne par sujet (« Paired or repeated measures: one subject per row »). Exemple : données « Three groups (one-way ANOVA) ».
-2. **Analysis › Compare Groups › One-Way ANOVA**.
+2. **Analyse › Comparer des groupes › ANOVA à un facteur**.
 3. Onglet « Experimental Design » :
    - « Experimental design » : « No pairing (independent groups) » ou « Paired or repeated measures (one subject per row) » ;
    - « Distribution of the residuals » : « Gaussian: ANOVA », « Lognormal: ANOVA
@@ -1296,12 +1296,12 @@ manquent.
 
 ### Pas à pas dans Variance
 
-1. Créez une table **Two factors** avec des réplicats (« Replicates per point » dans la fenêtre Start) ; libellés de lignes = niveaux du facteur ligne, un jeu de données par niveau du
+1. Créez une table **Two factors** avec des réplicats (« Replicates per point » dans la fenêtre Démarrer) ; libellés de lignes = niveaux du facteur ligne, un jeu de données par niveau du
    facteur colonne. En mesures répétées, chaque sous-colonne est un sujet : avec « RM by row
    factor », la sous-colonne 1 du jeu A et la sous-colonne 1 du jeu B sont deux sujets
    différents ; avec « Both factors are repeated measures », la sous-colonne 1 est le même
    sujet dans tous les jeux. Exemple : « Two-way ANOVA (3 rows × 2 data sets, triplicates) ».
-2. **Analysis › Compare Groups › Two-Way ANOVA**.
+2. **Analyse › Comparer des groupes › ANOVA à deux facteurs**.
 3. Onglet « RM Design » :
    - « Repeated measures » : « No matching: ordinary two-way ANOVA » (par défaut), « Each
      column represents a subject group measured at every row (RM by row factor) » ou « Both
@@ -1541,7 +1541,7 @@ peu.
    niveaux de B emboîtés dans les niveaux de C : B1C1, B2C1, B1C2, B2C2… (avec 2 niveaux de B
    et 2 de C, quatre jeux dans cet ordre). Le nombre de jeux doit être un multiple du nombre de
    niveaux de B, et au moins le double.
-2. **Analysis › Compare Groups › Three-Way ANOVA**.
+2. **Analyse › Comparer des groupes › ANOVA à trois facteurs**.
 3. Onglet « Model » : « Number of levels of the data set factor B » (2 par défaut ; l'info-bulle
    rappelle l'ordre B1C1, B2C1, B1C2, B2C2…) et « Fit the full model (all interactions) »
    (cochée par défaut ; décochée, le modèle ne contient **que les trois effets principaux**,
@@ -1721,7 +1721,7 @@ par un modèle à effets mixtes (REML) et estime les composantes de la variance.
    les réplicats techniques d'une unité les uns sous les autres dans sa sous-colonne (fenêtre
    d'accueil, type « Nested », « Units per group »). Exemple : « Nested design
    (2 treatments × 3 animals × 4 measurements) ».
-2. **Analysis › Compare Groups › Nested t Test**.
+2. **Analyse › Comparer des groupes › Test t emboîté**.
 3. Onglet « Options » :
    - « When the variance between subcolumns is estimated as zero or negative » : « Keep the
      random term (mixed model, REML; recommended) » (par défaut), « Remove the random term and
@@ -1859,7 +1859,7 @@ erreurs, variances identiques dans tous les groupes, nombre suffisant d'unités 
 
 1. Table **Nested** : un jeu de données par groupe, une sous-colonne par unité, les réplicats
    dans la sous-colonne.
-2. **Analysis › Compare Groups › Nested One-way ANOVA**.
+2. **Analyse › Comparer des groupes › ANOVA emboîtée à un facteur**.
 3. Onglet « Options » : « When the variance between subcolumns is estimated as zero or
    negative » (mêmes trois choix que pour le test t emboîté), « P value », « Confidence level
    (%) », « Significance level (alpha) », chiffres et style des P.

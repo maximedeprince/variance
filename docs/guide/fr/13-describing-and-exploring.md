@@ -1,16 +1,16 @@
 # Décrire et explorer
 
-Ce chapitre présente les analyses de la famille **Analysis › Describe and Explore** qui décrivent un échantillon ou une courbe : les statistiques descriptives (**Descriptive Statistics**), les tests de normalité et de lognormalité (**Normality Tests**), les distributions de fréquences (**Frequency Distribution**), les statistiques par ligne (**Per-Row Summary**), l'aire sous la courbe (**Area Under Curve**), la comparaison d'une répartition observée à une répartition attendue (**Observed vs. Expected Frequencies**), l'analyse d'une pile de P (**Multiple P Values (FDR)**) et le lissage, la dérivation et l'intégration d'une courbe (**Curve Smoothing, Derivative and Integral**). Les deux autres analyses de la famille sont traitées ailleurs : la corrélation au chapitre 16, l'analyse en composantes principales au chapitre 20. Les notions générales (SD et SEM, intervalles de confiance, valeur P, comparaisons multiples, styles de P) sont expliquées au chapitre 10, auquel ce chapitre renvoie.
+Ce chapitre présente les analyses de la famille **Analyse › Décrire et explorer** qui décrivent un échantillon ou une courbe : les statistiques descriptives (**Descriptive Statistics**), les tests de normalité et de lognormalité (**Normality Tests**), les distributions de fréquences (**Frequency Distribution**), les statistiques par ligne (**Per-Row Summary**), l'aire sous la courbe (**Area Under Curve**), la comparaison d'une répartition observée à une répartition attendue (**Observed vs. Expected Frequencies**), l'analyse d'une pile de P (**Multiple P Values (FDR)**) et le lissage, la dérivation et l'intégration d'une courbe (**Curve Smoothing, Derivative and Integral**). Les deux autres analyses de la famille sont traitées ailleurs : la corrélation au chapitre 16, l'analyse en composantes principales au chapitre 20. Les notions générales (SD et SEM, intervalles de confiance, valeur P, comparaisons multiples, styles de P) sont expliquées au chapitre 10, auquel ce chapitre renvoie.
 
 **Décrire avant de tester.** C'est l'étape que l'on saute le plus souvent, et celle qui évite le plus d'erreurs. Le nombre de valeurs, le minimum et le maximum révèlent une erreur de saisie ou d'unité ; la comparaison de la moyenne et de la médiane, l'asymétrie, l'histogramme et le graphe QQ montrent la forme de la distribution ; les écarts-types de plusieurs groupes disent si l'égalité des variances est plausible. Un test choisi après ce regard porte sur des données comprises ; un test lancé à l'aveugle peut répondre très précisément à une question mal posée.
 
-Les exemples utilisent les données d'exemple de la fenêtre Start (« an example ») : table One factor « Two groups (t test) », table Two factors « Two-way ANOVA (3 rows × 2 data sets, triplicates) », table Multivariable « Clinical study (continuous, categorical and outcome variables) », tables XY « Exponential decay (time course) » et « Dose-response (log dose, replicates) », table Proportions « Distribution of categories ».
+Les exemples utilisent les données d'exemple de la fenêtre Démarrer (« an example ») : table One factor « Two groups (t test) », table Two factors « Two-way ANOVA (3 rows × 2 data sets, triplicates) », table Multivariable « Clinical study (continuous, categorical and outcome variables) », tables XY « Exponential decay (time course) » et « Dose-response (log dose, replicates) », table Proportions « Distribution of categories ».
 
 ## Principes communs
 
 - **Les données ne sont jamais modifiées.** Chaque analyse crée une feuille de résultats. Quatre analyses produisent aussi une **table de sortie** (onglet précédé de ⊞) et en tracent aussitôt le graphe : Frequency Distribution (histogramme en barres), Normality Tests (graphe QQ en points), Curve Smoothing, Derivative and Integral (courbe en lignes) et Multiple P Values (FDR) (P classés, en points). Per-Row Summary (option « Statistics of the entire row (all data sets) ») produit une table de sortie sans graphe : le bouton **Plot These Results** de son onglet la trace, **Analyze These Results** l'analyse.
-- **Les résultats suivent les données.** Corriger une valeur recalcule l'analyse (sauf si la case « Lock the results (no recalculation) » est cochée), et **Format › Analysis Settings…** (Ctrl+Maj+A) rouvre ses options.
-- **Seules les valeurs numériques présentes comptent.** Cellules vides, textes et valeurs exclues (**Edit › Exclude or Include Values**, Ctrl+Maj+D) sont ignorés. Vérifiez toujours la ligne qui donne le nombre de valeurs.
+- **Les résultats suivent les données.** Corriger une valeur recalcule l'analyse (sauf si la case « Lock the results (no recalculation) » est cochée), et **Format › Paramètres d’analyse…** (Ctrl+Maj+A) rouvre ses options.
+- **Seules les valeurs numériques présentes comptent.** Cellules vides, textes et valeurs exclues (**Édition › Exclure ou inclure des valeurs**, Ctrl+Maj+D) sont ignorés. Vérifiez toujours la ligne qui donne le nombre de valeurs.
 - **Valeurs individuelles ou résumés.** Descriptive Statistics, Normality Tests et Frequency Distribution demandent des valeurs individuelles : un jeu de données saisi sous forme de moyenne, SD (ou SEM) et N est ignoré. Area Under Curve et Curve Smoothing, Derivative and Integral utilisent la moyenne de chaque ligne (moyenne des réplicats, ou moyenne saisie).
 - **Onglets communs.** L'onglet « Data sets » choisit les jeux de données analysés ; l'onglet « Options » contient les options propres à l'analyse, puis « Significant digits » (4 par défaut) et « P value format » (chapitre 10).
 
@@ -30,7 +30,7 @@ Les résumés eux-mêmes ne supposent rien. Les **intervalles de confiance** sup
 
 ### Pas à pas dans Variance
 
-1. Affichez une table One factor, XY, Two factors, Nested ou Multivariable et choisissez **Analysis › Describe and Explore › Descriptive Statistics** (ou le bouton **Analyze** du ruban, puis « Descriptive Statistics » dans la fenêtre « Choose an Analysis »).
+1. Affichez une table One factor, XY, Two factors, Nested ou Multivariable et choisissez **Analyse › Décrire et explorer › Statistiques descriptives** (ou le bouton **Analyser** du ruban, puis « Descriptive Statistics » dans la fenêtre « Choisir une analyse »).
 2. Onglet **Options** :
   - « Basic statistics (min, max, quartiles, mean, SD, SEM) » (cochée), avec en plus l'étendue ;
   - « Confidence intervals » (cochée) : IC de la moyenne et de la médiane ;
@@ -167,7 +167,7 @@ H0 est « les valeurs sont un échantillon d'une loi normale », de moyenne et d
 
 ### Pas à pas dans Variance
 
-1. Saisissez une colonne par groupe dans une table **One factor** (seul type accepté) et choisissez **Analysis › Describe and Explore › Normality Tests**.
+1. Saisissez une colonne par groupe dans une table **One factor** (seul type accepté) et choisissez **Analyse › Décrire et explorer › Tests de normalité**.
 2. Onglet **Options** :
   - « Test for normal (Gaussian) distribution » (cochée) : tests sur les valeurs elles-mêmes ;
   - « Lognormal distribution » (décochée) : les mêmes tests sur les logarithmes népériens ;
@@ -352,7 +352,7 @@ Vérifiez que vos conclusions résistent à une autre largeur (moitié ou double
 
 ### Pas à pas dans Variance
 
-1. Affichez une table One factor, XY ou Two factors et choisissez **Analysis › Describe and Explore › Frequency Distribution**. Chaque jeu de données donne une colonne : chaque colonne d'une table One factor ; toutes les valeurs Y d'un jeu d'une table XY (X est ignoré) ; toutes les lignes et tous les réplicats d'un jeu d'une table Two factors.
+1. Affichez une table One factor, XY ou Two factors et choisissez **Analyse › Décrire et explorer › Distribution de fréquences**. Chaque jeu de données donne une colonne : chaque colonne d'une table One factor ; toutes les valeurs Y d'un jeu d'une table XY (X est ignoré) ; toutes les lignes et tous les réplicats d'un jeu d'une table Two factors.
 2. Onglet **Options** :
   - « Tabulate » : « Data points » (effectifs, par défaut), « Relative frequencies (fractions) » ou « Relative frequencies (percentages) » ;
   - « Create cumulative distribution » (décochée) : effectifs ou fréquences cumulés ;
@@ -449,7 +449,7 @@ Réunir les valeurs d'une ligne n'a de sens que si elles mesurent la même grand
 
 ### Pas à pas dans Variance
 
-1. Affichez une table XY, Two factors ou One factor et choisissez **Analysis › Describe and Explore › Per-Row Summary**.
+1. Affichez une table XY, Two factors ou One factor et choisissez **Analyse › Décrire et explorer › Résumé par ligne**.
 2. Onglet **Options** : « Calculate » vaut « Statistics of the entire row (all data sets) » (par défaut) ou « Statistics of each data set (replicates) » ; « Confidence level (%) » (95 par défaut) ne sert qu'au premier choix.
 3. Onglet **Data sets** : cochez les jeux à prendre en compte (seuls les jeux cochés sont réunis), puis **OK**.
 
@@ -516,7 +516,7 @@ L'analyse Area Under Curve calcule, pour chaque jeu de données d'une table XY, 
 
 ### Pas à pas dans Variance
 
-1. Saisissez les données dans une table XY, une courbe par jeu de données, et choisissez **Analysis › Describe and Explore › Area Under Curve**.
+1. Saisissez les données dans une table XY, une courbe par jeu de données, et choisissez **Analyse › Décrire et explorer › Aire sous la courbe**.
 2. Onglet **Options** :
   - « Baseline » : « Y = value below » (par défaut), « Mean of the first N points » ou « Mean of the last N points » ;
   - « Baseline Y » : la ligne de base pour « Y = value below » (0 par défaut) ;
@@ -606,7 +606,7 @@ Cette analyse compare les effectifs observés dans k catégories aux effectifs a
 ### Pas à pas dans Variance
 
 1. Saisissez les effectifs dans une table Proportions (une ligne par catégorie, le libellé de ligne nommant la catégorie) ou dans la première colonne d'une table One factor. Seul le premier jeu de données coché est analysé. Une ligne vide entre deux catégories est ignorée.
-2. Choisissez **Analysis › Describe and Explore › Observed vs. Expected Frequencies**.
+2. Choisissez **Analyse › Décrire et explorer › Fréquences observées et attendues**.
 3. Onglet **Options** :
   - « Expected values » : une valeur attendue par catégorie, dans l'ordre des lignes, séparées par des virgules, des points-virgules ou des espaces (`9, 3, 3, 1`) ; la virgule étant un séparateur, écrivez les décimales avec un point (`56.25`) ;
   - « Expected values are » : « Percentages » (par défaut) ou « Actual numbers » ;
@@ -680,7 +680,7 @@ Cette analyse corrige pour la multiplicité une liste de P obtenus par ailleurs,
 ### Pas à pas dans Variance
 
 1. Dans une table One factor, saisissez les P dans la première colonne, un par ligne, sous forme de nombres entre 0 et 1 (le titre de chaque ligne peut nommer le test). Seul le premier jeu de données coché est analysé ; les cellules vides sont ignorées ; une valeur hors de [0 ; 1] arrête l'analyse avec le message « P values must be between 0 and 1 ».
-2. Choisissez **Analysis › Describe and Explore › Multiple P Values (FDR)**.
+2. Choisissez **Analyse › Décrire et explorer › Valeurs P multiples (FDR)**.
 3. Onglet **Options** :
   - « Approach » : « FDR, two-stage method of Benjamini, Krieger and Yekutieli » (par défaut), « FDR: Benjamini and Hochberg », « FDR: Benjamini and Yekutieli », « Bonferroni », « Šídák », « Holm », « Holm-Šídák » ou « Hochberg (step-up) » ;
   - « Desired FDR Q or alpha (%) » : Q pour les méthodes FDR, α pour les autres, en pourcentage (5 par défaut, de 0,001 à 50).
@@ -774,7 +774,7 @@ Cette analyse transforme chaque courbe d'une table XY en une nouvelle courbe : l
 
 ### Pas à pas dans Variance
 
-1. Affichez une table XY et choisissez **Analysis › Describe and Explore › Curve Smoothing, Derivative and Integral**.
+1. Affichez une table XY et choisissez **Analyse › Décrire et explorer › Lissage, dérivée et intégrale d’une courbe**.
 2. Onglet **Options** :
   - « Operation » : « Smooth (Savitzky-Golay) » (par défaut), « First derivative », « Second derivative » ou « Integral » ;
   - « Neighbors on each side » : k voisins de chaque côté (2 par défaut, de 0 à 50), soit une fenêtre de 2k + 1 points ; 0 ne lisse pas ;

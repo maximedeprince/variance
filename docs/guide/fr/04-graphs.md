@@ -1,6 +1,6 @@
 # Les graphes
 
-Ce chapitre explique comment créer un graphe à partir d'une table, choisir son type parmi les familles proposées par Variance, changer ce type, retoucher le graphe à la souris, puis régler chaque détail avec les fenêtres **Format Graph** et **Format Axes**. Il couvre aussi les légendes, les palettes de couleurs, l'harmonisation de plusieurs graphes sur un graphe modèle, les textes, les formes, les tables incorporées, les constantes liées et les images. Il se termine par ce à quoi sert chaque type de graphe et par les bonnes pratiques de présentation des données scientifiques.
+Ce chapitre explique comment créer un graphe à partir d'une table, choisir son type parmi les familles proposées par Variance, changer ce type, retoucher le graphe à la souris, puis régler chaque détail avec les fenêtres **Formater le graphe** et **Formater les axes**. Il couvre aussi les légendes, les palettes de couleurs, l'harmonisation de plusieurs graphes sur un graphe modèle, les textes, les formes, les tables incorporées, les constantes liées et les images. Il se termine par ce à quoi sert chaque type de graphe et par les bonnes pratiques de présentation des données scientifiques.
 
 ## Un graphe est une feuille liée à une table
 
@@ -12,13 +12,13 @@ Les commandes de graphe se trouvent à plusieurs endroits, qui font exactement l
 
 | Où | Quoi |
 |---|---|
-| menus **Sheet** et **Objects** | **New Graph…** ; **Significance Brackets…**, **Compact Letter Display…**, **Number-at-Risk Table**, **Insert**, **Embedded Table…**, **Value from Notes or Results…**, **Picture…** |
-| menu **Format** (feuille de graphe active) | **Graph Type…**, **Graph Type**, **Plotted Data Sets…**, **Match Graphs to an Example…**, **Edit Palettes…**, **Palette**, **Background Color…**, **Plot Area Color…**, **Frame and Crossing…**, **X Axis…**, **Y Axis…**, **Second Y Axis…**, **Axis Titles…**, **Data Set Style…**, ordre et inversions, **Graph Size** |
+| menus **Feuille** et **Objets** | **Nouveau graphe…** ; **Barres de significativité…**, **Lettres de groupes…**, **Tableau des sujets à risque**, **Insérer**, **Table incorporée…**, **Valeur de notes ou résultats…**, **Image…** |
+| menu **Format** (feuille de graphe active) | **Type de graphe…**, **Type de graphe**, **Jeux de données tracés…**, **Harmoniser sur un graphe modèle…**, **Modifier les palettes…**, **Palette**, **Couleur de fond…**, **Couleur de la zone de tracé…**, **Cadre et croisement…**, **Axe X…**, **Axe Y…**, **Second axe Y…**, **Titres des axes…**, **Style des jeux de données…**, ordre et inversions, **Taille du graphe** |
 | ruban, groupe **Format** | changer le type du graphe, **Format the graph**, palette de couleurs, harmonisation sur un graphe modèle |
-| ruban, groupes **Draw**, **Write**, **Text** | objets, texte, équations, constantes, tables incorporées, images, comparaisons |
+| ruban, groupes **Annoter** et **Police** | objets, texte, équations, constantes, tables incorporées, images, comparaisons |
 | clic droit sur le graphe | menus contextuels (voir plus loin) |
 | double-clic sur un élément | la fenêtre de format de cet élément |
-| **Inspector** (panneau de droite) | les principaux réglages du graphe actif, modifiables sans ouvrir de fenêtre |
+| **Inspecteur** (panneau de droite) | les principaux réglages du graphe actif, modifiables sans ouvrir de fenêtre |
 
 Les menus et le ruban ont été présentés au chapitre « L'interface » ; ce chapitre s'attache à ce que font les commandes.
 
@@ -26,30 +26,30 @@ Les menus et le ruban ont été présentés au chapitre « L'interface » ; ce c
 
 ### Le graphe automatique
 
-Quand vous créez une table par la fenêtre Start (**File › New Table…** ou **Sheet › New Table…**), la case **Also draw its graph** est cochée par défaut : Variance crée en même temps la table et un graphe de son type par défaut (voir « Définir le type par défaut » plus loin). **Sheet › New Table, No Graph…** crée la table seule.
+Quand vous créez une table par la fenêtre Démarrer (**Fichier › Nouvelle table…** ou **Feuille › Nouvelle table…**), la case **Also draw its graph** est cochée par défaut : Variance crée en même temps la table et un graphe de son type par défaut (voir « Définir le type par défaut » plus loin). **Feuille › Nouvelle table sans graphe…** crée la table seule.
 
 Le graphe est un point de départ : il est modifiable à volonté, et vous pouvez en créer d'autres.
 
 ### Créer un nouveau graphe d'une table existante
 
 1. Activez la table (ou la feuille de résultats) dont vous voulez faire un graphe. Si vous êtes déjà sur un graphe, Variance prend la table de ce graphe.
-2. Choisissez **Sheet › New Graph…**, ou, dans le ruban, le bouton du groupe **Sheets** puis **New Graph of These Data**.
-3. Dans la fenêtre **New Graph**, réglez la section **Data sets shown**, puis la section **Graph type** (détaillées ci-dessous).
+2. Choisissez **Feuille › Nouveau graphe…**, ou, dans le ruban, le bouton du groupe **Feuilles** puis **Nouveau graphe de ces données**.
+3. Dans la fenêtre **Nouveau graphe**, réglez la section **Data sets shown**, puis la section **Graph type** (détaillées ci-dessous).
 4. Cliquez sur **OK**. Le graphe apparaît dans la section **Graphs** du navigateur et devient la feuille active.
 
 Si le projet ne contient aucune table, Variance répond « Create a data table first ». Si la feuille active est une feuille de résultats, le graphe porte sur la première table de sortie de l'analyse (voir plus bas la remarque sur les résultats). Toute la création est une seule opération d'annulation, nommée « New graph » : un Ctrl+Z supprime tous les graphes créés d'un coup.
 
 ### La section « Data sets shown »
 
-Cette section n'existe que pour un nouveau graphe ; la fenêtre **Graph Type** ne la montre pas.
+Cette section n'existe que pour un nouveau graphe ; la fenêtre **Type de graphe** ne la montre pas.
 
 - **Table** : la liste déroulante des tables de données du projet. Choisir une autre table recharge la fenêtre avec le type de graphe par défaut de cette table.
 - **Only the selected data sets** : décochée, tous les jeux de données (toutes les colonnes Y) sont tracés. Cochée, une case par jeu de données apparaît et vous ne gardez que ceux que vous voulez. Si vous décochez tout, Variance refuse : « Choose at least one data set to plot ».
 - **Include the fitted curves** : coche par défaut. Si des analyses de ces données ont produit des courbes (ajustement non linéaire, spline ou LOWESS, droite de régression, bornes de Bland-Altman…), elles sont ajoutées au graphe, avec leur bande de confiance quand l'analyse en a calculé une. Décochez pour obtenir les données seules.
-- **One graph per data set** : au lieu d'un graphe avec tous les jeux, un graphe par jeu de données. Utile pour faire une planche de graphes identiques, à harmoniser ensuite avec **Match Graphs to an Example…**.
-- **Y axis title** : le titre de l'axe Y, vide par défaut (« automatic »). Vous pouvez aussi le saisir plus tard dans **Format Axes**.
+- **One graph per data set** : au lieu d'un graphe avec tous les jeux, un graphe par jeu de données. Utile pour faire une planche de graphes identiques, à harmoniser ensuite avec **Harmoniser sur un graphe modèle…**.
+- **Y axis title** : le titre de l'axe Y, vide par défaut (« automatic »). Vous pouvez aussi le saisir plus tard dans **Formater les axes**.
 
-> **Conseil** : pour tracer une table de résultats (une courbe ROC, un tableau de Bland-Altman, une table de sortie d'une analyse), activez la feuille de résultats, puis **Sheet › New Graph…** : le graphe lit la table de sortie. Dans la liste **Table**, seules les tables de données sont proposées ; si vous ouvrez la fenêtre depuis des résultats, ne changez pas de table, sous peine de revenir à une table de données.
+> **Conseil** : pour tracer une table de résultats (une courbe ROC, un tableau de Bland-Altman, une table de sortie d'une analyse), activez la feuille de résultats, puis **Feuille › Nouveau graphe…** : le graphe lit la table de sortie. Dans la liste **Table**, seules les tables de données sont proposées ; si vous ouvrez la fenêtre depuis des résultats, ne changez pas de table, sous peine de revenir à une table de données.
 
 ### La section « Graph type »
 
@@ -89,7 +89,7 @@ Validez par **OK** ou annulez par **Cancel** (ou par la case de fermeture de la 
 
 ### Définir le type par défaut
 
-Cochez **Set as default for One factor tables** (le nom du type de table s'adapte) avant de valider : le type choisi devient celui que Variance propose à l'ouverture de cette fenêtre, et celui du graphe automatique, pour toutes les futures tables de ce type. La préférence est enregistrée avec les préférences de l'application, pas dans le projet. Elle s'applique aussi quand vous changez le type d'un graphe existant : la case fonctionne dans **New Graph** comme dans **Graph Type**.
+Cochez **Set as default for One factor tables** (le nom du type de table s'adapte) avant de valider : le type choisi devient celui que Variance propose à l'ouverture de cette fenêtre, et celui du graphe automatique, pour toutes les futures tables de ce type. La préférence est enregistrée avec les préférences de l'application, pas dans le projet. Elle s'applique aussi quand vous changez le type d'un graphe existant : la case fonctionne dans **Nouveau graphe** comme dans **Type de graphe**.
 
 > **Conseil** : si vous préférez toujours montrer chaque point, choisissez **Dot plot** par défaut pour les tables One factor (c'est déjà le cas) et **Side-by-side points** pour les tables Two factors. Pour une revue ou un article exigeant, c'est le meilleur point de départ (voir « Bonnes pratiques »).
 
@@ -107,7 +107,7 @@ Les types XY tracent y en fonction de x, pour une table XY (X numérique, dates 
 - **Repeated measures, each replicate connected** : chaque réplicat (sous-colonne) est un sujet ou une unité suivie dans le temps : ses points sont reliés entre eux d'une ligne. Pour des mesures répétées sur les mêmes animaux ou les mêmes échantillons.
 - **Individual replicates, means or medians connected** : tous les réplicats en symboles, plus une ligne qui relie la moyenne (ou la médiane, selon **Plot**) de chaque X.
 - **Line only** : la ligne seule, sans symboles.
-- **Spikes** : un trait vertical depuis la base du graphe jusqu'à chaque point. Utile pour un spectre, un histogramme fin ou des événements. L'épaisseur des pointes se règle dans **Format Graph**, section **Spikes** (**Thickness**).
+- **Spikes** : un trait vertical depuis la base du graphe jusqu'à chaque point. Utile pour un spectre, un histogramme fin ou des événements. L'épaisseur des pointes se règle dans **Formater le graphe**, section **Spikes** (**Thickness**).
 - **XY bars** : des barres à chaque valeur de X (une barre épaisse par point). Convient aux séries où l'X est une quantité mesurée, pas une catégorie.
 - **Area fill** : la région entre la ligne et l'axe (ou la base) est colorée. Adapté à une quantité cumulée ou à un signal dont l'aire compte.
 - **Staircase** : une ligne en escalier (la valeur reste constante jusqu'au point suivant) : un état qui change à des dates précises, une fonction de répartition empirique.
@@ -120,7 +120,8 @@ Les types One factor tracent chaque colonne comme un groupe, avec une position c
 
 Onglet **Each value** :
 
-- **Dot plot** : un point par valeur, avec un trait horizontal marquant la moyenne (ou la médiane) et, selon le réglage, des barres d'erreur. C'est le type par défaut des tables One factor et celui que l'on recommande : il montre le nombre d'observations, leur dispersion et les valeurs atypiques. Quand plusieurs valeurs tombent au même niveau, Variance les écarte horizontalement (voir **Scatter appearance** dans **Graph Settings**).
+- **SuperPlot** *(défaut des tables Nested)* : mesures techniques individuelles colorées et formées par réplicat biologique (sous-colonne) derrière les grandes moyennes de chaque réplicat biologique et la moyenne globale ± erreur calculée sur les réplicats biologiques (Lord et al., 2020), avec une légende des réplicats.
+- **Dot plot** : un point par valeur, avec un trait horizontal marquant la moyenne (ou la médiane) et, selon le réglage, des barres d'erreur. C'est le type par défaut des tables One factor et celui que l'on recommande : il montre le nombre d'observations, leur dispersion et les valeurs atypiques. Quand plusieurs valeurs tombent au même niveau, Variance les écarte horizontalement (voir **Scatter appearance** dans **Paramètres du graphe**).
 - **Dot plot with bar** : les mêmes points, posés sur une barre dont la hauteur est la moyenne (ou la médiane). Pratique pour les lecteurs habitués aux histogrammes à barres, tout en gardant les données visibles.
 - **Before-after** : chaque ligne de la table est un sujet ; ses valeurs dans les différentes colonnes sont reliées par un trait. Pour des données appariées ou des mesures répétées (avant et après un traitement) : on voit la trajectoire de chaque sujet, pas seulement la moyenne.
 - **Estimation plot** : à la manière des graphes d'estimation de Gardner-Altman, il montre deux groupes côte à côte avec leurs points, puis, sur un axe flottant à droite, la différence entre les deux moyennes avec son intervalle de confiance à 95 %. Il ne traite que les deux premiers groupes. L'intervalle est celui d'un test t de Student à variances égales (variance combinée, n₁ + n₂ − 2 degrés de liberté, calculé sur les valeurs brutes). Il montre donc la taille de l'effet, pas seulement sa présence.
@@ -136,7 +137,6 @@ Onglet **Distributions** :
 - **Violin plot** : la densité des valeurs, estimée par noyau gaussien (largeur de bande de Silverman), dessinée symétriquement. Elle révèle une distribution bimodale ou très asymétrique que ni la moyenne ni la boîte ne montrent.
 - **Box and violin** : le violon avec, à l'intérieur, une boîte étroite et ses moustaches.
 - **Raincloud plot** : un demi-violon de densité d'un côté, une boîte fine au centre et les valeurs individuelles dispersées de l'autre côté.
-- **SuperPlot** (tables Nested) : mesures techniques individuelles colorées et formées par réplicat biologique (sous-colonne) derrière les grandes moyennes de chaque réplicat biologique et la moyenne globale ± erreur calculée sur les réplicats biologiques, avec une légende des réplicats.
 - **Range bars (min-max)** : une barre flottante du minimum au maximum de chaque groupe, avec un trait à la moyenne ou à la médiane. Pour montrer l'étendue complète.
 - **High-low** : un trait du minimum au maximum et un repère au centre.
 
@@ -189,17 +189,17 @@ Ces types représentent la répartition d'un total. Seul le premier jeu de donn�
 
 ### Famille Multivariable
 
-- **Bubble plot** : un nuage de points à quatre dimensions : X, Y, la couleur (variable qualitative ou continue) et la taille de bulle, avec une étiquette facultative. On peut y ajouter des ellipses de confiance à 95 % ou des enveloppes convexes par couleur. Les variables se choisissent dans l'**Inspector**, section **Bubble plot**.
-- **Heat map of variables** : les variables de la table sous forme de grille de couleurs ; l'option **Dendrogram (hierarchical clustering of rows)** de l'**Inspector** ajoute un dendrogramme sur les lignes.
+- **Bubble plot** : un nuage de points à quatre dimensions : X, Y, la couleur (variable qualitative ou continue) et la taille de bulle, avec une étiquette facultative. On peut y ajouter des ellipses de confiance à 95 % ou des enveloppes convexes par couleur. Les variables se choisissent dans l'**Inspecteur**, section **Bubble plot**.
+- **Heat map of variables** : les variables de la table sous forme de grille de couleurs ; l'option **Dendrogram (hierarchical clustering of rows)** de l'**Inspecteur** ajoute un dendrogramme sur les lignes.
 - **Dendrogram** : l'arbre d'une classification hiérarchique des lignes. Quand le graphe lit la table de sortie d'une classification hiérarchique, il reprend l'arbre de cette analyse ; sinon, Variance classe les lignes lui-même, sur les variables numériques standardisées, avec la distance euclidienne et le lien moyen entre groupes. Il faut au moins trois lignes complètes, sans quoi le graphe affiche « A dendrogram needs at least three complete rows » (voir le chapitre « Analyses multivariées »).
 
 ### Graphes sans axes
 
-Les camemberts, beignets, barres empilées uniques, matrices de points, cartes de chaleur et dendrogrammes n'ont pas d'axes : les fenêtres **Format Axes** ne s'appliquent alors qu'au cadre, à la taille et aux titres. Les cartes de chaleur et les camemberts ont leurs propres réglages dans **Graph Settings** (couleurs, valeurs dans les cellules, trou, angle de départ).
+Les camemberts, beignets, barres empilées uniques, matrices de points, cartes de chaleur et dendrogrammes n'ont pas d'axes : les fenêtres **Formater les axes** ne s'appliquent alors qu'au cadre, à la taille et aux titres. Les cartes de chaleur et les camemberts ont leurs propres réglages dans **Paramètres du graphe** (couleurs, valeurs dans les cellules, trou, angle de départ).
 
 ## Moyenne ou médiane, et barres d'erreur
 
-Beaucoup de types de graphes résument les valeurs de chaque groupe ou de chaque X par une valeur centrale et un intervalle. Le choix se fait par la ligne « **Plot:** … **with** … » de la fenêtre **New Graph** ou **Graph Type**, répétée en tête de l'onglet **Appearance** de **Format Graph**. Ces deux listes déroulantes existent pour les types suivants :
+Beaucoup de types de graphes résument les valeurs de chaque groupe ou de chaque X par une valeur centrale et un intervalle. Le choix se fait par la ligne « **Plot:** … **with** … » de la fenêtre **Nouveau graphe** ou **Type de graphe**, répétée en tête de l'onglet **Apparence** de **Formater le graphe**. Ces deux listes déroulantes existent pour les types suivants :
 
 - XY : **Points only**, **Points joined by a line**, **Line only**, **XY bars**, **Individual replicates, means or medians connected** ;
 - One factor : **Dot plot**, **Dot plot with bar**, **Bar graph**, **Mean with error, connected**, **High-low** ;
@@ -228,7 +228,7 @@ Les boîtes, violons, graphes avant-après, barres flottantes, graphes d'estimat
 
 Les quartiles et les percentiles utilisent la convention du rang (n + 1)p, avec interpolation linéaire entre les deux valeurs voisines (la convention habituelle des logiciels de statistique pour les petits échantillons). Avec une seule valeur, les barres SD, SEM et IC sont de longueur nulle.
 
-La forme de la barre (en T, en T court, simple trait ou bande), son épaisseur, sa couleur et sa direction (des deux côtés, au-dessus seulement, en dessous seulement) se règlent jeu de données par jeu de données, dans **Format Graph** (voir « Les barres d'erreur » plus loin).
+La forme de la barre (en T, en T court, simple trait ou bande), son épaisseur, sa couleur et sa direction (des deux côtés, au-dessus seulement, en dessous seulement) se règlent jeu de données par jeu de données, dans **Formater le graphe** (voir « Les barres d'erreur » plus loin).
 
 > **Attention** : la barre est toujours centrée sur la valeur centrale choisie. Avec **Median**, « SD », « SEM » et « 95% CI » sont donc calculées autour de la médiane, ce qui n'a pas de sens statistique : associez la médiane à **Interquartile range** (ou **Range**), et la moyenne à SD, SEM ou **95% CI**. De même, avec **Geometric mean**, les barres SD et SEM restent arithmétiques : elles sont symétriques autour de la moyenne géométrique, alors que la dispersion d'une variable log-normale ne l'est pas ; mieux vaut passer l'axe Y en échelle logarithmique et décrire la dispersion par un intervalle calculé par une analyse dédiée.
 
@@ -245,7 +245,7 @@ Dans tous les cas, écrivez dans la légende de la figure ou dans le texte ce qu
 
 ### Les moustaches des boîtes
 
-Pour **Box and whiskers**, **Box and violin** et **Side-by-side box plots**, la définition des moustaches se règle dans **Format Graph › Graph Settings** (liste **Whiskers**) :
+Pour **Box and whiskers**, **Box and violin** et **Side-by-side box plots**, la définition des moustaches se règle dans **Formater le graphe › Paramètres du graphe** (liste **Whiskers**) :
 
 | Choix | Moustaches |
 |---|---|
@@ -260,14 +260,14 @@ Avec les définitions par percentiles, les valeurs en dehors des moustaches sont
 
 ## Réplicats alignés ou décalés
 
-Quand une table XY contient des réplicats (plusieurs sous-colonnes par jeu de données), les types **Individual replicates**, **Repeated measures, each replicate connected** et **Individual replicates, means or medians connected** tracent chaque réplicat. Dans **New Graph** et **Graph Type**, une ligne « **Plot:** **Each replicate** » (le bouton grisé est un simple rappel) suivie d'une liste déroulante permet de choisir :
+Quand une table XY contient des réplicats (plusieurs sous-colonnes par jeu de données), les types **Individual replicates**, **Repeated measures, each replicate connected** et **Individual replicates, means or medians connected** tracent chaque réplicat. Dans **Nouveau graphe** et **Type de graphe**, une ligne « **Plot:** **Each replicate** » (le bouton grisé est un simple rappel) suivie d'une liste déroulante permet de choisir :
 
 - **Aligned** : les réplicats d'un même X sont tracés exactement à la même abscisse, les uns au-dessus des autres. C'est la présentation habituelle pour une courbe dose-réponse ;
 - **Staggered** : les réplicats d'un même X sont décalés côte à côte, d'environ 0,8 fois la taille du symbole, pour qu'ils ne se recouvrent pas quand les valeurs sont proches.
 
 Le décalage est horizontal et très faible : il ne change pas la lecture de l'axe X.
 
-> **Attention** : le choix **Aligned** ou **Staggered** ne concerne que les graphes XY de réplicats ; il n'est proposé que pour eux, et seulement dans **New Graph** et **Graph Type**, pas dans **Format Graph**.
+> **Attention** : le choix **Aligned** ou **Staggered** ne concerne que les graphes XY de réplicats ; il n'est proposé que pour eux, et seulement dans **Nouveau graphe** et **Type de graphe**, pas dans **Formater le graphe**.
 
 ## Changer le type d'un graphe
 
@@ -276,30 +276,30 @@ Un graphe créé avec un type peut en changer à tout moment sans refaire le gra
 ### Les commandes
 
 1. Activez le graphe.
-2. Choisissez **Format › Graph Type…** (ou, dans la fenêtre **Format Graph**, le bouton **Graph Type…** en bas à gauche, ou, par un clic droit sur la feuille, **Graph Type…**). La fenêtre **Graph Type** s'ouvre sur la famille et l'onglet qui montrent le type actuel du graphe.
-3. Choisissez une famille, un onglet et une vignette, exactement comme pour **New Graph** (voir plus haut) : la fenêtre n'a pas la section **Data sets shown**, et son aperçu montre votre graphe avec le nouveau type. Réglez **Plot:** (valeur centrale et barres d'erreur) ou **Aligned**/**Staggered** si le type les propose, cochez **Set as default for … tables** pour mémoriser ce type, puis cliquez sur **OK**.
+2. Choisissez **Format › Type de graphe…** (ou, dans la fenêtre **Formater le graphe**, le bouton **Type de graphe…** en bas à gauche, ou, par un clic droit sur la feuille, **Type de graphe…**). La fenêtre **Type de graphe** s'ouvre sur la famille et l'onglet qui montrent le type actuel du graphe.
+3. Choisissez une famille, un onglet et une vignette, exactement comme pour **Nouveau graphe** (voir plus haut) : la fenêtre n'a pas la section **Data sets shown**, et son aperçu montre votre graphe avec le nouveau type. Réglez **Plot:** (valeur centrale et barres d'erreur) ou **Aligned**/**Staggered** si le type les propose, cochez **Set as default for … tables** pour mémoriser ce type, puis cliquez sur **OK**.
 
 D'autres chemins existent, sans fenêtre :
 
-- **Format › Graph Type…** (le sous-menu, sans points de suspension) : un sous-menu par famille (« XY graphs », « One factor graphs », « Two factors graphs »…), avec tous les types ; un clic change le type sur-le-champ ;
+- **Format › Type de graphe…** (le sous-menu, sans points de suspension) : un sous-menu par famille (« XY graphs », « One factor graphs », « Two factors graphs »…), avec tous les types ; un clic change le type sur-le-champ ;
 - le bouton **Change the type of graph** du groupe **Format** du ruban : la liste des types de la famille propre à la table ;
-- la liste **Type** de la section **Graph** de l'**Inspector**, qui contient les types de toutes les familles.
+- la liste **Type** de la section **Graph** de l'**Inspecteur**, qui contient les types de toutes les familles.
 
 Ces trois chemins ne règlent pas la valeur centrale, les barres d'erreur ni le décalage des réplicats : ils changent seulement le type. L'opération s'annule avec Ctrl+Z (« Graph type »).
 
-Dans **Format Graph**, le bouton **Graph Type…** applique d'abord les modifications en cours de la fenêtre, puis la ferme et ouvre **Graph Type**.
+Dans **Formater le graphe**, le bouton **Type de graphe…** applique d'abord les modifications en cours de la fenêtre, puis la ferme et ouvre **Type de graphe**.
 
 ### Ce que le changement conserve et ce qu'il remet à zéro
 
 - Sont conservés : les jeux de données tracés, leurs couleurs, tailles de symboles et barres d'erreur, les axes, les titres, la légende, les objets dessinés, les comparaisons et les lettres, la palette.
-- Sont remis à l'état du nouveau type : l'affichage des **symboles** et celui de la **ligne de liaison** de chaque jeu de données. Un type avec ligne (par exemple **Points joined by a line**) les affiche, un type sans ligne (**Points only**, **Spikes**…) les masque. Si vous aviez masqué ou montré ces éléments à la main, refaites-le dans **Format Graph › Appearance**.
+- Sont remis à l'état du nouveau type : l'affichage des **symboles** et celui de la **ligne de liaison** de chaque jeu de données. Un type avec ligne (par exemple **Points joined by a line**) les affiche, un type sans ligne (**Points only**, **Spikes**…) les masque. Si vous aviez masqué ou montré ces éléments à la main, refaites-le dans **Formater le graphe › Apparence**.
 - Le type **Staircase** impose la forme de ligne en escalier à tous les jeux de données ; on retrouve la ligne droite en quittant ce type.
 
 > **Conseil** : changez le type d'abord, puis personnalisez. Si vous alternez entre plusieurs types pour comparer, chaque changement ré-applique ce préréglage des symboles et des lignes.
 
 > **Attention** : certains types ne montrent qu'une partie de la table : le graphe d'estimation n'utilise que les deux premiers groupes, le camembert que le premier jeu de données, le graphe de forêt que les trois premiers. Si le résultat paraît incomplet, vérifiez ce que le type affiche (voir « Les types de graphes et ce qu'ils montrent »).
 
-Il n'existe pas de commande pour faire lire une autre table à un graphe : créez un nouveau graphe de la bonne table. Le menu **Format › Plotted Data Sets…** ne modifie que les jeux de données tracés (voir « L'onglet Plotted Data Sets »).
+Il n'existe pas de commande pour faire lire une autre table à un graphe : créez un nouveau graphe de la bonne table. Le menu **Format › Jeux de données tracés…** ne modifie que les jeux de données tracés (voir « L'onglet Plotted Data Sets »).
 
 ## Modifier un graphe à la souris
 
@@ -311,9 +311,9 @@ La feuille de graphe est interactive : on sélectionne, déplace, redimensionne 
 - **Maj+clic** ou **Ctrl+clic** ajoute un objet à la sélection (ou l'en retire).
 - Un **glisser** qui part du fond de la feuille dessine un rectangle de sélection (« rubber band ») : tous les objets dessinés entièrement contenus dans le rectangle sont sélectionnés. Le rectangle ne sélectionne que les objets (textes, lignes, formes, images, tables incorporées), pas les jeux de données ni la légende. Avec Maj ou Ctrl, la sélection existante est conservée.
 - Un clic sur le fond, ou la touche **Échap**, vide la sélection.
-- **Ctrl+A** (menu **Edit › Select › All**) sélectionne tous les objets dessinés du graphe.
+- **Ctrl+A** (menu **Édition › Sélectionner › Tout**) sélectionne tous les objets dessinés du graphe.
 
-L'**Inspector** montre en haut la section **Selected object** quand un objet dessiné est sélectionné, puis notamment les sections **Graph**, **X axis**, **Y axis**, **Second Y axis** et **Data sets** : ce sont les mêmes réglages que dans les fenêtres de format, mais appliqués sur-le-champ.
+L'**Inspecteur** montre en haut la section **Selected object** quand un objet dessiné est sélectionné, puis notamment les sections **Graph**, **X axis**, **Y axis**, **Second Y axis** et **Data sets** : ce sont les mêmes réglages que dans les fenêtres de format, mais appliqués sur-le-champ.
 
 ### Déplacer
 
@@ -326,9 +326,9 @@ On déplace par glisser-déposer :
 
 On ne déplace pas les jeux de données, les axes ni la zone de tracé. Pour le décalage fin des points d'un jeu de données, voir « L'onglet Plotted Data Sets ».
 
-Les **touches fléchées** déplacent la sélection d'un point ; avec **Maj**, de dix points. Les déplacements de la légende, du titre et des titres d'axes sont mémorisés comme des décalages par rapport à leur place automatique : les commandes **Restore Legend Position** et **Restore Title Position** du menu contextuel les ramènent à leur place. Changer la position de la légende dans **Format Graph** remet aussi son décalage à zéro.
+Les **touches fléchées** déplacent la sélection d'un point ; avec **Maj**, de dix points. Les déplacements de la légende, du titre et des titres d'axes sont mémorisés comme des décalages par rapport à leur place automatique : les commandes **Restore Legend Position** et **Restore Title Position** du menu contextuel les ramènent à leur place. Changer la position de la légende dans **Formater le graphe** remet aussi son décalage à zéro.
 
-La touche **Suppr** supprime les objets sélectionnés ; sur la légende ou le titre, elle les masque (réafficher : **Format Graph › Graph Settings › Show the legend**, ou **Format Axes › Titles & Fonts › Show graph title**) ; sur un titre d'axe, elle l'efface.
+La touche **Suppr** supprime les objets sélectionnés ; sur la légende ou le titre, elle les masque (réafficher : **Formater le graphe › Paramètres du graphe › Afficher la légende**, ou **Formater les axes › Texte › Afficher le titre du graphe**) ; sur un titre d'axe, elle l'efface.
 
 ### Redimensionner avec les poignées
 
@@ -336,7 +336,7 @@ Quand un seul élément est sélectionné, des **poignées** carrées apparaisse
 
 - sur un rectangle, une ellipse ou une image : huit poignées (quatre coins, quatre côtés). Pour une image, les coins conservent les proportions ; sur une forme, maintenez **Maj** en tirant un coin pour garder les proportions ;
 - sur une ligne ou une flèche : une poignée à chaque extrémité ;
-- sur la **zone de tracé** (cliquez sur un axe ou sur le fond de la zone de tracé) : trois poignées, à droite, en bas et au coin inférieur droit. Pendant le glisser, la taille s'affiche sous le coin (« 260 × 180 pt », par exemple). La taille de la zone de tracé est la taille du graphe, celle que règlent aussi **Format Axes › Frame and Crossing** et **Graph Size**.
+- sur la **zone de tracé** (cliquez sur un axe ou sur le fond de la zone de tracé) : trois poignées, à droite, en bas et au coin inférieur droit. Pendant le glisser, la taille s'affiche sous le coin (« 260 × 180 pt », par exemple). La taille de la zone de tracé est la taille du graphe, celle que règlent aussi **Formater les axes › Cadre et croisement** et **Taille du graphe**.
 
 Les textes n'ont pas de poignées : leur taille se règle par la taille de police.
 
@@ -345,13 +345,13 @@ Les textes n'ont pas de poignées : leur taille se règle par la taille de polic
 | Double-clic sur | Résultat |
 |---|---|
 | un texte | l'édition sur place : Entrée valide, Maj+Entrée fait un retour à la ligne, Échap annule |
-| un autre objet dessiné | la fenêtre **Format Object** |
+| un autre objet dessiné | la fenêtre **Formater l’objet** |
 | le titre du graphe ou un titre d'axe | l'édition sur place du titre (Entrée valide, Échap annule) |
-| un axe ou la zone de tracé | **Format Axes** sur l'onglet de l'axe (**X axis**, **Y axis**, **Second Y axis**), ou **Frame and Crossing** pour la zone de tracé |
-| un jeu de données ou une entrée de légende | **Format Graph** sur l'onglet **Appearance**, ce jeu de données étant affiché |
-| une courbe ajustée | **Format Graph** sur l'onglet **Appearance**, cette courbe étant affichée |
-| la légende | **Format Graph** sur l'onglet **Graph Settings** |
-| le fond | **Format Graph** |
+| un axe ou la zone de tracé | **Formater les axes** sur l'onglet de l'axe (**Axe X**, **Axe Y**, **Second axe Y**), ou **Cadre et croisement** pour la zone de tracé |
+| un jeu de données ou une entrée de légende | **Formater le graphe** sur l'onglet **Apparence**, ce jeu de données étant affiché |
+| une courbe ajustée | **Formater le graphe** sur l'onglet **Apparence**, cette courbe étant affichée |
+| la légende | **Formater le graphe** sur l'onglet **Paramètres du graphe** |
+| le fond | **Formater le graphe** |
 
 ### Les menus contextuels
 
@@ -359,42 +359,42 @@ Un **clic droit** sélectionne l'élément sous le pointeur (s'il ne l'est pas d
 
 **Sur un jeu de données ou une entrée de légende** :
 
-- **Format This Data Set…** et **Style of All Data Sets…** : ouvrent **Format Graph** ; le second pour régler tous les jeux d'un coup, avec la case **Global** ;
+- **Format This Data Set…** et **Style of All Data Sets…** : ouvrent **Formater le graphe** ; le second pour régler tous les jeux d'un coup, avec la case **Global** ;
 - **Hide This Legend Entry** (sur une entrée de légende) : retire l'entrée de la légende sans toucher au jeu de données ;
-- des sous-menus de mise en forme rapide, appliqués aussitôt (et annulables) : **Symbol Color**, **Symbol Shape**, **Symbol Size** (de 2 à 16 pt, ou **Hidden**), **Fill Color**, **Fill Pattern**, **Border Thickness**, **Error Bars** (**Color**, **Style**, **Direction**, **Thickness**) et **Line** (**Color**, **Thickness**, **Pattern**). Les couleurs se choisissent dans une palette de 16 teintes, ou **Automatic** (la couleur donnée par le palette) ;
+- des sous-menus de mise en forme rapide, appliqués aussitôt (et annulables) : **Symbol Color**, **Symbol Shape**, **Symbol Size** (de 2 à 16 pt, ou **Hidden**), **Fill Color**, **Fill Pattern**, **Border Thickness**, **Error Bars** (**Couleur**, **Style**, **Direction**, **Thickness**) et **Ligne** (**Couleur**, **Thickness**, **Pattern**). Les couleurs se choisissent dans une palette de 16 teintes, ou **Automatic** (la couleur donnée par le palette) ;
 - **Send Back** et **Bring Forward** : font passer le jeu sous le précédent ou sur le suivant (chaque jeu garde sa couleur) ;
 - **Apply This Format to All Data Sets** : donne à tous les jeux les symboles, remplissages, bordures, barres d'erreur et lignes de celui-ci, chacun gardant ses couleurs ;
 - **Remove This Data Set** : retire le jeu de données du graphe (pas de la table) ;
 - **Show Only This Data Set** : ne garde que celui-là ;
 - **Plot on Second Y Axis** / **Plot on Y Axis** : envoie le jeu sur l'autre axe Y (graphes à axes numériques) ;
-- **Reverse Data Sets** ;
-- puis, comme dans tous ces menus, **Format Graph…**.
+- **Inverser les jeux de données** ;
+- puis, comme dans tous ces menus, **Formater le graphe…**.
 
 **Sur une courbe ajustée** : **Format This Curve…**, **Hide This Curve**, **Remove This Curve**.
 
-**Sur la légende** : **Format Legend…**, les sous-menus de texte **Font Size** (de 6 à 24 pt), **Bold**, **Italic** et **Text Color**, puis **Reverse Legend**, **Restore Legend Position**, **Hide Legend**. **Sur le titre** : **Edit Title**, **Format Title…**, les mêmes sous-menus de texte, **Restore Title Position**, **Hide Title**. **Sur un axe** : **Format Axis…**, **Edit Axis Title**, **Scale** (axes numériques), **Ticks** (**Out**, **In**, **Crossing**, **None**), **Grid Lines** (axes numériques), **Numbering Font Size** et **Axis Thickness** (de 0,25 pt à 3 pt). **Sur un titre d'axe** : **Format Axis…**, **Edit Axis Title**, **Restore Title Position**, les sous-menus de texte et **Axis Thickness**.
+**Sur la légende** : **Format Legend…**, les sous-menus de texte **Font Size** (de 6 à 24 pt), **Gras**, **Italique** et **Text Color**, puis **Inverser la légende**, **Restore Legend Position**, **Hide Legend**. **Sur le titre** : **Edit Title**, **Format Title…**, les mêmes sous-menus de texte, **Restore Title Position**, **Hide Title**. **Sur un axe** : **Format Axis…**, **Edit Axis Title**, **Scale** (axes numériques), **Ticks** (**Extérieur**, **Intérieur**, **Croisement**, **Aucun**), **Grid Lines** (axes numériques), **Numbering Font Size** et **Axis Thickness** (de 0,25 pt à 3 pt). **Sur un titre d'axe** : **Format Axis…**, **Edit Axis Title**, **Restore Title Position**, les sous-menus de texte et **Axis Thickness**.
 
-**Sur le fond de la feuille** : **Copy Graph**, **Paste**, **Select All**, **Format Graph…**, **Format Axes…**, **Graph Type…**, **Edit Palettes…**, **Background Color…**, **Plot Area Color…**, un sous-menu **Rotate Graph**, un sous-menu **Graph Size** (**Smaller**, **Larger**, **Exact Size…**), **Add Significance Brackets**, **Add Compact Letter Display**, **Add Number-at-Risk Table**, **Insert a Value from Notes or Results…**, **Insert Text**, **Add Text Box**, **Insert Embedded Table…**, **Picture…**, **Voice Memo…**, **Export…**, **Show Rulers**, **Show Grid** et **Zoom**. Le sous-menu **Rotate Graph** regroupe des opérations d'orientation et d'ordre : **Reverse Data Sets**, **Reverse Legend**, **Reverse Rows**, **Swap Rows and Columns**, **Horizontal / Vertical Bars**.
+**Sur le fond de la feuille** : **Copy Graph**, **Coller**, **Tout sélectionner**, **Formater le graphe…**, **Format Axes…**, **Type de graphe…**, **Modifier les palettes…**, **Couleur de fond…**, **Couleur de la zone de tracé…**, un sous-menu **Rotate Graph**, un sous-menu **Taille du graphe** (**Plus petit**, **Plus grand**, **Taille exacte…**), **Add Significance Brackets**, **Add Compact Letter Display**, **Add Number-at-Risk Table**, **Insert a Value from Notes or Results…**, **Insert Text**, **Add Text Box**, **Insert Embedded Table…**, **Image…**, **Voice Memo…**, **Exporter…**, **Show Rulers**, **Show Grid** et **Zoom**. Le sous-menu **Rotate Graph** regroupe des opérations d'orientation et d'ordre : **Inverser les jeux de données**, **Inverser la légende**, **Inverser les lignes**, **Permuter lignes et colonnes**, **Barres horizontales / verticales**.
 
-**Sur un objet dessiné** : **Cut**, **Copy**, **Paste**, **Duplicate**, **Delete**, **Bring to Front**, **Send to Back**, **Align**, **Distribute** (trois objets au moins), **Group**, **Ungroup**, **Lock / Unlock**, **Position and Size…**, **Line Width**, **Font Size** (**Larger** Ctrl+Maj+. et **Smaller** Ctrl+Maj+,), **Format Object…**.
+**Sur un objet dessiné** : **Couper**, **Copier**, **Coller**, **Dupliquer**, **Supprimer**, **Mettre au premier plan**, **Mettre à l’arrière-plan**, **Aligner**, **Répartir** (trois objets au moins), **Grouper**, **Dégrouper**, **Verrouiller / déverrouiller**, **Position et taille…**, **Line Width**, **Font Size** (**Plus grand** Ctrl+Maj+. et **Plus petit** Ctrl+Maj+,), **Format Object…**.
 
-> **Conseil** : pour donner à des points particuliers une couleur, un symbole ou une taille propres, sélectionnez les valeurs dans la table de données (ou dans la table de sortie d'une analyse) puis utilisez **Point Style** (voir le chapitre « Les tables de données ») : le graphe reprend ces formats.
+> **Conseil** : pour donner à des points particuliers une couleur, un symbole ou une taille propres, sélectionnez les valeurs dans la table de données (ou dans la table de sortie d'une analyse) puis utilisez **Style des points** (voir le chapitre « Les tables de données ») : le graphe reprend ces formats.
 
 ### Les menus qui touchent la présentation des données
 
-Quelques commandes de **Change** (feuille de graphe) modifient la lecture de la table plutôt que l'apparence :
+Quelques commandes du menu **Format** (feuille de graphe) modifient la lecture de la table plutôt que l'apparence :
 
-- **Reverse Data Sets** : inverse l'ordre des jeux de données (donc des barres et des entrées de légende) ;
-- **Reverse Legend** : inverse seulement l'ordre des entrées de la légende ;
-- **Reverse Rows** : inverse l'ordre des lignes, c'est-à-dire des catégories de l'axe X des graphes Two factors ;
-- **Swap Rows and Columns** : échange les rôles des lignes et des jeux de données dans un graphe Two factors (les lignes deviennent les jeux, les jeux deviennent les catégories) ;
-- **Horizontal / Vertical Bars** : bascule les barres et les boîtes entre l'orientation verticale et horizontale (pour les types à barres ou à boîtes des familles One factor et Two factors) ;
-- **Value Labels on Bars** : affiche ou masque les valeurs au-dessus des barres ;
-- **Y = X Line** : affiche ou masque la droite Y = X d'un graphe XY de points ou de lignes.
+- **Inverser les jeux de données** : inverse l'ordre des jeux de données (donc des barres et des entrées de légende) ;
+- **Inverser la légende** : inverse seulement l'ordre des entrées de la légende ;
+- **Inverser les lignes** : inverse l'ordre des lignes, c'est-à-dire des catégories de l'axe X des graphes Two factors ;
+- **Permuter lignes et colonnes** : échange les rôles des lignes et des jeux de données dans un graphe Two factors (les lignes deviennent les jeux, les jeux deviennent les catégories) ;
+- **Barres horizontales / verticales** : bascule les barres et les boîtes entre l'orientation verticale et horizontale (pour les types à barres ou à boîtes des familles One factor et Two factors) ;
+- **Valeurs sur les barres** : affiche ou masque les valeurs au-dessus des barres ;
+- **Droite Y = X** : affiche ou masque la droite Y = X d'un graphe XY de points ou de lignes.
 
 ### Dessiner et écrire sur le graphe
 
-Les objets dessinés se placent par le menu **Objects › Insert**, par le groupe **Annotate** du ruban, ou par le menu contextuel du fond. Le principe est toujours le même : on choisit l'outil, puis on agit sur la feuille.
+Les objets dessinés se placent par le menu **Objets › Insérer**, par le groupe **Annoter** du ruban, ou par le menu contextuel du fond. Le principe est toujours le même : on choisit l'outil, puis on agit sur la feuille.
 
 1. Choisissez l'outil : **Text**, **Text Box**, **Line**, **Arrow**, **Labeled Line**, **Rectangle**, **Ellipse** ou **Arc**.
 2. Le pointeur se met en mode dessin et la barre d'aide indique le geste à faire.
@@ -404,9 +404,9 @@ Les objets dessinés se placent par le menu **Objects › Insert**, par le group
 6. Un simple clic, sans glisser, crée l'objet à une taille par défaut.
 7. **Échap** ou un clic droit quittent l'outil ; cliquer une seconde fois sur le même bouton le désactive aussi.
 
-Pour modifier un objet existant, double-cliquez dessus (texte : édition sur place ; autre : **Format Object**), ou utilisez le menu contextuel.
+Pour modifier un objet existant, double-cliquez dessus (texte : édition sur place ; autre : **Formater l’objet**), ou utilisez le menu contextuel.
 
-La fenêtre **Format Object** applique les changements au fur et à mesure et se ferme par **Close** ; **Delete object** supprime l'objet. Ses champs dépendent de l'objet :
+La fenêtre **Formater l’objet** applique les changements au fur et à mesure et se ferme par **Close** ; **Delete object** supprime l'objet. Ses champs dépendent de l'objet :
 
 - **Texte** : la zone de texte ; les boutons **x²** (exposant) et **x₂** (indice) qui s'appliquent au texte sélectionné ; **Size** ; **B**, **I**, **U** (gras, italique, souligné) ; l'alignement **Left**, **Center**, **Right** ; **Border** ; **Angle** ; les coordonnées **X** et **Y** ; **Color** ; **Background** (fond du cadre) ;
 - **Ligne** : **Text along the line** ; les coordonnées des extrémités ; **Width** ; **Style** (trait plein, tirets, pointillés…) ; **Arrows** (**None**, **End**, **Start**, **Both**) ; **Color** ;
@@ -415,7 +415,7 @@ La fenêtre **Format Object** applique les changements au fur et à mesure et se
 - **Table incorporée** et **Image** : voir plus bas ;
 - **Groupe** : la case **Locked (cannot be moved)**.
 
-Le groupe **Font** du ruban (taille, couleur, gras, italique, souligné, alignement) agit sur les textes sélectionnés. Les raccourcis Ctrl+B, Ctrl+I et Ctrl+U s'appliquent au texte sélectionné ; Ctrl+Maj+. et Ctrl+Maj+, l'agrandissent ou le réduisent. Les objets se manipulent comme ceux d'une mise en page : **Align**, **Distribute**, **Group** (Ctrl+G), **Ungroup** (Ctrl+Maj+G), **Duplicate** (Ctrl+D), **Position and Size…** pour saisir une position précise. Les mêmes fonctions servent aux objets des mises en page (chapitre « Layouts, résultats et feuilles de notes »).
+Le groupe **Police** du ruban (taille, couleur, gras, italique, souligné, alignement) agit sur les textes sélectionnés. Les raccourcis Ctrl+B, Ctrl+I et Ctrl+U s'appliquent au texte sélectionné ; Ctrl+Maj+. et Ctrl+Maj+, l'agrandissent ou le réduisent. Les objets se manipulent comme ceux d'une mise en page : **Aligner**, **Répartir**, **Grouper** (Ctrl+G), **Dégrouper** (Ctrl+Maj+G), **Dupliquer** (Ctrl+D), **Position et taille…** pour saisir une position précise. Les mêmes fonctions servent aux objets des mises en page (chapitre « Layouts, résultats et feuilles de notes »).
 
 ### Le texte enrichi
 
@@ -430,23 +430,23 @@ Les textes d'un graphe ne sont pas du texte mis en forme au sens d'un traitement
 | `\pm`, `\leq`, `\geq`, `\neq`, `\approx`, `\times`, `\infty`, `\degree` | ±, ≤, ≥, ≠, ≈, ×, ∞, ° |
 | `\rightarrow`, `\sqrt`, `\sum`, `\permil`… | →, √, Σ, ‰ |
 
-Cette notation est reconnue dans les objets texte, dans le titre du graphe et dans les titres des axes. Elle ne l'est pas dans les textes de la légende. Pour une expression complexe, **Objects › Insert › Equation (LaTeX text)** ouvre le même outil de texte que **Text**.
+Cette notation est reconnue dans les objets texte, dans le titre du graphe et dans les titres des axes. Elle ne l'est pas dans les textes de la légende. Pour une expression complexe, **Objets › Insérer › Équation (texte LaTeX)** ouvre le même outil de texte que **Text**.
 
-Dans **Format Object**, sélectionnez des caractères puis cliquez sur **x²** ou **x₂** (ou tapez Ctrl+Maj+= pour l'exposant, Ctrl+= pour l'indice) : le texte est entouré de `^{…}` ou `_{…}`. Sans sélection, c'est le dernier caractère qui est mis en exposant ou en indice.
+Dans **Formater l’objet**, sélectionnez des caractères puis cliquez sur **x²** ou **x₂** (ou tapez Ctrl+Maj+= pour l'exposant, Ctrl+= pour l'indice) : le texte est entouré de `^{…}` ou `_{…}`. Sans sélection, c'est le dernier caractère qui est mis en exposant ou en indice.
 
-Pour insérer un caractère introuvable au clavier, **Objects › Special Character** propose **Greek Letters…**, **Math Symbols…**, **Accented Letters…**, **Pictograms…** et **Any Unicode Character…** (code hexadécimal) : la fenêtre **Insert Character** ajoute le caractère cliqué au texte sélectionné ou, à défaut, le copie dans le presse-papiers.
+Pour insérer un caractère introuvable au clavier, **Objets › Caractère spécial** propose **Lettres grecques…**, **Symboles mathématiques…**, **Lettres accentuées…**, **Pictogrammes…** et **Tout caractère Unicode…** (code hexadécimal) : la fenêtre **Insérer un caractère** ajoute le caractère cliqué au texte sélectionné ou, à défaut, le copie dans le presse-papiers.
 
-Un texte peut enfin contenir des **crochets de liaison** qui sont remplacés par une valeur vivante : `{info:Nom}` (constante d'une feuille de notes) et `{result:Feuille|Onglet|Ligne|Colonne}` (cellule d'un résultat). On ne les saisit pas à la main : on les insère par la fenêtre **Insert a Value from Notes or Results** (voir « Constantes liées »).
+Un texte peut enfin contenir des **crochets de liaison** qui sont remplacés par une valeur vivante : `{info:Nom}` (constante d'une feuille de notes) et `{result:Feuille|Onglet|Ligne|Colonne}` (cellule d'un résultat). On ne les saisit pas à la main : on les insère par la fenêtre **Insérer une valeur de notes ou résultats** (voir « Constantes liées »).
 
-## La fenêtre Format Graph
+## La fenêtre Formater le graphe
 
-**Format Graph** règle la présentation des jeux de données et du graphe dans son ensemble. Ouvrez-la par le bouton **Format the graph** du groupe **Format** du ruban, par **Format › Data Set Style…** (qui ouvre l'onglet **Appearance**), par un double-clic sur un jeu de données, la légende ou le fond, ou par le menu contextuel (**Format Graph…**, **Format This Data Set…**, **Format Legend…**). Le titre de la fenêtre porte le nom du graphe : « Format Graph — Graph 1 », par exemple.
+**Formater le graphe** règle la présentation des jeux de données et du graphe dans son ensemble. Ouvrez-la par le bouton **Format the graph** du groupe **Format** du ruban, par **Format › Style des jeux de données…** (qui ouvre l'onglet **Apparence**), par un double-clic sur un jeu de données, la légende ou le fond, ou par le menu contextuel (**Formater le graphe…**, **Format This Data Set…**, **Format Legend…**). Le titre de la fenêtre porte le nom du graphe : « Formater le graphe - Graph 1 », par exemple.
 
-La fenêtre travaille sur une copie du graphe : rien ne change tant que vous n'avez pas cliqué sur **Apply** (applique et laisse la fenêtre ouverte) ou **OK** (applique et ferme). Chaque application est une opération d'annulation (« Format graph »). **Cancel** abandonne les modifications non appliquées. L'aperçu se voit directement sur la feuille derrière la fenêtre, après **Apply**. Le bouton **Graph Type…**, en bas à gauche, applique d'abord vos modifications puis ouvre la fenêtre de changement de type.
+La fenêtre travaille sur une copie du graphe : rien ne change tant que vous n'avez pas cliqué sur **Apply** (applique et laisse la fenêtre ouverte) ou **OK** (applique et ferme). Chaque application est une opération d'annulation (« Formater le graphe »). **Cancel** abandonne les modifications non appliquées. L'aperçu se voit directement sur la feuille derrière la fenêtre, après **Apply**. Le bouton **Type de graphe…**, en bas à gauche, applique d'abord vos modifications puis ouvre la fenêtre de changement de type.
 
 Les objets dessinés, la position de la légende et celle du titre ne sont pas touchés par **Apply** : ils conservent leur état actuel sur la feuille.
 
-Quatre onglets : **Appearance**, **Plotted Data Sets**, **Graph Settings** et **Annotations**.
+Quatre onglets : **Apparence**, **Jeux de données tracés**, **Paramètres du graphe** et **Annotations**.
 
 ### L'onglet Appearance
 
@@ -478,7 +478,7 @@ Si le jeu de données a une courbe ajustée, le lien **Format the fitted curve**
 
 **Additional options** :
 
-- **Plot data on** : **Y axis** ou **Second Y axis**. Choisir l'axe de droite l'affiche (voir « Format Axes », onglet **Second Y axis**) ;
+- **Plot data on** : **Y axis** ou **Second Y axis**. Choisir l'axe de droite l'affiche (voir « Formater les axes », onglet **Second axe Y**) ;
 - **Labels** : **Show the row label next to each point** écrit à côté de chaque point le titre de sa ligne ;
 - **Legend** : **Show the legend** (valable pour tout le graphe) ;
 - hors du mode **Global**, **Show this data set in the legend** et **Legend text**, le texte de l'entrée de la légende (vide : le titre du jeu de données).
@@ -490,7 +490,7 @@ Quand le graphe contient une courbe issue d'une analyse (ajustement non linéair
 - **Show the curve**, **Color** (**Auto** : la couleur du jeu de données auquel elle se rapporte), **Thickness**, **Pattern** ;
 - **Show the confidence band** : la bande de confiance ou de prédiction que l'analyse a calculée ; la case est grisée si l'analyse n'en a pas calculé pour cette courbe. Le lien « Format the symbols and lines of … » revient au jeu de données.
 
-Dans l'onglet **Plotted Data Sets**, chaque courbe a une case de visibilité, un bouton **Format…** et un bouton **Remove**. Retirer une courbe du graphe ne supprime pas l'analyse.
+Dans l'onglet **Jeux de données tracés**, chaque courbe a une case de visibilité, un bouton **Format…** et un bouton **Remove**. Retirer une courbe du graphe ne supprime pas l'analyse.
 
 ### L'onglet Plotted Data Sets
 
@@ -502,7 +502,7 @@ Il choisit les jeux de données tracés, leur ordre et leur décalage.
 - **Selected data set** : **Visible** (« a hidden data set keeps its format »), **Series placement** sur les graphes groupés (**Follow graph type**, **Stacked** ou **Superimposed**), et **Shift all points by** **X** et **Y** (en points) : décale tous les points du jeu de données sur la feuille, par exemple pour éviter que deux courbes ne se superposent exactement.
 - **Fitted curves** : la liste des courbes, voir plus haut.
 
-La commande **Format › Plotted Data Sets…** ouvre une autre fenêtre, plus simple, nommée **Plotted Data Sets** : une case par jeu de données de la table, avec deux flèches pour le monter ou le descendre, **Reverse order** et **Check all**. Décocher un jeu qui était tracé le masque (son format est conservé) ; le cocher le rend ou l'ajoute au graphe.
+La commande **Format › Jeux de données tracés…** ouvre une autre fenêtre, plus simple, nommée **Jeux de données tracés** : une case par jeu de données de la table, avec deux flèches pour le monter ou le descendre, **Reverse order** et **Check all**. Décocher un jeu qui était tracé le masque (son format est conservé) ; le cocher le rend ou l'ajoute au graphe.
 
 Les deux fenêtres présentent la même liste dans le même ordre : de haut en bas, l'ordre de dessin et de la légende, le premier jeu étant dessiné derrière.
 
@@ -520,11 +520,11 @@ Il règle ce qui concerne le graphe entier. Les sections et options varient selo
 
 **Legend** : **Show the legend**, **Position** (**Right**, **Inside, top right**, **Inside, top left**, **Below**), **Border** (un cadre autour de la légende) et **Reverse order**. Changer la position annule le décalage obtenu en déplaçant la légende à la souris.
 
-**Heat map** (cartes de chaleur) : **Standard** (**Viridis**, **Magma**, **Inferno**, **Plasma**, **Gray**, **Blue**, **Rainbow**, **Double gradient**) ; **Show values** et **Cell borders**. Pour les cartes de chaleur de variables, le dendrogramme se règle dans l'**Inspector**.
+**Heat map** (cartes de chaleur) : **Standard** (**Viridis**, **Magma**, **Inferno**, **Plasma**, **Gray**, **Blue**, **Rainbow**, **Double gradient**) ; **Show values** et **Cell borders**. Pour les cartes de chaleur de variables, le dendrogramme se règle dans l'**Inspecteur**.
 
 **Pie** (camemberts et beignets) : **Hole** (diamètre du trou, du beignet), **Start angle** (en degrés, depuis midi dans le sens des aiguilles d'une montre) et **Show percentages**.
 
-Les réglages du **Bubble plot** (variables X, Y, couleur, taille et étiquette, ellipses, enveloppes) se trouvent dans l'**Inspector**, section **Bubble plot**, pas dans **Format Graph**.
+Les réglages du **Bubble plot** (variables X, Y, couleur, taille et étiquette, ellipses, enveloppes) se trouvent dans l'**Inspecteur**, section **Bubble plot**, pas dans **Formater le graphe**.
 
 ### L'onglet Annotations
 
@@ -537,9 +537,9 @@ Les réglages du **Bubble plot** (variables X, Y, couleur, taille et étiquette,
 - **Direction** : **Horizontal** ou **Vertical** ;
 - **Position** : **Above the bars** ou **Inside the top of the bars**.
 
-La commande **Format › Value Labels on Bars** affiche ou masque ces étiquettes d'un clic, avec les réglages par défaut.
+La commande **Format › Valeurs sur les barres** affiche ou masque ces étiquettes d'un clic, avec les réglages par défaut.
 
-**Annotations from analyses** : cette section n'apparaît qu'après l'insertion, par le menu **Objects** (ou le menu contextuel de la feuille), de comparaisons deux à deux, de lettres de groupes ou d'une table d'effectifs à risque. Elle permet de les régler ou de les retirer (voir la section suivante).
+**Annotations from analyses** : cette section n'apparaît qu'après l'insertion, par le menu **Objets** (ou le menu contextuel de la feuille), de comparaisons deux à deux, de lettres de groupes ou d'une table d'effectifs à risque. Elle permet de les régler ou de les retirer (voir la section suivante).
 
 ## Comparaisons, lettres et effectifs à risque
 
@@ -550,31 +550,31 @@ Ces trois éléments viennent d'analyses déjà faites sur les mêmes données. 
 Les accolades de significativité relient les groupes comparés, avec des astérisques ou la valeur de P.
 
 1. Lancez d'abord une analyse qui produit des comparaisons deux à deux sur les données du graphe (un test t ou une ANOVA avec comparaisons multiples).
-2. Activez le graphe, puis choisissez **Objects › Significance Brackets…** (ou le bouton **Significance brackets, compact letters, number at risk** du ruban). S'il n'existe aucune analyse adaptée, Variance répond « No analysis of these data provides comparisons: run a t test or an ANOVA with multiple comparisons first ».
-3. Dans la fenêtre **Significance Brackets**, choisissez l'analyse (**Comparisons from:**), cochez les comparaisons à tracer dans **Comparisons to plot:** (chaque ligne donne les deux groupes et leur P), puis réglez : **Show** (**Asterisks** ou **P values**), **Prefix of P values** (« P = » par défaut), **Comparisons shown** (**Only when P ≤** un seuil, 0,05 par défaut), **Font size**, **Brackets** (épaisseur et couleur : par défaut celle des axes).
+2. Activez le graphe, puis choisissez **Objets › Barres de significativité…** (ou le bouton **Significance brackets, compact letters, number at risk** du ruban). S'il n'existe aucune analyse adaptée, Variance répond « No analysis of these data provides comparisons: run a t test or an ANOVA with multiple comparisons first ».
+3. Dans la fenêtre **Barres de significativité**, choisissez l'analyse (**Comparisons from:**), cochez les comparaisons à tracer dans **Comparisons to plot:** (chaque ligne donne les deux groupes et leur P), puis réglez : **Show** (**Asterisks** ou **P values**), **Prefix of P values** (« P = » par défaut), **Comparisons shown** (**Only when P ≤** un seuil, 0,05 par défaut), **Font size**, **Brackets** (épaisseur et couleur : par défaut celle des axes).
 4. Cliquez sur **OK**. La commande est annulable. Pour modifier ou retirer les comparaisons, relancez la commande : la fenêtre se rouvre avec le bouton **Remove the comparisons**.
 
 Seules les comparaisons de colonnes à colonnes sont proposées, pas celles de lignes. Les astérisques (ou « ns » pour non significatif) suivent la convention des tests décrite au chapitre « Comparer des groupes ».
 
 ### Lettres de groupes (Compact Letter Display)
 
-Dans une analyse qui produit des lettres, **Objects › Compact Letter Display…** écrit au-dessus de chaque barre ou de chaque groupe une ou plusieurs lettres : deux groupes qui partagent une lettre ne diffèrent pas significativement. Si le graphe en a déjà, la commande ouvre **Format Graph** sur l'onglet **Annotations** pour les modifier ou les retirer. Les réglages (section **Annotations from analyses** de l'onglet **Annotations**) sont : la taille de police, **Above the plot area** (au-dessus de la zone de tracé plutôt qu'au-dessus des barres) et le style des lettres : **a, b, c**, **A, B, C** ou **1, 2, 3**.
+Dans une analyse qui produit des lettres, **Objets › Lettres de groupes…** écrit au-dessus de chaque barre ou de chaque groupe une ou plusieurs lettres : deux groupes qui partagent une lettre ne diffèrent pas significativement. Si le graphe en a déjà, la commande ouvre **Formater le graphe** sur l'onglet **Annotations** pour les modifier ou les retirer. Les réglages (section **Annotations from analyses** de l'onglet **Annotations**) sont : la taille de police, **Above the plot area** (au-dessus de la zone de tracé plutôt qu'au-dessus des barres) et le style des lettres : **a, b, c**, **A, B, C** ou **1, 2, 3**.
 
 ### Effectifs à risque
 
-Pour un graphe de survie d'une table Survival, **Objects › Number-at-Risk Table** (ou **Objects › Number-at-Risk Table**) ajoute sous la courbe, à la même échelle de temps, le nombre de sujets encore à risque de chaque groupe. Sur un autre graphe, Variance répond « The number-at-risk table goes below survival curves of a survival table ». Les options (taille, **Title**, **Group colors**, **Separators**, **Border**) se règlent dans **Format Graph › Annotations**, section **Annotations from analyses**. Le nombre à risque est un complément indispensable d'une courbe de Kaplan-Meier : il montre la précision de la courbe là où les sujets se raréfient.
+Pour un graphe de survie d'une table Survival, **Objets › Tableau des sujets à risque** (ou **Objets › Tableau des sujets à risque**) ajoute sous la courbe, à la même échelle de temps, le nombre de sujets encore à risque de chaque groupe. Sur un autre graphe, Variance répond « The number-at-risk table goes below survival curves of a survival table ». Les options (taille, **Title**, **Group colors**, **Separators**, **Border**) se règlent dans **Formater le graphe › Annotations**, section **Annotations from analyses**. Le nombre à risque est un complément indispensable d'une courbe de Kaplan-Meier : il montre la précision de la courbe là où les sujets se raréfient.
 
 Pour retirer l'un de ces éléments, utilisez **Remove** à droite de sa ligne, dans l'onglet **Annotations**.
 
-## La fenêtre Format Axes
+## La fenêtre Formater les axes
 
-**Format Axes** règle le cadre du graphe, sa taille, chaque axe et les titres. Ouvrez-la par **Format › Axes › Frame and Crossing…**, **X Axis…**, **Y Axis…**, **Second Y Axis…** ou **Axis Titles…** (chaque commande ouvre l'onglet correspondant), par un double-clic sur un axe ou sur la zone de tracé, ou par le menu contextuel (**Format Axes…**, **Format Axis…**). Comme **Format Graph**, elle travaille sur une copie et possède **OK**, **Apply** (opération « Format axes ») et **Cancel**. Le titre de la fenêtre est « Format Axes — » suivi du nom du graphe. Cinq onglets : **Frame and Crossing**, **X axis**, **Y axis**, **Second Y axis** et **Text**.
+**Formater les axes** règle le cadre du graphe, sa taille, chaque axe et les titres. Ouvrez-la par **Format › Axes › Cadre et croisement…**, **Axe X…**, **Axe Y…**, **Second axe Y…** ou **Titres des axes…** (chaque commande ouvre l'onglet correspondant), par un double-clic sur un axe ou sur la zone de tracé, ou par le menu contextuel (**Format Axes…**, **Format Axis…**). Comme **Formater le graphe**, elle travaille sur une copie et possède **OK**, **Apply** (opération « Format axes ») et **Cancel**. Le titre de la fenêtre est « Formater les axes - » suivi du nom du graphe. Cinq onglets : **Cadre et croisement**, **Axe X**, **Axe Y**, **Second axe Y** et **Texte**.
 
-Les longueurs s'expriment en centimètres ou en pouces selon les unités des préférences (**Tools › Preferences…**).
+Les longueurs s'expriment en centimètres ou en pouces selon les unités des préférences (**Outils › Préférences…**).
 
 ### L'onglet Frame and Crossing
 
-**Plot area size** : **X axis length** et **Y axis length** donnent la taille de la zone de tracé (de 40 à 2 000 points). La liste **Shape:** (**Choose…**) impose un rapport largeur/hauteur calculé à partir de la largeur : **Square**, **Wide (4:3)**, **Very wide (16:9)** ou **Tall (3:4)**. La taille de la zone de tracé, et non celle du graphe entier avec ses marges, est ce que vous réglez ici ; elle se règle aussi à la souris (poignées) et par **Graph Size**.
+**Plot area size** : **X axis length** et **Y axis length** donnent la taille de la zone de tracé (de 40 à 2 000 points). La liste **Shape:** (**Choose…**) impose un rapport largeur/hauteur calculé à partir de la largeur : **Square**, **Wide (4:3)**, **Very wide (16:9)** ou **Tall (3:4)**. La liste **Journal preset:** *(Format revue)* applique en un clic l'un des 9 préréglages conformes aux recommandations de publication (*Nature* simple (89 mm) et double colonne (183 mm, texte 5–7 pt), *Science* simple (55 mm) et 2 colonnes (120 mm, texte 6–8 pt), *Cell* simple (85 mm) et pleine largeur (174 mm, texte 6–8 pt), *PNAS* simple (87 mm) et double colonne (178 mm, texte 6–8 pt, jamais sous le minimum de 6 pt demandé par PNAS), et *PLOS* pleine largeur (190,5 mm, texte 8–12 pt)), en ajustant taille de tracé, épaisseur d'axes et typographie (également disponible dans l'**Inspecteur** et dans **Format de page…** d'un layout). La taille de la zone de tracé, et non celle du graphe entier avec ses marges, est ce que vous réglez ici ; elle se règle aussi à la souris (poignées) et par **Taille du graphe**.
 
 **Axes: thickness and color** :
 
@@ -599,7 +599,7 @@ Les longueurs s'expriment en centimètres ou en pouces selon les unités des pr�
 
 Les trois onglets ont les mêmes sections. Les options d'un axe de catégories (l'axe X d'un graphe en colonnes, en groupes ou en parts) se limitent à celles qui ont un sens : les catégories sont régulièrement espacées, leur plage ne se règle pas, et il n'y a ni échelle, ni graduations supplémentaires.
 
-> **Attention** : sur un graphe à barres horizontales (**Orientation › Horizontal**), les valeurs sont lues sur l'axe horizontal, mais leurs réglages restent dans l'onglet **Y axis** : échelle, plage et graduations des valeurs se règlent là. L'onglet **X axis** règle alors l'axe des catégories (vertical) : il ne propose pas d'options numériques et le rappelle par une note.
+> **Attention** : sur un graphe à barres horizontales (**Orientation › Horizontale**), les valeurs sont lues sur l'axe horizontal, mais leurs réglages restent dans l'onglet **Axe Y** : échelle, plage et graduations des valeurs se règlent là. L'onglet **Axe X** règle alors l'axe des catégories (vertical) : il ne propose pas d'options numériques et le rappelle par une note.
 
 **Breaks and direction** :
 
@@ -632,9 +632,9 @@ Les trois onglets ont les mêmes sections. Les options d'un axe de catégories (
 
 **Extra ticks and grid lines** : un tableau dont chaque ligne est une graduation ou une ligne de référence supplémentaire : **At X =** (la valeur), **Line** (trace une ligne à travers la zone de tracé) et **Text** (le texte de la graduation, à défaut la valeur). Le bouton ✖ supprime une ligne, **+ Add a tick or a grid line** en ajoute une. C'est le moyen de marquer un seuil (par exemple une limite de détection ou la valeur 1 d'un rapport).
 
-**Dates and times** : quand les X de la table sont des dates ou des temps écoulés, l'onglet **X axis** commence par une liste qui fixe le format : **Dates (2026-01-31) or times (h:mm)**, **Day and month (31 Jan)**, **Month and year (Jan 2026)** ou **Numbers (days since the first date, hours)**.
+**Dates and times** : quand les X de la table sont des dates ou des temps écoulés, l'onglet **Axe X** commence par une liste qui fixe le format : **Dates (2026-01-31) or times (h:mm)**, **Day and month (31 Jan)**, **Month and year (Jan 2026)** ou **Numbers (days since the first date, hours)**.
 
-**Second Y axis** : l'onglet n'est utile que si un jeu de données est tracé sur l'axe de droite (**Plot data on › Second Y axis** dans **Format Graph**, ou **Plot on Second Y Axis** dans le menu contextuel du jeu de données). Sinon il affiche « No data set is plotted on the right Y axis ». Quand il est utilisé, la case **Show the right Y axis** l'affiche ou le masque. Deux axes Y se justifient pour deux grandeurs d'unités différentes mesurées sur les mêmes sujets ; faites en sorte que les couleurs des courbes et celles des titres d'axes permettent de savoir quel axe lit quelle courbe.
+**Second Y axis** : l'onglet n'est utile que si un jeu de données est tracé sur l'axe de droite (**Tracer les données sur › Second axe Y** dans **Formater le graphe**, ou **Plot on Second Y Axis** dans le menu contextuel du jeu de données). Sinon il affiche « No data set is plotted on the right Y axis ». Quand il est utilisé, la case **Show the right Y axis** l'affiche ou le masque. Deux axes Y se justifient pour deux grandeurs d'unités différentes mesurées sur les mêmes sujets ; faites en sorte que les couleurs des courbes et celles des titres d'axes permettent de savoir quel axe lit quelle courbe.
 
 ### L'onglet Titles & Fonts
 
@@ -646,7 +646,7 @@ Les trois onglets ont les mêmes sections. Les options d'un axe de catégories (
 
 **Font of the graph** : la police de base de tout le graphe (**Arial** sans-serif, **Times New Roman** / **Georgia** serif ou **Courier New** chasse fixe), sauf pour les textes qui ont leur propre police.
 
-La fenêtre **Font** qui s'ouvre avec **Font…** propose : **Font** (**Arial**, **Times New Roman**, **Georgia** ou **Courier New**), **Style** (**Regular**, **Bold**, **Italic**, **Bold italic**), **Size** (de 4 à 96 points, saisie ou liste), **Effects › Color** (**Auto** : la couleur des axes et des textes du graphe) et un aperçu « AaBbYyZz ». Elle s'applique par **OK** ; elle ne change le graphe qu'à la prochaine application de la fenêtre **Format Axes**.
+La fenêtre **Police** qui s'ouvre avec **Font…** propose : **Font** (**Arial**, **Times New Roman**, **Georgia** ou **Courier New**), **Style** (**Regular**, **Bold**, **Italic**, **Bold italic**), **Size** (de 4 à 96 points, saisie ou liste), **Effets › Couleur** (**Auto** : la couleur des axes et des textes du graphe) et un aperçu « AaBbYyZz ». Elle s'applique par **OK** ; elle ne change le graphe qu'à la prochaine application de la fenêtre **Formater les axes**.
 
 > **Conseil** : dans les titres d'axes, mettez toujours l'unité entre parenthèses (« Concentration (µM) »). La notation `\mu` et les exposants, décrits dans « Le texte enrichi », fonctionnent dans les titres.
 
@@ -654,13 +654,13 @@ La fenêtre **Font** qui s'ouvre avec **Font…** propose : **Font** (**Arial**,
 
 La légende liste les jeux de données du graphe, chacun avec son symbole, sa ligne ou sa couleur, et le titre du jeu de données (son entrée de légende).
 
-- **L'afficher ou la masquer** : **Format Graph › Graph Settings › Legend › Show the legend** (ou la case **Show the legend** de l'onglet **Appearance**), **Hide Legend** dans son menu contextuel, ou la touche Suppr quand elle est sélectionnée.
-- **La placer** : **Format Graph › Graph Settings › Legend › Position** : **Right** (à droite de la zone de tracé), **Inside, top right**, **Inside, top left** (dans la zone de tracé) ou **Below** (sous le graphe). Vous pouvez ensuite la déplacer à la souris ou aux flèches ; **Restore Legend Position** la ramène à la position choisie.
+- **L'afficher ou la masquer** : **Formater le graphe › Paramètres du graphe › Légende › Afficher la légende** (ou la case **Show the legend** de l'onglet **Apparence**), **Hide Legend** dans son menu contextuel, ou la touche Suppr quand elle est sélectionnée.
+- **La placer** : **Formater le graphe › Paramètres du graphe › Légende › Position** : **Right** (à droite de la zone de tracé), **Inside, top right**, **Inside, top left** (dans la zone de tracé) ou **Below** (sous le graphe). Vous pouvez ensuite la déplacer à la souris ou aux flèches ; **Restore Legend Position** la ramène à la position choisie.
 - **Son cadre et son ordre** : **Border** ajoute un cadre ; **Reverse order** (ou **Reverse Legend**) inverse la liste.
-- **Le texte d'une entrée** : **Format Graph › Appearance**, champ **Legend text** du jeu de données (vide : le titre du jeu de données de la table). **Show this data set in the legend** masque l'entrée sans masquer le jeu ; **Hide This Legend Entry** (menu contextuel d'une entrée) fait la même chose.
-- **Sa police** : **Format Axes › Titles & Fonts › Tick labels › Legend › Font…**.
+- **Le texte d'une entrée** : **Formater le graphe › Apparence**, champ **Legend text** du jeu de données (vide : le titre du jeu de données de la table). **Show this data set in the legend** masque l'entrée sans masquer le jeu ; **Hide This Legend Entry** (menu contextuel d'une entrée) fait la même chose.
+- **Sa police** : **Formater les axes › Texte › Étiquettes des graduations › Légende › Police…**.
 
-Les graphes à bulles ont des légendes supplémentaires (dégradé de couleur d'une variable continue, tailles de bulle), que l'on peut inverser dans les réglages du graphe à bulles de l'**Inspector**.
+Les graphes à bulles ont des légendes supplémentaires (dégradé de couleur d'une variable continue, tailles de bulle), que l'on peut inverser dans les réglages du graphe à bulles de l'**Inspecteur**.
 
 > **Conseil** : au lieu de la légende, étiquetez directement les courbes avec un texte placé près de chacune, quand elles sont peu nombreuses : le lecteur n'a plus à comparer des couleurs. Pour une figure en noir et blanc, distinguez les jeux par la forme des symboles, le motif des barres et le style de ligne plutôt que par la couleur seule.
 
@@ -668,27 +668,27 @@ Les graphes à bulles ont des légendes supplémentaires (dégradé de couleur d
 
 Un graphe prend les couleurs de ses jeux de données dans une **palette** (palette) : la première couleur au premier jeu, et ainsi de suite, en recommençant quand il y a plus de jeux que de couleurs.
 
-**Choisir une palette** : **Format › Palette** (liste de toutes les palettes, avec **Next Palette** et **Previous Palette** pour les parcourir), le bouton de palette du groupe **Format** du ruban, ou **Format Graph › Graph Settings › Palette**. Les palettes intégrées sont : **Standard** (celle par défaut), **Grayscale**, **Classic Light**, **Classic Dark**, **Okabe-Ito**, **Tol Bright**, **Tol Muted**, **Accessible Vivid**, **Blossom**, **Ocean**, **Pastel Night**, **Mineral**, **Retro 1** à **Retro 6**, ainsi que **Viridis**, **Magma**, **Inferno** et **Plasma** (avec des variantes « (translucent) » pour certaines). Un sous-menu **My Palettes** regroupe les palettes que vous avez enregistrées.
+**Choisir une palette** : **Format › Palette** (liste de toutes les palettes, avec **Palette suivante** et **Palette précédente** pour les parcourir), le bouton de palette du groupe **Format** du ruban, ou **Formater le graphe › Paramètres du graphe › Palette**. Les palettes intégrées sont : **Standard** (celle par défaut), **Grayscale**, **Classic Light**, **Classic Dark**, **Okabe-Ito**, **Tol Bright**, **Tol Muted**, **Accessible Vivid**, **Blossom**, **Ocean**, **Pastel Night**, **Mineral**, **Retro 1** à **Retro 6**, ainsi que **Viridis**, **Magma**, **Inferno** et **Plasma** (avec des variantes « (translucent) » pour certaines). Un sous-menu **Mes palettes** regroupe les palettes que vous avez enregistrées.
 
 > **Attention** : choisir une palette remet en automatique la couleur de tous les jeux de données : les couleurs que vous aviez fixées à la main sont perdues. Choisissez la palette d'abord, personnalisez ensuite.
 
-**Définir sa palette** : **Format › Edit Palettes…**, ou la commande du même nom dans le menu de la palette du ruban.
+**Définir sa palette** : **Format › Modifier les palettes…**, ou la commande du même nom dans le menu de la palette du ruban.
 
-1. La fenêtre **Edit palettes** part de la palette du graphe. Saisissez son nom dans **Name** (celui d'une palette intégrée, suivi de « (custom) », par défaut).
+1. La fenêtre **Modifier les palettes** part de la palette du graphe. Saisissez son nom dans **Name** (celui d'une palette intégrée, suivi de « (custom) », par défaut).
 2. Cliquez sur chacune des dix pastilles de **Colors of data sets 1 to 10** pour choisir la couleur du jeu de données correspondant. Un aperçu les montre.
 3. **Apply to the current graph** enregistre la palette dans le projet et l'applique au graphe ; **Save in the project** l'enregistre sans l'appliquer ; **Cancel** abandonne.
 
-Appliquer une palette (menu **Format › Palette**, **Format Graph**, l'Inspector ou la commande de script ApplyColorScheme) donne au graphe ses couleurs de jeux de données, mais aussi son fond (**Background**) et la couleur des axes et des textes (**Axes and text**). Pour les modifier ensuite sans changer de palette : **Format Axes › Frame and Crossing**, **Format › Background Color…** et **Plot Area Color…**. Les nouveaux graphes reçoivent la palette des préférences de la même façon.
+Appliquer une palette (menu **Format › Palette**, **Formater le graphe**, l'Inspecteur ou la commande de script ApplyColorScheme) donne au graphe ses couleurs de jeux de données, mais aussi son fond (**Background**) et la couleur des axes et des textes (**Axes and text**). Pour les modifier ensuite sans changer de palette : **Formater les axes › Cadre et croisement**, **Format › Couleur de fond…** et **Couleur de la zone de tracé…**. Les nouveaux graphes reçoivent la palette des préférences de la même façon.
 
 > **Conseil** : pour que votre figure se lise par tous les lecteurs, y compris ceux qui ne voient pas bien certaines couleurs, choisissez l'une des palettes conçues pour les daltoniens (**Okabe-Ito**, **Tol Bright**, **Tol Muted**, **Accessible Vivid**). Évitez de distinguer des jeux de données par le seul contraste rouge-vert.
 
 ## Harmoniser plusieurs graphes sur un modèle
 
-Pour une planche de figures, les graphes doivent avoir les mêmes axes, la même taille, les mêmes polices et les mêmes couleurs. **Match Graphs to an Example…** copie la présentation d'un graphe modèle vers d'autres graphes du projet.
+Pour une planche de figures, les graphes doivent avoir les mêmes axes, la même taille, les mêmes polices et les mêmes couleurs. **Harmoniser sur un graphe modèle…** copie la présentation d'un graphe modèle vers d'autres graphes du projet.
 
 1. Activez le graphe modèle : c'est lui qui servira d'exemple.
-2. Choisissez **Format › Match Graphs to an Example…** ou le bouton **Match graphs to an example graph** du ruban.
-3. La fenêtre **Match Graphs to an Example** affiche « Example graph: » et le nom du modèle. Dans **Apply to:**, cochez les graphes à harmoniser (tous les autres sont cochés au départ).
+2. Choisissez **Format › Harmoniser sur un graphe modèle…** ou le bouton **Match graphs to an example graph** du ruban.
+3. La fenêtre **Harmoniser sur un graphe modèle** affiche « Example graph: » et le nom du modèle. Dans **Apply to:**, cochez les graphes à harmoniser (tous les autres sont cochés au départ).
 4. Dans **Properties:**, cochez ce qui doit être copié :
    - **Axes (range, ticks, scale, frame)** : les trois axes entiers, avec plages, échelles, graduations, polices, quadrillage ou non ; le cadre et l'épaisseur des axes. Les titres des axes de chaque graphe sont conservés ;
    - **Size of the plot area** : la largeur et la hauteur ;
@@ -702,24 +702,24 @@ La commande ne touche ni au type des graphes, ni aux jeux de données tracés, n
 
 ## Tables incorporées, constantes liées et images
 
-Un graphe peut porter, en plus du tracé, des éléments qui restent liés au projet : une table, des valeurs d'analyse, une image. Ils se placent par le menu **Objects** (ou le menu contextuel du fond de la feuille, ou le groupe **Annotate** du ruban), comme des objets que l'on déplace et supprime avec la souris.
+Un graphe peut porter, en plus du tracé, des éléments qui restent liés au projet : une table, des valeurs d'analyse, une image. Ils se placent par le menu **Objets** (ou le menu contextuel du fond de la feuille, ou le groupe **Annoter** du ruban), comme des objets que l'on déplace et supprime avec la souris.
 
 ### Table incorporée
 
 Une table incorporée affiche, sur le graphe, le contenu d'une table de données ou d'une page de résultats. Elle se met à jour quand la source change : la modifier sur la table suffit.
 
-1. Activez le graphe, puis **Objects › Embedded Table…**.
-2. Dans la fenêtre **Embedded Table**, choisissez la **Sheet** (une table de données ou une feuille de résultats, avec sa section entre parenthèses).
+1. Activez le graphe, puis **Objets › Table incorporée…**.
+2. Dans la fenêtre **Table incorporée**, choisissez la **Sheet** (une table de données ou une feuille de résultats, avec sa section entre parenthèses).
 3. Pour une feuille de résultats, choisissez la **Part** : l'un de ses onglets de résultats, ou **Output table** (sa table de sortie).
 4. Réglez **Font size** (de 5 à 24 points), **Rows shown** (nombre maximal de lignes, jusqu'à 500), **Grid lines** et **Bold header**, puis cliquez sur **OK**.
 
-La table apparaît en haut à gauche de la zone de tracé. Déplacez-la à la souris ; double-cliquez dessus pour changer sa position, sa taille de police, le nombre de lignes, le quadrillage et l'en-tête gras (fenêtre **Format Object**). Pour montrer une autre source, supprimez-la et recréez-en une. Les tables incorporées servent par exemple à joindre au graphe les statistiques descriptives d'une analyse.
+La table apparaît en haut à gauche de la zone de tracé. Déplacez-la à la souris ; double-cliquez dessus pour changer sa position, sa taille de police, le nombre de lignes, le quadrillage et l'en-tête gras (fenêtre **Formater l’objet**). Pour montrer une autre source, supprimez-la et recréez-en une. Les tables incorporées servent par exemple à joindre au graphe les statistiques descriptives d'une analyse.
 
 ### Constantes liées
 
 Pour écrire dans un graphe une valeur qui doit rester à jour (le P d'un test, une CE50 ajustée, le nombre de sujets, un nom d'expérience), on insère une **constante liée** au lieu de recopier le nombre.
 
-1. **Objects › Value from Notes or Results…** ouvre la fenêtre **Insert a Value from Notes or Results**. Elle rappelle que le texte reste lié : il est mis à jour chaque fois que la constante ou les résultats changent.
+1. **Objets › Valeur de notes ou résultats…** ouvre la fenêtre **Insérer une valeur de notes ou résultats**. Elle rappelle que le texte reste lié : il est mis à jour chaque fois que la constante ou les résultats changent.
 2. À gauche, **Constants** liste les constantes des feuilles de notes du projet, sous la forme « nom = valeur ». À droite, **Analysis results** liste, après le choix d'une feuille de résultats et d'un onglet, chaque cellule de résultat (« libellé (colonne) = valeur »).
 3. Cliquez sur la valeur voulue, puis sur **OK**.
 
@@ -727,7 +727,7 @@ Un texte est ajouté à la zone de tracé, du type « Nom: {info:Nom} » ou « L
 
 ### Images
 
-**Objects › Picture…** (ou le bouton du groupe **Annotate** du ruban) place une image sur le graphe : un fichier PNG, JPEG, GIF, BMP, TIFF, TGA, ICO ou PCX. L'image est incorporée au projet (elle ne dépend plus du fichier d'origine) ; elle apparaît en haut à gauche, à une largeur d'au plus environ 300 points. Déplacez-la à la souris, redimensionnez-la par les poignées d'angle (les proportions sont conservées). La fenêtre **Format Object** (double-clic) propose :
+**Objets › Image…** (ou le bouton du groupe **Annoter** du ruban) place une image sur le graphe : un fichier PNG, JPEG, GIF, BMP, TIFF, TGA, ICO ou PCX. L'image est incorporée au projet (elle ne dépend plus du fichier d'origine) ; elle apparaît en haut à gauche, à une largeur d'au plus environ 300 points. Déplacez-la à la souris, redimensionnez-la par les poignées d'angle (les proportions sont conservées). La fenêtre **Formater l’objet** (double-clic) propose :
 
 - la position et la taille ; **Original proportions** rétablit le rapport largeur/hauteur de l'image rognée ;
 - **Rotate** : tourne de 90° vers la gauche (⟲) ou vers la droite (⟳) ;
@@ -743,6 +743,8 @@ Le tableau suivant relie une question à un type de graphe.
 | Vous voulez… | Type recommandé |
 |---|---|
 | comparer des groupes en montrant chaque observation | **Dot plot** (One factor), **Side-by-side points** (Two factors) |
+| montrer ensemble réplicats biologiques et techniques | **SuperPlot** (tables Nested) |
+| associer densité, boîte de quartiles et valeurs brutes | **Raincloud plot** (One factor / Nested) |
 | comparer des groupes sans surcharger l'image, avec beaucoup d'observations | **Box and whiskers**, **Violin plot**, **Box and violin** |
 | montrer une valeur centrale et sa précision | **Mean with error, connected**, **Dot plot** avec moyenne et SD ou IC |
 | montrer l'effet d'un traitement chez les mêmes sujets | **Before-after** (ou **Repeated measures, each replicate connected**) |
@@ -768,17 +770,17 @@ Le tableau suivant relie une question à un type de graphe.
 - **Pour la survie, indiquez le nombre à risque** et les censures : c'est le complément nécessaire d'une courbe de Kaplan-Meier.
 - **Ne laissez pas un graphe tenir lieu d'analyse.** Des barres d'erreur qui se recouvrent ou non ne remplacent pas un test ; des étoiles de significativité ne disent rien de la taille de l'effet ni de son importance. Donnez la valeur de P exacte quand c'est possible et un intervalle de confiance de la différence (le **Estimation plot** le montre).
 - **Pensez à tous vos lecteurs.** Choisissez une palette adaptée aux daltoniens (**Okabe-Ito**, **Tol Bright**…), doublez la couleur par la forme des symboles ou le motif des barres, vérifiez que la figure reste lisible en noir et blanc.
-- **Harmonisez les figures** d'un même article (mêmes axes, mêmes polices, mêmes couleurs par groupe) avec **Match Graphs to an Example…**, et choisissez la taille et les polices pour que le texte reste lisible (au moins 8 points) à la taille de publication.
+- **Harmonisez les figures** d'un même article (mêmes axes, mêmes polices, mêmes couleurs par groupe) avec **Harmoniser sur un graphe modèle…**, et utilisez **Journal preset** *(Format revue)* ou réglez manuellement dimensions et typographie pour qu'elles correspondent à la revue visée à la taille d'impression (par exemple 5–7 pt pour *Nature*, 6–8 pt pour *Science*, *Cell* et *PNAS*, 8–12 pt pour *PLOS*).
 - **Évitez les camemberts** pour comparer des parts : l'œil lit mal les angles ; un graphe à barres est plus précis.
 - **Deux axes Y** à utiliser avec prudence : ils permettent de superposer n'importe quelles courbes, et la corrélation apparente dépend de l'échelle choisie.
 
 ## Erreurs fréquentes
 
-- **Le changement de type a effacé mes symboles ou mes lignes.** Le changement de type remet l'affichage des symboles et des lignes à l'état du nouveau type : refaites-le dans **Format Graph › Appearance**.
-- **Les couleurs que j'avais choisies ont disparu.** Choisir une palette (ou une autre palette dans **Graph Settings**) remet toutes les couleurs en automatique.
+- **Le changement de type a effacé mes symboles ou mes lignes.** Le changement de type remet l'affichage des symboles et des lignes à l'état du nouveau type : refaites-le dans **Formater le graphe › Apparence**.
+- **Les couleurs que j'avais choisies ont disparu.** Choisir une palette (ou une autre palette dans **Paramètres du graphe**) remet toutes les couleurs en automatique.
 - **Mes barres d'erreur ne correspondent pas à ma légende.** Vérifiez le choix **Plot** : SD, SEM, IC, étendue ou intervalle interquartile. Avec une table de résumés, la barre est celle que vous avez saisie.
 - **Une courbe ou un point manque sur un axe logarithmique.** Les valeurs nulles ou négatives ne se placent pas sur un axe logarithmique.
-- **Je ne peux pas régler l'intervalle des graduations.** Décochez d'abord **Automatic range and tick spacing** dans l'onglet de l'axe de **Format Axes**.
+- **Je ne peux pas régler l'intervalle des graduations.** Décochez d'abord **Automatic range and tick spacing** dans l'onglet de l'axe de **Formater les axes**.
 - **Le graphe horizontal n'obéit pas à l'onglet X.** Les valeurs se règlent dans **Y axis** même quand les barres sont horizontales.
 - **Significance Brackets ne fait rien.** Il faut d'abord une analyse avec comparaisons multiples sur les mêmes données.
 - **Mon texte avec `^` ou `_` s'affiche bizarrement.** Les exposants et indices doivent s'écrire avec des accolades : `x^{2}`, `CO_{2}`.
@@ -787,7 +789,7 @@ Le tableau suivant relie une question à un type de graphe.
 
 ## Pour aller plus loin
 
-- Chapitre « Les tables de données » : les types de tables et les formats de saisie, les réplicats et les résumés, **Point Style** pour mettre en valeur des points.
+- Chapitre « Les tables de données » : les types de tables et les formats de saisie, les réplicats et les résumés, **Style des points** pour mettre en valeur des points.
 - Chapitre « Layouts, résultats et feuilles de notes » : assembler plusieurs graphes dans une mise en page, aligner les graphes, les feuilles de notes et leurs constantes.
 - Chapitre « Importer, exporter, imprimer » : exporter un graphe en PDF, SVG, PNG ou EMF, régler la résolution, copier dans Word ou PowerPoint.
 - Chapitres du tutoriel de statistiques : « Principes de statistique » (SD, SEM, intervalle de confiance), « Comparer des groupes » (comparaisons multiples et lettres), « Ajustement de courbes » (courbes ajustées sur un graphe), « Analyse de survie » (courbes de Kaplan-Meier, effectifs à risque), « Comparaison de méthodes et courbes ROC », « Analyses multivariées » (cartes de chaleur, dendrogrammes, graphes à bulles).
