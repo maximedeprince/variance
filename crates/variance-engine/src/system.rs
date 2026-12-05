@@ -1084,19 +1084,64 @@ pub struct ReleaseInfo {
     pub notes: String,
 }
 
-/// Returns `true` when `latest` is strictly newer than `current` under numeric `major.minor.patch`
-/// comparison (ignoring a leading `v` and any pre-release/build suffix).
+/// Returns `true` when `latest` is strictly newer than `current` under `SemVer` 2.0.0 precedence
+/// (ignoring a leading `v` and any `+build` metadata; a stable release ranks above any pre-release
+/// of the same `major.minor.patch`).
 #[must_use]
 pub fn is_newer_version(current: &str, latest: &str) -> bool {
-    parse_semver_tuple(latest) > parse_semver_tuple(current)
+    compare_semver(latest, current) == std::cmp::Ordering::Greater
 }
 
-/// Parses `"v0.3.0"` or `"0.3.0-rc.1"` into `(0, 3, 0)`.
-fn parse_semver_tuple(version: &str) -> (u32, u32, u32) {
+/// Compares two `SemVer` 2.0.0 version strings (`major.minor.patch[-pre][+build]`).
+fn compare_semver(a: &str, b: &str) -> std::cmp::Ordering {
+    use std::cmp::Ordering;
+    let (ca, pa) = parse_semver(a);
+    let (cb, pb) = parse_semver(b);
+    ca.cmp(&cb).then_with(|| match (pa, pb) {
+        (None, None) => Ordering::Equal,
+        (None, Some(_)) => Ordering::Greater,
+        (Some(_), None) => Ordering::Less,
+        (Some(sa), Some(sb)) => compare_prerelease(sa, sb),
+    })
+}
+
+/// Splits `"v0.3.0-rc.1+build"` into `((0, 3, 0), Some("rc.1"))`.
+fn parse_semver(version: &str) -> ((u32, u32, u32), Option<&str>) {
     let clean = version.trim().trim_start_matches(['v', 'V']);
-    let core = clean.split(['-', '+']).next().unwrap_or("");
+    let without_build = clean.split('+').next().unwrap_or("");
+    let (core, pre) = match without_build.split_once('-') {
+        Some((c, p)) if !p.is_empty() => (c, Some(p)),
+        Some((c, _)) => (c, None),
+        None => (without_build, None),
+    };
     let mut parts = core.split('.').map(|p| p.parse::<u32>().unwrap_or(0));
-    (parts.next().unwrap_or(0), parts.next().unwrap_or(0), parts.next().unwrap_or(0))
+    let tuple = (parts.next().unwrap_or(0), parts.next().unwrap_or(0), parts.next().unwrap_or(0));
+    (tuple, pre)
+}
+
+/// Compares two dot-separated `SemVer` pre-release identifiers per `SemVer` 2.0.0 §11.4.
+fn compare_prerelease(a: &str, b: &str) -> std::cmp::Ordering {
+    use std::cmp::Ordering;
+    let mut ia = a.split('.');
+    let mut ib = b.split('.');
+    loop {
+        match (ia.next(), ib.next()) {
+            (None, None) => return Ordering::Equal,
+            (None, Some(_)) => return Ordering::Less,
+            (Some(_), None) => return Ordering::Greater,
+            (Some(xa), Some(xb)) => {
+                let ord = match (xa.parse::<u64>(), xb.parse::<u64>()) {
+                    (Ok(na), Ok(nb)) => na.cmp(&nb),
+                    (Ok(_), Err(_)) => Ordering::Less,
+                    (Err(_), Ok(_)) => Ordering::Greater,
+                    (Err(_), Err(_)) => xa.cmp(xb),
+                };
+                if ord != Ordering::Equal {
+                    return ord;
+                }
+            }
+        }
+    }
 }
 
 /// Parses the JSON payload of `GET /repos/{owner}/{repo}/releases/latest`.
@@ -1265,6 +1310,14 @@ mod tests {
         assert!(is_newer_version("0.2.9", "0.10.0"));
         assert!(!is_newer_version("0.3.0", "v0.3.0"));
         assert!(!is_newer_version("0.3.0", "v0.2.9"));
+        // Pre-release SemVer 2.0.0 precedence.
+        assert!(is_newer_version("0.3.0-rc.1", "v0.3.0"));
+        assert!(!is_newer_version("0.3.0", "v0.3.0-rc.1"));
+        assert!(is_newer_version("0.3.0-rc.1", "0.3.0-rc.2"));
+        assert!(is_newer_version("0.3.0-rc.2", "0.3.0-rc.10"));
+        assert!(is_newer_version("0.3.0-alpha", "0.3.0-beta"));
+        assert!(is_newer_version("0.3.0-alpha", "0.3.0-alpha.1"));
+        assert!(!is_newer_version("0.3.0-rc.2", "0.3.0-rc.2+build.1"));
 
         let json = r#"{"tag_name":"v0.3.0","html_url":"https://github.com/maximedeprince/variance/releases/tag/v0.3.0","body":"Highlights"}"#;
         let info = parse_github_release_json(json, "maximedeprince/variance").unwrap();
