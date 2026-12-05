@@ -1,12 +1,24 @@
-//! Manuscript-ready *Statistical Analysis / Methods* paragraph generator for any registered
-//! Variance analysis.
+//! *Statistical analysis* paragraph for a manuscript (**Copy Methods**), written from the options
+//! an analysis ran with and, when they are given, from its results: whether a P value was exact,
+//! which test an automatic choice ran, whether repeated measures needed a mixed-effects model.
+//!
+//! This module holds what every paragraph shares (the options, the results, the closing
+//! sentences and the phrases of the multiple comparisons); the sentences of each analysis are in
+//! [`groups`] (group comparisons, proportions, survival), [`exploration`] and [`regression`].
 
-use crate::find;
-use variance_core::params::ParamSet;
-use variance_core::results::ResultBook;
+mod exploration;
+mod groups;
+mod regression;
 
-/// Builds a concise, manuscript-ready *Statistical Analysis* paragraph describing `analysis_id`
-/// with its active `params`, optional computed `book`, and `variance_version` (e.g. `"0.3.0"`).
+use crate::spec::{ParamSpec, read_confidence};
+use crate::{AnalysisDef, Family, find};
+use variance_core::format::format_general;
+use variance_core::params::{ParamSet, ParamValue};
+use variance_core::results::{ResultBook, ResultValue};
+
+/// Builds a manuscript-ready *Statistical analysis* paragraph describing the analysis
+/// `analysis_id` run with `params` (options left unset take their defaults), refined by its
+/// computed results `book` when given, and citing `variance_version` (e.g. `"0.3.0"`).
 #[must_use]
 pub fn methods_paragraph(
     analysis_id: &str,
@@ -14,306 +26,468 @@ pub fn methods_paragraph(
     book: Option<&ResultBook>,
     variance_version: &str,
 ) -> String {
-    let alpha = params.f64("alpha", 0.05);
-    let conf_pct = ((1.0 - alpha) * 100.0).round();
-    let tails = if params.str("tails", "two") == "one" { "one-tailed" } else { "two-tailed" };
-    let body = methods_body(analysis_id, params, tails);
-    let threshold = if reports_p_values(analysis_id, book) {
-        format!(
-            " Statistical significance was defined as P < {alpha} with {conf_pct:.0}% confidence intervals."
-        )
-    } else {
-        String::new()
+    let software = format!(
+        "Analyses were performed with Variance v{variance_version} \
+         ({}, https://github.com/maximedeprince/variance), open-source biostatistics software \
+         validated against R and NIST reference datasets.",
+        variance_core::CONCEPT_DOI_URL
+    );
+    let Some(def) = find(analysis_id) else {
+        return software;
     };
-
-    format!(
-        "{body}{threshold} Analyses were performed in Variance v{variance_version} \
-         (open-source biostatistics software validated against R and NIST reference datasets)."
-    )
+    let w = Writer::new(def, params, book);
+    let mut sentences = w.body();
+    sentences.extend(w.closing());
+    sentences.push(software);
+    sentences.join(" ")
 }
 
-/// Core methodological sentence describing the chosen statistical procedure.
-fn methods_body(analysis_id: &str, params: &ParamSet, tails: &str) -> String {
-    match analysis_id {
-        "ttest" => ttest_sentence(params, tails),
-        "onesample" => one_sample_sentence(params, tails),
-        "anova1" => anova1_sentence(params),
-        "anova2" | "anova3" => multiway_anova_sentence(analysis_id, params),
-        "nested_ttest" => {
-            format!("Nested two-group comparisons were evaluated using a hierarchical mixed-effects nested t test ({tails}).")
-        }
-        "nested_anova" => {
-            "Nested multi-group comparisons were evaluated using a hierarchical mixed-effects nested one-way ANOVA.".into()
-        }
-        "multiple_t" => {
-            let corr = params.str("correction", "bh");
-            format!(
-                "Row-by-row group comparisons were performed with multiple {tails} t tests adjusted for multiplicity using the {} procedure.",
-                correction_label(corr)
-            )
-        }
-        "nonlin" => nonlin_sentence(params),
-        "linear" => {
-            "Linear relationships were modeled by ordinary least-squares simple linear regression with slope and intercept confidence intervals.".into()
-        }
-        "deming" => {
-            "Method comparison regression was performed using Deming regression accounting for measurement error in both X and Y.".into()
-        }
-        "multiple_linear" => {
-            "Multivariable continuous outcomes were analyzed by ordinary least-squares multiple linear regression.".into()
-        }
-        "logistic" => {
-            "Binary outcomes were modeled by maximum-likelihood multiple logistic regression with odds ratios and confidence intervals.".into()
-        }
-        "poisson" => {
-            "Count outcomes were modeled by maximum-likelihood Poisson regression with incidence rate ratios and confidence intervals.".into()
-        }
-        "cox" => {
-            "Time-to-event outcomes with covariates were analyzed using Cox proportional-hazards regression with hazard ratios and confidence intervals.".into()
-        }
-        "survival" => survival_sentence(params),
-        "correlation" => correlation_sentence(params, tails),
-        "contingency" | "mcnemar" => contingency_sentence(analysis_id, params, tails),
-        "roc" => {
-            "Diagnostic discrimination was evaluated by receiver operating characteristic (ROC) curve analysis with area under the curve (AUC) and confidence intervals.".into()
-        }
-        "bland_altman" => {
-            "Agreement between measurement methods was assessed by Bland–Altman analysis reporting mean bias and 95% limits of agreement.".into()
-        }
-        "normality" => {
-            "Distributional normality was evaluated using D'Agostino–Pearson, Shapiro–Wilk, Anderson–Darling, and Kolmogorov–Smirnov tests.".into()
-        }
-        "pca" => {
-            "Dimensionality reduction was performed by principal component analysis (PCA) on the selected variables.".into()
-        }
-        "descriptive" => {
-            "Continuous variables were summarized using parametric (mean, SD, SEM, confidence intervals) and nonparametric (median, quartiles, IQR) descriptive statistics.".into()
-        }
-        _ => {
-            let name = find(analysis_id).map_or(analysis_id, |d| d.name);
-            format!("Data were analyzed using {name}.")
+/// What a paragraph is written from: the analysis, its options (with the defaults of the
+/// options left unset) and, when given, its results.
+struct Writer<'a> {
+    def: &'static AnalysisDef,
+    schema: Vec<ParamSpec>,
+    params: ParamSet,
+    book: Option<&'a ResultBook>,
+}
+
+impl<'a> Writer<'a> {
+    fn new(def: &'static AnalysisDef, params: &ParamSet, book: Option<&'a ResultBook>) -> Self {
+        Self { def, schema: def.schema(), params: def.default_params().merged(params), book }
+    }
+
+    // ------------------------------------------------------------------ options
+    /// Checks, in debug builds, that the analysis has the option `key`: a misspelt key would
+    /// silently describe a default instead of the option chosen.
+    fn check(&self, key: &str) {
+        debug_assert!(self.has(key), "analysis {} has no option {key}", self.def.id);
+    }
+
+    /// Whether the analysis has the option `key`.
+    fn has(&self, key: &str) -> bool {
+        self.schema.iter().any(|s| s.key == key)
+    }
+
+    /// Value of a choice or text option.
+    fn str(&self, key: &str) -> &str {
+        self.check(key);
+        self.params.str(key, "")
+    }
+
+    /// Value of a check box.
+    fn flag(&self, key: &str) -> bool {
+        self.check(key);
+        self.params.bool(key, false)
+    }
+
+    /// Value of a numeric option, as typed (`0.05`, `95`).
+    fn number(&self, key: &str) -> String {
+        self.check(key);
+        format_general(self.params.f64(key, 0.0))
+    }
+
+    /// Value of a numeric option given in percent, as a fraction (`5` → `0.05`).
+    fn fraction(&self, key: &str) -> String {
+        self.check(key);
+        format_general((self.params.f64(key, 0.0) * 1e4).round() / 1e6)
+    }
+
+    /// Whether a numeric option is greater than zero.
+    fn positive(&self, key: &str) -> bool {
+        self.check(key);
+        self.params.f64(key, 0.0) > 0.0
+    }
+
+    /// The confidence level in percent, as typed (`95`, `99.9`).
+    fn confidence_level(&self) -> String {
+        self.check("confidence");
+        format_general((read_confidence(&self.params) * 1e4).round() / 1e2)
+    }
+
+    /// A name typed in the text option `key`, or `generic` while it keeps its default.
+    fn name_or(&self, key: &str, generic: &str) -> String {
+        let typed = self.str(key).trim();
+        let default = self.schema.iter().find(|s| s.key == key).map(ParamSpec::default_value);
+        if typed.is_empty() || default == Some(ParamValue::Text(typed.to_string())) {
+            generic.to_string()
+        } else {
+            typed.to_string()
         }
     }
-}
 
-/// Returns whether an analysis produces hypothesis-test P values and confidence thresholds.
-fn reports_p_values(analysis_id: &str, book: Option<&ResultBook>) -> bool {
-    book.is_some_and(|b| {
-        b.tabs.iter().any(|t| {
-            t.rows.iter().any(|r| {
-                r.label.to_ascii_lowercase().contains("p value")
-                    || r.label.to_ascii_lowercase().contains("p-value")
-            })
+    /// Sentence on the tails of the P values, `greater` and `less` stating the alternative
+    /// hypothesis of each one-tailed choice.
+    fn tails(&self, greater: &str, less: &str) -> String {
+        match self.str("tail") {
+            "greater" => format!("P values were one-tailed (alternative hypothesis: {greater})."),
+            "less" => format!("P values were one-tailed (alternative hypothesis: {less})."),
+            _ => "P values were two-tailed.".into(),
+        }
+    }
+
+    // ------------------------------------------------------------------ results
+    /// Text of the first cell of the first result row labelled `label`, in any tab.
+    fn result_text(&self, label: &str) -> Option<&'a str> {
+        let row = self.book?.tabs.iter().find_map(|t| t.find(label))?;
+        match row.cells.first() {
+            Some(ResultValue::Text(s)) => Some(s.as_str()),
+            _ => None,
+        }
+    }
+
+    /// Whether the results are given and a row (or section) of them starts with `prefix`.
+    fn result_has(&self, prefix: &str) -> bool {
+        self.book.is_some_and(|b| {
+            b.tabs.iter().any(|t| t.rows.iter().any(|r| r.label.starts_with(prefix)))
         })
-    }) || matches!(
-        analysis_id,
-        "ttest"
-            | "onesample"
-            | "anova1"
-            | "anova2"
-            | "anova3"
-            | "nested_ttest"
-            | "nested_anova"
-            | "multiple_t"
-            | "survival"
-            | "correlation"
-            | "contingency"
-            | "mcnemar"
-            | "logistic"
-            | "cox"
-            | "poisson"
-            | "multiple_linear"
-            | "linear"
-    )
-}
+    }
 
-/// Sentence for two-group comparisons (`ttest`).
-fn ttest_sentence(params: &ParamSet, tails: &str) -> String {
-    let paired = params.bool("paired", false);
-    let parametric = params.bool("parametric", true);
-    let welch = params.bool("welch", false);
-    let continuity = params.bool("continuity", false);
-    match (paired, parametric) {
-        (false, true) if welch => format!(
-            "Two-group comparisons were performed using an unpaired {tails} Welch's t test (not assuming equal variances)."
-        ),
-        (false, true) => format!(
-            "Two-group comparisons were performed using an unpaired {tails} Student's t test."
-        ),
-        (true, true) => {
-            format!(
-                "Paired group comparisons were performed using a {tails} paired Student's t test."
-            )
+    /// Whether the results are given and have a tab named `name`.
+    fn result_tab(&self, name: &str) -> bool {
+        self.book.is_some_and(|b| b.tabs.iter().any(|t| t.name == name))
+    }
+
+    /// Whether the results, when given, have a tab named `name`; without results, whether the
+    /// options ask for what the tab shows (`asked`).
+    fn shows_tab(&self, name: &str, asked: bool) -> bool {
+        if self.book.is_some() { self.result_tab(name) } else { asked }
+    }
+
+    /// Whether repeated measures were fitted by a mixed-effects model: as the results show,
+    /// or, without them, when the options ask for it (`forced`).
+    fn mixed_model_used(&self, forced: bool) -> bool {
+        if self.book.is_some() { self.result_has("Mixed-effects model") } else { forced }
+    }
+
+    // ------------------------------------------------------------------ paragraph
+    /// The sentences describing the procedure.
+    fn body(&self) -> Vec<String> {
+        match self.def.id {
+            "ttest" => self.two_groups(),
+            "one_sample" => self.one_sample(),
+            "anova1" => self.one_way(),
+            "anova2" => self.two_way(),
+            "anova3" => self.three_way(),
+            "multiple_t" => self.row_by_row(),
+            "nested_t" | "nested_anova" => self.nested(),
+            "contingency" => self.contingency(),
+            "mcnemar" => vec![self.mcnemar()],
+            "bland_altman" => vec![self.bland_altman()],
+            "roc" => vec![self.roc()],
+            "survival" => self.survival(),
+            "descriptive" => self.descriptive(),
+            "normality" => self.normality(),
+            "correlation" => self.correlation(),
+            "compare_expected" => vec![self.observed_expected()],
+            "frequency" => vec![self.frequency()],
+            "pca" => vec![self.pca()],
+            "hclust" => vec![self.hierarchical_clustering()],
+            "kmeans" => vec![self.k_means()],
+            "outliers" => vec![self.outliers()],
+            "pstack" => vec![self.p_value_set()],
+            "nonlin" | "interpolate" => self.nonlinear(),
+            "linear" => self.linear(),
+            "deming" => vec![self.deming()],
+            "multiple_linear" => vec![self.multiple_linear()],
+            "logistic_simple" | "multiple_logistic" => vec![self.logistic()],
+            "cox" => vec![self.cox()],
+            "spline" => vec![self.spline()],
+            "monte_carlo" => vec![format!(
+                "A Monte Carlo simulation was run with {} simulated data sets.",
+                self.number("simulations")
+            )],
+            _ => vec![self.generic()],
         }
-        (false, false) => {
-            let corr = if continuity {
-                "with continuity correction for the normal approximation"
-            } else {
-                "without continuity correction for the normal approximation"
-            };
-            format!(
-                "Two-group nonparametric comparisons were performed using a {tails} Mann–Whitney U test ({corr})."
-            )
+    }
+
+    /// Sentence of the analyses without a dedicated description, by family.
+    fn generic(&self) -> String {
+        let name = self.def.name;
+        match self.def.family {
+            Family::DataProcessing => {
+                format!("The data were processed with the \"{name}\" analysis.")
+            }
+            Family::Simulation => {
+                let seed = if self.has("seed") && self.positive("seed") {
+                    format!(" (random seed {})", self.number("seed"))
+                } else {
+                    String::new()
+                };
+                format!("The data were simulated with the \"{name}\" analysis{seed}.")
+            }
+            _ => format!("The data were analyzed with the \"{name}\" analysis."),
         }
-        (true, false) => format!(
-            "Paired nonparametric comparisons were performed using a {tails} Wilcoxon matched-pairs signed-rank test."
+    }
+
+    /// The closing sentences shared by the analyses: the significance level and the level of
+    /// the confidence intervals.
+    fn closing(&self) -> Vec<String> {
+        let mut out = Vec::new();
+        if self.has("alpha") && self.reports_p_values() {
+            out.push(format!(
+                "P < {} was considered statistically significant.",
+                self.number("alpha")
+            ));
+        }
+        if self.has("confidence") && self.reports_intervals() {
+            out.push(format!(
+                "Confidence intervals were computed at the {}% level.",
+                self.confidence_level()
+            ));
+        }
+        out
+    }
+
+    /// Whether the significance level applies to the P values the analysis reports.
+    fn reports_p_values(&self) -> bool {
+        match self.def.id {
+            // The level is stated with the method (Grubbs), or used by optional comparisons.
+            "outliers" => false,
+            "nonlin" | "interpolate" => {
+                self.str("compare") != "none" || self.str("compare_sets") != "none"
+            }
+            _ => true,
+        }
+    }
+
+    /// Whether the analysis reports confidence intervals the description does not name.
+    fn reports_intervals(&self) -> bool {
+        match self.def.id {
+            "descriptive" => false,
+            "fraction_total" => self.flag("ci"),
+            _ => true,
+        }
+    }
+}
+
+// ------------------------------------------------------------------ phrases
+/// Sentence of multiple comparisons: `scope` (a sentence start such as "Every pair of groups
+/// was compared") completed by the test of the key `test`.
+fn comparisons_sentence(scope: &str, test: &str) -> String {
+    match test {
+        "fdr_bky" | "fdr_bh" | "fdr_by" => format!(
+            "{scope}, controlling the false discovery rate with {}.",
+            adjustment_phrase(test)
         ),
+        _ => format!("{scope} with {}.", test_phrase(test)),
     }
 }
 
-/// Sentence for one-sample comparisons (`onesample`).
-fn one_sample_sentence(params: &ParamSet, tails: &str) -> String {
-    let hypo = params.f64("hypothetical", 0.0);
-    if params.bool("parametric", true) {
-        format!(
-            "Samples were compared against a hypothetical value of {hypo} using a {tails} one-sample t test."
-        )
-    } else {
-        format!(
-            "Samples were compared against a hypothetical median of {hypo} using a {tails} Wilcoxon signed-rank test."
-        )
-    }
-}
-
-/// Sentence for one-way ANOVA / Kruskal–Wallis (`anova1`).
-fn anova1_sentence(params: &ParamSet) -> String {
-    let parametric = params.bool("parametric", true);
-    let rm = params.bool("repeated", false);
-    let welch = params.bool("welch", false);
-    let posthoc = params.str("posthoc", "tukey");
-    let test = match (rm, parametric) {
-        (false, true) if welch => "Brown–Forsythe and Welch one-way ANOVA",
-        (false, true) => "ordinary one-way ANOVA",
-        (true, true) => "repeated-measures one-way ANOVA",
-        (false, false) => "Kruskal–Wallis test",
-        (true, false) => "Friedman test",
-    };
-    if posthoc.is_empty() || posthoc == "none" {
-        format!("Multi-group comparisons were performed using {test}.")
-    } else {
-        format!(
-            "Multi-group comparisons were performed using {test} followed by {} post-hoc multiple-comparison tests.",
-            posthoc_label(posthoc)
-        )
-    }
-}
-
-/// Sentence for two-way and three-way ANOVA (`anova2`, `anova3`).
-fn multiway_anova_sentence(id: &str, params: &ParamSet) -> String {
-    let way = if id == "anova3" { "three-way" } else { "two-way" };
-    let posthoc = params.str("posthoc", "tukey");
-    let rm = params.str("rm", "none");
-    let design = if rm == "none" || rm.is_empty() {
-        format!("ordinary {way} ANOVA")
-    } else {
-        format!("repeated-measures / mixed-effects {way} ANOVA")
-    };
-    if posthoc.is_empty() || posthoc == "none" {
-        format!("Factorial group comparisons were performed using {design}.")
-    } else {
-        format!(
-            "Factorial group comparisons were performed using {design} with {} multiple-comparison adjustment.",
-            posthoc_label(posthoc)
-        )
-    }
-}
-
-/// Sentence for nonlinear regression (`nonlin`).
-fn nonlin_sentence(params: &ParamSet) -> String {
-    let eq_id = params.str("equation", "agonist_4pl");
-    let eq_name = crate::equations::find(eq_id).map_or(eq_id, |e| e.name);
-    let robust = params.bool("robust", false);
-    let method = if robust {
-        "robust nonlinear regression (Lorentzian loss)"
-    } else {
-        "ordinary least-squares nonlinear regression"
-    };
-    format!("Curves were fitted to the \"{eq_name}\" model using {method}.")
-}
-
-/// Sentence for survival analysis (`survival`).
-fn survival_sentence(params: &ParamSet) -> String {
-    let test = match params.str("test", "logrank") {
-        "gehan" => "Gehan–Breslow–Wilcoxon",
-        "trend" => "log-rank test for trend",
-        _ => "log-rank (Mantel–Cox)",
-    };
-    format!(
-        "Survival distributions were estimated by the Kaplan–Meier method and compared with the {test} test."
-    )
-}
-
-/// Sentence for correlation (`correlation`).
-fn correlation_sentence(params: &ParamSet, tails: &str) -> String {
-    let method = match params.str("method", "pearson") {
-        "spearman" => "Spearman rank correlation",
-        "kendall" => "Kendall's tau-b rank correlation",
-        _ => "Pearson correlation",
-    };
-    format!("Associations between continuous variables were evaluated using {tails} {method}.")
-}
-
-/// Sentence for contingency table analyses (`contingency`, `mcnemar`).
-fn contingency_sentence(id: &str, params: &ParamSet, tails: &str) -> String {
-    if id == "mcnemar" {
-        return "Paired categorical proportions were compared using McNemar's test.".into();
-    }
-    let test = match params.str("test", "fisher") {
-        "chi2" => "chi-square test",
-        "chi2_yates" => "chi-square test with Yates's continuity correction",
-        _ => "Fisher's exact test",
-    };
-    format!("Categorical associations were analyzed using a {tails} {test}.")
-}
-
-/// Human-readable label for a post-hoc multiple-comparison key.
-fn posthoc_label(key: &str) -> &str {
+/// A multiple comparisons test after an ANOVA, by key.
+fn test_phrase(key: &str) -> &'static str {
     match key {
-        "tukey" => "Tukey's",
-        "dunnett" => "Dunnett's",
-        "bonferroni" => "Bonferroni",
-        "sidak" | "holm_sidak" => "Holm–Šídák",
-        "dunn" => "Dunn's",
-        "games_howell" => "Games–Howell",
-        "bh" | "fdr" => "Benjamini–Hochberg FDR",
-        other => other,
+        "sidak" => "Šídák's multiple comparisons test",
+        "bonferroni" => "Bonferroni's multiple comparisons test",
+        "holm_sidak" => "the Holm–Šídák multiple comparisons test",
+        "hochberg" => "Hochberg's step-up multiple comparisons procedure",
+        "dunnett" => "Dunnett's multiple comparisons test",
+        "fisher" => "Fisher's LSD test, without correction for multiple comparisons",
+        "newman_keuls" => "the Newman–Keuls test",
+        "games_howell" => "the Games–Howell test",
+        "dunnett_t3" => "Dunnett's T3 test",
+        _ => "Tukey's multiple comparisons test",
     }
 }
 
-/// Human-readable label for a multiple-testing correction key.
-fn correction_label(key: &str) -> &str {
+/// A correction of P values for multiple comparisons, by key.
+fn adjustment_phrase(key: &str) -> &'static str {
     match key {
-        "bonferroni" => "Bonferroni",
-        "holm" | "holm_sidak" => "Holm–Šídák",
-        "bky" => "two-stage Benjamini–Krieger–Yekutieli FDR",
-        _ => "Benjamini–Hochberg FDR",
+        "sidak" => "the Šídák correction",
+        "holm" => "Holm's method",
+        "holm_sidak" => "the Holm–Šídák method",
+        "hochberg" => "Hochberg's step-up method",
+        "fdr_bky" => "the two-stage step-up method of Benjamini, Krieger and Yekutieli",
+        "fdr_bh" => "the method of Benjamini and Hochberg",
+        "fdr_by" => "the method of Benjamini and Yekutieli",
+        _ => "the Bonferroni correction",
+    }
+}
+
+/// `a`, `a and b`, `a, b and c`.
+fn list(items: &[&str]) -> String {
+    join_with(items, "and")
+}
+
+/// `a`, `a or b`, `a, b or c`.
+fn list_or(items: &[&str]) -> String {
+    join_with(items, "or")
+}
+
+/// Items joined by commas, the last two by `word`.
+fn join_with(items: &[&str], word: &str) -> String {
+    match items {
+        [] => String::new(),
+        [one] => (*one).to_string(),
+        [rest @ .., last] => format!("{} {word} {last}", rest.join(", ")),
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::spec::ParamKind;
+    use variance_core::results::ResultTab;
+
+    fn methods(id: &str, options: &[(&str, &str)]) -> String {
+        let mut p = ParamSet::new();
+        for (k, v) in options {
+            p.set_str(k, v);
+        }
+        methods_paragraph(id, &p, None, "0.3.0")
+    }
 
     #[test]
-    fn generates_methods_for_every_registered_analysis() {
+    fn every_choice_of_every_analysis_gives_a_paragraph() {
+        // Each option value of each analysis, alone and with every check box ticked: the
+        // accessors assert that every key read exists, so a misspelt key fails here.
         for def in crate::registry() {
-            let text = methods_paragraph(def.id, &def.default_params(), None, "0.3.0");
-            assert!(text.contains("Variance v0.3.0"), "missing version for {}", def.id);
-            assert!(text.len() > 40, "too short for {}: {text}", def.id);
+            let schema = def.schema();
+            let mut all_ticked = def.default_params();
+            for s in &schema {
+                if matches!(s.kind, ParamKind::Bool(_)) {
+                    all_ticked.set_bool(s.key, true);
+                }
+            }
+            for base in [def.default_params(), all_ticked] {
+                let text = methods_paragraph(def.id, &base, None, "0.3.0");
+                assert!(text.contains("Variance v0.3.0"), "{}: {text}", def.id);
+                for s in &schema {
+                    if let ParamKind::Choice { options, .. } = s.kind {
+                        for (value, _) in options {
+                            let mut p = base.clone();
+                            p.set_str(s.key, value);
+                            let text = methods_paragraph(def.id, &p, None, "0.3.0");
+                            let at = format!("{} {}={value}: {text}", def.id, s.key);
+                            assert!(text.len() > 80, "{at}");
+                            assert!(!text.contains("  ") && !text.contains(" ."), "{at}");
+                            assert!(!text.contains(" ,") && !text.contains(".."), "{at}");
+                        }
+                    }
+                }
+            }
         }
     }
 
     #[test]
-    fn ttest_methods_reflects_welch_and_mann_whitney_continuity() {
-        let mut p = ParamSet::new();
-        p.set_bool("welch", true);
-        assert!(methods_paragraph("ttest", &p, None, "0.3.0").contains("Welch's t test"));
-
+    fn two_group_comparisons_follow_the_options() {
+        let text = methods("ttest", &[]);
+        assert!(text.contains("unpaired Student's t test (assuming equal SDs)"), "{text}");
+        assert!(text.contains(variance_core::CONCEPT_DOI_URL), "{text}");
+        assert!(text.contains("P values were two-tailed"), "{text}");
+        assert!(text.contains("P < 0.05 was considered"), "{text}");
+        assert!(text.contains("95% level"), "{text}");
+        assert!(methods("ttest", &[("variances", "welch")]).contains("Welch's unpaired t test"));
+        let paired = methods("ttest", &[("design", "paired")]);
+        assert!(paired.contains("paired t test") && paired.contains("Cohen's dz"), "{paired}");
+        let ratio = methods("ttest", &[("design", "paired"), ("distribution", "lognormal")]);
+        assert!(ratio.contains("ratio paired t test"), "{ratio}");
+        let wilcoxon = methods("ttest", &[("design", "paired"), ("distribution", "nonparametric")]);
+        assert!(wilcoxon.contains("Wilcoxon matched-pairs signed-rank test"), "{wilcoxon}");
+        assert!(wilcoxon.contains("Wilcoxon's method"), "{wilcoxon}");
         let mut mw = ParamSet::new();
-        mw.set_bool("parametric", false);
+        mw.set_str("distribution", "nonparametric");
         mw.set_bool("continuity", true);
+        mw.set_str("tail", "less");
         let text = methods_paragraph("ttest", &mw, None, "0.3.0");
-        assert!(text.contains("Mann–Whitney U test"));
-        assert!(text.contains("with continuity correction"));
+        assert!(text.contains("Mann–Whitney U test"), "{text}");
+        assert!(text.contains("with a continuity correction"), "{text}");
+        assert!(text.contains("one-tailed") && text.contains("smaller than the first"), "{text}");
+        let ks = methods(
+            "ttest",
+            &[("distribution", "nonparametric"), ("nonparam", "ks"), ("tail", "greater")],
+        );
+        assert!(ks.contains("Kolmogorov–Smirnov") && ks.contains("two-tailed"), "{ks}");
+        let mut alpha = ParamSet::new();
+        alpha.set_f64("alpha", 0.01);
+        alpha.set_f64("confidence", 99.0);
+        let text = methods_paragraph("ttest", &alpha, None, "0.3.0");
+        assert!(text.contains("P < 0.01") && text.contains("99% level"), "{text}");
+    }
+
+    #[test]
+    fn the_results_refine_the_paragraph() {
+        let mut tab = ResultTab::new("Results", vec!["Value".into()]);
+        tab.row("P value method", vec![ResultValue::Text("Exact".into())]);
+        let book = ResultBook { tabs: vec![tab], ..Default::default() };
+        let mut p = ParamSet::new();
+        p.set_str("distribution", "nonparametric");
+        let text = methods_paragraph("ttest", &p, Some(&book), "0.3.0");
+        assert!(text.contains("The P value was exact."), "{text}");
+
+        let mut tab = ResultTab::new("ANOVA results", vec!["Value".into()]);
+        tab.header("Mixed-effects model (REML)");
+        let book = ResultBook { tabs: vec![tab], ..Default::default() };
+        let mut p = ParamSet::new();
+        p.set_str("design", "paired");
+        let text = methods_paragraph("anova1", &p, Some(&book), "0.3.0");
+        assert!(text.contains("mixed-effects model") && text.contains("compound symmetry"));
+        let text = methods_paragraph("anova1", &p, None, "0.3.0");
+        assert!(text.contains("Geisser–Greenhouse"), "{text}");
+
+        let mut tab = ResultTab::new("Contingency results", vec!["Value".into()]);
+        tab.header("Chi-square test");
+        let book = ResultBook { tabs: vec![tab], ..Default::default() };
+        let text = methods_paragraph("contingency", &ParamSet::new(), Some(&book), "0.3.0");
+        assert!(text.contains("with the chi-square test."), "{text}");
+        assert!(!text.contains("Fisher") && !text.contains("2 × 2 table,"), "{text}");
+    }
+
+    #[test]
+    fn anova_comparisons_name_the_test_that_runs() {
+        let text = methods("anova1", &[]);
+        assert!(text.contains("ordinary one-way ANOVA"), "{text}");
+        assert!(text.contains("Every pair of groups was compared with Tukey's"), "{text}");
+        let control = methods("anova1", &[("comparisons", "control")]);
+        assert!(control.contains("Dunnett's"), "{control}");
+        let ranks = methods("anova1", &[("distribution", "nonparametric"), ("mc_test", "tukey")]);
+        assert!(ranks.contains("Kruskal–Wallis") && ranks.contains("Bonferroni"), "{ranks}");
+        let fdr = methods("anova1", &[("mc_test", "fdr_bh")]);
+        assert!(fdr.contains("false discovery rate") && fdr.contains("Hochberg"), "{fdr}");
+        let welch = methods("anova1", &[("sd", "unequal")]);
+        assert!(welch.contains("Brown–Forsythe and Welch"), "{welch}");
+        let two_way = methods("anova2", &[]);
+        assert!(two_way.contains("ordinary two-way ANOVA"), "{two_way}");
+        assert!(two_way.contains("including their interaction"), "{two_way}");
+        assert!(two_way.contains("Šídák's"), "{two_way}");
+        let named = methods("anova2", &[("row_name", "Time"), ("col_name", "Dose")]);
+        assert!(named.contains("of Time and Dose"), "{named}");
+        let three_way = methods("anova3", &[("comparisons", "all"), ("mc_test", "dunnett")]);
+        assert!(three_way.contains("Šídák's"), "{three_way}");
+    }
+
+    #[test]
+    fn row_by_row_tests_state_their_threshold() {
+        let text = methods("multiple_t", &[]);
+        assert!(text.contains("Welch's unpaired t test"), "{text}");
+        assert!(text.contains("Q = 1%") && text.contains("Krieger"), "{text}");
+        assert!(!text.contains("P < 0.05"), "{text}");
+        let none = methods("multiple_t", &[("correction", "none")]);
+        assert!(none.contains("not corrected") && none.contains("P ≤ 0.01"), "{none}");
+    }
+
+    #[test]
+    fn other_analyses_follow_their_options() {
+        let fisher = methods("contingency", &[]);
+        assert!(fisher.contains("Fisher's exact test for 2 × 2 tables"), "{fisher}");
+        assert!(methods("contingency", &[("test", "chi_yates")]).contains("Yates"));
+        let normality = methods("normality", &[]);
+        assert!(normality.contains("Shapiro–Wilk") && normality.contains("D'Agostino"));
+        let mut few = ParamSet::new();
+        for key in ["dagostino", "anderson", "ks"] {
+            few.set_bool(key, false);
+        }
+        let text = methods_paragraph("normality", &few, None, "0.3.0");
+        assert!(text.contains("the Shapiro–Wilk test.") && !text.contains("Anderson"), "{text}");
+        let fit = methods("nonlin", &[("method", "robust"), ("outliers", "eliminate")]);
+        assert!(fit.contains("Cauchy") && fit.contains("ROUT") && fit.contains("Agonist"), "{fit}");
+        assert!(methods("one_sample", &[("test", "wilcoxon")]).contains("Wilcoxon signed-rank"));
+        assert!(methods("multiple_linear", &[("method", "poisson")]).contains("Poisson"));
+        assert!(methods("multiple_logistic", &[]).contains("multiple logistic regression"));
+        assert!(methods("nested_t", &[]).contains("nested t test"));
+        assert!(methods("correlation", &[("method", "spearman")]).contains("Spearman"));
+        assert!(methods("survival", &[]).contains("Kaplan–Meier"));
+        assert!(methods("transform", &[]).contains("\"Transform\""));
+        assert_eq!(list(&["a", "b", "c"]), "a, b and c");
+        assert_eq!(list_or(&["a", "b"]), "a or b");
     }
 }
