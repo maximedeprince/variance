@@ -4,6 +4,7 @@ use super::{State, item, menu_sep, row, swatch, tool};
 use crate::app::App;
 use crate::commands::Cmd;
 use crate::dialogs::CharSet;
+use crate::i18n::tr;
 use crate::icons::Icon;
 use crate::objects::{AlignKind, ObjectOp, TextStyle};
 use crate::views::info::NotesMark;
@@ -239,7 +240,7 @@ pub(super) fn text(ui: &mut egui::Ui, app: &mut App, st: &State) {
                     }
                 })
                 .response
-                .on_hover_text("Font size (points)")
+                .on_hover_text(tr("Font size (points)"))
         });
         let r = tool(ui, Icon::TextColor, "Text color", on, true, false);
         egui::Popup::menu(&r).show(|ui| {
@@ -329,11 +330,11 @@ fn font_combo(ui: &mut egui::Ui, app: &mut App, st: &State) {
                 }
             })
             .response
-            .on_hover_text(if st.is(SheetKind::Info) {
+            .on_hover_text(tr(if st.is(SheetKind::Info) {
                 "Typeface of the notes"
             } else {
                 "Typeface of the whole graph"
-            })
+            }))
     });
 }
 

@@ -326,6 +326,17 @@ fn view_menu(ui: &mut egui::Ui, app: &mut App, canvas: bool) {
                 check(ui, app, current == t, label, "", Cmd::SetTheme(t));
             }
         });
+        submenu(ui, true, Leading::Icon(Icon::Text), "Language", |ui| {
+            use variance_engine::core::prefs::Language;
+            let current = app.session.prefs.language;
+            for (label, lang) in [
+                ("System (auto)", Language::System),
+                ("English", Language::English),
+                ("Français", Language::French),
+            ] {
+                check(ui, app, current == lang, label, "", Cmd::SetLanguage(lang));
+            }
+        });
         submenu(ui, true, Leading::Icon(Icon::ZoomIn), "Zoom", |ui| {
             item(ui, app, Icon::ZoomIn, "Zoom In", "Ctrl+=", Cmd::ZoomIn);
             item(ui, app, Icon::ZoomOut, "Zoom Out", "Ctrl+-", Cmd::ZoomOut);
@@ -388,7 +399,7 @@ fn view_goto_submenu(ui: &mut egui::Ui, app: &mut App) {
             .project
             .sheets
             .iter()
-            .map(|s| (s.id, s.kind(), format!("{} — {}", s.kind().section(), s.name)))
+            .map(|s| (s.id, s.kind(), format!("{} - {}", s.kind().section(), s.name)))
             .collect();
         egui::ScrollArea::vertical().max_height(360.0).show(ui, |ui| {
             ui.with_layout(egui::Layout::top_down_justified(egui::Align::Min), |ui| {
@@ -847,9 +858,11 @@ fn objects_arrange_section(ui: &mut egui::Ui, app: &mut App, ctx: MenuContext) {
     });
 }
 
-/// Renders the Tools top-level menu (calculators, scripts, XML compatibility, preferences).
+/// Renders the Tools top-level menu (command palette, calculators, scripts, XML compatibility, preferences).
 fn tools_menu(ui: &mut egui::Ui, app: &mut App) {
     top_menu(ui, "Tools", |ui| {
+        item(ui, app, Icon::Find, "Command Palette…", "Ctrl+K", Cmd::CommandPalette);
+        sep(ui);
         item(ui, app, Icon::Calculator, "Calculators…", "", Cmd::Calculators);
         submenu(ui, true, Leading::Icon(Icon::Script), "Scripts", |ui| {
             item(ui, app, Icon::Script, "Script Editor…", "", Cmd::ScriptEditor);
@@ -862,7 +875,7 @@ fn tools_menu(ui: &mut egui::Ui, app: &mut App) {
     });
 }
 
-/// Renders the Help top-level menu (guides, shortcuts, demo project, citation, and about).
+/// Renders the Help top-level menu (guides, shortcuts, demo project, citation, updates, and about).
 fn help_menu(ui: &mut egui::Ui, app: &mut App) {
     top_menu(ui, "Help", |ui| {
         item(ui, app, Icon::Help, "User Guide", "F1", Cmd::Guide(Guide::User));
@@ -874,6 +887,7 @@ fn help_menu(ui: &mut egui::Ui, app: &mut App) {
         item(ui, app, Icon::Demo, "Open the Demo Project", "", Cmd::DemoProject);
         sep(ui);
         item(ui, app, Icon::Text, "Citing Variance", "", Cmd::Guide(Guide::Cite));
+        item(ui, app, Icon::Recalc, "Check for Updates…", "", Cmd::CheckUpdates);
         item(ui, app, Icon::InfoSheet, "About Variance", "", Cmd::About);
     });
 }

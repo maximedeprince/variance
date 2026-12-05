@@ -2,6 +2,7 @@
 //! minimizable, in six colors.
 
 use crate::app::App;
+use crate::i18n::tr;
 use crate::paint::c32;
 use eframe::egui;
 use variance_engine::core::SheetId;
@@ -67,7 +68,7 @@ fn render_note(
                     ui.set_max_width(220.0);
                     note_header(ui, &mut n, &mut delete);
                     if n.minimized {
-                        let first = n.text.lines().next().unwrap_or("(empty)");
+                        let first = n.text.lines().next().map_or_else(|| tr("(empty)"), Into::into);
                         ui.label(
                             egui::RichText::new(first)
                                 .italics()
@@ -80,7 +81,7 @@ fn render_note(
                                 .desired_width(208.0)
                                 .frame(false)
                                 .text_color(egui::Color32::from_gray(20))
-                                .hint_text("Type a note…"),
+                                .hint_text(tr("Type a note…")),
                         );
                     }
                 });
@@ -99,23 +100,23 @@ fn note_header(ui: &mut egui::Ui, n: &mut FloatingNote, delete: &mut bool) {
     ui.horizontal(|ui| {
         ui.label(egui::RichText::new("Note").small().strong().color(egui::Color32::from_gray(60)));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if ui.small_button("✖").on_hover_text("Delete the note").clicked() {
+            if ui.small_button("✖").on_hover_text(tr("Delete the note")).clicked() {
                 *delete = true;
             }
             let label = if n.minimized { "▢" } else { "–" };
-            if ui.small_button(label).on_hover_text("Minimize / restore").clicked() {
+            if ui.small_button(label).on_hover_text(tr("Minimize / restore")).clicked() {
                 n.minimized = !n.minimized;
             }
             ui.menu_button("●", |ui| {
                 for h in Highlight::SHEET.iter().copied().filter(|h| *h != Highlight::None) {
-                    if ui.button(h.label()).clicked() {
+                    if ui.button(tr(h.label())).clicked() {
                         n.color = h;
                         ui.close();
                     }
                 }
             })
             .response
-            .on_hover_text("Color");
+            .on_hover_text(tr("Color"));
         });
     });
 }

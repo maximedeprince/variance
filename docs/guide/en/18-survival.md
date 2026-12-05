@@ -226,7 +226,7 @@ The "Data summary" tab shows 12 subjects, 10 deaths and 2 censored in each group
 | 30 | 4 | 1 | 0 | 0.3571 | 0.18214 | 0.1524 | 0.0983 to 0.6332 |
 | 33 | 3 | 1 | 0 | 0.2381 | 0.34881 | 0.1406 | 0.0402 to 0.5270 |
 | 42 | 2 | 1 | 0 | 0.1190 | 0.84881 | 0.1097 | 0.0069 to 0.4021 |
-| 46 | 1 | 1 | 0 | 0 | — | 0 | — |
+| 46 | 1 | 1 | 0 | 0 | - | 0 | - |
 
 Detail of the day 26 row (the subject censored that day still counts among the 7 subjects at risk):
 

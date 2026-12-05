@@ -4,6 +4,7 @@
 use super::{buttons, window};
 use crate::app::App;
 use crate::commands::Cmd;
+use crate::i18n::tr;
 use crate::objects::ObjectOp;
 use eframe::egui;
 use variance_engine::Session;
@@ -78,14 +79,14 @@ pub(super) fn layout(ctx: &egui::Context, app: &mut App, st: &mut LayoutState) -
     let mut close = false;
     window("Arrange Graphs on a Layout").default_width(420.0).open(&mut open).show(ctx, |ui| {
         ui.horizontal(|ui| {
-            ui.label("Rows");
+            ui.label(tr("Rows"));
             ui.add(egui::DragValue::new(&mut st.rows).range(1..=10));
-            ui.label("Columns");
+            ui.label(tr("Columns"));
             ui.add(egui::DragValue::new(&mut st.cols).range(1..=10));
-            ui.checkbox(&mut st.landscape, "Landscape");
+            ui.checkbox(&mut st.landscape, tr("Landscape"));
         });
-        ui.checkbox(&mut st.fill_placeholders, "Fill empty cells with graph placeholders");
-        ui.strong("Graphs:");
+        ui.checkbox(&mut st.fill_placeholders, tr("Fill empty cells with graph placeholders"));
+        ui.strong(tr("Graphs:"));
         egui::ScrollArea::vertical().max_height(220.0).show(ui, |ui| {
             for (_, n, on) in &mut st.graphs {
                 ui.checkbox(on, n.as_str());
@@ -94,11 +95,11 @@ pub(super) fn layout(ctx: &egui::Context, app: &mut App, st: &mut LayoutState) -
         ui.horizontal(|ui| {
             let current_layout = st.target;
             if ui
-                .button(if current_layout.is_some() {
+                .button(tr(if current_layout.is_some() {
                     "Rearrange this layout"
                 } else {
                     "Create layout"
-                })
+                }))
                 .clicked()
             {
                 let graphs: Vec<SheetId> = st.graphs.iter().filter(|g| g.2).map(|g| g.0).collect();
@@ -124,7 +125,7 @@ pub(super) fn layout(ctx: &egui::Context, app: &mut App, st: &mut LayoutState) -
                     Err(e) => app.status(e.to_string()),
                 }
             }
-            if ui.button("Cancel").clicked() {
+            if ui.button(tr("Cancel")).clicked() {
                 close = true;
             }
         });
@@ -200,7 +201,7 @@ pub(super) fn place_graph(ctx: &egui::Context, app: &mut App, st: &mut PlaceGrap
         place_graph_options(ui, st);
         ui.separator();
         ui.horizontal(|ui| {
-            if st.replace_item.is_none() && ui.button("Add empty placeholder").clicked() {
+            if st.replace_item.is_none() && ui.button(tr("Add empty placeholder")).clicked() {
                 add_empty_placeholder(app, st.layout);
                 close = true;
             }
@@ -220,7 +221,7 @@ pub(super) fn place_graph(ctx: &egui::Context, app: &mut App, st: &mut PlaceGrap
 
 /// Graph selection list (single-select for placeholders, multi-select for adding).
 fn place_graph_list(ui: &mut egui::Ui, st: &mut PlaceGraphState) {
-    ui.strong(if st.replace_item.is_some() { "Choose a graph:" } else { "Graphs to add:" });
+    ui.strong(tr(if st.replace_item.is_some() { "Choose a graph:" } else { "Graphs to add:" }));
     let single = st.replace_item.is_some();
     let mut picked: Option<usize> = None;
     egui::ScrollArea::vertical().max_height(180.0).show(ui, |ui| {
@@ -245,20 +246,20 @@ fn place_graph_list(ui: &mut egui::Ui, st: &mut PlaceGraphState) {
 fn place_graph_options(ui: &mut egui::Ui, st: &mut PlaceGraphState) {
     ui.separator();
     ui.horizontal(|ui| {
-        ui.label("Link mode:");
-        ui.radio_value(&mut st.linked, true, "Linked (updates automatically)");
-        ui.radio_value(&mut st.linked, false, "Snapshot (frozen copy)");
+        ui.label(tr("Link mode:"));
+        ui.radio_value(&mut st.linked, true, tr("Linked (updates automatically)"));
+        ui.radio_value(&mut st.linked, false, tr("Snapshot (frozen copy)"));
     });
     ui.horizontal(|ui| {
-        ui.label("Scale:");
-        ui.radio_value(&mut st.custom_scale, false, "Fit frame");
-        ui.radio_value(&mut st.custom_scale, true, "Custom");
+        ui.label(tr("Scale:"));
+        ui.radio_value(&mut st.custom_scale, false, tr("Fit frame"));
+        ui.radio_value(&mut st.custom_scale, true, tr("Custom"));
         if st.custom_scale {
             ui.add(egui::DragValue::new(&mut st.scale_pct).range(10.0..=300.0).suffix("%"));
         }
     });
     ui.horizontal(|ui| {
-        ui.label("Rotation:");
+        ui.label(tr("Rotation:"));
         ui.add(egui::DragValue::new(&mut st.rotation).range(-180.0..=180.0).suffix("°"));
         for deg in [0.0, 90.0, 180.0, 270.0] {
             if ui.small_button(format!("{deg:.0}°")).clicked() {
@@ -267,14 +268,14 @@ fn place_graph_options(ui: &mut egui::Ui, st: &mut PlaceGraphState) {
         }
     });
     ui.horizontal(|ui| {
-        ui.label("Crop (%):");
+        ui.label(tr("Crop (%):"));
         for (k, lbl) in ["L ", "T ", "R ", "B "].iter().enumerate() {
             ui.add(
                 egui::DragValue::new(&mut st.crop_pct[k]).prefix(*lbl).range(0.0..=45.0).speed(0.5),
             );
         }
     });
-    ui.checkbox(&mut st.border, "Draw frame border");
+    ui.checkbox(&mut st.border, tr("Draw frame border"));
 }
 
 /// Inserts a blank placeholder frame below the lowest existing item on `layout`.
@@ -377,24 +378,41 @@ pub(super) fn page_size(ctx: &egui::Context, app: &mut App, st: &mut PageSizeSta
     let mut close = false;
     window("Page Size").open(&mut open).show(ctx, |ui| {
         ui.horizontal_wrapped(|ui| {
-            for p in [PageSize::A4, PageSize::LETTER, PageSize::LEGAL, PageSize::A3] {
-                if ui.selectable_label(st.page.name == p.name, format!("{:?}", p.name)).clicked() {
+            for p in PageSize::STANDARD {
+                if ui.selectable_label(st.page.name == p.name, tr(p.name.label())).clicked() {
                     st.page = p;
                 }
             }
-            if ui.selectable_label(st.page.name == PaperName::Custom, "Custom").clicked() {
+            if ui
+                .selectable_label(st.page.name == PaperName::Custom, tr(PaperName::Custom.label()))
+                .clicked()
+            {
                 st.page.name = PaperName::Custom;
             }
         });
         if st.page.name == PaperName::Custom {
             ui.horizontal(|ui| {
-                ui.label("Width (pt)");
+                ui.label(tr("Width (pt)"));
                 ui.add(egui::DragValue::new(&mut st.page.width).range(100.0..=3000.0));
-                ui.label("Height (pt)");
+                ui.label(tr("Height (pt)"));
                 ui.add(egui::DragValue::new(&mut st.page.height).range(100.0..=3000.0));
             });
         }
-        ui.checkbox(&mut st.landscape, "Landscape");
+        ui.horizontal(|ui| {
+            ui.label(tr("Journal preset:"));
+            crate::theme::combo_box("ps_journal")
+                .width(230.0)
+                .selected_text(tr("Apply preset…"))
+                .show_ui(ui, |ui| {
+                    for preset in variance_engine::core::layout::JournalPreset::ALL {
+                        if ui.selectable_label(false, tr(preset.label)).clicked() {
+                            st.page = preset.page_size();
+                            st.landscape = false;
+                        }
+                    }
+                });
+        });
+        ui.checkbox(&mut st.landscape, tr("Landscape"));
         let (ok, cancel) = buttons(ui);
         if ok {
             let (page, landscape) = (st.page, st.landscape);
@@ -428,11 +446,12 @@ pub(super) fn format_object(ctx: &egui::Context, app: &mut App, id: SheetId, ind
         crate::inspector::annotation_editor(ui, &mut a);
         ui.separator();
         ui.horizontal(|ui| {
-            if ui.button("Delete object").clicked() {
+            if ui.button(tr("Delete object")).clicked() {
                 delete = true;
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.add(egui::Button::new("Close").min_size(egui::vec2(80.0, 24.0))).clicked() {
+                if ui.add(egui::Button::new(tr("Close")).min_size(egui::vec2(80.0, 24.0))).clicked()
+                {
                     close = true;
                 }
             });
@@ -473,7 +492,7 @@ pub(super) fn position(ctx: &egui::Context, app: &mut App, v: &mut [f32; 4]) -> 
             for (k, label) in
                 ["Left (pt)", "Top (pt)", "Width (pt)", "Height (pt)"].iter().enumerate()
             {
-                ui.label(*label);
+                ui.label(tr(label));
                 ui.add(egui::DragValue::new(&mut v[k]).speed(0.5));
                 ui.end_row();
             }
@@ -550,11 +569,14 @@ fn embedded_table_form(ui: &mut egui::Ui, app: &App, st: &mut EmbeddedTable) {
     let name = st
         .source
         .and_then(|id| candidates.iter().find(|c| c.0 == id))
-        .map_or_else(|| "Choose a sheet".to_string(), |c| c.1.clone());
-    crate::theme::combo_box_label("Sheet").selected_text(name).width(260.0).show_ui(ui, |ui| {
+        .map_or_else(|| tr("Choose a sheet").into_owned(), |c| c.1.clone());
+    crate::theme::combo_box_label(tr("Sheet")).selected_text(name).width(260.0).show_ui(ui, |ui| {
         for (id, n, k) in &candidates {
             if ui
-                .selectable_label(st.source == Some(*id), format!("{n} ({})", k.section()))
+                .selectable_label(
+                    st.source == Some(*id),
+                    format!("{n} ({})", crate::i18n::section_name(*k)),
+                )
                 .clicked()
             {
                 st.source = Some(*id);
@@ -576,26 +598,28 @@ fn embedded_table_form(ui: &mut egui::Ui, app: &App, st: &mut EmbeddedTable) {
             TableSource::ResultsTab(i) => i,
             TableSource::Data => usize::MAX,
         };
-        crate::theme::combo_box_label("Part")
-            .selected_text(book.tabs.get(tab).map_or("Output table", |t| t.name.as_str()))
+        crate::theme::combo_box_label(tr("Part"))
+            .selected_text(
+                book.tabs.get(tab).map_or_else(|| tr("Output table"), |t| t.name.as_str().into()),
+            )
             .show_ui(ui, |ui| {
                 for (i, t) in book.tabs.iter().enumerate() {
                     ui.selectable_value(&mut tab, i, &t.name);
                 }
                 if !book.outputs.is_empty() {
-                    ui.selectable_value(&mut tab, usize::MAX, "Output table");
+                    ui.selectable_value(&mut tab, usize::MAX, tr("Output table"));
                 }
             });
         st.part = if tab == usize::MAX { TableSource::Data } else { TableSource::ResultsTab(tab) };
     }
     ui.horizontal(|ui| {
-        ui.label("Font size");
+        ui.label(tr("Font size"));
         ui.add(egui::DragValue::new(&mut st.size).range(5.0..=24.0));
-        ui.label("Rows shown");
+        ui.label(tr("Rows shown"));
         ui.add(egui::DragValue::new(&mut st.max_rows).range(1..=500));
     });
-    ui.checkbox(&mut st.grid, "Grid lines");
-    ui.checkbox(&mut st.bold_header, "Bold header");
+    ui.checkbox(&mut st.grid, tr("Grid lines"));
+    ui.checkbox(&mut st.bold_header, tr("Bold header"));
 }
 
 /// Appends the configured embedded table annotation onto the target graph or layout.
@@ -657,9 +681,9 @@ pub(super) fn insert_constant(ctx: &egui::Context, app: &mut App, st: &mut Inser
         .default_height(440.0)
         .open(&mut open)
         .show(ctx, |ui| {
-            ui.label(
+            ui.label(tr(
                 "The text stays linked: it is updated whenever the constant or the results change.",
-            );
+            ));
             ui.columns(2, |cols| {
                 insert_constant_info_column(&mut cols[0], app, st);
                 insert_constant_results_column(&mut cols[1], app, st);
@@ -697,7 +721,7 @@ pub(super) fn insert_constant(ctx: &egui::Context, app: &mut App, st: &mut Inser
 
 /// Left column listing live info-sheet constants.
 fn insert_constant_info_column(ui: &mut egui::Ui, app: &App, st: &mut InsertConstant) {
-    ui.strong("Constants");
+    ui.strong(tr("Constants"));
     egui::ScrollArea::vertical().id_salt("ic_info").max_height(300.0).show(ui, |ui| {
         for s in app.session.project.sheets.iter().filter_map(|s| s.as_info()) {
             for c in &s.constants {
@@ -718,7 +742,7 @@ fn insert_constant_info_column(ui: &mut egui::Ui, app: &App, st: &mut InsertCons
 
 /// Right column listing live result-cell hooks from any results sheet tab.
 fn insert_constant_results_column(ui: &mut egui::Ui, app: &App, st: &mut InsertConstant) {
-    ui.strong("Analysis results");
+    ui.strong(tr("Analysis results"));
     let results: Vec<(SheetId, String)> = app
         .session
         .sheets(SheetKind::Results)
@@ -728,7 +752,7 @@ fn insert_constant_results_column(ui: &mut egui::Ui, app: &App, st: &mut InsertC
     let name = st
         .results
         .and_then(|id| results.iter().find(|r| r.0 == id))
-        .map_or_else(|| "Choose".to_string(), |r| r.1.clone());
+        .map_or_else(|| tr("Choose").into_owned(), |r| r.1.clone());
     crate::theme::combo_box("ic_res").selected_text(name).show_ui(ui, |ui| {
         for (id, n) in &results {
             ui.selectable_value(&mut st.results, Some(*id), n);

@@ -203,7 +203,7 @@ results <- list(
     s.check("Number of pairs", "results$n", cell(find(tab, "Number of pairs"), 0));
     Ok(ctx.finish(
         s,
-        ctx.tr("Comparaison de méthodes — Bland-Altman", "Method comparison — Bland-Altman")
+        ctx.tr("Comparaison de méthodes - Bland-Altman", "Method comparison - Bland-Altman")
             .to_string(),
         CH_DIAGNOSTIC,
         data,

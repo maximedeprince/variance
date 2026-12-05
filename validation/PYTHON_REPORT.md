@@ -1,0 +1,1333 @@
+# Variance Verification Against Python (`NumPy` / `SciPy`)
+
+This report verifies the standalone Python scripts exported by **Check in Python…** (`crates/variance-pyexport`) across all **49 covered analyses** (full 49 / 49 parity with Variance's analysis registry). It is intentionally separate from the differential validation against **R 4.6.2** and **NIST StRD** ([`REPORT.md`](REPORT.md)): here, every generated test case is exported to its real `.py` script and companion `.csv` file (alternating English and French comments, and both decimal-point `,` and decimal-comma `;` CSV formats), executed in Python with `NumPy` and `SciPy`, and checked row by row against Variance's computed results.
+
+- **Reference stack:** Python 3.11.0, NumPy 2.4.6, SciPy 1.17.1
+- **Pinned dependencies:** [`validation/python/requirements.txt`](python/requirements.txt)
+- **Campaign parameters:** 49 covered analyses, seed `2026`, target count `3000`
+- **Executed scripts:** **2,704** (1,348 English, 1,356 French; 907 with decimal comma / semicolon CSV)
+- **Individual quantities compared:** **89,267**
+- **Disagreements / errors:** **0** (**100.000%** agreement)
+- **Cleanly declined (`OptionNotCovered` → Check in R):** 71 cases (58 degenerate cases refused by Variance)
+- **Reproduce locally:** `VARIANCE_PYEXPORT_SEED=2026 VARIANCE_PYEXPORT_COUNT=3000 VARIANCE_PYEXPORT_REPORT=validation/PYTHON_REPORT.md cargo test --release -p variance-pyexport --test py_scripts -- --nocapture`
+
+## Summary by Analysis
+
+| Analysis ID | Analysis | Scripts run | Values compared | Declined (→ Check in R) | Disagreements | Agreement |
+|---|---|---:|---:|---:|---:|---:|
+| `anova1` | One-Way ANOVA | 142 | 4,206 | 20 | 0 | 100.000% |
+| `anova2` | Two-Way ANOVA | 49 | 1,712 | 51 | 0 | 100.000% |
+| `anova3` | Three-Way ANOVA | 76 | 6,686 | 0 | 0 | 100.000% |
+| `auc` | Area Under Curve | 44 | 360 | 0 | 0 | 100.000% |
+| `baseline` | Baseline Subtraction and Column Arithmetic | 33 | 859 | 0 | 0 | 100.000% |
+| `bland_altman` | Bland-Altman Agreement | 59 | 649 | 0 | 0 | 100.000% |
+| `compare_expected` | Observed vs. Expected Frequencies | 33 | 281 | 0 | 0 | 100.000% |
+| `contingency` | Contingency Table Tests | 92 | 1,150 | 0 | 0 | 100.000% |
+| `correlation` | Correlation | 72 | 799 | 0 | 0 | 100.000% |
+| `cox` | Cox Proportional Hazards Regression | 65 | 2,859 | 0 | 0 | 100.000% |
+| `deming` | Deming Regression | 56 | 729 | 0 | 0 | 100.000% |
+| `descriptive` | Descriptive Statistics | 78 | 4,273 | 0 | 0 | 100.000% |
+| `extract` | Reshape Table | 22 | 662 | 0 | 0 | 100.000% |
+| `fraction_total` | Share of Total | 33 | 558 | 0 | 0 | 100.000% |
+| `frequency` | Frequency Distribution | 44 | 1,609 | 0 | 0 | 100.000% |
+| `hclust` | Hierarchical Clustering | 44 | 1,153 | 0 | 0 | 100.000% |
+| `interpolate` | Standard Curve Interpolation | 55 | 2,041 | 0 | 0 | 100.000% |
+| `kmeans` | K-means Clustering | 33 | 2,712 | 0 | 0 | 100.000% |
+| `linear` | Simple Linear Regression | 101 | 3,358 | 0 | 0 | 100.000% |
+| `logistic_simple` | Simple Logistic Regression | 59 | 1,384 | 0 | 0 | 100.000% |
+| `mcnemar` | McNemar's Test (Paired Proportions) | 44 | 577 | 0 | 0 | 100.000% |
+| `monte_carlo` | Monte Carlo Simulation | 17 | 1,073 | 0 | 0 | 100.000% |
+| `multiple_linear` | Multiple Linear Regression | 86 | 4,964 | 0 | 0 | 100.000% |
+| `multiple_logistic` | Multiple Logistic Regression | 62 | 2,660 | 0 | 0 | 100.000% |
+| `multiple_t` | Row-by-Row t Tests | 59 | 7,411 | 0 | 0 | 100.000% |
+| `nested_anova` | Nested One-way ANOVA | 55 | 434 | 0 | 0 | 100.000% |
+| `nested_t` | Nested t Test | 55 | 572 | 0 | 0 | 100.000% |
+| `nonlin` | Nonlinear Regression | 88 | 2,597 | 0 | 0 | 100.000% |
+| `normality` | Normality Tests | 79 | 1,241 | 0 | 0 | 100.000% |
+| `normalize` | Normalize | 33 | 864 | 0 | 0 | 100.000% |
+| `one_sample` | One-Sample Tests | 80 | 845 | 0 | 0 | 100.000% |
+| `outliers` | Outlier Detection | 44 | 421 | 0 | 0 | 100.000% |
+| `pca` | Principal Component Analysis (PCA) | 56 | 3,063 | 0 | 0 | 100.000% |
+| `plot_function` | Function Curve | 44 | 3,360 | 0 | 0 | 100.000% |
+| `prune` | Thin Out Rows | 22 | 403 | 0 | 0 | 100.000% |
+| `pstack` | Multiple P Values (FDR) | 33 | 689 | 0 | 0 | 100.000% |
+| `roc` | ROC Curve | 60 | 4,383 | 0 | 0 | 100.000% |
+| `row_stats` | Per-Row Summary | 33 | 683 | 0 | 0 | 100.000% |
+| `select_transform` | Filter Rows and Compute Variables | 22 | 1,096 | 0 | 0 | 100.000% |
+| `sim_column` | Random Groups | 22 | 199 | 0 | 0 | 100.000% |
+| `sim_contingency` | Random 2×2 Table | 22 | 102 | 0 | 0 | 100.000% |
+| `sim_xy` | Random XY Data | 22 | 310 | 0 | 0 | 100.000% |
+| `smooth` | Curve Smoothing, Derivative and Integral | 49 | 1,325 | 0 | 0 | 100.000% |
+| `spline` | Smoothing Curve (Spline, LOWESS) | 43 | 2,635 | 0 | 0 | 100.000% |
+| `survival` | Survival Curves (Kaplan-Meier) | 110 | 4,387 | 0 | 0 | 100.000% |
+| `transform` | Transform | 65 | 1,752 | 0 | 0 | 100.000% |
+| `transform_conc` | Rescale X (Concentrations) | 22 | 431 | 0 | 0 | 100.000% |
+| `transpose` | Transpose Table | 22 | 295 | 0 | 0 | 100.000% |
+| `ttest` | Two-Group Comparisons | 165 | 2,455 | 0 | 0 | 100.000% |
+| **Total (49 analyses)** | | **2,704** | **89,267** | **71** | **0** | **100.000%** |
+
+## Comparison Rules & Tolerances
+
+Each generated script embeds its own `close_enough(variance_val, python_val, rtol, atol)` checker (`|v − p| ≤ max(atol, rtol · max(|v|, |p|))`):
+
+- **Default tolerance:** `rtol = 1e-4`, `atol = 1e-6` across general statistics and derived quantities, tightened to `1e-5` / `1e-6` (down to `1e-12` absolute on small P values) for exact tests, chi-square, post-hoc multiple comparisons, and nested REML.
+- **Nonlinear regression (`nonlin`):** parameter estimates, standard errors, profile-likelihood confidence intervals, and interpolated unknown intervals scale with parameter SE / CI half-width (matching `variance-rexport`), accounting for Levenberg-Marquardt convergence precision.
+- **Non-finite quantities:** `NaN` agrees with `NaN` (values Variance leaves blank as uncomputable must also be `NaN` in Python); infinities agree only with matching sign.
+
+## Options Cleanly Declined (Pointing to Check in R)
+
+When an analysis uses a specialized option that pure `NumPy` / `SciPy` cannot reproduce faithfully without extra dependencies, `variance-pyexport` returns `PyExportError::OptionNotCovered` with an explicit message directing the user to **Check in R…** (which covers all 49 analyses). Reasons exercised during this run:
+
+- `anova1`: the mixed-effects model (REML) of repeated measures (Check in R reproduces it)
+- `anova2`: two-way ANOVA with repeated measures (Check in R reproduces it)
+
+## Tested Variants by Analysis
+
+<details>
+<summary><b>One-Way ANOVA</b> (<code>anova1</code>): 142 scripts, 4,206 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| Friedman | 6 | 36 | 0 |
+| Friedman + bonferroni (all) | 1 | 18 | 0 |
+| Friedman + dunnett (all) | 1 | 11 | 0 |
+| Friedman + fdr_bh (control) | 2 | 15 | 0 |
+| Friedman + fdr_bky (all) | 1 | 18 | 0 |
+| Friedman + fdr_by (control) | 2 | 18 | 0 |
+| Friedman + fisher (control) | 1 | 6 | 0 |
+| Friedman + hochberg (control) | 1 | 12 | 0 |
+| Friedman + holm_sidak (control) | 1 | 18 | 0 |
+| Friedman + newman_keuls (all) | 1 | 18 | 0 |
+| Friedman + trend | 8 | 47 | 0 |
+| Friedman + tukey (all) | 1 | 27 | 0 |
+| Kruskal-Wallis | 9 | 55 | 0 |
+| Kruskal-Wallis + dunnett (all) | 1 | 18 | 0 |
+| Kruskal-Wallis + fdr_bh (control) | 1 | 18 | 0 |
+| Kruskal-Wallis + fdr_bky (all) | 1 | 6 | 0 |
+| Kruskal-Wallis + fdr_bky (control) | 2 | 24 | 0 |
+| Kruskal-Wallis + games_howell (control) | 2 | 27 | 0 |
+| Kruskal-Wallis + hochberg (all) | 1 | 27 | 0 |
+| Kruskal-Wallis + hochberg (control) | 2 | 15 | 0 |
+| Kruskal-Wallis + holm_sidak (all) | 1 | 6 | 0 |
+| Kruskal-Wallis + holm_sidak (control) | 1 | 9 | 0 |
+| Kruskal-Wallis + newman_keuls (control) | 1 | 18 | 0 |
+| Kruskal-Wallis + sidak (all) | 1 | 27 | 0 |
+| Kruskal-Wallis + trend | 5 | 29 | 0 |
+| Kruskal-Wallis + tukey (all) | 1 | 6 | 0 |
+| Kruskal-Wallis + tukey (control) | 1 | 15 | 0 |
+| RM ANOVA (GG) | 3 | 51 | 0 |
+| RM ANOVA (GG) + fdr_bh (control) | 1 | 35 | 0 |
+| RM ANOVA (GG) + hochberg (control) | 1 | 41 | 0 |
+| RM ANOVA (GG) + holm_sidak (all) | 1 | 77 | 0 |
+| RM ANOVA (GG) + newman_keuls (all) | 1 | 35 | 0 |
+| RM ANOVA (GG) + newman_keuls (control) | 1 | 29 | 0 |
+| RM ANOVA (GG) + trend | 3 | 51 | 0 |
+| RM ANOVA (GG), log + fdr_by (control) | 1 | 23 | 0 |
+| RM ANOVA (GG), log + games_howell (control) | 1 | 25 | 0 |
+| RM ANOVA (GG), log + holm_sidak (control) | 1 | 23 | 0 |
+| RM ANOVA (GG), log + sidak (all) | 1 | 137 | 0 |
+| RM ANOVA (GG), log + trend | 2 | 34 | 0 |
+| RM ANOVA (uncorrected) | 3 | 51 | 0 |
+| RM ANOVA (uncorrected) + dunnett_t3 (control) | 1 | 49 | 0 |
+| RM ANOVA (uncorrected) + fdr_bh (all) | 1 | 77 | 0 |
+| RM ANOVA (uncorrected) + fdr_bh (control) | 1 | 47 | 0 |
+| RM ANOVA (uncorrected) + hochberg (all) | 1 | 107 | 0 |
+| RM ANOVA (uncorrected) + holm_sidak (control) | 1 | 29 | 0 |
+| RM ANOVA (uncorrected) + sidak (all) | 1 | 137 | 0 |
+| RM ANOVA (uncorrected) + trend | 1 | 17 | 0 |
+| RM ANOVA (uncorrected), log + dunnett_t3 (all) | 1 | 97 | 0 |
+| RM ANOVA (uncorrected), log + fdr_bh (all) | 1 | 107 | 0 |
+| RM ANOVA (uncorrected), log + fdr_bky (control) | 1 | 35 | 0 |
+| RM ANOVA (uncorrected), log + games_howell (control) | 1 | 33 | 0 |
+| RM ANOVA (uncorrected), log + hochberg (control) | 1 | 23 | 0 |
+| RM ANOVA (uncorrected), log + newman_keuls (control) | 1 | 35 | 0 |
+| RM ANOVA (uncorrected), log + trend | 1 | 17 | 0 |
+| Welch/Brown-Forsythe | 1 | 26 | 0 |
+| Welch/Brown-Forsythe + dunnett (control) | 2 | 116 | 0 |
+| Welch/Brown-Forsythe + dunnett_t3 (all) | 1 | 50 | 0 |
+| Welch/Brown-Forsythe + fdr_bky (all) | 1 | 62 | 0 |
+| Welch/Brown-Forsythe + fisher (all) | 1 | 34 | 0 |
+| Welch/Brown-Forsythe + games_howell (all) | 1 | 34 | 0 |
+| Welch/Brown-Forsythe + newman_keuls (control) | 1 | 38 | 0 |
+| Welch/Brown-Forsythe + trend | 7 | 206 | 0 |
+| Welch/Brown-Forsythe, log | 3 | 74 | 0 |
+| Welch/Brown-Forsythe, log + bonferroni (control) | 1 | 34 | 0 |
+| Welch/Brown-Forsythe, log + dunnett_t3 (control) | 1 | 42 | 0 |
+| Welch/Brown-Forsythe, log + fisher (all) | 1 | 146 | 0 |
+| Welch/Brown-Forsythe, log + games_howell (control) | 1 | 50 | 0 |
+| Welch/Brown-Forsythe, log + trend | 2 | 60 | 0 |
+| ordinary | 3 | 54 | 0 |
+| ordinary + dunnett (all) | 2 | 180 | 0 |
+| ordinary + dunnett_t3 (control) | 1 | 58 | 0 |
+| ordinary + fdr_bky (all) | 1 | 78 | 0 |
+| ordinary + fdr_bky (control) | 1 | 30 | 0 |
+| ordinary + fdr_by (all) | 1 | 78 | 0 |
+| ordinary + fisher (all) | 1 | 66 | 0 |
+| ordinary + sidak (all) | 1 | 98 | 0 |
+| ordinary + trend | 3 | 66 | 0 |
+| ordinary, log | 3 | 54 | 0 |
+| ordinary, log + bonferroni (all) | 1 | 66 | 0 |
+| ordinary, log + fdr_bh (control) | 1 | 42 | 0 |
+| ordinary, log + fisher (control) | 1 | 26 | 0 |
+| ordinary, log + hochberg (all) | 1 | 78 | 0 |
+| ordinary, log + sidak (all) | 1 | 138 | 0 |
+| ordinary, log + trend | 5 | 106 | 0 |
+| ordinary, log + tukey (control) | 1 | 50 | 0 |
+
+</details>
+
+<details>
+<summary><b>Two-Way ANOVA</b> (<code>anova2</code>): 49 scripts, 1,712 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| additive model | 3 | 57 | 0 |
+| additive model + bonferroni (main_cols, all) | 1 | 23 | 0 |
+| additive model + bonferroni (main_rows, per_row) | 1 | 23 | 0 |
+| additive model + bonferroni (within_cols, per_row) | 1 | 91 | 0 |
+| additive model + bonferroni (within_rows, all) | 1 | 67 | 0 |
+| additive model + fdr_bh (within_cols, all) | 1 | 25 | 0 |
+| additive model + fdr_bky (main_rows, per_row) | 1 | 31 | 0 |
+| additive model + fdr_bky (within_cols, all) | 1 | 23 | 0 |
+| additive model + fdr_bky (within_rows, all) | 1 | 23 | 0 |
+| additive model + fdr_bky (within_rows, per_row) | 1 | 43 | 0 |
+| additive model + fisher (main_cols, per_row) | 1 | 31 | 0 |
+| additive model + fisher (main_rows, all) | 1 | 23 | 0 |
+| additive model + hochberg (main_cols, all) | 1 | 31 | 0 |
+| additive model + hochberg (main_rows, per_row) | 1 | 25 | 0 |
+| additive model + hochberg (within_cols, per_row) | 1 | 27 | 0 |
+| additive model + hochberg (within_rows, per_row) | 1 | 43 | 0 |
+| additive model + holm_sidak (main_rows, per_row) | 1 | 25 | 0 |
+| additive model + holm_sidak (within_cols, all) | 1 | 37 | 0 |
+| additive model + holm_sidak (within_rows, all) | 2 | 66 | 0 |
+| additive model + sidak (main_cols, all) | 1 | 43 | 0 |
+| additive model + sidak (main_cols, per_row) | 1 | 31 | 0 |
+| additive model + sidak (main_rows, all) | 1 | 31 | 0 |
+| additive model + sidak (within_cols, per_row) | 1 | 55 | 0 |
+| additive model + tukey (main_rows, per_row) | 1 | 43 | 0 |
+| full model | 6 | 149 | 0 |
+| full model + bonferroni (main_cols, per_row) | 2 | 88 | 0 |
+| full model + bonferroni (main_rows, all) | 1 | 38 | 0 |
+| full model + bonferroni (within_cols, per_row) | 1 | 28 | 0 |
+| full model + fdr_bh (main_rows, all) | 1 | 38 | 0 |
+| full model + fdr_bh (main_rows, per_row) | 1 | 28 | 0 |
+| full model + fdr_bky (main_rows, per_row) | 1 | 38 | 0 |
+| full model + fisher (main_cols, all) | 1 | 50 | 0 |
+| full model + hochberg (main_rows, per_row) | 1 | 38 | 0 |
+| full model + holm_sidak (within_cols, all) | 1 | 50 | 0 |
+| full model + holm_sidak (within_rows, per_row) | 1 | 50 | 0 |
+| full model + sidak (main_cols, per_row) | 1 | 20 | 0 |
+| full model + tukey (main_cols, per_row) | 1 | 30 | 0 |
+| full model + tukey (within_cols, all) | 1 | 34 | 0 |
+| full model + tukey (within_rows, all) | 1 | 42 | 0 |
+| full model + tukey (within_rows, per_row) | 1 | 74 | 0 |
+
+</details>
+
+<details>
+<summary><b>Three-Way ANOVA</b> (<code>anova3</code>): 76 scripts, 6,686 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| 2×2×2, full model + dunnett (rows), consolidate b | 1 | 66 | 0 |
+| 2×2×2, full model + hochberg (all) | 1 | 118 | 0 |
+| 2×2×2, full model + tukey (rows) | 1 | 66 | 0 |
+| 2×2×2, full model + tukey (rows_control) | 1 | 66 | 0 |
+| 2×2×2, full model, consolidate c | 1 | 62 | 0 |
+| 2×2×2, full model, matched A | 1 | 40 | 0 |
+| 2×2×2, full model, matched A + bonferroni (control) | 1 | 68 | 0 |
+| 2×2×2, full model, matched A + dunnett (control) | 1 | 68 | 0 |
+| 2×2×2, full model, matched A + tukey (all), consolidate c | 1 | 152 | 0 |
+| 2×2×2, full model, matched B + fdr_bh (control) | 1 | 54 | 0 |
+| 2×2×2, full model, matched B + holm_sidak (rows_control) | 1 | 42 | 0 |
+| 2×2×2, full model, matched C + fisher (rows), consolidate b | 1 | 44 | 0 |
+| 2×2×2, full model, matched C + sidak (one_factor) | 1 | 88 | 0 |
+| 2×2×2, full model, matched C, consolidate c | 1 | 40 | 0 |
+| 2×2×2, main effects + fdr_bky (control) | 1 | 48 | 0 |
+| 2×2×2, main effects + fisher (all) | 1 | 146 | 0 |
+| 2×2×2, main effects, matched A | 1 | 24 | 0 |
+| 2×2×2, main effects, matched A + tukey (control), consolidate b | 1 | 52 | 0 |
+| 2×2×2, main effects, matched B + sidak (rows) | 1 | 28 | 0 |
+| 2×2×3, full model + fisher (below), consolidate b | 1 | 90 | 0 |
+| 2×2×3, full model + tukey (below) | 1 | 90 | 0 |
+| 2×2×3, full model, matched B + fdr_bky (rows_control), consolidate b | 1 | 46 | 0 |
+| 2×2×3, full model, matched C | 1 | 44 | 0 |
+| 2×2×3, full model, matched C + holm_sidak (below) | 1 | 56 | 0 |
+| 2×2×3, main effects + dunnett (one_factor) | 1 | 134 | 0 |
+| 2×2×3, main effects, matched A + dunnett (below) | 1 | 52 | 0 |
+| 2×2×3, main effects, matched B + fisher (rows_control) | 1 | 32 | 0 |
+| 2×3×2, full model + fdr_bky (all) | 1 | 198 | 0 |
+| 2×3×2, full model + fdr_bky (one_factor) | 1 | 114 | 0 |
+| 2×3×2, full model + holm_sidak (one_factor) | 1 | 114 | 0 |
+| 2×3×2, full model + sidak (rows) | 1 | 70 | 0 |
+| 2×3×2, full model + tukey (rows) | 1 | 70 | 0 |
+| 2×3×2, full model, matched B + bonferroni (below) | 1 | 68 | 0 |
+| 2×3×2, full model, matched B + dunnett (rows_control), consolidate c | 1 | 48 | 0 |
+| 2×3×2, full model, matched C + fdr_bky (control) | 1 | 66 | 0 |
+| 2×3×2, full model, matched C + sidak (rows_control) | 1 | 48 | 0 |
+| 2×3×2, main effects + fdr_bh (control), consolidate c | 1 | 60 | 0 |
+| 2×3×2, main effects + hochberg (below) | 1 | 50 | 0 |
+| 2×3×2, main effects + holm_sidak (all), consolidate b | 1 | 170 | 0 |
+| 2×3×2, main effects, matched A + hochberg (control), consolidate b | 1 | 50 | 0 |
+| 2×3×2, main effects, matched B + dunnett (below), consolidate b | 1 | 52 | 0 |
+| 2×3×2, main effects, matched B + tukey (one_factor), consolidate c | 1 | 124 | 0 |
+| 2×3×2, main effects, matched B, consolidate b | 1 | 28 | 0 |
+| 2×3×2, main effects, matched C + sidak (rows) | 1 | 32 | 0 |
+| 3×2×2, full model + bonferroni (one_factor), consolidate c | 1 | 162 | 0 |
+| 3×2×2, full model + dunnett (control) | 1 | 110 | 0 |
+| 3×2×2, full model + fdr_bh (one_factor) | 1 | 114 | 0 |
+| 3×2×2, full model + fdr_bh (rows_control) | 1 | 70 | 0 |
+| 3×2×2, full model + holm_sidak (control), consolidate c | 1 | 88 | 0 |
+| 3×2×2, full model + tukey (below), consolidate b | 1 | 82 | 0 |
+| 3×2×2, full model, consolidate b | 1 | 66 | 0 |
+| 3×2×2, full model, matched A + fisher (rows), consolidate b | 1 | 56 | 0 |
+| 3×2×2, full model, matched C + fisher (all) | 1 | 308 | 0 |
+| 3×2×2, full model, matched C + hochberg (all), consolidate c | 1 | 176 | 0 |
+| 3×2×2, full model, matched C, consolidate b | 1 | 44 | 0 |
+| 3×2×2, main effects | 1 | 38 | 0 |
+| 3×2×2, main effects + sidak (control), consolidate c | 1 | 82 | 0 |
+| 3×2×2, main effects, matched A + fisher (all), consolidate b | 1 | 292 | 0 |
+| 3×2×2, main effects, matched B + fdr_bky (one_factor), consolidate c | 1 | 76 | 0 |
+| 3×2×2, main effects, matched B + hochberg (control) | 1 | 50 | 0 |
+| 3×2×2, main effects, matched C + holm_sidak (rows) | 1 | 34 | 0 |
+| 3×2×3, full model + bonferroni (rows), consolidate c | 1 | 84 | 0 |
+| 3×2×3, full model + hochberg (one_factor) | 1 | 162 | 0 |
+| 3×2×3, full model + sidak (rows_control) | 1 | 80 | 0 |
+| 3×2×3, full model, matched A + hochberg (rows_control), consolidate b | 1 | 54 | 0 |
+| 3×2×3, full model, matched A + tukey (rows_control), consolidate c | 1 | 58 | 0 |
+| 3×2×3, full model, matched B + holm_sidak (rows), consolidate c | 1 | 56 | 0 |
+| 3×2×3, main effects, consolidate c | 1 | 44 | 0 |
+| 3×2×3, main effects, matched C + bonferroni (all) | 1 | 646 | 0 |
+| 3×3×2, full model, matched A + fdr_bky (one_factor), consolidate b | 1 | 140 | 0 |
+| 3×3×2, full model, matched A + sidak (below), consolidate c | 1 | 74 | 0 |
+| 3×3×2, full model, matched C + dunnett (below) | 1 | 74 | 0 |
+| 3×3×2, main effects + fisher (rows) | 1 | 56 | 0 |
+| 3×3×2, main effects, matched A + fdr_bh (below), consolidate b | 1 | 46 | 0 |
+| 3×3×2, main effects, matched B + fdr_bh (below) | 1 | 46 | 0 |
+| 3×3×2, main effects, matched B + hochberg (rows), consolidate b | 1 | 40 | 0 |
+
+</details>
+
+<details>
+<summary><b>Area Under Curve</b> (<code>auc</code>): 44 scripts, 360 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| baseline first | 14 | 120 | 0 |
+| baseline last | 17 | 130 | 0 |
+| baseline value | 13 | 110 | 0 |
+
+</details>
+
+<details>
+<summary><b>Baseline Subtraction and Column Arithmetic</b> (<code>baseline</code>): 33 scripts, 859 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| column, difference (first_row) | 1 | 35 | 0 |
+| column, difference (first_rows) | 1 | 20 | 0 |
+| column, mean_pm, product (column) | 1 | 44 | 0 |
+| column, percent (last_row) | 1 | 38 | 0 |
+| column, percent_diff (last_row) | 1 | 26 | 0 |
+| column, product (column) | 1 | 8 | 0 |
+| column, ratio (last_rows) | 1 | 9 | 0 |
+| column, sum (column) | 1 | 4 | 0 |
+| grouped, difference (column) | 1 | 16 | 0 |
+| grouped, difference (last_row) | 1 | 11 | 0 |
+| grouped, mean_cv_n, percent_diff (first_row) | 1 | 18 | 0 |
+| grouped, product (first_rows) | 1 | 29 | 0 |
+| grouped, ratio (column) | 1 | 13 | 0 |
+| grouped, replicates, percent (column) | 1 | 20 | 0 |
+| grouped, replicates, percent (last_rows) | 1 | 44 | 0 |
+| grouped, replicates, ratio (column) | 1 | 6 | 0 |
+| xy, difference (column) | 1 | 20 | 0 |
+| xy, mean_pm, difference (last_rows) | 1 | 74 | 0 |
+| xy, mean_sem, ratio (last_row) | 1 | 26 | 0 |
+| xy, percent (column) | 1 | 13 | 0 |
+| xy, product (first_rows) | 1 | 29 | 0 |
+| xy, ratio (first_row) | 1 | 25 | 0 |
+| xy, ratio (first_rows) | 1 | 33 | 0 |
+| xy, ratio (last_rows) | 1 | 49 | 0 |
+| xy, replicates, percent (first_rows) | 1 | 33 | 0 |
+| xy, replicates, percent_diff (column) | 1 | 29 | 0 |
+| xy, replicates, percent_diff (first_row) | 1 | 27 | 0 |
+| xy, replicates, percent_diff (last_rows) | 1 | 9 | 0 |
+| xy, replicates, product (column) | 2 | 13 | 0 |
+| xy, replicates, sum (column) | 1 | 47 | 0 |
+| xy, replicates, sum (first_row) | 1 | 54 | 0 |
+| xy, sum (last_row) | 1 | 37 | 0 |
+
+</details>
+
+<details>
+<summary><b>Bland-Altman Agreement</b> (<code>bland_altman</code>): 59 scripts, 649 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| diff | 15 | 165 | 0 |
+| diff_ba | 14 | 154 | 0 |
+| percent | 15 | 165 | 0 |
+| ratio | 15 | 165 | 0 |
+
+</details>
+
+<details>
+<summary><b>Observed vs. Expected Frequencies</b> (<code>compare_expected</code>): 33 scripts, 281 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| 2 categories, auto | 8 | 40 | 0 |
+| 2 categories, binomial | 5 | 25 | 0 |
+| 2 categories, chi | 4 | 28 | 0 |
+| 3 categories, auto | 2 | 18 | 0 |
+| 3 categories, chi | 4 | 36 | 0 |
+| 4 categories, auto | 1 | 11 | 0 |
+| 4 categories, chi | 3 | 33 | 0 |
+| 6 categories, auto | 2 | 30 | 0 |
+| 6 categories, chi | 4 | 60 | 0 |
+
+</details>
+
+<details>
+<summary><b>Contingency Table Tests</b> (<code>contingency</code>): 92 scripts, 1,150 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| 2x2 auto | 11 | 128 | 0 |
+| 2x2 chi | 8 | 138 | 0 |
+| 2x2 chi_yates | 14 | 257 | 0 |
+| 2x2 fisher | 6 | 75 | 0 |
+| rx2 auto | 4 | 44 | 0 |
+| rx2 chi | 7 | 81 | 0 |
+| rx2 chi_yates | 7 | 81 | 0 |
+| rx2 fisher | 5 | 57 | 0 |
+| rx2 trend | 11 | 22 | 0 |
+| rxc auto | 2 | 24 | 0 |
+| rxc chi | 8 | 117 | 0 |
+| rxc chi_yates | 3 | 36 | 0 |
+| rxc fisher | 6 | 90 | 0 |
+
+</details>
+
+<details>
+<summary><b>Correlation</b> (<code>correlation</code>): 72 scripts, 799 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| Pearson (XY) | 16 | 124 | 0 |
+| Pearson (matrix) | 18 | 282 | 0 |
+| Spearman (XY) | 23 | 144 | 0 |
+| Spearman (matrix) | 15 | 249 | 0 |
+
+</details>
+
+<details>
+<summary><b>Cox Proportional Hazards Regression</b> (<code>cox</code>): 65 scripts, 2,859 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| breslow ties, 1 covariates | 9 | 270 | 0 |
+| breslow ties, 1 covariates + group | 1 | 54 | 0 |
+| breslow ties, 2 covariates | 6 | 213 | 0 |
+| breslow ties, 2 covariates + group | 6 | 268 | 0 |
+| breslow ties, 3 covariates | 5 | 216 | 0 |
+| breslow ties, 3 covariates + group | 3 | 158 | 0 |
+| efron ties, 1 covariates | 6 | 180 | 0 |
+| efron ties, 1 covariates + group | 4 | 216 | 0 |
+| efron ties, 2 covariates | 2 | 81 | 0 |
+| efron ties, 2 covariates + group | 8 | 453 | 0 |
+| efron ties, 3 covariates | 9 | 433 | 0 |
+| efron ties, 3 covariates + group | 6 | 317 | 0 |
+
+</details>
+
+<details>
+<summary><b>Deming Regression</b> (<code>deming</code>): 56 scripts, 729 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| equal errors | 28 | 370 | 0 |
+| known errors (SD ratio 0.25) | 4 | 49 | 0 |
+| known errors (SD ratio 1) | 15 | 210 | 0 |
+| known errors (SD ratio 4) | 9 | 100 | 0 |
+
+</details>
+
+<details>
+<summary><b>Descriptive Statistics</b> (<code>descriptive</code>): 78 scripts, 4,273 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| standard | 42 | 2,257 | 0 |
+| with 10th/90th percentiles | 36 | 2,016 | 0 |
+
+</details>
+
+<details>
+<summary><b>Reshape Table</b> (<code>extract</code>): 22 scripts, 662 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| column table | 14 | 428 | 0 |
+| xy table | 8 | 234 | 0 |
+
+</details>
+
+<details>
+<summary><b>Share of Total</b> (<code>fraction_total</code>): 33 scripts, 558 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| column total | 13 | 344 | 0 |
+| grand total | 12 | 118 | 0 |
+| row total | 8 | 96 | 0 |
+
+</details>
+
+<details>
+<summary><b>Frequency Distribution</b> (<code>frequency</code>): 44 scripts, 1,609 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| auto bins | 22 | 592 | 0 |
+| none bins | 13 | 541 | 0 |
+| width bins | 9 | 476 | 0 |
+
+</details>
+
+<details>
+<summary><b>Hierarchical Clustering</b> (<code>hclust</code>): 44 scripts, 1,153 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| centroid of columns, euclidean, center | 1 | 8 | 0 |
+| centroid of columns, manhattan, standardize | 1 | 14 | 0 |
+| centroid of columns, minkowski, none | 1 | 8 | 0 |
+| centroid of rows, cosine, standardize | 1 | 24 | 0 |
+| centroid of rows, euclidean, center | 1 | 17 | 0 |
+| centroid of rows, pearson, standardize | 1 | 29 | 0 |
+| complete of columns, cosine, center | 1 | 10 | 0 |
+| complete of columns, minkowski, standardize | 1 | 14 | 0 |
+| complete of columns, pearson, center | 1 | 12 | 0 |
+| complete of rows, euclidean, center | 1 | 29 | 0 |
+| complete of rows, euclidean, none | 1 | 37 | 0 |
+| complete of rows, manhattan, center | 1 | 37 | 0 |
+| complete of rows, minkowski, none | 1 | 15 | 0 |
+| group_average of columns, euclidean, none | 1 | 8 | 0 |
+| group_average of columns, pearson, none | 1 | 13 | 0 |
+| group_average of rows, cosine, center | 1 | 54 | 0 |
+| group_average of rows, euclidean, standardize | 2 | 79 | 0 |
+| median of columns, cosine, none | 1 | 9 | 0 |
+| median of rows, cosine, standardize | 1 | 35 | 0 |
+| median of rows, euclidean, standardize | 2 | 59 | 0 |
+| median of rows, manhattan, standardize | 1 | 44 | 0 |
+| median of rows, minkowski, center | 1 | 23 | 0 |
+| median of rows, pearson, none | 1 | 60 | 0 |
+| simple_average of columns, manhattan, none | 1 | 9 | 0 |
+| simple_average of columns, minkowski, none | 1 | 13 | 0 |
+| simple_average of rows, cosine, standardize | 1 | 48 | 0 |
+| simple_average of rows, euclidean, standardize | 1 | 61 | 0 |
+| simple_average of rows, manhattan, none | 1 | 48 | 0 |
+| simple_average of rows, pearson, center | 1 | 50 | 0 |
+| single of columns, pearson, standardize | 1 | 11 | 0 |
+| single of rows, cosine, center | 1 | 32 | 0 |
+| single of rows, euclidean, center | 1 | 28 | 0 |
+| single of rows, euclidean, none | 1 | 10 | 0 |
+| single of rows, euclidean, standardize | 1 | 61 | 0 |
+| single of rows, manhattan, center | 1 | 33 | 0 |
+| single of rows, minkowski, standardize | 1 | 23 | 0 |
+| ward of columns, euclidean, center | 2 | 20 | 0 |
+| ward of columns, manhattan, standardize | 1 | 13 | 0 |
+| ward of rows, cosine, none | 1 | 5 | 0 |
+| ward of rows, minkowski, standardize | 1 | 41 | 0 |
+| ward of rows, pearson, center | 1 | 9 | 0 |
+
+</details>
+
+<details>
+<summary><b>Standard Curve Interpolation</b> (<code>interpolate</code>): 55 scripts, 2,041 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| 4pl, 1 unknowns | 3 | 102 | 0 |
+| 4pl, 1 unknowns, 1/Y² | 2 | 74 | 0 |
+| 4pl, 2 unknowns | 5 | 201 | 0 |
+| 4pl, 3 unknowns | 6 | 246 | 0 |
+| 4pl, 3 unknowns, 1/Y² | 2 | 63 | 0 |
+| 4pl, 4 unknowns | 5 | 304 | 0 |
+| 4pl, 4 unknowns, 1/Y² | 1 | 69 | 0 |
+| hyperbola, 1 unknowns | 1 | 17 | 0 |
+| hyperbola, 2 unknowns | 4 | 131 | 0 |
+| hyperbola, 4 unknowns | 4 | 149 | 0 |
+| hyperbola, 4 unknowns, 1/Y² | 1 | 23 | 0 |
+| line, 1 unknowns | 3 | 114 | 0 |
+| line, 1 unknowns, 1/Y² | 1 | 19 | 0 |
+| line, 2 unknowns | 3 | 66 | 0 |
+| line, 2 unknowns, 1/Y² | 2 | 69 | 0 |
+| line, 4 unknowns | 1 | 62 | 0 |
+| line, 4 unknowns, 1/Y² | 1 | 28 | 0 |
+| quadratic, 1 unknowns | 1 | 21 | 0 |
+| quadratic, 1 unknowns, 1/Y² | 1 | 23 | 0 |
+| quadratic, 2 unknowns | 1 | 24 | 0 |
+| quadratic, 2 unknowns, 1/Y² | 2 | 73 | 0 |
+| quadratic, 3 unknowns | 1 | 30 | 0 |
+| quadratic, 3 unknowns, 1/Y² | 1 | 31 | 0 |
+| quadratic, 4 unknowns | 2 | 70 | 0 |
+| quadratic, 4 unknowns, 1/Y² | 1 | 32 | 0 |
+
+</details>
+
+<details>
+<summary><b>K-means Clustering</b> (<code>kmeans</code>): 33 scripts, 2,712 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| 2 groups, k = 1, hartigan, center | 1 | 27 | 0 |
+| 2 groups, k = 1, hartigan, standardize | 1 | 51 | 0 |
+| 2 groups, k = 1, lloyd, standardize | 2 | 137 | 0 |
+| 2 groups, k = 1, macqueen, center | 1 | 52 | 0 |
+| 2 groups, k = 2, hartigan, standardize | 2 | 103 | 0 |
+| 2 groups, k = 2, lloyd, none | 1 | 52 | 0 |
+| 2 groups, k = 2, lloyd, standardize | 1 | 54 | 0 |
+| 2 groups, k = 2, macqueen, standardize | 1 | 50 | 0 |
+| 3 groups, k = 1, hartigan, none | 2 | 119 | 0 |
+| 3 groups, k = 1, lloyd, standardize | 1 | 78 | 0 |
+| 3 groups, k = 3, hartigan, center | 1 | 69 | 0 |
+| 3 groups, k = 3, hartigan, standardize | 1 | 75 | 0 |
+| 3 groups, k = 3, lloyd, center | 1 | 81 | 0 |
+| 3 groups, k = 3, lloyd, none | 1 | 60 | 0 |
+| 3 groups, k = 3, macqueen, center | 1 | 78 | 0 |
+| 3 groups, k = 3, macqueen, standardize | 1 | 126 | 0 |
+| 4 groups, k = 1, hartigan, center | 1 | 98 | 0 |
+| 4 groups, k = 1, lloyd, standardize | 2 | 223 | 0 |
+| 4 groups, k = 1, macqueen, none | 2 | 241 | 0 |
+| 4 groups, k = 1, macqueen, standardize | 1 | 123 | 0 |
+| 4 groups, k = 4, hartigan, center | 1 | 112 | 0 |
+| 4 groups, k = 4, hartigan, standardize | 1 | 94 | 0 |
+| 4 groups, k = 4, lloyd, none | 1 | 107 | 0 |
+| 4 groups, k = 4, lloyd, standardize | 3 | 299 | 0 |
+| 4 groups, k = 4, macqueen, center | 1 | 92 | 0 |
+| 4 groups, k = 4, macqueen, standardize | 1 | 111 | 0 |
+
+</details>
+
+<details>
+<summary><b>Simple Linear Regression</b> (<code>linear</code>): 101 scripts, 3,358 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| free | 14 | 378 | 0 |
+| free + comparison of lines | 6 | 253 | 0 |
+| free + comparison of lines, means of replicates | 6 | 285 | 0 |
+| free + comparison of lines, replicates | 7 | 326 | 0 |
+| free, means of replicates | 11 | 322 | 0 |
+| free, replicates | 8 | 165 | 0 |
+| through a point | 14 | 487 | 0 |
+| through a point, means of replicates | 15 | 425 | 0 |
+| through a point, replicates | 20 | 717 | 0 |
+
+</details>
+
+<details>
+<summary><b>Simple Logistic Regression</b> (<code>logistic_simple</code>): 59 scripts, 1,384 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| slope 0 | 11 | 267 | 0 |
+| slope 0.5 | 13 | 319 | 0 |
+| slope 1 | 10 | 250 | 0 |
+| slope 2 | 10 | 249 | 0 |
+| slope 4 | 15 | 299 | 0 |
+
+</details>
+
+<details>
+<summary><b>McNemar's Test (Paired Proportions)</b> (<code>mcnemar</code>): 44 scripts, 577 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| chi-square | 13 | 172 | 0 |
+| chi-square (corrected) | 13 | 168 | 0 |
+| exact | 18 | 237 | 0 |
+
+</details>
+
+<details>
+<summary><b>Monte Carlo Simulation</b> (<code>monte_carlo</code>): 17 scripts, 1,073 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| contingency power (high) | 2 | 50 | 0 |
+| contingency power (moderate) | 3 | 75 | 0 |
+| contingency power (null) | 3 | 75 | 0 |
+| t-test power (high) | 5 | 485 | 0 |
+| t-test power (moderate) | 1 | 97 | 0 |
+| t-test power (null) | 3 | 291 | 0 |
+
+</details>
+
+<details>
+<summary><b>Multiple Linear Regression</b> (<code>multiple_linear</code>): 86 scripts, 4,964 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| Poisson | 1 | 47 | 0 |
+| Poisson + group | 1 | 38 | 0 |
+| Poisson + group, comparison | 1 | 62 | 0 |
+| Poisson + group, comparison, Age near 1e9 | 1 | 53 | 0 |
+| Poisson + group, terms (triple), Age × 1e-8 | 1 | 86 | 0 |
+| Poisson + group, terms (triple), comparison | 1 | 62 | 0 |
+| Poisson, Age near 1e9 | 1 | 20 | 0 |
+| Poisson, interactions | 4 | 143 | 0 |
+| Poisson, interactions, comparison | 2 | 178 | 0 |
+| Poisson, no intercept + group | 1 | 32 | 0 |
+| Poisson, no intercept + group, comparison | 1 | 56 | 0 |
+| Poisson, no intercept + group, terms (power) | 1 | 68 | 0 |
+| Poisson, no intercept + group, terms (triple), comparison | 1 | 56 | 0 |
+| Poisson, no intercept, interactions | 1 | 14 | 0 |
+| Poisson, no intercept, interactions, comparison | 1 | 38 | 0 |
+| Poisson, no intercept, terms (power) | 1 | 32 | 0 |
+| Poisson, no intercept, terms (triple), comparison | 1 | 74 | 0 |
+| Poisson, terms (power) | 1 | 38 | 0 |
+| Poisson, terms (power), comparison | 1 | 62 | 0 |
+| least squares | 4 | 160 | 0 |
+| least squares + group | 3 | 134 | 0 |
+| least squares + group, Age near 1e9 | 1 | 54 | 0 |
+| least squares + group, comparison | 3 | 182 | 0 |
+| least squares + group, comparison, Age near 1e9 | 1 | 70 | 0 |
+| least squares + group, interactions | 3 | 295 | 0 |
+| least squares + group, interactions, comparison | 1 | 91 | 0 |
+| least squares + group, interactions, comparison, Age × 1e-8 | 1 | 168 | 0 |
+| least squares + group, terms (power) | 1 | 47 | 0 |
+| least squares + group, terms (power), comparison | 1 | 70 | 0 |
+| least squares + group, terms (triple) | 3 | 274 | 0 |
+| least squares + group, terms (triple), comparison | 1 | 63 | 0 |
+| least squares + group, terms (triple), comparison, constant predictor | 1 | 40 | 0 |
+| least squares, Age near 1e9 | 1 | 33 | 0 |
+| least squares, comparison, Age near 1e9 | 2 | 91 | 0 |
+| least squares, interactions | 4 | 153 | 0 |
+| least squares, interactions, Dose = Age + Weight | 1 | 75 | 0 |
+| least squares, interactions, comparison | 2 | 147 | 0 |
+| least squares, interactions, comparison, constant predictor | 1 | 33 | 0 |
+| least squares, no intercept + group | 2 | 110 | 0 |
+| least squares, no intercept + group, interactions, comparison | 3 | 227 | 0 |
+| least squares, no intercept + group, interactions, constant predictor | 1 | 54 | 0 |
+| least squares, no intercept + group, terms (power), comparison | 1 | 64 | 0 |
+| least squares, no intercept + group, terms (triple), comparison | 1 | 92 | 0 |
+| least squares, no intercept, interactions | 1 | 20 | 0 |
+| least squares, no intercept, interactions, comparison | 1 | 92 | 0 |
+| least squares, no intercept, terms (power) | 1 | 41 | 0 |
+| least squares, no intercept, terms (power), comparison | 2 | 93 | 0 |
+| least squares, no intercept, terms (triple), Age × 1e-8 | 1 | 69 | 0 |
+| least squares, no intercept, terms (triple), comparison | 2 | 149 | 0 |
+| least squares, no intercept, terms (triple), comparison, constant predictor | 1 | 47 | 0 |
+| least squares, terms (power) | 2 | 87 | 0 |
+| least squares, terms (power), comparison | 4 | 182 | 0 |
+| least squares, terms (triple) | 3 | 155 | 0 |
+| least squares, terms (triple), Dose = Age + Weight | 1 | 68 | 0 |
+| least squares, terms (triple), Y near 1e9 | 1 | 75 | 0 |
+
+</details>
+
+<details>
+<summary><b>Multiple Logistic Regression</b> (<code>multiple_logistic</code>): 62 scripts, 2,660 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| effect 0 | 4 | 146 | 0 |
+| effect 0 + group | 6 | 271 | 0 |
+| effect 0 + group, interactions | 2 | 4 | 0 |
+| effect 0, interactions | 1 | 58 | 0 |
+| effect 0.5 | 4 | 192 | 0 |
+| effect 0.5 + group | 3 | 200 | 0 |
+| effect 0.5 + group, interactions | 2 | 108 | 0 |
+| effect 0.5, interactions | 3 | 118 | 0 |
+| effect 1 | 4 | 194 | 0 |
+| effect 1 + group | 8 | 404 | 0 |
+| effect 1 + group, interactions | 5 | 333 | 0 |
+| effect 1, interactions | 4 | 120 | 0 |
+| effect 2 | 3 | 100 | 0 |
+| effect 2 + group | 3 | 6 | 0 |
+| effect 2 + group, interactions | 7 | 344 | 0 |
+| effect 2, interactions | 3 | 62 | 0 |
+
+</details>
+
+<details>
+<summary><b>Row-by-Row t Tests</b> (<code>multiple_t</code>): 59 scripts, 7,411 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| mann_whitney, fdr_bh | 1 | 35 | 0 |
+| mann_whitney, fdr_bky | 2 | 140 | 0 |
+| mann_whitney, fdr_by | 2 | 245 | 0 |
+| mann_whitney, holm_sidak | 1 | 98 | 0 |
+| mann_whitney, sidak | 1 | 98 | 0 |
+| paired, bonferroni | 3 | 135 | 0 |
+| paired, fdr_bh | 2 | 450 | 0 |
+| paired, fdr_bky | 2 | 180 | 0 |
+| paired, fdr_by | 3 | 522 | 0 |
+| paired, hochberg | 2 | 288 | 0 |
+| paired, holm_sidak | 3 | 360 | 0 |
+| paired, none | 3 | 288 | 0 |
+| paired, sidak | 2 | 369 | 0 |
+| pooled, bonferroni | 2 | 252 | 0 |
+| pooled, fdr_bh | 3 | 567 | 0 |
+| pooled, fdr_bky | 3 | 387 | 0 |
+| pooled, fdr_by | 1 | 18 | 0 |
+| pooled, hochberg | 1 | 27 | 0 |
+| pooled, none | 2 | 180 | 0 |
+| pooled, sidak | 1 | 171 | 0 |
+| student, bonferroni | 2 | 351 | 0 |
+| student, fdr_bh | 1 | 54 | 0 |
+| student, hochberg | 2 | 243 | 0 |
+| student, holm_sidak | 2 | 342 | 0 |
+| student, none | 1 | 72 | 0 |
+| student, sidak | 2 | 171 | 0 |
+| welch, bonferroni | 1 | 72 | 0 |
+| welch, fdr_bh | 1 | 135 | 0 |
+| welch, fdr_bky | 1 | 99 | 0 |
+| welch, fdr_by | 2 | 297 | 0 |
+| welch, hochberg | 1 | 270 | 0 |
+| welch, holm_sidak | 1 | 225 | 0 |
+| welch, sidak | 2 | 270 | 0 |
+
+</details>
+
+<details>
+<summary><b>Nested One-way ANOVA</b> (<code>nested_anova</code>): 55 scripts, 434 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| 3 groups, keep | 5 | 50 | 0 |
+| 3 groups, nobound | 7 | 47 | 0 |
+| 3 groups, remove | 10 | 77 | 0 |
+| 4 groups, keep | 10 | 90 | 0 |
+| 4 groups, nobound | 15 | 101 | 0 |
+| 4 groups, remove | 8 | 69 | 0 |
+
+</details>
+
+<details>
+<summary><b>Nested t Test</b> (<code>nested_t</code>): 55 scripts, 572 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| 2 groups, keep | 21 | 242 | 0 |
+| 2 groups, nobound | 14 | 124 | 0 |
+| 2 groups, remove | 20 | 206 | 0 |
+
+</details>
+
+<details>
+<summary><b>Nonlinear Regression</b> (<code>nonlin</code>): 88 scripts, 2,597 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| 4pl, profile CI | 8 | 275 | 0 |
+| 4pl, profile CI, HillSlope = 1 | 3 | 69 | 0 |
+| 4pl, profile CI, HillSlope shared | 5 | 206 | 0 |
+| 4pl, symmetric CI | 1 | 46 | 0 |
+| 4pl, symmetric CI, HillSlope = 1 | 1 | 38 | 0 |
+| 4pl, symmetric CI, HillSlope shared | 3 | 115 | 0 |
+| decay, profile CI | 3 | 114 | 0 |
+| decay, profile CI, K shared | 2 | 76 | 0 |
+| decay, profile CI, Plateau = 10 | 2 | 60 | 0 |
+| decay, symmetric CI | 1 | 19 | 0 |
+| decay, symmetric CI, 1/Y² | 1 | 38 | 0 |
+| decay, symmetric CI, 1/Y², Plateau = 10 | 1 | 30 | 0 |
+| decay, symmetric CI, K shared | 2 | 76 | 0 |
+| decay, symmetric CI, Plateau = 10 | 2 | 60 | 0 |
+| decay, symmetric CI, means | 1 | 38 | 0 |
+| growth, profile CI | 1 | 30 | 0 |
+| growth, profile CI, 1/Y² | 2 | 30 | 0 |
+| growth, profile CI, 1/Y², K shared | 1 | 15 | 0 |
+| growth, profile CI, 1/Y², Y0 = 10 | 1 | 22 | 0 |
+| growth, profile CI, means | 1 | 15 | 0 |
+| growth, symmetric CI | 3 | 75 | 0 |
+| growth, symmetric CI, 1/Y², Y0 = 10 | 1 | 22 | 0 |
+| growth, symmetric CI, K shared | 1 | 15 | 0 |
+| growth, symmetric CI, Y0 = 10 | 1 | 22 | 0 |
+| growth, symmetric CI, means, K shared | 1 | 15 | 0 |
+| mm, profile CI | 5 | 150 | 0 |
+| mm, profile CI, 1/Y², Km shared | 1 | 15 | 0 |
+| mm, profile CI, Km = 5 | 1 | 22 | 0 |
+| mm, profile CI, Km shared | 1 | 15 | 0 |
+| mm, profile CI, means, Km = 5 | 1 | 22 | 0 |
+| mm, symmetric CI | 4 | 105 | 0 |
+| mm, symmetric CI, 1/Y² | 3 | 75 | 0 |
+| mm, symmetric CI, 1/Y², Km shared | 1 | 30 | 0 |
+| mm, symmetric CI, Km = 5 | 3 | 66 | 0 |
+| mm, symmetric CI, Km shared | 2 | 45 | 0 |
+| poly2, profile CI | 5 | 151 | 0 |
+| poly2, profile CI, B1 = 2 | 2 | 60 | 0 |
+| poly2, profile CI, B2 shared | 1 | 38 | 0 |
+| poly2, profile CI, means | 1 | 38 | 0 |
+| poly2, symmetric CI | 2 | 56 | 0 |
+| poly2, symmetric CI, B1 = 2 | 3 | 90 | 0 |
+| poly2, symmetric CI, B2 shared | 1 | 38 | 0 |
+| poly2, symmetric CI, means, B1 = 2 | 2 | 60 | 0 |
+
+</details>
+
+<details>
+<summary><b>Normality Tests</b> (<code>normality</code>): 79 scripts, 1,241 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| lognormal + likelihood | 2 | 32 | 0 |
+| lognormal + likelihood, some tests | 2 | 6 | 0 |
+| lognormal, some tests | 3 | 24 | 0 |
+| normal | 13 | 157 | 0 |
+| normal + likelihood | 15 | 235 | 0 |
+| normal + likelihood, some tests | 2 | 45 | 0 |
+| normal + lognormal | 10 | 247 | 0 |
+| normal + lognormal + likelihood | 11 | 264 | 0 |
+| normal + lognormal + likelihood, some tests | 8 | 90 | 0 |
+| normal + lognormal, some tests | 3 | 47 | 0 |
+| normal, some tests | 10 | 94 | 0 |
+
+</details>
+
+<details>
+<summary><b>Normalize</b> (<code>normalize</code>): 33 scripts, 864 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| column, 0% first, 100% sum | 1 | 8 | 0 |
+| column, 0% first, 100% value | 1 | 7 | 0 |
+| column, 0% smallest, 100% sum | 1 | 12 | 0 |
+| column, 0% value, 100% largest | 1 | 14 | 0 |
+| column, 0% value, 100% mean | 2 | 17 | 0 |
+| column, mean_sem, 0% value, 100% last | 1 | 26 | 0 |
+| grouped, 0% first, 100% largest | 1 | 26 | 0 |
+| grouped, 0% value, 100% last | 1 | 12 | 0 |
+| grouped, 0% value, 100% mean | 1 | 17 | 0 |
+| grouped, 0% value, 100% value | 1 | 14 | 0 |
+| grouped, mean_sem, 0% smallest, 100% mean | 1 | 18 | 0 |
+| grouped, replicates, 0% first, 100% last | 1 | 60 | 0 |
+| grouped, replicates, 0% first, 100% sum | 1 | 26 | 0 |
+| grouped, replicates, 0% smallest, 100% sum | 2 | 88 | 0 |
+| xy, 0% first, 100% last | 1 | 8 | 0 |
+| xy, 0% smallest, 100% largest | 1 | 26 | 0 |
+| xy, 0% smallest, 100% last | 1 | 39 | 0 |
+| xy, 0% smallest, 100% value | 1 | 21 | 0 |
+| xy, 0% value, 100% mean | 1 | 15 | 0 |
+| xy, 0% value, 100% sum | 2 | 51 | 0 |
+| xy, mean_cv_n, 0% smallest, 100% sum | 1 | 28 | 0 |
+| xy, mean_sd, 0% first, 100% largest | 1 | 36 | 0 |
+| xy, replicates, 0% first, 100% mean | 1 | 26 | 0 |
+| xy, replicates, 0% first, 100% sum | 1 | 26 | 0 |
+| xy, replicates, 0% first, 100% value | 1 | 64 | 0 |
+| xy, replicates, 0% smallest, 100% last | 1 | 50 | 0 |
+| xy, replicates, 0% smallest, 100% mean | 2 | 37 | 0 |
+| xy, replicates, 0% value, 100% largest | 1 | 85 | 0 |
+| xy, replicates, 0% value, 100% value | 1 | 7 | 0 |
+
+</details>
+
+<details>
+<summary><b>One-Sample Tests</b> (<code>one_sample</code>): 80 scripts, 845 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| Wilcoxon | 12 | 98 | 0 |
+| Wilcoxon (Pratt) | 12 | 133 | 0 |
+| t | 34 | 416 | 0 |
+| t on logarithms | 22 | 198 | 0 |
+
+</details>
+
+<details>
+<summary><b>Outlier Detection</b> (<code>outliers</code>): 44 scripts, 421 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| grubbs | 13 | 130 | 0 |
+| iterative | 14 | 69 | 0 |
+| rout | 17 | 222 | 0 |
+
+</details>
+
+<details>
+<summary><b>Principal Component Analysis (PCA)</b> (<code>pca</code>): 56 scripts, 3,063 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| center, fixed | 4 | 212 | 0 |
+| center, kaiser | 2 | 100 | 0 |
+| center, parallel | 7 | 428 | 0 |
+| center, threshold | 5 | 256 | 0 |
+| center, variance | 5 | 236 | 0 |
+| standardize, fixed | 9 | 473 | 0 |
+| standardize, kaiser | 8 | 424 | 0 |
+| standardize, parallel | 4 | 207 | 0 |
+| standardize, threshold | 4 | 267 | 0 |
+| standardize, variance | 8 | 460 | 0 |
+
+</details>
+
+<details>
+<summary><b>Function Curve</b> (<code>plot_function</code>): 44 scripts, 3,360 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| Exponential decay, one phase, d1 (family) | 1 | 100 | 0 |
+| Exponential decay, one phase, d2 | 3 | 180 | 0 |
+| Exponential decay, one phase, integral | 1 | 60 | 0 |
+| Exponential decay, one phase, integral (family) | 1 | 100 | 0 |
+| Exponential decay, one phase, none (family) | 1 | 60 | 0 |
+| Gaussian peak, d1 (family) | 1 | 140 | 0 |
+| Gaussian peak, d2 (family) | 1 | 140 | 0 |
+| Gaussian peak, integral | 2 | 120 | 0 |
+| Gaussian peak, integral (family) | 1 | 140 | 0 |
+| Gaussian peak, none | 1 | 40 | 0 |
+| Gaussian peak, none (family) | 1 | 80 | 0 |
+| Lorentzian peak, d1 | 1 | 60 | 0 |
+| Lorentzian peak, d1 (family) | 1 | 100 | 0 |
+| Lorentzian peak, d2 (family) | 1 | 100 | 0 |
+| Lorentzian peak, integral | 1 | 60 | 0 |
+| Lorentzian peak, none | 1 | 40 | 0 |
+| Michaelis-Menten, d1 | 1 | 60 | 0 |
+| Michaelis-Menten, d2 | 1 | 60 | 0 |
+| Michaelis-Menten, d2 (family) | 2 | 200 | 0 |
+| Michaelis-Menten, integral (family) | 1 | 100 | 0 |
+| Michaelis-Menten, none (family) | 1 | 60 | 0 |
+| Polynomial, degree 2, d1 (family) | 2 | 200 | 0 |
+| Polynomial, degree 2, d2 | 1 | 60 | 0 |
+| Polynomial, degree 2, integral | 2 | 120 | 0 |
+| Polynomial, degree 2, none | 1 | 40 | 0 |
+| Polynomial, degree 2, none (family) | 1 | 60 | 0 |
+| Sine wave, d1 | 2 | 120 | 0 |
+| Sine wave, d2 (family) | 1 | 100 | 0 |
+| Sine wave, integral | 1 | 60 | 0 |
+| Sine wave, none (family) | 2 | 120 | 0 |
+| custom, d1 (family) | 1 | 100 | 0 |
+| custom, d2 | 1 | 60 | 0 |
+| custom, integral (family) | 2 | 200 | 0 |
+| custom, none (family) | 2 | 120 | 0 |
+
+</details>
+
+<details>
+<summary><b>Thin Out Rows</b> (<code>prune</code>): 22 scripts, 403 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| average every 2 | 4 | 63 | 0 |
+| average every 3 | 3 | 31 | 0 |
+| average every 4 | 4 | 40 | 0 |
+| range (both) | 3 | 53 | 0 |
+| range (max) | 3 | 97 | 0 |
+| range (min) | 3 | 63 | 0 |
+| range (none) | 2 | 56 | 0 |
+
+</details>
+
+<details>
+<summary><b>Multiple P Values (FDR)</b> (<code>pstack</code>): 33 scripts, 689 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| bonferroni | 4 | 57 | 0 |
+| fdr_bh | 4 | 85 | 0 |
+| fdr_bky | 4 | 117 | 0 |
+| fdr_by | 4 | 97 | 0 |
+| hochberg | 4 | 103 | 0 |
+| holm | 4 | 68 | 0 |
+| holm_sidak | 5 | 101 | 0 |
+| sidak | 4 | 61 | 0 |
+
+</details>
+
+<details>
+<summary><b>ROC Curve</b> (<code>roc</code>): 60 scripts, 4,383 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| score CI, exact intervals | 15 | 1,105 | 0 |
+| score CI, wilson intervals | 15 | 1,125 | 0 |
+| wald CI, exact intervals | 16 | 1,164 | 0 |
+| wald CI, wilson intervals | 14 | 989 | 0 |
+
+</details>
+
+<details>
+<summary><b>Per-Row Summary</b> (<code>row_stats</code>): 33 scripts, 683 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| entire row | 33 | 683 | 0 |
+
+</details>
+
+<details>
+<summary><b>Filter Rows and Compute Variables</b> (<code>select_transform</code>): 22 scripts, 1,096 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| filter Age > 200, 0 new, all variables | 1 | 4 | 0 |
+| filter Age > 200, 1 new, all variables | 1 | 4 | 0 |
+| filter Age > 200, 1 new, some variables | 2 | 8 | 0 |
+| filter Age > 200, 2 new, all variables | 1 | 4 | 0 |
+| filter Age > 40 AND Weight < 80, 1 new, all variables | 2 | 168 | 0 |
+| filter Age > 40 AND Weight < 80, 1 new, some variables | 1 | 36 | 0 |
+| filter Age > 40 AND Weight < 80, 2 new, some variables | 1 | 114 | 0 |
+| filter Age > 45, 0 new, all variables | 1 | 67 | 0 |
+| filter Age > 45, 1 new, all variables | 1 | 12 | 0 |
+| filter Age > 45, 1 new, some variables | 1 | 48 | 0 |
+| filter Body_mass < 25, 1 new, all variables | 1 | 20 | 0 |
+| filter Body_mass < 25, 1 new, some variables | 2 | 104 | 0 |
+| filter Body_mass < 25, 2 new, all variables | 1 | 4 | 0 |
+| filter Dose >= 2 OR Treated == 1, 1 new, all variables | 2 | 64 | 0 |
+| filter Dose >= 2 OR Treated == 1, 1 new, some variables | 1 | 64 | 0 |
+| filter none, 0 new, some variables | 1 | 7 | 0 |
+| filter none, 1 new, all variables | 2 | 368 | 0 |
+
+</details>
+
+<details>
+<summary><b>Random Groups</b> (<code>sim_column</code>): 22 scripts, 199 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| cauchy | 4 | 34 | 0 |
+| double | 2 | 17 | 0 |
+| gaussian | 5 | 41 | 0 |
+| none | 2 | 32 | 0 |
+| poisson | 3 | 24 | 0 |
+| relative | 3 | 27 | 0 |
+| t | 3 | 24 | 0 |
+
+</details>
+
+<details>
+<summary><b>Random 2×2 Table</b> (<code>sim_contingency</code>): 22 scripts, 102 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| case_control | 5 | 25 | 0 |
+| cross_sectional | 8 | 32 | 0 |
+| prospective | 9 | 45 | 0 |
+
+</details>
+
+<details>
+<summary><b>Random XY Data</b> (<code>sim_xy</code>): 22 scripts, 310 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| Exponential decay, one phase, cauchy | 1 | 13 | 0 |
+| Exponential decay, one phase, double | 1 | 13 | 0 |
+| Exponential decay, one phase, gaussian | 1 | 13 | 0 |
+| Exponential decay, one phase, none | 1 | 25 | 0 |
+| Exponential decay, one phase, poisson | 1 | 13 | 0 |
+| Exponential decay, one phase, relative | 2 | 26 | 0 |
+| Exponential decay, one phase, t | 2 | 26 | 0 |
+| Michaelis-Menten, cauchy | 3 | 39 | 0 |
+| Michaelis-Menten, double | 4 | 52 | 0 |
+| Michaelis-Menten, gaussian | 1 | 13 | 0 |
+| Michaelis-Menten, none | 1 | 25 | 0 |
+| Michaelis-Menten, poisson | 1 | 13 | 0 |
+| Michaelis-Menten, relative | 2 | 26 | 0 |
+| Michaelis-Menten, t | 1 | 13 | 0 |
+
+</details>
+
+<details>
+<summary><b>Curve Smoothing, Derivative and Integral</b> (<code>smooth</code>): 49 scripts, 1,325 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| d1, 0 neighbors, degree 2 | 1 | 4 | 0 |
+| d1, 2 neighbors, degree 0 | 1 | 69 | 0 |
+| d1, 2 neighbors, degree 0, smoothed first | 1 | 15 | 0 |
+| d1, 2 neighbors, degree 2 | 1 | 45 | 0 |
+| d1, 2 neighbors, degree 2, smoothed first | 1 | 21 | 0 |
+| d1, 2 neighbors, degree 4, smoothed first | 1 | 72 | 0 |
+| d1, 2 neighbors, degree 6 | 1 | 24 | 0 |
+| d1, 3 neighbors, degree 2 | 1 | 60 | 0 |
+| d1, 5 neighbors, degree 4, smoothed first | 1 | 33 | 0 |
+| d1, 5 neighbors, degree 6 | 1 | 34 | 0 |
+| d1, 5 neighbors, degree 6, smoothed first | 1 | 10 | 0 |
+| d2, 0 neighbors, degree 0, smoothed first | 1 | 60 | 0 |
+| d2, 1 neighbors, degree 0 | 1 | 26 | 0 |
+| d2, 1 neighbors, degree 2 | 1 | 40 | 0 |
+| d2, 2 neighbors, degree 0 | 1 | 12 | 0 |
+| d2, 2 neighbors, degree 4 | 1 | 16 | 0 |
+| d2, 2 neighbors, degree 4, smoothed first | 1 | 24 | 0 |
+| d2, 2 neighbors, degree 6, smoothed first | 1 | 18 | 0 |
+| d2, 3 neighbors, degree 2 | 1 | 9 | 0 |
+| d2, 3 neighbors, degree 4 | 1 | 1 | 0 |
+| d2, 3 neighbors, degree 4, smoothed first | 1 | 30 | 0 |
+| d2, 3 neighbors, degree 6, smoothed first | 1 | 18 | 0 |
+| d2, 5 neighbors, degree 2, smoothed first | 1 | 18 | 0 |
+| integral, 0 neighbors, degree 2, smoothed first | 1 | 21 | 0 |
+| integral, 0 neighbors, degree 4, smoothed first | 1 | 42 | 0 |
+| integral, 1 neighbors, degree 0 | 1 | 24 | 0 |
+| integral, 1 neighbors, degree 2, smoothed first | 1 | 6 | 0 |
+| integral, 1 neighbors, degree 6 | 2 | 57 | 0 |
+| integral, 2 neighbors, degree 2, smoothed first | 1 | 9 | 0 |
+| integral, 2 neighbors, degree 4, smoothed first | 1 | 16 | 0 |
+| integral, 2 neighbors, degree 6, smoothed first | 1 | 2 | 0 |
+| integral, 3 neighbors, degree 0 | 1 | 38 | 0 |
+| integral, 5 neighbors, degree 2 | 1 | 54 | 0 |
+| smooth, 0 neighbors, degree 0 | 1 | 24 | 0 |
+| smooth, 0 neighbors, degree 2 | 2 | 70 | 0 |
+| smooth, 0 neighbors, degree 4 | 1 | 48 | 0 |
+| smooth, 0 neighbors, degree 6 | 1 | 2 | 0 |
+| smooth, 1 neighbors, degree 4 | 1 | 11 | 0 |
+| smooth, 2 neighbors, degree 0 | 1 | 2 | 0 |
+| smooth, 2 neighbors, degree 2 | 2 | 53 | 0 |
+| smooth, 3 neighbors, degree 2 | 2 | 67 | 0 |
+| smooth, 5 neighbors, degree 0 | 1 | 6 | 0 |
+| smooth, 5 neighbors, degree 2 | 1 | 36 | 0 |
+| smooth, 5 neighbors, degree 4 | 1 | 33 | 0 |
+| smooth, 5 neighbors, degree 6 | 1 | 45 | 0 |
+
+</details>
+
+<details>
+<summary><b>Smoothing Curve (Spline, LOWESS)</b> (<code>spline</code>): 43 scripts, 2,635 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| akima | 9 | 552 | 0 |
+| cubic | 10 | 600 | 0 |
+| lowess | 8 | 528 | 0 |
+| segments | 8 | 502 | 0 |
+| smoothing | 8 | 453 | 0 |
+
+</details>
+
+<details>
+<summary><b>Survival Curves (Kaplan-Meier)</b> (<code>survival</code>): 110 scripts, 4,387 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| 3 curves | 14 | 622 | 0 |
+| 3 curves + pairwise | 11 | 542 | 0 |
+| 4 curves | 19 | 1,066 | 0 |
+| 4 curves + pairwise | 13 | 848 | 0 |
+| one curve | 23 | 224 | 0 |
+| two curves | 30 | 1,085 | 0 |
+
+</details>
+
+<details>
+<summary><b>Transform</b> (<code>transform</code>): 65 scripts, 1,752 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| column, Y abs, X none | 1 | 16 | 0 |
+| column, Y probit, X sqrt | 1 | 12 | 0 |
+| column, Y rank, X user | 1 | 12 | 0 |
+| column, Y round_k, X ln | 1 | 8 | 0 |
+| column, Y sin, X none | 1 | 8 | 0 |
+| column, Y user, X user | 1 | 35 | 0 |
+| column, Y y_div_k, X inv | 1 | 5 | 0 |
+| column, Y y_minus_k, X log | 1 | 32 | 0 |
+| column, eadie_hofstee | 1 | 29 | 0 |
+| column, hanes_woolf | 1 | 10 | 0 |
+| column, hill | 2 | 34 | 0 |
+| column, lineweaver_burk | 1 | 20 | 0 |
+| column, log_log | 2 | 22 | 0 |
+| column, mean_sd, lineweaver_burk | 1 | 32 | 0 |
+| column, scatchard | 1 | 11 | 0 |
+| grouped, Y log2, X ln | 1 | 6 | 0 |
+| grouped, Y neglog, X ln | 1 | 5 | 0 |
+| grouped, Y tan, X ln | 1 | 20 | 0 |
+| grouped, Y y_minus_x, X none | 1 | 10 | 0 |
+| grouped, Y y_times_x, X log | 1 | 8 | 0 |
+| grouped, Y zscore, X sqrt | 1 | 20 | 0 |
+| grouped, eadie_hofstee | 1 | 4 | 0 |
+| grouped, log_log | 1 | 4 | 0 |
+| grouped, mean_sd_n, Y logit, X x_k | 1 | 29 | 0 |
+| grouped, mean_sem_n, lineweaver_burk | 1 | 62 | 0 |
+| grouped, replicates, Y k_minus_y, X x_plus_k | 1 | 20 | 0 |
+| grouped, replicates, Y y_minus_k, X x_k | 1 | 6 | 0 |
+| grouped, replicates, hanes_woolf | 3 | 58 | 0 |
+| grouped, replicates, hill | 2 | 42 | 0 |
+| grouped, replicates, log_log | 1 | 35 | 0 |
+| grouped, replicates, scatchard | 1 | 4 | 0 |
+| xy, Y exp, X inv | 1 | 14 | 0 |
+| xy, Y k_div_y, X none | 1 | 30 | 0 |
+| xy, Y k_div_y, X user | 1 | 30 | 0 |
+| xy, Y y2, X none | 1 | 22 | 0 |
+| xy, Y zscore, X x_k | 1 | 10 | 0 |
+| xy, eadie_hofstee | 2 | 73 | 0 |
+| xy, hanes_woolf | 1 | 4 | 0 |
+| xy, hill | 2 | 64 | 0 |
+| xy, log_log | 1 | 11 | 0 |
+| xy, mean_sd_n, Y user, X log | 1 | 112 | 0 |
+| xy, mean_sem, Y asin, X ln | 1 | 46 | 0 |
+| xy, mean_sem, log_log | 1 | 38 | 0 |
+| xy, replicates, Y k_minus_y, X inv | 1 | 51 | 0 |
+| xy, replicates, Y ln, X x_plus_k | 1 | 5 | 0 |
+| xy, replicates, Y logit, X log | 1 | 42 | 0 |
+| xy, replicates, Y sqrt, X user | 1 | 30 | 0 |
+| xy, replicates, Y y_pow_k, X none | 1 | 51 | 0 |
+| xy, replicates, eadie_hofstee | 1 | 114 | 0 |
+| xy, replicates, hanes_woolf | 2 | 44 | 0 |
+| xy, replicates, hill | 1 | 23 | 0 |
+| xy, replicates, lineweaver_burk | 2 | 63 | 0 |
+| xy, replicates, log_log | 1 | 65 | 0 |
+| xy, replicates, scatchard | 3 | 191 | 0 |
+
+</details>
+
+<details>
+<summary><b>Rescale X (Concentrations)</b> (<code>transform_conc</code>): 22 scripts, 431 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| divide then ln | 2 | 36 | 0 |
+| divide then log10 | 4 | 78 | 0 |
+| divide then log2 | 2 | 31 | 0 |
+| divide then none | 2 | 30 | 0 |
+| multiply then ln | 1 | 17 | 0 |
+| multiply then log10 | 3 | 74 | 0 |
+| multiply then log2 | 1 | 11 | 0 |
+| multiply then none | 1 | 36 | 0 |
+| none then ln | 1 | 25 | 0 |
+| none then log10 | 2 | 48 | 0 |
+| none then log2 | 2 | 34 | 0 |
+| none then none | 1 | 11 | 0 |
+
+</details>
+
+<details>
+<summary><b>Transpose Table</b> (<code>transpose</code>): 22 scripts, 295 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| column | 6 | 86 | 0 |
+| column, mean_sd | 1 | 12 | 0 |
+| grouped | 1 | 18 | 0 |
+| grouped, mean_cv_n | 1 | 16 | 0 |
+| grouped, replicates | 4 | 41 | 0 |
+| xy | 3 | 54 | 0 |
+| xy, mean_cv | 1 | 12 | 0 |
+| xy, mean_sem_n | 1 | 18 | 0 |
+| xy, replicates | 4 | 38 | 0 |
+
+</details>
+
+<details>
+<summary><b>Two-Group Comparisons</b> (<code>ttest</code>): 165 scripts, 2,455 values compared, 0 disagreements</summary>
+
+| Variant | Scripts run | Values compared | Disagreements |
+|---|---:|---:|---:|
+| Kolmogorov-Smirnov | 12 | 60 | 0 |
+| Mann-Whitney | 17 | 221 | 0 |
+| Welch | 14 | 300 | 0 |
+| Wilcoxon | 19 | 228 | 0 |
+| Wilcoxon (Pratt) | 11 | 132 | 0 |
+| lognormal Welch | 15 | 225 | 0 |
+| lognormal t | 8 | 120 | 0 |
+| paired t | 28 | 562 | 0 |
+| ratio paired t | 30 | 352 | 0 |
+| unpaired t | 11 | 255 | 0 |
+
+</details>
+

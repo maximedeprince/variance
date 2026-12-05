@@ -110,7 +110,7 @@ impl Session {
         Ok(())
     }
 
-    /// Renames the project file: saves it under `path` and deletes the previous file —
+    /// Renames the project file: saves it under `path` and deletes the previous file,
     /// unless both names designate the same file (same name with another case on Windows,
     /// a name given without its extension, a link).
     ///
@@ -419,7 +419,7 @@ impl Session {
                 SheetContent::Results(r) => {
                     for (i, tab) in r.book.iter().flat_map(|b| b.tabs.iter()).enumerate() {
                         items.push(OfficeItem::Table {
-                            title: format!("{title} — {}", tab.name),
+                            title: format!("{title} - {}", tab.name),
                             rows: embedded_cells(
                                 &self.project,
                                 id,
@@ -438,7 +438,7 @@ impl Session {
                     items.push(OfficeItem::Table { title: title.clone(), rows });
                     if !info.notes.trim().is_empty() {
                         items.push(OfficeItem::Notes {
-                            title: format!("{title} — Notes"),
+                            title: format!("{title} - Notes"),
                             text: info.notes.clone(),
                             format: info.format.clone(),
                         });

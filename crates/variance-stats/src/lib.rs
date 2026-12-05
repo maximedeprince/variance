@@ -4,11 +4,11 @@
 //!
 //! The crate is organised in layers:
 //!
-//! * **numerics** — special functions ([`special`]), quadrature ([`quad`]), dense linear
+//! * **numerics**: special functions ([`special`]), quadrature ([`quad`]), dense linear
 //!   algebra ([`linalg`]) and a reproducible random generator ([`random`]);
-//! * **distributions** — continuous and discrete laws ([`dist`]) plus the multivariate
+//! * **distributions**: continuous and discrete laws ([`dist`]) plus the multivariate
 //!   distributions needed by multiple-comparison procedures ([`range`]);
-//! * **procedures** — descriptive statistics, hypothesis tests, regression, survival,
+//! * **procedures**: descriptive statistics, hypothesis tests, regression, survival,
 //!   multivariate methods, smoothing…
 //!
 //! Every procedure takes plain slices and returns plain result structures; there is no

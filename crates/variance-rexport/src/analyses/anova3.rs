@@ -133,8 +133,8 @@ fn emit_mixed(
 ) {
     s.package("lme4");
     s.section(
-        "ANOVA à trois facteurs — modèle mixte (REML)",
-        "Three-way ANOVA — mixed model (REML)",
+        "ANOVA à trois facteurs - modèle mixte (REML)",
+        "Three-way ANOVA - mixed model (REML)",
     );
     s.note(
         "Plan apparié : un sujet est défini par la sous-colonne au sein des facteurs non \

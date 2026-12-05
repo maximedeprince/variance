@@ -27,8 +27,8 @@ fn emit_contingency_test<'c>(ctx: &'c Ctx<'_>, s: &mut Script, test: &str) -> &'
             ));
             s.check("P value", "results$p", cell(find(main, "P value"), 0));
             ctx.tr(
-                "Table de contingence — test exact de Fisher",
-                "Contingency table — Fisher's exact test",
+                "Table de contingence - test exact de Fisher",
+                "Contingency table - Fisher's exact test",
             )
         }
         "trend" => {
@@ -51,8 +51,8 @@ results$p <- test$p.value",
             s.check("Chi-square", "results$chi2", cell(find(main, "Chi-square"), 0));
             s.check("P value", "results$p", cell(find(main, "P value"), 0));
             ctx.tr(
-                "Table de contingence — test du χ² de tendance",
-                "Contingency table — chi-square test for trend",
+                "Table de contingence - test du χ² de tendance",
+                "Contingency table - chi-square test for trend",
             )
         }
         _ => {
@@ -97,11 +97,11 @@ print(expected)",
             }
             if yates {
                 ctx.tr(
-                    "Table de contingence — χ² avec la correction de Yates",
-                    "Contingency table — chi-square with Yates' correction",
+                    "Table de contingence - χ² avec la correction de Yates",
+                    "Contingency table - chi-square with Yates' correction",
                 )
             } else {
-                ctx.tr("Table de contingence — test du χ²", "Contingency table — chi-square test")
+                ctx.tr("Table de contingence - test du χ²", "Contingency table - chi-square test")
             }
         }
     }

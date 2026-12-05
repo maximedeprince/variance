@@ -7,7 +7,7 @@
 <h1 align="center">Variance</h1>
 
 <p align="center">
-  <b>Native biostatistics, curve fitting, and publication-grade scientific graphing — written in pure Rust.</b><br>
+  <b>Native biostatistics, curve fitting, and publication-grade scientific graphing, written in pure Rust.</b><br>
   Enter data, run validated statistical analyses, and export crisp figures: tables, analyses,
   graphs, and page layouts stay linked and recompute together.
 </p>
@@ -17,31 +17,34 @@
   <img src="https://img.shields.io/badge/Rust-1.89%2B-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust 1.89+">
   <img src="https://img.shields.io/badge/unsafe-forbidden-16A34A?style=flat-square" alt="unsafe forbidden">
   <a href="validation/REPORT.md"><img src="https://img.shields.io/badge/validated%20vs%20R-100%25%20(60%2C062)-059669?style=flat-square&logo=r&logoColor=white" alt="Validated against R"></a>
+  <a href="validation/PYTHON_REPORT.md"><img src="https://img.shields.io/badge/verified%20vs%20Python-100%25%20(49%2F49%20%C2%B7%202%2C704%20scripts)-0284C7?style=flat-square&logo=python&logoColor=white" alt="Verified against Python (NumPy/SciPy)"></a>
+  <a href="https://doi.org/10.5281/zenodo.24693963"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fzenodo.org%2Fapi%2Frecords%2F24693963&query=%24.doi&label=DOI&color=1682D4&style=flat-square&logo=zenodo&logoColor=white" alt="Zenodo DOI (latest release)"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-2563EB?style=flat-square" alt="PRs welcome"></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/maximedeprince/variance/releases/latest"><b>Download</b></a> ·
   <a href="docs/guide/en/00-index.md"><b>User Guide</b></a> ·
-  <a href="validation/REPORT.md"><b>Validation Report</b></a> ·
+  <a href="validation/REPORT.md"><b>Validation Report (R)</b></a> ·
+  <a href="validation/PYTHON_REPORT.md"><b>Python Verification Report</b></a> ·
   <a href="ARCHITECTURE.md"><b>Architecture</b></a> ·
   <a href="CONTRIBUTING.md"><b>Contributing</b></a> ·
   <a href="https://github.com/maximedeprince/variance/issues"><b>Issues</b></a>
 </p>
 
 <p align="center">
-  <img src="docs/images/readme/demo.gif" alt="Variance walkthrough: Start window with Prism/Excel import, structured scientific tables with live Inspector, nonlinear curve fitting, One-Way ANOVA results, 1-click Check in R verification, four-panel publication layout, and dark mode">
+  <img src="docs/images/readme/demo.gif" alt="Variance walkthrough: Start window with Prism/Excel import, structured scientific tables with live Inspector, nonlinear curve fitting, One-Way ANOVA results, 1-click Check in Python verification, raincloud plot, four-panel publication layout, then the French interface in dark mode">
 </p>
 
-<p align="center"><sub>A 15-second tour of the built-in demonstration project (<b>Help › Open the Demo Project</b>): structured tables, nonlinear curve fitting, statistical results with 1-click R verification, multi-panel layouts, and dark mode.</sub></p>
+<p align="center"><sub>A 21-second tour of the built-in demonstration project (<b>Help › Open the Demo Project</b>): structured tables, nonlinear curve fitting, statistical results checked in R or Python in 1 click, raincloud plots, multi-panel layouts, and the French interface in dark mode.</sub></p>
 
-| **8** | **49** | **104** | **46** | **19** | **0** |
+| **8** | **49** | **104** | **48** | **19** | **0** |
 |:-:|:-:|:-:|:-:|:-:|:-:|
 | specialized table types | statistical analyses | built-in equations | graph types | bilingual guide chapters (EN / FR) | discrepancies vs R over 60,062 comparisons |
 
 <p align="center">
   <a href="#features">Features</a> ·
-  <a href="#verify-any-result-in-r">Check in R</a> ·
+  <a href="#verify-any-result-in-r-or-python">Check in R &amp; Python</a> ·
   <a href="#validated-against-r">Validated against R</a> ·
   <a href="#installation--quick-start">Quick Start</a> ·
   <a href="#command-line-interface">CLI</a> ·
@@ -54,10 +57,11 @@
 ---
 
 > [!TIP]
-> **Want to explore right away?** Download the standalone Windows executable from
-> [**Releases**](https://github.com/maximedeprince/variance/releases/latest) (no installer or
-> runtime required) and open **Help › Open the Demo Project** to inspect every table type,
-> statistical test, curve fit, annotated figure, and page layout.
+> **Want to explore right away?** Download a prebuilt package for **Windows** (`.exe`/`.zip`),
+> **macOS** (Apple Silicon & Intel `.dmg`), or **Linux** (`x64` `.tar.gz`) from
+> [**Releases**](https://github.com/maximedeprince/variance/releases/latest) and open
+> **Help › Open the Demo Project** to inspect every table type, statistical test, curve fit,
+> annotated figure, and page layout.
 
 ## Features
 
@@ -81,11 +85,13 @@ re-entering data.
 - **Flexible import & drag-and-drop:** CSV, TXT, single or multi-worksheet Excel/ODS
   (`.xlsx`, `.xls`, `.xlsb`, `.ods`), and XML exchange files (`.xml`, `.pzfx`) with live
   preview, filters, unstacking, optional live links, and drag-and-drop onto the window.
-- **Prism data import:** Open or drag-and-drop a `.prism`, `.prismt`, or `.pzfx` file (or import
-  only selected tables via **File › Import Data…** / **File › Add Sheets from a File…**) to bring
+- **Prism import:** Open or drag-and-drop a `.prism`, `.prismt`, or `.pzfx` file (or import
+  only selected sheets via **File › Import Data…** / **File › Add Sheets from a File…**) to bring
   data tables (including replicate subcolumns, subcolumn titles, dates, elapsed times, exclusions,
-  and categorical levels) and info sheets (notes and constants) into Variance. An import summary
-  explains what transferred, links to the built-in Prism transition guide, and offers opt-in
+  and categorical levels), info sheets (notes and constants), and (for `.prism`/`.prismt`
+  archives) best-effort linked graph sheets (graph type, titles, orientation, legend, and axis
+  titles/scales/ranges) into Variance. An import summary explains what transferred (and reports
+  any skipped tables or graphs), links to the built-in Prism transition guide, and offers opt-in
   **Create Graphs…** with per-table graph suggestions.
 
 ### Publication-Ready Graphs
@@ -120,10 +126,15 @@ analyses change, and regressions overlay their fitted curves and confidence band
   </tr>
 </table>
 
-- **46 graph types** across all 8 table families: XY (scatter, lines, areas, bars, individual
-  replicates), one-factor (scatter, bars, box-and-whisker, violin, before-after, estimation plots),
+- **48 graph types** across all 8 table families: XY (scatter, lines, areas, bars, individual
+  replicates), one-factor & nested (native **SuperPlot** for biological/technical replicates,
+  **Raincloud plot**, scatter, bars, box-and-whisker, violin, before-after, estimation plots),
   two-factor (grouped/stacked/separated bars, heat maps, forest plots), survival, parts of a whole,
   and multivariable (bubble plots, heat maps, dendrograms).
+- **9 scientific journal figure presets:** apply column widths, plot dimensions, and publication
+  typography for *Nature* (89 / 183 mm), *Science* (55 / 120 mm), *Cell* (85 / 174 mm), *PNAS*
+  (87 / 178 mm), and *PLOS* (190.5 mm) in one click from **Format Axes**, the **Inspector**, or
+  **Page Size…**.
 - **Analysis-driven annotations:** mouse-draggable pairwise significance brackets (asterisks or
   P values), compact letter displays, survival number-at-risk tables, plus logarithmic,
   probability, and broken axes.
@@ -142,9 +153,12 @@ analyses change, and regressions overlay their fitted curves and confidence band
 
 Start an analysis from any data table (**Analyze**) to create a linked results sheet. Edit a
 single input cell and every downstream analysis, curve, significance bracket, and layout updates
-automatically. Output tables can be graphed or chained into further analyses.
+automatically. Output tables can be graphed or chained into further analyses. Every results sheet
+also includes **Copy Methods**, which generates a manuscript-ready *Statistical Analysis*
+paragraph citing the exact test, model options, confidence level, and Variance version across all
+49 analyses.
 
-![One-Way ANOVA results sheet showing F, P, R², Brown-Forsythe and Bartlett tests, tabs for multiple comparisons, compact letters, residuals, narrative results, and the Check in R button](docs/images/readme/resultats-anova.png)
+![One-Way ANOVA results sheet showing F, P, R², Brown-Forsythe and Bartlett tests, tabs for multiple comparisons, compact letters, residuals, narrative results, and the Copy Methods, Check in R and Check in Python buttons](docs/images/readme/resultats-anova.png)
 
 | Family | Included analyses |
 |---|---|
@@ -180,23 +194,25 @@ automatically. Output tables can be graphed or chained into further analyses.
   asymptotic and profile-likelihood confidence intervals, confidence/prediction bands, AICc and
   extra sum-of-squares F model comparison, and unknown interpolation.
 
-### Verify Any Result in R
+### Verify Any Result in R or Python
+
+#### Check in R (all 49 analyses)
 
 Every supported results sheet includes a **Check in R…** button that opens an interactive
 verification dialog with three workflows:
 
-- **Run in R now** — detects your local R installation (`PATH`, `VARIANCE_RSCRIPT`, or standard
+- **Run in R now**: detects your local R installation (`PATH`, `VARIANCE_RSCRIPT`, or standard
   Windows/macOS/Linux folders), runs the independent R script in the background, and displays the
   side-by-side comparison table and agreement verdict right inside Variance.
-- **Open in R / RStudio** — writes the commented `.R` script and companion `.csv` data to a
+- **Open in R / RStudio**: writes the commented `.R` script and companion `.csv` data to a
   temporary folder and opens the script directly in your default R editor.
-- **Save script & data…** — exports the commented R script (English or French) and exact analyzed
+- **Save script & data…**: exports the commented R script (English or French) and exact analyzed
   `.csv` data to a folder of your choice for archiving or publication supplementary materials.
 
 Scripts use English by default. Set **Script language** in the dialog to change it. The script
 prints `sessionInfo()` after the comparison to record the R and package versions used.
 
-![Results sheet toolbar highlighting the Check in R button](docs/images/readme/check-in-r.png)
+![Results sheet toolbar with the Copy Methods, Check in R and Check in Python buttons](docs/images/readme/check-in-r.png)
 
 ```text
 Comparison with Variance
@@ -208,19 +224,44 @@ Comparison with Variance
  Between groups: SS                        1285.528     1285.528     yes
  Brown-Forsythe test: P value              0.4604015    0.4604015    yes
  Bartlett's statistic (corrected)          2.589494     2.589494     yes
- Control vs. Treated A — CI, lower limit   -10.23395    -10.23395    yes
+ Control vs. Treated A - CI, lower limit   -10.23395    -10.23395    yes
  …
 
 R and Variance agree on all compared values (42 values).
 ```
 
-**All 49 analyses in Variance are covered** — including descriptive statistics, two-group and
+**All 49 analyses in Variance are covered**, including descriptive statistics, two-group and
 one-sample tests, one-/two-/three-way ANOVA (ordinary, repeated measures, REML mixed-effects models
 with random slopes and AR(1)/diagonal/unstructured covariance structures via `lme4`/`nlme`,
 Kruskal-Wallis, Friedman, and multiple comparisons), correlation, simple and multiple linear,
 Deming, logistic, Poisson, Cox, and nonlinear regression, standard-curve interpolation, splines &
 LOWESS, ROC curves, Bland-Altman, contingency & McNemar, Kaplan-Meier survival, PCA, hierarchical
 & k-means clustering, data transforms/reshaping, and simulations.
+
+#### Check in Python (`NumPy` / `SciPy`, all 49 analyses)
+
+Every results sheet across **all 49 analyses** also offers **Check in Python…**
+(`variance-pyexport`), with the same three workflows (**Run in Python now**, **Open in editor**,
+**Save script & data…**), localized EN/FR comments, automatic Python / `NumPy` / `SciPy` version
+reporting, and side-by-side verification against Variance's computed values, spanning descriptive
+statistics, normality, outliers, group comparisons, one-/two-/three-way ANOVA (including matched
+REML three-way and nested REML), correlation, simple/multiple linear, Poisson, Deming, logistic,
+Cox (Efron/Breslow & Schoenfeld PH), nonlinear regression and standard-curve interpolation,
+splines & LOWESS, function plotting, ROC, Bland-Altman, contingency & McNemar, Kaplan-Meier
+survival, PCA, hierarchical & *k*-means clustering, data transforms/reshaping, and simulations.
+
+Specialized options that pure `NumPy`/`SciPy` cannot faithfully match without extra packages (such
+as the REML mixed-effects model of one-way repeated measures, two-way repeated-measures ANOVA,
+data entered as mean, SD and N, or the robust, Poisson, 1/SD²-weighted and ROUT options of
+nonlinear regression) report a clear message directing you to **Check
+in R…**.
+
+Exported Python scripts are verified independently by their own test suite and CI workflow
+([**Verification against Python**](.github/workflows/python-verification.yml)): **2,704** executed
+scripts across all 49 analyses (English & French, decimal point & decimal comma), **89,267**
+quantities compared, **0 discrepancies** (see
+[`validation/PYTHON_REPORT.md`](validation/PYTHON_REPORT.md) and pinned versions in
+[`validation/python/requirements.txt`](validation/python/requirements.txt)).
 
 ### Built-In Bilingual Guide (English & French)
 
@@ -236,15 +277,16 @@ LOWESS, ROC curves, Bland-Altman, contingency & McNemar, Kaplan-Meier survival, 
 </table>
 
 Press **F1** (**Help › User Guide**) anytime to open the embedded guide (~16 hours of reading
-across 6 User Guide chapters and 12 Statistics Tutorial chapters) documenting assumptions, exact
-formulas, degrees of freedom, worked examples, and common pitfalls — compiled directly into the
+across 7 User Guide chapters and 12 Statistics Tutorial chapters) documenting assumptions, exact
+formulas, degrees of freedom, worked examples, and common pitfalls, compiled directly into the
 binary with accent- and case-insensitive search.
 
-### Layouts, Rich-Text Notes, Exports & Native Themes
+### Layouts, Rich-Text Notes, Exports, Bilingual UI & Productivity
 
 - **Page layouts:** arrange multiple graphs, empty placeholders, frozen snapshots or live linked
   graphs with explicit scale, crop margins, and free rotation, embedded tables, raster or vector
-  images, and rich-text annotations on a printable page by dragging or using **Arrange Graphs…**.
+  images, and rich-text annotations on a printable page by dragging or using **Arrange Graphs…**;
+  apply any of the **9 journal figure presets** directly from **Page Size…** or the **Inspector**.
 - **Info & notes sheets:** reusable project constants, rich-text formatting (bold, italic,
   underline, superscript/subscript, colors, indents, tab stops), and clickable web links.
 - **Deterministic exports:** PDF, SVG, EPS, EMF, WMF (vector); PNG, JPEG, TIFF (RGB or LZW CMYK),
@@ -254,8 +296,13 @@ binary with accent- and case-insensitive search.
   and file exports share the exact same `DisplayList` and PDF font metrics.
 - **Native project format:** atomic zip + JSON `.var` projects and `.vart` templates, automatic
   crash-recovery backups, multi-level coalesced undo/redo, and sheet locking.
-- **Light & dark themes:** instant toggle in the top-right corner or **View › Theme** (graphs
-  stay paper-white like print).
+- **Live bilingual interface (EN / FR) & themes:** automatic OS language detection (French on
+  French systems, English otherwise) with instant, zero-restart switching via **View › Language**,
+  **Preferences › View**, or the Command Palette; instant light/dark theme toggle (graphs stay
+  paper-white like print).
+- **Command Palette & opt-in updates:** press **Ctrl+K** (**⌘K** on macOS) to fuzzy-search sheets,
+  commands, compatible analyses, language, and theme from the keyboard; **Help › Check for
+  Updates…** checks GitHub Releases strictly on demand (zero automatic background connections).
 
 ![Four-graph layout in dark mode](docs/images/readme/theme-sombre.png)
 
@@ -300,17 +347,29 @@ for methodology, tolerances, and full per-analysis results.
 
 ## Installation & Quick Start
 
-### Windows Prebuilt Executable
+### Prebuilt Packages (Windows, macOS & Linux)
 
 Download the latest release from the
 [**GitHub Releases**](https://github.com/maximedeprince/variance/releases/latest) page:
 
-- `Variance-<version>-windows-x64.exe` — standalone desktop app (statically linked CRT, zero dependencies)
-- `Variance-<version>-windows-x64.zip` — desktop app + `variance-cli.exe` + third-party licenses
-- `SHA256SUMS.txt` — SHA-256 verification checksums
+| Platform | File | Contents |
+|---|---|---|
+| **Windows (x64)** | `Variance-<version>-windows-x64.exe` | Standalone desktop app (statically linked CRT, zero dependencies) |
+| **Windows (x64)** | `Variance-<version>-windows-x64.zip` | Desktop app + `variance-cli.exe` + third-party licenses |
+| **macOS (Apple Silicon)** | `Variance-<version>-macos-arm64.dmg` | `Variance.app` (with `variance-cli`) and third-party licenses |
+| **macOS (Intel)** | `Variance-<version>-macos-x64.dmg` | `Variance.app` (with `variance-cli`) and third-party licenses |
+| **Linux (x64)** | `Variance-<version>-linux-x64.tar.gz` | `variance`, `variance-cli`, `variance.desktop`, `install.sh`, and licenses |
+| **All platforms** | `SHA256SUMS.txt` | Verified SHA-256 checksums for every release file |
+
+- **macOS first launch:** The `.dmg` bundle is ad-hoc signed (not Apple-notarized). After dragging
+  `Variance.app` to `/Applications`, right-click `Variance.app` › **Open** on first launch (or run
+  `xattr -dr com.apple.quarantine /Applications/Variance.app`). Open projects via **File › Open…**
+  or drag-and-drop onto the Variance window.
+- **Linux desktop launcher:** Extract the archive and run `./install.sh` to install `variance` and
+  `variance-cli` into `~/.local/bin` along with the icon and desktop entry (`variance.desktop`).
 
 Between tagged releases, every push to `main` publishes fresh artifacts for 7 days under
-[**Actions › Windows build**](https://github.com/maximedeprince/variance/actions/workflows/windows.yml).
+[**Actions › Release builds**](https://github.com/maximedeprince/variance/actions/workflows/release.yml).
 
 ### Build from Source
 
@@ -338,6 +397,10 @@ cargo run --release -p variance
 # Headless screenshot capture (great for visual regression checks & docs):
 cargo run --release -p variance -- \
   --screenshot preview.png --demo --theme light --sheet "Graph:Three groups" --size 1440x900
+# Sharper figures: --zoom enlarges the interface as Ctrl+= does (here the 1440 x 900 layout
+# drawn at 1.5 pixels per point)
+cargo run --release -p variance -- \
+  --screenshot preview.png --demo --theme light --sheet "Graph:Three groups" --size 2160x1350 --zoom 1.5
 ```
 
 <p align="center">
@@ -374,7 +437,7 @@ variance-cli equations                            # print 104-equation library
 
 | # | English | Français |
 |---:|---|---|
-| — | [Guide home](docs/guide/en/00-index.md) | [Accueil du guide](docs/guide/fr/00-index.md) |
+| - | [Guide home](docs/guide/en/00-index.md) | [Accueil du guide](docs/guide/fr/00-index.md) |
 | **User Guide** | | |
 | 1 | [Getting started](docs/guide/en/01-getting-started.md) | [Premiers pas](docs/guide/fr/01-getting-started.md) |
 | 2 | [The interface](docs/guide/en/02-interface.md) | [L'interface](docs/guide/fr/02-interface.md) |
@@ -401,31 +464,33 @@ variance-cli equations                            # print 104-equation library
 
 Developer & validation references:
 
-- [**ARCHITECTURE.md**](ARCHITECTURE.md) — layered design, crate dependency graph, rendering pipeline, and extension guides
-- [**CONTRIBUTING.md**](CONTRIBUTING.md) — build setup, strict lint rules, coding conventions, and testing workflow
-- [**validation/README.md**](validation/README.md) · [**validation/REPORT.md**](validation/REPORT.md) · [**validation/DISCREPANCIES.md**](validation/DISCREPANCIES.md) — differential validation against R and NIST StRD
-- [**docs/STATUS.md**](docs/STATUS.md) — release status, architecture overview, scope, and known limitations
+- [**ARCHITECTURE.md**](ARCHITECTURE.md): layered design, crate dependency graph, rendering pipeline, and extension guides
+- [**CONTRIBUTING.md**](CONTRIBUTING.md): build setup, strict lint rules, coding conventions, and testing workflow
+- [**validation/README.md**](validation/README.md) · [**validation/REPORT.md**](validation/REPORT.md) · [**validation/DISCREPANCIES.md**](validation/DISCREPANCIES.md): differential validation against R and NIST StRD (all 49 analyses)
+- [**validation/PYTHON_REPORT.md**](validation/PYTHON_REPORT.md) · [**validation/python/requirements.txt**](validation/python/requirements.txt): independent Python (`NumPy` / `SciPy`) verification report for **Check in Python…** (all 49 analyses)
+- [**docs/STATUS.md**](docs/STATUS.md): release status, architecture overview, scope, and known limitations
 
 ---
 
 ## Architecture & Code Organization
 
-Variance is structured as a cleanly layered Cargo workspace of **12 single-responsibility crates**
+Variance is structured as a cleanly layered Cargo workspace of **13 single-responsibility crates**
 (every crate includes its own `README.md`; see [ARCHITECTURE.md](ARCHITECTURE.md) for full details):
 
 | Crate | Responsibility |
 |---|---|
 | [`variance-stats`](crates/variance-stats/README.md) | Pure numerical & statistical algorithms on `f64` slices (special functions, distributions, linear algebra, tests, regressions, mixed models, survival, clustering) |
-| [`variance-expr`](crates/variance-expr/README.md) | Equation language parser, compiler, and evaluator (explicit, implicit, and ODE models) |
-| [`variance-core`](crates/variance-core/README.md) | Serializable domain model (`Project`, `Sheet`, `DataTable`, `GraphSpec`, `LayoutSpec`, `InfoSheet`, `UndoStack`) |
-| [`variance-analysis`](crates/variance-analysis/README.md) | Declarative registry of 49 analyses, parameter schemas, narrative summaries, and 104-equation library |
-| [`variance-render`](crates/variance-render/README.md) | Pure `DisplayList` graph/layout/print engine + SVG, PDF, EPS, EMF, WMF, PNG, JPEG, TIFF, BMP, and PCX writers |
-| [`variance-io`](crates/variance-io/README.md) | Atomic `.var`/`.vart` zip archives, CSV/TXT/Excel/XML/PZFX/Prism data import, table export, and `.docx`/`.pptx` generation |
+| [`variance-expr`](crates/variance-expr/README.md) | Equation language parser, compiler, evaluator (explicit, implicit, and ODE models), and R/Python function generators |
+| [`variance-core`](crates/variance-core/README.md) | Serializable domain model (`Project`, `Sheet`, `DataTable`, `GraphSpec`, `LayoutSpec` with journal presets, `InfoSheet`, `UndoStack`) |
+| [`variance-analysis`](crates/variance-analysis/README.md) | Declarative registry of 49 analyses, parameter schemas, narrative summaries, `Copy Methods` generator, and 104-equation library |
+| [`variance-render`](crates/variance-render/README.md) | Pure `DisplayList` graph/layout/print engine (48 graph types) + SVG, PDF, EPS, EMF, WMF, PNG, JPEG, TIFF, BMP, and PCX writers |
+| [`variance-io`](crates/variance-io/README.md) | Atomic `.var`/`.vart` zip archives, CSV/TXT/Excel/ODS/XML/PZFX and `.prism`/`.prismt` (tables, info sheets, best-effort linked graphs) import, table export, and `.docx`/`.pptx` generation |
 | [`variance-script`](crates/variance-script/README.md) | Decoupled `.vrs` automation script parser and interpreter (`ScriptHost` trait) |
-| [`variance-rexport`](crates/variance-rexport/README.md) | CSV + localized, self-checking R verification script generator (`Check in R…`) |
-| [`variance-engine`](crates/variance-engine/README.md) | Application facade (`Session`): transactional undo/redo, dependency recalculation, family ops, demo project |
+| [`variance-rexport`](crates/variance-rexport/README.md) | CSV + localized, self-checking R verification script generator (`Check in R…`, all 49 analyses) |
+| [`variance-pyexport`](crates/variance-pyexport/README.md) | CSV + localized, self-checking Python (`NumPy` / `SciPy`) verification script generator (`Check in Python…`, all 49 analyses) |
+| [`variance-engine`](crates/variance-engine/README.md) | Application facade (`Session`): transactional undo/redo, dependency recalculation, family ops, demo project, multi-OS helpers |
 | [`variance-cli`](crates/variance-cli/README.md) | Headless batch command-line interface |
-| [`variance`](crates/variance/README.md) | Native `egui`/`eframe` desktop GUI (`commands/`, `dialogs/`, `views/`, `format/`, `inspector/`, `ribbon/`, `guide/`) |
+| [`variance`](crates/variance/README.md) | Native `egui`/`eframe` desktop GUI (`commands/`, `dialogs/`, `views/`, `format/`, `inspector/`, `ribbon/`, `i18n`, `guide/`) |
 | [`variance-validate`](crates/variance-validate/README.md) | Differential validation bench against R and NIST StRD certified datasets |
 
 ---
@@ -440,18 +505,36 @@ Variance is structured as a cleanly layered Cargo workspace of **12 single-respo
 ```bash
 cargo fmt --all -- --check                              # formatting (rustfmt.toml, width 100)
 cargo clippy --workspace --all-targets -- -D warnings   # clippy::all + clippy::pedantic, 0 warnings
-cargo test --workspace                                  # 330+ tests (unit, headless UI, 12,644 frozen R cases)
+cargo test --workspace                                  # 390+ tests (unit, headless UI, 12,644 frozen R cases)
 ```
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
-| [**CI**](.github/workflows/ci.yml) | push to `main`, PR, manual | `rustfmt`, `clippy --all-targets -D warnings`, full workspace test suite |
-| [**Windows build**](.github/workflows/windows.yml) | push to `main`, tag `vX.Y.Z`, manual | Static-CRT Windows x64 `.exe` + `.zip` + `SHA256SUMS.txt` + GitHub Release on tags |
+| [**CI**](.github/workflows/ci.yml) | push to `main`, PR, manual | `rustfmt`, `clippy --all-targets -D warnings`, full workspace test suite (Windows, macOS, Linux) |
+| [**Release builds**](.github/workflows/release.yml) | push to `main`, tag `vX.Y.Z`, manual | Windows x64 (`.exe`/`.zip`), macOS arm64/x64 (`.dmg`), Linux x64 (`.tar.gz`), `SHA256SUMS.txt`, and GitHub Release on tags |
 | [**Dependency audit**](.github/workflows/audit.yml) | manifest/lockfile changes, weekly, manual | `cargo-deny` (`deny.toml`): RustSec advisories, permissive licenses, crates.io provenance |
 | [**Workflow lint**](.github/workflows/actionlint.yml) | workflow edits | `actionlint` + `shellcheck` validation |
-| [**Validation against R**](.github/workflows/validation.yml) | push to `main`, weekly, manual | Live differential campaign comparing Variance against R 4.6.2 |
+| [**Validation against R**](.github/workflows/validation.yml) | push to `main`, weekly, manual | Live differential campaign comparing Variance against R 4.6.2 (49 analyses) |
+| [**Verification against Python**](.github/workflows/python-verification.yml) | push to `main`, PR, weekly, manual | Live verification of exported `NumPy` / `SciPy` scripts across all 49 analyses |
 
 ---
+
+## Citing Variance
+
+If you use Variance in a publication, you can cite it via the permanent Zenodo Concept DOI
+(**[10.5281/zenodo.24693963](https://doi.org/10.5281/zenodo.24693963)**, which always resolves to
+the latest release and lists the version-specific DOI of every archived release), or use GitHub's
+**Cite this repository** button powered by [`CITATION.cff`](CITATION.cff):
+
+```bibtex
+@software{deprince_variance,
+  author    = {Deprince, Maxime},
+  title     = {Variance},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24693963},
+  url       = {https://doi.org/10.5281/zenodo.24693963}
+}
+```
 
 ## Contributing
 

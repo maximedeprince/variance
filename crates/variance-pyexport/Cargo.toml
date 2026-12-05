@@ -1,0 +1,21 @@
+[package]
+name = "variance-pyexport"
+description = "Export of an analysis of Variance for Python (NumPy/SciPy): companion CSV and standalone commented .py script comparing results with Variance"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+variance-core.workspace = true
+variance-analysis.workspace = true
+variance-expr.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+variance-validate = { path = "../variance-validate" }
+
+[lints]
+workspace = true

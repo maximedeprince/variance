@@ -31,7 +31,24 @@ pub enum PaperName {
     Custom,
 }
 
+impl PaperName {
+    /// Display name.
+    pub fn label(self) -> &'static str {
+        match self {
+            PaperName::A4 => "A4",
+            PaperName::Letter => "Letter",
+            PaperName::Legal => "Legal",
+            PaperName::A3 => "A3",
+            PaperName::Custom => "Custom",
+        }
+    }
+}
+
 impl PageSize {
+    /// The standard paper sizes, in the order offered to the user.
+    pub const STANDARD: [PageSize; 4] =
+        [PageSize::A4, PageSize::LETTER, PageSize::LEGAL, PageSize::A3];
+
     /// A4 (595 × 842 pt).
     pub const A4: PageSize = PageSize { width: 595.0, height: 842.0, name: PaperName::A4 };
     /// Letter (612 × 792 pt).
@@ -40,6 +57,167 @@ impl PageSize {
     pub const LEGAL: PageSize = PageSize { width: 612.0, height: 1008.0, name: PaperName::Legal };
     /// A3 (842 × 1191 pt).
     pub const A3: PageSize = PageSize { width: 842.0, height: 1191.0, name: PaperName::A3 };
+
+    /// Creates a custom page size from dimensions in millimeters.
+    #[must_use]
+    pub fn from_mm(width_mm: f32, height_mm: f32) -> Self {
+        const PT_PER_MM: f32 = 72.0 / 25.4;
+        Self { width: width_mm * PT_PER_MM, height: height_mm * PT_PER_MM, name: PaperName::Custom }
+    }
+}
+
+/// Publication figure preset matching standard scientific journal column widths and typography.
+#[derive(Debug, Clone, Copy)]
+pub struct JournalPreset {
+    /// Display name shown in preset menus.
+    pub label: &'static str,
+    /// Layout page width in millimeters.
+    pub page_width_mm: f32,
+    /// Layout page height in millimeters.
+    pub page_height_mm: f32,
+    /// Recommended single-graph plot area width in points.
+    pub plot_width_pt: f32,
+    /// Recommended single-graph plot area height in points.
+    pub plot_height_pt: f32,
+    /// Axis tick label font size in points.
+    pub tick_font_pt: f32,
+    /// Axis title font size in points.
+    pub axis_title_pt: f32,
+    /// Graph title font size in points.
+    pub graph_title_pt: f32,
+    /// Axis stroke width in points.
+    pub axis_width_pt: f32,
+}
+
+impl JournalPreset {
+    /// Standard scientific journal figure presets (column width, plot size, and typography)
+    /// aligned with published author artwork guidelines:
+    /// - Nature: 89 mm single / 183 mm double column, 5–7 pt text.
+    /// - Science: 55 mm 1-col / 120 mm 2-col, 6–8 pt text.
+    /// - Cell: 85 mm single / 174 mm full width, 6–8 pt text.
+    /// - PNAS: 87 mm single / 178 mm double column, text of at least 6 pt (6–8 pt here).
+    /// - PLOS: 190.5 mm (7.5 in) maximum width, 8–12 pt text.
+    pub const ALL: &'static [JournalPreset] = &[
+        JournalPreset {
+            label: "Nature - Single column (89 mm)",
+            page_width_mm: 89.0,
+            page_height_mm: 75.0,
+            plot_width_pt: 182.0,
+            plot_height_pt: 134.0,
+            tick_font_pt: 6.0,
+            axis_title_pt: 7.0,
+            graph_title_pt: 7.0,
+            axis_width_pt: 0.75,
+        },
+        JournalPreset {
+            label: "Nature - Double column (183 mm)",
+            page_width_mm: 183.0,
+            page_height_mm: 135.0,
+            plot_width_pt: 405.0,
+            plot_height_pt: 230.0,
+            tick_font_pt: 6.5,
+            axis_title_pt: 7.0,
+            graph_title_pt: 7.0,
+            axis_width_pt: 0.75,
+        },
+        JournalPreset {
+            label: "Science - Single column (55 mm)",
+            page_width_mm: 55.0,
+            page_height_mm: 55.0,
+            plot_width_pt: 112.0,
+            plot_height_pt: 90.0,
+            tick_font_pt: 6.0,
+            axis_title_pt: 7.0,
+            graph_title_pt: 8.0,
+            axis_width_pt: 0.6,
+        },
+        JournalPreset {
+            label: "Science - 2-column (120 mm)",
+            page_width_mm: 120.0,
+            page_height_mm: 95.0,
+            plot_width_pt: 264.0,
+            plot_height_pt: 178.0,
+            tick_font_pt: 6.5,
+            axis_title_pt: 7.5,
+            graph_title_pt: 8.0,
+            axis_width_pt: 0.75,
+        },
+        JournalPreset {
+            label: "Cell - Single column (85 mm)",
+            page_width_mm: 85.0,
+            page_height_mm: 72.0,
+            plot_width_pt: 174.0,
+            plot_height_pt: 128.0,
+            tick_font_pt: 6.0,
+            axis_title_pt: 7.0,
+            graph_title_pt: 8.0,
+            axis_width_pt: 0.75,
+        },
+        JournalPreset {
+            label: "Cell - Full width (174 mm)",
+            page_width_mm: 174.0,
+            page_height_mm: 130.0,
+            plot_width_pt: 388.0,
+            plot_height_pt: 224.0,
+            tick_font_pt: 6.5,
+            axis_title_pt: 7.5,
+            graph_title_pt: 8.0,
+            axis_width_pt: 0.75,
+        },
+        JournalPreset {
+            label: "PNAS - Single column (87 mm)",
+            page_width_mm: 87.0,
+            page_height_mm: 74.0,
+            plot_width_pt: 178.0,
+            plot_height_pt: 132.0,
+            tick_font_pt: 6.0,
+            axis_title_pt: 7.0,
+            graph_title_pt: 8.0,
+            axis_width_pt: 0.75,
+        },
+        JournalPreset {
+            label: "PNAS - Double column (178 mm)",
+            page_width_mm: 178.0,
+            page_height_mm: 135.0,
+            plot_width_pt: 398.0,
+            plot_height_pt: 228.0,
+            tick_font_pt: 6.5,
+            axis_title_pt: 7.5,
+            graph_title_pt: 8.0,
+            axis_width_pt: 0.75,
+        },
+        JournalPreset {
+            label: "PLOS - Full width (190.5 mm)",
+            page_width_mm: 190.5,
+            page_height_mm: 140.0,
+            plot_width_pt: 428.0,
+            plot_height_pt: 242.0,
+            tick_font_pt: 8.0,
+            axis_title_pt: 9.0,
+            graph_title_pt: 10.0,
+            axis_width_pt: 0.75,
+        },
+    ];
+
+    /// Layout [`PageSize`] corresponding to this preset.
+    #[must_use]
+    pub fn page_size(self) -> PageSize {
+        PageSize::from_mm(self.page_width_mm, self.page_height_mm)
+    }
+
+    /// Applies plot dimensions, typography, and axis thickness to `spec`.
+    pub fn apply_to_graph(self, spec: &mut crate::graph::GraphSpec) {
+        spec.width = self.plot_width_pt;
+        spec.height = self.plot_height_pt;
+        spec.font_family = "Arial".into();
+        spec.axis_width = self.axis_width_pt;
+        spec.title_size = self.graph_title_pt;
+        spec.legend.font_size = self.tick_font_pt;
+        for axis in [&mut spec.x_axis, &mut spec.y_axis, &mut spec.y2_axis] {
+            axis.font_size = self.tick_font_pt;
+            axis.title_size = self.axis_title_pt;
+        }
+    }
 }
 
 /// A graph (or empty placeholder) placed on a layout page.

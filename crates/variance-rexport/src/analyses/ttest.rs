@@ -53,33 +53,33 @@ fn dispatch_test<'c>(
         if paired {
             wilcoxon_paired(ctx, s, rows, p);
             ctx.tr(
-                "Comparaison de deux groupes — test de Wilcoxon (données appariées)",
-                "Two-group comparison — Wilcoxon signed-rank test (paired)",
+                "Comparaison de deux groupes - test de Wilcoxon (données appariées)",
+                "Two-group comparison - Wilcoxon signed-rank test (paired)",
             )
         } else if ctx.s("nonparam", "mann_whitney") == "ks" {
             kolmogorov_smirnov(s, rows, p);
             ctx.tr(
-                "Comparaison de deux groupes — test de Kolmogorov-Smirnov",
-                "Two-group comparison — Kolmogorov-Smirnov test",
+                "Comparaison de deux groupes - test de Kolmogorov-Smirnov",
+                "Two-group comparison - Kolmogorov-Smirnov test",
             )
         } else {
             mann_whitney(ctx, s, rows, p);
             ctx.tr(
-                "Comparaison de deux groupes — test de Mann-Whitney",
-                "Two-group comparison — Mann-Whitney test",
+                "Comparaison de deux groupes - test de Mann-Whitney",
+                "Two-group comparison - Mann-Whitney test",
             )
         }
     } else if paired {
         paired_t(ctx, s, rows, p, dist == "lognormal", rel_logs);
         if dist == "lognormal" {
             ctx.tr(
-                "Comparaison de deux groupes — test t apparié sur les rapports",
-                "Two-group comparison — ratio paired t test",
+                "Comparaison de deux groupes - test t apparié sur les rapports",
+                "Two-group comparison - ratio paired t test",
             )
         } else {
             ctx.tr(
-                "Comparaison de deux groupes — test t apparié",
-                "Two-group comparison — paired t test",
+                "Comparaison de deux groupes - test t apparié",
+                "Two-group comparison - paired t test",
             )
         }
     } else {
@@ -87,20 +87,20 @@ fn dispatch_test<'c>(
         unpaired_t(ctx, s, rows, p, welch, dist == "lognormal", rel_logs);
         match (dist == "lognormal", welch) {
             (true, true) => ctx.tr(
-                "Comparaison de deux groupes — test t de Welch sur les logarithmes",
-                "Two-group comparison — Welch's t test on logarithms",
+                "Comparaison de deux groupes - test t de Welch sur les logarithmes",
+                "Two-group comparison - Welch's t test on logarithms",
             ),
             (true, false) => ctx.tr(
-                "Comparaison de deux groupes — test t sur les logarithmes",
-                "Two-group comparison — t test on logarithms",
+                "Comparaison de deux groupes - test t sur les logarithmes",
+                "Two-group comparison - t test on logarithms",
             ),
             (false, true) => ctx.tr(
-                "Comparaison de deux groupes — test t de Welch",
-                "Two-group comparison — Welch's t test",
+                "Comparaison de deux groupes - test t de Welch",
+                "Two-group comparison - Welch's t test",
             ),
             (false, false) => ctx.tr(
-                "Comparaison de deux groupes — test t non apparié",
-                "Two-group comparison — unpaired t test",
+                "Comparaison de deux groupes - test t non apparié",
+                "Two-group comparison - unpaired t test",
             ),
         }
     }
@@ -851,13 +851,13 @@ results <- list(
     emit_summary_checks(ctx, &mut s, &conf);
     let title = if welch {
         ctx.tr(
-            "Comparaison de deux groupes — test t de Welch",
-            "Two-group comparison — Welch's t test",
+            "Comparaison de deux groupes - test t de Welch",
+            "Two-group comparison - Welch's t test",
         )
     } else {
         ctx.tr(
-            "Comparaison de deux groupes — test t non apparié",
-            "Two-group comparison — unpaired t test",
+            "Comparaison de deux groupes - test t non apparié",
+            "Two-group comparison - unpaired t test",
         )
     };
     ctx.finish(s, title.to_string(), CH_GROUPS, data)

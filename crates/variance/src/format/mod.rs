@@ -8,6 +8,7 @@ pub mod graph;
 pub mod quick;
 
 use crate::app::App;
+use crate::i18n::tr;
 use eframe::egui;
 use variance_engine::core::prefs::Units;
 use variance_engine::core::style::{Color, LineDash};
@@ -86,9 +87,9 @@ pub(in crate::format) fn auto_color(ui: &mut egui::Ui, color: &mut Option<Color>
 
 /// Combo box choosing a line dash pattern.
 pub(in crate::format) fn dash_combo(ui: &mut egui::Ui, id: &str, dash: &mut LineDash) {
-    crate::theme::combo_box(id).selected_text(dash.label()).show_ui(ui, |ui| {
+    crate::theme::combo_box(id).selected_text(tr(dash.label())).show_ui(ui, |ui| {
         for d in LineDash::ALL {
-            ui.selectable_value(dash, d, d.label());
+            ui.selectable_value(dash, d, tr(d.label()));
         }
     });
 }

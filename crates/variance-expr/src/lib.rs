@@ -27,6 +27,7 @@ mod ast;
 mod eval;
 mod parser;
 mod program;
+mod pycode;
 mod rcode;
 
 pub use ast::Func;

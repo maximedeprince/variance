@@ -1124,8 +1124,8 @@ test (…)", columns "Difference of mean ranks", "Significant?", "Summary", "Adj
 
 Multiple comparisons (ANOVA): "Multiple comparisons" tab ("Mean Diff.", CI or "SE of difference",
 "Significant?" or "Discovery?", "Summary", "Adjusted P Value" or "q value"); "Multiple
-comparisons (details)" tab ("Mean Diff.", "SE of difference", "t or q" — q for Tukey, Games-Howell
-and Newman-Keuls, t otherwise —, "DF", "Unadjusted P"; the columns "Mean 1" and "Mean 2" are
+comparisons (details)" tab ("Mean Diff.", "SE of difference", "t or q" (q for Tukey, Games-Howell
+and Newman-Keuls, t otherwise), "DF", "Unadjusted P"; the columns "Mean 1" and "Mean 2" are
 left empty); "Compact letter display" tab.
 
 Other outputs: "Residuals" and "Descriptive statistics" tabs (no Residuals tab for the

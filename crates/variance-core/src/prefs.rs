@@ -37,6 +37,18 @@ pub enum Theme {
     Dark,
 }
 
+/// User interface language.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum Language {
+    /// Follow the operating system's display language (French on French systems, English elsewhere).
+    #[default]
+    System,
+    /// English interface.
+    English,
+    /// French interface.
+    French,
+}
+
 /// Decimal separator used when copying or exporting text.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub enum DecimalSeparator {
@@ -54,6 +66,8 @@ pub enum DecimalSeparator {
 #[serde(default)]
 pub struct Preferences {
     // View
+    /// Interface language.
+    pub language: Language,
     /// Theme.
     pub theme: Theme,
     /// Units.
@@ -132,6 +146,8 @@ pub struct Preferences {
     pub guide_english: bool,
     /// Generate R verification scripts with French comments (English by default).
     pub r_script_french: bool,
+    /// Generate Python verification scripts with French comments (English by default).
+    pub python_script_french: bool,
     /// Default folder for scripts.
     pub script_folder: String,
     /// Default folder for templates and examples.
@@ -202,6 +218,16 @@ impl Preferences {
         self.default_graphs.push((table, graph));
     }
 
+    /// Whether the user interface should display French, given the OS display language.
+    #[must_use]
+    pub fn is_french(&self, system_french: bool) -> bool {
+        match self.language {
+            Language::System => system_french,
+            Language::English => false,
+            Language::French => true,
+        }
+    }
+
     /// Whether copying and exporting text should write decimal commas, given the OS setting.
     #[must_use]
     pub fn use_decimal_comma(&self, system_comma: bool) -> bool {
@@ -216,6 +242,7 @@ impl Preferences {
 impl Default for Preferences {
     fn default() -> Self {
         Self {
+            language: Language::System,
             theme: Theme::Light,
             units: Units::Centimeters,
             date_order: DateOrder::DayMonth,
@@ -250,8 +277,9 @@ impl Default for Preferences {
             suppressed_alerts: Vec::new(),
             recent_analyses: Vec::new(),
             analysis_defaults: Vec::new(),
-            guide_english: false,
+            guide_english: true,
             r_script_french: false,
+            python_script_french: false,
             script_folder: String::new(),
             template_folder: String::new(),
         }

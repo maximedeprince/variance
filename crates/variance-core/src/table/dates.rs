@@ -122,9 +122,9 @@ fn parse_ymd(parts: &[&str]) -> Option<(i64, i64, i64)> {
     None
 }
 
-/// Reads a date — 2024-03-01, 01/03/2024 (day or month first, see [`MONTH_FIRST`]),
+/// Reads a date (2024-03-01, 01/03/2024 (day or month first, see [`MONTH_FIRST`]),
 /// 1.3.2024, 13-Jul-2013, Jul 13 2013, two-digit years, optionally followed by a time
-/// hh:mm[:ss] — as days since 1970-01-01 (the time is the fraction of the day).
+/// hh:mm[:ss]) as days since 1970-01-01 (the time is the fraction of the day).
 pub fn parse_date(s: &str) -> Option<f64> {
     let s = s.trim();
     let (date, time) = split_date_time(s);
@@ -165,7 +165,7 @@ pub fn format_date(days: f64) -> String {
     }
 }
 
-/// Reads an elapsed time — h:mm, h:mm:ss, or a number of hours — as hours.
+/// Reads an elapsed time (h:mm, h:mm:ss, or a number of hours) as hours.
 pub fn parse_elapsed(s: &str) -> Option<f64> {
     let s = s.trim();
     if !s.contains(':') {

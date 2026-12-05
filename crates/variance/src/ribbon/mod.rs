@@ -205,7 +205,8 @@ pub fn tool_on(ui: &mut egui::Ui, icon: Icon, tip: &str, opts: ToolButton) -> eg
         if opts.menu {
             chevron(ui, rect.right() - 6.0, rect.center().y, p);
         }
-        resp.on_hover_text(tip).on_disabled_hover_text(tip)
+        let tip = crate::i18n::tr(tip);
+        resp.on_hover_text(tip.as_ref()).on_disabled_hover_text(tip.as_ref())
     })
     .inner
 }
@@ -220,8 +221,11 @@ pub(super) fn labeled(
 ) -> egui::Response {
     ui.add_enabled_ui(enabled, |ui| {
         let font = FontId::proportional(13.0);
-        let text_w =
-            ui.fonts(|f| f.layout_no_wrap(label.into(), font.clone(), Color32::WHITE).size().x);
+        let label = crate::i18n::tr(label);
+        let tip = crate::i18n::tr(tip);
+        let text_w = ui.fonts(|f| {
+            f.layout_no_wrap(label.as_ref().into(), font.clone(), Color32::WHITE).size().x
+        });
         let (rect, resp) =
             ui.allocate_exact_size(egui::vec2(28.0 + text_w + 8.0, BUTTON.y), Sense::click());
         let p = theme::ui_palette(ui);
@@ -235,11 +239,11 @@ pub(super) fn labeled(
         ui.painter().text(
             egui::pos2(rect.left() + 28.0, rect.center().y),
             Align2::LEFT_CENTER,
-            label,
+            label.as_ref(),
             font,
             color,
         );
-        resp.on_hover_text(tip).on_disabled_hover_text(tip)
+        resp.on_hover_text(tip.as_ref()).on_disabled_hover_text(tip.as_ref())
     })
     .inner
 }
@@ -257,7 +261,8 @@ fn large(ui: &mut egui::Ui, icon: Icon, tip: &str, enabled: bool) -> egui::Respo
             bg,
             ui.is_enabled(),
         );
-        resp.on_hover_text(tip).on_disabled_hover_text(tip)
+        let tip = crate::i18n::tr(tip);
+        resp.on_hover_text(tip.as_ref()).on_disabled_hover_text(tip.as_ref())
     })
     .inner
 }
@@ -316,11 +321,13 @@ fn group(ui: &mut egui::Ui, label: &str, add: impl FnOnce(&mut egui::Ui)) {
             add(ui);
         });
         let font = FontId::proportional(11.0);
-        let text_w =
-            ui.fonts(|f| f.layout_no_wrap(label.into(), font.clone(), Color32::WHITE).size().x);
+        let label = crate::i18n::tr(label);
+        let text_w = ui.fonts(|f| {
+            f.layout_no_wrap(label.as_ref().into(), font.clone(), Color32::WHITE).size().x
+        });
         let width = inner.response.rect.width().max(text_w + 4.0);
         let (rect, _) = ui.allocate_exact_size(egui::vec2(width, 15.0), Sense::hover());
-        ui.painter().text(rect.center(), Align2::CENTER_CENTER, label, font, p.text_weak);
+        ui.painter().text(rect.center(), Align2::CENTER_CENTER, label.as_ref(), font, p.text_weak);
     });
     // Separator between groups.
     let (rect, _) = ui.allocate_exact_size(egui::vec2(13.0, ROWS + 15.0), Sense::hover());

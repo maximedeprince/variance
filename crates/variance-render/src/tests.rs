@@ -866,3 +866,61 @@ fn pairwise_brackets_are_tagged_and_vertically_offsettable() {
         .expect("shifted pairwise bracket tagged");
     assert!((y1 - (y0 - 18.0)).abs() < 1e-3, "expected y1={} ≈ {}", y1, y0 - 18.0);
 }
+
+#[test]
+fn raincloud_and_superplot_render_cleanly_with_legend() {
+    use variance_core::table::{DataTable, GridCol, YFormat};
+    // 1. Raincloud plot on a One-factor table draws half-violin polygon, box, and raw points.
+    let (mut p_col, tid_col) = project_with(TableKind::Column, 12, 2, 1);
+    let mut rc = GraphSpec::new(tid_col, TableKind::Column, &[0, 1]);
+    rc.set_kind(GraphKind::ColumnRaincloud);
+    let dl_rc = crate::graph::render_spec(&p_col, &rc, RenderOptions::default());
+    let svg_rc =
+        String::from_utf8(export(&dl_rc, ExportFormat::Svg, ExportSettings::default()).unwrap())
+            .unwrap();
+    assert!(svg_rc.contains("<polygon"), "raincloud should draw half-violin density polygons");
+    assert!(svg_rc.contains("<rect"), "raincloud should draw slender box plots");
+    assert!(svg_rc.contains("<circle"), "raincloud should draw jittered raw values");
+
+    // 2. SuperPlot on a Nested table draws replicate-colored technical points, biological means,
+    //    and a replicate legend using subcolumn titles.
+    let mut t = DataTable::new(TableKind::Nested, YFormat::Replicates, 3, 2, 5);
+    t.datasets[0].title = "Control".into();
+    t.datasets[1].title = "Treated".into();
+    t.datasets[0].subcolumn_titles = vec!["Mouse 1".into(), "Mouse 2".into(), "Mouse 3".into()];
+    t.datasets[1].subcolumn_titles = vec!["Mouse 1".into(), "Mouse 2".into(), "Mouse 3".into()];
+    for d in 0..2 {
+        for sub in 0..3 {
+            for r in 0..5 {
+                let val = 10.0 + d as f64 * 6.0 + sub as f64 * 1.5 + r as f64 * 0.4;
+                t.set_number(GridCol::Y(d, sub), r, val);
+            }
+        }
+    }
+    let tid_nest = p_col.add_sheet("Nested", SheetContent::Data(t)).unwrap();
+    let sp = GraphSpec::new(tid_nest, TableKind::Nested, &[0, 1]);
+    assert_eq!(sp.kind, GraphKind::NestedSuperPlot);
+    let dl_sp = crate::graph::render_spec(&p_col, &sp, RenderOptions::default());
+    let svg_sp =
+        String::from_utf8(export(&dl_sp, ExportFormat::Svg, ExportSettings::default()).unwrap())
+            .unwrap();
+    assert!(svg_sp.contains("Mouse 1") && svg_sp.contains("Mouse 3"), "legend lists replicates");
+    assert!(dl_sp.items.iter().filter(|i| i.tag == Tag::DataSet(0)).count() >= 18);
+}
+
+#[test]
+fn content_bounds_ignores_transparent_placeholders() {
+    use crate::display::DisplayList;
+    use variance_core::style::Color;
+
+    let mut dl = DisplayList::new(200.0, 150.0, Some(Color::WHITE));
+    // Invisible hit-test rect covering a large canvas area must not expand content_bounds.
+    dl.rect(0.0, 0.0, 200.0, 150.0, Some(Color::TRANSPARENT), None, Tag::PlotArea);
+    assert_eq!(dl.content_bounds(), None);
+    dl.line((40.0, 20.0), (120.0, 80.0), crate::Stroke::solid(Color::BLACK, 2.0), Tag::XAxis);
+    let (x0, y0, x1, y1) = dl.content_bounds().expect("visible line has bounds");
+    assert!((x0 - 39.0).abs() < 1e-4);
+    assert!((y0 - 19.0).abs() < 1e-4);
+    assert!((x1 - 121.0).abs() < 1e-4);
+    assert!((y1 - 81.0).abs() < 1e-4);
+}

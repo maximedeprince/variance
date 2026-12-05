@@ -4,11 +4,11 @@ Une table de contingence croise deux variables qualitatives : chaque cellule con
 **nombre** de sujets (ou d'événements). Dans Variance, les lignes sont les groupes
 (traitements, expositions, résultats d'un test diagnostique) et les colonnes les issues
 (malade ou non, guéri ou non, maladie présente ou absente). Ce chapitre présente l'analyse
-**Analysis › Compare Groups › Contingency Table Tests** : test du khi-deux
+**Analyse › Comparer des groupes › Tests sur une table de contingence** : test du khi-deux
 (avec ou sans correction de Yates), test exact de Fisher, test du khi-deux de tendance, et
 mesures d'effet des tables 2×2 (risque relatif, différence de risques, nombre de sujets à
 traiter, odds ratio, sensibilité, spécificité et valeurs prédictives) avec leurs intervalles
-de confiance. Les exemples utilisent les données d'exemple de la fenêtre Start ; les
+de confiance. Les exemples utilisent les données d'exemple de la fenêtre Démarrer ; les
 valeurs indiquées ont été recalculées avec le code de Variance.
 
 ## Contingency Table Tests
@@ -57,7 +57,7 @@ le test du khi-deux de tendance de Cochran-Armitage (groupes ordonnés).
 
 ### Pas à pas dans Variance
 
-1. Créez une table **Contingency** (fenêtre « Start », type « Contingency »).
+1. Créez une table **Contingency** (fenêtre « Démarrer », type « Contingency »).
    Pour suivre l'exemple : « an example » puis « Treatment and
    outcome (2×2) ».
 2. Saisissez les effectifs : une ligne par groupe (libellé de ligne = nom du groupe), une colonne
@@ -68,7 +68,7 @@ le test du khi-deux de tendance de Cochran-Armitage (groupes ordonnés).
    - sensibilité et spécificité : **ligne 1 = test positif**, ligne 2 = test négatif ;
      **colonne 1 = maladie présente**, colonne 2 = maladie absente.
    Une ligne qui contient une cellule vide est ignorée.
-3. **Analysis › Compare Groups › Contingency Table Tests**.
+3. **Analyse › Comparer des groupes › Tests sur une table de contingence**.
 4. Onglet « Main calculations » :
    - « Test » : « Fisher's exact test for 2×2, chi-square otherwise » (par défaut), « Fisher's
      exact test (2×2) », « Chi-square with Yates' continuity correction », « Chi-square » ou
@@ -377,7 +377,7 @@ McNemar compare ces proportions appariées en ne retenant que les **paires disco
 1. Créez une table **Contingency** de deux lignes et deux colonnes qui compte des **paires** :
    les lignes sont la première condition (ligne 1 « + », ligne 2 « − »), les colonnes la
    seconde (colonne 1 « + », colonne 2 « − »). Chaque sujet (ou chaque paire) compte une fois.
-2. Choisissez **Analysis › Compare Groups › McNemar's Test (Paired Proportions)**.
+2. Choisissez **Analyse › Comparer des groupes › Test de McNemar (proportions appariées)**.
 3. Onglet **Options** : « P value » : « Exact (binomial test on the discordant pairs) » (par
    défaut) ou « Chi-square (McNemar) » ; « Continuity correction of the chi-square (Edwards) »
    (cochée, grisée avec le test exact) ; niveau de confiance, α, chiffres significatifs et

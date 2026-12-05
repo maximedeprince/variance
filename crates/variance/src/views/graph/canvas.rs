@@ -374,7 +374,7 @@ fn canvas_toolbar(
                  right-click for more"
             }
         };
-        ui.label(egui::RichText::new(hint).size(11.5).color(p.text_weak));
+        ui.label(egui::RichText::new(crate::i18n::tr(hint)).size(11.5).color(p.text_weak));
     });
 }
 

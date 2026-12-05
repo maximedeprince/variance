@@ -34,30 +34,31 @@ internal modules and test suite.
                  variance (egui desktop)          variance-cli
                              \                          /
                               └─── variance-engine ───┘
-            ┌────────────┬────────────┬──────────┬───────────┬─────────────┐
-       variance-  variance-  variance- variance- variance-   variance-
-        analysis      render         io       rexport     script        (core, stats)
-         │    │          │           │           │
-         │  variance-expr          │           │
-         │    │          │           │           │
-         └────┴─── variance-core ──┴───────────┘       variance-stats (pure f64)
+         ┌───────────┬──────────┬──────────┬───────────┬────────────┬──────────┐
+    variance-   variance-  variance-  variance-   variance-    variance-   (core, stats)
+     analysis     render       io      rexport     pyexport     script
+      │    │         │         │        │   │       │   │
+      │  variance-expr ────────┼────────┼───┴───────┘   │
+      │    │         │         │        │               │
+      └────┴─── variance-core ─┴────────┴───────────────┘    variance-stats (pure f64)
 
                  variance-validate ──► variance-analysis, variance-core
 ```
 
 | Crate | Depends on | Responsibility |
 |---|---|---|
-| [`variance-stats`](crates/variance-stats/README.md) | — | Pure numerical & statistical procedures on `f64` slices (special functions, distributions, linear algebra, tests, regressions, mixed models, survival, clustering, reproducible PRNG) |
-| [`variance-expr`](crates/variance-expr/README.md) | `stats` | Equation language parser, slot-based compiler, and evaluator (explicit, implicit, and ODE models; implements `nonlin::Model`) |
-| [`variance-core`](crates/variance-core/README.md) | — | Serializable domain model (`Project`, `Sheet`, `DataTable`, `ResultsSheet`, `GraphSpec`, `LayoutSpec`, `InfoSheet`, preferences, formatting, `UndoStack`) |
-| [`variance-analysis`](crates/variance-analysis/README.md) | `core`, `stats`, `expr` | Declarative registry of 49 statistical analyses, parameter schemas, narrative summaries, and the 104-equation library |
-| [`variance-render`](crates/variance-render/README.md) | `core`, `stats` | Layout of graphs, page layouts, and printable sheets into a `DisplayList`, plus SVG/PDF/EPS/EMF/WMF and raster (PNG/JPEG/TIFF/BMP/PCX) writers |
-| [`variance-io`](crates/variance-io/README.md) | `core` | Atomic `.var`/`.vart` zip archives, CSV/TXT/Excel/XML/PZFX import, table export (CSV/TXT/XML/HTML), and Office Open XML (`.docx`/`.pptx`) writers |
-| [`variance-script`](crates/variance-script/README.md) | — | Line-oriented automation script parser and interpreter decoupled from the app via the `ScriptHost` trait |
+| [`variance-stats`](crates/variance-stats/README.md) | - | Pure numerical & statistical procedures on `f64` slices (special functions, distributions, linear algebra, tests, regressions, mixed models, survival, clustering, reproducible PRNG) |
+| [`variance-expr`](crates/variance-expr/README.md) | `stats` | Equation language parser, slot-based compiler, evaluator (explicit, implicit, and ODE models; implements `nonlin::Model`), and R/Python code generators (`rcode`, `pycode`) |
+| [`variance-core`](crates/variance-core/README.md) | - | Serializable domain model (`Project`, `Sheet`, `DataTable`, `ResultsSheet`, `GraphSpec`, `LayoutSpec` with journal presets, `InfoSheet`, preferences, formatting, `UndoStack`) |
+| [`variance-analysis`](crates/variance-analysis/README.md) | `core`, `stats`, `expr` | Declarative registry of 49 statistical analyses, parameter schemas, narrative summaries, `Copy Methods` generator (`methods/`), and the 104-equation library |
+| [`variance-render`](crates/variance-render/README.md) | `core`, `stats` | Layout of graphs (48 graph kinds incl. `SuperPlot` and `Raincloud`), page layouts, and printable sheets into a `DisplayList`, plus SVG/PDF/EPS/EMF/WMF and raster (PNG/JPEG/TIFF/BMP/PCX) writers |
+| [`variance-io`](crates/variance-io/README.md) | `core` | Atomic `.var`/`.vart` zip archives, CSV/TXT/Excel/ODS/XML/PZFX and `.prism`/`.prismt` (tables, info sheets, best-effort linked graphs) import, table export (CSV/TXT/XML/HTML), and Office Open XML (`.docx`/`.pptx`) writers |
+| [`variance-script`](crates/variance-script/README.md) | - | Line-oriented automation script parser and interpreter decoupled from the app via the `ScriptHost` trait |
 | [`variance-rexport`](crates/variance-rexport/README.md) | `core`, `analysis`, `expr` | Exports any of the 49 analyses as CSV + a commented, self-checking R script (`Check in R…`) in French or English |
-| [`variance-engine`](crates/variance-engine/README.md) | all above | Application facade (`Session`): undo/redo transactions, dependency-order recalculation, file/family ops, demo project, `ScriptHost` implementation, OS helpers |
+| [`variance-pyexport`](crates/variance-pyexport/README.md) | `core`, `analysis`, `expr` | Exports any of the 49 analyses as CSV + a commented, self-checking Python (`NumPy` / `SciPy`) script (`Check in Python…`) in French or English |
+| [`variance-engine`](crates/variance-engine/README.md) | all above | Application facade (`Session`): undo/redo transactions, dependency-order recalculation, file/family ops, demo project, `ScriptHost` implementation, multi-OS helpers (`system`) |
 | [`variance-cli`](crates/variance-cli/README.md) | `engine` | Headless CLI for batch inspection, recalculation, script execution, conversion, and figure/table export |
-| [`variance`](crates/variance/README.md) | `engine` | Native `egui`/`eframe` desktop application (menus, ribbon, navigator, sheet views, formatting dialogs, inspector, built-in bilingual guide) |
+| [`variance`](crates/variance/README.md) | `engine` | Native `egui`/`eframe` desktop application (menus, ribbon, navigator, sheet views, formatting dialogs, inspector, live EN/FR `i18n`, command palette, opt-in update check, built-in bilingual guide) |
 | [`variance-validate`](crates/variance-validate/README.md) | `core`, `analysis` | Differential validation bench comparing Variance against R and NIST StRD certified datasets (intentionally independent of `variance-stats`) |
 
 The `raster` Cargo feature (enabled by default in `variance-render` and `variance-engine`) adds
@@ -170,22 +171,28 @@ Any sheet ─────────► print.rs (paginated A4: tables, results
   Windows metafiles record by record; `raster.rs` renders via `resvg` and supports RGB, grayscale,
   monochrome, and LZW-compressed CMYK TIFF.
 
-## 7. Files and automation (`variance-io`, `variance-script`, `variance-rexport`)
+## 7. Files and automation (`variance-io`, `variance-script`, `variance-rexport`, `variance-pyexport`)
 
 - **Native `.var` / `.vart` archives (`io::project`):** Deflated zip containing `manifest.json`
   (app name, schema version) and `project.json` (serialized `Project`). Writes go to a sibling
   `.tmp` file, flush to disk, and round-trip verify before atomic rename. Files written by newer
   schema versions are rejected with a clear `IoError`.
-- **Import & export (`io::import`, `io::xml`, `io::export`, `io::office`):** Delimited text
-  (separator detection, `*` exclusions, `<Info>`/`<Notes>` sections), Excel/ODS (`calamine`),
-  XML exchange (including `.pzfx` import), CSV/TXT/XML/HTML table export, and self-contained
-  `.docx`/`.pptx` generation.
+- **Import & export (`io::import`, `io::xml`, `io::prism`, `io::export`, `io::office`):**
+  Delimited text (separator detection, `*` exclusions, `<Info>`/`<Notes>` sections), Excel/ODS
+  (`calamine`), XML exchange (including `.pzfx` import), `.prism`/`.prismt` archives (data tables,
+  info sheets, and best-effort linked graph sheets with skipped-sheet reporting), CSV/TXT/XML/HTML
+  table export, and self-contained `.docx`/`.pptx` generation.
 - **Scripting (`variance-script`):** `parser` turns `.vrs` scripts into statements (`ForEach`,
   `ForEachSheet`, inline `<data>…</data>` blocks); `interp` executes them through `ScriptHost` with
   `%N`/`%F`/`%X`/`%S` substitution and `Table`/`WTable` output collection.
 - **R verification export (`variance-rexport`):** Produces a UTF-8 BOM CSV of the analyzed data
-  and a standalone, localized R script that re-runs the analysis and prints a side-by-side agreement
-  table against Variance's displayed values.
+  and a standalone, localized R script covering all 49 analyses that re-runs the analysis and
+  prints a side-by-side agreement table against Variance's displayed values.
+- **Python verification export (`variance-pyexport`):** Produces a UTF-8 BOM CSV and a standalone,
+  localized Python (`NumPy` / `SciPy`) script covering all 49 analyses (using `variance-expr`'s
+  `pycode` generator for equations and custom expressions) and prints a side-by-side comparison
+  table; specialized options that pure `SciPy` cannot match return `PyExportError::OptionNotCovered`
+  pointing to Check in R.
 
 ## 8. Desktop GUI (`variance`)
 
@@ -193,14 +200,15 @@ Immediate-mode `egui`/`eframe` desktop application organized by domain under `cr
 
 | Module / folder | Role |
 |---|---|
-| `main.rs`, `app.rs` | Startup flags (`--demo`, `--sheet`, `--dialog`, `--screenshot`), `App` / `UiState`, frame loop, keyboard shortcuts, autosave, external link refresh |
+| `main.rs`, `app.rs` | Startup flags (`--demo`, `--sheet`, `--dialog`, `--screenshot`), `App` / `UiState`, frame loop, keyboard shortcuts (with macOS `⌘`/`⇧`/`⌥` adaptation), autosave, external link refresh |
 | `commands/` | `Cmd` enum and six domain dispatchers (`file`, `edit`, `view`, `insert`, `analysis`, `format`) |
 | `menus.rs`, `ribbon/` | Ten top-level menus and grouped ribbon toolbar (`project`, `annotate`) |
 | `navigator.rs` | Left project tree (section and linked-family views, search, Ctrl+click multi-selection) |
-| `views/` | Sheet editors: `table/` (spreadsheet grid), `results.rs`, `info/` (constants & rich-text notes), `graph/` (interactive canvas, drawing tools, context menus), `gallery.rs`, `notes.rs` |
-| `format/` | Non-destructive working-copy dialogs (`axes/`, `graph/`) and inline quick-format menus (`quick.rs`) |
-| `dialogs/` | Unified `Dialog` enum and modal/tool windows grouped by topic (`welcome`, `new_graph`, `analysis`, `params`, `equations`, `graph`, `layout`, `table`, `sheet`, `project`, `import`, `export`, `repeat`, `tools`) |
+| `views/` | Sheet editors: `table/` (spreadsheet grid), `results.rs` (tabs, Copy Methods, Check in R / Python), `info/` (constants & rich-text notes), `graph/` (interactive canvas, drawing tools, context menus), `gallery.rs`, `notes.rs` |
+| `format/` | Non-destructive working-copy dialogs (`axes/` with journal presets, `graph/`) and inline quick-format menus (`quick.rs`) |
+| `dialogs/` | Unified `Dialog` enum and modal/tool windows grouped by topic (`welcome`, `new_graph`, `analysis`, `check_in_r`, `check_in_python`, `palette`, `updates`, `params`, `equations`, `graph`, `layout`, `table`, `sheet`, `project`, `import`, `export`, `repeat`, `tools`) |
 | `inspector/` | Right-hand contextual inspector (`graph`, `annotation`, and table format) |
+| `i18n.rs` | Live bilingual English / French interface dictionary (`tr`, `sync`) with OS language auto-detection |
 | `objects.rs`, `paint.rs`, `thumbs.rs` | Multi-object selection/alignment/grouping, `DisplayList` painter, graph-type preview tiles |
 | `guide/` | Built-in bilingual (FR/EN) User Guide & Statistics Tutorial compiled from `docs/guide/` |
 | `theme.rs`, `icons/`, `audio.rs`, `prefs_store.rs` | Light/dark themes, 16×16 procedural vector icons, WAV voice memo recorder (`AudioError`), preferences persistence |

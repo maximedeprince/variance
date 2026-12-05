@@ -2,6 +2,7 @@
 
 use super::window;
 use crate::app::App;
+use crate::i18n::tr;
 use eframe::egui;
 use variance_engine::core::{SheetId, SheetKind};
 use variance_engine::io::export::ExcludedAs;
@@ -58,21 +59,21 @@ pub(super) fn export_table(ctx: &egui::Context, app: &mut App, st: &mut ExportTa
 
 /// Format, decimal separator, titles, excluded values, line endings, and results-tab controls.
 fn export_table_form(ui: &mut egui::Ui, app: &App, st: &mut ExportTableState) {
-    crate::theme::combo_box_label("Format")
-        .selected_text(st.opts.format.label())
+    crate::theme::combo_box_label(tr("Format"))
+        .selected_text(tr(st.opts.format.label()))
         .width(240.0)
         .show_ui(ui, |ui| {
             for f in TableExportFormat::ALL {
-                ui.selectable_value(&mut st.opts.format, f, f.label());
+                ui.selectable_value(&mut st.opts.format, f, tr(f.label()));
             }
         });
     if st.opts.format.is_delimited()
         || (!st.is_results && st.opts.format == TableExportFormat::Html)
     {
         ui.horizontal(|ui| {
-            ui.label("Decimal separator:");
-            ui.radio_value(&mut st.opts.decimal_comma, false, "Point (.)");
-            ui.radio_value(&mut st.opts.decimal_comma, true, "Comma (,)");
+            ui.label(tr("Decimal separator:"));
+            ui.radio_value(&mut st.opts.decimal_comma, false, tr("Point (.)"));
+            ui.radio_value(&mut st.opts.decimal_comma, true, tr("Comma (,)"));
         });
     }
     if st.opts.format.is_delimited() {
@@ -82,7 +83,7 @@ fn export_table_form(ui: &mut egui::Ui, app: &App, st: &mut ExportTableState) {
             data_table_export_options(ui, &mut st.opts);
         }
         ui.horizontal(|ui| {
-            ui.label("Line endings:");
+            ui.label(tr("Line endings:"));
             ui.radio_value(&mut st.opts.crlf, false, "LF (Unix / macOS)");
             ui.radio_value(&mut st.opts.crlf, true, "CRLF (Windows / Excel)");
         });
@@ -91,13 +92,13 @@ fn export_table_form(ui: &mut egui::Ui, app: &App, st: &mut ExportTableState) {
 
 /// Data-table-specific delimited-export controls (headers, row titles, excluded values).
 fn data_table_export_options(ui: &mut egui::Ui, opts: &mut TableExportOptions) {
-    ui.checkbox(&mut opts.titles, "Include column titles");
-    ui.checkbox(&mut opts.row_titles, "Include row titles column");
+    ui.checkbox(&mut opts.titles, tr("Include column titles"));
+    ui.checkbox(&mut opts.row_titles, tr("Include row titles column"));
     ui.horizontal(|ui| {
-        ui.label("Excluded values:");
-        ui.radio_value(&mut opts.excluded, ExcludedAs::NumberAsterisk, "Number with *");
-        ui.radio_value(&mut opts.excluded, ExcludedAs::Number, "Plain number");
-        ui.radio_value(&mut opts.excluded, ExcludedAs::Blank, "Blank cell");
+        ui.label(tr("Excluded values:"));
+        ui.radio_value(&mut opts.excluded, ExcludedAs::NumberAsterisk, tr("Number with *"));
+        ui.radio_value(&mut opts.excluded, ExcludedAs::Number, tr("Plain number"));
+        ui.radio_value(&mut opts.excluded, ExcludedAs::Blank, tr("Blank cell"));
     });
 }
 
@@ -112,21 +113,23 @@ fn results_export_options(ui: &mut egui::Ui, app: &App, st: &mut ExportTableStat
         .map_or(0, |b| b.tabs.len());
     let mut only_current = st.opts.selected_tab.is_some();
     ui.horizontal(|ui| {
-        ui.label("Tabs:");
-        if ui.radio_value(&mut only_current, false, "All result tabs").changed() {
+        ui.label(tr("Tabs:"));
+        if ui.radio_value(&mut only_current, false, tr("All result tabs")).changed() {
             st.opts.selected_tab = None;
         }
-        if tab_count > 0 && ui.radio_value(&mut only_current, true, "Current tab only").changed() {
+        if tab_count > 0
+            && ui.radio_value(&mut only_current, true, tr("Current tab only")).changed()
+        {
             st.opts.selected_tab = Some(st.active_tab.min(tab_count - 1));
         }
     });
-    ui.checkbox(&mut st.opts.include_outputs, "Append analysis output tables");
+    ui.checkbox(&mut st.opts.include_outputs, tr("Append analysis output tables"));
 }
 
 /// Live preview of the first 8 lines of the exported table/results text.
 fn export_table_preview(ui: &mut egui::Ui, app: &App, st: &ExportTableState) {
     ui.add_space(6.0);
-    ui.label(egui::RichText::new("Preview (first lines):").strong());
+    ui.label(egui::RichText::new(tr("Preview (first lines):")).strong());
     let snippet = match app.session.export_table_text(st.sheet, &st.opts) {
         Ok(text) => text.lines().take(8).collect::<Vec<_>>().join("\n"),
         Err(e) => format!("({e})"),
@@ -164,7 +167,7 @@ fn save_exported_table(app: &mut App, st: &ExportTableState) -> bool {
     };
     let r = app.session.export_table_with(st.sheet, &path, &st.opts);
     if app.report(r).is_some() {
-        app.status(format!("Exported {}", path.display()));
+        app.status(crate::i18n::tr_args("Exported {}", &[&path.display()]));
         true
     } else {
         false
@@ -251,12 +254,12 @@ pub(super) fn export_office(
 
 /// Radio controls choosing which sheets to include in the Office document.
 fn office_scope_ui(ui: &mut egui::Ui, app: &App, scope: &mut OfficeScope) {
-    ui.strong("Sheets to include");
+    ui.strong(tr("Sheets to include"));
     let has_current = app.session.current.is_some();
     let multi = app.selected_sheets().len() > 1;
     ui.add_enabled(
         has_current,
-        egui::RadioButton::new(*scope == OfficeScope::Current, "Current sheet"),
+        egui::RadioButton::new(*scope == OfficeScope::Current, tr("Current sheet")),
     )
     .clicked()
     .then(|| *scope = OfficeScope::Current);
@@ -264,7 +267,7 @@ fn office_scope_ui(ui: &mut egui::Ui, app: &App, scope: &mut OfficeScope) {
         has_current,
         egui::RadioButton::new(
             *scope == OfficeScope::LinkedSheets,
-            "Current sheet and linked family",
+            tr("Current sheet and linked family"),
         ),
     )
     .clicked()
@@ -273,33 +276,33 @@ fn office_scope_ui(ui: &mut egui::Ui, app: &App, scope: &mut OfficeScope) {
         ui.radio_value(
             scope,
             OfficeScope::Selection,
-            format!("Selected sheets ({})", app.selected_sheets().len()),
+            crate::i18n::tr_args("Selected sheets ({})", &[&app.selected_sheets().len()]),
         );
     }
-    ui.radio_value(scope, OfficeScope::AllGraphs, "All graphs and layouts");
-    ui.radio_value(scope, OfficeScope::WholeProject, "Entire project");
+    ui.radio_value(scope, OfficeScope::AllGraphs, tr("All graphs and layouts"));
+    ui.radio_value(scope, OfficeScope::WholeProject, tr("Entire project"));
     ui.add_space(4.0);
 }
 
 /// Figure embedding format (PNG DPI vs Vector EMF) controls.
 fn office_figure_ui(ui: &mut egui::Ui, opts: &mut OfficeOptions) {
-    ui.strong("Graphs and layouts");
+    ui.strong(tr("Graphs and layouts"));
     ui.horizontal(|ui| {
-        ui.label("Format:");
-        ui.radio_value(&mut opts.image_format, OfficeImageFormat::Png, "PNG (universal)");
+        ui.label(tr("Format:"));
+        ui.radio_value(&mut opts.image_format, OfficeImageFormat::Png, tr("PNG (universal)"));
         ui.radio_value(
             &mut opts.image_format,
             OfficeImageFormat::Emf,
-            "Vector EMF (Microsoft Office)",
+            tr("Vector EMF (Microsoft Office)"),
         );
     });
     if opts.image_format == OfficeImageFormat::Png {
         ui.horizontal(|ui| {
-            ui.label("Resolution (dpi):");
+            ui.label(tr("Resolution (dpi):"));
             for d in [150.0, 300.0, 600.0] {
                 ui.selectable_value(&mut opts.dpi, d, format!("{d:.0}"));
             }
-            ui.checkbox(&mut opts.transparent, "Transparent");
+            ui.checkbox(&mut opts.transparent, tr("Transparent"));
         });
     }
     ui.add_space(4.0);
@@ -307,32 +310,32 @@ fn office_figure_ui(ui: &mut egui::Ui, opts: &mut OfficeOptions) {
 
 /// Word-specific page size, orientation, caption, page-break, and width controls.
 fn office_docx_ui(ui: &mut egui::Ui, opts: &mut OfficeOptions) {
-    ui.strong("Word document layout");
+    ui.strong(tr("Word document layout"));
     ui.horizontal(|ui| {
-        ui.label("Paper:");
+        ui.label(tr("Paper:"));
         ui.radio_value(&mut opts.docx.paper, OfficePaper::A4, "A4");
-        ui.radio_value(&mut opts.docx.paper, OfficePaper::Letter, "Letter");
-        ui.checkbox(&mut opts.docx.landscape, "Landscape");
+        ui.radio_value(&mut opts.docx.paper, OfficePaper::Letter, tr("Letter"));
+        ui.checkbox(&mut opts.docx.landscape, tr("Landscape"));
     });
     ui.horizontal(|ui| {
-        ui.label("Max figure width:");
+        ui.label(tr("Max figure width:"));
         ui.add(egui::Slider::new(&mut opts.docx.picture_width_pct, 40.0..=100.0).suffix("%"));
     });
-    ui.checkbox(&mut opts.docx.include_titles, "Include sheet titles above each item");
-    ui.checkbox(&mut opts.docx.page_break_between, "Start each sheet on a new page");
+    ui.checkbox(&mut opts.docx.include_titles, tr("Include sheet titles above each item"));
+    ui.checkbox(&mut opts.docx.page_break_between, tr("Start each sheet on a new page"));
 }
 
 /// PowerPoint-specific slide ratio, title, and table-pagination controls.
 fn office_pptx_ui(ui: &mut egui::Ui, opts: &mut OfficeOptions) {
-    ui.strong("PowerPoint presentation layout");
+    ui.strong(tr("PowerPoint presentation layout"));
     ui.horizontal(|ui| {
-        ui.label("Slide ratio:");
-        ui.radio_value(&mut opts.pptx.ratio, SlideRatio::Widescreen16x9, "16:9 Widescreen");
-        ui.radio_value(&mut opts.pptx.ratio, SlideRatio::Standard4x3, "4:3 Standard");
+        ui.label(tr("Slide ratio:"));
+        ui.radio_value(&mut opts.pptx.ratio, SlideRatio::Widescreen16x9, tr("16:9 Widescreen"));
+        ui.radio_value(&mut opts.pptx.ratio, SlideRatio::Standard4x3, tr("4:3 Standard"));
     });
-    ui.checkbox(&mut opts.pptx.include_titles, "Include slide titles");
+    ui.checkbox(&mut opts.pptx.include_titles, tr("Include slide titles"));
     ui.horizontal(|ui| {
-        ui.label("Table rows per slide:");
+        ui.label(tr("Table rows per slide:"));
         ui.add(egui::DragValue::new(&mut opts.pptx.rows_per_slide).range(6..=30));
     });
 }
@@ -382,7 +385,7 @@ fn run_office_export(app: &mut App, st: &ExportOfficeState, save_as: bool) -> bo
     };
     let r = app.session.export_office(&ids, st.kind, &st.opts, dest.as_deref());
     if let Some(p) = app.report(r) {
-        app.status(format!("Document created: {}", p.display()));
+        app.status(crate::i18n::tr_args("Document created: {}", &[&p.display()]));
         true
     } else {
         false

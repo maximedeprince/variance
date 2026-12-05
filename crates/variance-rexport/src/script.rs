@@ -188,26 +188,28 @@ impl Script {
 
     /// Top banner with analysis title, sheet names, file name and version.
     fn banner_lines(&self, h: &Header<'_>) -> Vec<String> {
+        // The names come from the project file: a line break in one would end its comment
+        // and turn the rest of the name into R code, run by "Run in R now".
+        let (title, def_name) = (one_line(&h.title), one_line(h.def_name));
+        let (sheet_name, input_name) = (one_line(h.sheet_name), one_line(h.input_name));
+        let data_file = one_line(h.data_file);
         let mut out = Vec::new();
         let rule = format!("# {}", "=".repeat(WIDTH - 2));
         out.push(rule.clone());
         out.push(format!(
             "# {}",
-            self.tr("Variance — vérification dans R", "Variance — checking in R")
+            self.tr("Variance - vérification dans R", "Variance - checking in R")
         ));
         match self.lang {
             Lang::Fr => {
-                out.push(format!("# Analyse : {}", h.title));
-                out.push(format!("# Feuille de résultats : « {} » ({})", h.sheet_name, h.def_name));
-                out.push(format!(
-                    "# Données analysées : « {} » (fichier {})",
-                    h.input_name, h.data_file
-                ));
+                out.push(format!("# Analyse : {title}"));
+                out.push(format!("# Feuille de résultats : « {sheet_name} » ({def_name})"));
+                out.push(format!("# Données analysées : « {input_name} » (fichier {data_file})"));
             }
             Lang::En => {
-                out.push(format!("# Analysis: {}", h.title));
-                out.push(format!("# Results sheet: \"{}\" ({})", h.sheet_name, h.def_name));
-                out.push(format!("# Data analysed: \"{}\" (file {})", h.input_name, h.data_file));
+                out.push(format!("# Analysis: {title}"));
+                out.push(format!("# Results sheet: \"{sheet_name}\" ({def_name})"));
+                out.push(format!("# Data analysed: \"{input_name}\" (file {data_file})"));
             }
         }
         out.push(format!(
@@ -451,6 +453,14 @@ if (all(comparison$@agreement@ == "@yes@")) {
     }
 }
 
+/// Text made safe for one `#` comment line: line breaks and other control characters become
+/// spaces.
+fn one_line(s: &str) -> String {
+    s.chars()
+        .map(|c| if c.is_control() || matches!(c, '\u{2028}' | '\u{2029}') { ' ' } else { c })
+        .collect()
+}
+
 /// Comment lines of at most [`WIDTH`] characters.
 pub fn wrap_comment(text: &str) -> Vec<String> {
     wrap_comment_indent(text, 0)
@@ -484,6 +494,30 @@ fn wrap_comment_indent(text: &str, indent: usize) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A line break in a name from the project file stays inside its comment instead of
+    /// starting a line of R code.
+    #[test]
+    fn names_cannot_leave_comments() {
+        let payload = "system('calc')";
+        let sheet = format!("Sheet\n{payload}");
+        let input = format!("Input\r{payload}");
+        let data = format!("data\n{payload}.csv");
+        let h = Header {
+            title: format!("Title\u{2028}{payload}"),
+            def_name: "Unpaired t test",
+            sheet_name: &sheet,
+            input_name: &input,
+            script_file: "check.R",
+            data_file: &data,
+            chapter: (14, "Comparer des groupes", "Comparing groups"),
+        };
+        let script = Script::new(Lang::En).finish(&h);
+        assert!(!script.contains(['\r', '\u{2028}']));
+        let lines: Vec<&str> = script.split('\n').filter(|l| l.contains(payload)).collect();
+        assert!(lines.len() >= 4, "{script}");
+        assert!(lines.iter().all(|l| l.starts_with('#')), "{lines:?}");
+    }
 
     #[test]
     fn comments_are_wrapped() {

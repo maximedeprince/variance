@@ -77,14 +77,14 @@ plusieurs Y), **Two factors** (deux variables de groupement, lignes × colonnes)
 d'événement 1 = événement, 0 = censuré), **Proportions** (catégories d'un tout),
 **Multivariable** (une ligne par individu, une colonne par variable, catégorielles
 comprises) et **Nested** (sous-colonnes emboîtées dans des groupes). Les analyses proposées
-par le menu **Analyze** dépendent du type de la table active.
+par le menu **Analyser** dépendent du type de la table active.
 
 ## Statistiques descriptives
 
 Les statistiques descriptives résument un échantillon par sa position, sa dispersion et
-sa forme. Dans Variance, elles sont calculées par **Analysis › Describe and Explore › Descriptive Statistics** (tables One factor, XY, Two factors, Nested et Multiple
-variables) et, pour une liste de valeurs collée, par **Tools › Calculators…** › « Descriptive
-statistics ». Seules les valeurs numériques finies sont utilisées : cellules vides, textes
+sa forme. Dans Variance, elles sont calculées par **Analyse › Décrire et explorer › Statistiques descriptives** (tables One factor, XY, Two factors, Nested et Multiple
+variables) et, pour une liste de valeurs collée, par **Outils › Calculateurs…** › « Statistiques
+descriptives ». Seules les valeurs numériques finies sont utilisées : cellules vides, textes
 et valeurs exclues sont ignorés. Les détails de l'analyse (options, lignes de résultats)
 sont donnés au chapitre « Décrire et explorer » ; voici les définitions exactes.
 
@@ -208,7 +208,7 @@ est alors **inférieur** au niveau demandé (93,75 % pour n = 5).
 
 ### Exemple travaillé : la colonne « Wild type »
 
-Dans la fenêtre Start, choisissez une table **One factor**, puis « an example » › **Two groups (t test)**. La colonne « Wild type » contient 12
+Dans la fenêtre Démarrer, choisissez une table **Un facteur**, puis « Exemple » › **Deux groupes (test t)**. La colonne « Wild type » contient 12
 valeurs ; triées :
 
 ```
@@ -293,7 +293,7 @@ Quelques valeurs critiques (bilatérales à 5 %, sauf χ² et F, à droite à 5 
 | χ², ν = 1 / 2 | 3,841 / 5,991 |
 | F, ν₁ = 2, ν₂ = 21 | 3,467 |
 
-> **Conseil** : **Tools › Calculators…** calcule une valeur P à partir d'une statistique
+> **Conseil** : **Outils › Calculateurs…** calcule une valeur P à partir d'une statistique
 > (« P value from a statistic » : t, F, χ², z ou r avec ses degrés de liberté) et les
 > valeurs critiques de z, t, χ² et F pour un α donné (« Critical values »).
 
@@ -336,7 +336,7 @@ IC = m ± t(1 − α/2 ; n − 1) × s / √n
 
 Il suppose des observations indépendantes et, pour de petits n, une population à peu près
 normale. Pour n = 12, s = 0,349 et 95 % : t = 2,201, demi-largeur 0,222 (voir l'exemple
-« Wild type »). **Tools › Calculators…** › « CI of a mean » le calcule à partir de la
+« Wild type »). **Outils › Calculateurs…** › « IC d’une moyenne » le calcule à partir de la
 moyenne, du SD et de n (lignes « SEM », « 95% CI », « Margin of error »).
 
 ### IC d'une proportion
@@ -370,7 +370,7 @@ for proportions » (« Wilson score (recommended) », « Clopper-Pearson (exact)
 pour la sensibilité, la spécificité et les valeurs prédictives d'une table 2 × 2 ; **ROC
 Curve** (« Wilson score » ou « Clopper-Pearson ») ; **Share of Total** (option
 « Compute binomial confidence intervals (column totals) », méthode de Wilson) ; la proportion
-de simulations qui remplissent le critère dans **Monte Carlo Simulation** (Wilson) ; **Tools › Calculators…** › « CI of a
+de simulations qui remplissent le critère dans **Monte Carlo Simulation** (Wilson) ; **Outils › Calculateurs…** › « IC d’une
 proportion », qui affiche les trois.
 
 Exemple (table d'exemple **Contingency** « Treatment and outcome (2×2) ») : 15 malades
@@ -489,7 +489,7 @@ d'un effet se juge d'abord dans son contexte biologique ou clinique.
 
 ### Exemple travaillé : un test t sur l'exemple « Two groups (t test) »
 
-Sur la table d'exemple (Wild type, n = 12 ; Knock-out, n = 10), lancez **Analysis › Compare Groups › Two-Group Comparisons** avec les options par défaut (non apparié,
+Sur la table d'exemple (Wild type, n = 12 ; Knock-out, n = 10), lancez **Analyse › Comparer des groupes › Comparaisons de deux groupes** avec les options par défaut (non apparié,
 test paramétrique, mêmes SD, bilatéral).
 
 ```
@@ -599,7 +599,7 @@ indépendants). Ses valeurs q peuvent être inférieures au P brut.
 
 ### Exemple travaillé : une pile de dix P
 
-Entrez ces dix P dans une colonne d'une table **One factor** et lancez **Analysis › Describe and Explore › Multiple P Values (FDR)** (« Approach », « Desired FDR Q or
+Entrez ces dix P dans une colonne d'une table **One factor** et lancez **Analyse › Décrire et explorer › Valeurs P multiples (FDR)** (« Approach », « Desired FDR Q or
 alpha (%) » = 5). Résultats de Variance pour chaque méthode :
 
 | P brut | Bonferroni | Šidák | Holm | Holm-Šidák | BH (q) | BY (q) | BKY (q) |
@@ -683,7 +683,7 @@ loi normale. Ils sont assez **robustes** aux écarts modérés, surtout avec des
 tailles égales et des n de quelques dizaines (théorème central limite), mais pas à une
 forte asymétrie ou à des valeurs extrêmes avec de petits n.
 
-Variance propose quatre tests de normalité dans **Analysis › Describe and Explore › Normality Tests** ; l'onglet « Residuals » des tests t paramétriques et
+Variance propose quatre tests de normalité dans **Analyse › Décrire et explorer › Tests de normalité** ; l'onglet « Residuals » des tests t paramétriques et
 de l'ANOVA à un facteur applique les trois premiers aux résidus :
 
 | Test | Statistique | n requis | Calcul du P |
@@ -733,7 +733,7 @@ Probability of normal = e^ℓ_normale / (e^ℓ_normale + e^ℓ_lognormale)
 
 Si les données sont lognormales, analysez-les sur l'échelle logarithmique : options
 « Lognormal: test on logarithms (ratio) » du test t, « Lognormal: ANOVA on logarithms » de
-l'ANOVA, ou **Analysis › Prepare Data › Transform**.
+l'ANOVA, ou **Analyse › Préparer les données › Transformation**.
 
 ### Égalité des variances
 
@@ -844,13 +844,13 @@ même sujet est r = 0,921 : le SD des différences n'est que de 2,37 (= √(5,58
 2 × 0,921 × 5,587 × 6,080)). Variance l'indique sous « Effectiveness of the pairing »
 (« Correlation coefficient (r) » et son P unilatéral).
 
-Dans Variance, les données appariées se saisissent dans une table **One factor**, une ligne par sujet (ou par paire, par expérience) ; on choisit ensuite « Experimental design » › « Paired » (test t), « Paired or repeated measures (one subject per row) » (ANOVA à un facteur) ou les options de mesures répétées de l'ANOVA à deux facteurs. Une paire dont une valeur manque est écartée du test t apparié ; l'ANOVA à mesures répétées peut utiliser un modèle mixte quand des valeurs manquent.
+Dans Variance, les données appariées se saisissent dans une table **One factor**, une ligne par sujet (ou par paire, par expérience) ; on choisit ensuite « Plan expérimental » › « Apparié » (test t), « Apparié ou mesures répétées (un sujet par ligne) » (ANOVA à un facteur) ou les options de mesures répétées de l'ANOVA à deux facteurs. Une paire dont une valeur manque est écartée du test t apparié ; l'ANOVA à mesures répétées peut utiliser un modèle mixte quand des valeurs manquent.
 
 ## Valeurs aberrantes
 
 Une valeur aberrante est une valeur si éloignée des autres qu'elle semble venir d'une autre population ou d'une erreur. Avant toute méthode statistique, cherchez une cause : erreur de saisie ou d'unité, incident noté au cahier de laboratoire, échantillon dégradé. Une valeur extrême mais réelle fait partie des données ; une distribution asymétrique (lognormale) produit naturellement des valeurs hautes qui n'ont rien d'aberrant.
 
-Variance propose deux approches (**Analysis › Prepare Data › Outlier Detection**, table
+Variance propose deux approches (**Analyse › Préparer les données › Détection des valeurs aberrantes**, table
 One factor ; ROUT aussi dans la régression non linéaire) :
 
 **Test de Grubbs** (« Grubbs (one outlier) » ; « Iterative Grubbs »). Il suppose que les
@@ -931,7 +931,7 @@ Exemples, α = 0,05 bilatéral, puissance 80 % :
 p₁ = 0,15 contre p₂ = 0,32 : n = 96,5 → 97 par groupe
 ```
 
-Pour un test t, **Tools › Calculators…** › « Power and sample size (t test, proportions) » fait le calcul
+Pour un test t, **Outils › Calculateurs…** › « Puissance et effectif (test t, proportions) » fait le calcul
 exact (loi t non centrale, test bilatéral) : groupes indépendants ou données appariées,
 différence à détecter Δ, SD (des groupes, ou des différences en apparié), α, effectif et
 puissance visée. Il affiche la taille d'effet Δ/SD, la puissance avec l'effectif saisi et
@@ -940,8 +940,8 @@ ci-dessus). Le choix « Two proportions » applique la formule des deux proporti
 (approximation normale sans correction de continuité) : 0,15 contre 0,32 demande 97 sujets
 par groupe pour 80 %.
 
-Pour tout autre test ou plan, Variance estime la puissance **par simulation** : **Analysis › Simulate › Random Groups** (par exemple 2 jeux de 17 valeurs, « Means » 0, 1, erreur gaussienne de SD 1),
-analyse des données simulées (le test t prévu), puis **Analysis › Simulate › Monte Carlo Simulation** sur les résultats de la simulation, avec le critère « P value » <
+Pour tout autre test ou plan, Variance estime la puissance **par simulation** : **Analyse › Simuler › Groupes aléatoires** (par exemple 2 jeux de 17 valeurs, « Means » 0, 1, erreur gaussienne de SD 1),
+analyse des données simulées (le test t prévu), puis **Analyse › Simuler › Simulation de Monte-Carlo** sur les résultats de la simulation, avec le critère « P value » <
 0,05. La ligne « Proportion meeting the criterion » estime la puissance, avec son IC (« 95% CI of the
 proportion (Wilson score) »). Avec 1000 simulations, la précision est d'environ ± 2,5 points
 autour de 80 %. Voir le chapitre « Simulate ».
@@ -981,11 +981,11 @@ Exemples d'affichage réels :
 > en style Standard, 0,04996 s'affiche « 0.0500 ». Pour un P proche du seuil, rapportez-le
 > avec le style Detailed.
 
-Le style par défaut des nouvelles analyses se règle dans **Tools › Preferences…**, section
+Le style par défaut des nouvelles analyses se règle dans **Outils › Préférences…**, section
 « Analysis » (« Significant digits », « P value format ») ; celui d'une feuille de résultats
-existante par **Format › Decimal Places…** (fenêtre « Decimal Places of Results ») ; la case
+existante par **Format › Décimales…** (fenêtre « Décimales des résultats ») ; la case
 « Save as the default for new analyses » de la fenêtre des paramètres
-mémorise les choix d'une analyse. Sur un graphe, **Objects › Significance Brackets…** trace
+mémorise les choix d'une analyse. Sur un graphe, **Objets › Barres de significativité…** trace
 les comparaisons d'une analyse avec des astérisques ou des P (« Show: » « Asterisks » ou
 « P values », préfixe, « Only when P ≤ ») dans le style de l'analyse.
 
@@ -1000,7 +1000,7 @@ Indiquez :
 - la taille de l'effet avec son IC à 95 % ;
 - la statistique de test avec ses degrés de liberté, et le P exact (P = 0,012 ; P < 0,001
   pour les très petits P) plutôt que « P < 0,05 » ou « ns » ;
-- le logiciel et sa version (**Help › Citing Variance**).
+- le logiciel et sa version (**Aide › Citer Variance**).
 
 Phrase type : « Le taux était plus élevé chez les souris knock-out (6,53 ± 0,58, n = 10)
 que chez les sauvages (5,25 ± 0,35, n = 12 ; moyennes ± SD) ; différence 1,28 (IC à 95 %

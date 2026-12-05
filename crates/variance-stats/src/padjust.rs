@@ -229,7 +229,7 @@ mod tests {
         assert!((holm[2] - 0.06).abs() < 1e-12);
         assert!((holm[1] - 0.06).abs() < 1e-12);
         // Hochberg (step-up): sorted 0.005, 0.01, 0.03, 0.04 → min over the larger P of
-        // (m − j + 1)·p(j): 0.02, 0.03, 0.04, 0.04 — never larger than Holm's.
+        // (m − j + 1)·p(j): 0.02, 0.03, 0.04, 0.04, never larger than Holm's.
         let hb = adjust(&p, PAdjust::Hochberg);
         assert!((hb[3] - 0.02).abs() < 1e-12);
         assert!((hb[0] - 0.03).abs() < 1e-12);

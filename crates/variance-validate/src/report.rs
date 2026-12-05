@@ -56,7 +56,7 @@ impl Tally {
     fn rate(&self) -> String {
         let judged = self.judged();
         if judged == 0 {
-            return "—".into();
+            return "-".into();
         }
         let ok = self.n(Verdict::Agree) + self.n(Verdict::BothRefuse);
         format!("{:.3}%", 100.0 * ok as f64 / judged as f64)
@@ -67,7 +67,7 @@ impl Tally {
         match &self.worst {
             Some((r, k, _)) if r.is_finite() => format!("{r:.3} ({k})"),
             Some((_, k, _)) => format!("∞ ({k})"),
-            None => "—".into(),
+            None => "-".into(),
         }
     }
 }
@@ -221,7 +221,7 @@ fn write_discrepancies(s: &mut String, list: &[&CaseCheck], cases_path: &str) {
                 };
             let _ = writeln!(
                 s,
-                "- `{}` — {} — {} — {detail}\n  `cargo run -p variance-validate --release -- replay --cases {} --id {}`",
+                "- `{}` - {} - {} - {detail}\n  `cargo run -p variance-validate --release -- replay --cases {} --id {}`",
                 c.id,
                 c.variant,
                 c.verdict.label(),

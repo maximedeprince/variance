@@ -16,6 +16,7 @@ pub use notes::{apply_mark, insert_text};
 
 use crate::app::App;
 use crate::commands::Cmd;
+use crate::i18n::tr;
 use crate::icons::Icon;
 use eframe::egui::{self, Color32};
 use notes::{notes, notes_clipboard, selection, set_selection};
@@ -145,15 +146,15 @@ fn header(ui: &mut egui::Ui, app: &mut App, id: SheetId, info: &InfoSheet) {
     ui.horizontal(|ui| {
         ui.heading("Notes");
         ui.add_space(16.0);
-        ui.label("Documents:");
+        ui.label(tr("Documents:"));
         let tables = app.session.sheets(SheetKind::Data);
         let name = |x: Option<SheetId>| {
             x.and_then(|i| app.session.project.sheet(i))
-                .map_or_else(|| "The whole project".to_string(), |s| s.name.clone())
+                .map_or_else(|| tr("The whole project").into_owned(), |s| s.name.clone())
         };
         let mut linked = info.linked_table;
         crate::theme::combo_box(("info_link", id)).selected_text(name(linked)).show_ui(ui, |ui| {
-            ui.selectable_value(&mut linked, None, "The whole project");
+            ui.selectable_value(&mut linked, None, tr("The whole project"));
             for t in &tables {
                 ui.selectable_value(&mut linked, Some(*t), name(Some(*t)));
             }
@@ -162,8 +163,8 @@ fn header(ui: &mut egui::Ui, app: &mut App, id: SheetId, info: &InfoSheet) {
             edit(app, id, "Attach to a table", |i| i.linked_table = linked);
         }
         if ui
-            .button("Import Text…")
-            .on_hover_text("Add the <Info> and <Notes> sections of a text file")
+            .button(tr("Import Text…"))
+            .on_hover_text(tr("Add the <Info> and <Notes> sections of a text file"))
             .clicked()
         {
             app.cmd(Cmd::ImportNotes);
@@ -201,7 +202,7 @@ fn constant_row(
     let selected = info_ui.selected.contains(&i);
     let handle = ui
         .selectable_label(selected, format!("{:>3}", i + 1))
-        .on_hover_text("Click to select, Ctrl+click or Shift+click to select several rows");
+        .on_hover_text(tr("Click to select, Ctrl+click or Shift+click to select several rows"));
     if handle.clicked() {
         click(info_ui, i, ui.input(|inp| inp.modifiers));
         info_ui.notes_active = false;
@@ -219,7 +220,7 @@ fn constant_row(
         if crate::ribbon::tool_on(
             ui,
             Icon::OpenLink,
-            &format!("Open {target}"),
+            &crate::i18n::tr_args("Open {}", &[&target]),
             crate::ribbon::ToolButton::on(idle),
         )
         .clicked()
@@ -253,11 +254,11 @@ fn constant_row(
 /// Constants table editor with row selection, link buttons, add/move/delete controls.
 fn constants(ui: &mut egui::Ui, app: &mut App, id: SheetId, info: &InfoSheet) {
     ui.horizontal(|ui| {
-        ui.strong("Constants");
+        ui.strong(tr("Constants"));
         ui.label(
-            egui::RichText::new(
+            egui::RichText::new(tr(
                 "shown on graphs and layouts with {info:Name}; right-click a row for more",
-            )
+            ))
             .small()
             .weak(),
         );
@@ -266,8 +267,8 @@ fn constants(ui: &mut egui::Ui, app: &mut App, id: SheetId, info: &InfoSheet) {
     let mut actions = ConstantsActions::default();
     egui::Grid::new(("constants", id)).num_columns(4).striped(true).show(ui, |ui| {
         ui.label("");
-        ui.strong("Name");
-        ui.strong("Value");
+        ui.strong(tr("Name"));
+        ui.strong(tr("Value"));
         ui.label("");
         ui.end_row();
         for (i, c) in edited.iter_mut().enumerate() {
@@ -278,7 +279,7 @@ fn constants(ui: &mut egui::Ui, app: &mut App, id: SheetId, info: &InfoSheet) {
         let _ = app.session.edit_info(id, "Edit constants", |i| i.constants = edited);
     }
     ui.horizontal(|ui| {
-        if ui.button("+ Add constant").clicked() {
+        if ui.button(tr("+ Add constant")).clicked() {
             let n = info.constants.len();
             edit(app, id, "Add constant", |i| {
                 i.constants.push(InfoConstant { name: unique_name(i), value: String::new() });
@@ -293,7 +294,7 @@ fn constants(ui: &mut egui::Ui, app: &mut App, id: SheetId, info: &InfoSheet) {
                 RowOp::MoveDown => "Move the selected rows down",
                 _ => "Delete the selected rows",
             };
-            if ui.add_enabled(any, egui::Button::new(label)).on_hover_text(tip).clicked() {
+            if ui.add_enabled(any, egui::Button::new(label)).on_hover_text(tr(tip)).clicked() {
                 actions.row_op = Some(op);
             }
         }
@@ -323,7 +324,7 @@ fn row_menu(
     import: &mut bool,
 ) {
     let mut item = |ui: &mut egui::Ui, label: &str, op: RowOp| {
-        if ui.button(label).clicked() {
+        if ui.button(tr(label)).clicked() {
             *action = Some(op);
             ui.close();
         }
@@ -344,13 +345,13 @@ fn row_menu(
     item(ui, "Delete Row", RowOp::Delete);
     if let Some(url) = link {
         ui.separator();
-        if ui.button(format!("Open link \"{url}\"")).clicked() {
+        if ui.button(crate::i18n::tr_args("Open link \"{}\"", &[&url])).clicked() {
             *open_link = Some(url.to_string());
             ui.close();
         }
     }
     ui.separator();
-    if ui.button("Import Text…").clicked() {
+    if ui.button(tr("Import Text…")).clicked() {
         *import = true;
         ui.close();
     }
@@ -411,7 +412,7 @@ pub(super) fn clipboard_text(app: &mut App) -> Option<String> {
     match arboard::Clipboard::new().and_then(|mut c| c.get_text()) {
         Ok(t) => Some(t),
         Err(e) => {
-            app.status(format!("Clipboard unavailable: {e}"));
+            app.status(crate::i18n::tr_args("Clipboard unavailable: {}", &[&e]));
             None
         }
     }
@@ -464,9 +465,9 @@ pub fn row_op(app: &mut App, ctx: &egui::Context, id: SheetId, op: RowOp, clip: 
             ctx.copy_text(crate::app::clipboard_newlines(&text));
             if op == RowOp::Cut && !sel.is_empty() {
                 row_op(app, ctx, id, RowOp::Delete, None);
-                app.status(format!("{} constant(s) cut", sel.len()));
+                app.status(crate::i18n::tr_args("{} constant(s) cut", &[&sel.len()]));
             } else {
-                app.status(format!("{} constant(s) copied", rows.len()));
+                app.status(crate::i18n::tr_args("{} constant(s) copied", &[&rows.len()]));
             }
         }
         RowOp::Paste | RowOp::PasteTranspose => {
@@ -540,8 +541,8 @@ pub fn list_command(app: &mut App, ctx: &egui::Context, id: SheetId, cmd: &Cmd) 
 pub(super) fn open_url(app: &mut App, link: &str) {
     let target = markup::link_target(link);
     match variance_engine::system::open(&target) {
-        Ok(()) => app.status(format!("Opened {target}")),
-        Err(e) => app.status(format!("Could not open {target}: {e}")),
+        Ok(()) => app.status(crate::i18n::tr_args("Opened {}", &[&target])),
+        Err(e) => app.status(crate::i18n::tr_args("Could not open {}: {}", &[&target, &e])),
     }
 }
 

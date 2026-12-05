@@ -2,6 +2,7 @@
 
 use super::equations::{self, EquationsState};
 use crate::app::App;
+use crate::i18n::tr;
 use eframe::egui;
 use variance_engine::Session;
 use variance_engine::analysis::equations as eq_lib;
@@ -132,17 +133,17 @@ impl ParamsState {
 fn equation_picker(ui: &mut egui::Ui, value: &mut String, filter: &mut String, user: &[String]) {
     let p = crate::theme::ui_palette(ui);
     ui.horizontal(|ui| {
-        ui.label(egui::RichText::new("Search").color(p.text_weak));
+        ui.label(egui::RichText::new(tr("Search")).color(p.text_weak));
         ui.add(
             egui::TextEdit::singleline(filter)
-                .hint_text("Filter equations…")
+                .hint_text(tr("Filter equations…"))
                 .desired_width((ui.available_width() - 12.0).max(160.0)),
         );
     });
     ui.add_space(2.0);
     ui.horizontal(|ui| {
-        ui.label(egui::RichText::new("Selected:").color(p.text_weak));
-        ui.label(egui::RichText::new(value.as_str()).font(crate::theme::semibold(13.0)));
+        ui.label(egui::RichText::new(tr("Selected:")).color(p.text_weak));
+        ui.label(egui::RichText::new(tr(value.as_str())).font(crate::theme::semibold(13.0)));
     });
     ui.add_space(2.0);
     egui::Frame::new()
@@ -160,37 +161,39 @@ fn equation_picker(ui: &mut egui::Ui, value: &mut String, filter: &mut String, u
                     crate::theme::clean_list_style(ui);
                     let f = filter.to_lowercase();
                     if !user.is_empty() {
-                        egui::CollapsingHeader::new("Custom equations").default_open(true).show(
-                            ui,
-                            |ui| {
+                        egui::CollapsingHeader::new(tr("Custom equations"))
+                            .default_open(true)
+                            .show(ui, |ui| {
                                 for u in user {
                                     if ui.selectable_label(value == u, u).clicked() {
                                         *value = u.clone();
                                     }
                                 }
-                            },
-                        );
+                            });
                     }
                     for fam in eq_lib::families() {
                         let items: Vec<&eq_lib::LibEquation> = eq_lib::LIBRARY
                             .iter()
                             .filter(|e| {
+                                // The filter matches the English and the displayed names.
                                 e.family == fam
                                     && (f.is_empty()
                                         || e.name.to_lowercase().contains(&f)
-                                        || fam.to_lowercase().contains(&f))
+                                        || tr(e.name).to_lowercase().contains(&f)
+                                        || fam.to_lowercase().contains(&f)
+                                        || tr(fam).to_lowercase().contains(&f))
                             })
                             .collect();
                         if items.is_empty() {
                             continue;
                         }
                         let open = !f.is_empty() || items.iter().any(|e| e.name == value.as_str());
-                        egui::CollapsingHeader::new(fam).id_salt(fam).default_open(open).show(
+                        egui::CollapsingHeader::new(tr(fam)).id_salt(fam).default_open(open).show(
                             ui,
                             |ui| {
                                 for e in items {
                                     if ui
-                                        .selectable_label(value == e.name, e.name)
+                                        .selectable_label(value == e.name, tr(e.name))
                                         .on_hover_text(e.source)
                                         .clicked()
                                     {
@@ -225,19 +228,19 @@ fn choice_widget(
     options: &[(&str, &str)],
 ) {
     let key = spec.key;
-    ui.label(spec.label).on_hover_text(spec.help);
+    ui.label(tr(spec.label)).on_hover_text(tr(spec.help));
     let cur = params.str(key, default).to_string();
     if options.len() <= 4 {
         for (k, label) in options {
-            if ui.radio(cur == *k, *label).clicked() {
+            if ui.radio(cur == *k, tr(label)).clicked() {
                 params.set_str(key, k);
             }
         }
     } else {
         let text = options.iter().find(|(k, _)| *k == cur).map_or(cur.as_str(), |(_, l)| l);
-        crate::theme::combo_box(key).selected_text(text).width(360.0).show_ui(ui, |ui| {
+        crate::theme::combo_box(key).selected_text(tr(text)).width(360.0).show_ui(ui, |ui| {
             for (k, label) in options {
-                if ui.selectable_label(cur == *k, *label).clicked() {
+                if ui.selectable_label(cur == *k, tr(label)).clicked() {
                     params.set_str(key, k);
                 }
             }
@@ -248,7 +251,7 @@ fn choice_widget(
 /// Renders a multi-select dataset checkbox parameter control.
 fn datasets_widget(ui: &mut egui::Ui, spec: &ParamSpec, params: &mut ParamSet, names: &[String]) {
     let key = spec.key;
-    ui.label(spec.label).on_hover_text(spec.help);
+    ui.label(tr(spec.label)).on_hover_text(tr(spec.help));
     let mut sel: Vec<f64> = params.numbers(key);
     let mut changed = false;
     ui.horizontal_wrapped(|ui| {
@@ -269,7 +272,7 @@ fn datasets_widget(ui: &mut egui::Ui, spec: &ParamSpec, params: &mut ParamSet, n
         params.set(key, ParamValue::Numbers(sel));
     }
     if !spec.help.is_empty() {
-        ui.label(egui::RichText::new(spec.help).small().weak());
+        ui.label(egui::RichText::new(tr(spec.help)).small().weak());
     }
 }
 
@@ -286,13 +289,13 @@ fn widget(
     match &spec.kind {
         ParamKind::Bool(d) => {
             let mut v = params.bool(key, *d);
-            if ui.checkbox(&mut v, spec.label).on_hover_text(spec.help).changed() {
+            if ui.checkbox(&mut v, tr(spec.label)).on_hover_text(tr(spec.help)).changed() {
                 params.set_bool(key, v);
             }
         }
         ParamKind::Number { default, min, max } => {
             ui.horizontal(|ui| {
-                ui.label(spec.label).on_hover_text(spec.help);
+                ui.label(tr(spec.label)).on_hover_text(tr(spec.help));
                 let mut v = params.f64(key, *default);
                 let speed = ((max - min).abs().min(1e6) / 1000.0).max(1e-4);
                 if ui.add(egui::DragValue::new(&mut v).speed(speed).range(*min..=*max)).changed() {
@@ -302,7 +305,7 @@ fn widget(
         }
         ParamKind::Integer { default, min, max } => {
             ui.horizontal(|ui| {
-                ui.label(spec.label).on_hover_text(spec.help);
+                ui.label(tr(spec.label)).on_hover_text(tr(spec.help));
                 let mut v = params.f64(key, *default as f64) as i64;
                 if ui.add(egui::DragValue::new(&mut v).range(*min..=*max)).changed() {
                     params.set_f64(key, v as f64);
@@ -312,7 +315,7 @@ fn widget(
         ParamKind::Choice { default, options } => choice_widget(ui, spec, params, default, options),
         ParamKind::Text(d) => {
             ui.horizontal(|ui| {
-                ui.label(spec.label).on_hover_text(spec.help);
+                ui.label(tr(spec.label)).on_hover_text(tr(spec.help));
                 let mut v = params.str(key, d).to_string();
                 if ui.text_edit_singleline(&mut v).changed() {
                     params.set_str(key, &v);
@@ -320,7 +323,7 @@ fn widget(
             });
         }
         ParamKind::MultiText(d) => {
-            ui.label(spec.label).on_hover_text(spec.help);
+            ui.label(tr(spec.label)).on_hover_text(tr(spec.help));
             let mut v = params.str(key, d).to_string();
             if ui
                 .add(
@@ -334,12 +337,12 @@ fn widget(
                 params.set_str(key, &v);
             }
             if !spec.help.is_empty() {
-                ui.label(egui::RichText::new(spec.help).small().weak());
+                ui.label(egui::RichText::new(tr(spec.help)).small().weak());
             }
         }
         ParamKind::Dataset(d) => {
             ui.horizontal(|ui| {
-                ui.label(spec.label).on_hover_text(spec.help);
+                ui.label(tr(spec.label)).on_hover_text(tr(spec.help));
                 let cur = params.usize(key, *d);
                 let text = names.get(cur).cloned().unwrap_or_else(|| format!("#{}", cur + 1));
                 crate::theme::combo_box(key).selected_text(text).show_ui(ui, |ui| {
@@ -370,16 +373,16 @@ fn save_equation_row(ui: &mut egui::Ui, app: &mut App, st: &mut ParamsState) {
         return;
     }
     ui.horizontal(|ui| {
-        ui.label("Save in the project as");
+        ui.label(tr("Save in the project as"));
         ui.add(
             egui::TextEdit::singleline(&mut st.equation_name)
-                .hint_text("equation name")
+                .hint_text(tr("equation name"))
                 .desired_width(200.0),
         );
         let named = !st.equation_name.trim().is_empty();
         if ui
-            .add_enabled(named, egui::Button::new("Save equation"))
-            .on_hover_text("Offered from now on under \"Custom equations\" in this project")
+            .add_enabled(named, egui::Button::new(tr("Save equation")))
+            .on_hover_text(tr("Offered from now on under \"Custom equations\" in this project"))
             .clicked()
         {
             let name = st.equation_name.trim().to_string();
@@ -387,7 +390,10 @@ fn save_equation_row(ui: &mut egui::Ui, app: &mut App, st: &mut ParamsState) {
                 Ok(()) => {
                     st.params.set_str("equation", &name);
                     st.params.set_str("custom_equation", "");
-                    app.status(format!("Equation \"{name}\" saved in the project"));
+                    app.status(crate::i18n::tr_args(
+                        "Equation \"{}\" saved in the project",
+                        &[&name],
+                    ));
                 }
                 Err(e) => app.status(e.to_string()),
             }
@@ -426,7 +432,7 @@ fn params_body(ui: &mut egui::Ui, app: &mut App, st: &mut ParamsState, schema: &
                     "Manage saved equations…"
                 };
                 if crate::theme::secondary_button(ui, label)
-                    .on_hover_text("Rename, edit or delete the equations saved in this project, and set the initial values of their parameters")
+                    .on_hover_text(tr("Rename, edit or delete the equations saved in this project, and set the initial values of their parameters"))
                     .clicked()
                 {
                     let current = st.params.str("equation", "").to_string();
@@ -504,7 +510,7 @@ fn nav_rail_item(ui: &mut egui::Ui, label: &str, active: bool) -> egui::Response
         painter.text(
             egui::pos2(rect.left() + 10.0, rect.center().y),
             egui::Align2::LEFT_CENTER,
-            label,
+            tr(label),
             font,
             color,
         );
@@ -563,14 +569,14 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut ParamsState) -> 
     }
     let mut close = false;
     let mut open = true;
-    crate::theme::dialog(format!("{} — Settings", def.name))
+    crate::theme::dialog(format!("{} - Settings", def.name))
         .resizable(true)
         .default_width(700.0)
         .default_height(545.0)
         .open(&mut open)
         .show(ctx, |ui| {
             let p = crate::theme::ui_palette(ui);
-            ui.label(egui::RichText::new(def.description).size(12.5).color(p.text_weak));
+            ui.label(egui::RichText::new(tr(def.description)).size(12.5).color(p.text_weak));
             ui.add_space(6.0);
             ui.separator();
             ui.add_space(6.0);
@@ -588,13 +594,13 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut ParamsState) -> 
             ui.add_space(4.0);
             ui.horizontal(|ui| {
                 if crate::theme::secondary_button(ui, "Defaults")
-                    .on_hover_text("Restore the default parameters")
+                    .on_hover_text(tr("Restore the default parameters"))
                     .clicked()
                 {
                     st.params = def.default_params();
                 }
                 ui.add_space(4.0);
-                ui.checkbox(&mut st.make_default, "Save as default");
+                ui.checkbox(&mut st.make_default, tr("Save as default"));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if crate::theme::primary_button(ui, "OK").clicked()
                         && apply_params(app, st, &schema)

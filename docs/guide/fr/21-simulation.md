@@ -1,6 +1,6 @@
 # Simulation
 
-Les analyses du menu **Analysis › Simulate** fabriquent des données à partir d'un modèle que vous fixez, puis permettent de refaire l'expérience autant de fois que nécessaire. **Random XY Data** produit des courbes (Y fonction de X, plus une erreur aléatoire), **Random Groups** des groupes de valeurs, **Random 2×2 Table** un tableau 2×2 tiré selon l'un de trois plans d'étude ; **Monte Carlo Simulation** recommence une simulation et l'analyse de ses données des centaines ou des milliers de fois, puis résume les résultats obtenus. Comme la vérité est connue (c'est vous qui l'avez choisie), on mesure ce que fait réellement une méthode : la puissance d'un test, son taux d'erreur de type I quand ses hypothèses ne sont pas respectées, la couverture d'un intervalle de confiance, le biais et la précision d'une estimation. Les notions d'erreur de type I et II, de puissance et d'intervalle de confiance sont exposées au chapitre 10 ; les tests et ajustements répétés dans les exemples, aux chapitres 14, 15 et 17.
+Les analyses du menu **Analyse › Simuler** fabriquent des données à partir d'un modèle que vous fixez, puis permettent de refaire l'expérience autant de fois que nécessaire. **Random XY Data** produit des courbes (Y fonction de X, plus une erreur aléatoire), **Random Groups** des groupes de valeurs, **Random 2×2 Table** un tableau 2×2 tiré selon l'un de trois plans d'étude ; **Monte Carlo Simulation** recommence une simulation et l'analyse de ses données des centaines ou des milliers de fois, puis résume les résultats obtenus. Comme la vérité est connue (c'est vous qui l'avez choisie), on mesure ce que fait réellement une méthode : la puissance d'un test, son taux d'erreur de type I quand ses hypothèses ne sont pas respectées, la couverture d'un intervalle de confiance, le biais et la précision d'une estimation. Les notions d'erreur de type I et II, de puissance et d'intervalle de confiance sont exposées au chapitre 10 ; les tests et ajustements répétés dans les exemples, aux chapitres 14, 15 et 17.
 
 ---
 
@@ -31,7 +31,7 @@ La méthode polaire est une variante de la transformation de Box et Muller (1958
 
 Chaque analyse de la famille a une option « Random seed » :
 
-- **0** (valeur par défaut) : graine automatique. Variance en tire une à la création de l'analyse et la garde avec elle : modifier les paramètres ne change pas les nombres tirés. **Run Simulation Again** (F9 ; menu **Analyze**, ruban, ou bouton **Run Simulation Again** de la feuille de résultats) tire une nouvelle graine, donc de nouvelles données, et les analyses qui en dépendent sont recalculées. Les trois simulations de données n'affichent pas cette graine : vous ne pourrez pas la citer.
+- **0** (valeur par défaut) : graine automatique. Variance en tire une à la création de l'analyse et la garde avec elle : modifier les paramètres ne change pas les nombres tirés. **Relancer la simulation** (Maj+F9 ; menu **Analyse**, ruban, ou bouton **Relancer la simulation** de la feuille de résultats) tire une nouvelle graine, donc de nouvelles données, et les analyses qui en dépendent sont recalculées. Les trois simulations de données n'affichent pas cette graine : vous ne pourrez pas la citer.
 - **Un entier ≥ 1** : graine fixe. Les données sont identiques à chaque calcul, même après **Run Simulation Again**.
 
 Deux simulations lancées avec la même graine tirent les mêmes nombres aléatoires : dans ce chapitre, le premier écart normal de la graine 1 vaut 1,884, qu'il s'ajoute à une courbe ou à un groupe de valeurs. Comparer deux scénarios avec la même graine (« nombres aléatoires communs ») isole l'effet des paramètres ; en contrepartie, les deux résultats ne sont pas indépendants.
@@ -86,7 +86,7 @@ Avant d'exploiter une simulation, comparez-la à des données réelles ou pilote
 
 ### Pas à pas dans Variance
 
-1. Rendez active une table quelconque : la simulation ne lit la table que si vous lui demandez ses X. Choisissez **Analysis › Simulate › Random XY Data**.
+1. Rendez active une table quelconque : la simulation ne lit la table que si vous lui demandez ses X. Choisissez **Analyse › Simuler › Données XY aléatoires**.
 2. Onglet **X values** :
   - « X values » : « Generate a series » (par défaut) ou « Use the X values of the input table » (les X de la table active, lignes sans X ignorées ; si la table n'a pas de colonne X, la série est générée sans avertissement) ;
   - « Starting X » (0), « Increment » (1) et « Number of X values » (10, de 1 à 100 000) définissent la série.
@@ -97,7 +97,7 @@ Avant d'exploiter une simulation, comparez-la à des données réelles ou pilote
   - « Number of data sets » (1, de 1 à 100) et « Replicates per X » (1, de 1 à 100).
 4. Onglet **Random error** : loi, SD, degrés de liberté, fraction de valeurs aberrantes et graine (voir « Modèles d'erreur » plus haut).
 5. **OK**. Variance crée la feuille de résultats « Random XY Data of … » et un graphe XY des points simulés.
-6. Pour analyser les données simulées, gardez cette feuille de résultats active (ou son graphe) et choisissez l'analyse, par exemple **Analysis › Curves and Regression › Nonlinear Regression** ; vous pouvez aussi utiliser **Analyze These Results** sur l'onglet ⊞ « Simulated data ». **Run Simulation Again** (F9) tire alors de nouvelles données et l'ajustement est refait.
+6. Pour analyser les données simulées, gardez cette feuille de résultats active (ou son graphe) et choisissez l'analyse, par exemple **Analyse › Courbes et régression › Régression non linéaire** ; vous pouvez aussi utiliser **Analyze These Results** sur l'onglet ⊞ « Simulated data ». **Run Simulation Again** (Maj+F9) tire alors de nouvelles données et l'ajustement est refait.
 
 ### Calculs
 
@@ -201,13 +201,13 @@ Le modèle simulé est Y = μ(groupe) + erreur, toutes les erreurs étant indép
 
 ### Pas à pas dans Variance
 
-1. Rendez active une table quelconque (son contenu n'est pas lu) et choisissez **Analysis › Simulate › Random Groups**.
+1. Rendez active une table quelconque (son contenu n'est pas lu) et choisissez **Analyse › Simuler › Groupes aléatoires**.
 2. Onglet **Data** :
   - « Number of data sets » (3 par défaut, de 1 à 100) et « Values per data set » (10, de 1 à 100 000) ;
   - « Means » (« 10, 12, 15 ») : une moyenne par groupe, séparées par des virgules ou des espaces, réutilisées dans l'ordre s'il y en a moins que de groupes (avec 4 groupes et « 10, 12, 15 », le groupe D reçoit 10). Avec des virgules décimales, séparez les moyennes par des points-virgules : « 10,5; 20 » donne 10,5 et 20.
 3. Onglet **Random error** : voir « Modèles d'erreur ».
 4. **OK**. Variance crée la feuille de résultats « Random Groups of … » et un graphe des valeurs individuelles de chaque groupe.
-5. Analysez les données simulées en gardant cette feuille active, par exemple avec **Analysis › Compare Groups › Two-Group Comparisons** (qui compare par défaut les deux premiers groupes, chapitre 14) ou **One-Way ANOVA**.
+5. Analysez les données simulées en gardant cette feuille active, par exemple avec **Analyse › Comparer des groupes › Comparaisons de deux groupes** (qui compare par défaut les deux premiers groupes, chapitre 14) ou **One-Way ANOVA**.
 
 ### Calculs
 
@@ -220,7 +220,7 @@ Les valeurs sont tirées groupe par groupe : tout le groupe A, puis tout le grou
 
 ### Lire les résultats
 
-L'onglet **Simulate** ne contient que « Data sets » et « Values per data set » ; les moyennes et le modèle d'erreur se relisent dans les paramètres (**Settings…**, Ctrl+Maj+A). La table de sortie ⊞ « Simulated data » est une table One factor avec un jeu de données par groupe.
+L'onglet **Simulate** ne contient que « Data sets » et « Values per data set » ; les moyennes et le modèle d'erreur se relisent dans les paramètres (**Paramètres…**, Ctrl+Maj+A). La table de sortie ⊞ « Simulated data » est une table One factor avec un jeu de données par groupe.
 
 ### Exemple travaillé
 
@@ -283,7 +283,7 @@ Les probabilités doivent venir de la littérature ou d'une étude pilote, pas d
 
 ### Pas à pas dans Variance
 
-1. Rendez active une table quelconque et choisissez **Analysis › Simulate › Random 2×2 Table**.
+1. Rendez active une table quelconque et choisissez **Analyse › Simuler › Table 2×2 aléatoire**.
 2. Onglet **Design** :
   - « Design » : « Prospective / experimental (fixed row totals) » (par défaut), « Case-control (fixed column totals) » ou « Cross-sectional (fixed grand total) » ;
   - « Subjects in row 1 (or column 1) » et « Subjects in row 2 (or column 2) » (100 et 100) ;
@@ -291,7 +291,7 @@ Les probabilités doivent venir de la littérature ou d'une étude pilote, pas d
   - « Cross-sectional: probability of being in row 1 » (0.5), utilisé par le seul plan transversal ;
   - « Random seed » (0 = graine automatique).
 3. **OK**. Variance crée la feuille de résultats « Random 2×2 Table of … », sans graphe.
-4. Gardez cette feuille active et choisissez **Analysis › Compare Groups › Contingency Table Tests** (chapitre 15) : pour un tableau 2×2, le test par défaut est le test exact de Fisher.
+4. Gardez cette feuille active et choisissez **Analyse › Comparer des groupes › Tests sur une table de contingence** (chapitre 15) : pour un tableau 2×2, le test par défaut est le test exact de Fisher.
 
 ### Calculs
 
@@ -374,7 +374,7 @@ Entre parenthèses, les valeurs exactes obtenues par énumération : les estimat
 
 1. Créez la simulation du scénario (**Random XY Data**, **Random Groups** ou **Random 2×2 Table**).
 2. La feuille de simulation étant active, lancez l'analyse à répéter avec ses options définitives (par exemple **Two-Group Comparisons**).
-3. Revenez à la feuille de résultats de la simulation (ou à son graphe) et choisissez **Analysis › Simulate › Monte Carlo Simulation**. Lancée depuis une autre feuille, ou sans analyse des données simulées, elle s'arrête sur un message qui le rappelle.
+3. Revenez à la feuille de résultats de la simulation (ou à son graphe) et choisissez **Analyse › Simuler › Simulation de Monte-Carlo**. Lancée depuis une autre feuille, ou sans analyse des données simulées, elle s'arrête sur un message qui le rappelle.
 4. Onglet **Simulations** : « Number of simulations » (1000 par défaut, de 1 à 1 000 000) et « Random seed » (0 = graine automatique, renouvelée par **Run Simulation Again** ; sinon un entier de 1 à 2⁴⁰ ≈ 1,1 × 10¹²).
 5. Onglet **Values to collect** :
   - « Analysis to repeat » : nom de la feuille de résultats de l'analyse à répéter, tel qu'il apparaît dans le navigateur (majuscules indifférentes) ; vide = la première analyse des données simulées dans le projet ;

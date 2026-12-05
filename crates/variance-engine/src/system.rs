@@ -6,9 +6,24 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 /// Quotes a string for a single-quoted PowerShell literal.
+///
+/// PowerShell also ends a single-quoted literal at the typographic quotes ‘ ’ ‚ ‛ (U+2018,
+/// U+2019, U+201A, U+201B), so every quote character of these kinds is doubled, as
+/// PowerShell's own `EscapeSingleQuotedStringContent` does. Doubling only `'` let a name such
+/// as `l’essai` end the literal early: nothing opened, and the rest of the text (a sheet,
+/// attachment or link from a project file) ran as a command.
 #[cfg(windows)]
 fn ps_quote(s: &str) -> String {
-    format!("'{}'", s.replace('\'', "''"))
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('\'');
+    for c in s.chars() {
+        out.push(c);
+        if matches!(c, '\'' | '\u{2018}' | '\u{2019}' | '\u{201A}' | '\u{201B}') {
+            out.push(c);
+        }
+    }
+    out.push('\'');
+    out
 }
 
 /// Spawns a hidden PowerShell process running `script`.
@@ -204,8 +219,9 @@ pub fn register_extension() -> crate::EngineResult<()> {
 
 /// Whether the operating system's regional format uses a comma as decimal separator.
 ///
-/// Queried once and cached for the lifetime of the process. Under `cfg!(test)` this always
-/// returns `false` so unit tests stay deterministic regardless of the host locale.
+/// Queried once and cached for the lifetime of the process. Inside `variance-engine`'s own unit
+/// tests (`cfg!(test)`), this returns `false` so unit tests stay deterministic regardless of the
+/// host locale (downstream crates running their own tests must guard if they need determinism).
 #[must_use]
 pub fn decimal_comma() -> bool {
     static COMMA: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
@@ -231,8 +247,37 @@ fn detect_decimal_comma() -> bool {
     out.status.success() && parse_reg_decimal(&String::from_utf8_lossy(&out.stdout))
 }
 
+/// Queries macOS regional defaults (`AppleICUNumberSymbols` / `AppleLocale`) with POSIX env fallback
+/// so Finder-launched `.app` bundles detect decimal commas even when `LANG` is unset.
+#[cfg(target_os = "macos")]
+fn detect_decimal_comma() -> bool {
+    if let Ok(out) = Command::new("defaults")
+        .args(["read", "-g", "AppleICUNumberSymbols"])
+        .stdin(Stdio::null())
+        .output()
+        && out.status.success()
+        && let Some(comma) = parse_macos_icu_decimal(&String::from_utf8_lossy(&out.stdout))
+    {
+        return comma;
+    }
+    if let Ok(out) =
+        Command::new("defaults").args(["read", "-g", "AppleLocale"]).stdin(Stdio::null()).output()
+        && out.status.success()
+    {
+        let loc = String::from_utf8_lossy(&out.stdout);
+        if !loc.trim().is_empty() {
+            return locale_uses_decimal_comma(loc.trim());
+        }
+    }
+    let loc = ["LC_ALL", "LC_NUMERIC", "LANG"]
+        .iter()
+        .find_map(|k| std::env::var(k).ok().filter(|v| !v.is_empty()))
+        .unwrap_or_default();
+    locale_uses_decimal_comma(&loc)
+}
+
 /// Queries `LC_ALL` / `LC_NUMERIC` / `LANG` to infer whether the locale uses a decimal comma.
-#[cfg(not(windows))]
+#[cfg(all(unix, not(target_os = "macos")))]
 fn detect_decimal_comma() -> bool {
     let loc = ["LC_ALL", "LC_NUMERIC", "LANG"]
         .iter()
@@ -241,13 +286,119 @@ fn detect_decimal_comma() -> bool {
     locale_uses_decimal_comma(&loc)
 }
 
+/// Parses `defaults read -g AppleICUNumberSymbols` output for key `0` (decimal separator).
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn parse_macos_icu_decimal(stdout: &str) -> Option<bool> {
+    for line in stdout.lines() {
+        let trimmed = line.trim();
+        let Some(rest) = trimmed.strip_prefix('0') else {
+            continue;
+        };
+        let Some(after_eq) = rest.trim().strip_prefix('=') else {
+            continue;
+        };
+        let val = after_eq.trim().trim_end_matches(';').trim().trim_matches('"');
+        if val == "," {
+            return Some(true);
+        }
+        if val == "." {
+            return Some(false);
+        }
+    }
+    None
+}
+
+/// Whether the operating system's primary display language is French.
+///
+/// Queried once and cached for the lifetime of the process. Inside `variance-engine`'s own unit
+/// tests (`cfg!(test)`), this returns `false` (English); downstream test suites (such as `variance`
+/// UI tests) must guard on their own `cfg!(test)` when deterministic English is required.
+#[must_use]
+pub fn system_language_is_french() -> bool {
+    static FRENCH: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    if cfg!(test) {
+        return false;
+    }
+    *FRENCH.get_or_init(detect_system_french)
+}
+
+/// Queries Windows regional `LocaleName` (pure safe Rust, no console window).
+#[cfg(windows)]
+fn detect_system_french() -> bool {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    if let Ok(out) = Command::new("reg")
+        .args(["query", r"HKCU\Control Panel\International", "/v", "LocaleName"])
+        .creation_flags(CREATE_NO_WINDOW)
+        .stdin(Stdio::null())
+        .output()
+        && out.status.success()
+        && let Some(val) = parse_reg_sz(&String::from_utf8_lossy(&out.stdout), "LocaleName")
+    {
+        return locale_is_french(val);
+    }
+    std::env::var("LANG").is_ok_and(|loc| locale_is_french(&loc))
+}
+
+/// Queries macOS `AppleLanguages` preference with POSIX env fallback.
+#[cfg(target_os = "macos")]
+fn detect_system_french() -> bool {
+    if let Ok(out) = Command::new("defaults")
+        .args(["read", "-g", "AppleLanguages"])
+        .stdin(Stdio::null())
+        .output()
+        && out.status.success()
+        && let Some(first) = parse_macos_first_language(&String::from_utf8_lossy(&out.stdout))
+    {
+        return locale_is_french(first);
+    }
+    ["LC_ALL", "LC_MESSAGES", "LANG"]
+        .iter()
+        .find_map(|k| std::env::var(k).ok().filter(|v| !v.is_empty()))
+        .is_some_and(|loc| locale_is_french(&loc))
+}
+
+/// Queries `LC_ALL` / `LC_MESSAGES` / `LANG` to detect whether the host locale is French.
+#[cfg(all(unix, not(target_os = "macos")))]
+fn detect_system_french() -> bool {
+    ["LC_ALL", "LC_MESSAGES", "LANG"]
+        .iter()
+        .find_map(|k| std::env::var(k).ok().filter(|v| !v.is_empty()))
+        .is_some_and(|loc| locale_is_french(&loc))
+}
+
+/// Extracts a `REG_SZ` value named `key` from `reg query` stdout.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn parse_reg_sz<'a>(stdout: &'a str, key: &str) -> Option<&'a str> {
+    stdout.lines().find_map(|line| {
+        line.contains(key).then(|| line.split("REG_SZ").nth(1).map(str::trim)).flatten()
+    })
+}
+
+/// Extracts the first language tag from `defaults read -g AppleLanguages` output.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn parse_macos_first_language(stdout: &str) -> Option<&str> {
+    for line in stdout.lines() {
+        let t = line.trim().trim_end_matches(',').trim_matches('"').trim();
+        if !t.is_empty() && t != "(" && t != ")" {
+            return Some(t);
+        }
+    }
+    None
+}
+
+/// Returns `true` if a BCP-47 or POSIX locale tag (such as `fr-FR`, `fr_CA.UTF-8`, or `fr`)
+/// identifies French.
+fn locale_is_french(locale: &str) -> bool {
+    let base = locale.split(['.', '@']).next().unwrap_or("").trim();
+    let lang = base.split(['_', '-']).next().unwrap_or("");
+    lang.eq_ignore_ascii_case("fr")
+}
+
 /// Parses the output of `reg query "HKCU\Control Panel\International" /v sDecimal`.
 #[cfg_attr(not(windows), allow(dead_code))]
 fn parse_reg_decimal(stdout: &str) -> bool {
-    stdout.lines().any(|line| {
-        line.contains("sDecimal")
-            && line.split("REG_SZ").nth(1).is_some_and(|val| val.trim() == ",")
-    })
+    parse_reg_sz(stdout, "sDecimal") == Some(",")
 }
 
 /// Infers whether a POSIX locale identifier (such as `fr_FR.UTF-8` or `de_CH.UTF-8`) uses a
@@ -382,6 +533,7 @@ fn hide_console(cmd: &mut Command) {
 fn hide_console(_cmd: &mut Command) {}
 
 /// Extracts numeric version components from an installation folder name such as `R-4.6.2`.
+#[cfg_attr(not(windows), allow(dead_code))]
 fn r_version_key(name: &str) -> Vec<u32> {
     name.trim_start_matches("R-")
         .split(['.', '-', '_'])
@@ -478,13 +630,20 @@ pub fn find_rscript() -> Option<PathBuf> {
 /// Short human-readable label for a detected `Rscript` path (for example `"R-4.6.2"`).
 #[must_use]
 pub fn rscript_label(path: &Path) -> String {
-    for comp in path.components() {
-        let s = comp.as_os_str().to_string_lossy();
+    let text = path.to_string_lossy();
+    let parts: Vec<&str> = text.split(['/', '\\']).filter(|s| !s.is_empty()).collect();
+    for s in &parts {
         if s.starts_with("R-") {
-            return s.into_owned();
+            return (*s).to_string();
         }
     }
-    path.file_name().map_or_else(|| "Rscript".to_string(), |n| n.to_string_lossy().into_owned())
+    if let Some(i) = parts.iter().position(|&s| s == "Versions")
+        && let Some(ver) = parts.get(i + 1)
+        && ver.chars().next().is_some_and(|c| c.is_ascii_digit())
+    {
+        return format!("R-{}", ver.split('-').next().unwrap_or(ver));
+    }
+    parts.last().map_or_else(|| "Rscript".to_string(), |n| (*n).to_string())
 }
 
 /// Small R driver evaluated by [`run_r_script`] to run a Variance script in a clean environment
@@ -565,6 +724,194 @@ pub fn run_r_script(
 
     Ok(RCheckRun {
         rscript: rscript.to_path_buf(),
+        script_path: script_path.to_path_buf(),
+        data_path: data_path.to_path_buf(),
+        success: output.status.success(),
+        exit_code: output.status.code(),
+        stdout,
+        stderr,
+        rows,
+        missing_package,
+    })
+}
+
+/// Result of running a Variance Python verification script (`python` / `python3`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PyCheckRun {
+    /// Path to the Python interpreter that ran the check.
+    pub python: PathBuf,
+    /// Path to the `.py` script executed.
+    pub script_path: PathBuf,
+    /// Path to the companion `.csv` data file.
+    pub data_path: PathBuf,
+    /// Whether Python exited with a zero status code.
+    pub success: bool,
+    /// Process exit code, when available.
+    pub exit_code: Option<i32>,
+    /// Captured standard output (UTF-8).
+    pub stdout: String,
+    /// Captured standard error (UTF-8).
+    pub stderr: String,
+    /// Structured comparison rows emitted via `VARIANCE_COMPARISON_TSV`.
+    pub rows: Vec<RComparisonRow>,
+    /// Missing Python module extracted from `ModuleNotFoundError` in `stderr`, if any.
+    pub missing_package: Option<String>,
+}
+
+impl PyCheckRun {
+    /// Whether Python succeeded, compared at least one quantity, and agreed with Variance on every row.
+    #[must_use]
+    pub fn all_agree(&self) -> bool {
+        self.success && !self.rows.is_empty() && self.rows.iter().all(|row| row.agree)
+    }
+
+    /// Number of compared quantities where Python and Variance differed.
+    #[must_use]
+    pub fn disagreement_count(&self) -> usize {
+        self.rows.iter().filter(|row| !row.agree).count()
+    }
+
+    /// Formats the structured comparison table as tab-separated values.
+    #[must_use]
+    pub fn format_tsv(&self) -> String {
+        let mut out = String::from("Quantity\tVariance\tPython\tAgreement\n");
+        for row in &self.rows {
+            let status = if row.agree { "yes" } else { "NO" };
+            out.push_str(&format!("{}\t{}\t{}\t{status}\n", row.quantity, row.variance, row.r));
+        }
+        out
+    }
+}
+
+/// Checks whether a candidate Python interpreter runs cleanly and reports Python 3.
+fn probe_python(program: &Path) -> bool {
+    let mut cmd = Command::new(program);
+    cmd.arg("--version").stdin(Stdio::null());
+    hide_console(&mut cmd);
+    cmd.output().is_ok_and(|o| {
+        o.status.success() && {
+            let ver = format!(
+                "{}{}",
+                String::from_utf8_lossy(&o.stdout),
+                String::from_utf8_lossy(&o.stderr)
+            );
+            ver.contains("Python 3.")
+        }
+    })
+}
+
+/// Locates a Python 3 interpreter on the user's machine.
+///
+/// Search order:
+/// 1. `VARIANCE_PYTHON` environment variable.
+/// 2. `python3` / `python` on `PATH`.
+/// 3. Standard platform locations (`%LOCALAPPDATA%\Programs\Python` on Windows; Homebrew and
+///    `/usr/bin/python3` on macOS/Linux).
+#[must_use]
+pub fn find_python() -> Option<PathBuf> {
+    if let Ok(p) = std::env::var("VARIANCE_PYTHON") {
+        let trimmed = p.trim();
+        if !trimmed.is_empty() {
+            let candidate = PathBuf::from(trimmed);
+            if candidate.exists() || probe_python(&candidate) {
+                return Some(candidate);
+            }
+        }
+    }
+    for name in if cfg!(windows) { ["python", "python3"] } else { ["python3", "python"] } {
+        let p = PathBuf::from(name);
+        if probe_python(&p) {
+            return Some(p);
+        }
+    }
+    #[cfg(target_os = "macos")]
+    {
+        ["/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/usr/bin/python3"]
+            .iter()
+            .map(PathBuf::from)
+            .find(|p| p.exists())
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        ["/usr/bin/python3", "/usr/local/bin/python3"]
+            .iter()
+            .map(PathBuf::from)
+            .find(|p| p.exists())
+    }
+    #[cfg(windows)]
+    {
+        let local = std::env::var("LOCALAPPDATA").ok()?;
+        let base = PathBuf::from(local).join("Programs").join("Python");
+        std::fs::read_dir(base).ok()?.filter_map(|e| e.ok().map(|e| e.path())).find_map(|dir| {
+            let exe = dir.join("python.exe");
+            exe.exists().then_some(exe)
+        })
+    }
+}
+
+/// Short human-readable label for a detected Python interpreter (for example `"Python 3.11.0"`).
+#[must_use]
+pub fn python_label(path: &Path) -> String {
+    let mut cmd = Command::new(path);
+    cmd.arg("--version").stdin(Stdio::null());
+    hide_console(&mut cmd);
+    if let Ok(out) = cmd.output()
+        && out.status.success()
+    {
+        let text = String::from_utf8_lossy(&out.stdout);
+        let trimmed = text.trim();
+        if !trimmed.is_empty() {
+            return trimmed.to_string();
+        }
+    }
+    path.file_name().map_or_else(|| "python3".into(), |n| n.to_string_lossy().into_owned())
+}
+
+/// Extracts the missing package name from `ModuleNotFoundError: No module named 'scipy'`.
+fn extract_missing_python_package(stderr: &str) -> Option<String> {
+    let marker = "No module named ";
+    let idx = stderr.find(marker)?;
+    let rest = &stderr[idx + marker.len()..];
+    let first = rest.chars().next()?;
+    let after = &rest[first.len_utf8()..];
+    let end = after.find(['\'', '"', '\r', '\n'])?;
+    let pkg = after[..end].split('.').next()?.trim();
+    (!pkg.is_empty()).then(|| pkg.to_string())
+}
+
+/// Runs a Variance Python verification script through `python`, capturing stdout, stderr, and the
+/// structured comparison TSV.
+///
+/// # Errors
+///
+/// Returns an I/O error if spawning `python` fails.
+pub fn run_python_script(
+    python: &Path,
+    script_path: &Path,
+    data_path: &Path,
+) -> std::io::Result<PyCheckRun> {
+    let parent = script_path.parent().unwrap_or_else(|| Path::new("."));
+    let tsv_path = parent.join("variance-py-comparison.tsv");
+    let _ = std::fs::remove_file(&tsv_path);
+
+    let mut cmd = Command::new(python);
+    cmd.arg(script_path)
+        .current_dir(parent)
+        .env("PYTHONIOENCODING", "utf-8")
+        .env("VARIANCE_COMPARISON_TSV", &tsv_path)
+        .stdin(Stdio::null());
+    hide_console(&mut cmd);
+
+    let output = cmd.output()?;
+    let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+    let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
+    let rows =
+        std::fs::read_to_string(&tsv_path).map(|s| parse_comparison_tsv(&s)).unwrap_or_default();
+    let _ = std::fs::remove_file(&tsv_path);
+    let missing_package = extract_missing_python_package(&stderr);
+
+    Ok(PyCheckRun {
+        python: python.to_path_buf(),
         script_path: script_path.to_path_buf(),
         data_path: data_path.to_path_buf(),
         success: output.status.success(),
@@ -739,6 +1086,145 @@ pub fn copy_vector_image(emf: &[u8], png: &[u8]) -> std::io::Result<bool> {
     }
 }
 
+/// Metadata for the latest GitHub release returned by [`check_latest_github_release`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReleaseInfo {
+    /// Git tag name (for example `"v0.3.0"`).
+    pub tag: String,
+    /// Normalized semantic version without a leading `v` (for example `"0.3.0"`).
+    pub version: String,
+    /// Public web URL to the GitHub release page.
+    pub url: String,
+    /// Optional release notes body (first ~1,500 chars for preview).
+    pub notes: String,
+}
+
+/// Returns `true` when `latest` is strictly newer than `current` under `SemVer` 2.0.0 precedence
+/// (ignoring a leading `v` and any `+build` metadata; a stable release ranks above any pre-release
+/// of the same `major.minor.patch`).
+#[must_use]
+pub fn is_newer_version(current: &str, latest: &str) -> bool {
+    compare_semver(latest, current) == std::cmp::Ordering::Greater
+}
+
+/// Compares two `SemVer` 2.0.0 version strings (`major.minor.patch[-pre][+build]`).
+fn compare_semver(a: &str, b: &str) -> std::cmp::Ordering {
+    use std::cmp::Ordering;
+    let (ca, pa) = parse_semver(a);
+    let (cb, pb) = parse_semver(b);
+    ca.cmp(&cb).then_with(|| match (pa, pb) {
+        (None, None) => Ordering::Equal,
+        (None, Some(_)) => Ordering::Greater,
+        (Some(_), None) => Ordering::Less,
+        (Some(sa), Some(sb)) => compare_prerelease(sa, sb),
+    })
+}
+
+/// Splits `"v0.3.0-rc.1+build"` into `((0, 3, 0), Some("rc.1"))`.
+fn parse_semver(version: &str) -> ((u32, u32, u32), Option<&str>) {
+    let clean = version.trim().trim_start_matches(['v', 'V']);
+    let without_build = clean.split('+').next().unwrap_or("");
+    let (core, pre) = match without_build.split_once('-') {
+        Some((c, p)) if !p.is_empty() => (c, Some(p)),
+        Some((c, _)) => (c, None),
+        None => (without_build, None),
+    };
+    let mut parts = core.split('.').map(|p| p.parse::<u32>().unwrap_or(0));
+    let tuple = (parts.next().unwrap_or(0), parts.next().unwrap_or(0), parts.next().unwrap_or(0));
+    (tuple, pre)
+}
+
+/// Compares two dot-separated `SemVer` pre-release identifiers per `SemVer` 2.0.0 §11.4.
+fn compare_prerelease(a: &str, b: &str) -> std::cmp::Ordering {
+    use std::cmp::Ordering;
+    let mut ia = a.split('.');
+    let mut ib = b.split('.');
+    loop {
+        match (ia.next(), ib.next()) {
+            (None, None) => return Ordering::Equal,
+            (None, Some(_)) => return Ordering::Less,
+            (Some(_), None) => return Ordering::Greater,
+            (Some(xa), Some(xb)) => {
+                let ord = match (xa.parse::<u64>(), xb.parse::<u64>()) {
+                    (Ok(na), Ok(nb)) => na.cmp(&nb),
+                    (Ok(_), Err(_)) => Ordering::Less,
+                    (Err(_), Ok(_)) => Ordering::Greater,
+                    (Err(_), Err(_)) => xa.cmp(xb),
+                };
+                if ord != Ordering::Equal {
+                    return ord;
+                }
+            }
+        }
+    }
+}
+
+/// Parses the JSON payload of `GET /repos/{owner}/{repo}/releases/latest`.
+fn parse_github_release_json(body: &str, repo: &str) -> Result<ReleaseInfo, String> {
+    let val: serde_json::Value =
+        serde_json::from_str(body).map_err(|e| format!("Invalid response from GitHub: {e}"))?;
+    let tag = val
+        .get("tag_name")
+        .and_then(serde_json::Value::as_str)
+        .filter(|s| !s.trim().is_empty())
+        .ok_or_else(|| "GitHub release response did not include a tag name.".to_string())?
+        .trim()
+        .to_string();
+    let version = tag.trim_start_matches(['v', 'V']).to_string();
+    let url = val
+        .get("html_url")
+        .and_then(serde_json::Value::as_str)
+        .filter(|s| s.starts_with("https://"))
+        .map_or_else(
+            || format!("https://github.com/{repo}/releases/tag/{tag}"),
+            ToString::to_string,
+        );
+    let raw_notes = val.get("body").and_then(serde_json::Value::as_str).unwrap_or("").trim();
+    let notes = raw_notes.chars().take(1_500).collect();
+    Ok(ReleaseInfo { tag, version, url, notes })
+}
+
+/// Queries the public GitHub Releases API for the latest published version of `repo`
+/// (for example `"maximedeprince/variance"`).
+///
+/// Strictly opt-in: Variance never calls this automatically on startup.
+///
+/// # Errors
+///
+/// Returns a concise human-readable message if `curl` is unavailable, the network is unreachable,
+/// or GitHub returns a non-success response.
+pub fn check_latest_github_release(repo: &str) -> Result<ReleaseInfo, String> {
+    let url = format!("https://api.github.com/repos/{repo}/releases/latest");
+    let mut cmd = Command::new(if cfg!(windows) { "curl.exe" } else { "curl" });
+    cmd.args([
+        "-fsSL",
+        "--max-time",
+        "8",
+        "-H",
+        "Accept: application/vnd.github+json",
+        "-H",
+        "User-Agent: Variance",
+        &url,
+    ])
+    .stdin(Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000);
+    }
+    let out = cmd.output().map_err(|e| format!("Could not contact GitHub ({e})."))?;
+    if !out.status.success() {
+        let err = String::from_utf8_lossy(&out.stderr);
+        let msg = err.trim();
+        return Err(if msg.is_empty() {
+            "Could not reach GitHub Releases (offline or rate-limited).".into()
+        } else {
+            format!("Could not reach GitHub Releases ({msg}).")
+        });
+    }
+    parse_github_release_json(&String::from_utf8_lossy(&out.stdout), repo)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -746,6 +1232,26 @@ mod tests {
     #[test]
     fn mail_links_are_encoded() {
         assert_eq!(mailto("Graph 1", "a&b"), "mailto:?subject=Graph%201&body=a%26b");
+    }
+
+    /// PowerShell reads the quoted text back unchanged: typographic quotes stay inside the
+    /// literal, and what follows them is not run as a command.
+    #[cfg(windows)]
+    #[test]
+    fn powershell_literals_keep_typographic_quotes() {
+        assert_eq!(ps_quote("l'essai"), "'l''essai'");
+        assert_eq!(ps_quote("l\u{2019}essai"), "'l\u{2019}\u{2019}essai'");
+        let text = "C:\\Temp\\l\u{2019};Write-Output INJECTED;\u{2018}\u{201A}\u{201B}' $x `n";
+        let script = format!(
+            "[Console]::OutputEncoding = [Text.Encoding]::UTF8; Write-Output {}",
+            ps_quote(text)
+        );
+        let out = Command::new("powershell")
+            .args(["-NoProfile", "-NonInteractive", "-Command", &script])
+            .stdin(Stdio::null())
+            .output()
+            .expect("PowerShell runs");
+        assert_eq!(String::from_utf8_lossy(&out.stdout).trim_end(), text);
     }
 
     #[test]
@@ -777,6 +1283,33 @@ mod tests {
             )),
             "R-4.6.2"
         );
+        assert_eq!(
+            rscript_label(Path::new(
+                "/Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/bin/Rscript"
+            )),
+            "R-4.5"
+        );
+    }
+
+    #[test]
+    fn locale_and_macos_parsers_work_cross_platform() {
+        assert!(locale_is_french("fr-FR"));
+        assert!(locale_is_french("fr_CA.UTF-8"));
+        assert!(locale_is_french("fr"));
+        assert!(!locale_is_french("en-US"));
+        assert!(!locale_is_french("de_DE.UTF-8"));
+
+        let icu_fr = "{\n    0 = \",\";\n    1 = \"\\U202f\";\n}\n";
+        let icu_us = "{\n    0 = \".\";\n    1 = \",\";\n}\n";
+        assert_eq!(parse_macos_icu_decimal(icu_fr), Some(true));
+        assert_eq!(parse_macos_icu_decimal(icu_us), Some(false));
+
+        let langs = "(\n    \"fr-FR\",\n    \"en-US\"\n)\n";
+        assert_eq!(parse_macos_first_language(langs), Some("fr-FR"));
+        assert_eq!(
+            parse_reg_sz("    LocaleName    REG_SZ    fr-FR\r\n", "LocaleName"),
+            Some("fr-FR")
+        );
     }
 
     #[test]
@@ -798,5 +1331,33 @@ mod tests {
             Some("survival".into())
         );
         assert_eq!(extract_missing_package("other error"), None);
+        assert_eq!(
+            extract_missing_python_package(
+                "Traceback (most recent call last):\nModuleNotFoundError: No module named 'scipy.stats'\n"
+            ),
+            Some("scipy".into())
+        );
+    }
+
+    #[test]
+    fn semver_and_github_release_parser() {
+        assert!(is_newer_version("0.2.0", "v0.3.0"));
+        assert!(is_newer_version("0.2.9", "0.10.0"));
+        assert!(!is_newer_version("0.3.0", "v0.3.0"));
+        assert!(!is_newer_version("0.3.0", "v0.2.9"));
+        // Pre-release SemVer 2.0.0 precedence.
+        assert!(is_newer_version("0.3.0-rc.1", "v0.3.0"));
+        assert!(!is_newer_version("0.3.0", "v0.3.0-rc.1"));
+        assert!(is_newer_version("0.3.0-rc.1", "0.3.0-rc.2"));
+        assert!(is_newer_version("0.3.0-rc.2", "0.3.0-rc.10"));
+        assert!(is_newer_version("0.3.0-alpha", "0.3.0-beta"));
+        assert!(is_newer_version("0.3.0-alpha", "0.3.0-alpha.1"));
+        assert!(!is_newer_version("0.3.0-rc.2", "0.3.0-rc.2+build.1"));
+
+        let json = r#"{"tag_name":"v0.3.0","html_url":"https://github.com/maximedeprince/variance/releases/tag/v0.3.0","body":"Highlights"}"#;
+        let info = parse_github_release_json(json, "maximedeprince/variance").unwrap();
+        assert_eq!(info.tag, "v0.3.0");
+        assert_eq!(info.version, "0.3.0");
+        assert_eq!(info.notes, "Highlights");
     }
 }

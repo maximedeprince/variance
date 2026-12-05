@@ -7,6 +7,7 @@ mod commands;
 mod dialogs;
 mod format;
 mod guide;
+mod i18n;
 mod icons;
 mod inspector;
 mod menus;
@@ -23,7 +24,7 @@ use eframe::egui;
 
 /// Command-line options: an optional project file, and the options of a screenshot of the
 /// window (documentation and visual checks): `--screenshot out.png [--theme light|dark]
-/// [--demo] [--sheet "Name"] [--size 1360x860] [--dialog guide:en:17]`.
+/// [--demo] [--sheet "Name"] [--size 1360x860] [--zoom 1.5] [--dialog guide:en:17]`.
 #[derive(Default)]
 struct Options {
     /// Optional project file passed as a positional argument.
@@ -38,6 +39,9 @@ struct Options {
     sheet: Option<String>,
     /// Initial window inner size `[width, height]` in logical points.
     size: Option<[f32; 2]>,
+    /// Interface zoom factor, as with `Ctrl+=` (sharper screenshots: `--size 1920x1200
+    /// --zoom 1.5` lays the interface out on 1280 × 800 points drawn at 1.5 pixels each).
+    zoom: Option<f32>,
     /// Dialog opened at start (screenshots): `"new-graph"`, `"graph-type"`, `"format-axes"`.
     dialog: Option<String>,
     /// Open the right-hand Inspector panel at startup (screenshots).
@@ -70,6 +74,10 @@ fn options() -> Options {
                     Some([w.parse().ok()?, h.parse().ok()?])
                 });
             }
+            "--zoom" => {
+                o.zoom =
+                    args.next().and_then(|z| z.parse().ok()).filter(|z| (0.5..=4.0).contains(z));
+            }
             _ if o.file.is_none() && !a.starts_with("--") => o.file = Some(a.into()),
             _ => {}
         }
@@ -79,6 +87,9 @@ fn options() -> Options {
 
 /// Applies `--demo`, `--sheet`, `--dialog`, and `--screenshot` flags after creating [`app::App`].
 fn apply_startup_options(ctx: &egui::Context, app: &mut app::App, opts: &Options) {
+    if let Some(zoom) = opts.zoom {
+        ctx.set_zoom_factor(zoom);
+    }
     if let (Some(f), Some(_)) = (&opts.file, &opts.screenshot) {
         let _ = app.session.open(f);
     }
@@ -143,6 +154,14 @@ fn apply_startup_dialog(ctx: &egui::Context, app: &mut app::App, dialog: &str) {
         "equations" => app.cmd(commands::Cmd::EquationsDialog),
         "repeat" => app.cmd(commands::Cmd::RepeatOnTable),
         "check-in-r" => app.cmd(commands::Cmd::CheckInR),
+        "check-in-python" => app.cmd(commands::Cmd::CheckInPython),
+        "page-size" => app.cmd(commands::Cmd::PageSizeDialog),
+        // "palette" opens the Command Palette, "palette:text" with a search already typed.
+        d if d == "palette" || d.starts_with("palette:") => {
+            let mut st = dialogs::CommandPaletteState::open();
+            st.query = d.strip_prefix("palette:").unwrap_or_default().to_string();
+            app.ui.dialog = dialogs::Dialog::CommandPalette(Box::new(st));
+        }
         // A tab of the results sheet shown, by name ("tab:Narrative results").
         d if d.starts_with("tab:") => {
             let name = &d["tab:".len()..];
@@ -228,6 +247,7 @@ fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("Variance")
+            .with_app_id("variance")
             .with_inner_size(opts.size.unwrap_or([1360.0, 860.0]))
             .with_min_inner_size([800.0, 500.0])
             // Icon of the window and of the task bar (the executable has it as well).

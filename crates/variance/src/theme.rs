@@ -275,9 +275,11 @@ const SYSTEM_FONTS: [(&str, &[&str]); 7] = [
         "ui",
         &[
             "C:\\Windows\\Fonts\\segoeui.ttf",
+            "/System/Library/Fonts/SFNS.ttf",
             "/System/Library/Fonts/Supplemental/Arial.ttf",
             "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
             "/usr/share/fonts/noto/NotoSans-Regular.ttf",
+            "/usr/share/fonts/truetype/ubuntu/Ubuntu-R.ttf",
             "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
             "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
         ],
@@ -289,7 +291,9 @@ const SYSTEM_FONTS: [(&str, &[&str]); 7] = [
             "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
             "/usr/share/fonts/truetype/noto/NotoSans-SemiBold.ttf",
             "/usr/share/fonts/noto/NotoSans-SemiBold.ttf",
+            "/usr/share/fonts/truetype/ubuntu/Ubuntu-M.ttf",
             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
         ],
     ),
     (
@@ -626,17 +630,24 @@ pub fn primary_button_enabled(ui: &mut egui::Ui, enabled: bool, label: &str) -> 
     let p = ui_palette(ui);
     let fill = if enabled { p.accent_solid } else { p.hover };
     let text_col = if enabled { Color32::WHITE } else { p.text_weak };
-    let btn = egui::Button::new(egui::RichText::new(label).font(semibold(13.0)).color(text_col))
-        .fill(fill)
-        .stroke(if enabled { Stroke::new(1.0, p.accent_solid) } else { Stroke::new(1.0, p.border) })
-        .corner_radius(2)
-        .min_size(egui::vec2(84.0, 26.0));
+    let label = crate::i18n::tr(label);
+    let btn =
+        egui::Button::new(egui::RichText::new(label.as_ref()).font(semibold(13.0)).color(text_col))
+            .fill(fill)
+            .stroke(if enabled {
+                Stroke::new(1.0, p.accent_solid)
+            } else {
+                Stroke::new(1.0, p.border)
+            })
+            .corner_radius(2)
+            .min_size(egui::vec2(84.0, 26.0));
     ui.add_enabled(enabled, btn)
 }
 
 /// Secondary dialog button (`Cancel`, `Apply`, `Defaults`) sized consistently with [`primary_button`].
 pub fn secondary_button(ui: &mut egui::Ui, label: &str) -> egui::Response {
-    let btn = egui::Button::new(label).corner_radius(2).min_size(egui::vec2(78.0, 26.0));
+    let label = crate::i18n::tr(label);
+    let btn = egui::Button::new(label.as_ref()).corner_radius(2).min_size(egui::vec2(78.0, 26.0));
     ui.add(btn)
 }
 
@@ -807,13 +818,14 @@ pub fn color_swatch(ui: &mut egui::Ui, c: &mut Color32) -> egui::Response {
 pub fn form_row(ui: &mut egui::Ui, label_w: f32, label: &str, add: impl FnOnce(&mut egui::Ui)) {
     let p = ui_palette(ui);
     let row_h = ui.spacing().interact_size.y.max(24.0);
+    let text = crate::i18n::tr(label);
     ui.horizontal(|ui| {
         ui.allocate_ui_with_layout(
             egui::vec2(label_w, row_h),
             egui::Layout::left_to_right(egui::Align::Center),
             |ui| {
                 ui.set_min_size(egui::vec2(label_w, row_h));
-                ui.label(egui::RichText::new(label).color(p.text_weak));
+                ui.label(egui::RichText::new(text.as_ref()).color(p.text_weak));
             },
         );
         add(ui);
@@ -823,6 +835,7 @@ pub fn form_row(ui: &mut egui::Ui, label_w: f32, label: &str, add: impl FnOnce(&
 /// Quiet uppercase section micro-label used above inspector and dialog groups.
 pub fn section_label(ui: &mut egui::Ui, title: &str) {
     let p = ui_palette(ui);
+    let title = crate::i18n::tr(title);
     let mut job = egui::text::LayoutJob::default();
     job.append(
         &title.to_uppercase(),
@@ -864,7 +877,8 @@ pub fn tab_bar_indexed(
             let active = *current == i;
             let font = if active { semibold(12.5) } else { FontId::proportional(12.5) };
             let col = if active { p.text } else { p.text_weak };
-            let galley = ui.painter().layout_no_wrap((*label).to_string(), font, col);
+            let translated = crate::i18n::tr(label);
+            let galley = ui.painter().layout_no_wrap(translated.into_owned(), font, col);
             let size = egui::vec2(galley.size().x + 18.0, 28.0);
             let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
             on_rect(i, rect);
@@ -928,11 +942,12 @@ pub fn set_dialog_serial(serial: u64) {
 /// A dialog window: it opens in the middle of the application window (each time it is
 /// opened) and can then be moved.
 pub fn dialog(title: impl Into<String>) -> egui::Window<'static> {
-    let title = title.into();
+    let raw_title = title.into();
+    let shown = crate::i18n::tr(&raw_title).into_owned();
     let center = SCREEN.with(std::cell::Cell::get).center();
     let serial = DIALOG_SERIAL.with(std::cell::Cell::get);
-    egui::Window::new(title.clone())
-        .id(egui::Id::new(("dialog", title, serial)))
+    egui::Window::new(shown)
+        .id(egui::Id::new(("dialog", raw_title, serial)))
         .collapsible(false)
         .pivot(egui::Align2::CENTER_CENTER)
         .default_pos(center)

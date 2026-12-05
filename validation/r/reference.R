@@ -4265,7 +4265,7 @@ main <- function() {
   writeLines(out, con)
   close(con)
   versions <- vapply(PACKAGES, function(p) tryCatch(as.character(utils::packageVersion(p)), error = function(e) "absent"), "")
-  message(sprintf("%d cases in %.1f s — %s; %s", length(lines), as.numeric(difftime(Sys.time(), t0, units = "secs")),
+  message(sprintf("%d cases in %.1f s (%s; %s)", length(lines), as.numeric(difftime(Sys.time(), t0, units = "secs")),
                   R.version.string, paste(names(versions), versions, collapse = ", ")))
 }
 

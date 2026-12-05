@@ -1,8 +1,8 @@
 # Analyses multivariées
 
-Les analyses de ce chapitre portent sur plusieurs variables mesurées chez les mêmes individus, sans variable réponse privilégiée. **Principal Component Analysis (PCA)** résume des variables corrélées par quelques composantes non corrélées ; **Hierarchical Clustering** et **K-means Clustering** cherchent des groupes d'individus (ou de variables) qui se ressemblent. Toutes trois utilisent une table **Multivariable** (chapitre 03) ; l'ACP se trouve dans **Analysis › Describe and Explore**, les deux classifications dans **Analysis › Clusters**. Ce sont des méthodes descriptives : elles ne donnent pas de valeur P (sauf la régression sur composantes principales) et ne prouvent ni l'existence de « facteurs » ni celle de groupes. Les notions générales (variance, écart-type, percentiles) sont exposées au chapitre 10 ; la corrélation et la régression multiple, au chapitre 16.
+Les analyses de ce chapitre portent sur plusieurs variables mesurées chez les mêmes individus, sans variable réponse privilégiée. **Principal Component Analysis (PCA)** résume des variables corrélées par quelques composantes non corrélées ; **Hierarchical Clustering** et **K-means Clustering** cherchent des groupes d'individus (ou de variables) qui se ressemblent. Toutes trois utilisent une table **Multivariable** (chapitre 03) ; l'ACP se trouve dans **Analyse › Décrire et explorer**, les deux classifications dans **Analyse › Classification**. Ce sont des méthodes descriptives : elles ne donnent pas de valeur P (sauf la régression sur composantes principales) et ne prouvent ni l'existence de « facteurs » ni celle de groupes. Les notions générales (variance, écart-type, percentiles) sont exposées au chapitre 10 ; la corrélation et la régression multiple, au chapitre 16.
 
-Les exemples utilisent les données d'exemple « Clinical study (continuous, categorical and outcome variables) » (fenêtre Start, table Multivariable, « an example ») : 40 sujets décrits par Age (ans), Weight (kg), Height (m), Sex (M ou F), Response (0 ou 1), Time (durée de suivi) et Event (0 ou 1).
+Les exemples utilisent les données d'exemple « Clinical study (continuous, categorical and outcome variables) » (fenêtre Démarrer, table Multivariable, « an example ») : 40 sujets décrits par Age (ans), Weight (kg), Height (m), Sex (M ou F), Response (0 ou 1), Time (durée de suivi) et Event (0 ou 1).
 
 ---
 
@@ -42,7 +42,7 @@ L'ACP n'exige aucune loi de distribution, mais son résultat n'a de sens que si 
 ### Pas à pas dans Variance
 
 1. Créez une table **Multivariable** (une ligne par individu, une colonne par variable) ou ouvrez les données d'exemple.
-2. Choisissez **Analysis › Describe and Explore › Principal Component Analysis (PCA)**.
+2. Choisissez **Analyse › Décrire et explorer › Analyse en composantes principales (ACP)**.
 3. Onglet **Data** :
   - « Variables (empty = all continuous) » : les variables de l'ACP (voir « Préparer les données ») ;
   - « Dependent variable (PCR) » : facultatif, le titre d'une variable tapé au clavier (majuscules indifférentes). Cette variable est exclue de l'ACP, puis régressée sur les composantes retenues ; les lignes où elle manque sont aussi retirées de l'ACP ;
@@ -52,7 +52,7 @@ L'ACP n'exige aucune loi de distribution, mais son résultat n'a de sens que si 
   - « Value (threshold, number or %) » (1 par défaut) : selon la règle, le seuil, le nombre de composantes (partie entière : 2,7 donne 2) ou le pourcentage (80 pour 80 %) ;
   - « Parallel analysis: simulations » (200 par défaut, de 10 à 10 000), « Parallel analysis: percentile » (95 par défaut, de 50 à 99,9) et « Random seed » (1 par défaut) ne servent qu'à l'analyse parallèle.
 5. Onglet **Options** : « Significant digits » et « P value format » (utile seulement pour la régression). Aucun niveau de confiance à régler : les intervalles de la régression sont à 95 %.
-6. Onglet **Data sets**, puis **OK**. Variance crée la feuille de résultats et le graphe des scores (PC2 en fonction de PC1). Les autres tables de sortie se tracent depuis leur onglet (⊞) avec **Plot These Results** ; pour nommer les variables sur le graphe des chargements ou sur le biplot, cochez dans **Format Graph** « Show the row label next to each point ».
+6. Onglet **Data sets**, puis **OK**. Variance crée la feuille de résultats et le graphe des scores (PC2 en fonction de PC1). Les autres tables de sortie se tracent depuis leur onglet (⊞) avec **Plot These Results** ; pour nommer les variables sur le graphe des chargements ou sur le biplot, cochez dans **Formater le graphe** « Show the row label next to each point ».
 
 ### Calculs
 
@@ -208,7 +208,7 @@ La méthode ne repose sur aucun modèle probabiliste : son résultat dépend ent
 ### Pas à pas dans Variance
 
 1. Table **Multivariable**, une ligne par individu.
-2. Choisissez **Analysis › Clusters › Hierarchical Clustering**.
+2. Choisissez **Analyse › Classification › Classification hiérarchique**.
 3. Onglet **Data** :
   - « Variables (empty = all continuous) » ;
   - « Cluster » : « Rows » (les individus, par défaut) ou « Columns (variables) » ;
@@ -258,7 +258,7 @@ La coupe en k groupes applique les n − k premières fusions ; les groupes sont
 - Onglet « Cluster membership » : le groupe (« Cluster ») de chaque élément, dans l'ordre du dendrogramme et non dans celui de la table.
 - Onglet « Fusion table » : pour chaque étape (« Step 1 » à « Step n − 1 »), les deux groupes fusionnés (« Joined », « With »), la hauteur de fusion (« Height ») et l'effectif du groupe créé (« Size »). Un groupe déjà formé s'y nomme « Node s », s étant l'étape qui l'a créé (à ne pas confondre avec les groupes de « Cluster membership »). Un grand saut de hauteur entre deux étapes suggère de couper juste avant.
 - Table de sortie « Clustered data » : les valeurs mises à l'échelle (z par défaut, pas les valeurs d'origine), lignes (ou colonnes, si l'on classe les variables) dans l'ordre du dendrogramme.
-- Carte de chaleur : les lignes suivent l'ordre de l'analyse ; chaque colonne est de nouveau réduite pour l'affichage (couleurs fixes de −2,5 à +2,5, palette divergente bleu-blanc-rouge par défaut ; une palette choisie dans **Format Graph** ou l'Inspector, Viridis comprise, est respectée). La case « Dendrogram (hierarchical clustering of rows) » de l'Inspector (section « Heat map ») dessine le dendrogramme **de l'analyse** (sa distance, sa méthode d'agrégation, ses hauteurs) quand celle-ci classe les lignes ; de même pour le graphe **Dendrogram** de la table « Clustered data ». Quand l'analyse classe les colonnes, ou sur une table de données, le dendrogramme est recalculé (distance euclidienne sur valeurs réduites, Group average).
+- Carte de chaleur : les lignes suivent l'ordre de l'analyse ; chaque colonne est de nouveau réduite pour l'affichage (couleurs fixes de −2,5 à +2,5, palette divergente bleu-blanc-rouge par défaut ; une palette choisie dans **Formater le graphe** ou l'Inspecteur, Viridis comprise, est respectée). La case « Dendrogram (hierarchical clustering of rows) » de l'Inspecteur (section « Heat map ») dessine le dendrogramme **de l'analyse** (sa distance, sa méthode d'agrégation, ses hauteurs) quand celle-ci classe les lignes ; de même pour le graphe **Dendrogram** de la table « Clustered data ». Quand l'analyse classe les colonnes, ou sur une table de données, le dendrogramme est recalculé (distance euclidienne sur valeurs réduites, Group average).
 
 ### Exemple travaillé
 
@@ -342,7 +342,7 @@ K-means partage les n lignes en k groupes, k étant fixé d'avance, de façon à
 ### Pas à pas dans Variance
 
 1. Table **Multivariable**, une ligne par individu.
-2. Choisissez **Analysis › Clusters › K-means Clustering**.
+2. Choisissez **Analyse › Classification › Classification par k-moyennes**.
 3. Onglet **Data** : « Variables (empty = all continuous) » et « Scaling » (mêmes choix que pour la classification hiérarchique).
 4. Onglet **Clusters** : « Number of clusters » (3 par défaut) et « Evaluate k from 1 to (elbow and silhouette) » (8 par défaut, de 2 à 50, limité au nombre de lignes).
 5. Onglet **Method** : « Algorithm » (« Hartigan-Wong » par défaut, « Forgy/Lloyd » ou « MacQueen »), « Maximum iterations » (100), « Random starts » (10) et « Random seed » (1).
@@ -389,7 +389,7 @@ La table « Elbow and silhouette » refait l'analyse pour k = 1 à kmax, avec le
 - Onglet « Summary » : « Number of clusters », « Total within-cluster SS » (W), « Between-cluster SS » (B), « Mean silhouette width » et « Iterations » (passages de la meilleure exécution). B / T est la part de la variance totale expliquée par la partition ; elle augmente toujours avec k.
 - Onglet « Clusters » (une colonne par groupe, « Cluster 1 »…) : « Size », « Within-cluster SS », puis, sous « Centroids », les coordonnées du centre pour chaque variable, **dans les unités mises à l'échelle** (en mode Standardize, la moyenne d'origine du groupe vaut x̄j + z × sj). La numérotation des groupes est arbitraire.
 - Onglet « Cluster membership » (ordre de la table) : « Cluster », « Silhouette » s(i) et « Distance to centroid » (distance euclidienne, unités mises à l'échelle).
-- Table de sortie « Data with clusters » : les valeurs mises à l'échelle et une colonne « Cluster » (« Cluster 1 »…). **Plot These Results** en fait un graphe **Bubble plot** ; dans l'Inspector, section « Bubble plot », choisissez « X », « Y » et « Color » : Cluster (« Convex hulls » entoure chaque groupe).
+- Table de sortie « Data with clusters » : les valeurs mises à l'échelle et une colonne « Cluster » (« Cluster 1 »…). **Plot These Results** en fait un graphe **Bubble plot** ; dans l'Inspecteur, section « Bubble plot », choisissez « X », « Y » et « Color » : Cluster (« Convex hulls » entoure chaque groupe).
 - Table de sortie « Elbow and silhouette » : « Number of clusters » en X, « Within SS » et « Mean silhouette » en Y.
 
 Une silhouette proche de 1 indique un individu bien au centre de son groupe, proche de 0 un individu entre deux groupes, négative un individu probablement mal classé. Kaufman et Rousseeuw (1990) proposent des repères pour la silhouette moyenne : plus de 0,70, structure forte ; 0,51 à 0,70, raisonnable ; 0,26 à 0,50, faible et peut-être artificielle ; 0,25 ou moins, pas de structure substantielle. Ce ne sont pas des tests (voir l'exemple d'Age). W diminue toujours quand k augmente : on cherche le k au-delà duquel le gain devient faible (le coude), qui coïncide souvent avec le maximum de la silhouette moyenne.

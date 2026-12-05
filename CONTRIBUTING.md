@@ -8,8 +8,9 @@ coding conventions, lint policy, and test suites expected for every change.
 - **Rust** stable, edition 2024 (minimum supported version `1.89`, CI pins `1.92.0`).
 - **Linux desktop builds** require standard X11 or Wayland development libraries and
   `xdg-desktop-portal` for native file dialogs.
-- **R (optional):** Only required when running live differential validation campaigns or R-export
-  integration tests; `cargo test --workspace` runs cleanly without R installed.
+- **R / Python (optional):** Only required when running live differential validation campaigns or
+  R/Python export integration tests (`Rscript`, or Python 3 with `numpy` and `scipy`);
+  `cargo test --workspace` runs cleanly without either installed.
 
 ## Building and running
 
@@ -58,8 +59,9 @@ Workspace lints are configured centrally in root [`Cargo.toml`](Cargo.toml):
   purely declarative reference tables such as the equation library). Group modules by domain rather
   than adding `extra`/`more`/`misc` catch-all files.
 - **Typed errors:** Use `thiserror` error enums per architectural layer (`StatsError`, `ExprError`,
-  `CoreError`, `AnalysisError`, `IoError`, `ScriptError`, `RExportError`, `EngineError`,
-  `ValidateError`, `AudioError`). Avoid `Result<_, String>` outside CLI/binary entry points.
+  `CoreError`, `AnalysisError`, `IoError`, `ScriptError`, `RExportError`, `PyExportError`,
+  `EngineError`, `ValidateError`, `AudioError`). Avoid `Result<_, String>` outside CLI/binary
+  entry points.
 - **Serialization compatibility:** `.var` files serialize `variance_core::Project` directly.
   Always annotate new struct fields with `#[serde(default)]` and never rename persisted fields or
   enum variants without migration support.

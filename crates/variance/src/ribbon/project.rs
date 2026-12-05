@@ -162,16 +162,13 @@ fn sheet_status_row(ui: &mut egui::Ui, app: &mut App, st: &State, has: bool) {
 
 /// Undo and Redo column inside the Edit group.
 pub(super) fn undo(ui: &mut egui::Ui, app: &mut App) {
-    let undo_tip = app
-        .session
-        .undo
-        .undo_label()
-        .map_or_else(|| "Undo (Ctrl+Z)".to_string(), |l| format!("Undo {l} (Ctrl+Z)"));
-    let redo_tip = app
-        .session
-        .undo
-        .redo_label()
-        .map_or_else(|| "Redo (Ctrl+Y)".to_string(), |l| format!("Redo {l} (Ctrl+Y)"));
+    // "Undo <step>" is translated before the shortcut is appended (see `i18n::tr`).
+    let tip = |verb: &str, step: Option<&str>, keys: &str| {
+        let action = step.map_or_else(|| verb.to_string(), |l| format!("{verb} {l}"));
+        format!("{} ({keys})", crate::i18n::tr(&action))
+    };
+    let undo_tip = tip("Undo", app.session.undo.undo_label(), "Ctrl+Z");
+    let redo_tip = tip("Redo", app.session.undo.redo_label(), "Ctrl+Y");
     let (can_undo, can_redo) = (app.session.undo.can_undo(), app.session.undo.can_redo());
     if tool(ui, Icon::Undo, &undo_tip, can_undo, false, false).clicked() {
         app.cmd(Cmd::Undo);

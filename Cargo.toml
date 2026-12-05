@@ -3,14 +3,14 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.89"
 publish = false
 license = "GPL-3.0-or-later"
 authors = ["Variance contributors"]
 repository = "https://github.com/maximedeprince/variance"
-description = "Variance — biostatistics and scientific graphing"
+description = "Variance: biostatistics and scientific graphing"
 
 [workspace.dependencies]
 # Internal crates
@@ -23,6 +23,7 @@ variance-io = { path = "crates/variance-io" }
 variance-script = { path = "crates/variance-script" }
 variance-engine = { path = "crates/variance-engine" }
 variance-rexport = { path = "crates/variance-rexport" }
+variance-pyexport = { path = "crates/variance-pyexport" }
 
 # Third-party crates (kept deliberately small)
 serde = { version = "1", features = ["derive"] }

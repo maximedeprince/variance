@@ -2,6 +2,7 @@
 
 use crate::commands::Cmd;
 use crate::dialogs::Dialog;
+use crate::i18n::tr;
 use crate::icons::{self, Icon};
 use crate::objects::{ObjectOp, TextStyle};
 use crate::views::gallery::GalleryScope;
@@ -275,6 +276,7 @@ impl App {
             }
         }
         app.apply_theme(ctx);
+        crate::i18n::sync(&app.session.prefs);
         app
     }
 
@@ -349,8 +351,12 @@ impl App {
     }
 
     /// Shows a message in the status bar (and in the log file with the extended log).
+    ///
+    /// A fixed English message is shown in the interface language; a message built from parts
+    /// is translated by its caller with [`crate::i18n::tr_args`].
     pub fn status(&mut self, msg: impl Into<String>) {
-        self.ui.status = msg.into();
+        let msg = msg.into();
+        self.ui.status = tr(&msg).into_owned();
         if self.session.prefs.extended_log {
             prefs_store::log(&self.ui.status);
         }
@@ -378,7 +384,7 @@ impl App {
         if std::mem::take(&mut self.ui.scripts_allowed) {
             let log = self.session.run_automatic_scripts(variance_engine::ScriptTrigger::Close);
             if let Some(last) = log.last() {
-                self.status(format!("Project scripts: {last}"));
+                self.status(crate::i18n::tr_args("Project scripts: {}", &[&last]));
             }
         }
         self.discard_backup();
@@ -433,6 +439,7 @@ impl App {
             (K::new(M::SHIFT, Key::F9), Cmd::SimulateAgain),
             (K::new(M::NONE, Key::F1), Cmd::Guide(crate::dialogs::Guide::User)),
             (K::new(M::COMMAND, Key::F), Cmd::Find),
+            (K::new(M::COMMAND, Key::K), Cmd::CommandPalette),
             (K::new(M::COMMAND, Key::PageUp), Cmd::PrevSheet),
             (K::new(M::COMMAND, Key::PageDown), Cmd::NextSheet),
             (K::new(M::ALT, Key::Num1), Cmd::GotoSection(SheetKind::Data)),
@@ -545,8 +552,8 @@ impl App {
         }
         self.ui.last_autosave = Instant::now();
         match self.session.autosave(&prefs_store::autosave_dir()) {
-            Ok(p) => self.status(format!("Backup saved: {}", p.display())),
-            Err(e) => self.status(format!("Automatic backup failed: {e}")),
+            Ok(p) => self.status(crate::i18n::tr_args("Backup saved: {}", &[&p.display()])),
+            Err(e) => self.status(crate::i18n::tr_args("Automatic backup failed: {}", &[&e])),
         }
     }
 
@@ -578,15 +585,15 @@ impl App {
                 ui.centered_and_justified(|ui| {
                     ui.vertical_centered(|ui| {
                         ui.heading("Variance");
-                        ui.label("Biostatistics and scientific graphing");
+                        ui.label(tr("Biostatistics and scientific graphing"));
                         ui.add_space(12.0);
-                        if ui.button("New table…").clicked() {
+                        if ui.button(tr("New table…")).clicked() {
                             self.cmd(Cmd::NewTableDialog);
                         }
-                        if ui.button("Open a project…").clicked() {
+                        if ui.button(tr("Open a project…")).clicked() {
                             self.cmd(Cmd::Open);
                         }
-                        if ui.button("Open the demonstration project").clicked() {
+                        if ui.button(tr("Open the demonstration project")).clicked() {
                             self.cmd(Cmd::DemoProject);
                         }
                     });
@@ -604,7 +611,9 @@ impl App {
             self.status_sheet_summary(ui, p);
             if !self.ui.status.is_empty() {
                 ui.label(egui::RichText::new("│").size(11.5).color(p.border_strong));
-                ui.label(egui::RichText::new(self.ui.status.clone()).size(11.5).color(p.text_weak));
+                ui.label(
+                    egui::RichText::new(tr(&self.ui.status).as_ref()).size(11.5).color(p.text_weak),
+                );
             }
             self.status_zoom(ui, p);
         });
@@ -636,10 +645,20 @@ impl App {
 
     /// Sheet-navigation buttons, section jump icons, sheet chooser, and linked-sheet menu.
     fn status_navigation(&mut self, ui: &mut egui::Ui, p: &'static theme::Palette) {
-        if Self::status_icon_button(ui, p, Icon::ChevronLeft, "Previous sheet (Ctrl+PgUp)") {
+        if Self::status_icon_button(
+            ui,
+            p,
+            Icon::ChevronLeft,
+            tr("Previous sheet (Ctrl+PgUp)").as_ref(),
+        ) {
             self.cmd(Cmd::PrevSheet);
         }
-        if Self::status_icon_button(ui, p, Icon::ChevronRight, "Next sheet (Ctrl+PgDn)") {
+        if Self::status_icon_button(
+            ui,
+            p,
+            Icon::ChevronRight,
+            tr("Next sheet (Ctrl+PgDn)").as_ref(),
+        ) {
             self.cmd(Cmd::NextSheet);
         }
         ui.label(egui::RichText::new("│").size(11.5).color(p.border_strong));
@@ -664,7 +683,9 @@ impl App {
                 bg,
                 !self.session.sheets(kind).is_empty(),
             );
-            if resp.on_hover_text(format!("Go to the {} section", kind.section())).clicked() {
+            let tip =
+                crate::i18n::tr_args("Go to the {} section", &[&crate::i18n::section_name(kind)]);
+            if resp.on_hover_text(tip).clicked() {
                 self.cmd(Cmd::GotoSection(kind));
             }
         }
@@ -685,6 +706,19 @@ impl App {
                 }
             });
         let links = navigator::linked(self, id);
+        if let Some(g) = self.status_linked_menu(ui, p, &links).or(goto) {
+            self.cmd(Cmd::Goto(g));
+        }
+    }
+
+    /// Linked-sheets popup button in the status bar; returns the chosen target sheet, if any.
+    fn status_linked_menu(
+        &self,
+        ui: &mut egui::Ui,
+        p: &'static theme::Palette,
+        links: &[SheetId],
+    ) -> Option<SheetId> {
+        let mut goto = None;
         let r = ui
             .add_enabled_ui(!links.is_empty(), |ui| {
                 let (rect, resp) =
@@ -705,16 +739,18 @@ impl App {
                 resp
             })
             .inner
-            .on_hover_text("Go to a linked sheet (its data, analyses, graphs, layouts)");
+            .on_hover_text(
+                tr("Go to a linked sheet (its data, analyses, graphs, layouts)").as_ref(),
+            );
         egui::Popup::menu(&r).show(|ui| {
             menus::widgets::style_menu(ui);
-            for l in &links {
+            for l in links {
                 if let Some(s) = self.session.project.sheet(*l)
                     && menus::widgets::action_row(
                         ui,
                         true,
                         menus::widgets::Leading::Icon(icons::sheet_icon(s.kind())),
-                        &format!("{} — {}", s.kind().section(), s.name),
+                        &format!("{} - {}", crate::i18n::section_name(s.kind()), s.name),
                         "",
                     )
                 {
@@ -722,9 +758,7 @@ impl App {
                 }
             }
         });
-        if let Some(g) = goto {
-            self.cmd(Cmd::Goto(g));
-        }
+        goto
     }
 
     /// Active sheet icon, cursor coordinates, status badges, and attachment shortcut.
@@ -737,30 +771,28 @@ impl App {
         let sheet = self.session.project.sheet(id);
         icons::show(ui, icons::sheet_icon(kind), 14.0);
         let name = sheet.map_or_else(String::new, |s| s.name.clone());
-        ui.label(small(format!("{}  ·  {name}", kind.section())).color(p.text));
+        ui.label(small(format!("{}  ·  {name}", crate::i18n::section_name(kind))).color(p.text));
         if let Some(t) = sheet.and_then(|s| s.as_table()) {
-            ui.label(
-                small(format!(
-                    "{}  ·  {} rows used",
-                    table_view::cursor_label(self, t),
-                    t.used_rows()
-                ))
-                .color(p.text_weak),
+            let rows_txt = crate::i18n::tr_args(
+                "{}  ·  {} rows used",
+                &[&table_view::cursor_label(self, t), &t.used_rows()],
             );
+            ui.label(small(rows_txt).color(p.text_weak));
             if t.link.is_some() {
-                badge(ui, "LINKED", p.green);
+                badge(ui, tr("LINKED").as_ref(), p.green);
             }
         }
         if sheet.is_some_and(|s| s.frozen) {
-            badge(ui, "LOCKED", p.blue);
+            badge(ui, tr("LOCKED").as_ref(), p.blue);
         }
         if sheet.and_then(|s| s.as_results()).is_some_and(|r| r.orphaned) {
-            badge(ui, "ORPHANED", p.orange);
+            badge(ui, tr("ORPHANED").as_ref(), p.orange);
         }
         let attached = self.session.project.attachments.iter().filter(|a| a.sheet == id).count();
         if attached > 0 {
             let r = icons::show(ui, Icon::Attach, 14.0).interact(egui::Sense::click());
-            if r.on_hover_text(format!("{attached} attached file(s) and voice memo(s)")).clicked() {
+            let tip = crate::i18n::tr_args("{} attached file(s) and voice memo(s)", &[&attached]);
+            if r.on_hover_text(tip).clicked() {
                 self.cmd(Cmd::AttachFile);
             }
         }
@@ -776,7 +808,7 @@ impl App {
                         .size(11.5)
                         .color(p.text_weak),
                 );
-                if Self::status_icon_button(ui, p, Icon::ZoomIn, "Zoom in (Ctrl+=)") {
+                if Self::status_icon_button(ui, p, Icon::ZoomIn, tr("Zoom in (Ctrl+=)").as_ref()) {
                     self.cmd(Cmd::ZoomIn);
                 }
                 let mut pct = self.ui.zoom * 100.0;
@@ -792,7 +824,8 @@ impl App {
                 {
                     self.ui.zoom = pct / 100.0;
                 }
-                if Self::status_icon_button(ui, p, Icon::ZoomOut, "Zoom out (Ctrl+-)") {
+                if Self::status_icon_button(ui, p, Icon::ZoomOut, tr("Zoom out (Ctrl+-)").as_ref())
+                {
                     self.cmd(Cmd::ZoomOut);
                 }
             });
@@ -806,17 +839,18 @@ impl App {
                 .ui
                 .split_sheet
                 .and_then(|id| self.session.project.sheet(id))
-                .map_or_else(|| "Choose a sheet".to_string(), |s| s.name.clone());
+                .map_or_else(|| tr("Choose a sheet").into_owned(), |s| s.name.clone());
             theme::combo_box("split_sheet").selected_text(name).width(220.0).show_ui(ui, |ui| {
                 for s in &self.session.project.sheets {
                     ui.selectable_value(
                         &mut self.ui.split_sheet,
                         Some(s.id),
-                        format!("{} — {}", s.kind().section(), s.name),
+                        format!("{} - {}", crate::i18n::section_name(s.kind()), s.name),
                     );
                 }
             });
-            if ui.small_button("✖").on_hover_text("Back to a single sheet").clicked() {
+            if ui.small_button("✖").on_hover_text(tr("Back to a single sheet").as_ref()).clicked()
+            {
                 self.ui.split = SplitMode::Single;
             }
         });
@@ -945,7 +979,7 @@ impl App {
             painter.text(
                 box_rect.center(),
                 egui::Align2::CENTER_CENTER,
-                "Drop file to open or import",
+                tr("Drop file to open or import"),
                 theme::semibold(15.0),
                 p.text,
             );
@@ -959,6 +993,7 @@ impl App {
 
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        crate::i18n::sync(&self.session.prefs);
         self.apply_theme(ctx);
         theme::remember_screen(ctx);
         // Tooltips can be turned off (View preferences).
@@ -999,7 +1034,7 @@ impl eframe::App for App {
         self.check_links();
         self.autosave();
         self.capture(ctx);
-        let title = format!("{} — Variance", self.session.title());
+        let title = format!("{} - Variance", self.session.title());
         if title != self.window_title {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
             self.window_title = title;

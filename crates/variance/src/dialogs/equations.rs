@@ -2,6 +2,7 @@
 //! the initial values of their parameters.
 
 use crate::app::App;
+use crate::i18n::tr;
 use eframe::egui;
 use variance_engine::core::project::UserEquation;
 
@@ -132,10 +133,18 @@ impl EquationsState {
                 let users = app.session.equation_users(&name).len();
                 let note = match users {
                     0 => String::new(),
-                    1 => " — the analysis that uses it was recomputed".into(),
-                    n => format!(" — the {n} analyses that use it were recomputed"),
+                    1 => tr(", the analysis that uses it was recomputed").into_owned(),
+                    n => {
+                        crate::i18n::tr_args(", the {} analyses that use it were recomputed", &[&n])
+                    }
                 };
-                self.message = Some((false, format!("\"{name}\" saved in the project{note}")));
+                self.message = Some((
+                    false,
+                    format!(
+                        "{}{note}",
+                        crate::i18n::tr_args("\"{}\" saved in the project", &[&name])
+                    ),
+                ));
             }
             Err(e) => self.message = Some((true, e.to_string())),
         }
@@ -153,7 +162,7 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut EquationsState) 
         .show(ctx, |ui| {
             ui.label(
                 egui::RichText::new(
-                    "Equations saved in this project, offered under \"Custom equations\" by the curve fitting analyses.",
+                    tr("Equations saved in this project, offered under \"Custom equations\" by the curve fitting analyses."),
                 )
                 .weak(),
             );
@@ -168,11 +177,11 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut EquationsState) 
             });
             ui.separator();
             ui.horizontal(|ui| {
-                if ui.button("Close").clicked() {
+                if ui.button(tr("Close")).clicked() {
                     close = true;
                 }
                 if st.modified(app) {
-                    ui.label(egui::RichText::new("Changes not saved").weak().italics());
+                    ui.label(egui::RichText::new(tr("Changes not saved")).weak().italics());
                 }
             });
         });
@@ -184,7 +193,7 @@ fn list(ui: &mut egui::Ui, app: &mut App, st: &mut EquationsState) {
     ui.vertical(|ui| {
         ui.set_width(190.0);
         ui.set_min_height(380.0);
-        ui.strong("Saved in this project");
+        ui.strong(tr("Saved in this project"));
         ui.add_space(2.0);
         let equations = app.session.project.equations.clone();
         egui::ScrollArea::vertical()
@@ -193,7 +202,7 @@ fn list(ui: &mut egui::Ui, app: &mut App, st: &mut EquationsState) {
             .auto_shrink([false, true])
             .show(ui, |ui| {
                 if equations.is_empty() {
-                    ui.label(egui::RichText::new("No equation saved yet.").weak());
+                    ui.label(egui::RichText::new(tr("No equation saved yet.")).weak());
                 }
                 for e in &equations {
                     let selected = st.original.as_deref() == Some(e.name.as_str());
@@ -205,14 +214,16 @@ fn list(ui: &mut egui::Ui, app: &mut App, st: &mut EquationsState) {
             });
         ui.add_space(6.0);
         ui.horizontal(|ui| {
-            if ui.button("New").on_hover_text("Write a new equation").clicked() {
+            if ui.button(tr("New")).on_hover_text(tr("Write a new equation")).clicked() {
                 st.clear();
                 st.message = None;
             }
             let saved = st.saved(app).map(|e| e.name.clone());
             if ui
-                .add_enabled(saved.is_some(), egui::Button::new("Delete"))
-                .on_hover_text("Remove this equation from the project (Edit › Undo brings it back)")
+                .add_enabled(saved.is_some(), egui::Button::new(tr("Delete")))
+                .on_hover_text(tr(
+                    "Remove this equation from the project (Edit › Undo brings it back)",
+                ))
                 .clicked()
                 && let Some(name) = saved
             {
@@ -222,7 +233,8 @@ fn list(ui: &mut egui::Ui, app: &mut App, st: &mut EquationsState) {
                             Some(e) => st.load(&e),
                             None => st.clear(),
                         }
-                        st.message = Some((false, format!("\"{name}\" deleted")));
+                        st.message =
+                            Some((false, crate::i18n::tr_args("\"{}\" deleted", &[&name])));
                     }
                     Err(e) => st.message = Some((true, e.to_string())),
                 }
@@ -234,16 +246,16 @@ fn list(ui: &mut egui::Ui, app: &mut App, st: &mut EquationsState) {
 /// Name, text and initial value rules of the equation edited.
 fn editor(ui: &mut egui::Ui, app: &mut App, st: &mut EquationsState) {
     egui::Grid::new("eq_head").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
-        ui.label("Name:");
+        ui.label(tr("Name:"));
         ui.add(
             egui::TextEdit::singleline(&mut st.name)
-                .hint_text("name of the equation")
+                .hint_text(tr("name of the equation"))
                 .desired_width(320.0),
         );
         ui.end_row();
     });
     ui.add_space(4.0);
-    ui.label("Equation:");
+    ui.label(tr("Equation:"));
     ui.add(
         egui::TextEdit::multiline(&mut st.source)
             .code_editor()
@@ -255,7 +267,10 @@ fn editor(ui: &mut egui::Ui, app: &mut App, st: &mut EquationsState) {
     match &parameters {
         _ if st.source.trim().is_empty() => {}
         Ok(p) => {
-            ui.label(egui::RichText::new(format!("Parameters: {}", p.join(", "))).weak());
+            ui.label(
+                egui::RichText::new(crate::i18n::tr_args("Parameters: {}", &[&p.join(", ")]))
+                    .weak(),
+            );
         }
         Err(e) => {
             ui.colored_label(ui.visuals().error_fg_color, e);
@@ -268,15 +283,17 @@ fn editor(ui: &mut egui::Ui, app: &mut App, st: &mut EquationsState) {
 
 /// Editable per-parameter initial value rules and variable reference grid.
 fn initial_rules_section(ui: &mut egui::Ui, st: &mut EquationsState, parameters: &[String]) {
-    ui.strong("Initial values");
+    ui.strong(tr("Initial values"));
     ui.label(
         egui::RichText::new(
-            "Each fit starts from values computed from the data of each data set. Write a rule to replace the automatic one: a number, or an expression of the variables below (0.5*YMAX, XATYMID…).",
+            tr("Each fit starts from values computed from the data of each data set. Write a rule to replace the automatic one: a number, or an expression of the variables below (0.5*YMAX, XATYMID…)."),
         )
         .weak(),
     );
     if parameters.is_empty() {
-        ui.label(egui::RichText::new("(the parameters of the equation are listed here)").weak());
+        ui.label(
+            egui::RichText::new(tr("(the parameters of the equation are listed here)")).weak(),
+        );
     }
     egui::ScrollArea::vertical()
         .id_salt("eq_rules")
@@ -292,7 +309,7 @@ fn initial_rules_section(ui: &mut egui::Ui, st: &mut EquationsState, parameters:
                         let rule = st.rule_mut(p);
                         ui.add(
                             egui::TextEdit::singleline(rule)
-                                .hint_text(format!("automatic: {auto}"))
+                                .hint_text(crate::i18n::tr_args("automatic: {}", &[&auto]))
                                 .desired_width(240.0),
                         );
                         let rule = rule.trim().to_string();
@@ -315,12 +332,12 @@ fn initial_rules_section(ui: &mut egui::Ui, st: &mut EquationsState, parameters:
                 }
             });
         });
-    egui::CollapsingHeader::new("Variables of the rules").id_salt("eq_vars").show(ui, |ui| {
+    egui::CollapsingHeader::new(tr("Variables of the rules")).id_salt("eq_vars").show(ui, |ui| {
         egui::Grid::new("eq_vars_grid").num_columns(4).spacing([10.0, 2.0]).show(ui, |ui| {
             for pair in VARIABLES.chunks(2) {
                 for (v, what) in pair {
                     ui.monospace(*v);
-                    ui.label(egui::RichText::new(*what).weak());
+                    ui.label(egui::RichText::new(tr(what)).weak());
                 }
                 ui.end_row();
             }
@@ -338,7 +355,10 @@ fn editor_footer(ui: &mut egui::Ui, app: &mut App, st: &mut EquationsState) {
             .filter_map(|id| app.session.project.sheet(id).map(|s| s.name.clone()))
             .collect();
         if !users.is_empty() {
-            ui.label(egui::RichText::new(format!("Used by: {}", users.join(", "))).weak());
+            ui.label(
+                egui::RichText::new(crate::i18n::tr_args("Used by: {}", &[&users.join(", ")]))
+                    .weak(),
+            );
         }
     }
     ui.add_space(6.0);
@@ -346,13 +366,13 @@ fn editor_footer(ui: &mut egui::Ui, app: &mut App, st: &mut EquationsState) {
         let modified = st.modified(app);
         let can_save = modified && !st.name.trim().is_empty() && !st.source.trim().is_empty();
         let label = if st.saved(app).is_some() { "Save Changes" } else { "Save in Project" };
-        if ui.add_enabled(can_save, egui::Button::new(label)).clicked() {
+        if ui.add_enabled(can_save, egui::Button::new(tr(label))).clicked() {
             st.save(app);
         }
         let saved = st.saved(app).cloned();
         if ui
-            .add_enabled(modified && saved.is_some(), egui::Button::new("Revert"))
-            .on_hover_text("Go back to the equation as saved")
+            .add_enabled(modified && saved.is_some(), egui::Button::new(tr("Revert")))
+            .on_hover_text(tr("Go back to the equation as saved"))
             .clicked()
             && let Some(e) = saved
         {

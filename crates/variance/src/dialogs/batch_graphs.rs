@@ -3,6 +3,7 @@
 
 use super::window;
 use crate::app::App;
+use crate::i18n::tr;
 use crate::theme::{self, Palette};
 use eframe::egui;
 use variance_engine::core::graph::GraphKind;
@@ -57,19 +58,19 @@ impl BatchGraphRow {
 
     /// Formats a concise one-line summary of the table's structure.
     fn meta(&self) -> String {
-        let mut s = self.effective_kind().label().to_string();
+        let mut s = tr(self.effective_kind().label()).into_owned();
         if self.has_data {
-            let row_noun = if self.used_rows == 1 { "row" } else { "rows" };
-            let set_noun = if self.datasets == 1 { "set" } else { "sets" };
+            let row_noun = tr(if self.used_rows == 1 { "row" } else { "rows" });
+            let set_noun = tr(if self.datasets == 1 { "set" } else { "sets" });
             s.push_str(&format!(" · {} {row_noun} × {} {set_noun}", self.used_rows, self.datasets));
             if self.is_replicates && self.replicates > 1 {
-                s.push_str(&format!(" × {} reps", self.replicates));
+                s.push_str(&crate::i18n::tr_args(" × {} reps", &[&self.replicates]));
             }
         } else {
-            s.push_str(" · empty");
+            s.push_str(&tr(" · empty"));
         }
         if self.existing_graphs > 0 {
-            let noun = if self.existing_graphs == 1 { "graph" } else { "graphs" };
+            let noun = tr(if self.existing_graphs == 1 { "graph" } else { "graphs" });
             s.push_str(&format!(" · {} {noun}", self.existing_graphs));
         }
         s
@@ -159,10 +160,10 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut BatchGraphsState
     window("Create Graphs").default_width(660.0).max_width(780.0).open(&mut open).show(ctx, |ui| {
         let p = theme::ui_palette(ui);
         ui.label(
-            egui::RichText::new(
+            egui::RichText::new(tr(
                 "Choose which tables to plot. Each table starts with a suggested graph type \
                  that you can adjust now or change later.",
-            )
+            ))
             .size(12.0)
             .color(p.text_weak),
         );
@@ -181,8 +182,9 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut BatchGraphsState
             st.rows.iter().filter(|r| r.selected).map(BatchGraphRow::to_request).collect();
         let r = app.session.new_graphs(&requests);
         if let Some(ids) = app.report(r) {
-            let noun = if ids.len() == 1 { "graph" } else { "graphs" };
-            app.status(format!("Created {} {noun}", ids.len()));
+            // One template per number, so each language can agree its words with it.
+            let template = if ids.len() == 1 { "Created {} graph" } else { "Created {} graphs" };
+            app.status(crate::i18n::tr_args(template, &[&ids.len()]));
         }
         return false;
     }
@@ -195,32 +197,35 @@ fn selection_toolbar(ui: &mut egui::Ui, st: &mut BatchGraphsState, p: &Palette) 
     let selected = st.rows.iter().filter(|r| r.selected).count();
     let total = st.rows.len();
     ui.horizontal(|ui| {
-        ui.label(egui::RichText::new("Select:").size(12.0).color(p.text_weak));
-        if ui.small_button("Non-empty").clicked() {
+        ui.label(egui::RichText::new(tr("Select:")).size(12.0).color(p.text_weak));
+        if ui.small_button(tr("Non-empty")).clicked() {
             for r in &mut st.rows {
                 r.selected = r.has_data;
             }
         }
-        if has_existing && ui.small_button("Without graph").clicked() {
+        if has_existing && ui.small_button(tr("Without graph")).clicked() {
             for r in &mut st.rows {
                 r.selected = r.has_data && r.existing_graphs == 0;
             }
         }
-        if ui.small_button("All").clicked() {
+        if ui.small_button(tr("All")).clicked() {
             for r in &mut st.rows {
                 r.selected = true;
             }
         }
-        if ui.small_button("None").clicked() {
+        if ui.small_button(tr("None")).clicked() {
             for r in &mut st.rows {
                 r.selected = false;
             }
         }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.label(
-                egui::RichText::new(format!("{selected} of {total} selected"))
-                    .size(12.0)
-                    .color(p.text_weak),
+                egui::RichText::new(crate::i18n::tr_args(
+                    "{} of {} selected",
+                    &[&selected, &total],
+                ))
+                .size(12.0)
+                .color(p.text_weak),
             );
         });
     });
@@ -239,7 +244,7 @@ fn table_list(ui: &mut egui::Ui, app: &App, st: &mut BatchGraphsState, p: &Palet
                     ui.add_space(12.0);
                     ui.centered_and_justified(|ui| {
                         ui.label(
-                            egui::RichText::new("No data tables in this project.")
+                            egui::RichText::new(tr("No data tables in this project."))
                                 .color(p.text_weak),
                         );
                     });
@@ -275,7 +280,10 @@ fn row_widget(ui: &mut egui::Ui, app: &App, row: &mut BatchGraphRow, index: usiz
                     ui.add(egui::Label::new(title).truncate()).on_hover_text(&row.name);
                     ui.label(egui::RichText::new(row.meta()).size(11.5).color(p.text_weak));
                     if let Some(target_kind) = row.switch_to_kind {
-                        let hint = format!("Switch to {} (X column is empty)", target_kind.label());
+                        let hint = crate::i18n::tr_args(
+                            "Switch to {} (X column is empty)",
+                            &[&tr(target_kind.label())],
+                        );
                         if ui
                             .checkbox(
                                 &mut row.apply_switch,
@@ -298,16 +306,19 @@ fn row_widget(ui: &mut egui::Ui, app: &App, row: &mut BatchGraphRow, index: usiz
 /// Renders the suggested graph-type selector for one row.
 fn graph_kind_combo(ui: &mut egui::Ui, row: &mut BatchGraphRow) {
     let options = GraphKind::for_table(row.effective_kind());
-    let tooltip = format!("Suggested: {} — {}", row.recommended_kind.label(), row.reason);
+    let tooltip = crate::i18n::tr_args(
+        "Suggested: {} - {}",
+        &[&tr(row.recommended_kind.label()), &tr(row.reason)],
+    );
     let resp = egui::ComboBox::from_id_salt(("batch_graph_kind", row.table))
         .width(220.0)
-        .selected_text(row.graph_kind.label())
+        .selected_text(tr(row.graph_kind.label()))
         .show_ui(ui, |ui| {
             for &kind in options {
                 let text = if kind == row.recommended_kind {
-                    format!("{} (suggested)", kind.label())
+                    crate::i18n::tr_args("{} (suggested)", &[&tr(kind.label())])
                 } else {
-                    kind.label().to_string()
+                    tr(kind.label()).into_owned()
                 };
                 if ui.selectable_value(&mut row.graph_kind, kind, text).clicked() {
                     row.selected = true;
@@ -325,12 +336,12 @@ fn footer(ui: &mut egui::Ui, selected: usize, p: &Palette, create: &mut bool, cl
         } else {
             "All selected graphs are created in one undoable step."
         };
-        ui.label(egui::RichText::new(note).size(12.0).color(p.text_weak));
+        ui.label(egui::RichText::new(tr(note)).size(12.0).color(p.text_weak));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let label = match selected {
-                0 => "Create Graphs".to_string(),
-                1 => "Create 1 Graph".to_string(),
-                n => format!("Create {n} Graphs"),
+                0 => tr("Create Graphs").into_owned(),
+                1 => tr("Create 1 Graph").into_owned(),
+                n => crate::i18n::tr_args("Create {} Graphs", &[&n]),
             };
             if theme::primary_button_enabled(ui, selected > 0, &label).clicked() {
                 *create = true;

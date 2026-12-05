@@ -3,14 +3,23 @@
 
 use super::{
     BarStyle, Plane, bar, dot_offsets, error_bar, is_horizontal, low_high, symbol, symbol_of,
-    violin_outline,
+    symbol_with, violin_outline,
 };
 use crate::display::{DisplayList, HAlign, Prim, Stroke, Tag, VAlign};
 use crate::graph::{Axes, Ctx};
-use crate::series::{Dist, column_dists_in, kde};
+use crate::series::{Dist, column_dists_in, kde, summarize};
 use variance_core::graph::{DataSetFormat, GraphKind};
 use variance_core::style::{Color, SymbolShape};
 use variance_stats::dist::Continuous;
+
+/// Distinct symbol shapes cycled across biological replicates in a `SuperPlot`.
+pub(super) const SUPERPLOT_SHAPES: [SymbolShape; 5] = [
+    SymbolShape::Circle,
+    SymbolShape::Square,
+    SymbolShape::TriangleUp,
+    SymbolShape::Diamond,
+    SymbolShape::TriangleDown,
+];
 
 /// Draws a column graph: one mark per data set (bars, points, boxes, violins…), then the
 /// lines that join them.
@@ -149,6 +158,8 @@ impl Column<'_> {
                 low_high(dl, p, (c, half), d, color, fmt.line.width, tag);
             }
             GraphKind::ColumnBoxViolin => self.box_violin(dl, m),
+            GraphKind::ColumnRaincloud => self.raincloud(dl, m),
+            GraphKind::NestedSuperPlot => self.superplot(dl, m),
             GraphKind::ColumnEstimation => {
                 self.dots(dl, m, half * 0.8);
                 p.line(
@@ -374,6 +385,186 @@ impl Column<'_> {
         p.line(dl, c, q3, c, p.valc(d.whi), st.clone(), tag);
         p.rect(dl, c - w, c + w, q1, q3, Some(Color::rgb(60, 60, 60)), Some(st), tag);
         p.line(dl, c - w, med, c + w, med, Stroke::solid(Color::WHITE, 1.5), tag);
+    }
+
+    /// Raincloud plot (Allen et al.): half-violin density on the right, slender box plot in the
+    /// middle, and jittered raw values on the left.
+    fn raincloud(&self, dl: &mut DisplayList, m: &ColumnMark<'_>) {
+        let (p, half, d, fmt, color, tag, c) =
+            (&self.p, self.half, m.d, m.fmt, m.color, m.tag, m.c);
+        // 1. Half-violin ("cloud") on the right side [c + 0.08*half .. c + half].
+        if d.values.len() >= 2 {
+            let span = (d.max - d.min).max(1e-12);
+            let grid: Vec<f64> =
+                (0..=60).map(|k| d.min - 0.1 * span + 1.2 * span * k as f64 / 60.0).collect();
+            let dens = kde(&d.values, &grid);
+            let dmax = dens.iter().copied().fold(0.0, f64::max).max(1e-300);
+            let base_x = c + half * 0.08;
+            let cloud_w = half * 0.92;
+            let mut poly: Vec<(f32, f32)> = Vec::with_capacity(grid.len() + 2);
+            poly.push(p.pt(base_x, p.valc(grid[0])));
+            for (g, de) in grid.iter().zip(&dens) {
+                poly.push(p.pt(base_x + cloud_w * (*de / dmax) as f32, p.valc(*g)));
+            }
+            poly.push(p.pt(base_x, p.valc(*grid.last().unwrap_or(&grid[0]))));
+            dl.push(
+                Prim::Polygon {
+                    points: poly,
+                    fill: Some(fmt.fill.unwrap_or(color.lighten(0.62))),
+                    stroke: Some(Stroke::solid(color, 1.0)),
+                },
+                tag,
+            );
+        }
+        // 2. Slender box plot ("umbrella") centered at c - 0.07*half.
+        let bx = c - half * 0.07;
+        let bw = half * 0.09;
+        let (q1, q3, med) = (p.valc(d.q1), p.valc(d.q3), p.valc(d.median));
+        let st = Stroke::solid(color, fmt.border_width.max(1.0));
+        p.line(dl, bx, p.valc(d.wlo), bx, q1, st.clone(), tag);
+        p.line(dl, bx, q3, bx, p.valc(d.whi), st.clone(), tag);
+        p.rect(
+            dl,
+            bx - bw,
+            bx + bw,
+            q1,
+            q3,
+            Some(fmt.fill.unwrap_or(color.lighten(0.78))),
+            Some(st),
+            tag,
+        );
+        p.line(dl, bx - bw, med, bx + bw, med, Stroke::solid(color, 2.0), tag);
+        // 3. Jittered individual measurements ("rain") on the left side.
+        let rain_c = c - half * 0.60;
+        let rain_w = half * 0.36;
+        let ds = self.ctx.spec.datasets.get(m.i).map_or(usize::MAX, |ds| ds.dataset);
+        let pix: Vec<f32> = d.values.iter().map(|v| p.valc(*v)).collect();
+        let sym_size = (fmt.symbol_size * 0.82).max(2.6);
+        let offs = dot_offsets(&pix, sym_size, rain_w, self.ctx.spec.scatter_style, m.i as u64 + 7);
+        let rain_col = Color::rgba(color.r, color.g, color.b, 200);
+        for (k, (v, o)) in pix.iter().zip(&offs).enumerate() {
+            let (x, y) = p.pt(rain_c + o, *v);
+            let pf = d.rows.get(k).and_then(|&r| self.ctx.point(ds, r));
+            symbol_of(
+                dl,
+                fmt,
+                pf.and_then(|pt| pt.symbol).unwrap_or(fmt.symbol),
+                x,
+                y,
+                pf.and_then(|pt| pt.size).unwrap_or(sym_size),
+                pf.and_then(|pt| pt.color).unwrap_or(rain_col),
+                fmt.symbol_filled,
+                tag,
+            );
+        }
+    }
+
+    /// `SuperPlot` (Lord et al., J Cell Biol 2020): individual technical measurements colored by
+    /// biological replicate (subcolumn) behind biological-replicate means and the grand summary
+    /// computed across replicate means.
+    fn superplot(&self, dl: &mut DisplayList, m: &ColumnMark<'_>) {
+        let (ctx, p, half, fmt, tag, c) = (self.ctx, &self.p, self.half, m.fmt, m.tag, m.c);
+        let spec = ctx.spec;
+        let Some(pds) = spec.datasets.get(m.i) else {
+            return;
+        };
+        let table = ctx.table_of(pds);
+        let Some(ds) = table.datasets.get(pds.dataset) else {
+            return;
+        };
+
+        // Collect values per biological replicate (subcolumn).
+        let mut tech_points: Vec<(usize, f64)> = Vec::new();
+        let mut rep_means: Vec<(usize, f64)> = Vec::new();
+        for (sub, col) in ds.subcolumns.iter().enumerate() {
+            let vals: Vec<f64> = col.iter().filter_map(variance_core::table::Cell::num).collect();
+            if vals.is_empty() {
+                continue;
+            }
+            for &v in &vals {
+                tech_points.push((sub, v));
+            }
+            let (rc, _, _) = summarize(&vals, spec.center, variance_core::graph::ErrorKind::None);
+            if rc.is_finite() {
+                rep_means.push((sub, rc));
+            }
+        }
+
+        // Fall back to regular dot plot if there is only one subcolumn.
+        if ds.subcolumns.len() <= 1 || rep_means.is_empty() {
+            self.dots(dl, m, half);
+            p.line(
+                dl,
+                c - half * 0.55,
+                m.vc,
+                c + half * 0.55,
+                m.vc,
+                Stroke::solid(Color::BLACK, 1.8),
+                tag,
+            );
+            if m.show_err {
+                self.error_bar(dl, m, half * 0.3, fmt.error_bars.color.unwrap_or(Color::BLACK));
+            }
+            return;
+        }
+
+        // 1. Background cloud: technical measurements colored and shaped by biological replicate.
+        let tech_pix: Vec<f32> = tech_points.iter().map(|&(_, v)| p.valc(v)).collect();
+        let tech_size = (fmt.symbol_size * 0.72).max(2.6);
+        let tech_offs =
+            dot_offsets(&tech_pix, tech_size, half * 0.85, spec.scatter_style, m.i as u64 + 19);
+        for (&(sub, _), (&vp, &off)) in tech_points.iter().zip(tech_pix.iter().zip(&tech_offs)) {
+            let base_col = ctx.scheme.color(sub);
+            let light = base_col.lighten(0.32);
+            let fill_col = Color::rgba(light.r, light.g, light.b, 185);
+            let shape = SUPERPLOT_SHAPES[sub % SUPERPLOT_SHAPES.len()];
+            let (x, y) = p.pt(c + off, vp);
+            symbol_with(dl, shape, x, y, tech_size, fill_col, true, base_col, 0.4, tag);
+        }
+
+        // 2. Grand summary & error bar computed across the N biological replicate means.
+        let mean_vals: Vec<f64> = rep_means.iter().map(|&(_, v)| v).collect();
+        let (grand, lo, hi) = summarize(&mean_vals, spec.center, spec.error_kind);
+        let summary_col = fmt.error_bars.color.unwrap_or(Color::BLACK);
+        if grand.is_finite() {
+            let vg = p.valc(grand);
+            p.line(
+                dl,
+                c - half * 0.52,
+                vg,
+                c + half * 0.52,
+                vg,
+                Stroke::solid(summary_col, 1.8),
+                tag,
+            );
+            if m.show_err && lo.is_finite() && hi.is_finite() {
+                error_bar(
+                    dl,
+                    p,
+                    (c, half * 0.28),
+                    (grand, lo, hi),
+                    (&fmt.error_bars, summary_col),
+                    tag,
+                );
+            }
+        }
+
+        // 3. Foreground: large bold symbols for each biological replicate mean.
+        let rep_size = (fmt.symbol_size * 1.45).max(7.2);
+        let rep_pix: Vec<f32> = rep_means.iter().map(|&(_, v)| p.valc(v)).collect();
+        let rep_offs = dot_offsets(
+            &rep_pix,
+            rep_size,
+            half * 0.46,
+            variance_core::graph::ScatterStyle::Standard,
+            m.i as u64 + 97,
+        );
+        for (&(sub, _), (&vp, &off)) in rep_means.iter().zip(rep_pix.iter().zip(&rep_offs)) {
+            let rep_col = ctx.scheme.color(sub);
+            let shape = SUPERPLOT_SHAPES[sub % SUPERPLOT_SHAPES.len()];
+            let (x, y) = p.pt(c + off, vp);
+            symbol_with(dl, shape, x, y, rep_size, rep_col, true, Color::BLACK, 1.05, tag);
+        }
     }
 }
 

@@ -28,14 +28,13 @@ s'appuie sur des ouvrages et articles de référence, cités à la fin de chaque
 - **FR / EN** change la langue du guide ; Variance retient votre choix.
 - Les cartes en bas de chaque chapitre mènent au chapitre précédent et au suivant ; le
   trait bleu en haut de la page montre où en est la lecture.
-- Le guide s'ouvre par **Help › User Guide** (touche F1, ou le bouton d'aide à
-  droite de la barre de menus), par **Learn › Variance Guide** dans la fenêtre Start,
-  par **Help › Statistics Tutorial** (tutoriel de statistiques) et par **Help › Fitting Curves** (ajustement de courbes).
+- Le guide s'ouvre par **Aide › Guide d’utilisation** (touche F1, ou le bouton d'aide à
+  droite de la barre de menus), par le bouton **Guide** de la fenêtre Démarrer,
+  par **Aide › Tutoriel de statistiques** et par **Aide › Ajustement de courbes**.
 
 ## Conventions
 
-- Les menus, boutons et fenêtres de Variance sont en anglais ; ils sont écrits en gras,
-  exactement comme à l'écran. **Analysis › Compare Groups › Two-Group Comparisons** désigne le menu Analyze, son sous-menu Group Comparison, puis la commande.
+- L'interface de Variance existe en français et en anglais (bascule immédiate par **Affichage › Langue** / **View › Language** ou dans les préférences). Dans ce guide, les noms de menus, boutons et fenêtres sont écrits en gras. Les menus et les fenêtres portent leur nom français : **Analyse › Comparer des groupes › Comparaisons de deux groupes** désigne le menu Analyse, son sous-menu Comparer des groupes, puis la commande. À l’intérieur des fenêtres, les intitulés des onglets, des options et des boutons sont souvent cités en anglais.
 - Les formules sont écrites en clair, dans des blocs à chasse fixe :
 
 ```
@@ -45,7 +44,7 @@ SEM = SD / √n
 - Les encadrés verts donnent un conseil ; les encadrés orange signalent un piège ou une
   limite.
 
-> **Conseil** : la fenêtre Start propose des données d'exemple pour chaque type de
+> **Conseil** : la fenêtre Démarrer propose des données d'exemple pour chaque type de
 > table (« an example »). Les exemples travaillés du
 > tutoriel les utilisent : vous pouvez refaire chaque calcul et comparer vos résultats.
 
@@ -53,14 +52,14 @@ SEM = SD / √n
 
 ### Guide de l'utilisateur
 
-1. **Premiers pas** : la fenêtre Start, une première table, un premier graphe, une
+1. **Premiers pas** : la fenêtre Démarrer, une première table, un premier graphe, une
    première analyse, enregistrer un projet.
-2. **L'interface** : menus, ruban, navigateur, Inspector, barre d'état, raccourcis,
+2. **L'interface** : menus, ruban, navigateur, Inspecteur, barre d'état, raccourcis,
    préférences.
 3. **Les tables de données** : les huit types de tables, les formats de saisie, la saisie
    comme dans un tableur, le format des tables.
-4. **Les graphes** : créer un graphe, changer son type, le modifier à la souris, Format
-   Graph, Format Axes, légendes, annotations, couleurs.
+4. **Les graphes** : créer un graphe, changer son type, le modifier à la souris, les fenêtres
+   Formater le graphe et Formater les axes, légendes, annotations, couleurs.
 5. **Layouts, résultats et feuilles de notes** : mise en page, feuilles de résultats, feuilles de notes, feuilles liées.
 6. **Importer, exporter, imprimer** : import de fichiers, export des graphes et des tables,
    copier, Word et PowerPoint, impression, scripts.
@@ -90,6 +89,6 @@ SEM = SD / √n
 
 ## Citer Variance
 
-Citez la version utilisée (**Help › Citing Variance**) et, dans les méthodes, le nom
+Citez la version utilisée (**Aide › Citer Variance**) et, dans les méthodes, le nom
 des tests employés, leurs options (bilatéral ou unilatéral, correction de Welch, méthode de
 comparaisons multiples…) et le seuil de signification choisi.

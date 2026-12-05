@@ -116,6 +116,22 @@ pub enum ErrorBarStyle {
     Band,
 }
 
+impl ErrorBarStyle {
+    /// All styles.
+    pub const ALL: [ErrorBarStyle; 4] =
+        [ErrorBarStyle::TBar, ErrorBarStyle::ShortT, ErrorBarStyle::Line, ErrorBarStyle::Band];
+
+    /// Display name.
+    pub fn label(self) -> &'static str {
+        match self {
+            ErrorBarStyle::TBar => "T bar",
+            ErrorBarStyle::ShortT => "Short T bar",
+            ErrorBarStyle::Line => "Line",
+            ErrorBarStyle::Band => "Band",
+        }
+    }
+}
+
 /// Direction of error bars.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub enum ErrorDirection {
@@ -126,6 +142,21 @@ pub enum ErrorDirection {
     Up,
     /// Below only.
     Down,
+}
+
+impl ErrorDirection {
+    /// All directions.
+    pub const ALL: [ErrorDirection; 3] =
+        [ErrorDirection::Both, ErrorDirection::Up, ErrorDirection::Down];
+
+    /// Display name.
+    pub fn label(self) -> &'static str {
+        match self {
+            ErrorDirection::Both => "Both",
+            ErrorDirection::Up => "Above",
+            ErrorDirection::Down => "Below",
+        }
+    }
 }
 
 /// Format of the error bars of a data set.
@@ -165,6 +196,21 @@ pub enum LineShape {
     Stepped,
     /// Step in the middle between points.
     HalfStepped,
+}
+
+impl LineShape {
+    /// All shapes.
+    pub const ALL: [LineShape; 3] =
+        [LineShape::Straight, LineShape::Stepped, LineShape::HalfStepped];
+
+    /// Display name.
+    pub fn label(self) -> &'static str {
+        match self {
+            LineShape::Straight => "Straight",
+            LineShape::Stepped => "Staircase",
+            LineShape::HalfStepped => "Staircase in the middle",
+        }
+    }
 }
 
 /// Format of a line.

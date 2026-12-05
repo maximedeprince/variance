@@ -86,7 +86,7 @@ pub struct ImportOptions {
     pub transpose: bool,
     /// Worksheet name for spreadsheets (`None` = first sheet).
     pub sheet: Option<String>,
-    /// Unstack: `(group column, value column)` — each group becomes a data set.
+    /// Unstack: `(group column, value column)`, where each group becomes a data set.
     pub unstack: Option<(usize, usize)>,
     /// Number of replicate subcolumns per data set in the destination table.
     pub replicates: usize,

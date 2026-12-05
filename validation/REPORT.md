@@ -242,7 +242,7 @@ By data shape: certified 11 (100.000%)
 | RM ANOVA (uncorrected), log + hochberg (control) | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.000 (subj_p) |
 | RM ANOVA (uncorrected), log + holm_sidak (all) | 4 | 3 | 1 | 0 | 0 | 100.000% | 0.000 (mc_p_raw.A-D) |
 | RM ANOVA (uncorrected), log + holm_sidak (control) | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.A-C) |
-| RM ANOVA (uncorrected), log + newman_keuls (all) | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| RM ANOVA (uncorrected), log + newman_keuls (all) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | RM ANOVA (uncorrected), log + newman_keuls (control) | 7 | 4 | 3 | 0 | 0 | 100.000% | 0.011 (mc_p.A-E) |
 | RM ANOVA (uncorrected), log + sidak (all) | 5 | 4 | 1 | 0 | 0 | 100.000% | 0.000 (mc_p.C-E) |
 | RM ANOVA (uncorrected), log + sidak (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (gg_eps) |
@@ -278,7 +278,7 @@ By data shape: certified 11 (100.000%)
 | Welch/Brown-Forsythe + tukey (all) | 8 | 8 | 0 | 0 | 0 | 100.000% | 0.080 (mc_p.B-E) |
 | Welch/Brown-Forsythe + tukey (control) | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.075 (mc_p.A-B) |
 | Welch/Brown-Forsythe, log | 121 | 77 | 44 | 0 | 0 | 100.000% | 0.002 (p) |
-| Welch/Brown-Forsythe, log + bonferroni (all) | 2 | 0 | 2 | 0 | 0 | 100.000% | — |
+| Welch/Brown-Forsythe, log + bonferroni (all) | 2 | 0 | 2 | 0 | 0 | 100.000% | - |
 | Welch/Brown-Forsythe, log + bonferroni (control) | 5 | 2 | 3 | 0 | 0 | 100.000% | 0.000 (p) |
 | Welch/Brown-Forsythe, log + dunnett (all) | 8 | 5 | 3 | 0 | 0 | 100.000% | 0.000 (mc_ci_lo.B-D) |
 | Welch/Brown-Forsythe, log + dunnett (control) | 8 | 5 | 3 | 0 | 0 | 100.000% | 0.023 (mc_p.B-A) |
@@ -662,10 +662,10 @@ By data shape: constant 238 (100.000%); dataset 3 (100.000%); extreme 220 (100.0
 | 2×2×2, full model, consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (pct.ab) |
 | 2×2×2, full model, matched A | 4 | 3 | 1 | 0 | 0 | 100.000% | 0.013 (p.ab) |
 | 2×2×2, full model, matched A + bonferroni (all) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.009 (p.a) |
-| 2×2×2, full model, matched A + bonferroni (all), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×2, full model, matched A + bonferroni (all), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×2, full model, matched A + bonferroni (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.ab) |
 | 2×2×2, full model, matched A + bonferroni (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
-| 2×2×2, full model, matched A + dunnett (rows), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×2, full model, matched A + dunnett (rows), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×2, full model, matched A + dunnett (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
 | 2×2×2, full model, matched A + fdr_bh (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.abc) |
 | 2×2×2, full model, matched A + fdr_bh (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.bc) |
@@ -678,8 +678,8 @@ By data shape: constant 238 (100.000%); dataset 3 (100.000%); extreme 220 (100.0
 | 2×2×2, full model, matched A + fdr_bky (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (sd_subject) |
 | 2×2×2, full model, matched A + fdr_bky (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.016 (p.ab) |
 | 2×2×2, full model, matched A + fdr_bky (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (mc_p.Row 2-Row 1) |
-| 2×2×2, full model, matched A + fisher (all), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
-| 2×2×2, full model, matched A + fisher (one_factor) | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×2, full model, matched A + fisher (all), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
+| 2×2×2, full model, matched A + fisher (one_factor) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×2, full model, matched A + fisher (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.abc) |
 | 2×2×2, full model, matched A + fisher (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 2×2×2, full model, matched A + hochberg (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.a) |
@@ -687,10 +687,10 @@ By data shape: constant 238 (100.000%); dataset 3 (100.000%); extreme 220 (100.0
 | 2×2×2, full model, matched A + hochberg (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
 | 2×2×2, full model, matched A + hochberg (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
 | 2×2×2, full model, matched A + hochberg (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.c) |
-| 2×2×2, full model, matched A + holm_sidak (below), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×2, full model, matched A + holm_sidak (below), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×2, full model, matched A + holm_sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B2C1-Row 1:B2C2) |
 | 2×2×2, full model, matched A + holm_sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
-| 2×2×2, full model, matched A + holm_sidak (rows_control), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×2, full model, matched A + holm_sidak (rows_control), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×2, full model, matched A + sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (mc_p.Row 1:B2C2-Row 2:B2C2) |
 | 2×2×2, full model, matched A + sidak (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (mc_ci_lo.Row 1:B1C1-Row 2:B1C1) |
 | 2×2×2, full model, matched A + sidak (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ab) |
@@ -722,28 +722,28 @@ By data shape: constant 238 (100.000%); dataset 3 (100.000%); extreme 220 (100.0
 | 2×2×2, full model, matched B + fisher (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.c) |
 | 2×2×2, full model, matched B + hochberg (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.a) |
 | 2×2×2, full model, matched B + hochberg (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
-| 2×2×2, full model, matched B + hochberg (rows), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×2, full model, matched B + hochberg (rows), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×2, full model, matched B + holm_sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 2×2×2, full model, matched B + holm_sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.b) |
 | 2×2×2, full model, matched B + holm_sidak (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (p.bc) |
 | 2×2×2, full model, matched B + sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
 | 2×2×2, full model, matched B + sidak (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.126 (lrt_p) |
-| 2×2×2, full model, matched B + sidak (one_factor) | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×2, full model, matched B + sidak (one_factor) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×2, full model, matched B + sidak (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.019 (p.c) |
 | 2×2×2, full model, matched B + sidak (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.031 (p.b) |
 | 2×2×2, full model, matched B + tukey (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.a) |
 | 2×2×2, full model, matched B + tukey (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_ci_lo.Row 1:B1C2-Row 1:B2C2) |
 | 2×2×2, full model, matched B, consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
-| 2×2×2, full model, matched B, consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×2, full model, matched B, consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×2, full model, matched C | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.135 (lrt_p) |
 | 2×2×2, full model, matched C + bonferroni (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.021 (mc_ci_hi.Row 1:B1C1-Row 1:B1C2) |
 | 2×2×2, full model, matched C + bonferroni (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.bc) |
 | 2×2×2, full model, matched C + bonferroni (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.abc) |
 | 2×2×2, full model, matched C + bonferroni (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
 | 2×2×2, full model, matched C + bonferroni (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.020 (p.bc) |
-| 2×2×2, full model, matched C + bonferroni (rows_control), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×2, full model, matched C + bonferroni (rows_control), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×2, full model, matched C + dunnett (below), consolidate c | 2 | 1 | 1 | 0 | 0 | 100.000% | 0.000 (p.ab) |
-| 2×2×2, full model, matched C + dunnett (control), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×2, full model, matched C + dunnett (control), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×2, full model, matched C + dunnett (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.c) |
 | 2×2×2, full model, matched C + dunnett (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.b) |
 | 2×2×2, full model, matched C + dunnett (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.c) |
@@ -756,7 +756,7 @@ By data shape: constant 238 (100.000%); dataset 3 (100.000%); extreme 220 (100.0
 | 2×2×2, full model, matched C + fdr_bky (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.ac) |
 | 2×2×2, full model, matched C + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
 | 2×2×2, full model, matched C + fisher (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.c) |
-| 2×2×2, full model, matched C + fisher (one_factor), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×2, full model, matched C + fisher (one_factor), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×2, full model, matched C + fisher (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
 | 2×2×2, full model, matched C + hochberg (all), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.011 (p.c) |
 | 2×2×2, full model, matched C + hochberg (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.c) |
@@ -766,10 +766,10 @@ By data shape: constant 238 (100.000%); dataset 3 (100.000%); extreme 220 (100.0
 | 2×2×2, full model, matched C + sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.015 (p.a) |
 | 2×2×2, full model, matched C + sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.ac) |
 | 2×2×2, full model, matched C + sidak (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.bc) |
-| 2×2×2, full model, matched C + sidak (one_factor), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×2, full model, matched C + sidak (one_factor), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×2, full model, matched C + sidak (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
 | 2×2×2, full model, matched C + tukey (all) | 2 | 1 | 1 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
-| 2×2×2, full model, matched C + tukey (all), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×2, full model, matched C + tukey (all), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×2, full model, matched C + tukey (below) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.006 (p.bc) |
 | 2×2×2, full model, matched C + tukey (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.015 (p.bc) |
 | 2×2×2, full model, matched C + tukey (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.abc) |
@@ -886,7 +886,7 @@ By data shape: constant 238 (100.000%); dataset 3 (100.000%); extreme 220 (100.0
 | 2×2×2, main effects, matched C + dunnett (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 2×2×2, main effects, matched C + dunnett (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.c) |
 | 2×2×2, main effects, matched C + dunnett (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
-| 2×2×2, main effects, matched C + fdr_bh (all) | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×2, main effects, matched C + fdr_bh (all) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×2, main effects, matched C + fdr_bh (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 2×2×2, main effects, matched C + fdr_bh (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
 | 2×2×2, main effects, matched C + fdr_bh (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
@@ -956,7 +956,7 @@ By data shape: constant 238 (100.000%); dataset 3 (100.000%); extreme 220 (100.0
 | 2×2×3, full model, consolidate b | 6 | 6 | 0 | 0 | 0 | 100.000% | 0.000 (pct.ab) |
 | 2×2×3, full model, consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 2×2×3, full model, matched A + bonferroni (one_factor) | 2 | 1 | 1 | 0 | 0 | 100.000% | 0.000 (p.bc) |
-| 2×2×3, full model, matched A + dunnett (all) | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×3, full model, matched A + dunnett (all) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×3, full model, matched A + dunnett (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.ac) |
 | 2×2×3, full model, matched A + dunnett (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.014 (p.c) |
 | 2×2×3, full model, matched A + fdr_bh (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ab) |
@@ -964,7 +964,7 @@ By data shape: constant 238 (100.000%); dataset 3 (100.000%); extreme 220 (100.0
 | 2×2×3, full model, matched A + fdr_bky (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.a) |
 | 2×2×3, full model, matched A + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
 | 2×2×3, full model, matched A + fisher (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.a) |
-| 2×2×3, full model, matched A + fisher (rows_control), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×3, full model, matched A + fisher (rows_control), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×3, full model, matched A + hochberg (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 2×2×3, full model, matched A + holm_sidak (below) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.025 (p.ac) |
 | 2×2×3, full model, matched A + holm_sidak (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.010 (p.c) |
@@ -977,25 +977,25 @@ By data shape: constant 238 (100.000%); dataset 3 (100.000%); extreme 220 (100.0
 | 2×2×3, full model, matched A + tukey (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.ac) |
 | 2×2×3, full model, matched A + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2-Row 1) |
 | 2×2×3, full model, matched A, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 2×2×3, full model, matched A, consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×3, full model, matched A, consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×3, full model, matched B | 3 | 2 | 1 | 0 | 0 | 100.000% | 0.006 (p.ab) |
 | 2×2×3, full model, matched B + bonferroni (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.ac) |
 | 2×2×3, full model, matched B + dunnett (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.bc) |
-| 2×2×3, full model, matched B + dunnett (rows), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×3, full model, matched B + dunnett (rows), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×3, full model, matched B + dunnett (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.c) |
 | 2×2×3, full model, matched B + fdr_bh (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.c) |
-| 2×2×3, full model, matched B + fdr_bh (rows), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×3, full model, matched B + fdr_bh (rows), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×3, full model, matched B + fdr_bky (below) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.269 (lrt_p) |
 | 2×2×3, full model, matched B + fdr_bky (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.b) |
 | 2×2×3, full model, matched B + fdr_bky (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (mc_p.Row 2-Row 1) |
 | 2×2×3, full model, matched B + fisher (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
 | 2×2×3, full model, matched B + hochberg (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
-| 2×2×3, full model, matched B + hochberg (one_factor), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×3, full model, matched B + hochberg (one_factor), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×3, full model, matched B + holm_sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
 | 2×2×3, full model, matched B + holm_sidak (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.ab) |
 | 2×2×3, full model, matched B + sidak (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.b) |
 | 2×2×3, full model, matched B + sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.abc) |
-| 2×2×3, full model, matched B + sidak (rows), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×3, full model, matched B + sidak (rows), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×3, full model, matched B + tukey (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.012 (mc_p.Row 1:B1C1-Row 2:B2C1) |
 | 2×2×3, full model, matched B + tukey (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.abc) |
 | 2×2×3, full model, matched B + tukey (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (f.ab) |
@@ -1016,11 +1016,11 @@ By data shape: constant 238 (100.000%); dataset 3 (100.000%); extreme 220 (100.0
 | 2×2×3, full model, matched C + hochberg (one_factor), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.013 (p.c) |
 | 2×2×3, full model, matched C + sidak (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
 | 2×2×3, full model, matched C + sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.028 (p.c) |
-| 2×2×3, full model, matched C + tukey (all) | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×3, full model, matched C + tukey (all) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×3, full model, matched C + tukey (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.c) |
 | 2×2×3, full model, matched C + tukey (control) | 3 | 2 | 1 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
 | 2×2×3, full model, matched C + tukey (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.c) |
-| 2×2×3, full model, matched C + tukey (rows) | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×2×3, full model, matched C + tukey (rows) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×3, full model, matched C + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.c) |
 | 2×2×3, full model, matched C, consolidate b | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.026 (p.c) |
 | 2×2×3, full model, matched C, consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.027 (p.c) |
@@ -1170,7 +1170,7 @@ By data shape: constant 238 (100.000%); dataset 3 (100.000%); extreme 220 (100.0
 | 2×3×2, full model, matched A + dunnett (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
 | 2×3×2, full model, matched A + fdr_bh (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2:B2C1-Row 2:B2C2) |
 | 2×3×2, full model, matched A + fdr_bh (control), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.006 (p.a) |
-| 2×3×2, full model, matched A + fdr_bh (rows) | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×3×2, full model, matched A + fdr_bh (rows) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×3×2, full model, matched A + fdr_bh (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (p.c) |
 | 2×3×2, full model, matched A + fdr_bh (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (p.a) |
 | 2×3×2, full model, matched A + fdr_bky (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
@@ -1181,21 +1181,21 @@ By data shape: constant 238 (100.000%); dataset 3 (100.000%); extreme 220 (100.0
 | 2×3×2, full model, matched A + fisher (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.bc) |
 | 2×3×2, full model, matched A + fisher (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
 | 2×3×2, full model, matched A + hochberg (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.a) |
-| 2×3×2, full model, matched A + hochberg (below), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×3×2, full model, matched A + hochberg (below), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×3×2, full model, matched A + hochberg (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.a) |
 | 2×3×2, full model, matched A + hochberg (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.abc) |
 | 2×3×2, full model, matched A + hochberg (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.027 (p.a) |
 | 2×3×2, full model, matched A + hochberg (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1-Row 2) |
 | 2×3×2, full model, matched A + hochberg (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.abc) |
 | 2×3×2, full model, matched A + hochberg (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.b) |
-| 2×3×2, full model, matched A + hochberg (rows_control), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×3×2, full model, matched A + hochberg (rows_control), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×3×2, full model, matched A + holm_sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.019 (p.a) |
 | 2×3×2, full model, matched A + sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 2:B3C1) |
 | 2×3×2, full model, matched A + sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.ac) |
 | 2×3×2, full model, matched A + sidak (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.bc) |
 | 2×3×2, full model, matched A + sidak (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.019 (p.a) |
 | 2×3×2, full model, matched A + sidak (one_factor), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
-| 2×3×2, full model, matched A + sidak (rows_control), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×3×2, full model, matched A + sidak (rows_control), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×3×2, full model, matched A + tukey (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
 | 2×3×2, full model, matched A + tukey (below), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.015 (p.ab) |
 | 2×3×2, full model, matched A + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
@@ -1213,13 +1213,13 @@ By data shape: constant 238 (100.000%); dataset 3 (100.000%); extreme 220 (100.0
 | 2×3×2, full model, matched B + fdr_bky (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.ac) |
 | 2×3×2, full model, matched B + fisher (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.ab) |
 | 2×3×2, full model, matched B + fisher (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
-| 2×3×2, full model, matched B + hochberg (all), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×3×2, full model, matched B + hochberg (all), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×3×2, full model, matched B + hochberg (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (sd_subject) |
 | 2×3×2, full model, matched B + hochberg (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.c) |
 | 2×3×2, full model, matched B + hochberg (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.a) |
 | 2×3×2, full model, matched B + hochberg (rows_control) | 2 | 1 | 1 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
 | 2×3×2, full model, matched B + holm_sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (sd_subject) |
-| 2×3×2, full model, matched B + holm_sidak (one_factor) | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×3×2, full model, matched B + holm_sidak (one_factor) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×3×2, full model, matched B + holm_sidak (one_factor), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
 | 2×3×2, full model, matched B + holm_sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.c) |
 | 2×3×2, full model, matched B + holm_sidak (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (f.bc) |
@@ -1256,14 +1256,14 @@ By data shape: constant 238 (100.000%); dataset 3 (100.000%); extreme 220 (100.0
 | 2×3×2, full model, matched C + holm_sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.018 (p.c) |
 | 2×3×2, full model, matched C + holm_sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (sd_subject) |
 | 2×3×2, full model, matched C + holm_sidak (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.bc) |
-| 2×3×2, full model, matched C + sidak (all), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×3×2, full model, matched C + sidak (all), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×3×2, full model, matched C + sidak (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 2×3×2, full model, matched C + sidak (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.b) |
-| 2×3×2, full model, matched C + sidak (control), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×3×2, full model, matched C + sidak (control), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×3×2, full model, matched C + sidak (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.bc) |
 | 2×3×2, full model, matched C + tukey (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.012 (p.bc) |
 | 2×3×2, full model, matched C + tukey (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_ci_lo.Row 1:B1C1-Row 2:B1C2) |
-| 2×3×2, full model, matched C + tukey (one_factor), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 2×3×2, full model, matched C + tukey (one_factor), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×3×2, full model, matched C + tukey (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
 | 2×3×2, full model, matched C, consolidate b | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.017 (p.c) |
 | 2×3×2, main effects | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
@@ -1441,7 +1441,7 @@ By data shape: constant 238 (100.000%); dataset 3 (100.000%); extreme 220 (100.0
 | 3×2×2, full model, consolidate b | 6 | 6 | 0 | 0 | 0 | 100.000% | 0.000 (p.bc) |
 | 3×2×2, full model, consolidate c | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.000 (f.c) |
 | 3×2×2, full model, matched A | 6 | 6 | 0 | 0 | 0 | 100.000% | 0.020 (p.a) |
-| 3×2×2, full model, matched A + bonferroni (control) | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 3×2×2, full model, matched A + bonferroni (control) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 3×2×2, full model, matched A + dunnett (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.a) |
 | 3×2×2, full model, matched A + dunnett (one_factor), consolidate c | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.002 (mc_p.Row 2:B1C1-Row 3:B1C1) |
 | 3×2×2, full model, matched A + dunnett (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
@@ -1483,7 +1483,7 @@ By data shape: constant 238 (100.000%); dataset 3 (100.000%); extreme 220 (100.0
 | 3×2×2, full model, matched B + dunnett (all) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.285 (lrt_p) |
 | 3×2×2, full model, matched B + dunnett (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.ab) |
 | 3×2×2, full model, matched B + fdr_bky (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.706 (mc_p.Row 2:B2C2-Row 3:B2C1) |
-| 3×2×2, full model, matched B + fdr_bky (below), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 3×2×2, full model, matched B + fdr_bky (below), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 3×2×2, full model, matched B + fdr_bky (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.009 (p.bc) |
 | 3×2×2, full model, matched B + fdr_bky (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
 | 3×2×2, full model, matched B + fisher (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
@@ -1526,7 +1526,7 @@ By data shape: constant 238 (100.000%); dataset 3 (100.000%); extreme 220 (100.0
 | 3×2×2, full model, matched C + fdr_bky (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
 | 3×2×2, full model, matched C + fdr_bky (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.b) |
 | 3×2×2, full model, matched C + fdr_bky (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.016 (p.a) |
-| 3×2×2, full model, matched C + fdr_bky (rows), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 3×2×2, full model, matched C + fdr_bky (rows), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 3×2×2, full model, matched C + fisher (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.ac) |
 | 3×2×2, full model, matched C + fisher (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.ac) |
 | 3×2×2, full model, matched C + fisher (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.c) |
@@ -1542,7 +1542,7 @@ By data shape: constant 238 (100.000%); dataset 3 (100.000%); extreme 220 (100.0
 | 3×2×2, full model, matched C + sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.abc) |
 | 3×2×2, full model, matched C + sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.017 (p.a) |
 | 3×2×2, full model, matched C + sidak (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.c) |
-| 3×2×2, full model, matched C + tukey (all), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 3×2×2, full model, matched C + tukey (all), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 3×2×2, full model, matched C + tukey (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.012 (mc_p.Row 2:B2C1-Row 2:B1C2) |
 | 3×2×2, full model, matched C + tukey (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.012 (mc_p.Row 1:B1C1-Row 3:B2C1) |
 | 3×2×2, full model, matched C + tukey (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.abc) |
@@ -1708,7 +1708,7 @@ By data shape: constant 238 (100.000%); dataset 3 (100.000%); extreme 220 (100.0
 | 3×2×3, full model, matched A + sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.015 (p.a) |
 | 3×2×3, full model, matched A + tukey (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.a) |
 | 3×2×3, full model, matched A, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
-| 3×2×3, full model, matched B | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 3×2×3, full model, matched B | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 3×2×3, full model, matched B + bonferroni (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.c) |
 | 3×2×3, full model, matched B + bonferroni (rows), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.269 (lrt_p) |
 | 3×2×3, full model, matched B + dunnett (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (sd_subject) |
@@ -1923,13 +1923,13 @@ By data shape: constant 238 (100.000%); dataset 3 (100.000%); extreme 220 (100.0
 | 3×3×2, full model, matched B + holm_sidak (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.356 (lrt_p) |
 | 3×3×2, full model, matched B + sidak (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_diff.Row 1:B1C1-Row 2:B1C1) |
 | 3×3×2, full model, matched B + sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
-| 3×3×2, full model, matched B + tukey (all), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 3×3×2, full model, matched B + tukey (all), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 3×3×2, full model, matched B + tukey (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.018 (p.a) |
 | 3×3×2, full model, matched B + tukey (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.012 (p.c) |
 | 3×3×2, full model, matched B + tukey (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (p.a) |
 | 3×3×2, full model, matched B, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.abc) |
 | 3×3×2, full model, matched C | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (sd_subject) |
-| 3×3×2, full model, matched C + bonferroni (all) | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 3×3×2, full model, matched C + bonferroni (all) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 3×3×2, full model, matched C + bonferroni (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.abc) |
 | 3×3×2, full model, matched C + bonferroni (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.029 (p.abc) |
 | 3×3×2, full model, matched C + bonferroni (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
@@ -1944,7 +1944,7 @@ By data shape: constant 238 (100.000%); dataset 3 (100.000%); extreme 220 (100.0
 | 3×3×2, full model, matched C + fisher (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.c) |
 | 3×3×2, full model, matched C + hochberg (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (mc_p.Row 3:B1C1-Row 3:B1C2) |
 | 3×3×2, full model, matched C + hochberg (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.ab) |
-| 3×3×2, full model, matched C + hochberg (rows_control), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| 3×3×2, full model, matched C + hochberg (rows_control), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 3×3×2, full model, matched C + holm_sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 3×3×2, full model, matched C + holm_sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.abc) |
 | 3×3×2, full model, matched C + holm_sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.028 (mc_p.Row 2-Row 3) |
@@ -2302,7 +2302,7 @@ By data shape: fit 241 (100.000%); misfit 216 (100.000%); small 243 (100.000%)
 | 2x2 chi | 265 | 234 | 31 | 0 | 0 | 100.000% | 0.000 (rd_ci_hi) |
 | 2x2 chi_yates | 221 | 191 | 30 | 0 | 0 | 100.000% | 0.000 (npv_ci_lo) |
 | 2x2 fisher | 248 | 248 | 0 | 0 | 0 | 100.000% | 0.071 (p) |
-| 2x2 trend | 242 | 0 | 242 | 0 | 0 | 100.000% | — |
+| 2x2 trend | 242 | 0 | 242 | 0 | 0 | 100.000% | - |
 | rx2 auto | 121 | 119 | 2 | 0 | 0 | 100.000% | 0.000 (p) |
 | rx2 chi | 125 | 124 | 1 | 0 | 0 | 100.000% | 0.000 (p) |
 | rx2 chi_yates | 107 | 104 | 3 | 0 | 0 | 100.000% | 0.000 (p) |
@@ -2312,7 +2312,7 @@ By data shape: fit 241 (100.000%); misfit 216 (100.000%); small 243 (100.000%)
 | rxc chi | 85 | 84 | 1 | 0 | 0 | 100.000% | 0.000 (p) |
 | rxc chi_yates | 117 | 117 | 0 | 0 | 0 | 100.000% | 0.000 (p) |
 | rxc fisher | 118 | 116 | 2 | 0 | 0 | 100.000% | 0.000 (p) |
-| rxc trend | 123 | 0 | 123 | 0 | 0 | 100.000% | — |
+| rxc trend | 123 | 0 | 123 | 0 | 0 | 100.000% | - |
 
 By data shape: dataset 3 (100.000%); large 468 (100.000%); moderate 425 (100.000%); small 476 (100.000%); tiny 477 (100.000%); zeros 489 (100.000%)
 
@@ -2757,79 +2757,79 @@ By data shape: balanced 166 (100.000%); large 159 (100.000%); moderate 158 (100.
 | Poisson + group, comparison | 14 | 14 | 0 | 0 | 0 | 100.000% | 0.000 (b.2) |
 | Poisson + group, comparison, Age near 1e9 | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.000 (p.1) |
 | Poisson + group, comparison, Age × 1e-8 | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (lr_p) |
-| Poisson + group, comparison, Dose = Age + Weight | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
-| Poisson + group, comparison, constant predictor | 2 | 0 | 2 | 0 | 0 | 100.000% | — |
-| Poisson + group, constant predictor | 2 | 0 | 2 | 0 | 0 | 100.000% | — |
+| Poisson + group, comparison, Dose = Age + Weight | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
+| Poisson + group, comparison, constant predictor | 2 | 0 | 2 | 0 | 0 | 100.000% | - |
+| Poisson + group, constant predictor | 2 | 0 | 2 | 0 | 0 | 100.000% | - |
 | Poisson + group, interactions | 23 | 20 | 3 | 0 | 0 | 100.000% | 0.001 (t.7) |
 | Poisson + group, interactions, Age × 1e-8 | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (b.1) |
-| Poisson + group, interactions, Dose = Age + Weight | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| Poisson + group, interactions, Dose = Age + Weight | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | Poisson + group, interactions, comparison | 20 | 18 | 2 | 0 | 0 | 100.000% | 0.000 (ci_hi.5) |
 | Poisson + group, interactions, comparison, Age × 1e-8 | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (b.6) |
-| Poisson + group, interactions, comparison, constant predictor | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
-| Poisson + group, interactions, constant predictor | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| Poisson + group, interactions, comparison, constant predictor | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
+| Poisson + group, interactions, constant predictor | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | Poisson + group, terms (power) | 8 | 8 | 0 | 0 | 0 | 100.000% | 0.002 (b.4) |
 | Poisson + group, terms (power), Age × 1e-8 | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.000 (p.3) |
 | Poisson + group, terms (power), comparison | 13 | 13 | 0 | 0 | 0 | 100.000% | 0.001 (ci_lo.3) |
 | Poisson + group, terms (power), comparison, Age × 1e-8 | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (t.4) |
-| Poisson + group, terms (power), comparison, constant predictor | 2 | 0 | 2 | 0 | 0 | 100.000% | — |
-| Poisson + group, terms (power), constant predictor | 3 | 0 | 3 | 0 | 0 | 100.000% | — |
+| Poisson + group, terms (power), comparison, constant predictor | 2 | 0 | 2 | 0 | 0 | 100.000% | - |
+| Poisson + group, terms (power), constant predictor | 3 | 0 | 3 | 0 | 0 | 100.000% | - |
 | Poisson + group, terms (triple) | 13 | 12 | 1 | 0 | 0 | 100.000% | 0.000 (t.1) |
 | Poisson + group, terms (triple), Age × 1e-8 | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (ci_hi.9) |
 | Poisson + group, terms (triple), comparison | 10 | 10 | 0 | 0 | 0 | 100.000% | 0.000 (rr.4) |
-| Poisson + group, terms (triple), comparison, Dose = Age + Weight | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
-| Poisson + group, terms (triple), comparison, constant predictor | 2 | 0 | 2 | 0 | 0 | 100.000% | — |
-| Poisson + group, terms (triple), constant predictor | 2 | 0 | 2 | 0 | 0 | 100.000% | — |
+| Poisson + group, terms (triple), comparison, Dose = Age + Weight | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
+| Poisson + group, terms (triple), comparison, constant predictor | 2 | 0 | 2 | 0 | 0 | 100.000% | - |
+| Poisson + group, terms (triple), constant predictor | 2 | 0 | 2 | 0 | 0 | 100.000% | - |
 | Poisson, Age near 1e9 | 12 | 12 | 0 | 0 | 0 | 100.000% | 0.000 (lr_chi2) |
 | Poisson, Age × 1e-8 | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.1) |
 | Poisson, comparison | 8 | 8 | 0 | 0 | 0 | 100.000% | 0.000 (lr_chi2) |
 | Poisson, comparison, Age near 1e9 | 10 | 10 | 0 | 0 | 0 | 100.000% | 0.000 (p.3) |
 | Poisson, comparison, Age × 1e-8 | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (cmp_chi2) |
-| Poisson, comparison, constant predictor | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
-| Poisson, constant predictor | 4 | 0 | 4 | 0 | 0 | 100.000% | — |
+| Poisson, comparison, constant predictor | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
+| Poisson, constant predictor | 4 | 0 | 4 | 0 | 0 | 100.000% | - |
 | Poisson, interactions | 17 | 17 | 0 | 0 | 0 | 100.000% | 0.000 (b.9) |
 | Poisson, interactions, Age × 1e-8 | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (lr_p) |
-| Poisson, interactions, Dose = Age + Weight | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| Poisson, interactions, Dose = Age + Weight | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | Poisson, interactions, comparison | 18 | 18 | 0 | 0 | 0 | 100.000% | 0.000 (t.4) |
 | Poisson, interactions, comparison, Age × 1e-8 | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (lr_p) |
-| Poisson, interactions, comparison, constant predictor | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
-| Poisson, interactions, constant predictor | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| Poisson, interactions, comparison, constant predictor | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
+| Poisson, interactions, constant predictor | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | Poisson, no intercept | 7 | 7 | 0 | 0 | 0 | 100.000% | 0.000 (t.1) |
 | Poisson, no intercept + group | 7 | 7 | 0 | 0 | 0 | 100.000% | 0.000 (ci_lo.3) |
 | Poisson, no intercept + group, Age near 1e9 | 7 | 7 | 0 | 0 | 0 | 100.000% | 0.000 (t.3) |
-| Poisson, no intercept + group, Dose = Age + Weight | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| Poisson, no intercept + group, Dose = Age + Weight | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | Poisson, no intercept + group, comparison | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.000 (t.3) |
 | Poisson, no intercept + group, comparison, Age near 1e9 | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (cmp_chi2) |
 | Poisson, no intercept + group, comparison, Age × 1e-8 | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (cmp_prob) |
-| Poisson, no intercept + group, comparison, Dose = Age + Weight | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| Poisson, no intercept + group, comparison, Dose = Age + Weight | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | Poisson, no intercept + group, comparison, constant predictor | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (b.3) |
 | Poisson, no intercept + group, constant predictor | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (ci_lo.1) |
 | Poisson, no intercept + group, interactions | 7 | 7 | 0 | 0 | 0 | 100.000% | 0.000 (b.17) |
 | Poisson, no intercept + group, interactions, Age × 1e-8 | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (ci_lo.13) |
 | Poisson, no intercept + group, interactions, comparison | 6 | 5 | 1 | 0 | 0 | 100.000% | 0.021 (t.8) |
 | Poisson, no intercept + group, interactions, comparison, Age × 1e-8 | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (cmp_chi2) |
-| Poisson, no intercept + group, interactions, comparison, constant predictor | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
-| Poisson, no intercept + group, interactions, constant predictor | 2 | 0 | 2 | 0 | 0 | 100.000% | — |
+| Poisson, no intercept + group, interactions, comparison, constant predictor | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
+| Poisson, no intercept + group, interactions, constant predictor | 2 | 0 | 2 | 0 | 0 | 100.000% | - |
 | Poisson, no intercept + group, terms (power) | 8 | 8 | 0 | 0 | 0 | 100.000% | 0.000 (p.2) |
-| Poisson, no intercept + group, terms (power), Dose = Age + Weight | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| Poisson, no intercept + group, terms (power), Dose = Age + Weight | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | Poisson, no intercept + group, terms (power), comparison | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.000 (ci_hi.4) |
 | Poisson, no intercept + group, terms (power), comparison, Age × 1e-8 | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (t.2) |
 | Poisson, no intercept + group, terms (power), constant predictor | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (b.3) |
 | Poisson, no intercept + group, terms (triple) | 6 | 6 | 0 | 0 | 0 | 100.000% | 0.002 (p.1) |
 | Poisson, no intercept + group, terms (triple), Age × 1e-8 | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (ci_hi.5) |
 | Poisson, no intercept + group, terms (triple), comparison | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.002 (b.3) |
-| Poisson, no intercept + group, terms (triple), constant predictor | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| Poisson, no intercept + group, terms (triple), constant predictor | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | Poisson, no intercept, Age near 1e9 | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.1) |
 | Poisson, no intercept, Age × 1e-8 | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (b.3) |
 | Poisson, no intercept, comparison | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.000 (ci_hi.1) |
 | Poisson, no intercept, comparison, Age near 1e9 | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (t.1) |
-| Poisson, no intercept, comparison, Dose = Age + Weight | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| Poisson, no intercept, comparison, Dose = Age + Weight | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | Poisson, no intercept, comparison, constant predictor | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.000 (p.4) |
 | Poisson, no intercept, constant predictor | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (ci_lo.3) |
 | Poisson, no intercept, interactions | 18 | 18 | 0 | 0 | 0 | 100.000% | 0.002 (p.1) |
 | Poisson, no intercept, interactions, Age × 1e-8 | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (p.1) |
-| Poisson, no intercept, interactions, Dose = Age + Weight | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| Poisson, no intercept, interactions, Dose = Age + Weight | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | Poisson, no intercept, interactions, comparison | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.000 (cmp_chi2) |
-| Poisson, no intercept, interactions, comparison, Dose = Age + Weight | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| Poisson, no intercept, interactions, comparison, Dose = Age + Weight | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | Poisson, no intercept, terms (power) | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.000 (p.3) |
 | Poisson, no intercept, terms (power), Age × 1e-8 | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (ci_hi.4) |
 | Poisson, no intercept, terms (power), comparison | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.000 (cmp_chi2) |
@@ -2838,19 +2838,19 @@ By data shape: balanced 166 (100.000%); large 159 (100.000%); moderate 158 (100.
 | Poisson, no intercept, terms (power), constant predictor | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (t.2) |
 | Poisson, no intercept, terms (triple) | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.000 (t.5) |
 | Poisson, no intercept, terms (triple), comparison | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.000 (t.7) |
-| Poisson, no intercept, terms (triple), constant predictor | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| Poisson, no intercept, terms (triple), constant predictor | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | Poisson, terms (power) | 16 | 16 | 0 | 0 | 0 | 100.000% | 0.009 (t.2) |
 | Poisson, terms (power), Age × 1e-8 | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (ci_lo.2) |
 | Poisson, terms (power), comparison | 13 | 13 | 0 | 0 | 0 | 100.000% | 0.001 (t.2) |
 | Poisson, terms (power), comparison, Age × 1e-8 | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.3) |
-| Poisson, terms (power), comparison, constant predictor | 4 | 0 | 4 | 0 | 0 | 100.000% | — |
-| Poisson, terms (power), constant predictor | 2 | 0 | 2 | 0 | 0 | 100.000% | — |
+| Poisson, terms (power), comparison, constant predictor | 4 | 0 | 4 | 0 | 0 | 100.000% | - |
+| Poisson, terms (power), constant predictor | 2 | 0 | 2 | 0 | 0 | 100.000% | - |
 | Poisson, terms (triple) | 8 | 8 | 0 | 0 | 0 | 100.000% | 0.000 (ci_lo.8) |
-| Poisson, terms (triple), Dose = Age + Weight | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| Poisson, terms (triple), Dose = Age + Weight | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | Poisson, terms (triple), comparison | 6 | 6 | 0 | 0 | 0 | 100.000% | 0.000 (ci_lo.5) |
 | Poisson, terms (triple), comparison, Age × 1e-8 | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (b.5) |
-| Poisson, terms (triple), comparison, constant predictor | 2 | 0 | 2 | 0 | 0 | 100.000% | — |
-| Poisson, terms (triple), constant predictor | 2 | 0 | 2 | 0 | 0 | 100.000% | — |
+| Poisson, terms (triple), comparison, constant predictor | 2 | 0 | 2 | 0 | 0 | 100.000% | - |
+| Poisson, terms (triple), constant predictor | 2 | 0 | 2 | 0 | 0 | 100.000% | - |
 | least squares | 60 | 60 | 0 | 0 | 0 | 100.000% | 0.000 (ci_lo.5) |
 | least squares + group | 45 | 45 | 0 | 0 | 0 | 100.000% | 0.000 (ci_lo.3) |
 | least squares + group, Age near 1e9 | 14 | 14 | 0 | 0 | 0 | 100.000% | 0.000 (ci_lo.4) |
@@ -3767,24 +3767,24 @@ By data shape: dataset 3 (100.000%); exp 403 (100.000%); heavy_censor 398 (100.0
 | column, mean_cv_n, Y sqrt, X inv | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.9) |
 | column, mean_cv_n, Y y2, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.9) |
 | column, mean_cv_n, Y y_pow_k, X sqrt | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.9) |
-| column, mean_cv_n, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
-| column, mean_cv_n, scatchard | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| column, mean_cv_n, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
+| column, mean_cv_n, scatchard | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | column, mean_pm, Y log, X x_k | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.9) |
-| column, mean_pm, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| column, mean_pm, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | column, mean_pm, hill | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.7) |
 | column, mean_pm, log_log | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.8) |
 | column, mean_sd, Y round_k, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.5) |
 | column, mean_sd, Y tan, X x_plus_k | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.6) |
 | column, mean_sd, Y y_minus_x, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.1.5) |
 | column, mean_sd, Y zscore, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.1.3) |
-| column, mean_sd, eadie_hofstee | 2 | 0 | 2 | 0 | 0 | 100.000% | — |
-| column, mean_sd, scatchard | 2 | 0 | 2 | 0 | 0 | 100.000% | — |
-| column, mean_sd_n, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| column, mean_sd, eadie_hofstee | 2 | 0 | 2 | 0 | 0 | 100.000% | - |
+| column, mean_sd, scatchard | 2 | 0 | 2 | 0 | 0 | 100.000% | - |
+| column, mean_sd_n, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | column, mean_sd_n, hill | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.4) |
 | column, mean_sd_n, log_log | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.4) |
 | column, mean_sem, Y logit, X sqrt | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.6) |
 | column, mean_sem, Y x_minus_y, X inv | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.1.5) |
-| column, mean_sem, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| column, mean_sem, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | column, mean_sem, hill | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.8) |
 | column, mean_sem_n, Y exp10, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.1.3) |
 | column, mean_sem_n, Y probit, X user | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.8) |
@@ -3792,11 +3792,11 @@ By data shape: dataset 3 (100.000%); exp 403 (100.000%); heavy_censor 398 (100.0
 | column, mean_sem_n, Y round_k, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.6) |
 | column, mean_sem_n, Y y_k, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.6) |
 | column, mean_sem_n, Y y_k, X x_plus_k | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.7) |
-| column, mean_sem_n, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| column, mean_sem_n, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | column, mean_ul, Y round_k, X log | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.8) |
 | column, mean_ul, Y y_k, X inv | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.4) |
 | column, mean_ul, Y y_k, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.3) |
-| column, mean_ul, eadie_hofstee | 2 | 0 | 2 | 0 | 0 | 100.000% | — |
+| column, mean_ul, eadie_hofstee | 2 | 0 | 2 | 0 | 0 | 100.000% | - |
 | column, mean_ul, hanes_woolf | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.3) |
 | column, scatchard | 26 | 26 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.0.9) |
 | grouped, Y abs, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.0.9) |
@@ -3866,27 +3866,27 @@ By data shape: dataset 3 (100.000%); exp 403 (100.000%); heavy_censor 398 (100.0
 | grouped, mean_cv, lineweaver_burk | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.9) |
 | grouped, mean_cv, log_log | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.3) |
 | grouped, mean_cv_n, Y y_plus_x, X inv | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.9) |
-| grouped, mean_cv_n, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| grouped, mean_cv_n, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | grouped, mean_cv_n, hanes_woolf | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.9) |
 | grouped, mean_cv_n, log_log | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.5) |
 | grouped, mean_pm, Y rank, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.5) |
-| grouped, mean_pm, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| grouped, mean_pm, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | grouped, mean_pm, lineweaver_burk | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.6) |
 | grouped, mean_sd, Y asin, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.9) |
 | grouped, mean_sd, Y logit, X ln | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.9) |
 | grouped, mean_sd, Y sqrt, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.9) |
-| grouped, mean_sd, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| grouped, mean_sd, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | grouped, mean_sd, hanes_woolf | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.9) |
 | grouped, mean_sd, lineweaver_burk | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.9) |
-| grouped, mean_sd, scatchard | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| grouped, mean_sd, scatchard | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | grouped, mean_sd_n, Y log, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.8) |
 | grouped, mean_sd_n, Y probit, X x_plus_k | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.9) |
 | grouped, mean_sd_n, Y rank, X x_k | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.8) |
 | grouped, mean_sd_n, Y round_k, X log | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.4) |
 | grouped, mean_sd_n, Y x_minus_y, X x_k | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.6) |
-| grouped, mean_sd_n, eadie_hofstee | 2 | 0 | 2 | 0 | 0 | 100.000% | — |
+| grouped, mean_sd_n, eadie_hofstee | 2 | 0 | 2 | 0 | 0 | 100.000% | - |
 | grouped, mean_sd_n, lineweaver_burk | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.5) |
-| grouped, mean_sd_n, scatchard | 3 | 0 | 3 | 0 | 0 | 100.000% | — |
+| grouped, mean_sd_n, scatchard | 3 | 0 | 3 | 0 | 0 | 100.000% | - |
 | grouped, mean_sem, Y cos, X sqrt | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.9) |
 | grouped, mean_sem, hanes_woolf | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.7) |
 | grouped, mean_sem, hill | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.6) |
@@ -4089,7 +4089,7 @@ By data shape: dataset 3 (100.000%); exp 403 (100.000%); heavy_censor 398 (100.0
 | xy, mean_cv_n, Y y_div_k, X sqrt | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.6) |
 | xy, mean_cv_n, Y y_minus_x, X inv | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.5) |
 | xy, mean_cv_n, Y y_plus_k, X x_plus_k | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.5) |
-| xy, mean_cv_n, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| xy, mean_cv_n, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | xy, mean_cv_n, hanes_woolf | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.9) |
 | xy, mean_cv_n, hill | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.9) |
 | xy, mean_cv_n, lineweaver_burk | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.9) |
@@ -4097,8 +4097,8 @@ By data shape: dataset 3 (100.000%); exp 403 (100.000%); heavy_censor 398 (100.0
 | xy, mean_pm, Y sqrt, X user | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.9) |
 | xy, mean_pm, Y y2, X ln | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.8) |
 | xy, mean_pm, Y y2, X x_plus_k | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.3) |
-| xy, mean_pm, eadie_hofstee | 3 | 0 | 3 | 0 | 0 | 100.000% | — |
-| xy, mean_pm, scatchard | 3 | 0 | 3 | 0 | 0 | 100.000% | — |
+| xy, mean_pm, eadie_hofstee | 3 | 0 | 3 | 0 | 0 | 100.000% | - |
+| xy, mean_pm, scatchard | 3 | 0 | 3 | 0 | 0 | 100.000% | - |
 | xy, mean_sd, Y cos, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.6) |
 | xy, mean_sd, Y k_minus_y, X user | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.1.4) |
 | xy, mean_sd, Y log2, X sqrt | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.7) |
@@ -4108,8 +4108,8 @@ By data shape: dataset 3 (100.000%); exp 403 (100.000%); heavy_censor 398 (100.0
 | xy, mean_sd, Y y_minus_x, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.1.9) |
 | xy, mean_sd, Y y_plus_x, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.1.6) |
 | xy, mean_sd, Y y_pow_k, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.9) |
-| xy, mean_sd, eadie_hofstee | 3 | 0 | 3 | 0 | 0 | 100.000% | — |
-| xy, mean_sd, scatchard | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| xy, mean_sd, eadie_hofstee | 3 | 0 | 3 | 0 | 0 | 100.000% | - |
+| xy, mean_sd, scatchard | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | xy, mean_sd_n, Y cos, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.2) |
 | xy, mean_sd_n, Y exp10, X inv | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.10) |
 | xy, mean_sd_n, Y k_div_y, X sqrt | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.8) |
@@ -4117,24 +4117,24 @@ By data shape: dataset 3 (100.000%); exp 403 (100.000%); heavy_censor 398 (100.0
 | xy, mean_sd_n, Y y2, X inv | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.7) |
 | xy, mean_sd_n, Y y2, X x_k | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.6) |
 | xy, mean_sd_n, Y y_pow_k, X ln | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.5) |
-| xy, mean_sd_n, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| xy, mean_sd_n, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | xy, mean_sd_n, hanes_woolf | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.4) |
 | xy, mean_sd_n, hill | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.6) |
-| xy, mean_sd_n, scatchard | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| xy, mean_sd_n, scatchard | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | xy, mean_sem, Y logit, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.4) |
 | xy, mean_sem, Y user, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.8) |
 | xy, mean_sem, Y x_minus_y, X ln | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.1.9) |
 | xy, mean_sem, Y y_pow_k, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.8) |
-| xy, mean_sem, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| xy, mean_sem, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | xy, mean_sem, lineweaver_burk | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.4) |
-| xy, mean_sem, scatchard | 2 | 0 | 2 | 0 | 0 | 100.000% | — |
+| xy, mean_sem, scatchard | 2 | 0 | 2 | 0 | 0 | 100.000% | - |
 | xy, mean_sem_n, Y exp10, X sqrt | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.6) |
 | xy, mean_sem_n, Y k_minus_y, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.9) |
 | xy, mean_sem_n, Y y_div_x, X x_plus_k | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.9) |
-| xy, mean_sem_n, eadie_hofstee | 2 | 0 | 2 | 0 | 0 | 100.000% | — |
+| xy, mean_sem_n, eadie_hofstee | 2 | 0 | 2 | 0 | 0 | 100.000% | - |
 | xy, mean_sem_n, hanes_woolf | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.7) |
 | xy, mean_sem_n, lineweaver_burk | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.6) |
-| xy, mean_sem_n, scatchard | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| xy, mean_sem_n, scatchard | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | xy, mean_ul, Y cos, X log | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.1) |
 | xy, mean_ul, Y exp, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.7) |
 | xy, mean_ul, Y ln, X inv | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.5) |
@@ -4143,7 +4143,7 @@ By data shape: dataset 3 (100.000%); exp 403 (100.000%); heavy_censor 398 (100.0
 | xy, mean_ul, Y x_minus_y, X none | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.7) |
 | xy, mean_ul, Y y_div_k, X user | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.3) |
 | xy, mean_ul, Y y_k, X sqrt | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.8) |
-| xy, mean_ul, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | — |
+| xy, mean_ul, eadie_hofstee | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | xy, mean_ul, hanes_woolf | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.2.6) |
 | xy, mean_ul, hill | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.2.2.6) |
 | xy, mean_ul, lineweaver_burk | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.9) |
@@ -4349,7 +4349,7 @@ By data shape: constant 432 (100.000%); dataset 4 (100.000%); extreme 415 (100.0
 
 ## Discrepancies Found and Resolution
 
-Successive campaigns (300, 1,000, 2,000, 5,000, and finally 100,000 cases) together with the fixed benchmark suites (NIST StRD with certified values and classic R datasets) uncovered the discrepancies documented below. Every single one was investigated—typically by replaying the failing case and computing exact reference values where feasible (exact rational arithmetic, the exact `k = 2` equivalence between Tukey's range and Student's *t*, closed-form REML for balanced designs). None was resolved by loosening a tolerance.
+Successive campaigns (300, 1,000, 2,000, 5,000, and finally 100,000 cases) together with the fixed benchmark suites (NIST StRD with certified values and classic R datasets) uncovered the discrepancies documented below. Every single one was investigated, typically by replaying the failing case and computing exact reference values where feasible (exact rational arithmetic, the exact `k = 2` equivalence between Tukey's range and Student's *t*, closed-form REML for balanced designs). None was resolved by loosening a tolerance.
 
 ### Variance Defects Fixed (with Regression Tests)
 
@@ -4424,15 +4424,15 @@ Successive campaigns (300, 1,000, 2,000, 5,000, and finally 100,000 cases) toget
 |---|---|---|---|
 | Hodges-Lehmann (Mann-Whitney, Wilcoxon) | Order-statistic CI using normal-approximation `k`; estimate over all differences (including zeros) | `wilcox.test`: exact quantiles or `uniroot`; zeros dropped | Documented formula evaluated in R |
 | Exact Wilcoxon with zero differences | Wilcoxon method: discard zeros prior to ranking | R 4.6 ranks zeros (Pratt-style) with conditional law | Drop zeros before calling `wilcox.test` |
-| One-sample Wilcoxon | CI for the median in data units | — | Documented in Guide |
+| One-sample Wilcoxon | CI for the median in data units | - | Documented in Guide |
 | Kolmogorov-Smirnov | Asymptotic *P* with Stephens correction | `ks.test` exact or uncorrected asymptotic | Documented formula evaluated in R |
 | *F*-test for variances | `P = min(1, 2·P(F ≥ F_obs))`, `F = larger / smaller` variance | `var.test` doubles the smaller tail | Documented formula in R; difference noted in Guide |
 | Spearman | *P* via *t*-approximation | `cor.test`: exact *P* for `n < 1290` without ties | `exact = FALSE`; difference noted in Guide |
 | Median survival | Start of plateau when `S` stays at 50% | Midpoint of plateau | Documented rule in R |
 | Mixed-effects model | `df = N − subjects − (k − 1)` | `lmerTest`: Satterthwaite | Wald *F* from `lme4`, *P* with documented df; noted in Guide |
 | Post-hoc comparisons after two-way ANOVA | Raw cell means, model MSE | `emmeans`: model-adjusted means (differ in additive model) | Documented calculation in R; clarified in Guide |
-| Welch, Brown-Forsythe (means), Bartlett | Requires ≥ 2 values per group | — | Same rule in R; added to Guide |
-| Geisser-Greenhouse ε | Clamped to `[1/(k − 1), 1]`, `1` with zero variability | — | Same convention in R |
+| Welch, Brown-Forsythe (means), Bartlett | Requires ≥ 2 values per group | - | Same rule in R; added to Guide |
+| Geisser-Greenhouse ε | Clamped to `[1/(k − 1), 1]`, `1` with zero variability | - | Same convention in R |
 | Trend test (contingency) | Requires ≥ 3 rows and exactly 2 columns (documented) | `prop.trend.test` accepts 2 rows | Same rule in R |
 | Rounding-noise sums of squares | `≤ (64ε)²·Σy²` treated as zero (infinite or undefined *F*) | `lm` QR rounding noise | Same rule in R; added to Guide |
 | Log-rank & Gehan with zero events | `df = 0`, test not computed | `survdiff` formula `k' − 1 = −1` | Same rule in R; clarified in Guide |
@@ -4454,8 +4454,8 @@ Successive campaigns (300, 1,000, 2,000, 5,000, and finally 100,000 cases) toget
 | Poisson regression | Documented convergence (`1e-10` on deviance), noise-level coefficients snapped to `0` | `glm`: slightly different stopping without snapping | `glm.fit` with documented tolerance; extra iterations detect non-convergence |
 | Mixed model in matched three-way ANOVA & nested analyses | REML maximum checked up to the boundary (`λ = 0` inspected) | `lme4` stops near `θ ≈ 1e-8` or at an interior point worse than boundary | Select boundary (OLS, zero random variance) in R when deviance at `θ = 0` is no larger within `1e-12`; contrasts scaled by SE |
 | Row-by-row *t*-tests, decision for undefined row (two constant groups) | "No" (`q` is not `≤ Q`) | `NA` | Documented rule in R |
-| Row-by-row *t*-tests, BKY *q*-values | Documented 60-step bisection (`2⁻⁶⁰` resolution) | — | Exact calculation in R; differences only `< 1e-18` (below floor) |
-| Standard curve interpolation | Documented search (400 steps, first sign change, then Brent); confidence band with documented numerical derivatives | — | Same search in R (`uniroot`), exact derivatives; interpolated *X* and bounds scaled by CI half-width |
+| Row-by-row *t*-tests, BKY *q*-values | Documented 60-step bisection (`2⁻⁶⁰` resolution) | - | Exact calculation in R; differences only `< 1e-18` (below floor) |
+| Standard curve interpolation | Documented search (400 steps, first sign change, then Brent); confidence band with documented numerical derivatives | - | Same search in R (`uniroot`), exact derivatives; interpolated *X* and bounds scaled by CI half-width |
 | Hierarchical clustering, *k*-cluster cut | First `n − k` merges in order; Centroid and Median on `d²`, height `√D` | `cutree` refuses non-monotone trees (Centroid/Median inversions) | `hclust` (`ward.D2`; `centroid` and `median` on `d²`), documented cut in R, clusters numbered by first element |
 | *k*-means | Starts drawn by Variance's RNG | `kmeans`: different random starts | Well-separated clusters and 100 starts; compared only when two R start sets reach the same minimum; cluster stats recomputed from partition |
 | Data processing (transforms, normalization, baseline, concentrations, pruning, transpose, extract, select), smoothing | Documented formulas | No single equivalent R function | Documented formulas evaluated in R; "Y + Gaussian noise" excluded (Variance RNG) |
@@ -4486,15 +4486,15 @@ Successive campaigns (300, 1,000, 2,000, 5,000, and finally 100,000 cases) toget
 
 ### Comparator Refinements
 
-The first version of the comparator scaled its absolute floor by the offset-to-range ratio for every quantity, inadvertently masking loss of precision on heavily offset data—including Variance defect #23 on NIST SmLs07–09 (where *F* was off by `6e-4`). The floor now depends strictly on each quantity's own scale: location quantities retain the largest absolute data value, whereas translation-invariant quantities (differences, SD, SS, statistics, *P*) use only the data range (or `1` for dimensionless quantities). Only against NIST certified values is the unavoidable `f64` input-rounding effect added.
+The first version of the comparator scaled its absolute floor by the offset-to-range ratio for every quantity, inadvertently masking loss of precision on heavily offset data, including Variance defect #23 on NIST SmLs07–09 (where *F* was off by `6e-4`). The floor now depends strictly on each quantity's own scale: location quantities retain the largest absolute data value, whereas translation-invariant quantities (differences, SD, SS, statistics, *P*) use only the data range (or `1` for dimensionless quantities). Only against NIST certified values is the unavoidable `f64` input-rounding effect added.
 
 For multiple-comparison CI bounds whose critical value comes from numerical integration (Tukey, Dunnett, Dunnett T3, Games-Howell), `bound = diff ± crit·SE`, so the `1e-6` numerical precision applies to the half-width: those bounds are scaled by the interval magnitude rather than the bound itself (which may lie near `0`, e.g., `2e-4` on a half-width of `1`). Multiplicative intervals (OR, RR, ratios) and closed-form critical values keep the bound's own scale.
 
-A nonlinear fit is compared only when Variance's documented automatic initial values lead R's optimizer to the lowest minimum R finds across both those starts and the true parameters (and multiples thereof); otherwise the objective is multi-modal and the converged minimum depends on the starting point (an inherent property of local optimization noted in the Guide), so the case is marked "not covered". Profile-likelihood CI bounds are excluded in four regimes where no solver can determine them: `1/Y²` weighting (weighted SS has valleys where the curve crosses zero between points); target SS exceeding `11×` minimum SS (`F*/df > 10` at 1–2 df, entering degenerate regions); path-dependent bounds (chained search vs. best-fit restarts disagree); and bounds reached inside a degenerate valley (another parameter beyond `100·t*·SE`). Parameters and their bounds are scaled by their SE (`1e-5 SE`), since optimization stops near—not exactly at—the minimum.
+A nonlinear fit is compared only when Variance's documented automatic initial values lead R's optimizer to the lowest minimum R finds across both those starts and the true parameters (and multiples thereof); otherwise the objective is multi-modal and the converged minimum depends on the starting point (an inherent property of local optimization noted in the Guide), so the case is marked "not covered". Profile-likelihood CI bounds are excluded in four regimes where no solver can determine them: `1/Y²` weighting (weighted SS has valleys where the curve crosses zero between points); target SS exceeding `11×` minimum SS (`F*/df > 10` at 1–2 df, entering degenerate regions); path-dependent bounds (chained search vs. best-fit restarts disagree); and bounds reached inside a degenerate valley (another parameter beyond `100·t*·SE`). Parameters and their bounds are scaled by their SE (`1e-5 SE`), since optimization stops near, not exactly at, the minimum.
 
 Four additional scales were added with the expanded analysis suite: mixed-model Wald *F* (`z'z/q`, known to `2·√(F/q)` times fit precision, preventing false failures when `F ≈ 0`); matched three-way ANOVA mixed-model contrasts and CI bounds (scaled by SE, reported by R as `__mc_se`); standard-curve interpolated *X* and bounds (scaled by CI half-width, `__ix_scale`); and Poisson rate ratios (treated as exponentiated ratios). Mean-and-error tables (SD, SEM, %CV, with/without *N*, ± error, limits) were added as a new input table format.
 
-The absolute floor (`1000·ε·n` for dimensionless quantities) could hide inaccurate ultra-small *P* values (such as `0` vs `1e-21`). A dedicated sweep over `P < 1e-10` uncovered defect #57. Remaining sub-`1e-17` differences occur only in extreme tails of the studentized range, correlation *P* when `r` rounds to `±1`, and the `2⁻⁶⁰` resolution of documented BKY *q*-value bisection—all of which display as `< 0.0001`.
+The absolute floor (`1000·ε·n` for dimensionless quantities) could hide inaccurate ultra-small *P* values (such as `0` vs `1e-21`). A dedicated sweep over `P < 1e-10` uncovered defect #57. Remaining sub-`1e-17` differences occur only in extreme tails of the studentized range, correlation *P* when `r` rounds to `±1`, and the `2⁻⁶⁰` resolution of documented BKY *q*-value bisection, all of which display as `< 0.0001`.
 
 Excluded generator combinations (uncomputable in IEEE 754 `f64` by any software): interactions or powers of a predictor near `1e9` in multiple linear regression (as in logistic regression); unstandardized correlation/cosine distances between rows when one variable is near `1e9` (all collapse to `0` within rounding); and clustering variables across only 2–4 rows (identical standardized columns yielding tied distances whose tie-breaking dictates the tree). In *k*-means, variables of magnitude `1e-8` are always standardized so the optimal partition remains unique.
 

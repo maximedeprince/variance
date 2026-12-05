@@ -2,6 +2,7 @@
 
 use super::edit;
 use crate::app::App;
+use crate::i18n::tr;
 use eframe::egui;
 use variance_engine::core::info::{NotesFont, NotesFormat};
 use variance_engine::core::style::Color;
@@ -35,66 +36,66 @@ pub fn format_dialog(ctx: &egui::Context, app: &mut App, st: &mut NotesFormatSta
         let f = &mut st.format;
         if st.font_page {
             egui::Grid::new("notes_font").num_columns(2).show(ui, |ui| {
-                ui.label("Font:");
-                crate::theme::combo_box("notes_family").selected_text(f.font.label()).show_ui(
+                ui.label(tr("Font:"));
+                crate::theme::combo_box("notes_family").selected_text(tr(f.font.label())).show_ui(
                     ui,
                     |ui| {
                         for x in NotesFont::ALL {
-                            ui.selectable_value(&mut f.font, x, x.label());
+                            ui.selectable_value(&mut f.font, x, tr(x.label()));
                         }
                     },
                 );
                 ui.end_row();
-                ui.label("Size:");
+                ui.label(tr("Size:"));
                 ui.add(
                     egui::DragValue::new(&mut f.size).range(4.0..=96.0).speed(0.5).suffix(" pt"),
                 );
                 ui.end_row();
-                ui.label("Color:");
+                ui.label(tr("Color:"));
                 let mut c = [f.color.r, f.color.g, f.color.b];
                 if ui.color_edit_button_srgb(&mut c).changed() {
                     f.color = Color::rgb(c[0], c[1], c[2]);
                 }
                 ui.end_row();
-                ui.label("Style:");
+                ui.label(tr("Style:"));
                 ui.horizontal(|ui| {
-                    ui.checkbox(&mut f.bold, "Bold");
-                    ui.checkbox(&mut f.italic, "Italic");
+                    ui.checkbox(&mut f.bold, tr("Bold"));
+                    ui.checkbox(&mut f.italic, tr("Italic"));
                 });
                 ui.end_row();
             });
             ui.label(
-                egui::RichText::new(
+                egui::RichText::new(tr(
                     "Applies to all the notes; use the toolbar for the selected text.",
-                )
+                ))
                 .small()
                 .weak(),
             );
         } else {
             egui::Grid::new("notes_format").num_columns(3).show(ui, |ui| {
                 let row = |ui: &mut egui::Ui, label: &str, v: &mut f32, max: f32| {
-                    ui.label(label);
+                    ui.label(tr(label));
                     ui.add(egui::DragValue::new(v).range(0.0..=max).speed(0.01).max_decimals(2));
-                    ui.label("in.");
+                    ui.label(tr("in."));
                     ui.end_row();
                 };
-                ui.strong("Indents");
+                ui.strong(tr("Indents"));
                 ui.end_row();
                 row(ui, "Left:", &mut f.left_indent, 5.0);
                 row(ui, "Paragraph:", &mut f.paragraph_indent, 5.0);
                 row(ui, "Right:", &mut f.right_indent, 5.0);
                 row(ui, "Tab Spacing:", &mut f.tab_spacing, 5.0);
-                ui.label("Line Spacing:");
+                ui.label(tr("Line Spacing:"));
                 ui.add(
                     egui::DragValue::new(&mut f.line_spacing)
                         .range(0.5..=5.0)
                         .speed(0.05)
                         .max_decimals(2),
                 );
-                ui.label("lines");
+                ui.label(tr("lines"));
                 ui.end_row();
             });
-            ui.checkbox(&mut f.wrap, "Text Wrap");
+            ui.checkbox(&mut f.wrap, tr("Text Wrap"));
         }
         ui.separator();
         ui.horizontal(|ui| {
@@ -105,7 +106,7 @@ pub fn format_dialog(ctx: &egui::Context, app: &mut App, st: &mut NotesFormatSta
                 edit(app, st.sheet, label, |i| i.format = format);
                 close = true;
             }
-            if ui.button("Cancel").clicked() {
+            if ui.button(tr("Cancel")).clicked() {
                 close = true;
             }
         });
@@ -122,12 +123,12 @@ pub fn link_dialog(
     let mut open = true;
     let mut close = false;
     crate::theme::dialog("Attach to a Table").resizable(false).open(&mut open).show(ctx, |ui| {
-        ui.label("These notes document:");
+        ui.label(tr("These notes document:"));
         let tables = app.session.sheets(SheetKind::Data);
-        ui.radio_value(&mut st.1, None, "The whole project");
+        ui.radio_value(&mut st.1, None, tr("The whole project"));
         for t in tables {
             let name = app.session.project.sheet(t).map_or_else(String::new, |s| s.name.clone());
-            ui.radio_value(&mut st.1, Some(t), format!("Data table \"{name}\""));
+            ui.radio_value(&mut st.1, Some(t), crate::i18n::tr_args("Data table \"{}\"", &[&name]));
         }
         ui.separator();
         ui.horizontal(|ui| {
@@ -136,7 +137,7 @@ pub fn link_dialog(
                 edit(app, st.0, "Attach to a table", |i| i.linked_table = linked);
                 close = true;
             }
-            if ui.button("Cancel").clicked() {
+            if ui.button(tr("Cancel")).clicked() {
                 close = true;
             }
         });

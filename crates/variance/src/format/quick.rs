@@ -110,7 +110,7 @@ fn palette(ui: &mut egui::Ui, automatic: Option<&str>) -> Option<Option<Color>> 
                     }
                     if resp
                         .on_hover_cursor(egui::CursorIcon::PointingHand)
-                        .on_hover_text(*name)
+                        .on_hover_text(crate::i18n::tr(name))
                         .clicked()
                     {
                         chosen = Some(Some(*c));

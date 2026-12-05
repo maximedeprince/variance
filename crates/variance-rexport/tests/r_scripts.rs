@@ -203,7 +203,7 @@ fn verify_prepared(
         let agree = r.get(3).is_some_and(|a| *a == "oui" || *a == "yes");
         if !agree {
             failures.push(format!(
-                "{id}: {} — Variance {} / R {}",
+                "{id}: {} - Variance {} / R {}",
                 r.first().unwrap_or(&"?"),
                 r.get(1).unwrap_or(&"?"),
                 r.get(2).unwrap_or(&"?")
@@ -233,7 +233,7 @@ fn verify_prepared(
         *cross += 1;
         if !k.ok {
             failures.push(format!(
-                "{id}: key {key} — Variance (extractor) {} / R {} ({})",
+                "{id}: key {key} - Variance (extractor) {} / R {} ({})",
                 k.variance, k.reference, k.how
             ));
         }
@@ -675,7 +675,7 @@ fn exported_scripts_of_application_tables_reproduce_variance_results_in_r() {
             compared += 1;
             if !r.get(3).is_some_and(|a| *a == "oui" || *a == "yes") {
                 failures.push(format!(
-                    "{id}: {} — Variance {} / R {}",
+                    "{id}: {} - Variance {} / R {}",
                     r.first().unwrap_or(&"?"),
                     r.get(1).unwrap_or(&"?"),
                     r.get(2).unwrap_or(&"?")

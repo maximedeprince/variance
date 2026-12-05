@@ -20,7 +20,7 @@ fn variance_agrees_with_the_frozen_r_results() {
             .map(|k| format!("{}: Variance {} / R {}", k.key, k.variance, k.reference))
             .collect::<Vec<_>>()
             .join("; ");
-        eprintln!("{} [{}] {} — {} {}", c.id, c.variant, c.verdict.label(), detail, c.message);
+        eprintln!("{} [{}] {} - {} {}", c.id, c.variant, c.verdict.label(), detail, c.message);
     }
     assert!(
         bad.is_empty(),

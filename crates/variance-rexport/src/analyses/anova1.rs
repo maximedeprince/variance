@@ -120,12 +120,12 @@ pub fn export(ctx: &Ctx<'_>) -> Result<Export, RExportError> {
     if dist == "nonparametric" {
         if paired {
             title =
-                ctx.tr("ANOVA à un facteur — test de Friedman", "One-way ANOVA — Friedman test");
+                ctx.tr("ANOVA à un facteur - test de Friedman", "One-way ANOVA - Friedman test");
             friedman(ctx, &mut s, res, k);
         } else {
             title = ctx.tr(
-                "ANOVA à un facteur — test de Kruskal-Wallis",
-                "One-way ANOVA — Kruskal-Wallis test",
+                "ANOVA à un facteur - test de Kruskal-Wallis",
+                "One-way ANOVA - Kruskal-Wallis test",
             );
             kruskal(ctx, &mut s, res);
         }
@@ -134,13 +134,13 @@ pub fn export(ctx: &Ctx<'_>) -> Result<Export, RExportError> {
     let mixed = !ctx.book.section("ANOVA results", "Mixed-effects model (REML)").is_empty();
     if mixed {
         title = ctx.tr(
-            "ANOVA à un facteur — modèle mixte (mesures répétées)",
-            "One-way ANOVA — mixed-effects model (repeated measures)",
+            "ANOVA à un facteur - modèle mixte (mesures répétées)",
+            "One-way ANOVA - mixed-effects model (repeated measures)",
         );
         mixed_model(ctx, &mut s, k, &names);
     } else if paired {
         title =
-            ctx.tr("ANOVA à un facteur — mesures répétées", "One-way ANOVA — repeated measures");
+            ctx.tr("ANOVA à un facteur - mesures répétées", "One-way ANOVA - repeated measures");
         repeated(ctx, &mut s, k);
     } else {
         title = if dist == "lognormal" {
@@ -985,10 +985,10 @@ fn dunn_checks(s: &mut Script, mt: Rows<'_>) {
             continue;
         }
         let at = |c: &str| format!("dunn[{}, {}]", rstr(&r.label), rstr(c));
-        s.check(format!("{} — mean rank diff.", r.label), at("rank_diff"), cell(Some(r), 0));
+        s.check(format!("{} - mean rank diff.", r.label), at("rank_diff"), cell(Some(r), 0));
         let p = cell(Some(r), 3);
         if p != Expected::Missing {
-            s.check(format!("{} — adjusted P", r.label), at("p_adj"), p);
+            s.check(format!("{} - adjusted P", r.label), at("p_adj"), p);
         }
     }
 }
