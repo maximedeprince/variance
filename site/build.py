@@ -1,0 +1,291 @@
+#!/usr/bin/env python3
+"""Static site generator for the Variance GitHub Pages site.
+
+Zero third-party dependencies (Python 3.11+ standard library only). Reads project
+metadata from Cargo.toml, CITATION.cff, validation/REPORT.md, validation/PYTHON_REPORT.md,
+and all 19 bilingual chapters in docs/guide/{en,fr}/.
+
+Usage:
+    python site/build.py
+    python site/build.py --base-url https://maximedeprince.github.io/variance --check
+"""
+
+from __future__ import annotations
+
+import argparse
+import html.parser
+import json
+import shutil
+import sys
+from pathlib import Path
+from urllib.parse import urlparse
+
+SITE_DIR = Path(__file__).resolve().parent
+REPO_ROOT = SITE_DIR.parent
+sys.path.insert(0, str(SITE_DIR))
+
+from content import (  # noqa: E402
+    CHAPTER_FILES,
+    chapter_part,
+    extract_index_summaries,
+    load_project_meta,
+)
+from md import render_guide_markdown  # noqa: E402
+from render import (  # noqa: E402
+    ChapterInfo,
+    lang_prefix,
+    page_rel_href,
+    render_404,
+    render_download,
+    render_guide_chapter,
+    render_guide_home,
+    render_home,
+    render_linux,
+    render_prism,
+    render_validation,
+)
+
+DEFAULT_BASE_URL = "https://maximedeprince.github.io/variance"
+
+SITE_IMAGES = [
+    "apercu.png",
+    "theme-sombre.png",
+    "demo.gif",
+    "table-donnees.png",
+    "resultats-anova.png",
+    "regression-parametres.png",
+    "regression-resultats.png",
+    "types-de-graphes.png",
+    "graphe-dose-reponse.png",
+    "graphe-comparaisons.png",
+    "graphe-survie.png",
+    "graphe-bulles.png",
+    "graphe-barres-erreurs.png",
+    "graphe-anneau.png",
+]
+
+
+def load_chapters(lang: str) -> list[ChapterInfo]:
+    guide_dir = REPO_ROOT / "docs" / "guide" / lang
+    index_text = (guide_dir / "00-index.md").read_text(encoding="utf-8")
+    summaries = extract_index_summaries(index_text)
+
+    lp = lang_prefix(lang)
+    chapters: list[ChapterInfo] = []
+    part_counters = {0: 0, 1: 0, 2: 0}
+    summary_idx = 0
+
+    for stem in CHAPTER_FILES:
+        md_text = (guide_dir / f"{stem}.md").read_text(encoding="utf-8")
+        part = chapter_part(stem)
+        is_home = part == 0
+        if is_home:
+            num = 0
+            summary = ""
+            cur_dir = "guide" if lang == "en" else "fr/guide"
+        else:
+            part_counters[part] += 1
+            num = part_counters[part]
+            summary = summaries[summary_idx] if summary_idx < len(summaries) else ""
+            summary_idx += 1
+            cur_dir = f"guide/{stem}" if lang == "en" else f"fr/guide/{stem}"
+
+        def make_url(target_stem: str, _cur: str = cur_dir) -> str:
+            if target_stem == "00-index":
+                return page_rel_href(_cur, f"{lp}guide/")
+            return page_rel_href(_cur, f"{lp}guide/{target_stem}/")
+
+        rendered = render_guide_markdown(
+            md_text,
+            chapter_url_fn=make_url,
+            skip_h1=True,
+            skip_contents_section=is_home,
+        )
+        minutes = max(1, round(rendered.word_count / 200.0))
+        chapters.append(
+            ChapterInfo(
+                file=stem,
+                part=part,
+                number=num,
+                title=rendered.title,
+                minutes=minutes,
+                summary=summary,
+                rendered=rendered,
+            )
+        )
+    return chapters
+
+
+def build_search_index(chapters: list[ChapterInfo]) -> list[dict]:
+    entries: list[dict] = []
+    for ch in chapters:
+        if ch.part == 0:
+            continue
+        sections = []
+        for sn in ch.rendered.snippets:
+            text = " ".join(sn.text.split())
+            if text:
+                sections.append({"h": sn.section_title, "a": sn.section_slug, "x": text})
+        entries.append(
+            {
+                "f": ch.file,
+                "n": f"{ch.number:02d}",
+                "t": ch.title,
+                "s": sections,
+            }
+        )
+    return entries
+
+
+def write_text(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8", newline="\n")
+
+
+def build_site(out_dir: Path, base_url: str) -> list[str]:
+    base_url = base_url.rstrip("/")
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    meta = load_project_meta(REPO_ROOT)
+
+    # Copy static assets
+    assets_out = out_dir / "assets"
+    assets_out.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(SITE_DIR / "assets" / "style.css", assets_out / "style.css")
+    shutil.copy2(SITE_DIR / "assets" / "app.js", assets_out / "app.js")
+    shutil.copy2(REPO_ROOT / "crates" / "variance" / "assets" / "variance.png", assets_out / "variance.png")
+
+    img_out = out_dir / "img"
+    img_out.mkdir(parents=True, exist_ok=True)
+    img_src_dir = REPO_ROOT / "docs" / "images" / "readme"
+    for img_name in SITE_IMAGES:
+        src = img_src_dir / img_name
+        if not src.exists():
+            raise FileNotFoundError(f"Missing screenshot: {src}")
+        shutil.copy2(src, img_out / img_name)
+
+    sitemap_urls: list[str] = []
+
+    def emit(rel_dir: str, html_str: str) -> None:
+        clean = rel_dir.strip("/")
+        target = out_dir / clean / "index.html" if clean else out_dir / "index.html"
+        write_text(target, html_str)
+        url_path = f"/{clean}/" if clean else "/"
+        sitemap_urls.append(f"{base_url}{url_path}")
+
+    for lang in ("en", "fr"):
+        lp = lang_prefix(lang)
+        chapters = load_chapters(lang)
+
+        emit(lp.rstrip("/"), render_home(lang, meta, base_url))
+        emit(f"{lp}download", render_download(lang, meta, base_url))
+        emit(f"{lp}validation", render_validation(lang, meta, base_url))
+        emit(f"{lp}prism", render_prism(lang, meta, base_url))
+        emit(f"{lp}linux", render_linux(lang, meta, base_url))
+        emit(f"{lp}guide", render_guide_home(lang, chapters, meta, base_url))
+
+        for idx, ch in enumerate(chapters):
+            if ch.part == 0:
+                continue
+            emit(f"{lp}guide/{ch.file}", render_guide_chapter(lang, chapters, idx, meta, base_url))
+
+        search_data = build_search_index(chapters)
+        write_text(
+            assets_out / f"guide-index-{lang}.json",
+            json.dumps(search_data, ensure_ascii=False, separators=(",", ":")),
+        )
+
+    write_text(out_dir / "404.html", render_404(meta, base_url))
+    write_text(out_dir / ".nojekyll", "")
+
+    sitemap_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"  <url><loc>{u}</loc></url>\n" for u in sitemap_urls)
+        + "</urlset>\n"
+    )
+    write_text(out_dir / "sitemap.xml", sitemap_xml)
+    write_text(
+        out_dir / "robots.txt",
+        f"User-agent: *\nAllow: /\n\nSitemap: {base_url}/sitemap.xml\n",
+    )
+    return sitemap_urls
+
+
+class _LinkCollector(html.parser.HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.refs: list[tuple[str, str]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attr_map = dict(attrs)
+        if tag in ("a", "link") and attr_map.get("href"):
+            self.refs.append((tag, attr_map["href"]))
+        if tag in ("img", "script") and attr_map.get("src"):
+            self.refs.append((tag, attr_map["src"]))
+
+
+def verify_site(out_dir: Path, base_url: str) -> list[str]:
+    """Checks that every local href/src across all generated HTML pages resolves cleanly."""
+    errors: list[str] = []
+    base_path = urlparse(base_url).path.rstrip("/") + "/"
+
+    html_files = sorted(out_dir.rglob("*.html"))
+    if len(html_files) < 48:
+        errors.append(f"Expected >= 48 HTML pages, found {len(html_files)}")
+
+    for html_path in html_files:
+        collector = _LinkCollector()
+        collector.feed(html_path.read_text(encoding="utf-8"))
+        for tag, ref in collector.refs:
+            if ref.startswith(("http://", "https://", "mailto:", "#", "data:")):
+                continue
+            clean_ref = ref.split("#", 1)[0].split("?", 1)[0]
+            if not clean_ref:
+                continue
+            if clean_ref.startswith(base_path):
+                target = out_dir / clean_ref[len(base_path) :]
+            elif clean_ref.startswith("/"):
+                target = out_dir / clean_ref.lstrip("/")
+            else:
+                target = (html_path.parent / clean_ref).resolve()
+            if target.is_dir():
+                target = target / "index.html"
+            if not target.exists():
+                rel = html_path.relative_to(out_dir)
+                errors.append(f"{rel}: broken <{tag}> reference '{ref}' -> {target}")
+
+    for lang in ("en", "fr"):
+        idx_file = out_dir / "assets" / f"guide-index-{lang}.json"
+        data = json.loads(idx_file.read_text(encoding="utf-8"))
+        if len(data) != 19:
+            errors.append(f"guide-index-{lang}.json expected 19 chapters, found {len(data)}")
+
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Build the Variance GitHub Pages site.")
+    parser.add_argument("--base-url", default=DEFAULT_BASE_URL, help="Canonical site base URL")
+    parser.add_argument("--out", default=str(SITE_DIR / "_site"), help="Output directory")
+    parser.add_argument("--check", action="store_true", help="Verify all local links and assets")
+    args = parser.parse_args()
+
+    out_dir = Path(args.out).resolve()
+    urls = build_site(out_dir, args.base_url)
+    print(f"Built {len(urls)} pages + 404 + search indices into {out_dir}")
+
+    if args.check:
+        errors = verify_site(out_dir, args.base_url)
+        if errors:
+            for err in errors:
+                print(f"ERROR: {err}", file=sys.stderr)
+            return 1
+        print("Integrity check passed: 0 broken local links or missing assets.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
