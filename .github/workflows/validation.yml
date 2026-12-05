@@ -8,6 +8,13 @@ name: Validation against R
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "site/**"
+      - ".github/workflows/pages.yml"
+      - ".github/workflows/ci.yml"
+      - ".github/workflows/release.yml"
+      - ".gitignore"
+      - "**.md"
   schedule:
     - cron: "0 3 * * 1"
   workflow_dispatch:

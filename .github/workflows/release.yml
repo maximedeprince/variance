@@ -23,6 +23,7 @@ on:
       - "docs/guide/fr/**"
       - "!validation/**"
       - "!deny.toml"
+      - "!site/**"
       - "!crates/variance-validate/**"
       - "!.github/**"
       - ".github/workflows/release.yml"
