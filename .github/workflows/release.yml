@@ -446,7 +446,11 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           {
-            echo "**Variance $VERSION — Windows, macOS & Linux**"
+            echo "**Variance $VERSION (Windows, macOS & Linux)**"
+            echo
+            echo "<!-- zenodo-doi-start -->"
+            echo "**Citation / Zenodo DOI:** [10.5281/zenodo.24693963](https://doi.org/10.5281/zenodo.24693963) *(Concept DOI: resolves to all archived versions and this release on Zenodo)*"
+            echo "<!-- zenodo-doi-end -->"
             echo
             echo "| Platform | File | Contents |"
             echo "|---|---|---|"
@@ -473,3 +477,87 @@ jobs:
               --notes-file notes.md --generate-notes "${flags[@]}"
           fi
           echo "Release: $(gh release view "$TAG" --json url --jq .url)" >> "$GITHUB_STEP_SUMMARY"
+
+  zenodo-doi:
+    name: Update release notes with Zenodo version DOI
+    needs: [version, release]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+      VERSION: ${{ needs.version.outputs.version }}
+      CONCEPT_ID: "24693963"
+      CONCEPT_DOI: "10.5281/zenodo.24693963"
+    steps:
+      - name: Wait for Zenodo version DOI and update release notes
+        run: |
+          doi=""
+          for attempt in {1..20}; do
+            python3 - > doi.txt <<'PY'
+          import json, os, urllib.request
+
+          cid = os.environ["CONCEPT_ID"]
+          want = {os.environ["TAG"].lower(), os.environ["VERSION"].lower()}
+          urls = [
+              f"https://zenodo.org/api/records?q=conceptrecid:{cid}&all_versions=1&sort=mostrecent",
+              f"https://zenodo.org/api/records/{cid}",
+          ]
+          for url in urls:
+              try:
+                  req = urllib.request.Request(url, headers={"User-Agent": "Variance-Release/1.0"})
+                  with urllib.request.urlopen(req, timeout=15) as r:
+                      data = json.loads(r.read().decode("utf-8"))
+              except Exception:
+                  continue
+              hits = data.get("hits", {}).get("hits", [data])
+              for h in hits:
+                  ver = str(h.get("metadata", {}).get("version", "")).strip().lower()
+                  rec_doi = str(h.get("doi", "")).strip()
+                  if ver in want and rec_doi:
+                      print(rec_doi)
+                      raise SystemExit(0)
+          PY
+            doi=$(cat doi.txt)
+            if [ -n "$doi" ]; then
+              echo "Found Zenodo version DOI for $TAG: $doi"
+              break
+            fi
+            echo "Attempt $attempt/20: Zenodo record for $TAG not indexed yet, waiting 20s..."
+            sleep 20
+          done
+
+          if [ -z "$doi" ]; then
+            echo "::warning title=Zenodo DOI::Zenodo did not publish a version DOI for $TAG within the wait window; the Concept DOI ($CONCEPT_DOI) remains in the release notes."
+            exit 0
+          fi
+
+          gh release view "$TAG" --json body --jq .body > body.md
+          VERSION_DOI="$doi" python3 - <<'PY'
+          import os, re
+
+          tag = os.environ["TAG"]
+          vdoi = os.environ["VERSION_DOI"]
+          cdoi = os.environ["CONCEPT_DOI"]
+          block = (
+              "<!-- zenodo-doi-start -->\n"
+              f"**Citation / Zenodo DOI:** [{vdoi}](https://doi.org/{vdoi}) *(this release, {tag})* "
+              f"· [{cdoi}](https://doi.org/{cdoi}) *(Concept DOI, all versions)*\n"
+              "<!-- zenodo-doi-end -->"
+          )
+          with open("body.md", "r", encoding="utf-8") as f:
+              body = f.read()
+          pattern = re.compile(r"<!-- zenodo-doi-start -->.*?<!-- zenodo-doi-end -->", re.DOTALL)
+          if pattern.search(body):
+              updated = pattern.sub(block, body, count=1)
+          else:
+              updated = block + "\n\n" + body
+          with open("updated-body.md", "w", encoding="utf-8") as f:
+              f.write(updated)
+          PY
+          gh release edit "$TAG" --notes-file updated-body.md
+          echo "Zenodo version DOI: https://doi.org/$doi" >> "$GITHUB_STEP_SUMMARY"

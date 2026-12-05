@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+title: Variance
+message: "If you use Variance in your research, please cite it using these metadata."
+type: software
+authors:
+  - family-names: Deprince
+    given-names: Maxime
+repository-code: "https://github.com/maximedeprince/variance"
+url: "https://github.com/maximedeprince/variance"
+doi: 10.5281/zenodo.24693963
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24693963
+    description: "Concept DOI representing all versions of Variance on Zenodo (resolves to the latest release)"
+license: GPL-3.0-or-later
+keywords:
+  - biostatistics
+  - scientific-graphing
+  - curve-fitting
+  - statistics
+  - rust
+  - open-science
+  - reproducible-research
+abstract: >-
+  Native desktop biostatistics, nonlinear curve fitting, and publication-grade
+  scientific graphing workstation written in pure Rust, with 49 statistical
+  analyses validated against R and NIST StRD and independent one-click
+  verification scripts for both R and Python (NumPy / SciPy).
