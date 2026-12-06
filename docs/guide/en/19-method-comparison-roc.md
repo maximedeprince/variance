@@ -1,6 +1,6 @@
 # Method comparison and ROC curves
 
-This chapter presents two analyses that evaluate a measurement method rather than an effect: **Bland-Altman Agreement**, which describes the agreement between two methods measuring the same quantity in the same subjects, and **ROC Curve**, which describes how well a quantitative test distinguishes diseased from non-diseased subjects. Both are in **Analysis › Compare Groups** and use a **One factor** table (chapter 03). General notions (confidence interval, P value, multiple comparisons) are covered in chapter 10; the choice of an analysis, in chapter 11. The ROC curve of a logistic regression model, built on predicted probabilities, is covered in chapter 16.
+This chapter presents three analyses that evaluate a measurement method rather than an effect: **Bland-Altman Agreement** and **Lin's Concordance Correlation**, which measure the agreement between two methods measuring the same quantity in the same subjects, and **ROC Curve**, which describes how well a quantitative test distinguishes diseased from non-diseased subjects. All three are in **Analysis › Compare Groups** and use a **One factor** table (chapter 03). General notions (confidence interval, P value, multiple comparisons) are covered in chapter 10; the choice of an analysis, in chapter 11. The ROC curve of a logistic regression model, built on predicted probabilities, is covered in chapter 16.
 
 ---
 
@@ -161,6 +161,113 @@ With "A / B against the mean of A and B", Variance works on the logarithms: the 
 - **Counting several measurements of one subject as different subjects**: the limits and their precision are distorted.
 - **Plotting the differences against only one of the methods**, even a reference one: the difference contains the error of that method, hence a spurious trend (Bland and Altman, 1995). Variance rightly uses the mean of the two.
 - **Non-positive ratio**: with "A / B against the mean of A and B", a zero or negative value makes the ratio (or its logarithm) undefined, likewise a zero mean with the percentage: the pair is dropped, and the "Pairs left out" row gives their number.
+
+---
+
+## Lin's Concordance Correlation
+
+Pearson's correlation r measures how tightly pairs of measurements fall around **any** straight line, even one shifted or tilted far away from Y = X. **Lin's concordance correlation coefficient (ρc)** measures how tightly pairs fall around the **line of identity Y = X** (Lin, 1989; erratum Lin, 2000). It equals ρc = r × Cb, separating **precision** (Pearson's r, scatter around the best-fit line) from **accuracy** (the bias correction factor Cb, how close that line is to the 45° line through the origin). ρc = 1 only when every pair is identical (A = B); any constant offset (location shift) or proportional scaling (scale shift) pulls Cb — and therefore ρc — below r.
+
+### When to use it
+
+- Two methods measure the **same continuous quantity, in the same unit**, in the same subjects or samples, and you want a single dimensionless index of agreement around Y = X alongside a decomposition into precision and accuracy.
+- Complements **Bland-Altman Agreement** (which reports the discrepancies in the units of the measurement) and **Deming** / **Passing-Bablok** regression (which estimate the slope and intercept).
+- For more than two raters or instruments at once, use **Intraclass Correlation (ICC)** (chapter 22).
+
+### Assumptions and checks
+
+- **Paired measurements, independent subjects**: one pair (Ai, Bi) per subject. Pairs with a missing value in either column are left out and counted.
+- **Both methods vary**: if every measurement of method A or method B is identical, neither r nor ρc is defined.
+- **Bivariate normality for the confidence interval**: the asymptotic standard error and Fisher z-transformation interval assume approximately bivariate normal measurements and work best with at least about 10–20 pairs; check the "B vs. A" scatter plot for extreme outliers or nonlinear curvature.
+- **Range dependence**: like Pearson's r and the ICC, ρc increases when the range of values in the sample widens, even if the measurement errors stay the same. Always pair ρc with Bland-Altman limits of agreement.
+
+### Step by step in Variance
+
+1. Create a **One factor** table: one column per method, one row per subject (the same layout as Bland-Altman).
+2. Choose **Analysis › Compare Groups › Lin's Concordance Correlation**.
+3. **Options** tab:
+   - "Method A" and "Method B": the two columns to compare (X and Y on the scatter plot; by default, the first two columns checked);
+   - "Confidence level (%)" (95 by default): level of the confidence interval of ρc;
+   - "Significant digits" and "P value format".
+4. **Data sets** tab, then **OK**. With fewer than three complete pairs or zero variance in either column, the analysis stops with a message.
+5. Variance creates the results sheet and an XY scatter plot of the "B vs. A" output table with the **Line of identity (Y = X)** drawn across the data range.
+
+### Calculations
+
+For n complete pairs (Ai, Bi), Variance subtracts A1 from every Ai and Bi (exact for close values, preserving digits on offset data without altering any moment) and computes the population (1/n) variances and covariance, following Lin (1989; erratum Lin, 2000):
+
+```
+means                  Ā = Σ Ai / n ;   B̄ = Σ Bi / n
+variances & cov.       sA² = Σ (Ai − Ā)² / n ;   sB² = Σ (Bi − B̄)² / n
+                       sAB = Σ (Ai − Ā)(Bi − B̄) / n
+precision              r   = sAB / (sA · sB)
+scale shift            v   = sB / sA
+location shift         u   = (B̄ − Ā) / √(sA · sB)
+accuracy               Cb  = 2 / (v + 1/v + u²)
+concordance            ρc  = 2 sAB / [ sA² + sB² + (B̄ − Ā)² ] = r · Cb
+```
+
+A scale shift v = 1 means equal spreads (v > 1: B is more spread out than A); a location shift u = 0 means equal means (u > 0: B reads higher than A on average).
+
+**Asymptotic standard error and Fisher z confidence interval** (Lin, 1989; corrected in Lin, 2000; z = quantile of order (1 + C)/2 of the standard normal distribution, 1.96 for 95%):
+
+```
+SE(ρc) = √{ [ (1 − r²) Cb² (1 − ρc²) + 2 Cb ρc² (1 − ρc) u² − 0.5 Cb² ρc² u⁴ ] / (n − 2) }
+Z      = atanh(ρc) = ½ ln[ (1 + ρc) / (1 − ρc) ]
+SE(Z)  = SE(ρc) / (1 − ρc²)
+CI     = [ tanh(Z − z · SE(Z)),  tanh(Z + z · SE(Z)) ]
+```
+
+Writing SE(ρc) with Cb = ρc / r avoids dividing by r when r is near 0. When all pairs are identical (ρc = 1), the interval is 1 to 1.
+
+### Reading the results
+
+- "Concordance" tab ("Value" column): "Input table", "Method A (X)", "Method B (Y)";
+  - "Concordance correlation": "Concordance correlation (ρc)", "95% CI of ρc" and "Standard error (asymptotic)";
+  - "Components (ρc = r × Cb)": "Pearson r (precision)", "Bias correction factor Cb (accuracy)", "Scale shift (SD B / SD A)" and "Location shift";
+  - "Sample size": "Number of pairs" and "Pairs left out (a value is missing)".
+- "Narrative results" tab: ρc with its interval, r, Cb, and whether the departure from perfect agreement comes mainly from scatter or from systematic shift/scaling.
+- "B vs. A" output table: X = Method A, Y = Method B, plotted with the line of identity Y = X.
+
+### Worked example
+
+On the Bland-Altman (1986) Wright vs. Mini Wright peak expiratory flow table above (n = 17 subjects), with the default options (Method A = Wright, Method B = Mini Wright), Variance displays:
+
+```
+Concordance                             Value
+Concordance correlation (ρc)            0.9427
+95% CI of ρc                            0.8505 to 0.9787
+Standard error (asymptotic)             0.02862
+Pearson r (precision)                   0.9433
+Bias correction factor Cb (accuracy)    0.9994
+Scale shift (SD B / SD A)               0.9725
+Location shift                          0.01903
+Number of pairs                         17
+Pairs left out (a value is missing)     0
+```
+
+**By hand:**
+
+```
+Ā = 450.35,  B̄ = 452.47,  sA² = 12,732.82 (sA = 112.84),  sB² = 12,042.37 (sB = 109.74),  sAB = 11,680.42
+r  = 11,680.42 / (112.84 × 109.74) = 0.9433
+v  = 109.74 / 112.84 = 0.9725 ;   u = (452.47 − 450.35) / √(112.84 × 109.74) = 0.01903
+Cb = 2 / (0.9725 + 1/0.9725 + 0.01903²) = 2 / 2.0011 = 0.9994
+ρc = 0.9433 × 0.9994 = 0.9427
+```
+
+**Interpretation.** Accuracy is almost perfect (Cb = 0.9994, tiny location shift u = 0.019 and scale shift v = 0.97): the two peak flow meters agree on average and have nearly the same spread. Almost all departure from ρc = 1 comes from random scatter between subjects (r = 0.943). Even with ρc = 0.94, the Bland-Altman limits above (−78 to +74 l/min) show that individual readings can still differ substantially: ρc summarizes relative agreement, not the absolute size of individual errors.
+
+### Reporting the results
+
+"Across 17 subjects, Lin's concordance correlation coefficient between the Wright and Mini Wright peak flow meters was ρc = 0.943 (95% CI 0.851 to 0.979), combining Pearson precision r = 0.943 with accuracy Cb = 0.999 (scale shift 0.97, location shift 0.02)."
+
+### Common pitfalls
+
+- **Judging clinical interchangeability from ρc alone**: a high ρc (such as 0.94 above) can coexist with clinically unacceptable individual differences; always inspect the Bland-Altman limits of agreement too.
+- **Comparing ρc across studies with different ranges**: widening the range of subjects raises ρc without improving the method.
+- **Ignoring Cb, v and u**: ρc = 0.70 due to random noise (r = 0.70, Cb = 1.00) calls for a different remedy than ρc = 0.70 due to calibration bias (r = 0.99, Cb = 0.71).
+- **Relying on the asymptotic interval with very few pairs**: with n < 10, the Fisher z interval is only approximate.
 
 ---
 
@@ -372,6 +479,7 @@ Articles:
 - Bland JM, Altman DG. Statistical methods for assessing agreement between two methods of clinical measurement. *Lancet* 1986;1:307-310.
 - Bland JM, Altman DG. Comparing methods of measurement: why plotting difference against standard method is misleading. *Lancet* 1995;346:1085-1087.
 - Bland JM, Altman DG. Measuring agreement in method comparison studies. *Statistical Methods in Medical Research* 1999;8:135-160.
+- Lin LI-K. A concordance correlation coefficient to evaluate reproducibility. *Biometrics* 1989;45:255-268 (correction: *Biometrics* 2000;56:324-325).
 - Altman DG, Bland JM. Diagnostic tests 1: sensitivity and specificity. *BMJ* 1994;308:1552.
 - Altman DG, Bland JM. Diagnostic tests 2: predictive values. *BMJ* 1994;309:102.
 - Altman DG, Bland JM. Diagnostic tests 3: receiver operating characteristic plots. *BMJ* 1994;309:188.

@@ -82,7 +82,7 @@ SEM = SD / √n
 8. **Ajustement de courbes** : régression non linéaire, modèles, comparaison de modèles et
    de jeux de données, courbes d'étalonnage.
 9. **Survie** : Kaplan-Meier, comparaison des courbes, modèle de Cox.
-10. **Comparaison de méthodes et courbes ROC** : Bland-Altman, courbes ROC.
+10. **Comparaison de méthodes et courbes ROC** : Bland-Altman, concordance de Lin, courbes ROC.
 11. **Analyses multivariées** : analyse en composantes principales, classification
     hiérarchique, k-means.
 12. **Simulate** : simuler des données, Monte Carlo, puissance.

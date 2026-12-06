@@ -141,6 +141,7 @@ pub const COVERED: &[&str] = &[
     "kappa",
     "fleiss_kappa",
     "icc",
+    "ccc",
     "bland_altman",
     "roc",
     "survival",

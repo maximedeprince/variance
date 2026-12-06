@@ -82,7 +82,7 @@ SEM = SD / √n
 8. **Curve fitting**: nonlinear regression, models, comparing models and data sets,
    standard curves.
 9. **Survival**: Kaplan-Meier, comparing curves, Cox model.
-10. **Method comparison and ROC curves**: Bland-Altman, ROC curves.
+10. **Method comparison and ROC curves**: Bland-Altman, Lin's concordance correlation, ROC curves.
 11. **Multivariate analyses**: principal component analysis, hierarchical clustering,
     k-means.
 12. **Simulate**: simulating data, Monte Carlo, power.

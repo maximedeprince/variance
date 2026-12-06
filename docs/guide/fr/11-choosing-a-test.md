@@ -45,7 +45,7 @@ comparaisons multiples…) sont expliquées au chapitre « Principes de statisti
 | Prédire Y à partir de X | XY | **Courbes et régression › Régression linéaire simple**, **Simple Logistic Regression** |
 | Prédire avec plusieurs variables | Multivariable | **Courbes et régression › Régression linéaire multiple**, **Multiple Logistic Regression**, **Cox Proportional Hazards Regression** |
 | Ajuster une courbe, un modèle | XY | **Courbes et régression › Régression non linéaire**, **Standard Curve Interpolation**, **Smoothing Curve (Spline, LOWESS)** |
-| Accord entre deux méthodes de mesure | One factor ; XY | **Comparer des groupes › Concordance de Bland-Altman** ; **Courbes et régression › Régression de Deming** |
+| Accord entre deux méthodes de mesure | One factor ; XY | **Comparer des groupes › Concordance de Bland-Altman**, **Concordance de Lin** ; **Courbes et régression › Régression de Deming** |
 | Accord entre évaluateurs (catégories) | Contingency ; Multivariable | **Comparer des groupes › Kappa de Cohen (deux évaluateurs)** ; **Kappa de Fleiss (plusieurs évaluateurs)** |
 | Fiabilité de notes quantitatives | One factor | **Comparer des groupes › Corrélation intraclasse (ICC)** |
 | Performance d'un test diagnostique | One factor ; Contingency | **Comparer des groupes › Courbe ROC** ; Contingency Table Tests avec « Diagnostic measures (sensitivity, specificity, predictive values) » |
@@ -215,9 +215,11 @@ Voir le chapitre « Ajustement de courbes ».
 ## Accord, diagnostic, données multivariées
 
 - **Accord entre deux méthodes de mesure** : **Bland-Altman Agreement** (biais et
-  limites d'agrément) ; la régression de Deming estime la relation entre méthodes. Un
-  coefficient de corrélation élevé ne prouve pas l'accord : deux méthodes peuvent être
-  parfaitement corrélées et différer systématiquement (Bland et Altman, 1986).
+  limites d'agrément) et **Lin's Concordance Correlation** (concordance autour de la droite
+  d'identité, séparant précision et exactitude ; chapitre 19) ; la régression de Deming
+  estime la relation linéaire entre méthodes. Un coefficient de corrélation de Pearson élevé
+  ne prouve pas l'accord : deux méthodes peuvent être parfaitement corrélées et différer
+  systématiquement (Bland et Altman, 1986).
 - **Accord entre deux évaluateurs** qui classent les mêmes sujets : **Cohen's Kappa (Two
   Raters)** sur une table de contingence carrée (lignes = premier évaluateur, colonnes =
   second) ; kappa pondéré pour des catégories ordonnées (chapitre 22). Avec davantage

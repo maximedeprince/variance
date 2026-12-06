@@ -1686,6 +1686,33 @@ ref_icc <- function(case) {
   v
 }
 
+# ------------------------------------------------------------------------------- Lin's concordance correlation
+
+# DescTools::CCC gives rho_c, its Fisher z-transformation CI (Lin 1989; erratum 2000),
+# bias correction factor Cb, scale shift (SD B / SD A) and location shift.
+ref_ccc <- function(case) {
+  p <- case$params; conf <- conf_of(p)
+  cols <- columns_of(case)
+  a0 <- cols[[as.integer(p$a %||% 0) + 1]]; b0 <- cols[[as.integer(p$b %||% 1) + 1]]
+  len <- max(length(a0), length(b0))
+  length(a0) <- len; length(b0) <- len
+  keep <- !is.na(a0) & !is.na(b0); a <- a0[keep]; b <- b0[keep]
+  left_out <- sum(xor(!is.na(a0), !is.na(b0)))
+  if (length(a) < 3) stop("Lin's concordance correlation needs at least three pairs")
+  if (all(a == a[1]) || all(b == b[1])) stop("both methods must vary")
+  # Common shift keeps full precision on offset data without changing any CCC quantity.
+  sh <- a[1]; a <- a - sh; b <- b - sh
+  res <- DescTools::CCC(a, b, ci = "z-transform", conf.level = conf)
+  est <- res$rho.c$est; lo <- res$rho.c$lwr.ci; hi <- res$rho.c$upr.ci
+  if (abs(est) >= 1 && (is.nan(lo) || is.nan(hi))) { lo <- sign(est); hi <- sign(est) }
+  r <- cor(a, b); cb <- res$C.b; u <- res$l.shift; n <- length(a)
+  if (!is.finite(cb)) cb <- 2 / (res$s.shift + 1 / res$s.shift + u^2)
+  se <- sqrt(max(0, ((1 - r^2) * cb^2 * (1 - est^2) + 2 * cb * est^2 * (1 - est) * u^2 -
+                     0.5 * cb^2 * est^2 * u^4) / (n - 2)))
+  list(rho_c = est, ci_lo = lo, ci_hi = hi, se = se, r = r, cb = cb,
+       scale_shift = res$s.shift, location_shift = u, n = n, left_out = left_out)
+}
+
 # ------------------------------------------------------------------------------- Deming regression
 
 # Documented slope b = [d + sqrt(d^2 + 4 lambda sxy^2)] / (2 sxy), d = syy - lambda sxx, in
@@ -4347,7 +4374,7 @@ ref_monte_carlo <- function(case) {
 REF <- list(descriptive = ref_descriptive, ttest = ref_ttest, one_sample = ref_one_sample,
             anova1 = ref_anova1, anova2 = ref_anova2, correlation = ref_correlation,
             linear = ref_linear, contingency = ref_contingency, survival = ref_survival,
-            normality = ref_normality, mcnemar = ref_mcnemar, kappa = ref_kappa, fleiss_kappa = ref_fleiss_kappa, icc = ref_icc, bland_altman = ref_bland_altman,
+            normality = ref_normality, mcnemar = ref_mcnemar, kappa = ref_kappa, fleiss_kappa = ref_fleiss_kappa, icc = ref_icc, ccc = ref_ccc, bland_altman = ref_bland_altman,
             deming = ref_deming, roc = ref_roc, logistic_simple = ref_logistic_simple,
             cox = ref_cox, multiple_logistic = ref_multiple_logistic,
             pca = ref_pca, nonlin = ref_nonlin, nested_t = ref_nested, nested_anova = ref_nested,

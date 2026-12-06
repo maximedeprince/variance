@@ -1,5 +1,5 @@
-//! Agreement between raters and reliability: Cohen's and Fleiss' kappas, intraclass
-//! correlation.
+//! Agreement between raters and method comparison: Cohen's and Fleiss' kappas, intraclass
+//! correlation, and Lin's concordance correlation.
 
 use super::tables::{READ_COUNTS, counts_csv};
 use super::{Ctx, need_raw_values, row_values, trim_rows, wide_columns_csv};
@@ -402,6 +402,88 @@ pub(crate) fn export_icc(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
         s.check(format!("{prefix}: DFn"), q("form_df1"), num(row, 3));
         s.check(format!("{prefix}: DFd"), q("form_df2"), num(row, 4));
         s.check(format!("{prefix}: P value"), q("form_p"), num(row, 5));
+    }
+    Ok(Export { script: s.finish(), data })
+}
+
+/// Python implementation of Lin's concordance correlation coefficient (Lin, 1989; erratum 2000).
+const CCC_PY: &str = r"a0, b0 = col_nums(headers[0]), col_nums(headers[1])
+fa, fb = np.isfinite(a0), np.isfinite(b0)
+keep = fa & fb
+left_out = int(np.sum(fa ^ fb))
+a, b = a0[keep], b0[keep]
+n = len(a)
+sh = a[0]
+a, b = a - sh, b - sh
+ma, mb = a.mean(), b.mean()
+da, db = a - ma, b - mb
+sa2, sb2, sab = float(np.mean(da * da)), float(np.mean(db * db)), float(np.mean(da * db))
+sa, sb = math.sqrt(sa2), math.sqrt(sb2)
+r = max(-1.0, min(1.0, sab / (sa * sb)))
+v = sb / sa
+u = (mb - ma) / math.sqrt(sa * sb)
+cb = 2.0 / (v + 1.0 / v + u * u)
+rho_c = max(-1.0, min(1.0, 2.0 * sab / (sa2 + sb2 + (mb - ma) ** 2)))
+p2 = rho_c * rho_c
+var_p = ((1 - r * r) * cb * cb * (1 - p2) + 2 * cb * p2 * (1 - rho_c) * u * u
+         - 0.5 * cb * cb * p2 * (u ** 4)) / (n - 2)
+se = math.sqrt(max(0.0, var_p))
+if 1.0 - p2 <= 0.0:
+    ci_lo = ci_hi = float(np.sign(rho_c))
+else:
+    z_est = math.atanh(rho_c)
+    se_z = se / (1.0 - p2)
+    zc = float(stats.norm.ppf(0.5 + CONF / 2))
+    ci_lo, ci_hi = math.tanh(z_est - zc * se_z), math.tanh(z_est + zc * se_z)
+results.update(rho_c=rho_c, ci_lo=ci_lo, ci_hi=ci_hi, se=se, r=r, cb=cb,
+               scale_shift=v, location_shift=u, n=float(n), left_out=float(left_out))
+print(results)";
+
+/// Exports Lin's concordance correlation coefficient to CSV + Python.
+pub(crate) fn export_ccc(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
+    let t = ctx.table();
+    need_raw_values(t)?;
+    if ctx.input.datasets.len() < 2 {
+        return Err(PyExportError::Data(
+            "Lin's concordance correlation needs at least two data sets (methods A and B).".into(),
+        ));
+    }
+    let (ia, ib) = variance_analysis::input::pick_pair(ctx.input, "a", "b", &ctx.input.datasets);
+    let names = unique_names(&[t.datasets[ia].title.clone(), t.datasets[ib].title.clone()]);
+    let mut cols = vec![row_values(t, ia), row_values(t, ib)];
+    trim_rows(&mut cols);
+    let data = wide_columns_csv(&names, &cols, ctx.opts.decimal_comma);
+    let mut s = ctx.script("Concordance de Lin", "Lin's concordance correlation");
+    s.section("Corrélation de concordance de Lin", "Lin's concordance correlation");
+    s.note(
+        "Une ligne par sujet mesuré par les deux méthodes (colonnes A et B). Coefficient de \
+         concordance de Lin ρc = r · Cb (Lin, 1989 ; erratum Lin, 2000), précision r, exactitude \
+         Cb, décalages d'échelle et de position, et intervalle par transformation z de Fisher.",
+        "One row per subject measured by both methods (columns A and B). Lin's concordance \
+         correlation ρc = r · Cb (Lin, 1989; erratum Lin, 2000), precision r, accuracy Cb, scale \
+         and location shifts, and Fisher z-transformation confidence interval.",
+    );
+    s.code(&format!("CONF = {}\n{CCC_PY}", pynum(ctx.conf())));
+    let tab = ctx.book().rows("Concordance");
+    s.check(
+        "Concordance correlation (ρc)",
+        "results['rho_c']",
+        num(find(tab, "Concordance correlation (ρc)"), 0),
+    );
+    let label = format!("{} of ρc", variance_analysis::build::ci_label(ctx.conf()));
+    let (lo, hi) = interval(find(tab, &label), 0);
+    s.check("CI of ρc, lower limit", "results['ci_lo']", lo);
+    s.check("CI of ρc, upper limit", "results['ci_hi']", hi);
+    for (label, key) in [
+        ("Standard error (asymptotic)", "se"),
+        ("Pearson r (precision)", "r"),
+        ("Bias correction factor Cb (accuracy)", "cb"),
+        ("Scale shift (SD B / SD A)", "scale_shift"),
+        ("Location shift", "location_shift"),
+        ("Number of pairs", "n"),
+        ("Pairs left out (a value is missing)", "left_out"),
+    ] {
+        s.check(label, format!("results['{key}']"), num(find(tab, label), 0));
     }
     Ok(Export { script: s.finish(), data })
 }

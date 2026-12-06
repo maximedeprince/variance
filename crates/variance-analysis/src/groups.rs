@@ -1,6 +1,7 @@
 //! Group comparisons: t tests, one-sample tests, one-, two- and three-way ANOVA,
 //! multiple t tests, nested designs, contingency tables, agreement between raters and between
-//! methods (Cohen's and Fleiss' kappas, intraclass correlation, Bland-Altman) and ROC curves.
+//! methods (Cohen's and Fleiss' kappas, intraclass correlation, Lin's concordance,
+//! Bland-Altman) and ROC curves.
 
 use crate::build::{int, num, p, stars, txt, xy_table};
 use crate::input::Group;
@@ -15,6 +16,7 @@ mod anova1;
 mod anova2;
 mod anova3;
 mod bland_altman;
+mod ccc;
 mod comparisons;
 mod contingency;
 mod fleiss;
@@ -30,6 +32,7 @@ use anova1::{anova1_params, run_anova1};
 use anova2::{anova2_params, run_anova2};
 use anova3::{anova3_params, run_anova3};
 use bland_altman::{bland_params, run_bland_altman};
+use ccc::{ccc_params, run_ccc};
 use comparisons::{mc_params, mc_tab, mc_test, padjust_of};
 use contingency::{contingency_params, mcnemar_params, run_contingency, run_mcnemar};
 use fleiss::{fleiss_params, run_fleiss};
@@ -174,6 +177,16 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
             params: icc_params,
             run: run_icc,
             graph: GraphHint::None,
+        },
+        AnalysisDef {
+            id: "ccc",
+            name: "Lin's Concordance Correlation",
+            family: Family::GroupComparison,
+            tables: &[TableKind::Column],
+            description: "Agreement between two measurement methods around the line of identity: Lin's concordance correlation ρc, precision (Pearson r), accuracy (Cb), scale and location shifts.",
+            params: ccc_params,
+            run: run_ccc,
+            graph: GraphHint::Output(0, GraphKind::XyPoints),
         },
         AnalysisDef {
             id: "bland_altman",

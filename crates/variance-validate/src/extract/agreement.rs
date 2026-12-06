@@ -1,5 +1,5 @@
-//! Agreement between raters and reliability: Cohen's and Fleiss' kappas, intraclass
-//! correlation.
+//! Agreement between raters and between measurement methods: Cohen's and Fleiss' kappas,
+//! intraclass correlation, and Lin's concordance correlation.
 
 use super::{Ex, ExResult, Unit, ci_label, confidence, find, find_prefix};
 
@@ -126,4 +126,29 @@ pub fn icc(ex: &mut Ex<'_>) -> ExResult<()> {
         ex.put_row(&format!("form_p.{key}"), row, 5, Unit::None)?;
     }
     Ok(())
+}
+
+/// Lin's concordance correlation: ρc with its interval and asymptotic SE, precision r,
+/// accuracy Cb, scale and location shifts, and pair counts.
+///
+/// # Errors
+///
+/// Returns an error if the `Concordance` tab or any required row is missing.
+pub fn ccc(ex: &mut Ex<'_>) -> ExResult<()> {
+    let tab = ex.tab("Concordance")?;
+    let rows = &tab.rows[..];
+    ex.put_row("rho_c", find(rows, "Concordance correlation (ρc)"), 0, Unit::None)?;
+    ex.put_interval(
+        "ci",
+        find(rows, &format!("{} of ρc", ci_label(confidence(ex)))),
+        0,
+        Unit::None,
+    )?;
+    ex.put_row("se", find(rows, "Standard error (asymptotic)"), 0, Unit::None)?;
+    ex.put_row("r", find(rows, "Pearson r (precision)"), 0, Unit::None)?;
+    ex.put_row("cb", find(rows, "Bias correction factor Cb (accuracy)"), 0, Unit::None)?;
+    ex.put_row("scale_shift", find(rows, "Scale shift (SD B / SD A)"), 0, Unit::None)?;
+    ex.put_row("location_shift", find(rows, "Location shift"), 0, Unit::None)?;
+    ex.put_row("n", find(rows, "Number of pairs"), 0, Unit::None)?;
+    ex.put_row("left_out", find(rows, "Pairs left out (a value is missing)"), 0, Unit::None)
 }

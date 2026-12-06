@@ -622,6 +622,15 @@ impl Writer<'_> {
         )
     }
 
+    /// Lin's concordance correlation coefficient.
+    pub(super) fn ccc() -> String {
+        "Agreement between the two measurement methods was summarized with Lin's concordance \
+         correlation coefficient (ρc = r × Cb; Lin, 1989; erratum 2000), separating precision \
+         (Pearson's correlation r) from accuracy (bias correction factor Cb, scale and location \
+         shifts), with its confidence interval computed via the Fisher z-transformation."
+            .into()
+    }
+
     /// Bland-Altman analysis of agreement.
     pub(super) fn bland_altman(&self) -> String {
         let measure = match self.str("calc") {

@@ -843,6 +843,58 @@ fn icc_matches_r_for_each_model_and_leaves_out_incomplete_subjects() {
 }
 
 #[test]
+fn lin_ccc_matches_r_and_builds_identity_plot() {
+    // Bland and Altman (1986) Wright vs. Mini Wright peak expiratory flow, plus an incomplete
+    // row left out and counted. Reference: R 4.6.2, DescTools::CCC.
+    let mut t = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 2, 18);
+    t.datasets[0].title = "Wright".into();
+    t.datasets[1].title = "Mini Wright".into();
+    set(
+        &mut t,
+        0,
+        0,
+        &[
+            494.0, 395.0, 516.0, 434.0, 476.0, 557.0, 413.0, 442.0, 650.0, 433.0, 417.0, 656.0,
+            267.0, 478.0, 178.0, 423.0, 427.0, 500.0,
+        ],
+    );
+    set(
+        &mut t,
+        1,
+        0,
+        &[
+            512.0, 430.0, 520.0, 428.0, 500.0, 600.0, 364.0, 380.0, 658.0, 445.0, 432.0, 626.0,
+            260.0, 477.0, 259.0, 350.0, 451.0,
+        ],
+    );
+    let book = run_id("ccc", &t, ParamSet::new());
+    assert!(
+        (value(&book, 0, "Concordance correlation (ρc)", 0) - 0.942_742_431_427_484_5).abs()
+            < 1e-12
+    );
+    match book.lookup(0, "95% CI of ρc", 0) {
+        Some(ResultValue::Interval(a, b)) => {
+            assert!((a - 0.850_491_873_168_560_5).abs() < 1e-11, "{a}");
+            assert!((b - 0.978_726_279_170_122_5).abs() < 1e-11, "{b}");
+        }
+        other => panic!("{other:?}"),
+    }
+    assert!((value(&book, 0, "Pearson r (precision)", 0) - 0.943_279_446_890_946_1).abs() < 1e-12);
+    assert!(
+        (value(&book, 0, "Bias correction factor Cb (accuracy)", 0) - 0.999_430_693_136_342_9)
+            .abs()
+            < 1e-12
+    );
+    assert_eq!(value(&book, 0, "Number of pairs", 0), 17.0);
+    assert_eq!(value(&book, 0, "Pairs left out (a value is missing)", 0), 1.0);
+    assert_eq!(book.outputs.len(), 1);
+    assert_eq!(book.outputs[0].name, "B vs. A");
+    assert_eq!(book.curves.len(), 1);
+    assert_eq!(book.curves[0].on_output, Some(0));
+    assert!(book.tabs.iter().any(|t| t.name == "Narrative results"));
+}
+
+#[test]
 fn bland_altman_gives_the_intervals_of_the_bias_and_limits() {
     // Bland and Altman (1986): peak expiratory flow, Wright (A) and Mini Wright (B).
     let wright = [

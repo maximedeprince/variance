@@ -44,7 +44,7 @@ multiple comparisons…) are explained in the chapter "Principles of statistics"
 | Predict Y from X | XY | **Curves and Regression › Simple Linear Regression**, **Simple Logistic Regression** |
 | Predict with several variables | Multivariable | **Curves and Regression › Multiple Linear Regression**, **Multiple Logistic Regression**, **Cox Proportional Hazards Regression** |
 | Fit a curve, a model | XY | **Curves and Regression › Nonlinear Regression**, **Standard Curve Interpolation**, **Smoothing Curve (Spline, LOWESS)** |
-| Agreement between two measurement methods | One factor; XY | **Compare Groups › Bland-Altman Agreement**; **Curves and Regression › Deming Regression** |
+| Agreement between two measurement methods | One factor; XY | **Compare Groups › Bland-Altman Agreement**, **Lin's Concordance Correlation**; **Curves and Regression › Deming Regression** |
 | Agreement between raters (categories) | Contingency; Multivariable | **Compare Groups › Cohen's Kappa (Two Raters)**; **Fleiss' Kappa (Several Raters)** |
 | Reliability of quantitative ratings | One factor | **Compare Groups › Intraclass Correlation (ICC)** |
 | Performance of a diagnostic test | One factor; Contingency | **Compare Groups › ROC Curve**; Contingency Table Tests with "Diagnostic measures (sensitivity, specificity, predictive values)" |
@@ -208,9 +208,11 @@ See the chapter "Curve fitting".
 ## Agreement, diagnosis, multivariate data
 
 - **Agreement between two measurement methods**: **Bland-Altman Agreement** (bias
-  and limits of agreement); Deming regression estimates the relationship between methods. A
-  high correlation coefficient does not prove agreement: two methods can be perfectly
-  correlated and differ systematically (Bland and Altman, 1986).
+  and limits of agreement) and **Lin's Concordance Correlation** (concordance around the line
+  of identity, separating precision from accuracy; chapter 19); Deming regression estimates
+  the linear relationship between methods. A high Pearson correlation coefficient does not
+  prove agreement: two methods can be perfectly correlated and differ systematically (Bland
+  and Altman, 1986).
 - **Agreement between two raters** who classify the same subjects: **Cohen's Kappa (Two
   Raters)** on a square contingency table (rows = first rater, columns = second rater);
   weighted kappa for ordered categories (chapter 22). With more raters: **Fleiss' Kappa

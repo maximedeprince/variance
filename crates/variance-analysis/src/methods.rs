@@ -175,6 +175,7 @@ impl<'a> Writer<'a> {
             "kappa" => vec![self.kappa()],
             "fleiss_kappa" => vec![Self::fleiss_kappa()],
             "icc" => vec![self.icc()],
+            "ccc" => vec![Self::ccc()],
             "bland_altman" => vec![self.bland_altman()],
             "roc" => vec![self.roc()],
             "survival" => self.survival(),

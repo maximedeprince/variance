@@ -1,5 +1,5 @@
-//! Case generators for agreement between raters and reliability: Cohen's and Fleiss'
-//! kappas, intraclass correlation.
+//! Case generators for agreement between raters and between measurement methods: Cohen's
+//! and Fleiss' kappas, intraclass correlation, and Lin's concordance correlation.
 
 use super::column;
 use crate::case::{MvVar, TableSpec};
@@ -253,5 +253,96 @@ pub(super) fn icc_build(rng: &mut Rng, d: &Draw) -> Built {
             ("confidence", d.f("confidence").into()),
         ]),
         variant,
+    }
+}
+
+// ------------------------------------------------------------------ Lin's concordance correlation
+
+/// Factors for Lin's concordance correlation cases.
+pub(super) fn ccc_factors() -> Vec<Factor> {
+    vec![
+        f_str(
+            "shape",
+            &[
+                "close",
+                "bias",
+                "scale",
+                "weak",
+                "negative",
+                "missing",
+                "small",
+                "large",
+                "offset",
+                "identical",
+                "constant",
+            ],
+        ),
+        f_num("confidence", &[95.0, 90.0, 99.0]),
+    ]
+}
+
+/// Builds a two-column method-comparison table for Lin's concordance correlation: close
+/// agreement, constant shift (`bias`), proportional shift (`scale`), weak or negative
+/// correlation, missing pairs, small/large samples, large common offset (`offset`), exact
+/// identity (`identical`), or a constant method (`constant`, refused by both sides).
+pub(super) fn ccc_build(rng: &mut Rng, d: &Draw) -> Built {
+    let shape = d.shape.as_str();
+    let n = match shape {
+        "small" => rng.range(3, 6),
+        "large" => rng.range(300, 1200),
+        _ => rng.range(10, 80),
+    };
+    let (loc, spread) = if shape == "offset" {
+        (rng.range(1, 9) as f64 * 1e6, round_dec(1.0 + rng.uniform() * 5.0, 2))
+    } else {
+        (round_dec(rng.normal() * 30.0 + 50.0, 1), round_dec(2.0 + rng.uniform() * 15.0, 2))
+    };
+    let slope = match shape {
+        "scale" => {
+            if rng.chance(0.5) {
+                1.4 + 0.6 * rng.uniform()
+            } else {
+                0.5 + 0.25 * rng.uniform()
+            }
+        }
+        "negative" => -(0.6 + 0.6 * rng.uniform()),
+        "weak" => 0.1 + 0.3 * rng.uniform(),
+        _ => 1.0,
+    };
+    let shift = if shape == "bias" { spread * (0.8 + 1.5 * rng.uniform()) } else { 0.0 };
+    let noise = match shape {
+        "close" | "offset" => spread * (0.05 + 0.25 * rng.uniform()),
+        "weak" => spread * (1.2 + 1.5 * rng.uniform()),
+        "identical" => 0.0,
+        _ => spread * (0.2 + 0.6 * rng.uniform()),
+    };
+    let mut a: Vec<Option<f64>> = Vec::with_capacity(n);
+    let mut b: Vec<Option<f64>> = Vec::with_capacity(n);
+    for _ in 0..n {
+        let z = spread * rng.normal();
+        let xa = round_sig(loc + z, 10);
+        let xb = match shape {
+            "identical" => xa,
+            "constant" => loc,
+            _ => round_sig(loc + shift + slope * z + noise * rng.normal(), 10),
+        };
+        a.push(Some(xa));
+        b.push(Some(xb));
+    }
+    if shape == "missing" {
+        for v in a.iter_mut().chain(b.iter_mut()) {
+            if rng.chance(0.10) {
+                *v = None;
+            }
+        }
+    }
+    Built {
+        table: column(vec![a, b]),
+        params: params(vec![
+            ("a", 0.0.into()),
+            ("b", 1.0.into()),
+            ("confidence", d.f("confidence").into()),
+        ]),
+        variant: format!("{}% CI", d.f("confidence")),
     }
 }

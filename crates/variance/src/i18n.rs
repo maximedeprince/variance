@@ -2033,6 +2033,7 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ("Cohen's Kappa (Two Raters)", "Kappa de Cohen (deux évaluateurs)"),
     ("Fleiss' Kappa (Several Raters)", "Kappa de Fleiss (plusieurs évaluateurs)"),
     ("Intraclass Correlation (ICC)", "Corrélation intraclasse (ICC)"),
+    ("Lin's Concordance Correlation", "Concordance de Lin"),
     ("Bland-Altman Agreement", "Concordance de Bland-Altman"),
     ("ROC Curve", "Courbe ROC"),
     ("Survival Curves (Kaplan-Meier)", "Courbes de survie (Kaplan-Meier)"),
@@ -3149,6 +3150,10 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     (
         "The F test compares the ICC with this value: 0 tests whether there is any reliability at all, a higher value whether the reliability exceeds a minimum.",
         "Le test F compare l'ICC à cette valeur : 0 teste s'il existe une fiabilité quelconque, une valeur plus haute si la fiabilité dépasse un minimum.",
+    ),
+    (
+        "Agreement between two measurement methods around the line of identity: Lin's concordance correlation ρc, precision (Pearson r), accuracy (Cb), scale and location shifts.",
+        "Accord entre deux méthodes de mesure autour de la droite d'identité : corrélation de concordance de Lin ρc, précision (r de Pearson), exactitude (Cb), décalages d'échelle et de position.",
     ),
     (
         "Receiver operating characteristic curve of a diagnostic test.",

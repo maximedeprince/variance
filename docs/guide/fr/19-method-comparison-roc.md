@@ -1,6 +1,6 @@
 # Comparaison de méthodes et courbes ROC
 
-Ce chapitre présente deux analyses qui évaluent une méthode de mesure plutôt qu'un effet : **Bland-Altman Agreement**, qui décrit l'accord entre deux méthodes mesurant la même grandeur chez les mêmes sujets, et **ROC Curve**, qui décrit la capacité d'un test quantitatif à distinguer des malades de non-malades. Toutes deux se trouvent dans **Analyse › Comparer des groupes** et utilisent une table **One factor** (chapitre 03). Les notions générales (intervalle de confiance, valeur P, tests multiples) sont exposées au chapitre 10 ; le choix d'une analyse, au chapitre 11. La courbe ROC d'un modèle de régression logistique, construite sur des probabilités prédites, est traitée au chapitre 16.
+Ce chapitre présente trois analyses qui évaluent une méthode de mesure plutôt qu'un effet : **Bland-Altman Agreement** et **Lin's Concordance Correlation**, qui mesurent l'accord entre deux méthodes mesurant la même grandeur chez les mêmes sujets, et **ROC Curve**, qui décrit la capacité d'un test quantitatif à distinguer des malades de non-malades. Toutes trois se trouvent dans **Analyse › Comparer des groupes** et utilisent une table **One factor** (chapitre 03). Les notions générales (intervalle de confiance, valeur P, tests multiples) sont exposées au chapitre 10 ; le choix d'une analyse, au chapitre 11. La courbe ROC d'un modèle de régression logistique, construite sur des probabilités prédites, est traitée au chapitre 16.
 
 ---
 
@@ -161,6 +161,113 @@ Avec « A / B against the mean of A and B », Variance travaille sur les logarit
 - **Compter plusieurs mesures d'un sujet comme des sujets différents** : les limites et leur précision sont faussées.
 - **Tracer les différences en fonction d'une seule des méthodes**, même de référence : la différence contient l'erreur de cette méthode, d'où une fausse tendance (Bland et Altman, 1995). Variance utilise à juste titre la moyenne des deux.
 - **Rapport non positif** : avec « A / B against the mean of A and B », une valeur nulle ou négative rend le rapport (ou son logarithme) indéfini, de même une moyenne nulle avec le pourcentage : la paire est écartée, et la ligne « Pairs left out » en donne le nombre.
+
+---
+
+## Lin's Concordance Correlation
+
+Le coefficient de corrélation r de Pearson mesure l'alignement des paires de mesures autour de **n'importe quelle** droite, même décalée ou inclinée loin de Y = X. Le **coefficient de corrélation de concordance de Lin (ρc)** mesure l'alignement autour de la **droite d'identité Y = X** (Lin, 1989 ; erratum Lin, 2000). Il s'écrit ρc = r × Cb, séparant la **précision** (le r de Pearson, dispersion autour de la meilleure droite) de l'**exactitude** (le facteur de correction de biais Cb, proximité de cette droite avec la bissectrice à 45°). On a ρc = 1 seulement quand toutes les paires sont identiques (A = B) ; tout décalage constant (décalage de position) ou proportionnel (décalage d'échelle) abaisse Cb — et donc ρc — en dessous de r.
+
+### Quand l'utiliser
+
+- Deux méthodes mesurent la **même grandeur continue, dans la même unité**, chez les mêmes sujets ou échantillons, et l'on souhaite un indice sans dimension de l'accord autour de Y = X accompagné de sa décomposition en précision et exactitude.
+- Complète **Bland-Altman Agreement** (qui exprime les écarts dans l'unité de mesure) et la régression de **Deming** ou de **Passing-Bablok** (qui estiment la pente et l'ordonnée à l'origine).
+- Pour plus de deux évaluateurs ou appareils à la fois, utilisez **Intraclass Correlation (ICC)** (chapitre 22).
+
+### Hypothèses et vérifications
+
+- **Mesures appariées, sujets indépendants** : une paire (Ai, Bi) par sujet. Les paires où l'une des deux valeurs manque sont écartées et comptées.
+- **Variabilité dans les deux méthodes** : si toutes les mesures de la méthode A ou de la méthode B sont identiques, ni r ni ρc ne sont définis.
+- **Normalité bivariée pour l'intervalle de confiance** : l'erreur type asymptotique et l'intervalle par transformation z de Fisher supposent des mesures approximativement normales bivariées et conviennent surtout à partir d'une dizaine ou vingtaine de paires ; vérifiez sur le nuage « B vs. A » l'absence de valeurs aberrantes extrêmes ou de courbure.
+- **Dépendance à l'étendue** : comme le r de Pearson et l'ICC, ρc augmente quand l'étendue des valeurs de l'échantillon s'élargit, même à erreur de mesure inchangée. Associez toujours ρc aux limites d'agrément de Bland-Altman.
+
+### Pas à pas dans Variance
+
+1. Créez une table **One factor** : une colonne par méthode, une ligne par sujet (même disposition que Bland-Altman).
+2. Choisissez **Analyse › Comparer des groupes › Concordance de Lin**.
+3. Onglet **Options** :
+   - « Method A » et « Method B » : les deux colonnes à comparer (X et Y sur le graphe ; par défaut, les deux premières colonnes cochées) ;
+   - « Confidence level (%) » (95 par défaut) : niveau de l'intervalle de confiance de ρc ;
+   - « Significant digits » et « P value format ».
+4. Onglet **Data sets**, puis **OK**. Avec moins de trois paires complètes ou une variance nulle dans l'une des colonnes, l'analyse s'arrête avec un message.
+5. Variance crée la feuille de résultats et un graphe XY (points) de la table de sortie « B vs. A », avec la **droite d'identité (Y = X)** tracée sur l'étendue des données.
+
+### Calculs
+
+Pour n paires complètes (Ai, Bi), Variance retranche A1 à chaque Ai et chaque Bi (opération exacte pour des valeurs proches, qui préserve les chiffres en cas de grand décalage sans modifier aucun moment) et calcule les variances et la covariance de population (en 1/n), d'après Lin (1989 ; erratum Lin, 2000) :
+
+```
+moyennes               Ā = Σ Ai / n ;   B̄ = Σ Bi / n
+variances & cov.       sA² = Σ (Ai − Ā)² / n ;   sB² = Σ (Bi − B̄)² / n
+                       sAB = Σ (Ai − Ā)(Bi − B̄) / n
+précision              r   = sAB / (sA · sB)
+décalage d'échelle     v   = sB / sA
+décalage de position   u   = (B̄ − Ā) / √(sA · sB)
+exactitude             Cb  = 2 / (v + 1/v + u²)
+concordance            ρc  = 2 sAB / [ sA² + sB² + (B̄ − Ā)² ] = r · Cb
+```
+
+Un décalage d'échelle v = 1 signifie des dispersions égales (v > 1 : B est plus dispersée que A) ; un décalage de position u = 0 signifie des moyennes égales (u > 0 : B donne en moyenne des valeurs plus élevées que A).
+
+**Erreur type asymptotique et intervalle de confiance par transformation z de Fisher** (Lin, 1989 ; corrigé dans Lin, 2000 ; z = quantile d'ordre (1 + C)/2 de la loi normale centrée réduite, 1,96 pour 95 %) :
+
+```
+ES(ρc) = √{ [ (1 − r²) Cb² (1 − ρc²) + 2 Cb ρc² (1 − ρc) u² − 0,5 Cb² ρc² u⁴ ] / (n − 2) }
+Z      = atanh(ρc) = ½ ln[ (1 + ρc) / (1 − ρc) ]
+ES(Z)  = ES(ρc) / (1 − ρc²)
+IC     = [ tanh(Z − z · ES(Z)),  tanh(Z + z · ES(Z)) ]
+```
+
+Écrire ES(ρc) avec Cb = ρc / r évite de diviser par r quand r est proche de 0. Quand toutes les paires sont identiques (ρc = 1), l'intervalle vaut 1 à 1.
+
+### Lire les résultats
+
+- Onglet « Concordance » (colonne « Value ») : « Input table », « Method A (X) », « Method B (Y) » ;
+  - « Concordance correlation » : « Concordance correlation (ρc) », « 95% CI of ρc » et « Standard error (asymptotic) » ;
+  - « Components (ρc = r × Cb) » : « Pearson r (precision) », « Bias correction factor Cb (accuracy) », « Scale shift (SD B / SD A) » et « Location shift » ;
+  - « Sample size » : « Number of pairs » et « Pairs left out (a value is missing) ».
+- Onglet « Narrative results » : ρc avec son intervalle, r, Cb et l'origine principale de l'écart par rapport à l'accord parfait (dispersion aléatoire ou biais systématique / d'échelle).
+- Table de sortie « B vs. A » : X = Method A, Y = Method B, tracée avec la droite d'identité Y = X.
+
+### Exemple travaillé
+
+Sur la table de Bland et Altman (1986) comparant Wright et Mini Wright ci-dessus (n = 17 sujets), avec les options par défaut (Method A = Wright, Method B = Mini Wright), Variance affiche :
+
+```
+Concordance                             Value
+Concordance correlation (ρc)            0.9427
+95% CI of ρc                            0.8505 to 0.9787
+Standard error (asymptotic)             0.02862
+Pearson r (precision)                   0.9433
+Bias correction factor Cb (accuracy)    0.9994
+Scale shift (SD B / SD A)               0.9725
+Location shift                          0.01903
+Number of pairs                         17
+Pairs left out (a value is missing)     0
+```
+
+**À la main :**
+
+```
+Ā = 450,35,  B̄ = 452,47,  sA² = 12 732,82 (sA = 112,84),  sB² = 12 042,37 (sB = 109,74),  sAB = 11 680,42
+r  = 11 680,42 / (112,84 × 109,74) = 0,9433
+v  = 109,74 / 112,84 = 0,9725 ;   u = (452,47 − 450,35) / √(112,84 × 109,74) = 0,01903
+Cb = 2 / (0,9725 + 1/0,9725 + 0,01903²) = 2 / 2,0011 = 0,9994
+ρc = 0,9433 × 0,9994 = 0,9427
+```
+
+**Interprétation.** L'exactitude est presque parfaite (Cb = 0,9994, décalage de position minuscule u = 0,019 et décalage d'échelle v = 0,97) : les deux débitmètres s'accordent en moyenne et ont presque la même dispersion. Presque tout l'écart à ρc = 1 vient de la dispersion aléatoire entre sujets (r = 0,943). Même avec ρc = 0,94, les limites de Bland-Altman ci-dessus (−78 à +74 l/min) montrent que deux mesures individuelles peuvent encore beaucoup différer : ρc résume l'accord relatif, pas la taille absolue des écarts individuels.
+
+### Rédiger les résultats
+
+« Chez 17 sujets, le coefficient de corrélation de concordance de Lin entre le débitmètre de Wright et le mini-débitmètre valait ρc = 0,943 (IC 95 % 0,851 à 0,979), associant une précision r = 0,943 et une exactitude Cb = 0,999 (décalage d'échelle 0,97, décalage de position 0,02). »
+
+### Pièges fréquents
+
+- **Juger l'interchangeabilité clinique sur ρc seul** : un ρc élevé (comme 0,94 ci-dessus) peut coexister avec des écarts individuels inacceptables en pratique ; examinez toujours aussi les limites d'agrément de Bland-Altman.
+- **Comparer ρc entre études d'étendues différentes** : élargir l'étendue des sujets élève ρc sans améliorer la méthode.
+- **Ignorer Cb, v et u** : ρc = 0,70 dû au bruit aléatoire (r = 0,70, Cb = 1,00) n'appelle pas le même remède que ρc = 0,70 dû à un biais d'étalonnage (r = 0,99, Cb = 0,71).
+- **Se fier à l'intervalle asymptotique avec très peu de paires** : pour n < 10, l'intervalle par transformation z n'est qu'approché.
 
 ---
 
@@ -372,6 +479,7 @@ Articles :
 - Bland JM, Altman DG. Statistical methods for assessing agreement between two methods of clinical measurement. *Lancet* 1986;1:307-310.
 - Bland JM, Altman DG. Comparing methods of measurement: why plotting difference against standard method is misleading. *Lancet* 1995;346:1085-1087.
 - Bland JM, Altman DG. Measuring agreement in method comparison studies. *Statistical Methods in Medical Research* 1999;8:135-160.
+- Lin LI-K. A concordance correlation coefficient to evaluate reproducibility. *Biometrics* 1989;45:255-268 (correction : *Biometrics* 2000;56:324-325).
 - Altman DG, Bland JM. Diagnostic tests 1: sensitivity and specificity. *BMJ* 1994;308:1552.
 - Altman DG, Bland JM. Diagnostic tests 2: predictive values. *BMJ* 1994;309:102.
 - Altman DG, Bland JM. Diagnostic tests 3: receiver operating characteristic plots. *BMJ* 1994;309:188.

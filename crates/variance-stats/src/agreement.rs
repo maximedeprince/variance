@@ -1,5 +1,6 @@
 //! Agreement between raters and between measurement methods: Cohen's kappa (unweighted and
-//! weighted), Fleiss' kappa and the intraclass correlation coefficients.
+//! weighted), Fleiss' kappa, intraclass correlation coefficients and Lin's concordance
+//! correlation coefficient.
 
 use crate::Interval;
 use crate::dist::{Continuous, FisherF};
@@ -478,6 +479,100 @@ impl IccAnova {
     }
 }
 
+/// Lin's concordance correlation coefficient between two measurement methods `A` and `B`
+/// (Lin, 1989; erratum Lin, 2000).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Concordance {
+    /// Number of paired measurements.
+    pub n: usize,
+    /// Concordance correlation ρc = r · Cb.
+    pub rho_c: f64,
+    /// Asymptotic standard error of ρc (Lin, 1989; corrected in Lin, 2000).
+    pub se: f64,
+    /// Confidence interval of ρc via the Fisher z-transformation.
+    pub ci: Interval,
+    /// Pearson correlation coefficient r (precision).
+    pub r: f64,
+    /// Bias correction factor Cb = 2 / (v + 1/v + u²) (accuracy).
+    pub cb: f64,
+    /// Scale shift v = SD(B) / SD(A).
+    pub scale_shift: f64,
+    /// Location shift u = (mean(B) − mean(A)) / √(sA · sB), using 1/n variances.
+    pub location_shift: f64,
+}
+
+/// Lin's concordance correlation coefficient between paired measurements `a` (method A) and
+/// `b` (method B), with a confidence interval at level `conf` computed through the Fisher
+/// z-transformation (Lin, 1989; erratum Lin, 2000).
+///
+/// Both series are shifted by `a[0]` before computing moments: this leaves the mean
+/// difference, variances and covariance unchanged while preserving precision on values that
+/// share many leading digits.
+///
+/// # Errors
+///
+/// `InvalidArgument` when the slices differ in length, contain non-finite values, or either
+/// method has zero variance; `NotEnoughData` with fewer than three pairs.
+pub fn lin_ccc(a: &[f64], b: &[f64], conf: f64) -> StatsResult<Concordance> {
+    if a.len() != b.len() {
+        return Err(invalid("both methods must have the same number of measurements"));
+    }
+    let n = a.len();
+    if n < 3 {
+        return Err(not_enough("Lin's concordance correlation needs at least three pairs"));
+    }
+    if a.iter().chain(b).any(|v| !v.is_finite()) {
+        return Err(invalid("the measurements must be finite numbers"));
+    }
+    if a.iter().all(|&x| x == a[0]) || b.iter().all(|&y| y == b[0]) {
+        return Err(invalid("both methods must vary (zero variance in one method)"));
+    }
+    let shift = a[0];
+    let nf = n as f64;
+    let ma: f64 = a.iter().map(|&x| x - shift).sum::<f64>() / nf;
+    let mb: f64 = b.iter().map(|&y| y - shift).sum::<f64>() / nf;
+    let mut sa2 = 0.0;
+    let mut sb2 = 0.0;
+    let mut sab = 0.0;
+    for (&x, &y) in a.iter().zip(b) {
+        let da = (x - shift) - ma;
+        let db = (y - shift) - mb;
+        sa2 += da * da;
+        sb2 += db * db;
+        sab += da * db;
+    }
+    sa2 /= nf;
+    sb2 /= nf;
+    sab /= nf;
+    if sa2 <= 0.0 || sb2 <= 0.0 {
+        return Err(invalid("both methods must vary (zero variance in one method)"));
+    }
+    let sa = sa2.sqrt();
+    let sb = sb2.sqrt();
+    let r = (sab / (sa * sb)).clamp(-1.0, 1.0);
+    let scale_shift = sb / sa;
+    let location_shift = (mb - ma) / (sa * sb).sqrt();
+    let u2 = location_shift * location_shift;
+    let cb = 2.0 / (scale_shift + 1.0 / scale_shift + u2);
+    let rho_c = (2.0 * sab / (sa2 + sb2 + (mb - ma).powi(2))).clamp(-1.0, 1.0);
+    // Asymptotic variance of ρc (Lin 1989, erratum Lin 2000), written with Cb = ρc / r so
+    // it stays well-defined even when r = 0.
+    let p2 = rho_c * rho_c;
+    let var_p = ((1.0 - r * r) * cb * cb * (1.0 - p2) + 2.0 * cb * p2 * (1.0 - rho_c) * u2
+        - 0.5 * cb * cb * p2 * u2 * u2)
+        / (nf - 2.0);
+    let se = var_p.max(0.0).sqrt();
+    let ci = if 1.0 - p2 <= 0.0 {
+        Interval::new(rho_c.signum(), rho_c.signum())
+    } else {
+        let z_est = rho_c.atanh();
+        let se_z = se / (1.0 - p2);
+        let zc = norm_quantile(0.5 + conf / 2.0);
+        Interval::new((z_est - zc * se_z).tanh(), (z_est + zc * se_z).tanh())
+    };
+    Ok(Concordance { n, rho_c, se, ci, r, cb, scale_shift, location_shift })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -781,5 +876,62 @@ mod tests {
         close(a.value, (91.0 / 6.0) / (91.0 / 6.0 + 2.0 * 8.0 / 4.0), 1e-14);
         assert!(a.ci.lower > 0.0 && a.ci.upper < 1.0 && a.ci.lower < a.value);
         assert_eq!((a.f, a.df2, a.p), (f64::INFINITY, 3.0, 0.0));
+    }
+
+    /// Reference values: R 4.6.2, `DescTools::CCC` on Bland-Altman (1986) peak expiratory
+    /// flow data and on a shifted/scaled pair.
+    #[test]
+    fn lin_ccc_matches_r() {
+        let wright = [
+            494.0, 395.0, 516.0, 434.0, 476.0, 557.0, 413.0, 442.0, 650.0, 433.0, 417.0, 656.0,
+            267.0, 478.0, 178.0, 423.0, 427.0,
+        ];
+        let mini = [
+            512.0, 430.0, 520.0, 428.0, 500.0, 600.0, 364.0, 380.0, 658.0, 445.0, 432.0, 626.0,
+            260.0, 477.0, 259.0, 350.0, 451.0,
+        ];
+        let r95 = lin_ccc(&wright, &mini, 0.95).unwrap();
+        assert_eq!(r95.n, 17);
+        close(r95.rho_c, 0.942_742_431_427_484_5, 1e-13);
+        close(r95.ci.lower, 0.850_491_873_168_560_5, 1e-12);
+        close(r95.ci.upper, 0.978_726_279_170_122_5, 1e-12);
+        close(r95.se, 0.028_616_737_460_649_04, 1e-13);
+        close(r95.r, 0.943_279_446_890_946_1, 1e-13);
+        close(r95.cb, 0.999_430_693_136_342_9, 1e-13);
+        close(r95.scale_shift, 0.972_509_121_336_188_4, 1e-13);
+        close(r95.location_shift, 0.019_030_250_091_597_076, 1e-13);
+        let r90 = lin_ccc(&wright, &mini, 0.90).unwrap();
+        close(r90.ci.lower, 0.871_430_224_644_911_6, 1e-12);
+        close(r90.ci.upper, 0.975_028_565_697_133_8, 1e-12);
+
+        let a = [10.0, 14.0, 18.0, 22.0, 26.0, 30.0, 34.0, 38.0];
+        let b = [15.5, 22.0, 27.5, 34.0, 41.0, 45.5, 53.0, 58.0];
+        let s = lin_ccc(&a, &b, 0.95).unwrap();
+        close(s.rho_c, 0.569_172_151_021_822_1, 1e-13);
+        close(s.ci.lower, 0.233_975_832_247_312_44, 1e-12);
+        close(s.ci.upper, 0.783_435_199_433_738, 1e-12);
+        close(s.r, 0.999_305_758_379_934_1, 1e-13);
+        close(s.cb, 0.569_567_568_533_337_7, 1e-13);
+        close(s.scale_shift, 1.529_335_537_905_269_5, 1e-13);
+        close(s.location_shift, 1.152_484_969_600_207_3, 1e-13);
+
+        // Common offset preserves every digit.
+        let a_off: Vec<f64> = a.iter().map(|x| x + 1e7).collect();
+        let b_off: Vec<f64> = b.iter().map(|y| y + 1e7).collect();
+        let s_off = lin_ccc(&a_off, &b_off, 0.95).unwrap();
+        close(s_off.rho_c, s.rho_c, 1e-12);
+        close(s_off.ci.lower, s.ci.lower, 1e-11);
+        close(s_off.ci.upper, s.ci.upper, 1e-11);
+    }
+
+    #[test]
+    fn lin_ccc_edge_cases() {
+        let same = lin_ccc(&[1.0, 2.0, 3.0, 4.0], &[1.0, 2.0, 3.0, 4.0], 0.95).unwrap();
+        close(same.rho_c, 1.0, 1e-15);
+        assert_eq!((same.ci.lower, same.ci.upper), (1.0, 1.0));
+        assert!(lin_ccc(&[1.0, 2.0], &[1.0, 2.0], 0.95).is_err());
+        assert!(lin_ccc(&[1.0, 2.0, 3.0], &[1.0, 2.0], 0.95).is_err());
+        assert!(lin_ccc(&[5.0, 5.0, 5.0], &[1.0, 2.0, 3.0], 0.95).is_err());
+        assert!(lin_ccc(&[1.0, f64::NAN, 3.0], &[1.0, 2.0, 3.0], 0.95).is_err());
     }
 }

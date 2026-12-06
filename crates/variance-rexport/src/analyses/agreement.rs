@@ -1,7 +1,7 @@
-//! Agreement between raters and reliability: Cohen's and Fleiss' kappas, intraclass
-//! correlation.
+//! Agreement between raters and between measurement methods: Cohen's and Fleiss' kappas,
+//! intraclass correlation, and Lin's concordance correlation.
 
-use super::{CH_AGREEMENT, Ctx, need_raw_values, row_values, trim_rows};
+use super::{CH_AGREEMENT, CH_DIAGNOSTIC, Ctx, need_raw_values, row_values, trim_rows};
 use crate::book::{cell, find, find_prefix, interval};
 use crate::data::{Csv, Field, read_block, read_block_text, unique_names, wide};
 use crate::rcode::{rnum, rstr};
@@ -403,4 +403,93 @@ fn icc_checks(s: &mut crate::script::Script, ctx: &Ctx<'_>) {
         s.check(format!("{prefix}: DFd"), q("form_df2"), cell(row, 4));
         s.check(format!("{prefix}: P value"), q("form_p"), cell(row, 5));
     }
+}
+
+/// Exports Lin's concordance correlation coefficient to CSV and base R.
+pub fn export_ccc(ctx: &Ctx<'_>) -> Result<Export, RExportError> {
+    let t = ctx.table();
+    need_raw_values(t)?;
+    if ctx.input.datasets.len() < 2 {
+        return Err(RExportError::Data(
+            "Lin's concordance correlation needs at least two data sets (methods A and B).".into(),
+        ));
+    }
+    let (ia, ib) = variance_analysis::input::pick_pair(ctx.input, "a", "b", &ctx.input.datasets);
+    let names = unique_names(&[t.datasets[ia].title.clone(), t.datasets[ib].title.clone()]);
+    let mut cols = vec![row_values(t, ia), row_values(t, ib)];
+    trim_rows(&mut cols);
+    let data = wide(&names, &cols, ctx.opts.decimal_comma);
+    let mut s = ctx.script();
+    read_block(
+        &mut s,
+        &ctx.opts.data_file,
+        ctx.opts.decimal_comma,
+        false,
+        (
+            "Une ligne par sujet mesuré par les deux méthodes (colonnes A et B).",
+            "One row per subject measured by both methods (columns A and B).",
+        ),
+    );
+    s.section("Corrélation de concordance de Lin", "Lin's concordance correlation");
+    s.note(
+        "Coefficient de concordance de Lin ρc = r · Cb (Lin, 1989 ; erratum Lin, 2000), \
+         décomposé en précision (r de Pearson) et exactitude (Cb, décalages d'échelle et de \
+         position), avec intervalle de confiance par transformation z de Fisher.",
+        "Lin's concordance correlation ρc = r · Cb (Lin, 1989; erratum Lin, 2000), separated \
+         into precision (Pearson r) and accuracy (Cb, scale and location shifts), with a \
+         confidence interval via the Fisher z-transformation.",
+    );
+    s.code(&format!(
+        r"a0 <- data[[1]]; b0 <- data[[2]]; conf <- {conf}
+keep <- is.finite(a0) & is.finite(b0)
+left_out <- sum(xor(is.finite(a0), is.finite(b0)))
+a <- a0[keep]; b <- b0[keep]; n <- length(a)
+sh <- a[1]; a <- a - sh; b <- b - sh
+ma <- mean(a); mb <- mean(b)
+sa2 <- mean((a - ma)^2); sb2 <- mean((b - mb)^2); sab <- mean((a - ma) * (b - mb))
+sa <- sqrt(sa2); sb <- sqrt(sb2)
+r <- max(-1, min(1, sab / (sa * sb)))
+v <- sb / sa; u <- (mb - ma) / sqrt(sa * sb)
+cb <- 2 / (v + 1 / v + u^2)
+rho_c <- max(-1, min(1, 2 * sab / (sa2 + sb2 + (mb - ma)^2)))
+p2 <- rho_c^2
+se <- sqrt(max(0, ((1 - r^2) * cb^2 * (1 - p2) + 2 * cb * p2 * (1 - rho_c) * u^2 -
+                   0.5 * cb^2 * p2 * u^4) / (n - 2)))
+if (1 - p2 <= 0) {{
+  ci_lo <- sign(rho_c); ci_hi <- sign(rho_c)
+}} else {{
+  z_est <- atanh(rho_c); se_z <- se / (1 - p2); zc <- qnorm(0.5 + conf / 2)
+  ci_lo <- tanh(z_est - zc * se_z); ci_hi <- tanh(z_est + zc * se_z)
+}}
+results <- list(rho_c = rho_c, ci_lo = ci_lo, ci_hi = ci_hi, se = se, r = r, cb = cb,
+                scale_shift = v, location_shift = u, n = n, left_out = left_out)",
+        conf = rnum(ctx.conf()),
+    ));
+    let tab = ctx.book.rows("Concordance");
+    s.check(
+        "Concordance correlation (ρc)",
+        "results$rho_c",
+        cell(find(tab, "Concordance correlation (ρc)"), 0),
+    );
+    let label = format!("{} of ρc", variance_analysis::build::ci_label(ctx.conf()));
+    let (lo, hi) = interval(find(tab, &label), 0);
+    s.check("CI of ρc, lower limit", "results$ci_lo", lo);
+    s.check("CI of ρc, upper limit", "results$ci_hi", hi);
+    for (label, key) in [
+        ("Standard error (asymptotic)", "se"),
+        ("Pearson r (precision)", "r"),
+        ("Bias correction factor Cb (accuracy)", "cb"),
+        ("Scale shift (SD B / SD A)", "scale_shift"),
+        ("Location shift", "location_shift"),
+        ("Number of pairs", "n"),
+        ("Pairs left out (a value is missing)", "left_out"),
+    ] {
+        s.check(label, format!("results${key}"), cell(find(tab, label), 0));
+    }
+    Ok(ctx.finish(
+        s,
+        ctx.tr("Concordance de Lin", "Lin's concordance correlation").to_string(),
+        CH_DIAGNOSTIC,
+        data,
+    ))
 }
