@@ -183,7 +183,7 @@ Ce menu place des objets sur un graphe ou un layout et les arrange (textes, form
 ### Outils
 
 - **Palette de commandes…** (Ctrl+K / Cmd+K) : recherche floue et exécution au clavier de toute feuille, commande, analyse statistique, thème ou langue ;
-- **Calculateurs…** : calculs rapides sans table (**Valeur P d’une statistique**, **Valeurs critiques**, **Statistiques descriptives**, **IC d’une moyenne**, **IC d’une proportion**, **Test t depuis moyenne, ET, n**, **Tableau 2×2 (Fisher, RR, OR)**, **Puissance et effectif (test t, proportions)**) ;
+- **Calculateurs…** : calculs rapides sans table (**Valeur P d’une statistique**, **Valeurs critiques**, **Statistiques descriptives**, **IC d’une moyenne**, **IC d’une proportion**, **Test t depuis moyenne, ET, n**, **Tableau 2×2 (Fisher, RR, OR)**, **Puissance et taille d’échantillon** pour tests t, deux proportions, ANOVA à un facteur, corrélation et survie log-rank) ;
 - **Scripts** : **Éditeur de scripts…** et **Exécuter un fichier script…** (voir « Import, export, impression ») ;
 - **Vérifier l’export XML…** : liste ce qui serait perdu à l'export vers le format d'échange XML ;
 - **Associer les fichiers .var** : associe les fichiers .var et .vart à Variance ;

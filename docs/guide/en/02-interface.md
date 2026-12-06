@@ -183,7 +183,7 @@ This menu places objects on a graph or layout and arranges them (texts, shapes, 
 ### Tools
 
 - **Command Palette…** (Ctrl+K / Cmd+K): fuzzy-search and run any sheet, command, or statistical analysis from the keyboard;
-- **Calculators…**: quick calculations without a table (**P value from a statistic**, **Critical values**, **Descriptive statistics**, **CI of a mean**, **CI of a proportion**, **t test from mean, SD, n**, **2×2 table (Fisher, RR, OR)**, **Power and sample size (t test, proportions)**);
+- **Calculators…**: quick calculations without a table (**P value from a statistic**, **Critical values**, **Descriptive statistics**, **CI of a mean**, **CI of a proportion**, **t test from mean, SD, n**, **2×2 table (Fisher, RR, OR)**, **Power and sample size** for t tests, two proportions, one-way ANOVA, correlation, and log-rank survival);
 - **Scripts**: **Script Editor…** and **Run a Script File…** (see "Import, export, print");
 - **Check the XML Export…**: lists what would be lost when exporting to the XML exchange format;
 - **Associate .var Files**: associates .var and .vart files with Variance;

@@ -899,14 +899,13 @@ group. Examples, α = 0.05 two-tailed, 80% power:
 p₁ = 0.15 versus p₂ = 0.32: n = 96.5 → 97 per group
 ```
 
-For a t test, **Tools › Calculators…** › "Power and sample size (t test, proportions)" does the exact
-calculation (noncentral t distribution, two-sided test): independent groups or paired data,
-difference to detect Δ, SD (of the groups, or of the differences for paired data), α, sample
-size and target power. It displays the effect size Δ/SD, the power with the sample size
-entered and the sample size needed for the target power (Δ = 1, SD = 1: 17 per group for
-80%, as above). The "Two proportions" choice applies the formula for two proportions above
-(normal approximation without continuity correction): 0.15 against 0.32 needs 97 subjects per
-group for 80%.
+**Tools › Calculators…** › "Power and sample size" covers five designs directly:
+
+- **Two independent groups (t)** and **Paired data (t)**: exact calculation from the noncentral t distribution (difference Δ, SD, α, sample size, target power; Δ = 1, SD = 1 gives 17 per group for 80%).
+- **Two proportions**: Fleiss normal approximation without continuity correction (0.15 against 0.32 needs 97 per group for 80%).
+- **One-way ANOVA**: exact balanced power from the noncentral F distribution given the number of groups k and Cohen's f = σ_means / σ_within (0.10 small, 0.25 medium, 0.40 large; k = 4 and f = 0.25 need 45 per group for 80%).
+- **Correlation (r)**: two-tailed test of ρ = 0 using Fisher's arctanh transformation with bias correction (r = 0.30 needs 85 subjects for 80%).
+- **Survival (log-rank)**: Schoenfeld's hazard-ratio formula giving the required number of events D and, from the expected event probability, the corresponding total sample size (HR = 0.70 with 1:1 allocation needs 247 events for 80%).
 
 For any other test or design, Variance estimates power **by simulation**: **Analysis › Simulate › Random Groups** (for
 example 2 data sets of 17 values, "Means" 0, 1, Gaussian error with SD 1), analysis of the

@@ -931,14 +931,13 @@ Exemples, α = 0,05 bilatéral, puissance 80 % :
 p₁ = 0,15 contre p₂ = 0,32 : n = 96,5 → 97 par groupe
 ```
 
-Pour un test t, **Outils › Calculateurs…** › « Puissance et effectif (test t, proportions) » fait le calcul
-exact (loi t non centrale, test bilatéral) : groupes indépendants ou données appariées,
-différence à détecter Δ, SD (des groupes, ou des différences en apparié), α, effectif et
-puissance visée. Il affiche la taille d'effet Δ/SD, la puissance avec l'effectif saisi et
-l'effectif nécessaire pour la puissance visée (Δ = 1, SD = 1 : 17 par groupe pour 80 %, comme
-ci-dessus). Le choix « Two proportions » applique la formule des deux proportions ci-dessus
-(approximation normale sans correction de continuité) : 0,15 contre 0,32 demande 97 sujets
-par groupe pour 80 %.
+**Outils › Calculateurs…** › « Puissance et taille d’échantillon » couvre directement cinq plans :
+
+- **Groupes indépendants (t)** et **Données appariées (t)** : calcul exact par la loi t non centrée (différence Δ, SD, α, effectif, puissance visée ; Δ = 1, SD = 1 demande 17 par groupe pour 80 %).
+- **Deux proportions** : approximation normale de Fleiss sans correction de continuité (0,15 contre 0,32 demande 97 par groupe pour 80 %).
+- **ANOVA à un facteur** : puissance exacte (plan équilibré, loi F non centrée) à partir du nombre de groupes k et de la taille d'effet f de Cohen (0,10 petit, 0,25 moyen, 0,40 grand ; k = 4 et f = 0,25 demandent 45 par groupe pour 80 %).
+- **Corrélation (r)** : test bilatéral de ρ = 0 par transformation arctanh de Fisher corrigée du biais (r = 0,30 demande 85 sujets pour 80 %).
+- **Survie (log-rank)** : formule de Schoenfeld à partir du rapport de risque (HR), donnant le nombre d'événements requis D et, selon la probabilité d'événement attendue, l'effectif total correspondant (HR = 0,70 en répartition 1:1 demande 247 événements pour 80 %).
 
 Pour tout autre test ou plan, Variance estime la puissance **par simulation** : **Analyse › Simuler › Groupes aléatoires** (par exemple 2 jeux de 17 valeurs, « Means » 0, 1, erreur gaussienne de SD 1),
 analyse des données simulées (le test t prévu), puis **Analyse › Simuler › Simulation de Monte-Carlo** sur les résultats de la simulation, avec le critère « P value » <

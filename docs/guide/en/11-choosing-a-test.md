@@ -51,7 +51,7 @@ multiple comparisons…) are explained in the chapter "Principles of statistics"
 | Reduce the number of variables | Multivariable | **Describe and Explore › Principal Component Analysis (PCA)** |
 | Group individuals | Multivariable | **Clusters › Hierarchical Clustering**, **K-means Clustering** |
 | Analyze a list of P values | One factor | **Describe and Explore › Multiple P Values (FDR)** |
-| Plan (power) | none | **Tools › Calculators…** › "Power and sample size (t test, proportions)" (t test, two proportions); for other designs, **Simulate › Random Groups** then **Monte Carlo Simulation** |
+| Plan (power) | none | **Tools › Calculators…** › "Power and sample size" (t test, two proportions, one-way ANOVA, correlation, log-rank survival); for other designs, **Simulate › Random Groups** then **Monte Carlo Simulation** |
 
 The analyses of the **Prepare Data** family (Transform, Normalize, Outlier Detection,
 Baseline Subtraction and Column Arithmetic…) prepare the data; they do not test anything.

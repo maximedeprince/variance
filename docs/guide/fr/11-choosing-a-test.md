@@ -52,7 +52,7 @@ comparaisons multiples…) sont expliquées au chapitre « Principes de statisti
 | Réduire le nombre de variables | Multivariable | **Décrire et explorer › Analyse en composantes principales (ACP)** |
 | Regrouper des individus | Multivariable | **Classification › Classification hiérarchique**, **K-means Clustering** |
 | Analyser une liste de P | One factor | **Décrire et explorer › Valeurs P multiples (FDR)** |
-| Planifier (puissance) | aucune | **Outils › Calculateurs…** › « Puissance et effectif (test t, proportions) » (test t, deux proportions) ; pour les autres plans, **Simuler › Groupes aléatoires** puis **Monte Carlo Simulation** |
+| Planifier (puissance) | aucune | **Outils › Calculateurs…** › « Puissance et taille d’échantillon » (test t, deux proportions, ANOVA à un facteur, corrélation, survie log-rank) ; pour les autres plans, **Simuler › Groupes aléatoires** puis **Monte Carlo Simulation** |
 
 Les analyses de la famille **Prepare Data** (Transform, Normalize, Outlier Detection,
 Baseline Subtraction and Column Arithmetic…) préparent les données ; elles ne testent rien.
