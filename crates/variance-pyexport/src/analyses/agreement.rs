@@ -1,9 +1,10 @@
-//! Agreement between raters: Cohen's kappa.
+//! Agreement between raters: Cohen's and Fleiss' kappas.
 
 use super::Ctx;
 use super::tables::{READ_COUNTS, counts_csv};
-use crate::script::{find, interval, num, pynum, pystr, unique_names};
+use crate::script::{Csv, CsvField, find, interval, num, pynum, pystr, unique_names};
 use crate::{Export, PyExportError};
+use variance_analysis::input::rater_variables;
 
 /// Python implementation of Cohen's kappa, its standard errors (Fleiss, Cohen and Everitt,
 /// 1969), interval, z test and maximum kappa.
@@ -103,5 +104,117 @@ pub(crate) fn export_kappa(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
     s.check("P value", "results['p']", num(find(tab, "P value (two-tailed)"), 0));
     s.check("Number of subjects", "results['n']", num(find(tab, "Number of subjects"), 0));
     s.check("Number of categories", "results['k']", num(find(tab, "Number of categories"), 0));
+    Ok(Export { script: s.finish(), data })
+}
+
+/// Python implementation of Fleiss' kappa of the subjects rated by every rater, its standard
+/// error under kappa = 0 (Fleiss, Nee and Landis, 1979), interval, z test and the kappa of
+/// each category.
+const FLEISS_PY: &str = r"x = [[raw_cols[h][i] for h in headers] for i in range(len(raw_cols[headers[0]]))]
+m = len(headers)
+rated = [sum(v != '' for v in row) for row in x]
+complete = [row for row, r in zip(x, rated) if r == m]
+left_out = sum(1 for r in rated if 0 < r < m)
+lev = sorted({v for row in complete for v in row})
+counts = np.array([[row.count(c) for c in lev] for row in complete], dtype=float)
+N = counts.shape[0]
+pairs = N * m * (m - 1)
+pj = counts.sum(axis=0) / (N * m)
+po = float(np.mean(((counts ** 2).sum(axis=1) - m) / (m * (m - 1))))
+pe = float(np.sum(pj ** 2))
+kappa = (po - pe) / (1 - pe)
+pq = float(np.sum(pj * (1 - pj)))
+se0 = math.sqrt(2 * (pq ** 2 - float(np.sum(pj * (1 - pj) * (1 - 2 * pj)))) / (pq ** 2 * pairs))
+zc = float(stats.norm.ppf(0.5 + CONF / 2))
+z = kappa / se0
+kj = 1 - (counts * (m - counts)).sum(axis=0) / (pairs * pj * (1 - pj))
+sej = math.sqrt(2 / pairs)
+zj = kj / sej
+results.update(po=po, pe=pe, kappa=kappa, ci_lo=kappa - zc * se0, ci_hi=kappa + zc * se0,
+               se0=se0, z=z, p=float(2 * stats.norm.sf(abs(z))), n=float(N),
+               left_out=float(left_out), raters=float(m), k=float(len(lev)), sej=sej)
+for c, a, b, zz in zip(lev, pj, kj, zj):
+    results['pj.' + c] = float(a)
+    results['kj.' + c] = float(b)
+    results['zj.' + c] = float(zz)
+    results['p.' + c] = float(2 * stats.norm.sf(abs(zz)))
+print(results)";
+
+/// Exports Fleiss' kappa, overall and for each category, to CSV + Python.
+pub(crate) fn export_fleiss_kappa(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
+    let t = ctx.table();
+    let raters = rater_variables(t, &ctx.input.datasets);
+    if raters.len() < 2 {
+        return Err(PyExportError::Data(
+            "Fleiss' kappa needs at least two variables (one column per rater).".into(),
+        ));
+    }
+    let titles: Vec<String> = raters.iter().map(|&d| t.datasets[d].title.clone()).collect();
+    // The ratings as text (row labels excepted), one line per subject with at least one
+    // rating.
+    let mut csv = Csv::new(ctx.opts.decimal_comma);
+    csv.header(&unique_names(&titles));
+    for r in 0..t.used_rows() {
+        let ratings: Vec<Option<String>> = raters.iter().map(|&d| t.category(d, r)).collect();
+        if ratings.iter().all(Option::is_none) {
+            continue;
+        }
+        let fields: Vec<CsvField<'_>> = ratings
+            .iter()
+            .map(|c| c.as_deref().map_or(CsvField::Num(None), CsvField::Text))
+            .collect();
+        csv.row(&fields);
+    }
+    let data = csv.finish();
+    let mut s = ctx.script("Kappa de Fleiss", "Fleiss' kappa");
+    s.section("Les notes des évaluateurs", "The ratings of the raters");
+    s.note(
+        "Une colonne par évaluateur, une ligne par sujet ; chaque note est lue comme du \
+         texte : c'est une catégorie. Une case vide est une note manquante.",
+        "One column per rater, one row per subject; each rating is read as text: it is a \
+         category. An empty field is a missing rating.",
+    );
+    s.section("Kappa de Fleiss", "Fleiss' kappa");
+    s.note(
+        "Kappa de Fleiss (1971) sur les sujets notés par tous les évaluateurs. Son erreur type \
+         sous kappa = 0 (Fleiss, Nee et Landis, 1979) sert au test z et à l'intervalle de \
+         confiance. Kappa de chaque catégorie : cette catégorie contre toutes les autres.",
+        "Fleiss' kappa (1971) of the subjects rated by every rater. Its standard error under \
+         kappa = 0 (Fleiss, Nee and Landis, 1979) gives the z test and the confidence \
+         interval. Kappa of each category: this category against all the others.",
+    );
+    s.code(&format!("CONF = {}\n{FLEISS_PY}", pynum(ctx.conf())));
+    let tab = ctx.book().rows("Kappa");
+    s.check("Observed agreement", "results['po']", num(find(tab, "Observed agreement"), 0));
+    s.check(
+        "Agreement expected by chance",
+        "results['pe']",
+        num(find(tab, "Agreement expected by chance"), 0),
+    );
+    s.check("Kappa", "results['kappa']", num(find(tab, "Kappa"), 0));
+    let label = format!("{} of kappa", variance_analysis::build::ci_label(ctx.conf()));
+    let (lo, hi) = interval(find(tab, &label), 0);
+    s.check("CI of kappa, lower limit", "results['ci_lo']", lo);
+    s.check("CI of kappa, upper limit", "results['ci_hi']", hi);
+    s.check("SE if kappa = 0", "results['se0']", num(find(tab, "Standard error if kappa = 0"), 0));
+    s.check("z", "results['z']", num(find(tab, "z"), 0));
+    s.check("P value", "results['p']", num(find(tab, "P value (two-tailed)"), 0));
+    s.check("Number of subjects", "results['n']", num(find(tab, "Number of subjects"), 0));
+    s.check(
+        "Subjects left out",
+        "results['left_out']",
+        num(find(tab, "Subjects left out (a rating is missing)"), 0),
+    );
+    s.check("Number of raters", "results['raters']", num(find(tab, "Number of raters"), 0));
+    s.check("Number of categories", "results['k']", num(find(tab, "Number of categories"), 0));
+    for row in ctx.book().rows("Each category") {
+        let name = &row.label;
+        let key = |prefix: &str| format!("results[{}]", pystr(&format!("{prefix}.{name}")));
+        s.check(format!("{name}: proportion"), key("pj"), num(Some(row), 0));
+        s.check(format!("{name}: kappa"), key("kj"), num(Some(row), 1));
+        s.check(format!("{name}: SE if kappa = 0"), "results['sej']", num(Some(row), 2));
+        s.check(format!("{name}: z"), key("zj"), num(Some(row), 3));
+        s.check(format!("{name}: P value"), key("p"), num(Some(row), 4));
+    }
     Ok(Export { script: s.finish(), data })
 }

@@ -47,6 +47,7 @@ pub fn sample_names(kind: TableKind) -> &'static [&'static str] {
             "Biomarker panel (PCA & hierarchical clustering)",
             "Oncology survival covariates (Cox proportional hazards)",
             "Adverse event counts (Poisson regression)",
+            "Four radiologists reading the same chest X-rays (Fleiss' kappa)",
         ],
         TableKind::Nested => &[
             "Nested design (2 treatments × 3 animals × 4 measurements)",
@@ -579,6 +580,7 @@ fn sample_multivariate(index: usize, nz: &mut Noise) -> Option<DataTable> {
         1 => mv_biomarker_pca(nz),
         2 => mv_cox_oncology(nz),
         3 => mv_poisson_events(nz),
+        4 => mv_radiologists(),
         _ => return None,
     })
 }
@@ -683,6 +685,49 @@ fn mv_poisson_events(nz: &mut Noise) -> DataTable {
     t
 }
 
+/// Four radiologists classify the same 20 chest X-rays into three categories (Fleiss' kappa).
+fn mv_radiologists() -> DataTable {
+    const READINGS: [[&str; 4]; 20] = [
+        ["N", "N", "N", "N"],
+        ["N", "N", "N", "N"],
+        ["N", "N", "P", "N"],
+        ["P", "P", "P", "P"],
+        ["P", "O", "P", "P"],
+        ["P", "P", "N", "P"],
+        ["O", "O", "O", "O"],
+        ["O", "O", "O", "P"],
+        ["N", "P", "N", "P"],
+        ["N", "N", "N", "N"],
+        ["P", "P", "P", "P"],
+        ["O", "N", "O", "P"],
+        ["N", "N", "N", "O"],
+        ["P", "O", "O", "P"],
+        ["N", "N", "N", "N"],
+        ["P", "P", "P", "P"],
+        ["O", "O", "N", "O"],
+        ["N", "P", "N", "N"],
+        ["P", "P", "O", "P"],
+        ["O", "N", "N", "O"],
+    ];
+    let mut t = DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 4, 20);
+    for d in 0..4 {
+        t.datasets[d].title = format!("Radiologist {}", d + 1);
+        t.datasets[d].levels = vec!["Normal".into(), "Pneumonia".into(), "Other finding".into()];
+    }
+    for (r, row) in READINGS.iter().enumerate() {
+        t.row_titles[r] = format!("X-ray {}", r + 1);
+        for (d, code) in row.iter().enumerate() {
+            let category = match *code {
+                "N" => "Normal",
+                "P" => "Pneumonia",
+                _ => "Other finding",
+            };
+            t.set_text(GridCol::Y(d, 0), r, category);
+        }
+    }
+    t
+}
+
 /// Builds an unrounded Nested sample table for `index`.
 fn sample_nested(index: usize, nz: &mut Noise) -> Option<DataTable> {
     Some(match index {
@@ -746,6 +791,6 @@ mod tests {
             }
             assert!(sample(kind, sample_names(kind).len()).is_none());
         }
-        assert_eq!(total, 33);
+        assert_eq!(total, 34);
     }
 }

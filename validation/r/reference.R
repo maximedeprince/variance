@@ -1587,6 +1587,44 @@ ref_kappa <- function(case) {
   v
 }
 
+# Fleiss' kappa of the subjects rated by every rater (one variable per rater, each distinct
+# rating a category): kappa and z from irr::kappam.fleiss, interval and standard error from
+# DescTools::KappaM (standard error under kappa = 0, as in Variance). The kappa of a category
+# is Fleiss' kappa of the ratings reduced to "this category" / "another one" (irr again).
+ref_fleiss_kappa <- function(case) {
+  p <- case$params; conf <- conf_of(p); zc <- qnorm(0.5 + conf / 2)
+  x <- do.call(cbind, lapply(case$table$vars, function(v) {
+    if (length(v$labels)) as.character(unlist(lapply(v$labels, function(l) if (is.null(l)) NA else l)))
+    else as.character(col_values(v$values))
+  }))
+  m <- ncol(x)
+  if (m < 2) stop("Fleiss' kappa needs at least two raters")
+  rated <- rowSums(!is.na(x))
+  complete <- x[rated == m, , drop = FALSE]
+  if (nrow(complete) == 0) stop("no subject is rated by every rater")
+  lev <- sort(unique(as.vector(complete)))
+  if (length(lev) < 2) stop("every rating falls in the same category: kappa is not defined")
+  counts <- matrix(sapply(lev, function(l) rowSums(complete == l)), ncol = length(lev))
+  N <- nrow(complete); pj <- colSums(counts) / (N * m)
+  k <- irr::kappam.fleiss(complete)
+  d <- DescTools::KappaM(complete, method = "Fleiss", conf.level = conf)
+  z <- unname(k$statistic)
+  v <- list(po = mean((rowSums(counts^2) - m) / (m * (m - 1))), pe = sum(pj^2),
+            kappa = k$value, ci_lo = d[["lwr.ci"]], ci_hi = d[["upr.ci"]],
+            se0 = (d[["upr.ci"]] - d[["lwr.ci"]]) / (2 * zc), z = z, p = 2 * pnorm(-abs(z)),
+            n = N, left_out = sum(rated > 0 & rated < m), raters = m, k = length(lev))
+  for (j in seq_along(lev)) {
+    kj <- irr::kappam.fleiss(ifelse(complete == lev[j], "yes", "no"))
+    zj <- unname(kj$statistic)
+    v[[paste0("pj.", lev[j])]] <- pj[j]
+    v[[paste0("kj.", lev[j])]] <- kj$value
+    v[[paste0("sej.", lev[j])]] <- sqrt(2 / (N * m * (m - 1)))
+    v[[paste0("zj.", lev[j])]] <- zj
+    v[[paste0("p.", lev[j])]] <- 2 * pnorm(-abs(zj))
+  }
+  v
+}
+
 # ------------------------------------------------------------------------------- Deming regression
 
 # Documented slope b = [d + sqrt(d^2 + 4 lambda sxy^2)] / (2 sxy), d = syy - lambda sxx, in
@@ -4248,7 +4286,7 @@ ref_monte_carlo <- function(case) {
 REF <- list(descriptive = ref_descriptive, ttest = ref_ttest, one_sample = ref_one_sample,
             anova1 = ref_anova1, anova2 = ref_anova2, correlation = ref_correlation,
             linear = ref_linear, contingency = ref_contingency, survival = ref_survival,
-            normality = ref_normality, mcnemar = ref_mcnemar, kappa = ref_kappa, bland_altman = ref_bland_altman,
+            normality = ref_normality, mcnemar = ref_mcnemar, kappa = ref_kappa, fleiss_kappa = ref_fleiss_kappa, bland_altman = ref_bland_altman,
             deming = ref_deming, roc = ref_roc, logistic_simple = ref_logistic_simple,
             cox = ref_cox, multiple_logistic = ref_multiple_logistic,
             pca = ref_pca, nonlin = ref_nonlin, nested_t = ref_nested, nested_anova = ref_nested,

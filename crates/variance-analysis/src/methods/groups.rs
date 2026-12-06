@@ -573,6 +573,15 @@ impl Writer<'_> {
         )
     }
 
+    /// Fleiss' kappa.
+    pub(super) fn fleiss_kappa() -> String {
+        "Agreement between the raters beyond chance was measured with Fleiss' kappa (Fleiss, \
+         1971), overall and for each category, using the subjects rated by every rater. Its \
+         standard error under the hypothesis of no agreement beyond chance (Fleiss, Nee and \
+         Landis, 1979) gave the z tests and the confidence interval of kappa."
+            .into()
+    }
+
     /// Bland-Altman analysis of agreement.
     pub(super) fn bland_altman(&self) -> String {
         let measure = match self.str("calc") {

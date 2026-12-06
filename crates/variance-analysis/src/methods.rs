@@ -173,6 +173,7 @@ impl<'a> Writer<'a> {
             "contingency" => self.contingency(),
             "mcnemar" => vec![self.mcnemar()],
             "kappa" => vec![self.kappa()],
+            "fleiss_kappa" => vec![Self::fleiss_kappa()],
             "bland_altman" => vec![self.bland_altman()],
             "roc" => vec![self.roc()],
             "survival" => self.survival(),

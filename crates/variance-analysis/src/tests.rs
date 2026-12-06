@@ -692,6 +692,94 @@ fn kappa_of_two_raters_matches_r_and_refuses_a_table_that_is_not_square() {
 }
 
 #[test]
+fn fleiss_kappa_of_several_raters_matches_r_and_leaves_out_incomplete_subjects() {
+    // Fleiss (1971): 30 patients, each diagnosed by 6 psychiatrists (R: irr::kappam.fleiss,
+    // DescTools::KappaM). Counts of the diagnoses of each patient, in the order of `names`.
+    let counts: [[usize; 5]; 30] = [
+        [0, 0, 0, 6, 0],
+        [0, 3, 0, 0, 3],
+        [0, 1, 4, 0, 1],
+        [0, 0, 0, 0, 6],
+        [0, 3, 0, 3, 0],
+        [2, 0, 4, 0, 0],
+        [0, 0, 4, 0, 2],
+        [2, 0, 3, 1, 0],
+        [2, 0, 0, 4, 0],
+        [0, 0, 0, 0, 6],
+        [1, 0, 0, 5, 0],
+        [1, 1, 0, 4, 0],
+        [0, 3, 3, 0, 0],
+        [1, 0, 0, 5, 0],
+        [0, 2, 0, 3, 1],
+        [0, 0, 5, 0, 1],
+        [3, 0, 0, 1, 2],
+        [5, 1, 0, 0, 0],
+        [0, 2, 0, 4, 0],
+        [1, 0, 2, 0, 3],
+        [0, 0, 0, 0, 6],
+        [0, 1, 0, 5, 0],
+        [0, 2, 0, 1, 3],
+        [2, 0, 0, 4, 0],
+        [1, 0, 0, 4, 1],
+        [0, 5, 0, 1, 0],
+        [4, 0, 0, 0, 2],
+        [0, 2, 0, 4, 0],
+        [1, 0, 5, 0, 0],
+        [0, 0, 0, 0, 6],
+    ];
+    let names = ["Depression", "Personality disorder", "Schizophrenia", "Neurosis", "Other"];
+    let mut t = DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 0, 31);
+    // A column of identifiers (type Label) is not a rater.
+    t.push_dataset("Patient");
+    t.datasets[0].var_type = variance_core::table::VariableType::Label;
+    for j in 0..6 {
+        t.push_dataset(&format!("Psychiatrist {}", j + 1));
+    }
+    for (r, row) in counts.iter().enumerate() {
+        t.set_text(GridCol::Y(0, 0), r, &format!("P{}", r + 1));
+        let ratings = row.iter().zip(names).flat_map(|(&c, name)| std::iter::repeat_n(name, c));
+        for (j, name) in ratings.enumerate() {
+            t.set_text(GridCol::Y(j + 1, 0), r, name);
+        }
+    }
+    // A 31st patient seen by five psychiatrists only is left out.
+    t.set_text(GridCol::Y(0, 0), 30, "P31");
+    for j in 0..5 {
+        t.set_text(GridCol::Y(j + 1, 0), 30, "Other");
+    }
+    let book = run_id("fleiss_kappa", &t, ParamSet::new());
+    assert!((value(&book, 0, "Kappa", 0) - 0.430_244_520_060_141).abs() < 1e-12);
+    assert!((value(&book, 0, "z", 0) - 17.651_830_582_991_4).abs() < 1e-10);
+    match book.lookup(0, "95% CI of kappa", 0) {
+        Some(ResultValue::Interval(a, b)) => {
+            assert!((a - 0.382_472_490_983_670).abs() < 1e-12, "{a}");
+            assert!((b - 0.478_016_549_136_611).abs() < 1e-12, "{b}");
+        }
+        other => panic!("{other:?}"),
+    }
+    assert_eq!(value(&book, 0, "Number of subjects", 0), 30.0);
+    assert_eq!(value(&book, 0, "Subjects left out (a rating is missing)", 0), 1.0);
+    assert_eq!(value(&book, 0, "Number of raters", 0), 6.0);
+    assert_eq!(value(&book, 0, "Number of categories", 0), 5.0);
+    assert!((value(&book, 1, "Schizophrenia", 1) - 0.52).abs() < 1e-12);
+    assert!((value(&book, 1, "Neurosis", 0) - 0.305_555_555_555_556).abs() < 1e-12);
+    assert!(book.tabs.iter().any(|t| t.name == "Narrative results"));
+    // Numbers as categories, sorted numerically.
+    let mut g = DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 0, 3);
+    for j in 0..3 {
+        g.push_dataset(&format!("Reader {}", j + 1));
+    }
+    for (r, row) in [[10.0, 10.0, 9.0], [2.0, 2.0, 2.0], [9.0, 10.0, 10.0]].iter().enumerate() {
+        for (j, v) in row.iter().enumerate() {
+            g.set_number(GridCol::Y(j, 0), r, *v);
+        }
+    }
+    let book = run_id("fleiss_kappa", &g, ParamSet::new());
+    let order: Vec<&str> = book.tabs[1].rows.iter().map(|r| r.label.as_str()).collect();
+    assert_eq!(order, ["2", "9", "10"]);
+}
+
+#[test]
 fn bland_altman_gives_the_intervals_of_the_bias_and_limits() {
     // Bland and Altman (1986): peak expiratory flow, Wright (A) and Mini Wright (B).
     let wright = [

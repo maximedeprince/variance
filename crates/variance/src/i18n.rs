@@ -2031,6 +2031,7 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ("Contingency Table Tests", "Tests sur une table de contingence"),
     ("McNemar's Test (Paired Proportions)", "Test de McNemar (proportions appariées)"),
     ("Cohen's Kappa (Two Raters)", "Kappa de Cohen (deux évaluateurs)"),
+    ("Fleiss' Kappa (Several Raters)", "Kappa de Fleiss (plusieurs évaluateurs)"),
     ("Bland-Altman Agreement", "Concordance de Bland-Altman"),
     ("ROC Curve", "Courbe ROC"),
     ("Survival Curves (Kaplan-Meier)", "Courbes de survie (Kaplan-Meier)"),
@@ -3102,6 +3103,10 @@ const ANALYSES_FR: &[(&str, &str)] = &[
         "Accord entre deux évaluateurs au-delà du hasard : table carrée, lignes = premier évaluateur, colonnes = second évaluateur ; kappa pondéré pour des catégories ordonnées.",
     ),
     (
+        "Agreement between several raters beyond chance: one variable per rater, one row per subject, categories as text or numbers; kappa of each category.",
+        "Accord entre plusieurs évaluateurs au-delà du hasard : une variable par évaluateur, une ligne par sujet, catégories en texte ou en nombres ; kappa de chaque catégorie.",
+    ),
+    (
         "Receiver operating characteristic curve of a diagnostic test.",
         "Courbe ROC (fonction d’efficacité du récepteur) d’un test diagnostique.",
     ),
@@ -4061,6 +4066,10 @@ const TEMPLATES_AND_LABELS_FR: &[(&str, &str)] = &[
     (
         "Two raters grading the same biopsies (kappa)",
         "Deux évaluateurs notant les mêmes biopsies (kappa)",
+    ),
+    (
+        "Four radiologists reading the same chest X-rays (Fleiss' kappa)",
+        "Quatre radiologues lisant les mêmes radiographies thoraciques (kappa de Fleiss)",
     ),
     ("Survival of two groups", "Survie de deux groupes"),
     (

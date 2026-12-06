@@ -1,6 +1,6 @@
-//! Case generators for agreement between raters: Cohen's kappa.
+//! Case generators for agreement between raters: Cohen's and Fleiss' kappas.
 
-use crate::case::TableSpec;
+use crate::case::{MvVar, TableSpec};
 use crate::generator::{Built, Draw, Factor, f_num, f_str, params};
 use crate::rng::Rng;
 
@@ -71,5 +71,94 @@ pub(super) fn kappa_build(rng: &mut Rng, d: &Draw) -> Built {
             ("confidence", d.f("confidence").into()),
         ]),
         variant: format!("{k}×{k}, {weights}"),
+    }
+}
+
+// ------------------------------------------------------------------ Fleiss' kappa
+
+/// Factors for Fleiss' kappa cases.
+pub(super) fn fleiss_factors() -> Vec<Factor> {
+    vec![
+        f_str(
+            "shape",
+            &[
+                "good", "fair", "chance", "missing", "numbers", "skewed", "small", "large", "many",
+                "single",
+            ],
+        ),
+        f_num("raters", &[2.0, 3.0, 4.0, 6.0]),
+        f_num("categories", &[2.0, 3.0, 4.0, 5.0]),
+        f_num("confidence", &[95.0, 90.0, 99.0]),
+    ]
+}
+
+/// Builds a multiple-variables table of ratings, one variable per rater: each subject has a
+/// true category, which each rater gives or replaces by a random one. Categories are labels,
+/// or numbers for the shape `numbers`; some ratings are missing for the shape `missing`.
+pub(super) fn fleiss_build(rng: &mut Rng, d: &Draw) -> Built {
+    const LABELS: [&str; 5] = ["Absent", "Mild", "Moderate", "Severe", "Critical"];
+    let shape = d.shape.as_str();
+    let k = d.f("categories") as usize;
+    let m = if shape == "many" { rng.range(8, 20) } else { d.f("raters") as usize };
+    let n = match shape {
+        "small" => rng.range(2, 8),
+        "large" => rng.range(300, 1500),
+        _ => rng.range(15, 120),
+    };
+    let accuracy = match shape {
+        "good" => 0.75 + rng.uniform() * 0.2,
+        "chance" => 0.0,
+        _ => 0.3 + rng.uniform() * 0.4,
+    };
+    let mut ratings = vec![vec![None; n]; m];
+    for i in 0..n {
+        let truth = match shape {
+            "skewed" => {
+                if rng.chance(0.8) {
+                    0
+                } else {
+                    rng.range(0, k - 1)
+                }
+            }
+            "single" => k / 2,
+            _ => rng.range(0, k - 1),
+        };
+        for rater in &mut ratings {
+            let c =
+                if shape == "single" || rng.chance(accuracy) { truth } else { rng.range(0, k - 1) };
+            rater[i] = (shape != "missing" || !rng.chance(0.08)).then_some(c);
+        }
+    }
+    // Grades 1, 2, … or steps of 0.5 for numbers.
+    let step = if rng.chance(0.5) { 1.0 } else { 0.5 };
+    let vars = ratings
+        .into_iter()
+        .enumerate()
+        .map(|(j, r)| {
+            let name = format!("Rater {}", j + 1);
+            if shape == "numbers" {
+                MvVar {
+                    name,
+                    values: r.iter().map(|c| c.map(|c| (c + 1) as f64 * step)).collect(),
+                    labels: Vec::new(),
+                    levels: Vec::new(),
+                }
+            } else {
+                MvVar {
+                    name,
+                    values: Vec::new(),
+                    labels: r.iter().map(|c| c.map(|c| LABELS[c].to_string())).collect(),
+                    levels: LABELS[..k].iter().map(|l| (*l).to_string()).collect(),
+                }
+            }
+        })
+        .collect();
+    Built {
+        table: TableSpec::Mv { vars },
+        params: params(vec![("confidence", d.f("confidence").into())]),
+        variant: format!(
+            "{} raters × {k} categories",
+            if m > 6 { "8 to 20".to_string() } else { m.to_string() }
+        ),
     }
 }

@@ -109,6 +109,7 @@ pub const COVERED: &[&str] = &[
     "contingency",
     "mcnemar",
     "kappa",
+    "fleiss_kappa",
     "survival",
     "roc",
     "bland_altman",

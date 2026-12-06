@@ -1,6 +1,6 @@
 //! Group comparisons: t tests, one-sample tests, one-, two- and three-way ANOVA,
 //! multiple t tests, nested designs, contingency tables, agreement between raters and between
-//! methods (kappa, Bland-Altman) and ROC curves.
+//! methods (Cohen's and Fleiss' kappas, Bland-Altman) and ROC curves.
 
 use crate::build::{int, num, p, stars, txt, xy_table};
 use crate::input::Group;
@@ -17,6 +17,7 @@ mod anova3;
 mod bland_altman;
 mod comparisons;
 mod contingency;
+mod fleiss;
 mod kappa;
 mod multiple_t;
 mod nested;
@@ -30,6 +31,7 @@ use anova3::{anova3_params, run_anova3};
 use bland_altman::{bland_params, run_bland_altman};
 use comparisons::{mc_params, mc_tab, mc_test, padjust_of};
 use contingency::{contingency_params, mcnemar_params, run_contingency, run_mcnemar};
+use fleiss::{fleiss_params, run_fleiss};
 use kappa::{kappa_params, run_kappa};
 use multiple_t::{multiple_t_params, run_multiple_t};
 use nested::{nested_params, run_nested};
@@ -149,6 +151,16 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
             description: "Agreement between two raters beyond chance: square table, rows = first rater, columns = second rater; weighted kappa for ordered categories.",
             params: kappa_params,
             run: run_kappa,
+            graph: GraphHint::None,
+        },
+        AnalysisDef {
+            id: "fleiss_kappa",
+            name: "Fleiss' Kappa (Several Raters)",
+            family: Family::GroupComparison,
+            tables: &[TableKind::MultipleVariables],
+            description: "Agreement between several raters beyond chance: one variable per rater, one row per subject, categories as text or numbers; kappa of each category.",
+            params: fleiss_params,
+            run: run_fleiss,
             graph: GraphHint::None,
         },
         AnalysisDef {

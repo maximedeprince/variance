@@ -244,6 +244,12 @@ pub fn is_categorical(t: &DataTable, ds: usize) -> bool {
     t.variable_type(ds) == VariableType::Categorical
 }
 
+/// Variables of a multiple-variables table that hold ratings, one per rater: the selected
+/// data sets except row labels (variables of type Label).
+pub fn rater_variables(t: &DataTable, datasets: &[usize]) -> Vec<usize> {
+    datasets.iter().copied().filter(|&d| t.variable_type(d) != VariableType::Label).collect()
+}
+
 /// Rows of a multiple-variables table that are complete for the given variables.
 pub fn mv_complete_rows(t: &DataTable, vars: &[usize]) -> Vec<usize> {
     let used = t.used_rows();

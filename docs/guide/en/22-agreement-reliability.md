@@ -4,7 +4,8 @@ When a diagnosis, a grade or a score depends on the judgment of a person, the sa
 can receive different ratings from different raters, or from the same rater on two
 occasions. This chapter presents the analyses that measure how far raters agree beyond
 what chance alone would give: **Cohen's Kappa (Two Raters)** for two raters who classify
-subjects into categories. The agreement between two quantitative measurement methods
+subjects into categories, and **Fleiss' Kappa (Several Raters)** when each subject is
+classified by more raters. The agreement between two quantitative measurement methods
 (Bland-Altman analysis) is covered in chapter 19; the comparison of two paired proportions
 (McNemar's test), in chapter 15. General notions (confidence interval, P value) are covered
 in chapter 10. The examples use the sample data of the Start window; the values quoted were
@@ -39,7 +40,8 @@ between categories, quadratic weights in proportion to its square.
   Bland-Altman analysis for two methods (chapter 19).
 - Not to compare the proportions of positives given by the two raters (do they declare as
   many subjects positive?): that is McNemar's test (chapter 15).
-- Not for more than two raters: Cohen's kappa compares one pair of raters at a time.
+- Not for more than two raters: Cohen's kappa compares one pair of raters at a time; use
+  **Fleiss' Kappa (Several Raters)**, below.
 
 ### Assumptions and checks
 
@@ -201,6 +203,198 @@ same grade to 89 biopsies (74.2%, versus 25.3% expected by chance); Cohen's kapp
 - **Entering one row per subject**: the table counts subjects by pair of ratings; ratings
   recorded subject by subject must be counted first.
 
+---
+
+## Fleiss' Kappa (Several Raters)
+
+Four radiologists read the same chest X-rays, six psychiatrists diagnose the same patients,
+a panel of examiners classifies the same lesions. **Fleiss' kappa** extends the idea of
+Cohen's kappa to any number of raters: for each subject, it counts the pairs of ratings that
+agree, averages this proportion over the subjects (observed agreement P̄) and compares it
+with the agreement P̄e expected by chance from the overall frequency of each category.
+κ = 1 for perfect agreement, κ = 0 for an agreement no better than chance. The raters do not
+need to be the same people for every subject: only the number of ratings in each category
+matters, provided that every subject is rated the same number of times (Fleiss, 1971).
+
+A **kappa for each category** (this category against all the others) shows on which
+categories the raters agree and on which they hesitate.
+
+### When to use it
+
+- Two raters or more assign each subject to **one of the same categories**, which are
+  nominal (diagnosis, type of lesion); each subject is rated by the same number of raters.
+- Not when the order of the categories matters (grades, a severity scale): Fleiss' kappa
+  counts a disagreement of one grade like a disagreement of three. With two raters, use the
+  weighted Cohen's kappa; for scores, the intraclass correlation.
+- Not for measurements on a continuous scale (chapter 19 for two methods).
+- With two raters who rate every subject, Cohen's kappa is usually preferred: Fleiss' kappa
+  of two raters is Scott's pi (Scott, 1955), which pools the frequencies of the two raters
+  instead of using those of each.
+
+### Assumptions and checks
+
+- **Each subject is rated by the same number of raters**, independently: a rater who knows
+  the others' ratings inflates the agreement.
+- **Independent subjects**: one row per subject.
+- **The same categories for all raters**, mutually exclusive and covering every case. The
+  spelling counts: "Normal" and "normal" are two different categories.
+- **Kappa depends on the frequencies of the categories**, as Cohen's kappa does: a very
+  frequent category raises the agreement expected by chance and lowers kappa.
+- **Large-sample standard errors**, computed under κ = 0 (Fleiss, Nee and Landis, 1979). They
+  are right for the test of κ = 0; Variance also uses them for the confidence interval, which
+  is therefore only approximate when kappa is far from 0.
+
+### Step by step in Variance
+
+1. Create a **Multivariable** table: one row per subject, one variable (column) per rater.
+   Each cell holds the category given by this rater, as text (Normal, Pneumonia…) or as a
+   number (a grade); each distinct value is a category. A column of subject identifiers must
+   have the type Label (chapter 03): it is then ignored.
+2. Choose **Analysis › Compare Groups › Fleiss' Kappa (Several Raters)**.
+3. **Options** tab: "Confidence level (%)" (95 by default), level of the confidence interval
+   of kappa; "Significant digits" and "P value format".
+4. **Data sets** tab: tick the variables of the raters (all by default), then **OK**. A subject
+   with a missing rating is left out and counted in "Subjects left out (a rating is
+   missing)". With fewer than two raters, or when every rating falls in the same category,
+   the analysis stops with a message.
+
+The categories are listed in the order of the levels of the variables (chapter 03), or in
+numerical order when they are all numbers.
+
+### How it is calculated
+
+For N subjects, each rated m times, and k categories (nij raters put subject i in category
+j), Variance uses the formulas of Fleiss (1971) and, for the standard errors, of Fleiss, Nee
+and Landis (1979):
+
+```
+agreement of subject i          Pi = (Σj nij² − m) / [m (m − 1)]
+observed agreement              P̄ = (1 / N) Σ Pi
+proportion of category j        pj = Σi nij / (N m) ;   qj = 1 − pj
+agreement expected by chance    P̄e = Σ pj²
+kappa                           κ = (P̄ − P̄e) / (1 − P̄e)
+
+SE if κ = 0      SE0 = √{ 2 [ (Σ pj qj)² − Σ pj qj (qj − pj) ] / [ (Σ pj qj)² N m (m − 1) ] }
+test             z = κ / SE0, two-tailed P from the normal distribution
+interval         κ ± z · SE0      (z = 1.96 for 95%)
+
+kappa of category j      κj = 1 − Σi nij (m − nij) / [N m (m − 1) pj qj]
+its SE if κj = 0         SEj = √{ 2 / [N m (m − 1)] } ;   zj = κj / SEj
+```
+
+Pi is the proportion of agreeing pairs among the m (m − 1) ordered pairs of ratings of
+subject i. The kappa of a category is Fleiss' kappa of the ratings reduced to two
+categories, this one and all the others. The "Strength of agreement" row uses the scale of
+Landis and Koch (1977) described for Cohen's kappa.
+
+### Reading the results
+
+- "Kappa" tab ("Value" column): "Input table";
+  - "Agreement": "Observed agreement" P̄, "Agreement expected by chance" P̄e, "Kappa", "95% CI
+    of kappa" (the percentage follows the confidence level) and "Strength of agreement
+    (Landis and Koch, 1977)";
+  - "Test of kappa = 0": "Standard error if kappa = 0", "z", "P value (two-tailed)",
+    "Significance code";
+  - "Sample size": "Number of subjects" (rated by every rater), "Subjects left out (a rating
+    is missing)", "Number of raters" and "Number of categories".
+- "Each category" tab: one row per category, with "Proportion of ratings" pj, "Kappa" κj,
+  "Standard error if kappa = 0", "z", "P value (two-tailed)" and "Significance code".
+- "Narrative results" tab: the agreement observed and expected, kappa with its interval, the
+  conclusion of the test, and the categories on which the raters agree best and least.
+
+### Worked example
+
+Sample "Four radiologists reading the same chest X-rays (Fleiss' kappa)" of the
+**Multivariable** table: four radiologists classified the same 20 chest X-rays as Normal,
+Pneumonia or Other finding. The table begins as follows:
+
+```
+           Radiologist 1   Radiologist 2   Radiologist 3   Radiologist 4
+X-ray 1    Normal          Normal          Normal          Normal
+X-ray 2    Normal          Normal          Normal          Normal
+X-ray 3    Normal          Normal          Pneumonia       Normal
+X-ray 4    Pneumonia       Pneumonia       Pneumonia       Pneumonia
+X-ray 5    Pneumonia       Other finding   Pneumonia       Pneumonia
+…
+```
+
+With the default options, Variance displays:
+
+```
+Kappa                                           Value
+Observed agreement                              0.6583
+Agreement expected by chance                    0.3478
+Kappa                                           0.4761
+95% CI of kappa                                 0.3478 to 0.6044
+Strength of agreement (Landis and Koch, 1977)   Moderate
+Standard error if kappa = 0                     0.06546
+z                                               7.273
+P value (two-tailed)                            <0.0001
+Number of subjects                              20
+Subjects left out (a rating is missing)         0
+Number of raters                                4
+Number of categories                            3
+
+Each category    Proportion of ratings   Kappa    Standard error if kappa = 0   z       P value (two-tailed)
+Normal           0.4                     0.5486   0.09129                       6.01    <0.0001
+Pneumonia        0.3625                  0.4771   0.09129                       5.227   <0.0001
+Other finding    0.2375                  0.3788   0.09129                       4.149   <0.0001
+```
+
+**By hand.** Number of radiologists who chose each category (N = Normal, P = Pneumonia,
+O = Other finding), and agreement Pi = (Σ nij² − 4) / 12 of each X-ray:
+
+```
+X-ray   N  P  O   Pi         X-ray   N  P  O   Pi
+  1     4  0  0   1            11    0  4  0   1
+  2     4  0  0   1            12    1  1  2   0.1667
+  3     3  1  0   0.5          13    3  0  1   0.5
+  4     0  4  0   1            14    0  2  2   0.3333
+  5     0  3  1   0.5          15    4  0  0   1
+  6     1  3  0   0.5          16    0  4  0   1
+  7     0  0  4   1            17    1  0  3   0.5
+  8     0  1  3   0.5          18    3  1  0   0.5
+  9     2  2  0   0.3333       19    0  3  1   0.5
+ 10     4  0  0   1            20    2  0  2   0.3333
+Total: N 32, P 29, O 19 (80 ratings)
+```
+
+```
+P̄  = (8 × 1 + 8 × 0.5 + 3 × 0.3333 + 0.1667) / 20 = 13.1667 / 20 = 0.6583
+pj = 32 / 80 = 0.4 ;   29 / 80 = 0.3625 ;   19 / 80 = 0.2375
+P̄e = 0.4² + 0.3625² + 0.2375² = 0.16 + 0.1314 + 0.0564 = 0.3478
+κ  = (0.6583 − 0.3478) / (1 − 0.3478) = 0.3105 / 0.6522 = 0.4761
+κ(Normal) = 1 − Σ nij (4 − nij) / (20 × 4 × 3 × 0.4 × 0.6) = 1 − 26 / 57.6 = 0.5486
+```
+
+**Interpretation.** Two readings of the same X-ray by two different radiologists agree 66%
+of the time, where 35% would be expected by chance: kappa = 0.48, a moderate agreement,
+estimated between 0.35 and 0.60. The radiologists agree best on normal X-rays (κ = 0.55)
+and least on "Other finding" (κ = 0.38), a vaguer category: defining it more precisely would
+be the first step to improve the agreement.
+
+### Reporting
+
+"Four radiologists independently classified 20 chest X-rays as normal, pneumonia or other
+finding. Fleiss' kappa was 0.48 (95% CI 0.35 to 0.60; z = 7.27, P < 0.0001); the kappa of
+each category ranged from 0.38 (other finding) to 0.55 (normal)."
+
+### Common pitfalls
+
+- **Taking Fleiss' kappa for Cohen's kappa with more raters**: it pools the frequencies of
+  all the raters, so it does not show that one rater uses a category more often than the
+  others; with two raters, it is Scott's pi, not Cohen's kappa.
+- **Using it for ordered categories** when the size of the disagreements matters: every
+  disagreement counts the same.
+- **Leaving a column of identifiers among the raters**: give it the type Label, or untick it
+  in the **Data sets** tab, otherwise it is counted as a rater.
+- **Spelling the same category in several ways** ("Normal", "normal ", "N"): each spelling
+  becomes a category of its own.
+- **Ignoring the subjects left out**: if the missing ratings concern the difficult subjects,
+  kappa is overestimated.
+- **Reading the interval as exact when kappa is high**: its standard error is computed under
+  κ = 0.
+
 ## References
 
 Books:
@@ -220,6 +414,12 @@ Articles:
 - Fleiss JL, Cohen J. The equivalence of weighted kappa and the intraclass correlation
   coefficient as measures of reliability. *Educational and Psychological Measurement*
   1973;33:613-619.
+- Fleiss JL. Measuring nominal scale agreement among many raters. *Psychological Bulletin*
+  1971;76:378-382.
+- Fleiss JL, Nee JCM, Landis JR. Large sample variance of kappa in the case of different sets
+  of raters. *Psychological Bulletin* 1979;86:974-977.
+- Scott WA. Reliability of content analysis: the case of nominal scale coding. *Public
+  Opinion Quarterly* 1955;19:321-325.
 - Cicchetti DV, Allison T. A new procedure for assessing reliability of scoring EEG sleep
   recordings. *American Journal of EEG Technology* 1971;11:101-110.
 - Landis JR, Koch GG. The measurement of observer agreement for categorical data.
