@@ -164,30 +164,76 @@ pub fn reg_inc_beta_xy(a: f64, b: f64, x: f64, y: f64) -> f64 {
     }
 }
 
-/// Inverse of the regularized incomplete beta function: finds x with `I_x(a, b) = p`.
-pub fn inv_reg_inc_beta(a: f64, b: f64, p: f64) -> f64 {
-    if p <= 0.0 {
-        return 0.0;
+/// Solves `I_x(a, b) = p` on `(0, 0.5]`, returning `0.0` when the root underflows `f64`.
+fn inv_reg_inc_beta_lower(a: f64, b: f64, p: f64) -> f64 {
+    let mut hi = 0.5_f64;
+    let mut lo = 0.25_f64;
+    // Square the lower bound to span the full exponent range in at most ten steps.
+    while lo > 0.0 && reg_inc_beta(a, b, lo) >= p {
+        hi = lo;
+        lo *= lo;
     }
-    if p >= 1.0 {
-        return 1.0;
-    }
-    // Bisection on [0, 1] refined by a few Newton steps.
-    let (mut lo, mut hi) = (0.0_f64, 1.0_f64);
-    let mut x = 0.5;
-    for _ in 0..200 {
-        x = 0.5 * (lo + hi);
-        let f = reg_inc_beta(a, b, x);
-        if f < p {
-            lo = x;
-        } else {
-            hi = x;
+    if lo == 0.0 {
+        let min_pos = f64::from_bits(1);
+        if reg_inc_beta(a, b, min_pos) >= p {
+            return 0.0;
         }
-        if hi - lo < 1e-15 * x.max(1e-300) {
+        lo = min_pos;
+    }
+    // Narrow geometrically until lo and hi share an exponent, then finish with linear bisection
+    // so the final mantissa bits are not lost to log/exp rounding.
+    while hi > 2.0 * lo {
+        let mid = (0.5 * (lo.ln() + hi.ln())).exp();
+        if mid <= lo || mid >= hi {
             break;
         }
+        if reg_inc_beta(a, b, mid) < p {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
     }
-    x
+    for _ in 0..64 {
+        let mid = 0.5 * (lo + hi);
+        if mid <= lo || mid >= hi {
+            break;
+        }
+        if reg_inc_beta(a, b, mid) < p {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    0.5 * (lo + hi)
+}
+
+/// Inverse of the regularized incomplete beta function returning `(x, 1 − x)` such that
+/// `I_x(a, b) = p`, keeping full relative precision on the smaller of `x` and `1 − x`.
+pub fn inv_reg_inc_beta_xy(a: f64, b: f64, p: f64) -> (f64, f64) {
+    if a.is_nan() || b.is_nan() || p.is_nan() || a <= 0.0 || b <= 0.0 {
+        return (f64::NAN, f64::NAN);
+    }
+    if p <= 0.0 {
+        return (0.0, 1.0);
+    }
+    if p >= 1.0 {
+        return (1.0, 0.0);
+    }
+    let mid = reg_inc_beta(a, b, 0.5);
+    if p < mid {
+        let x = inv_reg_inc_beta_lower(a, b, p);
+        (x, 1.0 - x)
+    } else if p > mid {
+        let y = inv_reg_inc_beta_lower(b, a, 1.0 - p);
+        (1.0 - y, y)
+    } else {
+        (0.5, 0.5)
+    }
+}
+
+/// Inverse of the regularized incomplete beta function: finds x with `I_x(a, b) = p`.
+pub fn inv_reg_inc_beta(a: f64, b: f64, p: f64) -> f64 {
+    inv_reg_inc_beta_xy(a, b, p).0
 }
 
 /// Lower regularized incomplete gamma function P(a, x).
@@ -436,5 +482,14 @@ mod tests {
         assert!(close(reg_inc_gamma_p(1.0, 1.0), 1.0 - (-1.0f64).exp(), 1e-14));
         let x = inv_reg_inc_beta(2.5, 4.0, 0.3);
         assert!(close(reg_inc_beta(2.5, 4.0, x), 0.3, 1e-12));
+        // Extreme lower tail well below 2^-200 (Reference: R 4.6.2, qbeta).
+        let rel = |a: f64, b: f64, tol: f64| (a - b).abs() <= tol * b.abs();
+        assert!(rel(inv_reg_inc_beta(0.01, 0.5, 0.05), 3.104_697_970_612_723e-130, 1e-11));
+        assert!(rel(inv_reg_inc_beta(0.005, 0.5, 0.05), 2.468_964_400_390_087_6e-260, 1e-10));
+        // Root underflows f64 cleanly to 0 rather than stalling at 2^-200.
+        assert_eq!(inv_reg_inc_beta(0.003_635_635_201_044_854_7, 0.5, 0.05), 0.0);
+        // Complement precision when x is close to 1: 1 - 0.5^(1e-6) = -expm1(1e-6 * ln(0.5)).
+        let (_, y) = inv_reg_inc_beta_xy(1e6, 1.0, 0.5);
+        assert!(rel(y, -(1e-6 * 0.5_f64.ln()).exp_m1(), 1e-11));
     }
 }

@@ -113,6 +113,7 @@ pub(crate) fn dispatch(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
         "mcnemar" => tables::export_mcnemar(ctx),
         "kappa" => agreement::export_kappa(ctx),
         "fleiss_kappa" => agreement::export_fleiss_kappa(ctx),
+        "icc" => agreement::export_icc(ctx),
         "survival" => survival::export_survival(ctx),
         "correlation" => regression::export_correlation(ctx),
         "linear" => Ok(regression::export_linear(ctx)),

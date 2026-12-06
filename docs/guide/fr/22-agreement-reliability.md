@@ -2,15 +2,15 @@
 
 Quand un diagnostic, un grade ou un score dépend du jugement d'une personne, un même sujet
 peut recevoir des notes différentes selon l'évaluateur, ou selon le moment pour un même
-évaluateur. Ce chapitre présente les analyses qui mesurent jusqu'où des évaluateurs
-s'accordent au-delà de ce que donnerait le seul hasard : **Cohen's Kappa (Two Raters)** pour
-deux évaluateurs qui classent des sujets dans des catégories, et **Fleiss' Kappa (Several
-Raters)** quand chaque sujet est classé par davantage d'évaluateurs. L'accord entre deux
-méthodes de mesure quantitatives (analyse de Bland-Altman) est traité au chapitre 19 ; la
-comparaison de deux proportions appariées (test de McNemar), au chapitre 15. Les notions
-générales (intervalle de confiance, valeur P) sont exposées au chapitre 10. Les exemples
-utilisent les données d'exemple de la fenêtre Démarrer ; les valeurs indiquées ont été
-recalculées avec le code de Variance.
+évaluateur. Ce chapitre présente les analyses qui mesurent l'accord et la fiabilité entre
+évaluateurs : **Cohen's Kappa (Two Raters)** pour deux évaluateurs qui classent des sujets
+dans des catégories, **Fleiss' Kappa (Several Raters)** quand chaque sujet est classé par
+davantage d'évaluateurs, et **Intraclass Correlation (ICC)** pour des notes quantitatives
+données par deux évaluateurs ou plus. L'accord entre deux méthodes de mesure quantitatives
+(analyse de Bland-Altman) est traité au chapitre 19 ; la comparaison de deux proportions
+appariées (test de McNemar), au chapitre 15. Les notions générales (intervalle de confiance,
+valeur P) sont exposées au chapitre 10. Les exemples utilisent les données d'exemple de la
+fenêtre Démarrer ; les valeurs indiquées ont été recalculées avec le code de Variance.
 
 ---
 
@@ -404,6 +404,266 @@ z = 7,27, P < 0,0001) ; le kappa de chaque catégorie allait de 0,38 (autre anom
 - **Lire l'intervalle comme exact quand le kappa est élevé** : son erreur type est calculée
   sous κ = 0.
 
+---
+
+## Intraclass Correlation (ICC)
+
+Trois kinésithérapeutes mesurent l'angle de flexion du genou des mêmes quinze patients ;
+quatre juges notent les mêmes prestations ; deux appareils répètent une mesure sur les mêmes
+échantillons. Contrairement au r de Pearson — qui reste égal à 1 même si un évaluateur ajoute
+toujours cinq degrés — le **coefficient de corrélation intraclasse (ICC)** rapporte la
+variabilité entre sujets à la variabilité totale des notes (entre sujets, entre évaluateurs
+et erreur résiduelle). Un ICC proche de 1 signifie que l'essentiel des écarts entre notes
+reflète de vraies différences entre sujets plutôt que des désaccords entre évaluateurs ; un
+ICC proche de 0 signifie que les notes d'un même sujet varient presque autant que celles de
+sujets différents.
+
+Il n'existe pas un seul ICC, mais une famille de coefficients (Shrout et Fleiss, 1979 ;
+McGraw et Wong, 1996) déterminée par trois choix issus du protocole de l'étude :
+
+- **Modèle** : *aléatoire à un facteur* quand chaque sujet est noté par des évaluateurs
+  différents ; *aléatoire à deux facteurs* quand les mêmes évaluateurs notent tous les sujets
+  et représentent un ensemble plus large d'évaluateurs possibles ; *mixte à deux facteurs*
+  quand les mêmes évaluateurs sont les seuls qui comptent (par exemple, les deux appareils
+  d'un laboratoire). Aléatoire et mixte à deux facteurs donnent les mêmes nombres, mais seul
+  le modèle aléatoire généralise à d'autres évaluateurs.
+- **Type** (modèles à deux facteurs) : l'*accord absolu* compte comme un désaccord un
+  évaluateur qui note systématiquement plus haut ou plus bas que les autres ; la *cohérence*
+  laisse de côté les décalages constants entre évaluateurs et vérifie seulement s'ils classent
+  et espacent les sujets de la même façon. Le modèle à un facteur mesure toujours l'accord
+  absolu.
+- **Unité** : *un seul évaluateur* donne la fiabilité d'une note unique, pour un usage où
+  chaque nouveau sujet sera noté une fois ; *moyenne des évaluateurs* donne la fiabilité de
+  la moyenne de k notes, pour un usage où chaque sujet sera toujours noté par k évaluateurs
+  dont on fera la moyenne.
+
+### Quand l'utiliser
+
+- Deux évaluateurs ou plus (observateurs, appareils ou séances) mesurent la **même variable
+  quantitative** sur les mêmes sujets (fiabilité inter-évaluateurs, intra-évaluateur ou
+  test-retest).
+- Pas pour des catégories nominales : utilisez **Cohen's Kappa (Two Raters)** ou **Fleiss'
+  Kappa (Several Raters)** plus haut.
+- Pour connaître l'ampleur des écarts entre deux méthodes dans l'unité de mesure (biais et
+  limites de concordance), associez l'ICC à une analyse de **Bland-Altman** (chapitre 19).
+
+### Hypothèses et vérifications
+
+- **Sujets indépendants**, représentatifs de l'étendue des valeurs rencontrées en pratique :
+  comme l'ICC est un rapport entre la variance inter-sujets et la variance totale, un
+  échantillon plus homogène donne un ICC plus bas à erreur de mesure égale.
+- **Notes indépendantes** pour un même sujet (évaluateurs en aveugle des notes des autres, ou
+  séances répétées convenablement espacées).
+- **Erreurs normales et homoscédastiques** (et, dans les modèles à deux facteurs, effets
+  additifs des évaluateurs sans interaction sujet × évaluateur) : les intervalles de confiance
+  et les tests F reposent sur l'analyse de variance ; vérifiez que la dispersion des écarts
+  entre évaluateurs ne croît pas avec le niveau mesuré et qu'aucune valeur aberrante ne domine
+  les carrés moyens.
+- **Lignes complètes** : un sujet dont une note manque est écarté et compté. Si les valeurs
+  manquantes touchent surtout les sujets difficiles à mesurer, la fiabilité est surestimée.
+
+### Pas à pas dans Variance
+
+1. Créez une table **One factor** (Column) : un jeu de données (colonne) par évaluateur, une
+   ligne par sujet. Si une colonne comporte des réplicats, la moyenne de la ligne est utilisée.
+2. Choisissez **Analyse › Comparer des groupes › Corrélation intraclasse (ICC)**.
+3. Onglet **Options** :
+   - « Model » : « One-way random: each subject has its own raters », « Two-way random: the
+     same raters, drawn from many possible ones » (par défaut) ou « Two-way mixed: the same
+     raters, the only ones of interest » ;
+   - « Type » (grisé pour le modèle à un facteur) : « Absolute agreement: the raters give the
+     same values » (par défaut) ou « Consistency: the raters move together, shifts allowed » ;
+   - « Unit » : « Single rater » (par défaut) ou « Mean of the raters » ;
+   - « ICC under the null hypothesis » (r0, 0 par défaut, de 0 à 0,99) : valeur testée par le
+     test F unilatéral de ICC > r0 ;
+   - « Confidence level (%) » (95 par défaut) ; « Significant digits » et « P value format ».
+4. Onglet **Data sets** : cochez les colonnes des évaluateurs (toutes par défaut), puis **OK**.
+   Avec moins de deux évaluateurs, moins de deux sujets complets, ou des notes toutes égales,
+   l'analyse s'arrête avec un message.
+
+### Calculs
+
+Pour n sujets complets et k évaluateurs (note xij du sujet i par l'évaluateur j), Variance
+retranche la première valeur (opération exacte pour des valeurs proches, qui préserve les
+chiffres en cas de grand décalage) et calcule les carrés moyens des analyses de variance à un
+et à deux facteurs :
+
+```
+MSR = k · Σi (x̄i. − x̄..)² / (n − 1)                         entre sujets,      ddl = n − 1
+MSW = Σi Σj (xij − x̄i.)² / [n (k − 1)]                     intra-sujets,      ddl = n (k − 1)
+MSC = n · Σj (x̄.j − x̄..)² / (k − 1)                         entre évaluateurs, ddl = k − 1
+MSE = Σi Σj (xij − x̄i. − x̄.j + x̄..)² / [(n − 1)(k − 1)]    résiduel,          ddl = (n − 1)(k − 1)
+```
+
+Une somme des carrés au niveau du bruit d'arrondi en double précision, (64ε)² · Σ x², est
+ramenée à 0, si bien que des évaluateurs parfaitement identiques donnent un ICC égal à 1. À
+partir de ces carrés moyens, les six formes de McGraw et Wong (1996) — avec entre crochets la
+notation de Shrout et Fleiss (1979) — s'écrivent :
+
+```
+Aléatoire à un facteur (accord absolu)
+  ICC(1)   [ICC(1,1)]  = (MSR − MSW) / [MSR + (k − 1) MSW]
+  ICC(k)   [ICC(1,k)]  = (MSR − MSW) / MSR
+
+Cohérence à deux facteurs
+  ICC(C,1) [ICC(3,1)]  = (MSR − MSE) / [MSR + (k − 1) MSE]
+  ICC(C,k) [ICC(3,k)]  = (MSR − MSE) / MSR
+
+Accord absolu à deux facteurs
+  ICC(A,1) [ICC(2,1)]  = (MSR − MSE) / [MSR + (k − 1) MSE + k (MSC − MSE) / n]
+  ICC(A,k) [ICC(2,k)]  = (MSR − MSE) / [MSR + (MSC − MSE) / n]
+```
+
+Le **test F de ICC = r0 (unilatéral, ICC > r0)** et les **intervalles de confiance** suivent
+McGraw et Wong (1996) :
+
+- Pour le modèle à un facteur (MS = MSW, df2 = n (k − 1)) et la cohérence à deux facteurs
+  (MS = MSE, df2 = (n − 1)(k − 1)), la loi de Fisher est exacte :
+  ```
+  F  = (MSR / MS) · (1 − r0) / [1 + (k − 1) r0]    (un évaluateur)
+  F  = (MSR / MS) · (1 − r0)                       (moyenne de k)
+  FL = (MSR / MS) / F(1 − α/2 ; n − 1, df2) ;   FU = (MSR / MS) · F(1 − α/2 ; df2, n − 1)
+  IC = [(FL − 1)/(FL + k − 1), (FU − 1)/(FU + k − 1)]   (un évaluateur)
+       [1 − 1/FL, 1 − 1/FU]                             (moyenne de k)
+  ```
+- Pour l'accord absolu à deux facteurs, soient r1 = r0 pour un évaluateur ou
+  r1 = r0 / [k − r0 (k − 1)] pour la moyenne de k évaluateurs, a = k r1 / [n (1 − r1)] et
+  b = 1 + k r1 (n − 1) / [n (1 − r1)]. Alors F = MSR / (a MSC + b MSE) avec df1 = n − 1 et
+  degrés de liberté au dénominateur de Satterthwaite
+  v = (a MSC + b MSE)² / [(a MSC)² / (k − 1) + (b MSE)² / ((n − 1)(k − 1))]. L'intervalle de
+  confiance d'ICC(A,1) utilise les mêmes degrés de liberté de Satterthwaite évalués en
+  ICC(A,1), avec C = k MSC + (k n − k − n) MSE :
+  ```
+  borne inf. = n (MSR − FL MSE) / (FL C + n MSR) ;   FL = F(1 − α/2 ; n − 1, v)
+  borne sup. = n (FU MSR − MSE) / (C + n FU MSR) ;   FU = F(1 − α/2 ; v, n − 1)
+  ```
+  Pour ICC(A,k), l'intervalle de confiance est la transformée de Spearman-Brown
+  k r / [1 + (k − 1) r] des bornes d'ICC(A,1) (Shrout et Fleiss, 1979), comme dans
+  `DescTools::ICC` et `psych::ICC`.
+
+La ligne « Reliability » situe l'ICC sur le repère de Koo et Li (2016) : sous 0,50 médiocre
+(« Poor »), de 0,50 à 0,75 modérée (« Moderate »), de 0,75 à 0,90 bonne (« Good »), au-dessus
+de 0,90 excellente (« Excellent »). Comme pour le kappa, Koo et Li recommandent de juger la
+fiabilité sur l'**intervalle de confiance** plutôt que sur l'estimation ponctuelle seule.
+
+### Lire les résultats
+
+- Onglet « ICC » (colonne « Value ») : « Input table », « Model », « Type », « Unit »,
+  « Form (McGraw and Wong, 1996) » et « Form (Shrout and Fleiss, 1979) » (quand la
+  combinaison choisie correspond à l'une des six formes de Shrout et Fleiss) ;
+  - « Intraclass correlation » : « ICC », « 95% CI of ICC » (le pourcentage suit le niveau de
+    confiance) et « Reliability (Koo and Li, 2016) » ;
+  - « Test of ICC = r0 » : « r0 », « F », « DFn », « DFd », « P value (one-tailed, ICC > r0) »
+    et « Significance code » ;
+  - « Analysis of variance » : « Mean square between subjects » et soit « Mean square within
+    subjects » (un facteur), soit « Mean square between raters » et « Residual mean square »
+    (deux facteurs) ;
+  - « Sample size » : « Number of subjects », « Subjects left out (a value is missing) » et
+    « Number of raters ».
+- Onglet « All forms » : les six formes de Shrout et Fleiss (1979) côte à côte — ICC(1,1),
+  ICC(2,1), ICC(3,1), ICC(1,k), ICC(2,k) et ICC(3,k) — chacune avec son intervalle de
+  confiance et son test F de ICC = 0.
+- Onglet « Narrative results » : l'ICC choisi avec son intervalle de confiance sur l'échelle
+  de Koo et Li et la conclusion du test contre r0, en phrases.
+
+### Exemple travaillé
+
+Exemple « Three raters measuring the same knee angles (ICC) » de la table **One factor** :
+trois évaluateurs (A, B et C) ont mesuré l'angle de flexion du genou (en degrés) des mêmes 15
+patients. L'évaluateur B lit systématiquement 4 à 5 degrés plus haut que les évaluateurs A et
+C (moyennes par colonne : 121,5°, 125,9° et 120,2°). La table commence ainsi :
+
+```
+             Rater A   Rater B   Rater C
+Patient 1      125       134       125
+Patient 2      119       122       113
+Patient 3      118       122       119
+Patient 4      104       108       100
+Patient 5      129       132       127
+…
+```
+
+Avec les options par défaut (aléatoire à deux facteurs, accord absolu, un seul évaluateur,
+r0 = 0), Variance affiche :
+
+```
+ICC                                             Value
+Model                                           Two-way random effects
+Type                                            Absolute agreement
+Unit                                            Single rater
+Form (McGraw and Wong, 1996)                    ICC(A,1)
+Form (Shrout and Fleiss, 1979)                  ICC(2,1)
+ICC                                             0.9222
+95% CI of ICC                                   0.5873 to 0.9785
+Reliability (Koo and Li, 2016)                  Excellent
+r0                                              0
+F                                               105.2
+DFn                                             14
+DFd                                             28
+P value (one-tailed, ICC > r0)                  <0.0001
+Mean square between subjects                    477.7
+Mean square between raters                      136.1
+Residual mean square                            4.543
+Number of subjects                              15
+Subjects left out (a value is missing)          0
+Number of raters                                3
+
+All forms                                                        ICC      95% CI               F       DFn   DFd   P value
+ICC(1,1): one-way random, single rater                           0.9208   0.8271 to 0.97       35.89   14    30    <0.0001
+ICC(2,1): two-way random, absolute agreement, single rater       0.9222   0.5873 to 0.9785     105.2   14    28    <0.0001
+ICC(3,1): two-way mixed, consistency, single rater               0.972    0.9352 to 0.9897     105.2   14    28    <0.0001
+ICC(1,k): one-way random, mean of the raters                     0.9721   0.9349 to 0.9898     35.89   14    30    <0.0001
+ICC(2,k): two-way random, absolute agreement, mean of the raters 0.9726   0.8102 to 0.9927     105.2   14    28    <0.0001
+ICC(3,k): two-way mixed, consistency, mean of the raters         0.9905   0.9774 to 0.9965     105.2   14    28    <0.0001
+```
+
+**À la main :**
+
+```
+MSR = 477,70,   MSC = 136,07,   MSE = 4,543,   MSW = 13,31   (n = 15, k = 3)
+ICC(A,1) = (477,70 − 4,543) / [477,70 + 2 × 4,543 + 3 × (136,07 − 4,543) / 15]
+         = 473,16 / (477,70 + 9,086 + 26,305) = 473,16 / 513,10 = 0,9222
+ICC(C,1) = (477,70 − 4,543) / (477,70 + 2 × 4,543) = 473,16 / 486,79 = 0,9720
+ICC(A,3) = (477,70 − 4,543) / [477,70 + (136,07 − 4,543) / 15] = 473,16 / 486,47 = 0,9726
+F        = 477,70 / 4,543 = 105,2   (df1 = 14, df2 = 28, P < 0,0001)
+```
+
+**Interprétation.** Pour un seul évaluateur, l'accord absolu vaut ICC(A,1) = 0,92, ce qui
+paraît excellent, mais son intervalle de confiance à 95 % descend jusqu'à 0,59 (fiabilité
+modérée à excellente). La raison apparaît dans les carrés moyens : MSC = 136,1 est trente
+fois plus grand que le carré moyen résiduel MSE = 4,54, ce qui reflète le décalage
+systématique de +4° de l'évaluateur B. En cohérence, qui écarte ce décalage, ICC(C,1) monte à
+0,97 (IC 95 % 0,94 à 0,99) : les évaluateurs suivent très finement les différences entre
+patients, et réétalonner l'évaluateur B resserrerait nettement l'accord absolu.
+
+### Rédiger les résultats
+
+« Trois évaluateurs ont mesuré indépendamment l'angle de flexion du genou chez 15 patients.
+Pour un seul évaluateur, l'accord absolu valait ICC(A,1) = 0,92 (modèle aléatoire à deux
+facteurs ; IC 95 % 0,59 à 0,98 ; F(14, 28) = 105,2, P < 0,0001), tandis que la cohérence
+valait ICC(C,1) = 0,97 (IC 95 % 0,94 à 0,99), traduisant un décalage systématique d'environ
+4° chez un évaluateur. »
+
+### Pièges fréquents
+
+- **Donner un ICC sans préciser quelle forme a été calculée** : indiquez toujours le modèle
+  (un facteur, deux facteurs aléatoire ou mixte), le type (accord absolu ou cohérence) et
+  l'unité (un évaluateur ou moyenne de k), ou la notation de McGraw et Wong telle qu'ICC(A,1).
+- **Choisir la plus grande valeur dans l'onglet « All forms »** : ICC(C,k) dépasse presque
+  toujours ICC(A,1), parce que la moyenne de k évaluateurs réduit le bruit et que la cohérence
+  ignore le biais ; décidez de la forme d'après l'usage réel de l'instrument, avant de voir
+  les résultats.
+- **Négliger l'intervalle de confiance** : avec peu d'évaluateurs (k = 2 ou 3) et un biais
+  systématique entre eux, la borne inférieure d'ICC(A,1) peut rester très en dessous de
+  l'estimation ponctuelle.
+- **Comparer des ICC entre populations d'étendues différentes** : un échantillon plus
+  hétérogène gonfle l'ICC sans que la mesure soit plus précise.
+- **Ne tester que contre r0 = 0** : P < 0,0001 contre 0 montre seulement que la fiabilité n'est
+  pas nulle ; fixez r0 à un seuil utile (par exemple 0,50 ou 0,75) ou lisez la borne
+  inférieure de l'intervalle de confiance.
+- **Utiliser le r de Pearson à la place d'un ICC** : r ignore les décalages constants et
+  proportionnels entre évaluateurs et ne compare que deux évaluateurs à la fois.
+
 ## Références
 
 Ouvrages :
@@ -437,3 +697,9 @@ Articles :
   paradoxes. *Journal of Clinical Epidemiology* 1990;43:543-549.
 - Sim J, Wright CC. The kappa statistic in reliability studies: use, interpretation, and
   sample size requirements. *Physical Therapy* 2005;85:257-268.
+- Shrout PE, Fleiss JL. Intraclass correlations: uses in assessing rater reliability.
+  *Psychological Bulletin* 1979;86:420-428.
+- McGraw KO, Wong SP. Forming inferences about some intraclass correlation coefficients.
+  *Psychological Methods* 1996;1:30-46 (correction : 1996;1:390).
+- Koo TK, Li MY. A guideline of selecting and reporting intraclass correlation coefficients
+  for reliability research. *Journal of Chiropractic Medicine* 2016;15:155-163.

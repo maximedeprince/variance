@@ -780,6 +780,69 @@ fn fleiss_kappa_of_several_raters_matches_r_and_leaves_out_incomplete_subjects()
 }
 
 #[test]
+fn icc_matches_r_for_each_model_and_leaves_out_incomplete_subjects() {
+    // Shrout and Fleiss (1979): 6 subjects (rows) rated by 4 judges (data sets); a 7th subject
+    // rated by three judges only is left out. R: irr::icc, DescTools::ICC.
+    let mut t = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 4, 7);
+    set(&mut t, 0, 0, &[9.0, 6.0, 8.0, 7.0, 10.0, 6.0, 5.0]);
+    set(&mut t, 1, 0, &[2.0, 1.0, 4.0, 1.0, 5.0, 2.0, 3.0]);
+    set(&mut t, 2, 0, &[5.0, 3.0, 6.0, 2.0, 6.0, 4.0, 4.0]);
+    set(&mut t, 3, 0, &[8.0, 2.0, 8.0, 6.0, 9.0, 7.0]);
+    let book = run_id("icc", &t, ParamSet::new());
+    assert!((value(&book, 0, "ICC", 0) - 0.289_763_779_527_559).abs() < 1e-12);
+    match book.lookup(0, "95% CI of ICC", 0) {
+        Some(ResultValue::Interval(a, b)) => {
+            assert!((a - 0.018_786_513_374_712).abs() < 1e-10, "{a}");
+            assert!((b - 0.761_084_369_648_953).abs() < 1e-10, "{b}");
+        }
+        other => panic!("{other:?}"),
+    }
+    assert!((value(&book, 0, "F", 0) - 11.027_247_956_403_277).abs() < 1e-10);
+    assert_eq!(value(&book, 0, "Number of subjects", 0), 6.0);
+    assert_eq!(value(&book, 0, "Subjects left out (a value is missing)", 0), 1.0);
+    assert!(book.tabs.iter().any(|t| t.name == "Narrative results"));
+    // The six forms of Shrout and Fleiss.
+    let forms = &book.tabs[1];
+    let icc_of = |prefix: &str| {
+        forms
+            .rows
+            .iter()
+            .find(|r| r.label.starts_with(prefix))
+            .and_then(|r| r.cells[0].as_f64())
+            .unwrap()
+    };
+    for (prefix, expected) in [
+        ("ICC(1,1)", 0.165_741_768_405_475),
+        ("ICC(2,1)", 0.289_763_779_527_559),
+        ("ICC(3,1)", 0.714_840_714_840_715),
+        ("ICC(1,k)", 0.442_797_133_679_269),
+        ("ICC(2,k)", 0.620_050_547_598_989),
+        ("ICC(3,k)", 0.909_315_542_377_069),
+    ] {
+        assert!((icc_of(prefix) - expected).abs() < 1e-12, "{prefix}");
+    }
+    // Consistency of the mean of the raters, tested against r0 = 0.3.
+    let mut p = ParamSet::new();
+    p.set_str("type", "consistency");
+    p.set_str("unit", "average");
+    p.set("r0", ParamValue::Number(0.3));
+    let book = run_id("icc", &t, p);
+    assert!((value(&book, 0, "ICC", 0) - 0.909_315_542_377_069).abs() < 1e-12);
+    assert!((value(&book, 0, "F", 0) - 7.719_073_569_482_294).abs() < 1e-10);
+    assert_eq!(
+        book.lookup(0, "Form (McGraw and Wong, 1996)", 0),
+        Some(&ResultValue::Text("ICC(C,4)".into()))
+    );
+    // The one-way model ignores the type.
+    let mut p = ParamSet::new();
+    p.set_str("model", "oneway");
+    p.set_str("type", "consistency");
+    let book = run_id("icc", &t, p);
+    assert!((value(&book, 0, "ICC", 0) - 0.165_741_768_405_475).abs() < 1e-12);
+    assert_eq!(book.lookup(0, "Type", 0), Some(&ResultValue::Text("Absolute agreement".into())));
+}
+
+#[test]
 fn bland_altman_gives_the_intervals_of_the_bias_and_limits() {
     // Bland and Altman (1986): peak expiratory flow, Wright (A) and Mini Wright (B).
     let wright = [

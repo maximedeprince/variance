@@ -23,6 +23,7 @@ pub fn sample_names(kind: TableKind) -> &'static [&'static str] {
             "Method agreement (Bland-Altman)",
             "Diagnostic biomarker (ROC curve)",
             "Skewed groups with outliers (nonparametric / ROUT)",
+            "Three raters measuring the same knee angles (ICC)",
         ],
         TableKind::Grouped => &[
             "Two-way ANOVA (3 rows × 2 data sets, triplicates)",
@@ -298,8 +299,42 @@ fn sample_column(index: usize, nz: &mut Noise) -> Option<DataTable> {
         4 => column_bland_altman(nz),
         5 => column_roc(nz),
         6 => column_skewed_outliers(nz),
+        7 => column_knee_angles(),
         _ => return None,
     })
+}
+
+/// Three raters measure the knee flexion angle (degrees) of the same 15 patients; rater B
+/// reads about 4 degrees higher than the others (intraclass correlation).
+fn column_knee_angles() -> DataTable {
+    const ANGLES: [[f64; 3]; 15] = [
+        [125.0, 134.0, 125.0],
+        [119.0, 122.0, 113.0],
+        [118.0, 122.0, 119.0],
+        [104.0, 108.0, 100.0],
+        [129.0, 132.0, 127.0],
+        [95.0, 101.0, 95.0],
+        [122.0, 126.0, 123.0],
+        [106.0, 114.0, 104.0],
+        [118.0, 120.0, 112.0],
+        [142.0, 143.0, 143.0],
+        [121.0, 126.0, 123.0],
+        [139.0, 146.0, 136.0],
+        [133.0, 136.0, 130.0],
+        [125.0, 131.0, 131.0],
+        [126.0, 128.0, 122.0],
+    ];
+    let mut t = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 3, 15);
+    for (d, name) in ["Rater A", "Rater B", "Rater C"].iter().enumerate() {
+        t.datasets[d].title = (*name).into();
+    }
+    for (r, row) in ANGLES.iter().enumerate() {
+        t.row_titles[r] = format!("Patient {}", r + 1);
+        for (d, v) in row.iter().enumerate() {
+            t.set_number(GridCol::Y(d, 0), r, *v);
+        }
+    }
+    t
 }
 
 /// One-way repeated measures across four time points in ten subjects.
@@ -791,6 +826,6 @@ mod tests {
             }
             assert!(sample(kind, sample_names(kind).len()).is_none());
         }
-        assert_eq!(total, 34);
+        assert_eq!(total, 35);
     }
 }

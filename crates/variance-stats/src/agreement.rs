@@ -1,7 +1,8 @@
 //! Agreement between raters and between measurement methods: Cohen's kappa (unweighted and
-//! weighted) and Fleiss' kappa.
+//! weighted), Fleiss' kappa and the intraclass correlation coefficients.
 
 use crate::Interval;
+use crate::dist::{Continuous, FisherF};
 use crate::error::{StatsResult, invalid, not_enough};
 use crate::special::{norm_quantile, norm_sf};
 
@@ -260,6 +261,223 @@ pub fn fleiss_kappa(counts: &[Vec<f64>], conf: f64) -> StatsResult<FleissKappa> 
     })
 }
 
+/// Model of an intraclass correlation (McGraw and Wong, 1996).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum IccModel {
+    /// One-way random effects: each subject is rated by its own raters.
+    OneWay,
+    /// Two-way effects: every subject is rated by the same raters, whether they are a random
+    /// sample of raters or the only raters of interest (the formulas are the same).
+    TwoWay,
+}
+
+/// Type of an intraclass correlation of the two-way model.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum IccType {
+    /// Absolute agreement: systematic differences between raters count as disagreement.
+    Agreement,
+    /// Consistency: systematic differences between raters are left aside.
+    Consistency,
+}
+
+/// Unit of an intraclass correlation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum IccUnit {
+    /// Reliability of the rating of a single rater.
+    Single,
+    /// Reliability of the mean of the k raters.
+    Average,
+}
+
+/// Mean squares of the analysis of variance of a table of n subjects × k raters.
+#[derive(Debug, Clone, PartialEq)]
+pub struct IccAnova {
+    /// Number of subjects n.
+    pub subjects: usize,
+    /// Number of raters k.
+    pub raters: usize,
+    /// Mean square between subjects (n − 1 degrees of freedom).
+    pub ms_subjects: f64,
+    /// Mean square within subjects, one-way model (n (k − 1) degrees of freedom).
+    pub ms_within: f64,
+    /// Mean square between raters (k − 1 degrees of freedom).
+    pub ms_raters: f64,
+    /// Residual mean square, two-way model ((n − 1)(k − 1) degrees of freedom).
+    pub ms_error: f64,
+}
+
+/// An intraclass correlation coefficient, its confidence interval and the F test of
+/// ICC = r0 (one-tailed, ICC > r0).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Icc {
+    /// Coefficient.
+    pub value: f64,
+    /// Confidence interval.
+    pub ci: Interval,
+    /// F statistic of the test of ICC = r0.
+    pub f: f64,
+    /// Numerator degrees of freedom.
+    pub df1: f64,
+    /// Denominator degrees of freedom (approximate, of Satterthwaite type, for the absolute
+    /// agreement when r0 > 0).
+    pub df2: f64,
+    /// P value of the test (upper tail of F).
+    pub p: f64,
+}
+
+/// Analysis of variance of `rows[i][j]` = rating of subject `i` by rater `j`, for the
+/// intraclass correlations.
+///
+/// A sum of squares at the level of the rounding noise of the computation, (64ε)² · Σ x², is
+/// taken as exactly 0: raters who always agree then give an ICC of exactly 1.
+///
+/// # Errors
+///
+/// `InvalidArgument` when the rows are of unequal length, hold a non-finite value or all the
+/// same value; `NotEnoughData` with fewer than two subjects or two raters.
+pub fn icc_anova(rows: &[Vec<f64>]) -> StatsResult<IccAnova> {
+    let n = rows.len();
+    let k = rows.first().map_or(0, Vec::len);
+    if n < 2 || k < 2 {
+        return Err(not_enough("the intraclass correlation needs two subjects and two raters"));
+    }
+    if rows.iter().any(|r| r.len() != k) {
+        return Err(invalid("every subject needs a rating by each rater"));
+    }
+    if rows.iter().flatten().any(|v| !v.is_finite()) {
+        return Err(invalid("the ratings must be finite numbers"));
+    }
+    let noise = (64.0 * f64::EPSILON).powi(2) * rows.iter().flatten().map(|v| v * v).sum::<f64>();
+    // The ratings minus the first one: the subtraction is exact for values close to it and
+    // leaves the sums of squares unchanged, which then keep their digits even for values
+    // sharing many leading digits.
+    let shift = rows[0][0];
+    let rows: Vec<Vec<f64>> = rows.iter().map(|r| r.iter().map(|v| v - shift).collect()).collect();
+    let (nf, kf) = (n as f64, k as f64);
+    let grand = rows.iter().flatten().sum::<f64>() / (nf * kf);
+    let row_means: Vec<f64> = rows.iter().map(|r| r.iter().sum::<f64>() / kf).collect();
+    let col_means: Vec<f64> = (0..k).map(|j| rows.iter().map(|r| r[j]).sum::<f64>() / nf).collect();
+    let ss_subjects = kf * row_means.iter().map(|m| (m - grand).powi(2)).sum::<f64>();
+    let ss_raters = nf * col_means.iter().map(|m| (m - grand).powi(2)).sum::<f64>();
+    let mut ss_within = 0.0;
+    let mut ss_error = 0.0;
+    for (r, rm) in rows.iter().zip(&row_means) {
+        for (x, cm) in r.iter().zip(&col_means) {
+            ss_within += (x - rm).powi(2);
+            ss_error += (x - rm - cm + grand).powi(2);
+        }
+    }
+    if ss_subjects + ss_within <= noise {
+        return Err(invalid("every rating is the same: the intraclass correlation is not defined"));
+    }
+    let clean = |ss: f64| if ss <= noise { 0.0 } else { ss };
+    let (ss_within, ss_raters, ss_error) = (clean(ss_within), clean(ss_raters), clean(ss_error));
+    Ok(IccAnova {
+        subjects: n,
+        raters: k,
+        ms_subjects: ss_subjects / (nf - 1.0),
+        ms_within: ss_within / (nf * (kf - 1.0)),
+        ms_raters: ss_raters / (kf - 1.0),
+        ms_error: ss_error / ((nf - 1.0) * (kf - 1.0)),
+    })
+}
+
+impl IccAnova {
+    /// The intraclass correlation of a model, type and unit (McGraw and Wong, 1996), its
+    /// interval at level `conf` and its F test of ICC = `r0` (0 ≤ r0 < 1). The type is
+    /// ignored by the one-way model, whose coefficient measures absolute agreement. The
+    /// interval of the mean of k raters is the Spearman-Brown transform of the interval of a
+    /// single rater (Shrout and Fleiss, 1979).
+    pub fn icc(&self, model: IccModel, kind: IccType, unit: IccUnit, r0: f64, conf: f64) -> Icc {
+        let (n, k) = (self.subjects as f64, self.raters as f64);
+        let (msr, msw, msc, mse) =
+            (self.ms_subjects, self.ms_within, self.ms_raters, self.ms_error);
+        let upper = 0.5 + conf / 2.0;
+        let fq = |d1: f64, d2: f64| FisherF::new(d1, d2).quantile(upper);
+        let sf = |f: f64, d1: f64, d2: f64| FisherF::new(d1, d2).sf(f);
+        let average = unit == IccUnit::Average;
+        // One-way model and consistency: an exact F distribution.
+        let exact = |ms_resid: f64, df2: f64, value: f64| {
+            let ratio = msr / ms_resid;
+            let f = if average {
+                ratio * (1.0 - r0)
+            } else {
+                ratio * (1.0 - r0) / (1.0 + (k - 1.0) * r0)
+            };
+            let fl = ratio / fq(n - 1.0, df2);
+            let fu = ratio * fq(df2, n - 1.0);
+            // Without residual variation, F and its bounds are infinite: the limit is 1.
+            let bound = |f: f64| {
+                if f.is_infinite() {
+                    1.0
+                } else if average {
+                    1.0 - 1.0 / f
+                } else {
+                    (f - 1.0) / (f + k - 1.0)
+                }
+            };
+            let ci = Interval::new(bound(fl), bound(fu));
+            Icc { value, ci, f, df1: n - 1.0, df2, p: sf(f, n - 1.0, df2) }
+        };
+        match (model, kind) {
+            (IccModel::OneWay, _) => {
+                let value =
+                    if average { (msr - msw) / msr } else { (msr - msw) / (msr + (k - 1.0) * msw) };
+                exact(msw, n * (k - 1.0), value)
+            }
+            (IccModel::TwoWay, IccType::Consistency) => {
+                let value =
+                    if average { (msr - mse) / msr } else { (msr - mse) / (msr + (k - 1.0) * mse) };
+                exact(mse, (n - 1.0) * (k - 1.0), value)
+            }
+            (IccModel::TwoWay, IccType::Agreement) => {
+                // Satterthwaite degrees of freedom of a·MSC + b·MSE, and their limits when a
+                // term vanishes.
+                let dof = |a: f64, b: f64| {
+                    let (x, y) = (a * msc, b * mse);
+                    if x == 0.0 {
+                        (n - 1.0) * (k - 1.0)
+                    } else if y == 0.0 {
+                        k - 1.0
+                    } else {
+                        (x + y).powi(2) / (x * x / (k - 1.0) + y * y / ((n - 1.0) * (k - 1.0)))
+                    }
+                };
+                let single = (msr - mse) / (msr + (k - 1.0) * mse + k * (msc - mse) / n);
+                // Test of ICC = r0, in terms of the single-rater coefficient.
+                let r1 = if average { r0 / (k - r0 * (k - 1.0)) } else { r0 };
+                let a = k * r1 / (n * (1.0 - r1));
+                let b = 1.0 + k * r1 * (n - 1.0) / (n * (1.0 - r1));
+                let f = msr / (a * msc + b * mse);
+                let df2 = dof(a, b);
+                // Interval of the single-rater coefficient (McGraw and Wong, 1996); raters who
+                // always agree leave it at 1.
+                let (lower, upper) = if msc == 0.0 && mse == 0.0 {
+                    (1.0, 1.0)
+                } else {
+                    let a = k * single / (n * (1.0 - single));
+                    let b = 1.0 + k * single * (n - 1.0) / (n * (1.0 - single));
+                    let v = dof(a, b);
+                    let fl = fq(n - 1.0, v);
+                    let fu = fq(v, n - 1.0);
+                    let c = k * msc + (k * n - k - n) * mse;
+                    (
+                        n * (msr - fl * mse) / (fl * c + n * msr),
+                        n * (fu * msr - mse) / (c + n * fu * msr),
+                    )
+                };
+                let (value, ci) = if average {
+                    let sb = |x: f64| k * x / (1.0 + (k - 1.0) * x);
+                    ((msr - mse) / (msr + (msc - mse) / n), Interval::new(sb(lower), sb(upper)))
+                } else {
+                    (single, Interval::new(lower, upper))
+                };
+                Icc { value, ci, f, df1: n - 1.0, df2, p: sf(f, n - 1.0, df2) }
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -408,5 +626,160 @@ mod tests {
         close(r.kappa, 1.0, 1e-15);
         assert!(r.categories[1].kappa.is_nan());
         close(r.categories[2].kappa, 1.0, 1e-15);
+    }
+
+    /// Shrout and Fleiss (1979), table 2: 6 subjects rated by 4 judges.
+    fn shrout_fleiss() -> IccAnova {
+        let rows = [
+            [9.0, 2.0, 5.0, 8.0],
+            [6.0, 1.0, 3.0, 2.0],
+            [8.0, 4.0, 6.0, 8.0],
+            [7.0, 1.0, 2.0, 6.0],
+            [10.0, 5.0, 6.0, 9.0],
+            [6.0, 2.0, 4.0, 7.0],
+        ];
+        icc_anova(&rows.iter().map(|r| r.to_vec()).collect::<Vec<_>>()).unwrap()
+    }
+
+    /// Reference values: R 4.6.2, `irr::icc` (coefficients, intervals, F tests with r0 = 0
+    /// and 0.3) and `DescTools::ICC` (interval of the mean of k raters, absolute agreement,
+    /// Spearman-Brown transform of the single-rater interval).
+    #[test]
+    fn icc_matches_r() {
+        use IccModel::{OneWay, TwoWay};
+        use IccType::{Agreement, Consistency};
+        use IccUnit::{Average, Single};
+        let a = shrout_fleiss();
+        // (model, type, unit, ICC, lower, upper, F and P for r0 = 0, then F, df2, P for 0.3)
+        let cases = [
+            (
+                OneWay,
+                Agreement,
+                Single,
+                0.165_741_768_405_475,
+                -0.132_932_324_874_751,
+                0.722_560_062_328_121,
+                1.794_678_492_239_468,
+                0.164_768_808_344_64,
+                0.661_197_339_246_12,
+                18.0,
+                0.657_381_805_694_722,
+            ),
+            (
+                OneWay,
+                Consistency,
+                Average,
+                0.442_797_133_679_269,
+                -0.884_442_155_238_12,
+                0.912_415_420_340_775,
+                1.794_678_492_239_468,
+                0.164_768_808_344_64,
+                1.256_274_944_567_627,
+                18.0,
+                0.324_897_498_969_677,
+            ),
+            (
+                TwoWay,
+                Consistency,
+                Single,
+                0.714_840_714_840_715,
+                0.342_464_765_033_925,
+                0.945_858_259_955_36,
+                11.027_247_956_403_277,
+                0.000_134_566_516_484_336,
+                4.062_670_299_727_523,
+                15.0,
+                0.015_664_494_744_421_1,
+            ),
+            (
+                TwoWay,
+                Consistency,
+                Average,
+                0.909_315_542_377_069,
+                0.675_674_713_816_305,
+                0.985_891_678_169_062,
+                11.027_247_956_403_277,
+                0.000_134_566_516_484_336,
+                7.719_073_569_482_294,
+                15.0,
+                0.000_904_989_322_855_665,
+            ),
+            (
+                TwoWay,
+                Agreement,
+                Single,
+                0.289_763_779_527_559,
+                0.018_786_513_374_712,
+                0.761_084_369_648_953,
+                11.027_247_956_403_277,
+                0.000_134_566_516_484_336,
+                0.956_124_067_636_437,
+                4.746_335_374_335_477,
+                0.521_967_232_843_368,
+            ),
+            (
+                TwoWay,
+                Agreement,
+                Average,
+                0.620_050_547_598_989,
+                0.071_136_815_302_503_5,
+                0.927_232_040_167_722,
+                11.027_247_956_403_277,
+                0.000_134_566_516_484_336,
+                3.035_033_211_913_436,
+                7.136_518_826_153_8,
+                0.088_392_566_424_519_4,
+            ),
+        ];
+        for (model, kind, unit, value, lo, hi, f0, p0, f3, df3, p3) in cases {
+            let r = a.icc(model, kind, unit, 0.0, 0.95);
+            close(r.value, value, 1e-13);
+            close(r.ci.lower, lo, 1e-11);
+            close(r.ci.upper, hi, 1e-11);
+            close(r.f, f0, 1e-12);
+            close(r.p, p0, 1e-9);
+            let r = a.icc(model, kind, unit, 0.3, 0.95);
+            close(r.f, f3, 1e-12);
+            close(r.df2, df3, 1e-12);
+            close(r.p, p3, 1e-9);
+        }
+    }
+
+    #[test]
+    fn icc_refuses_tables_too_small() {
+        assert!(icc_anova(&[vec![1.0, 2.0]]).is_err());
+        assert!(icc_anova(&[vec![1.0], vec![2.0]]).is_err());
+        assert!(icc_anova(&[vec![1.0, 2.0], vec![3.0]]).is_err());
+        assert!(icc_anova(&[vec![1.0, f64::NAN], vec![3.0, 4.0]]).is_err());
+        // Every rating the same, up to the rounding of the means.
+        assert!(icc_anova(&[vec![0.1; 3], vec![0.1; 3], vec![0.1; 3]]).is_err());
+    }
+
+    /// Raters who always agree give 1 with an interval reduced to 1; raters shifted by a
+    /// constant are perfectly consistent but not in absolute agreement.
+    #[test]
+    fn icc_of_raters_without_residual_variation() {
+        use IccModel::{OneWay, TwoWay};
+        use IccType::{Agreement, Consistency};
+        use IccUnit::{Average, Single};
+        let same = icc_anova(&[vec![0.1, 0.1], vec![0.7, 0.7], vec![0.3, 0.3]]).unwrap();
+        assert_eq!((same.ms_within, same.ms_raters, same.ms_error), (0.0, 0.0, 0.0));
+        for (model, kind) in [(OneWay, Agreement), (TwoWay, Agreement), (TwoWay, Consistency)] {
+            for unit in [Single, Average] {
+                let r = same.icc(model, kind, unit, 0.3, 0.95);
+                close(r.value, 1.0, 1e-15);
+                assert_eq!((r.ci.lower, r.ci.upper, r.p), (1.0, 1.0, 0.0));
+                assert!(r.f.is_infinite() && r.df2.is_finite());
+            }
+        }
+        let rows: Vec<Vec<f64>> = [3.0, 8.0, 5.0, 9.0].iter().map(|&x| vec![x, x + 2.0]).collect();
+        let shifted = icc_anova(&rows).unwrap();
+        let c = shifted.icc(TwoWay, Consistency, Single, 0.0, 0.95);
+        assert_eq!((c.value, c.ci.lower, c.ci.upper), (1.0, 1.0, 1.0));
+        let a = shifted.icc(TwoWay, Agreement, Single, 0.0, 0.95);
+        // Subject means 4, 9, 6, 10: MSR = 2 · 22.75 / 3 = 91 / 6; MSC = 8; MSE = 0.
+        close(a.value, (91.0 / 6.0) / (91.0 / 6.0 + 2.0 * 8.0 / 4.0), 1e-14);
+        assert!(a.ci.lower > 0.0 && a.ci.upper < 1.0 && a.ci.lower < a.value);
+        assert_eq!((a.f, a.df2, a.p), (f64::INFINITY, 3.0, 0.0));
     }
 }

@@ -1,6 +1,7 @@
-//! Agreement between raters: Cohen's and Fleiss' kappas.
+//! Agreement between raters and reliability: Cohen's and Fleiss' kappas, intraclass
+//! correlation.
 
-use super::{Ex, ExResult, Unit, ci_label, confidence, find};
+use super::{Ex, ExResult, Unit, ci_label, confidence, find, find_prefix};
 
 /// Cohen's kappa: agreement observed and expected, kappa with its standard error and
 /// interval, the maximum kappa (unweighted), and the z test of kappa = 0.
@@ -63,6 +64,66 @@ pub fn fleiss_kappa(ex: &mut Ex<'_>) -> ExResult<()> {
         ex.put_cell(&format!("sej.{name}"), row.cells.get(2), Unit::None);
         ex.put_cell(&format!("zj.{name}"), row.cells.get(3), Unit::None);
         ex.put_cell(&format!("p.{name}"), row.cells.get(4), Unit::None);
+    }
+    Ok(())
+}
+
+/// Intraclass correlation: the form chosen with its interval and F test, the mean squares,
+/// the numbers of subjects and raters, and the six forms of Shrout and Fleiss (keys `form*`
+/// suffixed with `1_1`, `2_1`, `3_1`, `1_k`, `2_k`, `3_k`).
+///
+/// # Errors
+///
+/// Returns an error if the `ICC` or `All forms` tab, or any required row, is missing.
+pub fn icc(ex: &mut Ex<'_>) -> ExResult<()> {
+    let tab = ex.tab("ICC")?;
+    let rows = &tab.rows[..];
+    ex.put_row("icc", find(rows, "ICC"), 0, Unit::None)?;
+    ex.put_interval(
+        "ci",
+        find(rows, &format!("{} of ICC", ci_label(confidence(ex)))),
+        0,
+        Unit::None,
+    )?;
+    ex.put_row("f", find(rows, "F"), 0, Unit::None)?;
+    ex.put_row("df1", find(rows, "DFn"), 0, Unit::None)?;
+    ex.put_row("df2", find(rows, "DFd"), 0, Unit::None)?;
+    ex.put_row("p", find(rows, "P value (one-tailed, ICC > r0)"), 0, Unit::None)?;
+    ex.put_row("msr", find(rows, "Mean square between subjects"), 0, Unit::Data2)?;
+    for (key, label) in [
+        ("msw", "Mean square within subjects"),
+        ("msc", "Mean square between raters"),
+        ("mse", "Residual mean square"),
+    ] {
+        if let Some(r) = find(rows, label) {
+            ex.put_cell(key, r.cells.first(), Unit::Data2);
+        }
+    }
+    ex.put_row("n", find(rows, "Number of subjects"), 0, Unit::None)?;
+    ex.put_row("left_out", find(rows, "Subjects left out (a value is missing)"), 0, Unit::None)?;
+    ex.put_row("raters", find(rows, "Number of raters"), 0, Unit::None)?;
+    let all = &ex.tab("All forms")?.rows;
+    for (prefix, key) in [
+        ("ICC(1,1)", "1_1"),
+        ("ICC(2,1)", "2_1"),
+        ("ICC(3,1)", "3_1"),
+        ("ICC(1,k)", "1_k"),
+        ("ICC(2,k)", "2_k"),
+        ("ICC(3,k)", "3_k"),
+    ] {
+        let row = find_prefix(all, prefix);
+        ex.put_row(&format!("form.{key}"), row, 0, Unit::None)?;
+        ex.put_interval_as(
+            &format!("form_lo.{key}"),
+            &format!("form_hi.{key}"),
+            row,
+            1,
+            Unit::None,
+        );
+        ex.put_row(&format!("form_f.{key}"), row, 2, Unit::None)?;
+        ex.put_row(&format!("form_df1.{key}"), row, 3, Unit::None)?;
+        ex.put_row(&format!("form_df2.{key}"), row, 4, Unit::None)?;
+        ex.put_row(&format!("form_p.{key}"), row, 5, Unit::None)?;
     }
     Ok(())
 }

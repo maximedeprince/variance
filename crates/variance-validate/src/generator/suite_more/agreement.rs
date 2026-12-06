@@ -1,8 +1,10 @@
-//! Case generators for agreement between raters: Cohen's and Fleiss' kappas.
+//! Case generators for agreement between raters and reliability: Cohen's and Fleiss'
+//! kappas, intraclass correlation.
 
+use super::column;
 use crate::case::{MvVar, TableSpec};
 use crate::generator::{Built, Draw, Factor, f_num, f_str, params};
-use crate::rng::Rng;
+use crate::rng::{Rng, round_dec, round_sig};
 
 // ------------------------------------------------------------------ Cohen's kappa
 
@@ -160,5 +162,96 @@ pub(super) fn fleiss_build(rng: &mut Rng, d: &Draw) -> Built {
             "{} raters × {k} categories",
             if m > 6 { "8 to 20".to_string() } else { m.to_string() }
         ),
+    }
+}
+
+// ------------------------------------------------------------------ intraclass correlation
+
+/// Factors for intraclass correlation cases.
+pub(super) fn icc_factors() -> Vec<Factor> {
+    vec![
+        f_str(
+            "shape",
+            &[
+                "good", "moderate", "poor", "null", "bias", "missing", "ties", "small", "large",
+                "offset",
+            ],
+        ),
+        f_num("raters", &[2.0, 3.0, 4.0, 6.0]),
+        f_str("model", &["oneway", "twoway_random", "twoway_mixed"]),
+        f_str("type", &["agreement", "consistency"]),
+        f_str("unit", &["single", "average"]),
+        f_num("r0", &[0.0, 0.0, 0.3, 0.6]),
+        f_num("confidence", &[95.0, 90.0, 99.0]),
+    ]
+}
+
+/// Builds a column table of ratings, one data set per rater and one row per subject: the
+/// value of the subject, plus a shift of the rater (large for the shape `bias`) and an error
+/// (small for a good reliability, alone for the shape `null`). Integer scores for `ties`,
+/// values near 10⁵ to 10⁶ for `offset`, some values missing for `missing`.
+pub(super) fn icc_build(rng: &mut Rng, d: &Draw) -> Built {
+    let shape = d.shape.as_str();
+    let k = d.f("raters") as usize;
+    let n = match shape {
+        "small" => rng.range(2, 4),
+        "large" => rng.range(200, 800),
+        _ => rng.range(6, 40),
+    };
+    let (loc, spread) = match shape {
+        "ties" => (5.5, 2.0),
+        "offset" => (rng.range(1, 9) as f64 * 1e5, round_dec(1.0 + rng.uniform() * 4.0, 2)),
+        _ => (round_dec(rng.normal() * 20.0 + 50.0, 1), round_dec(1.0 + rng.uniform() * 10.0, 2)),
+    };
+    // Spread of the subjects and of the errors.
+    let (subject_sd, error_sd) = match shape {
+        "good" => (spread, spread * (0.1 + 0.3 * rng.uniform())),
+        "poor" => (spread, spread * (1.5 + 2.5 * rng.uniform())),
+        "null" => (0.0, spread),
+        "ties" => (spread, 1.0),
+        _ => (spread, spread * (0.4 + 0.8 * rng.uniform())),
+    };
+    let rater_shift: Vec<f64> = (0..k)
+        .map(
+            |_| if shape == "bias" { spread * rng.normal() } else { 0.3 * error_sd * rng.normal() },
+        )
+        .collect();
+    let subjects: Vec<f64> = (0..n).map(|_| subject_sd * rng.normal()).collect();
+    let mut cols: Vec<Vec<Option<f64>>> = rater_shift
+        .iter()
+        .map(|shift| {
+            subjects
+                .iter()
+                .map(|s| {
+                    let v = loc + s + shift + error_sd * rng.normal();
+                    Some(if shape == "ties" { round_dec(v, 0) } else { round_sig(v, 10) })
+                })
+                .collect()
+        })
+        .collect();
+    if shape == "missing" {
+        for v in cols.iter_mut().flatten() {
+            if rng.chance(0.08) {
+                *v = None;
+            }
+        }
+    }
+    let model = d.s("model");
+    let unit = d.s("unit");
+    let variant = if model == "oneway" {
+        format!("{model}, {unit}")
+    } else {
+        format!("{model}, {}, {unit}", d.s("type"))
+    };
+    Built {
+        table: column(cols),
+        params: params(vec![
+            ("model", model.into()),
+            ("type", d.s("type").into()),
+            ("unit", unit.into()),
+            ("r0", d.f("r0").into()),
+            ("confidence", d.f("confidence").into()),
+        ]),
+        variant,
     }
 }

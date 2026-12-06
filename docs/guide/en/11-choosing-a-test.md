@@ -46,6 +46,7 @@ multiple comparisons…) are explained in the chapter "Principles of statistics"
 | Fit a curve, a model | XY | **Curves and Regression › Nonlinear Regression**, **Standard Curve Interpolation**, **Smoothing Curve (Spline, LOWESS)** |
 | Agreement between two measurement methods | One factor; XY | **Compare Groups › Bland-Altman Agreement**; **Curves and Regression › Deming Regression** |
 | Agreement between raters (categories) | Contingency; Multivariable | **Compare Groups › Cohen's Kappa (Two Raters)**; **Fleiss' Kappa (Several Raters)** |
+| Reliability of quantitative ratings | One factor | **Compare Groups › Intraclass Correlation (ICC)** |
 | Performance of a diagnostic test | One factor; Contingency | **Compare Groups › ROC Curve**; Contingency Table Tests with "Diagnostic measures (sensitivity, specificity, predictive values)" |
 | Reduce the number of variables | Multivariable | **Describe and Explore › Principal Component Analysis (PCA)** |
 | Group individuals | Multivariable | **Clusters › Hierarchical Clustering**, **K-means Clustering** |
@@ -214,6 +215,9 @@ See the chapter "Curve fitting".
   Raters)** on a square contingency table (rows = first rater, columns = second rater);
   weighted kappa for ordered categories (chapter 22). With more raters: **Fleiss' Kappa
   (Several Raters)** on a Multivariable table, one column per rater (chapter 22).
+- **Reliability of quantitative ratings** given by two or more raters (or repeated
+  measurements): **Intraclass Correlation (ICC)** on a One factor table, one column per rater
+  and one row per subject (chapter 22).
 - **Quantitative diagnostic test**: **ROC Curve** ("Control values" and "Patient values"
   columns); area under the curve, sensitivity and specificity at each threshold.
 - **Binary diagnostic test**: 2 × 2 table (test in rows, reference in columns) analyzed with

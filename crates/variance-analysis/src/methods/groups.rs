@@ -582,6 +582,46 @@ impl Writer<'_> {
             .into()
     }
 
+    /// Intraclass correlation.
+    pub(super) fn icc(&self) -> String {
+        let oneway = self.str("model") == "oneway";
+        let average = self.str("unit") == "average";
+        let agreement = oneway || self.str("type") != "consistency";
+        let form = match (oneway, agreement, average) {
+            (true, _, false) => "ICC(1)",
+            (true, _, true) => "ICC(k)",
+            (false, true, false) => "ICC(A,1)",
+            (false, true, true) => "ICC(A,k)",
+            (false, false, false) => "ICC(C,1)",
+            (false, false, true) => "ICC(C,k)",
+        };
+        let model = match self.str("model") {
+            "oneway" => "one-way random effects",
+            "twoway_mixed" => "two-way mixed effects",
+            _ => "two-way random effects",
+        };
+        let kind = if agreement { "absolute agreement" } else { "consistency" };
+        let unit = if average { "mean of the raters" } else { "single rater" };
+        let anova = if oneway {
+            "a one-way analysis of variance"
+        } else {
+            "a two-way analysis of variance without interaction"
+        };
+        let sb = if average && agreement && !oneway {
+            " The interval of the mean of the raters is the Spearman-Brown transform of the \
+             interval of a single rater (Shrout and Fleiss, 1979)."
+        } else {
+            ""
+        };
+        format!(
+            "Reliability was measured with the intraclass correlation coefficient {form} of \
+             McGraw and Wong (1996) ({model}, {kind}, {unit}), computed by {anova} of the \
+             subjects rated by every rater. Its confidence interval and the F test of ICC = \
+             {r0} (one-tailed) follow McGraw and Wong (1996).{sb}",
+            r0 = self.number("r0")
+        )
+    }
+
     /// Bland-Altman analysis of agreement.
     pub(super) fn bland_altman(&self) -> String {
         let measure = match self.str("calc") {

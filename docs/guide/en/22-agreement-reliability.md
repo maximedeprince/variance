@@ -2,14 +2,14 @@
 
 When a diagnosis, a grade or a score depends on the judgment of a person, the same subject
 can receive different ratings from different raters, or from the same rater on two
-occasions. This chapter presents the analyses that measure how far raters agree beyond
-what chance alone would give: **Cohen's Kappa (Two Raters)** for two raters who classify
-subjects into categories, and **Fleiss' Kappa (Several Raters)** when each subject is
-classified by more raters. The agreement between two quantitative measurement methods
-(Bland-Altman analysis) is covered in chapter 19; the comparison of two paired proportions
-(McNemar's test), in chapter 15. General notions (confidence interval, P value) are covered
-in chapter 10. The examples use the sample data of the Start window; the values quoted were
-recomputed with Variance's code.
+occasions. This chapter presents the analyses that measure agreement and reliability across
+raters: **Cohen's Kappa (Two Raters)** for two raters who classify subjects into categories,
+**Fleiss' Kappa (Several Raters)** when each subject is classified by more raters, and
+**Intraclass Correlation (ICC)** for quantitative ratings given by two or more raters. The
+agreement between two quantitative measurement methods (Bland-Altman analysis) is covered in
+chapter 19; the comparison of two paired proportions (McNemar's test), in chapter 15. General
+notions (confidence interval, P value) are covered in chapter 10. The examples use the sample
+data of the Start window; the values quoted were recomputed with Variance's code.
 
 ---
 
@@ -395,6 +395,256 @@ each category ranged from 0.38 (other finding) to 0.55 (normal)."
 - **Reading the interval as exact when kappa is high**: its standard error is computed under
   κ = 0.
 
+---
+
+## Intraclass Correlation (ICC)
+
+Three physical therapists measure the knee flexion angle of the same fifteen patients; four
+judges score the same performances; two instruments take repeated measurements on the same
+samples. Unlike Pearson's correlation r — which stays equal to 1 even if one rater always
+adds five degrees — the **intraclass correlation coefficient (ICC)** compares the variation
+between subjects with the total variation of the ratings (between subjects, between raters
+and residual error). An ICC near 1 means that almost all the variability in the ratings
+reflects real differences between subjects rather than disagreement between raters; an ICC
+near 0 means that ratings of the same subject differ nearly as much as ratings of different
+subjects.
+
+There is not a single ICC, but a family of coefficients (Shrout and Fleiss, 1979; McGraw and
+Wong, 1996) defined by three choices made from the study design:
+
+- **Model**: *one-way random* when each subject is rated by a different set of raters;
+  *two-way random* when the same raters rate every subject and stand for a wider population
+  of possible raters; *two-way mixed* when the same raters are the only ones of interest
+  (for example, the two machines in a laboratory). Two-way random and two-way mixed give the
+  same numbers, but only the random model generalizes to other raters.
+- **Type** (two-way models): *absolute agreement* counts a rater who systematically scores
+  higher or lower than the others as a disagreement; *consistency* ignores constant shifts
+  between raters and only asks whether they rank and space the subjects alike. The one-way
+  model always measures absolute agreement.
+- **Unit**: *single rater* gives the reliability of one rating, for a study where each new
+  subject will be rated once; *mean of the raters* gives the reliability of the average of k
+  ratings, for a study where every subject will always be rated by k raters and their scores
+  averaged.
+
+### When to use it
+
+- Two or more raters, instruments or occasions measure the **same quantitative variable** on
+  the same subjects (inter-rater reliability, intra-rater or test-retest reliability).
+- Not for nominal categories: use **Cohen's Kappa (Two Raters)** or **Fleiss' Kappa (Several
+  Raters)** above.
+- To see the actual size of the discrepancies between two measurement methods in the units of
+  the measurement (bias and limits of agreement), pair the ICC with a **Bland-Altman**
+  analysis (chapter 19).
+
+### Assumptions and checks
+
+- **Independent subjects**, representative of the range of values encountered in practice:
+  because the ICC is a ratio of between-subject variance to total variance, a more
+  homogeneous sample gives a lower ICC even with the same measurement error.
+- **Independent ratings** within each subject (raters blinded to one another's values, or
+  repeated sessions spaced appropriately).
+- **Normal, homoscedastic errors** (and, in two-way models, additive rater effects with no
+  subject × rater interaction): the confidence intervals and F tests rely on the analysis of
+  variance; check that the spread of the differences between raters does not grow with the
+  level of the measurement and that no extreme outlier drives the mean squares.
+- **Complete rows**: subjects with a missing rating are left out and counted. If missing
+  ratings occur preferentially on hard-to-measure subjects, reliability is overestimated.
+
+### Step by step in Variance
+
+1. Create a **One factor** (Column) table: one data set (column) per rater, one row per
+   subject. If a column has replicates, the row mean is used.
+2. Choose **Analysis › Compare Groups › Intraclass Correlation (ICC)**.
+3. **Options** tab:
+   - "Model": "One-way random: each subject has its own raters", "Two-way random: the same
+     raters, drawn from many possible ones" (default) or "Two-way mixed: the same raters, the
+     only ones of interest";
+   - "Type" (disabled for the one-way model): "Absolute agreement: the raters give the same
+     values" (default) or "Consistency: the raters move together, shifts allowed";
+   - "Unit": "Single rater" (default) or "Mean of the raters";
+   - "ICC under the null hypothesis" (r0, 0 by default, from 0 to 0.99): value tested by the
+     one-tailed F test of ICC > r0;
+   - "Confidence level (%)" (95 by default); "Significant digits" and "P value format".
+4. **Data sets** tab: tick the columns of the raters (all by default), then **OK**. With
+   fewer than two raters, fewer than two complete subjects, or identical ratings everywhere,
+   the analysis stops with a message.
+
+### How it is calculated
+
+For n complete subjects and k raters (rating xij of subject i by rater j), Variance shifts
+the ratings by the first value (exact for close values, preserving digits on offset data)
+and computes the mean squares of the one-way and two-way analyses of variance:
+
+```
+MSR = k · Σi (x̄i. − x̄..)² / (n − 1)                         between subjects, df = n − 1
+MSW = Σi Σj (xij − x̄i.)² / [n (k − 1)]                     within subjects,  df = n (k − 1)
+MSC = n · Σj (x̄.j − x̄..)² / (k − 1)                         between raters,   df = k − 1
+MSE = Σi Σj (xij − x̄i. − x̄.j + x̄..)² / [(n − 1)(k − 1)]    residual,         df = (n − 1)(k − 1)
+```
+
+A sum of squares at or below the double-precision rounding floor (64ε)² · Σ x² is set to 0,
+so raters who agree identically give an ICC of exactly 1. From these mean squares, the six
+forms of McGraw and Wong (1996) — with the corresponding Shrout and Fleiss (1979) notation
+in parentheses — are:
+
+```
+One-way random (absolute agreement)
+  ICC(1)   [ICC(1,1)]  = (MSR − MSW) / [MSR + (k − 1) MSW]
+  ICC(k)   [ICC(1,k)]  = (MSR − MSW) / MSR
+
+Two-way consistency
+  ICC(C,1) [ICC(3,1)]  = (MSR − MSE) / [MSR + (k − 1) MSE]
+  ICC(C,k) [ICC(3,k)]  = (MSR − MSE) / MSR
+
+Two-way absolute agreement
+  ICC(A,1) [ICC(2,1)]  = (MSR − MSE) / [MSR + (k − 1) MSE + k (MSC − MSE) / n]
+  ICC(A,k) [ICC(2,k)]  = (MSR − MSE) / [MSR + (MSC − MSE) / n]
+```
+
+**F test of ICC = r0 (one-tailed, ICC > r0)** and **confidence intervals** follow McGraw and
+Wong (1996):
+
+- For the one-way model (with MS = MSW, df2 = n (k − 1)) and two-way consistency (MS = MSE,
+  df2 = (n − 1)(k − 1)), the F distribution is exact:
+  ```
+  F  = (MSR / MS) · (1 − r0) / [1 + (k − 1) r0]    (single)
+  F  = (MSR / MS) · (1 − r0)                       (mean of k)
+  FL = (MSR / MS) / F(1 − α/2; n − 1, df2) ;   FU = (MSR / MS) · F(1 − α/2; df2, n − 1)
+  CI = [(FL − 1)/(FL + k − 1), (FU − 1)/(FU + k − 1)]   (single)
+       [1 − 1/FL, 1 − 1/FU]                             (mean of k)
+  ```
+- For two-way absolute agreement, let r1 = r0 for a single rater or r1 = r0 / [k − r0 (k − 1)]
+  for the mean of k raters, a = k r1 / [n (1 − r1)] and b = 1 + k r1 (n − 1) / [n (1 − r1)].
+  Then F = MSR / (a MSC + b MSE) on df1 = n − 1 and Satterthwaite denominator degrees of
+  freedom v = (a MSC + b MSE)² / [(a MSC)² / (k − 1) + (b MSE)² / ((n − 1)(k − 1))]. The
+  confidence interval of ICC(A,1) uses the same Satterthwaite degrees of freedom evaluated at
+  the sample ICC(A,1), with C = k MSC + (k n − k − n) MSE:
+  ```
+  lower = n (MSR − FL MSE) / (FL C + n MSR) ;   FL = F(1 − α/2; n − 1, v)
+  upper = n (FU MSR − MSE) / (C + n FU MSR) ;   FU = F(1 − α/2; v, n − 1)
+  ```
+  For ICC(A,k), the confidence interval is the Spearman-Brown transform k r / [1 + (k − 1) r]
+  of the ICC(A,1) bounds (Shrout and Fleiss, 1979), matching `DescTools::ICC` and `psych::ICC`.
+
+The "Reliability" row places the ICC on the guideline of Koo and Li (2016): below 0.50 poor,
+0.50 to 0.75 moderate, 0.75 to 0.90 good, above 0.90 excellent. As with kappa, Koo and Li
+recommend judging reliability from the **confidence interval** rather than the point estimate
+alone.
+
+### Reading the results
+
+- "ICC" tab ("Value" column): "Input table", "Model", "Type", "Unit", "Form (McGraw and Wong,
+  1996)" and "Form (Shrout and Fleiss, 1979)" (when the chosen combination matches one of the
+  six Shrout-Fleiss forms);
+  - "Intraclass correlation": "ICC", "95% CI of ICC" (the percentage follows the confidence
+    level) and "Reliability (Koo and Li, 2016)";
+  - "Test of ICC = r0": "r0", "F", "DFn", "DFd", "P value (one-tailed, ICC > r0)" and
+    "Significance code";
+  - "Analysis of variance": "Mean square between subjects" and either "Mean square within
+    subjects" (one-way) or "Mean square between raters" and "Residual mean square" (two-way);
+  - "Sample size": "Number of subjects", "Subjects left out (a value is missing)" and "Number
+    of raters".
+- "All forms" tab: all six Shrout and Fleiss (1979) forms side by side — ICC(1,1), ICC(2,1),
+  ICC(3,1), ICC(1,k), ICC(2,k) and ICC(3,k) — each with its confidence interval and its F
+  test of ICC = 0.
+- "Narrative results" tab: the chosen ICC with its confidence interval on the Koo and Li
+  scale and the conclusion of the test against r0, in plain language.
+
+### Worked example
+
+Sample "Three raters measuring the same knee angles (ICC)" of the **One factor** table: three
+raters (A, B and C) measured the knee flexion angle (degrees) of the same 15 patients. Rater
+B reads systematically about 4 to 5 degrees higher than raters A and C (column means: 121.5°,
+125.9° and 120.2°). The table begins as follows:
+
+```
+             Rater A   Rater B   Rater C
+Patient 1      125       134       125
+Patient 2      119       122       113
+Patient 3      118       122       119
+Patient 4      104       108       100
+Patient 5      129       132       127
+…
+```
+
+With the default options (two-way random, absolute agreement, single rater, r0 = 0), Variance
+displays:
+
+```
+ICC                                             Value
+Model                                           Two-way random effects
+Type                                            Absolute agreement
+Unit                                            Single rater
+Form (McGraw and Wong, 1996)                    ICC(A,1)
+Form (Shrout and Fleiss, 1979)                  ICC(2,1)
+ICC                                             0.9222
+95% CI of ICC                                   0.5873 to 0.9785
+Reliability (Koo and Li, 2016)                  Excellent
+r0                                              0
+F                                               105.2
+DFn                                             14
+DFd                                             28
+P value (one-tailed, ICC > r0)                  <0.0001
+Mean square between subjects                    477.7
+Mean square between raters                      136.1
+Residual mean square                            4.543
+Number of subjects                              15
+Subjects left out (a value is missing)          0
+Number of raters                                3
+
+All forms                                                        ICC      95% CI               F       DFn   DFd   P value
+ICC(1,1): one-way random, single rater                           0.9208   0.8271 to 0.97       35.89   14    30    <0.0001
+ICC(2,1): two-way random, absolute agreement, single rater       0.9222   0.5873 to 0.9785     105.2   14    28    <0.0001
+ICC(3,1): two-way mixed, consistency, single rater               0.972    0.9352 to 0.9897     105.2   14    28    <0.0001
+ICC(1,k): one-way random, mean of the raters                     0.9721   0.9349 to 0.9898     35.89   14    30    <0.0001
+ICC(2,k): two-way random, absolute agreement, mean of the raters 0.9726   0.8102 to 0.9927     105.2   14    28    <0.0001
+ICC(3,k): two-way mixed, consistency, mean of the raters         0.9905   0.9774 to 0.9965     105.2   14    28    <0.0001
+```
+
+**By hand:**
+
+```
+MSR = 477.70,   MSC = 136.07,   MSE = 4.543,   MSW = 13.31   (n = 15, k = 3)
+ICC(A,1) = (477.70 − 4.543) / [477.70 + 2 × 4.543 + 3 × (136.07 − 4.543) / 15]
+         = 473.16 / (477.70 + 9.086 + 26.305) = 473.16 / 513.10 = 0.9222
+ICC(C,1) = (477.70 − 4.543) / (477.70 + 2 × 4.543) = 473.16 / 486.79 = 0.9720
+ICC(A,3) = (477.70 − 4.543) / [477.70 + (136.07 − 4.543) / 15] = 473.16 / 486.47 = 0.9726
+F        = 477.70 / 4.543 = 105.2   (df1 = 14, df2 = 28, P < 0.0001)
+```
+
+**Interpretation.** For a single rater, absolute agreement is ICC(A,1) = 0.92, which looks
+excellent, yet its 95% confidence interval extends down to 0.59 (moderate to excellent). The
+reason is visible in the ANOVA mean squares: MSC = 136.1 is thirty times larger than the
+residual mean square MSE = 4.54, reflecting the systematic +4° shift of rater B. Under
+consistency, which sets that shift aside, ICC(C,1) rises to 0.97 (95% CI 0.94 to 0.99): the
+raters track differences between patients very precisely, and recalibrating rater B would
+tighten absolute agreement markedly.
+
+### Reporting
+
+"Three raters independently measured knee flexion angles in 15 patients. For a single rater,
+absolute agreement was ICC(A,1) = 0.92 (two-way random-effects model; 95% CI 0.59 to 0.98;
+F(14, 28) = 105.2, P < 0.0001), whereas consistency was ICC(C,1) = 0.97 (95% CI 0.94 to
+0.99), reflecting a systematic shift of about 4° for one rater."
+
+### Common pitfalls
+
+- **Reporting an ICC without saying which form was used**: always state the model (one-way,
+  two-way random or mixed), the type (absolute agreement or consistency) and the unit (single
+  or mean of k), or the McGraw-Wong notation such as ICC(A,1).
+- **Picking the largest form from the "All forms" tab**: ICC(C,k) is almost always higher
+  than ICC(A,1), because averaging k raters reduces noise and consistency ignores bias; choose
+  the form from how the instrument will actually be used, before looking at the numbers.
+- **Ignoring the confidence interval**: with few raters (k = 2 or 3) and systematic bias
+  between raters, the lower bound of ICC(A,1) can be far below the point estimate.
+- **Comparing ICCs across populations with different ranges**: a wide range of patient values
+  inflates the ICC without making the measurement any more accurate.
+- **Testing only against r0 = 0**: P < 0.0001 against 0 merely shows that reliability is not
+  zero; set r0 to a meaningful minimum (for instance 0.50 or 0.75) or read the lower bound of
+  the confidence interval.
+- **Using Pearson's r instead of an ICC**: r ignores systematic shifts and scaling differences
+  between raters and only handles two raters at a time.
+
 ## References
 
 Books:
@@ -428,3 +678,9 @@ Articles:
   paradoxes. *Journal of Clinical Epidemiology* 1990;43:543-549.
 - Sim J, Wright CC. The kappa statistic in reliability studies: use, interpretation, and
   sample size requirements. *Physical Therapy* 2005;85:257-268.
+- Shrout PE, Fleiss JL. Intraclass correlations: uses in assessing rater reliability.
+  *Psychological Bulletin* 1979;86:420-428.
+- McGraw KO, Wong SP. Forming inferences about some intraclass correlation coefficients.
+  *Psychological Methods* 1996;1:30-46 (correction: 1996;1:390).
+- Koo TK, Li MY. A guideline of selecting and reporting intraclass correlation coefficients
+  for reliability research. *Journal of Chiropractic Medicine* 2016;15:155-163.

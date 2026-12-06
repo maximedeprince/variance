@@ -2032,6 +2032,7 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ("McNemar's Test (Paired Proportions)", "Test de McNemar (proportions appariées)"),
     ("Cohen's Kappa (Two Raters)", "Kappa de Cohen (deux évaluateurs)"),
     ("Fleiss' Kappa (Several Raters)", "Kappa de Fleiss (plusieurs évaluateurs)"),
+    ("Intraclass Correlation (ICC)", "Corrélation intraclasse (ICC)"),
     ("Bland-Altman Agreement", "Concordance de Bland-Altman"),
     ("ROC Curve", "Courbe ROC"),
     ("Survival Curves (Kaplan-Meier)", "Courbes de survie (Kaplan-Meier)"),
@@ -3107,6 +3108,49 @@ const ANALYSES_FR: &[(&str, &str)] = &[
         "Accord entre plusieurs évaluateurs au-delà du hasard : une variable par évaluateur, une ligne par sujet, catégories en texte ou en nombres ; kappa de chaque catégorie.",
     ),
     (
+        "Reliability of quantitative ratings: one data set per rater, one row per subject; the ICC chosen by its model, type and unit, and the six forms of Shrout and Fleiss.",
+        "Fiabilité de notes quantitatives : un jeu de données par évaluateur, une ligne par sujet ; l'ICC choisi par son modèle, son type et son unité, et les six formes de Shrout et Fleiss.",
+    ),
+    (
+        "One-way random: each subject has its own raters",
+        "Aléatoire à un facteur : chaque sujet a ses propres évaluateurs",
+    ),
+    (
+        "Two-way random: the same raters, drawn from many possible ones",
+        "Aléatoire à deux facteurs : les mêmes évaluateurs, tirés parmi beaucoup d'autres possibles",
+    ),
+    (
+        "Two-way mixed: the same raters, the only ones of interest",
+        "Mixte à deux facteurs : les mêmes évaluateurs, les seuls qui comptent",
+    ),
+    (
+        "Absolute agreement: the raters give the same values",
+        "Accord absolu : les évaluateurs donnent les mêmes valeurs",
+    ),
+    (
+        "Consistency: the raters move together, shifts allowed",
+        "Cohérence : les évaluateurs varient ensemble, décalages permis",
+    ),
+    ("Single rater", "Un seul évaluateur"),
+    ("Mean of the raters", "Moyenne des évaluateurs"),
+    ("ICC under the null hypothesis", "ICC sous l'hypothèse nulle"),
+    (
+        "One-way: each subject is rated by different raters. Two-way: the same raters rate every subject; random when they stand for other possible raters, mixed when they are the only raters of interest. Random and mixed give the same numbers but not the same conclusion.",
+        "Un facteur : chaque sujet est noté par des évaluateurs différents. Deux facteurs : les mêmes évaluateurs notent tous les sujets ; aléatoire quand ils représentent d'autres évaluateurs possibles, mixte quand ce sont les seuls qui comptent. Aléatoire et mixte donnent les mêmes nombres, mais pas la même conclusion.",
+    ),
+    (
+        "Absolute agreement counts a rater who scores systematically higher than the others as a disagreement; consistency only asks the raters to rank the subjects alike. The one-way model always measures absolute agreement.",
+        "L'accord absolu compte comme un désaccord un évaluateur qui note systématiquement plus haut que les autres ; la cohérence demande seulement aux évaluateurs de classer les sujets de la même façon. Le modèle à un facteur mesure toujours l'accord absolu.",
+    ),
+    (
+        "Single rater: the reliability of one rating, for a study where each subject will be rated once. Mean of the raters: the reliability of the mean of as many ratings as there are raters here.",
+        "Un seul évaluateur : la fiabilité d'une note, pour une étude où chaque sujet sera noté une fois. Moyenne des évaluateurs : la fiabilité de la moyenne d'autant de notes qu'il y a d'évaluateurs ici.",
+    ),
+    (
+        "The F test compares the ICC with this value: 0 tests whether there is any reliability at all, a higher value whether the reliability exceeds a minimum.",
+        "Le test F compare l'ICC à cette valeur : 0 teste s'il existe une fiabilité quelconque, une valeur plus haute si la fiabilité dépasse un minimum.",
+    ),
+    (
         "Receiver operating characteristic curve of a diagnostic test.",
         "Courbe ROC (fonction d’efficacité du récepteur) d’un test diagnostique.",
     ),
@@ -4070,6 +4114,10 @@ const TEMPLATES_AND_LABELS_FR: &[(&str, &str)] = &[
     (
         "Four radiologists reading the same chest X-rays (Fleiss' kappa)",
         "Quatre radiologues lisant les mêmes radiographies thoraciques (kappa de Fleiss)",
+    ),
+    (
+        "Three raters measuring the same knee angles (ICC)",
+        "Trois évaluateurs mesurant les mêmes angles du genou (ICC)",
     ),
     ("Survival of two groups", "Survie de deux groupes"),
     (

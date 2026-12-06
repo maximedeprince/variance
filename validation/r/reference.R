@@ -1625,6 +1625,67 @@ ref_fleiss_kappa <- function(case) {
   v
 }
 
+# ------------------------------------------------------------------------------- intraclass correlation
+
+# irr::icc gives each coefficient with its F test and interval (McGraw and Wong, 1996), except
+# the interval of ICC(A,k): irr builds it from the Satterthwaite degrees of freedom of the
+# average coefficient, where the interval of the mean of k raters is the Spearman-Brown
+# transform of the interval of one rater (Shrout and Fleiss, 1979), as DescTools::ICC and
+# psych::ICC compute it. The mean squares come from aov().
+ref_icc <- function(case) {
+  p <- case$params; conf <- conf_of(p)
+  x <- do.call(cbind, columns_of(case)); k <- ncol(x)
+  given <- rowSums(!is.na(x))
+  ratings <- x[given == k, , drop = FALSE]; n <- nrow(ratings)
+  if (k < 2 || n < 2) stop("the intraclass correlation needs two subjects rated by every rater")
+  # Subtract the first value (exact for close values, leaves every mean square and ICC
+  # unchanged) so irr::icc and aov() keep their digits on offset data.
+  ratings <- ratings - ratings[1, 1]
+  long <- data.frame(y = as.vector(ratings), subject = factor(rep(seq_len(n), k)),
+                     rater = factor(rep(seq_len(k), each = n)))
+  ms <- function(fit) {
+    s <- summary(fit)[[1]]
+    setNames(s[["Mean Sq"]], trimws(rownames(s)))
+  }
+  two <- ms(aov(y ~ subject + rater, data = long)); one <- ms(aov(y ~ subject, data = long))
+  dt <- DescTools::ICC(ratings, conf.level = conf)$results
+  form <- function(model, type, unit, r0) {
+    oneway <- model == "oneway"
+    r <- irr::icc(ratings, model = if (oneway) "oneway" else "twoway",
+                  type = if (oneway) "agreement" else type, unit = unit, r0 = r0, conf.level = conf)
+    v <- list(icc = r$value, ci_lo = r$lbound, ci_hi = r$ubound, f = r$Fvalue, df1 = r$df1,
+              df2 = r$df2, p = pf(r$Fvalue, r$df1, r$df2, lower.tail = FALSE))
+    if (!oneway && type == "agreement" && unit == "average") {
+      v$ci_lo <- dt$lwr.ci[dt$type == "ICC2k"]; v$ci_hi <- dt$upr.ci[dt$type == "ICC2k"]
+    }
+    v
+  }
+  model <- p$model %||% "twoway_random"
+  v <- form(model, p$type %||% "agreement", p$unit %||% "single",
+            min(max(as.numeric(p$r0 %||% 0), 0), 0.99))
+  v$msr <- two[["subject"]]
+  if (model == "oneway") {
+    v$msw <- one[["Residuals"]]
+  } else {
+    v$msc <- two[["rater"]]; v$mse <- two[["Residuals"]]
+  }
+  v$n <- n; v$left_out <- sum(given > 0 & given < k); v$raters <- k
+  forms <- list("1_1" = c("oneway", "agreement", "single"), "2_1" = c("twoway", "agreement", "single"),
+                "3_1" = c("twoway", "consistency", "single"), "1_k" = c("oneway", "agreement", "average"),
+                "2_k" = c("twoway", "agreement", "average"), "3_k" = c("twoway", "consistency", "average"))
+  for (key in names(forms)) {
+    a <- forms[[key]]; f <- form(a[1], a[2], a[3], 0)
+    v[[paste0("form.", key)]] <- f$icc
+    v[[paste0("form_lo.", key)]] <- f$ci_lo
+    v[[paste0("form_hi.", key)]] <- f$ci_hi
+    v[[paste0("form_f.", key)]] <- f$f
+    v[[paste0("form_df1.", key)]] <- f$df1
+    v[[paste0("form_df2.", key)]] <- f$df2
+    v[[paste0("form_p.", key)]] <- f$p
+  }
+  v
+}
+
 # ------------------------------------------------------------------------------- Deming regression
 
 # Documented slope b = [d + sqrt(d^2 + 4 lambda sxy^2)] / (2 sxy), d = syy - lambda sxx, in
@@ -4286,7 +4347,7 @@ ref_monte_carlo <- function(case) {
 REF <- list(descriptive = ref_descriptive, ttest = ref_ttest, one_sample = ref_one_sample,
             anova1 = ref_anova1, anova2 = ref_anova2, correlation = ref_correlation,
             linear = ref_linear, contingency = ref_contingency, survival = ref_survival,
-            normality = ref_normality, mcnemar = ref_mcnemar, kappa = ref_kappa, fleiss_kappa = ref_fleiss_kappa, bland_altman = ref_bland_altman,
+            normality = ref_normality, mcnemar = ref_mcnemar, kappa = ref_kappa, fleiss_kappa = ref_fleiss_kappa, icc = ref_icc, bland_altman = ref_bland_altman,
             deming = ref_deming, roc = ref_roc, logistic_simple = ref_logistic_simple,
             cox = ref_cox, multiple_logistic = ref_multiple_logistic,
             pca = ref_pca, nonlin = ref_nonlin, nested_t = ref_nested, nested_anova = ref_nested,

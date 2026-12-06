@@ -47,6 +47,7 @@ comparaisons multiples…) sont expliquées au chapitre « Principes de statisti
 | Ajuster une courbe, un modèle | XY | **Courbes et régression › Régression non linéaire**, **Standard Curve Interpolation**, **Smoothing Curve (Spline, LOWESS)** |
 | Accord entre deux méthodes de mesure | One factor ; XY | **Comparer des groupes › Concordance de Bland-Altman** ; **Courbes et régression › Régression de Deming** |
 | Accord entre évaluateurs (catégories) | Contingency ; Multivariable | **Comparer des groupes › Kappa de Cohen (deux évaluateurs)** ; **Kappa de Fleiss (plusieurs évaluateurs)** |
+| Fiabilité de notes quantitatives | One factor | **Comparer des groupes › Corrélation intraclasse (ICC)** |
 | Performance d'un test diagnostique | One factor ; Contingency | **Comparer des groupes › Courbe ROC** ; Contingency Table Tests avec « Diagnostic measures (sensitivity, specificity, predictive values) » |
 | Réduire le nombre de variables | Multivariable | **Décrire et explorer › Analyse en composantes principales (ACP)** |
 | Regrouper des individus | Multivariable | **Classification › Classification hiérarchique**, **K-means Clustering** |
@@ -222,6 +223,9 @@ Voir le chapitre « Ajustement de courbes ».
   second) ; kappa pondéré pour des catégories ordonnées (chapitre 22). Avec davantage
   d'évaluateurs : **Fleiss' Kappa (Several Raters)** sur une table Multivariable, une colonne
   par évaluateur (chapitre 22).
+- **Fiabilité de notes quantitatives** données par deux évaluateurs ou plus (ou mesures
+  répétées) : **Intraclass Correlation (ICC)** sur une table One factor, une colonne par
+  évaluateur et une ligne par sujet (chapitre 22).
 - **Test diagnostique quantitatif** : **ROC Curve** (colonnes « Control values » et
   « Patient values ») ; aire sous la courbe, sensibilité et spécificité à chaque seuil.
 - **Test diagnostique binaire** : table 2 × 2 (test en lignes, référence en colonnes)

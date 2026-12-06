@@ -1,6 +1,6 @@
 //! Group comparisons: t tests, one-sample tests, one-, two- and three-way ANOVA,
 //! multiple t tests, nested designs, contingency tables, agreement between raters and between
-//! methods (Cohen's and Fleiss' kappas, Bland-Altman) and ROC curves.
+//! methods (Cohen's and Fleiss' kappas, intraclass correlation, Bland-Altman) and ROC curves.
 
 use crate::build::{int, num, p, stars, txt, xy_table};
 use crate::input::Group;
@@ -18,6 +18,7 @@ mod bland_altman;
 mod comparisons;
 mod contingency;
 mod fleiss;
+mod icc;
 mod kappa;
 mod multiple_t;
 mod nested;
@@ -32,6 +33,7 @@ use bland_altman::{bland_params, run_bland_altman};
 use comparisons::{mc_params, mc_tab, mc_test, padjust_of};
 use contingency::{contingency_params, mcnemar_params, run_contingency, run_mcnemar};
 use fleiss::{fleiss_params, run_fleiss};
+use icc::{icc_params, run_icc};
 use kappa::{kappa_params, run_kappa};
 use multiple_t::{multiple_t_params, run_multiple_t};
 use nested::{nested_params, run_nested};
@@ -161,6 +163,16 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
             description: "Agreement between several raters beyond chance: one variable per rater, one row per subject, categories as text or numbers; kappa of each category.",
             params: fleiss_params,
             run: run_fleiss,
+            graph: GraphHint::None,
+        },
+        AnalysisDef {
+            id: "icc",
+            name: "Intraclass Correlation (ICC)",
+            family: Family::GroupComparison,
+            tables: &[TableKind::Column],
+            description: "Reliability of quantitative ratings: one data set per rater, one row per subject; the ICC chosen by its model, type and unit, and the six forms of Shrout and Fleiss.",
+            params: icc_params,
+            run: run_icc,
             graph: GraphHint::None,
         },
         AnalysisDef {

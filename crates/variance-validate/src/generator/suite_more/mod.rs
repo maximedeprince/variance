@@ -67,6 +67,7 @@ pub fn generators() -> Vec<Generator> {
         entry("monte_carlo", 1.5, simulate::mc_factors, simulate::mc_build),
         entry("kappa", 5.0, agreement::kappa_factors, agreement::kappa_build),
         entry("fleiss_kappa", 5.0, agreement::fleiss_factors, agreement::fleiss_build),
+        entry("icc", 5.0, agreement::icc_factors, agreement::icc_build),
     ]
 }
 

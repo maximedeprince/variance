@@ -191,6 +191,7 @@ pub fn export(analysis: &str, ctx: &Ctx<'_>) -> Result<Export, RExportError> {
         "mcnemar" => diagnostic::export_mcnemar(ctx),
         "kappa" => agreement::export_kappa(ctx),
         "fleiss_kappa" => agreement::export_fleiss_kappa(ctx),
+        "icc" => agreement::export_icc(ctx),
         "bland_altman" => diagnostic::export_bland_altman(ctx),
         "roc" => diagnostic::export_roc(ctx),
         "survival" => survival::export(ctx),
