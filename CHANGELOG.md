@@ -4,6 +4,40 @@ All notable changes to Variance are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Five **agreement and reliability** analyses (bringing the registry from 49 to 54), each complete
+  with **Copy Methods**, plain-language **Narrative results**, **Check in R…**, **Check in
+  Python…**, differential R validation (frozen golden cases) and bilingual EN/FR guide sections:
+  - **Cohen's Kappa (Two Raters)** (`kappa`), unweighted, linear and quadratic weights, with
+    Fleiss-Cohen-Everitt standard errors, confidence interval, z test, maximum kappa and
+    Landis-Koch benchmark.
+  - **Fleiss' Kappa (Several Raters)** (`fleiss_kappa`), overall and per-category kappa with
+    Fleiss-Nee-Landis standard errors and confidence interval.
+  - **Intraclass Correlation (ICC)** (`icc`), one-way random, two-way random and two-way mixed
+    models, absolute agreement or consistency, single rater or mean of the raters, F test against
+    r0 (McGraw and Wong, 1996), Koo-Li benchmark and an *All forms* tab with the six Shrout-Fleiss
+    forms.
+  - **Lin's Concordance Correlation** (`ccc`), ρc with Fisher z confidence interval, precision r,
+    accuracy Cb, scale and location shifts, and a B vs. A scatter plot with the line of identity.
+  - **Passing-Bablok Regression** (`passing_bablok`), nonparametric shifted-median slope and
+    intercept with distribution-free confidence intervals, cusum linearity test, fitted line on
+    the input XY graph and Residuals output table.
+- Four built-in sample datasets for the new analyses (biopsy grading for Cohen's kappa, chest
+  X-ray ratings for Fleiss' kappa, knee-angle measurements for ICC, and blood glucose assays with
+  an outlier for Passing-Bablok; 36 built-in samples in total).
+- New bilingual guide chapter **22. Agreement between raters and reliability** (EN & FR) and
+  sections on Lin's CCC and Passing-Bablok regression in chapter **19. Method comparison and ROC
+  curves**.
+
+### Fixed
+
+- Extreme-tail accuracy of the inverse regularized incomplete beta function (`inv_reg_inc_beta`)
+  and Fisher *F* quantiles (`FisherF::quantile`), where linear bisection previously stalled at
+  2⁻²⁰⁰ on tiny Satterthwaite degrees of freedom.
+
 ## [0.3.0] - 2026-12-05
 
 ### Added

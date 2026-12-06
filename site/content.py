@@ -91,8 +91,8 @@ def load_project_meta(repo_root: Path) -> ProjectMeta:
         r_comparisons=r_cases_m.group(2) if r_cases_m else "60,062",
         r_quantities=r_qty_m.group(1) if r_qty_m else "2,702,604",
         r_version=r_ver_m.group(1) if r_ver_m else "4.6.2",
-        py_scripts=py_scripts_m.group(1) if py_scripts_m else "2,704",
-        py_quantities=py_qty_m.group(1) if py_qty_m else "89,267",
+        py_scripts=py_scripts_m.group(1) if py_scripts_m else "2,712",
+        py_quantities=py_qty_m.group(1) if py_qty_m else "87,583",
         py_stack=py_stack_m.group(1).strip() if py_stack_m else "Python 3.11.0, NumPy 2.4.6, SciPy 1.17.1",
         r_rows=r_rows,
         py_rows=py_rows,
@@ -293,7 +293,7 @@ STRINGS: dict[str, dict[str, object]] = {
         "site_desc": (
             "Free, open-source desktop application written in Rust for biostatistics, "
             "nonlinear regression, and scientific graphing. Validated against R and NIST StRD, "
-            "with 1-click Check in R and Check in Python across all 49 analyses."
+            "with 1-click Check in R and Check in Python across all 54 analyses."
         ),
         "nav": {
             "home": "Overview",
@@ -308,7 +308,7 @@ STRINGS: dict[str, dict[str, object]] = {
         "hero": {
             "title": "Biostatistics, curve fitting, and publication figures.",
             "subtitle": (
-                "A native desktop application written in Rust. Enter experimental data, run 49 "
+                "A native desktop application written in Rust. Enter experimental data, run 54 "
                 "validated statistical analyses, and export vector figures: tables, results, "
                 "graphs, and layouts stay linked and recompute together."
             ),
@@ -338,14 +338,14 @@ STRINGS: dict[str, dict[str, object]] = {
             "caption": "XY table with triplicate subcolumns, live right-hand Inspector, and linked sheet navigator.",
             "items": [
                 ("Flexible import", "CSV, TSV, single or multi-sheet Excel/ODS (.xlsx, .xls, .xlsb, .ods), XML, .pzfx, and .prism/.prismt with drag-and-drop and live preview."),
-                ("32 sample datasets", "Built-in worked datasets across all 8 table types matching every step-by-step example in the guide."),
+                ("36 sample datasets", "Built-in worked datasets across all 8 table types matching every step-by-step example in the guide."),
                 ("Non-destructive edits", "Exclude individual values without deleting them, style specific points, and undo or redo across linked sheets."),
             ],
         },
         "verify_sec": {
             "title": "Verify any result in R or Python",
             "lead": (
-                "Every results sheet across all 49 analyses includes Check in R and Check in Python "
+                "Every results sheet across all 54 analyses includes Check in R and Check in Python "
                 "(NumPy/SciPy) buttons, alongside Copy Methods for a manuscript-ready statistical "
                 "paragraph. Run the script locally inside Variance for a value-by-value verdict, "
                 "or export the CSV and commented script for supplementary materials."
@@ -383,7 +383,7 @@ STRINGS: dict[str, dict[str, object]] = {
             "exports_val": "PDF, SVG, EPS, EMF, WMF, PNG, JPEG, TIFF (RGB & CMYK LZW), BMP, PCX, native .docx (Word) and .pptx (PowerPoint), plus Windows vector EMF + 300 dpi PNG clipboard.",
         },
         "nonlin_sec": {
-            "title": "Nonlinear regression and 49 linked analyses",
+            "title": "Nonlinear regression and 54 linked analyses",
             "lead": (
                 "Fit any of 104 built-in equations across 15 families (dose-response, binding, "
                 "enzyme kinetics, growth, decay, peaks, radiobiology, standard curves) or write "
@@ -392,8 +392,8 @@ STRINGS: dict[str, dict[str, object]] = {
             "cap_left": "Equation library with search, global shared parameters, constraints, weighting (1/Y²), robust/ROUT fitting, and AICc / F model comparison.",
             "cap_right": "Parameter estimates, standard errors, asymmetric profile-likelihood 95% CIs, EC50, R², and AICc.",
             "families": [
-                ("Compare groups", "Unpaired/paired/Welch t tests, Mann-Whitney, Wilcoxon, one-sample, 1/2/3-way ANOVA (ordinary, repeated measures, REML mixed models with random slopes / AR(1) / unstructured covariance, Welch/Brown-Forsythe, Kruskal-Wallis, Friedman), nested t & ANOVA, row-by-row t tests, contingency (Fisher/chi-square), McNemar, Bland-Altman, ROC."),
-                ("Curves & regression", "Nonlinear regression, standard-curve interpolation, simple and multiple linear, logistic and Poisson regression, Deming regression, Cox proportional hazards (Schoenfeld residuals), spline & LOWESS, function plotting."),
+                ("Compare groups", "Unpaired/paired/Welch t tests, Mann-Whitney, Wilcoxon, one-sample, 1/2/3-way ANOVA (ordinary, repeated measures, REML mixed models with random slopes / AR(1) / unstructured covariance, Welch/Brown-Forsythe, Kruskal-Wallis, Friedman), nested t & ANOVA, row-by-row t tests, contingency (Fisher/chi-square), McNemar, Cohen's & Fleiss' kappas, ICC, Lin's concordance correlation, Bland-Altman, ROC."),
+                ("Curves & regression", "Nonlinear regression, standard-curve interpolation, simple and multiple linear, logistic and Poisson regression, Deming & Passing-Bablok regression, Cox proportional hazards (Schoenfeld residuals), spline & LOWESS, function plotting."),
                 ("Describe & explore", "Descriptive statistics, row statistics, Pearson/Spearman correlation, frequency distribution, normality tests, observed vs. expected, smoothing, derivative & integral, AUC, PCA, multiple P values (FDR)."),
                 ("Data processing", "Transforms & concentration rescaling, normalize, baseline subtraction & column math, prune rows, transpose, share of total, outlier detection (ROUT/Grubbs), reshape, filter rows & compute variables."),
                 ("Survival, clustering & simulation", "Kaplan-Meier curves, log-rank & Gehan-Breslow-Wilcoxon tests, hazard ratios, hierarchical clustering (dendrograms), k-means, random XY/groups/2×2 tables, and Monte Carlo simulations."),
@@ -451,7 +451,7 @@ STRINGS: dict[str, dict[str, object]] = {
         },
         "validation_page": {
             "title": "Validation against R, NIST StRD and Python | Variance",
-            "desc": "Differential validation of Variance across 60,062 comparisons against R 4.6.2 and NIST StRD plus 2,704 Python (NumPy/SciPy) verification scripts with 0 discrepancies.",
+            "desc": "Differential validation of Variance across 60,062 comparisons against R 4.6.2 and NIST StRD plus 2,712 Python (NumPy/SciPy) verification scripts with 0 discrepancies.",
             "h1": "Validation against R, NIST StRD and Python",
             "lead": "Two independent suites check Variance continuously: a differential validation bench against R and certified NIST StRD datasets, and an execution suite running every exported Python (NumPy/SciPy) script.",
             "tab_r": "R & NIST StRD ({n} entries)",
@@ -462,7 +462,7 @@ STRINGS: dict[str, dict[str, object]] = {
                 ("1e-9 relative", "Closed-form formulas (means, sums of squares, F/t statistics, exact probabilities)."),
                 ("1e-6 relative", "Numerical integration and iterative solvers (studentized range, multivariate t, REML mixed models)."),
                 ("1e-5 relative", "Nonlinear regression parameters, standard errors, and profile-likelihood confidence intervals."),
-                ("63 defects fixed", "Tolerances are never loosened. Every defect uncovered by the bench is logged in DISCREPANCIES.md with a regression test."),
+                ("65 defects fixed", "Tolerances are never loosened. Every defect uncovered by the bench is logged in DISCREPANCIES.md with a regression test."),
             ],
             "raw_links_title": "Full reports in repository",
         },
@@ -505,14 +505,14 @@ STRINGS: dict[str, dict[str, object]] = {
         },
         "guide_ui": {
             "title": "Variance Guide | User guide and statistics tutorial",
-            "desc": "Complete 19-chapter bilingual user guide and statistics tutorial for Variance: formulas, assumptions, worked examples, and pitfalls.",
+            "desc": "Complete 20-chapter bilingual user guide and statistics tutorial for Variance: formulas, assumptions, worked examples, and pitfalls.",
             "h1": "Variance Guide",
             "lead": "User guide and statistics tutorial: assumptions of every analysis, exact formulas, degrees of freedom, worked examples, and pitfalls to avoid.",
             "part1_name": "User guide",
             "part1_blurb": "The application task by task: tables, graphs, layouts, import, export, and transition from Prism.",
             "part2_name": "Statistics tutorial",
             "part2_blurb": "Every analysis: when to use it, assumptions, formulas, worked examples, and pitfalls.",
-            "search_placeholder": "Search 19 chapters...",
+            "search_placeholder": "Search 20 chapters...",
             "search_hint": "Type at least 2 characters to search the guide.",
             "search_empty": "No matching passages found.",
             "search_results": "{n} matching passages",
@@ -537,7 +537,7 @@ STRINGS: dict[str, dict[str, object]] = {
         "site_desc": (
             "Application de bureau libre écrite en Rust pour les biostatistiques, la régression "
             "non linéaire et les graphiques scientifiques. Validée contre R et NIST StRD, avec "
-            "vérification en 1 clic dans R et Python sur les 49 analyses."
+            "vérification en 1 clic dans R et Python sur les 54 analyses."
         ),
         "nav": {
             "home": "Présentation",
@@ -553,7 +553,7 @@ STRINGS: dict[str, dict[str, object]] = {
             "title": "Biostatistiques, ajustement de courbes et figures publiables.",
             "subtitle": (
                 "Une application de bureau native écrite en Rust. Saisissez vos données, lancez "
-                "49 analyses statistiques validées et exportez des figures vectorielles : tables, "
+                "54 analyses statistiques validées et exportez des figures vectorielles : tables, "
                 "résultats, graphes et mises en page restent liés et se recalculent ensemble."
             ),
             "meta": "v{version} · GPL-3.0+ · Windows, macOS & Linux · Hors ligne, zéro télémétrie",
@@ -582,14 +582,14 @@ STRINGS: dict[str, dict[str, object]] = {
             "caption": "Table XY en triplicats avec l'Inspecteur à droite et le navigateur de feuilles liées à gauche.",
             "items": [
                 ("Import souple", "CSV, TSV, Excel/ODS simple ou multi-feuilles (.xlsx, .xls, .xlsb, .ods), XML, .pzfx et .prism/.prismt par glisser-déposer avec aperçu."),
-                ("32 jeux d'exemple", "Jeux de données prêts à l'emploi sur les 8 types de tables, correspondant aux exemples pas à pas du guide."),
+                ("36 jeux d'exemple", "Jeux de données prêts à l'emploi sur les 8 types de tables, correspondant aux exemples pas à pas du guide."),
                 ("Édition non destructive", "Exclusion de cellules sans suppression, mise en forme par point et annulation multi-niveaux sur toute la famille de feuilles."),
             ],
         },
         "verify_sec": {
             "title": "Vérifier un résultat dans R ou Python",
             "lead": (
-                "Chaque feuille de résultats (sur l'ensemble des 49 analyses) propose les boutons "
+                "Chaque feuille de résultats (sur l'ensemble des 54 analyses) propose les boutons "
                 "Vérifier dans R et Vérifier dans Python (NumPy/SciPy), ainsi que Copier les "
                 "méthodes pour générer un paragraphe statistique prêt pour un article. Le script "
                 "s'exécute directement dans Variance ou s'enregistre avec son CSV pour les annexes."
@@ -627,7 +627,7 @@ STRINGS: dict[str, dict[str, object]] = {
             "exports_val": "PDF, SVG, EPS, EMF, WMF, PNG, JPEG, TIFF (RGB et CMYK LZW), BMP, PCX, export natif .docx (Word) et .pptx (PowerPoint), copie EMF vectoriel + PNG 300 dpi sous Windows.",
         },
         "nonlin_sec": {
-            "title": "Régression non linéaire et 49 analyses liées",
+            "title": "Régression non linéaire et 54 analyses liées",
             "lead": (
                 "Ajustez l'une des 104 équations intégrées réparties en 15 familles (dose-réponse, "
                 "liaison, cinétique enzymatique, croissance, exponentielles, pics, radiobiologie, "
@@ -637,8 +637,8 @@ STRINGS: dict[str, dict[str, object]] = {
             "cap_left": "Bibliothèque de 104 équations avec recherche, ajustement global à paramètres partagés, contraintes, pondération (1/Y²), méthode robuste/ROUT et comparaison AICc / F.",
             "cap_right": "Paramètres ajustés, erreurs types, intervalles de confiance asymétriques par profil de vraisemblance, EC50, R² et AICc.",
             "families": [
-                ("Comparer des groupes", "Tests t (Student, Welch, apparié), Mann-Whitney, Wilcoxon, tests à un échantillon, ANOVA à 1, 2 et 3 facteurs (ordinaire, mesures répétées, modèles mixtes REML avec pentes aléatoires / AR(1) / covariance non structurée, Welch/Brown-Forsythe, Kruskal-Wallis, Friedman), test t et ANOVA emboîtés, tests t ligne par ligne, contingence (Fisher/chi-deux), McNemar, Bland-Altman, ROC."),
-                ("Courbes et régression", "Régression non linéaire, interpolation sur courbe étalon, régressions linéaire, logistique et de Poisson (simples et multiples), régression de Deming, modèle de Cox (résidus de Schoenfeld), splines et LOWESS, tracé de fonctions."),
+                ("Comparer des groupes", "Tests t (Student, Welch, apparié), Mann-Whitney, Wilcoxon, tests à un échantillon, ANOVA à 1, 2 et 3 facteurs (ordinaire, mesures répétées, modèles mixtes REML avec pentes aléatoires / AR(1) / covariance non structurée, Welch/Brown-Forsythe, Kruskal-Wallis, Friedman), test t et ANOVA emboîtés, tests t ligne par ligne, contingence (Fisher/chi-deux), McNemar, kappas de Cohen et de Fleiss, ICC, concordance de Lin, Bland-Altman, ROC."),
+                ("Courbes et régression", "Régression non linéaire, interpolation sur courbe étalon, régressions linéaire, logistique et de Poisson (simples et multiples), régressions de Deming et de Passing-Bablok, modèle de Cox (résidus de Schoenfeld), splines et LOWESS, tracé de fonctions."),
                 ("Décrire et explorer", "Statistiques descriptives, résumés par ligne, corrélation Pearson/Spearman, distribution de fréquences, tests de normalité, observé vs attendu, lissage, dérivée et intégrale, aire sous la courbe (AUC), ACP, P multiples (FDR)."),
                 ("Préparer les données", "Transformations et échelles de concentrations, normalisation, soustraction de ligne de base et calcul entre colonnes, éclaircissement, transposition, part du total, détection d'aberrants (ROUT/Grubbs), remise en forme, filtrage et calcul de variables."),
                 ("Survie, groupements et simulation", "Courbes de Kaplan-Meier, tests du log-rank et Gehan-Breslow-Wilcoxon, rapports de risques, classification hiérarchique (dendrogrammes), k-moyennes, tables aléatoires et simulations de Monte Carlo."),
@@ -696,7 +696,7 @@ STRINGS: dict[str, dict[str, object]] = {
         },
         "validation_page": {
             "title": "Validation contre R, NIST StRD et Python | Variance",
-            "desc": "Validation différentielle de Variance sur 60 062 comparaisons contre R 4.6.2 et NIST StRD, et 2 704 scripts Python (NumPy/SciPy) : 0 écart.",
+            "desc": "Validation différentielle de Variance sur 60 062 comparaisons contre R 4.6.2 et NIST StRD, et 2 712 scripts Python (NumPy/SciPy) : 0 écart.",
             "h1": "Validation contre R, NIST StRD et Python",
             "lead": "Deux bancs indépendants contrôlent Variance en continu : une suite de validation différentielle contre R et les jeux certifiés NIST StRD, et l'exécution complète des scripts Python (NumPy/SciPy) exportés.",
             "tab_r": "R et NIST StRD ({n} entrées)",
@@ -707,7 +707,7 @@ STRINGS: dict[str, dict[str, object]] = {
                 ("1e-9 relatif", "Formules fermées (moyennes, sommes des carrés, statistiques F/t, probabilités exactes)."),
                 ("1e-6 relatif", "Intégration numérique et solveurs itératifs (étendue studentisée, loi t multivariée, modèles mixtes REML)."),
                 ("1e-5 relatif", "Paramètres de régression non linéaire, erreurs types et intervalles par profil de vraisemblance."),
-                ("63 défauts corrigés", "Les tolérances ne sont jamais relâchées. Chaque écart détecté est consigné dans DISCREPANCIES.md avec un test de régression."),
+                ("65 défauts corrigés", "Les tolérances ne sont jamais relâchées. Chaque écart détecté est consigné dans DISCREPANCIES.md avec un test de régression."),
             ],
             "raw_links_title": "Rapports complets dans le dépôt",
         },
@@ -750,7 +750,7 @@ STRINGS: dict[str, dict[str, object]] = {
         },
         "guide_ui": {
             "title": "Guide de Variance | Manuel utilisateur et tutoriel de statistiques",
-            "desc": "Guide complet bilingue en 19 chapitres pour Variance : formules, hypothèses, exemples calculés et pièges à éviter.",
+            "desc": "Guide complet bilingue en 20 chapitres pour Variance : formules, hypothèses, exemples calculés et pièges à éviter.",
             "h1": "Guide de Variance",
             "lead": "Manuel utilisateur et tutoriel de statistiques : hypothèses de chaque analyse, formules exactes, degrés de liberté, exemples pas à pas et pièges à éviter.",
             "part1_name": "Guide de l'utilisateur",

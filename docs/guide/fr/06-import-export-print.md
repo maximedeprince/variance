@@ -326,16 +326,16 @@ Quelques résultats ont une tolérance plus large, indiquée dans le script, par
 
 ### Ce qui est couvert
 
-L'export couvre **l'ensemble des 49 analyses de Variance**, avec leurs options :
+L'export couvre **l'ensemble des 54 analyses de Variance**, avec leurs options :
 
 - **Décrire et explorer** : statistiques descriptives, statistiques par ligne, corrélation (Pearson/Spearman), distribution de fréquences, tests de normalité, observé vs attendu, lissage, dérivée et intégrale, aire sous la courbe, ACP, valeurs P multiples (FDR) ;
-- **Comparer des groupes** : comparaisons de deux groupes, tests à un échantillon, ANOVA à un, deux et trois facteurs (ordinaire, Welch/Brown-Forsythe, mesures répétées, modèles mixtes REML y compris pentes aléatoires et structures de covariance AR(1)/diagonale/non structurée, Kruskal-Wallis, Friedman et comparaisons multiples), tests t ligne par ligne, test t et ANOVA emboîtés, tables de contingence, McNemar, Bland-Altman, courbes ROC ;
-- **Courbes et régression** : régressions linéaires simple et multiple, régression non linéaire (les 104 équations intégrées et les équations personnalisées), interpolation sur courbe étalon, régressions logistiques simple et multiple, régression de Poisson, régression de Deming, modèle de Cox, splines de lissage et LOWESS, tracé de fonction ;
+- **Comparer des groupes** : comparaisons de deux groupes, tests à un échantillon, ANOVA à un, deux et trois facteurs (ordinaire, Welch/Brown-Forsythe, mesures répétées, modèles mixtes REML y compris pentes aléatoires et structures de covariance AR(1)/diagonale/non structurée, Kruskal-Wallis, Friedman et comparaisons multiples), tests t ligne par ligne, test t et ANOVA emboîtés, tables de contingence, McNemar, kappas de Cohen et de Fleiss, corrélation intraclasse (ICC), concordance de Lin, Bland-Altman, courbes ROC ;
+- **Courbes et régression** : régressions linéaires simple et multiple, régression non linéaire (les 104 équations intégrées et les équations personnalisées), interpolation sur courbe étalon, régressions logistiques simple et multiple, régression de Poisson, régressions de Deming et de Passing-Bablok, modèle de Cox, splines de lissage et LOWESS, tracé de fonction ;
 - **Survie, clustering, traitement et simulation** : courbes de survie de Kaplan-Meier, classification hiérarchique, k-means, toutes les transformations/remodelages de tables et toutes les simulations aléatoires et de Monte Carlo.
 
 Les paquets R optionnels ne sont chargés que lorsque le modèle choisi en a besoin (`survival` / `MASS` pour la survie et Cox, `lme4` pour les modèles mixtes et pentes aléatoires, `nlme` pour les structures de covariance AR(1)/diagonale/non structurée). Une feuille de résultats verrouillée doit être déverrouillée avant vérification dans R car ses résultats peuvent ne plus correspondre aux données.
 
-Les tests automatisés de Variance exportent des centaines d'analyses générées sur l'ensemble des 49 analyses avec toutes leurs options, exécutent les scripts dans R et exigent que chaque valeur comparée concorde, en français comme en anglais, avec le point ou la virgule décimale.
+Les tests automatisés de Variance exportent des centaines d'analyses générées sur l'ensemble des 54 analyses avec toutes leurs options, exécutent les scripts dans R et exigent que chaque valeur comparée concorde, en français comme en anglais, avec le point ou la virgule décimale.
 
 ---
 
@@ -356,16 +356,16 @@ L'exécution du script requiert **Python 3** avec **NumPy** et **SciPy** 1.9 ou 
 
 ### Ce qui est couvert
 
-**Vérifier dans Python…** couvre **l'ensemble des 49 analyses** de Variance :
+**Vérifier dans Python…** couvre **l'ensemble des 54 analyses** de Variance :
 
 - **Décrire et explorer** : statistiques descriptives, tests de normalité, statistiques par ligne, distribution de fréquences, effectifs observés vs attendus, lissage / dérivée / intégrale, détection des valeurs aberrantes (ROUT et Grubbs), aire sous la courbe, analyse en composantes principales (ACP), classification hiérarchique, *k*-moyennes ;
-- **Comparer des groupes** : comparaisons de deux groupes (test *t*, Welch, Mann-Whitney, *t* apparié, Wilcoxon), tests à un échantillon, ANOVA à un facteur (ordinaire, Welch/Brown-Forsythe, Kruskal-Wallis, mesures répétées, Friedman et comparaisons multiples), ANOVA à deux facteurs (ordinaire avec comparaisons multiples), ANOVA à trois facteurs (ordinaire et modèle mixte REML apparié), tests *t* ligne par ligne, liste de valeurs P (FDR), test *t* emboîté, ANOVA emboîtée, tables de contingence, test de McNemar, accord de Bland-Altman, courbe ROC ;
-- **Courbes, régression et survie** : corrélation (Pearson / Spearman), régression linéaire simple, régression linéaire multiple (MCO et Poisson), régression de Deming, régressions logistiques simple et multiple, régression de Cox (Efron/Breslow, indice C de Harrell, résidus de Schoenfeld), régression non linéaire et interpolation sur courbe étalon (équations intégrées et personnalisées explicites, implicites ou différentielles, intervalles de confiance asymptotiques ou par profil de vraisemblance), splines / LOWESS, tracé de fonction, courbes de survie (Kaplan-Meier, log-rank, Gehan-Breslow-Wilcoxon, rapports de risque) ;
+- **Comparer des groupes** : comparaisons de deux groupes (test *t*, Welch, Mann-Whitney, *t* apparié, Wilcoxon), tests à un échantillon, ANOVA à un facteur (ordinaire, Welch/Brown-Forsythe, Kruskal-Wallis, mesures répétées, Friedman et comparaisons multiples), ANOVA à deux facteurs (ordinaire avec comparaisons multiples), ANOVA à trois facteurs (ordinaire et modèle mixte REML apparié), tests *t* ligne par ligne, liste de valeurs P (FDR), test *t* emboîté, ANOVA emboîtée, tables de contingence, test de McNemar, kappas de Cohen et de Fleiss, corrélation intraclasse (ICC), concordance de Lin, accord de Bland-Altman, courbe ROC ;
+- **Courbes, régression et survie** : corrélation (Pearson / Spearman), régression linéaire simple, régression linéaire multiple (MCO et Poisson), régression de Deming, régression de Passing-Bablok, régressions logistiques simple et multiple, régression de Cox (Efron/Breslow, indice C de Harrell, résidus de Schoenfeld), régression non linéaire et interpolation sur courbe étalon (équations intégrées et personnalisées explicites, implicites ou différentielles, intervalles de confiance asymptotiques ou par profil de vraisemblance), splines / LOWESS, tracé de fonction, courbes de survie (Kaplan-Meier, log-rank, Gehan-Breslow-Wilcoxon, rapports de risque) ;
 - **Traiter et simuler** : transformation (standard, pharmacologique et expressions personnalisées), transformation des concentrations (X), normalisation, ligne de base et calcul entre colonnes, fraction du total, réduction des lignes, transposition, extraction et réarrangement, filtrage et calcul de variables, simulation XY, simulation de groupes, simulation d'une table 2×2 et simulation Monte Carlo.
 
 > **Conseil** : quelques options spécialisées ne peuvent pas être reproduites fidèlement avec `NumPy` et `SciPy` seuls, notamment le modèle mixte (REML) des mesures répétées à un facteur, l'ANOVA à deux facteurs à mesures répétées, les données saisies en moyenne, SD et N (les scripts ont besoin des valeurs individuelles) et, en régression non linéaire, les ajustements robuste et de Poisson, la pondération `1/SD²` et l'élimination des valeurs aberrantes (ROUT). Dans ces cas, Variance renvoie un message clair orientant vers **Vérifier dans R…**. Les feuilles de résultats verrouillées doivent aussi être déverrouillées au préalable.
 
-Comme pour **Vérifier dans R…**, les tests d'intégration automatisés de Variance génèrent des milliers de cas aléatoires sur les 49 analyses (en français et en anglais, avec point ou virgule décimale), les exécutent dans Python (`NumPy`/`SciPy`) et vérifient la concordance de toutes les valeurs comparées.
+Comme pour **Vérifier dans R…**, les tests d'intégration automatisés de Variance génèrent des milliers de cas aléatoires sur les 54 analyses (en français et en anglais, avec point ou virgule décimale), les exécutent dans Python (`NumPy`/`SciPy`) et vérifient la concordance de toutes les valeurs comparées.
 
 ---
 

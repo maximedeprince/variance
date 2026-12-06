@@ -6,9 +6,9 @@ occasions. This chapter presents the analyses that measure agreement and reliabi
 raters: **Cohen's Kappa (Two Raters)** for two raters who classify subjects into categories,
 **Fleiss' Kappa (Several Raters)** when each subject is classified by more raters, and
 **Intraclass Correlation (ICC)** for quantitative ratings given by two or more raters. The
-agreement between two quantitative measurement methods (Bland-Altman analysis) is covered in
-chapter 19; the comparison of two paired proportions (McNemar's test), in chapter 15. General
-notions (confidence interval, P value) are covered in chapter 10. The examples use the sample
+agreement between two quantitative measurement methods (Bland-Altman analysis, Lin's
+concordance correlation, and Passing-Bablok regression) is covered in chapter 19; the
+comparison of two paired proportions (McNemar's test), in chapter 15. General notions (confidence interval, P value) are covered in chapter 10. The examples use the sample
 data of the Start window; the values quoted were recomputed with Variance's code.
 
 ---

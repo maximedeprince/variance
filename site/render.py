@@ -449,7 +449,7 @@ def render_home(lang: str, meta: ProjectMeta, base_url: str) -> str:
         for fam, desc in ns["families"]
     )
     fam_head = ("Famille", "Analyses incluses") if lang == "fr" else ("Family", "Included analyses")
-    guide_btn = "Lire le guide (19 chapitres)" if lang == "fr" else "Read the 19-chapter guide"
+    guide_btn = "Lire le guide (20 chapitres)" if lang == "fr" else "Read the 20-chapter guide"
     zoom_note = "Cliquer sur une capture pour l'agrandir" if lang == "fr" else "Click any screenshot to view full size"
 
     body = f"""
@@ -827,7 +827,7 @@ def render_validation(lang: str, meta: ProjectMeta, base_url: str) -> str:
             (fmt_num(meta.r_comparisons, lang), "Comparaisons R & NIST", f"R {meta.r_version}, {fmt_num(meta.r_quantities, lang)} valeurs"),
             ("0", "Écart", "100,000 % d'accord"),
             (fmt_num(meta.py_scripts, lang), "Scripts Python", meta.py_stack),
-            ("12\u202f644", "Cas gelés en CI", "Exécutés dans cargo test"),
+            ("14\u202f442", "Cas gelés en CI", "Exécutés dans cargo test"),
         ]
     else:
         r_cols = ("Analysis (reference)", "Cases", "Agree", "Both refuse", "Differ", "Agreement", "Worst dev. (× tol.)")
@@ -836,7 +836,7 @@ def render_validation(lang: str, meta: ProjectMeta, base_url: str) -> str:
             (meta.r_comparisons, "R & NIST comparisons", f"R {meta.r_version}, {meta.r_quantities} values"),
             ("0", "Discrepancies", "100.000% agreement"),
             (meta.py_scripts, "Python scripts", meta.py_stack),
-            ("12,644", "Frozen CI cases", "Checked inside cargo test"),
+            ("14,442", "Frozen CI cases", "Checked inside cargo test"),
         ]
 
     strip_html = "".join(

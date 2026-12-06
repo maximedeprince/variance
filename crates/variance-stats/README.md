@@ -15,7 +15,7 @@ on its own against published reference values.
 | Descriptive statistics | `descriptive`, `freq`, `rank`, `outliers` |
 | Tests | `ttest`, `anova`, `glm`, `mixed`, `multcomp`, `padjust`, `nonparam`, `normality`, `contingency`, `proportion`, `power` |
 | Regression | `correlation`, `linreg`, `multireg`, `logistic`, `nonlin`, `smooth` |
-| Survival and diagnosis | `survival`, `cox`, `roc` |
+| Survival, agreement and diagnosis | `survival`, `cox`, `roc`, `agreement` (Cohen's & Fleiss' kappas, ICC, Lin's CCC, Passing-Bablok) |
 | Multivariate methods | `pca`, `cluster` |
 
 Errors are reported with `StatsError`: not enough data, invalid argument, singular matrix,

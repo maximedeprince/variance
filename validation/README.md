@@ -13,7 +13,7 @@ This directory and the `crates/variance-validate` crate implement a differential
 | `validation/r/datasets.R` | Exporter for classic R datasets (`sleep`, `PlantGrowth`, `ToothGrowth`, `survival::lung`, etc.) as validation cases |
 | `validation/datasets/` | Classic R dataset validation cases (`datasets` suite) |
 | `validation/nist/` | NIST StRD ANOVA and linear regression reference datasets with certified values (`nist` suite) |
-| `validation/golden/` | Frozen golden subset (12,644 cases with stored R results across all 49 analyses), verified by `cargo test` without R (~120 s in debug mode) |
+| `validation/golden/` | Frozen golden subset (14,442 cases with stored R results across all 54 analyses), verified by `cargo test` without R (~120 s in debug mode) |
 | `validation/DISCREPANCIES.md` | Catalog of every discrepancy discovered and how each was resolved, embedded in every generated report |
 | `validation/REPORT.md` | Full report from the latest large-scale validation campaign |
 | `.github/workflows/validation.yml` | CI campaign on every push (3,000 cases, `all` suite) plus a scheduled weekly large campaign and manual workflow dispatch |
@@ -72,7 +72,7 @@ For each analysis, every option affecting the computation and every data-shape c
 Synthetic datasets span diverse numerical regimes: Gaussian, skewed (log-normal), heavy-tailed, tied values, missing data, small samples (*n* = 2 or 3), unbalanced groups, constant data, extreme magnitudes (offset by 10⁹ or scaled by 10⁻⁸), zeros, and negative values. Specialized generators cover censored survival times with ties, contingency tables with zero cells or rows, and summary mean-and-error tables (SD, SEM, or %CV, with or without *N*, ± error, or upper/lower bounds).
 
 - **`core` suite**: descriptive statistics, *t*-tests and nonparametric equivalents, one-sample tests, one-way ANOVA (ordinary, Welch and Brown-Forsythe, repeated measures, REML mixed-effects model, Kruskal-Wallis, Friedman, multiple comparisons), two-way ANOVA (ordinary, repeated measures on one or both factors, GLM or mixed-effects), correlation, simple linear regression, contingency tables, and survival analysis.
-- **`more` suite**: normality tests, McNemar's test, Bland-Altman, Deming regression, ROC curves, simple and multiple logistic regression, Cox proportional hazards regression, multiple linear regression (OLS and Poisson, interactions, polynomial terms, nested model comparison), PCA, nonlinear regression (4PL sigmoid, exponential decay/growth, Michaelis-Menten, polynomial; `1/Y²` weighting; fixed or shared parameters; asymptotic and profile-likelihood CIs), standard curve interpolation, three-way ANOVA (ordinary, mixed-effects matching, multiple comparisons, consolidated table), row-by-row multiple *t*-tests, nested *t*-test and nested ANOVA, data processing (transforms including pharmacological, concentration rescaling, normalization, baseline subtraction, smoothing, derivative/integral, row pruning, transposition, extraction/variable selection, fraction of total, row statistics, outlier detection, multiple P-value adjustment, observed vs. expected, frequency distribution, area under the curve), and hierarchical / *k*-means clustering.
+- **`more` suite**: normality tests, McNemar's test, Cohen's and Fleiss' kappas, intraclass correlation (ICC), Lin's concordance correlation, Bland-Altman, Deming and Passing-Bablok regression, ROC curves, simple and multiple logistic regression, Cox proportional hazards regression, multiple linear regression (OLS and Poisson, interactions, polynomial terms, nested model comparison), PCA, nonlinear regression (4PL sigmoid, exponential decay/growth, Michaelis-Menten, polynomial; `1/Y²` weighting; fixed or shared parameters; asymptotic and profile-likelihood CIs), standard curve interpolation, three-way ANOVA (ordinary, mixed-effects matching, multiple comparisons, consolidated table), row-by-row multiple *t*-tests, nested *t*-test and nested ANOVA, data processing (transforms including pharmacological, concentration rescaling, normalization, baseline subtraction, smoothing, derivative/integral, row pruning, transposition, extraction/variable selection, fraction of total, row statistics, outlier detection, multiple P-value adjustment, observed vs. expected, frequency distribution, area under the curve), and hierarchical / *k*-means clustering.
 - **`all` suite**: combines `core`, `more`, `nist`, and `datasets`.
 
 ## Tolerances
@@ -107,13 +107,13 @@ Tolerances are **never** widened to hide a discrepancy. Every discrepancy is inv
 
 ## Independent Verification Against Python (`NumPy` / `SciPy`)
 
-Separate from the full 49-analysis R / NIST StRD oracle above, Variance also verifies every standalone script exported by **Check in Python…** (`crates/variance-pyexport`, all 49 analyses) against a pinned `NumPy` / `SciPy` environment:
+Separate from the full 54-analysis R / NIST StRD oracle above, Variance also verifies every standalone script exported by **Check in Python…** (`crates/variance-pyexport`, all 54 analyses) against a pinned `NumPy` / `SciPy` environment:
 
 | Path | Role |
 |---|---|
-| `crates/variance-pyexport/tests/py_scripts.rs` | Generates pairwise cases via `variance-validate` across all 49 analyses, exports real `.py` + `.csv` pairs (EN/FR, dot/comma decimals), executes them in Python, and checks every row of the comparison table |
+| `crates/variance-pyexport/tests/py_scripts.rs` | Generates pairwise cases via `variance-validate` across all 54 analyses, exports real `.py` + `.csv` pairs (EN/FR, dot/comma decimals), executes them in Python, and checks every row of the comparison table |
 | `validation/python/requirements.txt` | Pinned `numpy` and `scipy` versions used for reproducible verification |
-| `validation/PYTHON_REPORT.md` | Latest verification report (2,704 executed scripts across all 49 analyses, 89,267 quantities compared, 0 disagreements) |
+| `validation/PYTHON_REPORT.md` | Latest verification report (2,712 executed scripts across all 54 analyses, 87,583 quantities compared, 0 disagreements) |
 | `.github/workflows/python-verification.yml` | Dedicated CI workflow running on pushes/PRs touching analysis or Python-export code, plus weekly and manual runs |
 
 Reproduce the report locally:

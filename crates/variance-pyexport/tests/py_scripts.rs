@@ -244,11 +244,13 @@ fn append_report_summary(
     };
 
     let n_analyses = stats.len();
+    let n_registry = variance_analysis::registry().len();
     md.push_str("# Variance Verification Against Python (`NumPy` / `SciPy`)\n\n");
     md.push_str(&format!(
         "This report verifies the standalone Python scripts exported by **Check in Python…** \
-         (`crates/variance-pyexport`) across all **{n_analyses} covered analyses** (full 49 / 49 \
-         parity with Variance's analysis registry). It is intentionally separate from the \
+         (`crates/variance-pyexport`) across all **{n_analyses} covered analyses** (full \
+         {n_analyses} / {n_registry} parity with Variance's analysis registry). It is intentionally \
+         separate from the \
          differential validation against **R 4.6.2** and **NIST StRD** ([`REPORT.md`](REPORT.md)): \
          here, every generated test case is exported to its real `.py` script and companion `.csv` \
          file (alternating English and French comments, and both decimal-point `,` and \
@@ -330,13 +332,14 @@ fn append_report_details(md: &mut String, stats: &BTreeMap<String, AnalysisStats
          uncomputable must also be `NaN` in Python); infinities agree only with matching sign.\n\n",
     );
 
+    let n_registry = variance_analysis::registry().len();
     md.push_str("## Options Cleanly Declined (Pointing to Check in R)\n\n");
-    md.push_str(
+    md.push_str(&format!(
         "When an analysis uses a specialized option that pure `NumPy` / `SciPy` cannot reproduce \
          faithfully without extra dependencies, `variance-pyexport` returns \
          `PyExportError::OptionNotCovered` with an explicit message directing the user to \
-         **Check in R…** (which covers all 49 analyses). Reasons exercised during this run:\n\n",
-    );
+         **Check in R…** (which covers all {n_registry} analyses). Reasons exercised during this run:\n\n",
+    ));
     let mut all_reasons: BTreeSet<(String, String)> = BTreeSet::new();
     for (id, st) in stats {
         for r in &st.declined_reasons {

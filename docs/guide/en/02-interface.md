@@ -129,14 +129,14 @@ A layout showing graphs of several tables is linked to each of them, but does no
 - **Run Simulation Again** (Shift+F9): draws new random numbers for an analysis of the Simulate family.
 - **Custom Equations…**: the equations you wrote for nonlinear regression.
 
-The 49 analyses, family by family:
+The 54 analyses, family by family:
 
 | Family | Analyses |
 |---|---|
 | Prepare Data | Transform; Rescale X (Concentrations); Normalize; Thin Out Rows; Baseline Subtraction and Column Arithmetic; Transpose Table; Share of Total; Outlier Detection; Reshape Table; Filter Rows and Compute Variables |
 | Describe and Explore | Descriptive Statistics; Per-Row Summary; Correlation; Frequency Distribution; Normality Tests; Observed vs. Expected Frequencies; Curve Smoothing, Derivative and Integral; Area Under Curve; Principal Component Analysis (PCA); Multiple P Values (FDR) |
-| Curves and Regression | Nonlinear Regression; Standard Curve Interpolation; Simple Linear Regression; Simple Logistic Regression; Smoothing Curve (Spline, LOWESS); Deming Regression; Multiple Linear Regression; Multiple Logistic Regression; Cox Proportional Hazards Regression; Function Curve |
-| Compare Groups | Two-Group Comparisons; One-Sample Tests; One-Way ANOVA; Two-Way ANOVA; Three-Way ANOVA; Row-by-Row t Tests; Nested t Test; Nested One-way ANOVA; Contingency Table Tests; McNemar's Test (Paired Proportions); Bland-Altman Agreement; ROC Curve |
+| Curves and Regression | Nonlinear Regression; Standard Curve Interpolation; Simple Linear Regression; Simple Logistic Regression; Smoothing Curve (Spline, LOWESS); Deming Regression; Passing-Bablok Regression; Multiple Linear Regression; Multiple Logistic Regression; Cox Proportional Hazards Regression; Function Curve |
+| Compare Groups | Two-Group Comparisons; One-Sample Tests; One-Way ANOVA; Two-Way ANOVA; Three-Way ANOVA; Row-by-Row t Tests; Nested t Test; Nested One-way ANOVA; Contingency Table Tests; McNemar's Test (Paired Proportions); Cohen's Kappa (Two Raters); Fleiss' Kappa (Several Raters); Intraclass Correlation (ICC); Lin's Concordance Correlation; Bland-Altman Agreement; ROC Curve |
 | Survival | Survival Curves (Kaplan-Meier) |
 | Clusters | Hierarchical Clustering; K-means Clustering |
 | Simulate | Random XY Data; Random Groups; Random 2×2 Table; Monte Carlo Simulation |

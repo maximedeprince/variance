@@ -1,6 +1,6 @@
 # Independent verification of Variance's Check in Python exports (variance-pyexport)
-# against NumPy and SciPy across all 49 analyses (see validation/PYTHON_REPORT.md).
-# Kept separate from validation.yml (the 49-analysis R / NIST StRD differential oracle).
+# against NumPy and SciPy across all 54 analyses (see validation/PYTHON_REPORT.md).
+# Kept separate from validation.yml (the 54-analysis R / NIST StRD differential oracle).
 name: Verification against Python
 
 on:
@@ -34,7 +34,7 @@ on:
   workflow_dispatch:
     inputs:
       count:
-        description: "Target number of generated cases across all 49 analyses"
+        description: "Target number of generated cases across all 54 analyses"
         required: false
         default: "3000"
       seed:

@@ -81,6 +81,8 @@ jobs:
             any::DescTools
             any::nortest
             any::minpack.lm
+            any::irr
+            any::mcr
       - name: Pinned versions of the R packages
         run: Rscript --vanilla validation/r/install.R
       - name: Build

@@ -17,7 +17,7 @@
   <img src="https://img.shields.io/badge/Rust-1.89%2B-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust 1.89+">
   <img src="https://img.shields.io/badge/unsafe-forbidden-16A34A?style=flat-square" alt="unsafe forbidden">
   <a href="validation/REPORT.md"><img src="https://img.shields.io/badge/validated%20vs%20R-100%25%20(60%2C062)-059669?style=flat-square&logo=r&logoColor=white" alt="Validated against R"></a>
-  <a href="validation/PYTHON_REPORT.md"><img src="https://img.shields.io/badge/verified%20vs%20Python-100%25%20(49%2F49%20%C2%B7%202%2C704%20scripts)-0284C7?style=flat-square&logo=python&logoColor=white" alt="Verified against Python (NumPy/SciPy)"></a>
+  <a href="validation/PYTHON_REPORT.md"><img src="https://img.shields.io/badge/verified%20vs%20Python-100%25%20(54%2F54%20%C2%B7%202%2C712%20scripts)-0284C7?style=flat-square&logo=python&logoColor=white" alt="Verified against Python (NumPy/SciPy)"></a>
   <a href="https://doi.org/10.5281/zenodo.24693963"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fzenodo.org%2Fapi%2Frecords%2F24693963&query=%24.doi&label=DOI&color=1682D4&style=flat-square&logo=zenodo&logoColor=white" alt="Zenodo DOI (latest release)"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-2563EB?style=flat-square" alt="PRs welcome"></a>
 </p>
@@ -38,7 +38,7 @@
 
 <p align="center"><sub>A 21-second tour of the built-in demonstration project (<b>Help › Open the Demo Project</b>): structured tables, nonlinear curve fitting, statistical results checked in R or Python in 1 click, raincloud plots, multi-panel layouts, and the French interface in dark mode.</sub></p>
 
-| **8** | **49** | **104** | **48** | **19** | **0** |
+| **8** | **54** | **104** | **48** | **20** | **0** |
 |:-:|:-:|:-:|:-:|:-:|:-:|
 | specialized table types | statistical analyses | built-in equations | graph types | bilingual guide chapters (EN / FR) | discrepancies vs R over 60,062 comparisons |
 
@@ -80,7 +80,7 @@ re-entering data.
   decimal separators.
 - **Non-destructive exclusions & styling:** excluded values remain visible while leaving all
   calculations; cell highlights and per-point overrides (**Point Style**).
-- **Worked sample datasets:** 32 built-in datasets across all 8 table types covering every major
+- **Worked sample datasets:** 36 built-in datasets across all 8 table types covering every major
   analysis family and matching the step-by-step examples in the guide.
 - **Flexible import & drag-and-drop:** CSV, TXT, single or multi-worksheet Excel/ODS
   (`.xlsx`, `.xls`, `.xlsb`, `.ods`), and XML exchange files (`.xml`, `.pzfx`) with live
@@ -149,14 +149,14 @@ analyses change, and regressions overlay their fitted curves and confidence band
   <img src="docs/images/readme/types-de-graphes.png" width="600" alt="Graph Type dialog showing thumbnails and live preview on the active dataset">
 </p>
 
-### 49 Linked Statistical Analyses
+### 54 Linked Statistical Analyses
 
 Start an analysis from any data table (**Analyze**) to create a linked results sheet. Edit a
 single input cell and every downstream analysis, curve, significance bracket, and layout updates
 automatically. Output tables can be graphed or chained into further analyses. Every results sheet
 also includes **Copy Methods**, which generates a manuscript-ready *Statistical Analysis*
 paragraph citing the exact test, model options, confidence level, and Variance version across all
-49 analyses.
+54 analyses.
 
 ![One-Way ANOVA results sheet showing F, P, R², Brown-Forsythe and Bartlett tests, tabs for multiple comparisons, compact letters, residuals, narrative results, and the Copy Methods, Check in R and Check in Python buttons](docs/images/readme/resultats-anova.png)
 
@@ -164,8 +164,8 @@ paragraph citing the exact test, model options, confidence level, and Variance v
 |---|---|
 | **Data processing** | Transforms (including concentration scaling), normalize, baseline subtraction & column math, prune rows, transpose, fraction of total, outlier detection (ROUT/Grubbs), reshape tables, filter rows, compute variables |
 | **Describe & explore** | Descriptive statistics, row statistics, correlation (Pearson/Spearman), frequency distribution, normality tests, observed vs. expected, smoothing, derivative & integral, area under curve, PCA, multiple P values (FDR) |
-| **Curves & regression** | Nonlinear regression, standard-curve interpolation, simple linear & logistic regression, spline & LOWESS smoothing, Deming regression, multiple linear, logistic & Poisson regression, Cox proportional hazards, function plotting |
-| **Compare groups** | Unpaired/paired t tests, Welch, Mann-Whitney, Wilcoxon, one-sample tests, one-/two-/three-way ANOVA (ordinary, repeated measures, REML mixed model, Welch/Brown-Forsythe, Kruskal-Wallis, Friedman, post-hoc tests), row-by-row t tests, nested t test & ANOVA, contingency tables (Fisher/chi-square), McNemar, Bland-Altman, ROC curves |
+| **Curves & regression** | Nonlinear regression, standard-curve interpolation, simple linear & logistic regression, spline & LOWESS smoothing, Deming & Passing-Bablok regression, multiple linear, logistic & Poisson regression, Cox proportional hazards, function plotting |
+| **Compare groups** | Unpaired/paired t tests, Welch, Mann-Whitney, Wilcoxon, one-sample tests, one-/two-/three-way ANOVA (ordinary, repeated measures, REML mixed model, Welch/Brown-Forsythe, Kruskal-Wallis, Friedman, post-hoc tests), row-by-row t tests, nested t test & ANOVA, contingency tables (Fisher/chi-square), McNemar, Cohen's & Fleiss' kappas, intraclass correlation (ICC), Lin's concordance correlation, Bland-Altman, ROC curves |
 | **Survival** | Kaplan-Meier survival curves, log-rank & Gehan-Breslow-Wilcoxon comparisons, hazard ratios |
 | **Clustering** | Hierarchical clustering (dendrograms), k-means |
 | **Simulate** | Random XY data, random groups, random 2×2 tables, Monte Carlo simulations |
@@ -196,7 +196,7 @@ paragraph citing the exact test, model options, confidence level, and Variance v
 
 ### Verify Any Result in R or Python
 
-#### Check in R (all 49 analyses)
+#### Check in R (all 54 analyses)
 
 Every supported results sheet includes a **Check in R…** button that opens an interactive
 verification dialog with three workflows:
@@ -230,24 +230,26 @@ Comparison with Variance
 R and Variance agree on all compared values (42 values).
 ```
 
-**All 49 analyses in Variance are covered**, including descriptive statistics, two-group and
+**All 54 analyses in Variance are covered**, including descriptive statistics, two-group and
 one-sample tests, one-/two-/three-way ANOVA (ordinary, repeated measures, REML mixed-effects models
 with random slopes and AR(1)/diagonal/unstructured covariance structures via `lme4`/`nlme`,
 Kruskal-Wallis, Friedman, and multiple comparisons), correlation, simple and multiple linear,
-Deming, logistic, Poisson, Cox, and nonlinear regression, standard-curve interpolation, splines &
-LOWESS, ROC curves, Bland-Altman, contingency & McNemar, Kaplan-Meier survival, PCA, hierarchical
-& k-means clustering, data transforms/reshaping, and simulations.
+Deming, Passing-Bablok, logistic, Poisson, Cox, and nonlinear regression, standard-curve
+interpolation, splines & LOWESS, ROC curves, Bland-Altman, Lin's concordance correlation, Cohen's
+and Fleiss' kappas, intraclass correlation (ICC), contingency & McNemar, Kaplan-Meier survival,
+PCA, hierarchical & k-means clustering, data transforms/reshaping, and simulations.
 
-#### Check in Python (`NumPy` / `SciPy`, all 49 analyses)
+#### Check in Python (`NumPy` / `SciPy`, all 54 analyses)
 
-Every results sheet across **all 49 analyses** also offers **Check in Python…**
+Every results sheet across **all 54 analyses** also offers **Check in Python…**
 (`variance-pyexport`), with the same three workflows (**Run in Python now**, **Open in editor**,
 **Save script & data…**), localized EN/FR comments, automatic Python / `NumPy` / `SciPy` version
 reporting, and side-by-side verification against Variance's computed values, spanning descriptive
 statistics, normality, outliers, group comparisons, one-/two-/three-way ANOVA (including matched
-REML three-way and nested REML), correlation, simple/multiple linear, Poisson, Deming, logistic,
-Cox (Efron/Breslow & Schoenfeld PH), nonlinear regression and standard-curve interpolation,
-splines & LOWESS, function plotting, ROC, Bland-Altman, contingency & McNemar, Kaplan-Meier
+REML three-way and nested REML), correlation, simple/multiple linear, Poisson, Deming,
+Passing-Bablok, logistic, Cox (Efron/Breslow & Schoenfeld PH), nonlinear regression and
+standard-curve interpolation, splines & LOWESS, function plotting, ROC, Bland-Altman, Lin's
+concordance correlation, Cohen's & Fleiss' kappas, ICC, contingency & McNemar, Kaplan-Meier
 survival, PCA, hierarchical & *k*-means clustering, data transforms/reshaping, and simulations.
 
 Specialized options that pure `NumPy`/`SciPy` cannot faithfully match without extra packages (such
@@ -257,8 +259,8 @@ nonlinear regression) report a clear message directing you to **Check
 in R…**.
 
 Exported Python scripts are verified independently by their own test suite and CI workflow
-([**Verification against Python**](.github/workflows/python-verification.yml)): **2,704** executed
-scripts across all 49 analyses (English & French, decimal point & decimal comma), **89,267**
+([**Verification against Python**](.github/workflows/python-verification.yml)): **2,712** executed
+scripts across all 54 analyses (English & French, decimal point & decimal comma), **87,583**
 quantities compared, **0 discrepancies** (see
 [`validation/PYTHON_REPORT.md`](validation/PYTHON_REPORT.md) and pinned versions in
 [`validation/python/requirements.txt`](validation/python/requirements.txt)).
@@ -276,8 +278,8 @@ quantities compared, **0 discrepancies** (see
   </tr>
 </table>
 
-Press **F1** (**Help › User Guide**) anytime to open the embedded guide (~16 hours of reading
-across 7 User Guide chapters and 12 Statistics Tutorial chapters) documenting assumptions, exact
+Press **F1** (**Help › User Guide**) anytime to open the embedded guide (~17 hours of reading
+across 7 User Guide chapters and 13 Statistics Tutorial chapters) documenting assumptions, exact
 formulas, degrees of freedom, worked examples, and common pitfalls, compiled directly into the
 binary with accent- and case-insensitive search.
 
@@ -334,9 +336,9 @@ zero R code is reused inside Variance.
 - **Strict tolerances:** `1e-9` relative for closed-form formulas, `1e-6` for numerical integration
   and iterative solvers (studentized range, multivariate *t*, REML), `1e-5` for nonlinear
   regression, plus a double-precision rounding floor. Tolerances are never loosened to hide a bug:
-  the bench uncovered and helped fix **63 defects**, each locked down with a regression test
+  the bench uncovered and helped fix **65 defects**, each locked down with a regression test
   ([`validation/DISCREPANCIES.md`](validation/DISCREPANCIES.md)).
-- **Offline CI protection:** a frozen golden sample of **12,644 cases** across **all 49 analyses**
+- **Offline CI protection:** a frozen golden sample of **14,442 cases** across **all 54 analyses**
   (plus live verification of **all 104 built-in equations**) runs automatically inside
   `cargo test --workspace` without needing R installed.
 
@@ -435,7 +437,7 @@ variance-cli equations                            # print 104-equation library
 ## Documentation
 
 <details>
-<summary><b>Browse all 19 embedded guide chapters (English &amp; French)</b></summary>
+<summary><b>Browse all 20 embedded guide chapters (English &amp; French)</b></summary>
 
 | # | English | Français |
 |---:|---|---|
@@ -461,6 +463,7 @@ variance-cli equations                            # print 104-equation library
 | 10 | [Method comparison and ROC curves](docs/guide/en/19-method-comparison-roc.md) | [Comparaison de méthodes et courbes ROC](docs/guide/fr/19-method-comparison-roc.md) |
 | 11 | [Multivariate analyses](docs/guide/en/20-multivariate.md) | [Analyses multivariées](docs/guide/fr/20-multivariate.md) |
 | 12 | [Simulation](docs/guide/en/21-simulation.md) | [Simulation](docs/guide/fr/21-simulation.md) |
+| 13 | [Agreement between raters and reliability](docs/guide/en/22-agreement-reliability.md) | [Accord entre évaluateurs et fiabilité](docs/guide/fr/22-agreement-reliability.md) |
 
 </details>
 
@@ -468,8 +471,8 @@ Developer & validation references:
 
 - [**ARCHITECTURE.md**](ARCHITECTURE.md): layered design, crate dependency graph, rendering pipeline, and extension guides
 - [**CONTRIBUTING.md**](CONTRIBUTING.md): build setup, strict lint rules, coding conventions, and testing workflow
-- [**validation/README.md**](validation/README.md) · [**validation/REPORT.md**](validation/REPORT.md) · [**validation/DISCREPANCIES.md**](validation/DISCREPANCIES.md): differential validation against R and NIST StRD (all 49 analyses)
-- [**validation/PYTHON_REPORT.md**](validation/PYTHON_REPORT.md) · [**validation/python/requirements.txt**](validation/python/requirements.txt): independent Python (`NumPy` / `SciPy`) verification report for **Check in Python…** (all 49 analyses)
+- [**validation/README.md**](validation/README.md) · [**validation/REPORT.md**](validation/REPORT.md) · [**validation/DISCREPANCIES.md**](validation/DISCREPANCIES.md): differential validation against R and NIST StRD (all 54 analyses)
+- [**validation/PYTHON_REPORT.md**](validation/PYTHON_REPORT.md) · [**validation/python/requirements.txt**](validation/python/requirements.txt): independent Python (`NumPy` / `SciPy`) verification report for **Check in Python…** (all 54 analyses)
 - [**docs/STATUS.md**](docs/STATUS.md): release status, architecture overview, scope, and known limitations
 
 ---
@@ -484,12 +487,12 @@ Variance is structured as a cleanly layered Cargo workspace of **13 single-respo
 | [`variance-stats`](crates/variance-stats/README.md) | Pure numerical & statistical algorithms on `f64` slices (special functions, distributions, linear algebra, tests, regressions, mixed models, survival, clustering) |
 | [`variance-expr`](crates/variance-expr/README.md) | Equation language parser, compiler, evaluator (explicit, implicit, and ODE models), and R/Python function generators |
 | [`variance-core`](crates/variance-core/README.md) | Serializable domain model (`Project`, `Sheet`, `DataTable`, `GraphSpec`, `LayoutSpec` with journal presets, `InfoSheet`, `UndoStack`) |
-| [`variance-analysis`](crates/variance-analysis/README.md) | Declarative registry of 49 analyses, parameter schemas, narrative summaries, `Copy Methods` generator, and 104-equation library |
+| [`variance-analysis`](crates/variance-analysis/README.md) | Declarative registry of 54 analyses, parameter schemas, narrative summaries, `Copy Methods` generator, and 104-equation library |
 | [`variance-render`](crates/variance-render/README.md) | Pure `DisplayList` graph/layout/print engine (48 graph types) + SVG, PDF, EPS, EMF, WMF, PNG, JPEG, TIFF, BMP, and PCX writers |
 | [`variance-io`](crates/variance-io/README.md) | Atomic `.var`/`.vart` zip archives, CSV/TXT/Excel/ODS/XML/PZFX and `.prism`/`.prismt` (tables, info sheets, best-effort linked graphs) import, table export, and `.docx`/`.pptx` generation |
 | [`variance-script`](crates/variance-script/README.md) | Decoupled `.vrs` automation script parser and interpreter (`ScriptHost` trait) |
-| [`variance-rexport`](crates/variance-rexport/README.md) | CSV + localized, self-checking R verification script generator (`Check in R…`, all 49 analyses) |
-| [`variance-pyexport`](crates/variance-pyexport/README.md) | CSV + localized, self-checking Python (`NumPy` / `SciPy`) verification script generator (`Check in Python…`, all 49 analyses) |
+| [`variance-rexport`](crates/variance-rexport/README.md) | CSV + localized, self-checking R verification script generator (`Check in R…`, all 54 analyses) |
+| [`variance-pyexport`](crates/variance-pyexport/README.md) | CSV + localized, self-checking Python (`NumPy` / `SciPy`) verification script generator (`Check in Python…`, all 54 analyses) |
 | [`variance-engine`](crates/variance-engine/README.md) | Application facade (`Session`): transactional undo/redo, dependency recalculation, family ops, demo project, multi-OS helpers |
 | [`variance-cli`](crates/variance-cli/README.md) | Headless batch command-line interface |
 | [`variance`](crates/variance/README.md) | Native `egui`/`eframe` desktop GUI (`commands/`, `dialogs/`, `views/`, `format/`, `inspector/`, `ribbon/`, `i18n`, `guide/`) |
@@ -507,7 +510,7 @@ Variance is structured as a cleanly layered Cargo workspace of **13 single-respo
 ```bash
 cargo fmt --all -- --check                              # formatting (rustfmt.toml, width 100)
 cargo clippy --workspace --all-targets -- -D warnings   # clippy::all + clippy::pedantic, 0 warnings
-cargo test --workspace                                  # 390+ tests (unit, headless UI, 12,644 frozen R cases)
+cargo test --workspace                                  # 400+ tests (unit, headless UI, 14,442 frozen R cases)
 ```
 
 | Workflow | Trigger | Purpose |
@@ -516,8 +519,8 @@ cargo test --workspace                                  # 390+ tests (unit, head
 | [**Release builds**](.github/workflows/release.yml) | push to `main`, tag `vX.Y.Z`, manual | Windows x64 (`.exe`/`.zip`), macOS arm64/x64 (`.dmg`), Linux x64 (`.tar.gz`), `SHA256SUMS.txt`, and GitHub Release on tags |
 | [**Dependency audit**](.github/workflows/audit.yml) | manifest/lockfile changes, weekly, manual | `cargo-deny` (`deny.toml`): RustSec advisories, permissive licenses, crates.io provenance |
 | [**Workflow lint**](.github/workflows/actionlint.yml) | workflow edits | `actionlint` + `shellcheck` validation |
-| [**Validation against R**](.github/workflows/validation.yml) | push to `main`, weekly, manual | Live differential campaign comparing Variance against R 4.6.2 (49 analyses) |
-| [**Verification against Python**](.github/workflows/python-verification.yml) | push to `main`, PR, weekly, manual | Live verification of exported `NumPy` / `SciPy` scripts across all 49 analyses |
+| [**Validation against R**](.github/workflows/validation.yml) | push to `main`, weekly, manual | Live differential campaign comparing Variance against R 4.6.2 (54 analyses) |
+| [**Verification against Python**](.github/workflows/python-verification.yml) | push to `main`, PR, weekly, manual | Live verification of exported `NumPy` / `SciPy` scripts across all 54 analyses |
 
 ---
 

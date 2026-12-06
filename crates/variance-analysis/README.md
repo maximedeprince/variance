@@ -14,8 +14,8 @@ scripts and the recalculation engine all read it, so an analysis is added in one
 |---|---|
 | `processing` | Transforms, normalization, baseline subtraction, outliers, reshaping and filtering of tables |
 | `explore` | Descriptive statistics, frequency distributions, normality tests, correlation, area under curve, PCA |
-| `groups` | t tests, one-, two- and three-way ANOVA with multiple comparisons, nested designs, contingency tables, Bland-Altman, ROC curves |
-| `regression`, `nonlin` | Linear, Deming, multiple, logistic, Poisson and Cox regression; splines; nonlinear regression with its equation library (`equations`) |
+| `groups` | t tests, one-, two- and three-way ANOVA with multiple comparisons, nested designs, contingency tables, Cohen's and Fleiss' kappas, ICC, Lin's concordance correlation, Bland-Altman, ROC curves |
+| `regression`, `nonlin` | Linear, Deming, Passing-Bablok, multiple, logistic, Poisson and Cox regression; splines; nonlinear regression with its equation library (`equations`) |
 | `survival` | Kaplan-Meier curves and their comparison |
 | `cluster` | Hierarchical and k-means clustering |
 | `simulate`, `montecarlo` | Random data sets, and Monte Carlo repetition of an analysis of them |

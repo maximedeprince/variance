@@ -36,7 +36,7 @@ Si une table `.prism` particulière utilise un codage de colonne ancien ou non r
 
 - **Enregistrez un projet .var.** Variance stocke le projet modifiable dans une archive ZIP avec du JSON. Conservez le fichier source à côté du projet si vous devez revenir à l’original.
 - **Vérifiez les options statistiques.** Pour Mann–Whitney, la feuille de résultats indique si la p-value est exacte ou approchée. Avec l’approximation normale, **Mann-Whitney: apply continuity correction** règle la correction de continuité et est décochée par défaut. Pour comparer des p-values, vérifiez la méthode, le choix unilatéral ou bilatéral et la présence d’ex æquo.
-- **Vérifiez dans R ou Python.** Utilisez **Vérifier dans R…** ou **Vérifier dans Python…** (tous deux couvrent les 49 analyses ; Python utilise NumPy/SciPy) depuis la feuille de résultats pour exécuter la vérification directement dans Variance ou enregistrer le CSV associé et le script autonome. Le script relance l’analyse, compare les résultats et indique les versions utilisées (`sessionInfo()` dans R ; versions de Python/NumPy/SciPy dans Python).
+- **Vérifiez dans R ou Python.** Utilisez **Vérifier dans R…** ou **Vérifier dans Python…** (tous deux couvrent les 54 analyses ; Python utilise NumPy/SciPy) depuis la feuille de résultats pour exécuter la vérification directement dans Variance ou enregistrer le CSV associé et le script autonome. Le script relance l’analyse, compare les résultats et indique les versions utilisées (`sessionInfo()` dans R ; versions de Python/NumPy/SciPy dans Python).
 
 ## Éviter les problèmes courants d’import et d’export
 

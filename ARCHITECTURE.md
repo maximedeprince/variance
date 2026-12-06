@@ -50,12 +50,12 @@ internal modules and test suite.
 | [`variance-stats`](crates/variance-stats/README.md) | - | Pure numerical & statistical procedures on `f64` slices (special functions, distributions, linear algebra, tests, regressions, mixed models, survival, clustering, reproducible PRNG) |
 | [`variance-expr`](crates/variance-expr/README.md) | `stats` | Equation language parser, slot-based compiler, evaluator (explicit, implicit, and ODE models; implements `nonlin::Model`), and R/Python code generators (`rcode`, `pycode`) |
 | [`variance-core`](crates/variance-core/README.md) | - | Serializable domain model (`Project`, `Sheet`, `DataTable`, `ResultsSheet`, `GraphSpec`, `LayoutSpec` with journal presets, `InfoSheet`, preferences, formatting, `UndoStack`) |
-| [`variance-analysis`](crates/variance-analysis/README.md) | `core`, `stats`, `expr` | Declarative registry of 49 statistical analyses, parameter schemas, narrative summaries, `Copy Methods` generator (`methods/`), and the 104-equation library |
+| [`variance-analysis`](crates/variance-analysis/README.md) | `core`, `stats`, `expr` | Declarative registry of 54 statistical analyses, parameter schemas, narrative summaries, `Copy Methods` generator (`methods/`), and the 104-equation library |
 | [`variance-render`](crates/variance-render/README.md) | `core`, `stats` | Layout of graphs (48 graph kinds incl. `SuperPlot` and `Raincloud`), page layouts, and printable sheets into a `DisplayList`, plus SVG/PDF/EPS/EMF/WMF and raster (PNG/JPEG/TIFF/BMP/PCX) writers |
 | [`variance-io`](crates/variance-io/README.md) | `core` | Atomic `.var`/`.vart` zip archives, CSV/TXT/Excel/ODS/XML/PZFX and `.prism`/`.prismt` (tables, info sheets, best-effort linked graphs) import, table export (CSV/TXT/XML/HTML), and Office Open XML (`.docx`/`.pptx`) writers |
 | [`variance-script`](crates/variance-script/README.md) | - | Line-oriented automation script parser and interpreter decoupled from the app via the `ScriptHost` trait |
-| [`variance-rexport`](crates/variance-rexport/README.md) | `core`, `analysis`, `expr` | Exports any of the 49 analyses as CSV + a commented, self-checking R script (`Check in R…`) in French or English |
-| [`variance-pyexport`](crates/variance-pyexport/README.md) | `core`, `analysis`, `expr` | Exports any of the 49 analyses as CSV + a commented, self-checking Python (`NumPy` / `SciPy`) script (`Check in Python…`) in French or English |
+| [`variance-rexport`](crates/variance-rexport/README.md) | `core`, `analysis`, `expr` | Exports any of the 54 analyses as CSV + a commented, self-checking R script (`Check in R…`) in French or English |
+| [`variance-pyexport`](crates/variance-pyexport/README.md) | `core`, `analysis`, `expr` | Exports any of the 54 analyses as CSV + a commented, self-checking Python (`NumPy` / `SciPy`) script (`Check in Python…`) in French or English |
 | [`variance-engine`](crates/variance-engine/README.md) | all above | Application facade (`Session`): undo/redo transactions, dependency-order recalculation, file/family ops, demo project, `ScriptHost` implementation, multi-OS helpers (`system`) |
 | [`variance-cli`](crates/variance-cli/README.md) | `engine` | Headless CLI for batch inspection, recalculation, script execution, conversion, and figure/table export |
 | [`variance`](crates/variance/README.md) | `engine` | Native `egui`/`eframe` desktop application (menus, ribbon, navigator, sheet views, formatting dialogs, inspector, live EN/FR `i18n`, command palette, opt-in update check, built-in bilingual guide) |
@@ -186,10 +186,10 @@ Any sheet ─────────► print.rs (paginated A4: tables, results
   `ForEachSheet`, inline `<data>…</data>` blocks); `interp` executes them through `ScriptHost` with
   `%N`/`%F`/`%X`/`%S` substitution and `Table`/`WTable` output collection.
 - **R verification export (`variance-rexport`):** Produces a UTF-8 BOM CSV of the analyzed data
-  and a standalone, localized R script covering all 49 analyses that re-runs the analysis and
+  and a standalone, localized R script covering all 54 analyses that re-runs the analysis and
   prints a side-by-side agreement table against Variance's displayed values.
 - **Python verification export (`variance-pyexport`):** Produces a UTF-8 BOM CSV and a standalone,
-  localized Python (`NumPy` / `SciPy`) script covering all 49 analyses (using `variance-expr`'s
+  localized Python (`NumPy` / `SciPy`) script covering all 54 analyses (using `variance-expr`'s
   `pycode` generator for equations and custom expressions) and prints a side-by-side comparison
   table; specialized options that pure `SciPy` cannot match return `PyExportError::OptionNotCovered`
   pointing to Check in R.
@@ -219,11 +219,11 @@ and UI tests all enqueue `Cmd` variants processed at the end of the frame.
 
 ## 9. Validation against R (`variance-validate`)
 
-`crates/variance-validate` and `validation/` form a differential testing harness comparing all 49
+`crates/variance-validate` and `validation/` form a differential testing harness comparing all 54
 of Variance's analyses and all 104 built-in equations against R (`validation/r/reference.R`) and
 certified NIST StRD datasets across pairwise-covered option combinations and extreme numerical
 regimes (`1e9` offsets, `1e-8` scales, ties, missing data, censoring, zero-count cells). A frozen
-12,644-case golden sample under `validation/golden/` runs inside `cargo test` without requiring R.
+14,442-case golden sample under `validation/golden/` runs inside `cargo test` without requiring R.
 
 ## 10. Extension points
 

@@ -129,14 +129,14 @@ Un layout qui montre des graphes de plusieurs tables est lié à chacune d'elles
 - **Relancer la simulation** (Maj+F9) : tire de nouveaux nombres aléatoires pour une analyse de la famille Simuler.
 - **Équations personnalisées…** : les équations que vous avez écrites pour la régression non linéaire.
 
-Les 49 analyses, famille par famille :
+Les 54 analyses, famille par famille :
 
 | Famille | Analyses |
 |---|---|
 | Préparer les données | Transformation ; Remise à l’échelle de X (concentrations) ; Normalisation ; Sous-échantillonnage des lignes ; Soustraction d’une ligne de base et calculs entre colonnes ; Transposition de la table ; Part du total ; Détection des valeurs aberrantes ; Restructuration de la table ; Filtrage des lignes et calcul de variables |
 | Décrire et explorer | Statistiques descriptives ; Résumé par ligne ; Corrélation ; Distribution de fréquences ; Tests de normalité ; Fréquences observées et attendues ; Lissage, dérivée et intégrale d’une courbe ; Aire sous la courbe ; Analyse en composantes principales (ACP) ; Valeurs P multiples (FDR) |
-| Courbes et régression | Régression non linéaire ; Interpolation sur une courbe d’étalonnage ; Régression linéaire simple ; Régression logistique simple ; Courbe de lissage (spline, LOWESS) ; Régression de Deming ; Régression linéaire multiple ; Régression logistique multiple ; Régression de Cox à risques proportionnels ; Courbe d’une fonction |
-| Comparer des groupes | Comparaisons de deux groupes ; Tests sur un échantillon ; ANOVA à un facteur ; ANOVA à deux facteurs ; ANOVA à trois facteurs ; Tests t ligne par ligne ; Test t emboîté ; ANOVA emboîtée à un facteur ; Tests sur une table de contingence ; Test de McNemar (proportions appariées) ; Concordance de Bland-Altman ; Courbe ROC |
+| Courbes et régression | Régression non linéaire ; Interpolation sur une courbe d’étalonnage ; Régression linéaire simple ; Régression logistique simple ; Courbe de lissage (spline, LOWESS) ; Régression de Deming ; Régression de Passing-Bablok ; Régression linéaire multiple ; Régression logistique multiple ; Régression de Cox à risques proportionnels ; Courbe d’une fonction |
+| Comparer des groupes | Comparaisons de deux groupes ; Tests sur un échantillon ; ANOVA à un facteur ; ANOVA à deux facteurs ; ANOVA à trois facteurs ; Tests t ligne par ligne ; Test t emboîté ; ANOVA emboîtée à un facteur ; Tests sur une table de contingence ; Test de McNemar (proportions appariées) ; Kappa de Cohen (deux évaluateurs) ; Kappa de Fleiss (plusieurs évaluateurs) ; Corrélation intraclasse (ICC) ; Concordance de Lin ; Concordance de Bland-Altman ; Courbe ROC |
 | Survie | Courbes de survie (Kaplan-Meier) |
 | Classification | Classification hiérarchique ; Classification par k-moyennes |
 | Simuler | Données XY aléatoires ; Groupes aléatoires ; Table 2×2 aléatoire ; Simulation de Monte-Carlo |

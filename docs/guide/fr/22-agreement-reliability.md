@@ -7,9 +7,9 @@ peut recevoir des notes différentes selon l'évaluateur, ou selon le moment pou
 dans des catégories, **Fleiss' Kappa (Several Raters)** quand chaque sujet est classé par
 davantage d'évaluateurs, et **Intraclass Correlation (ICC)** pour des notes quantitatives
 données par deux évaluateurs ou plus. L'accord entre deux méthodes de mesure quantitatives
-(analyse de Bland-Altman) est traité au chapitre 19 ; la comparaison de deux proportions
-appariées (test de McNemar), au chapitre 15. Les notions générales (intervalle de confiance,
-valeur P) sont exposées au chapitre 10. Les exemples utilisent les données d'exemple de la
+(analyse de Bland-Altman, concordance de Lin et régression de Passing-Bablok) est traité au
+chapitre 19 ; la comparaison de deux proportions appariées (test de McNemar), au chapitre 15.
+Les notions générales (intervalle de confiance, valeur P) sont exposées au chapitre 10. Les exemples utilisent les données d'exemple de la
 fenêtre Démarrer ; les valeurs indiquées ont été recalculées avec le code de Variance.
 
 ---
