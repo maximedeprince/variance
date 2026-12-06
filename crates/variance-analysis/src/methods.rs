@@ -192,6 +192,7 @@ impl<'a> Writer<'a> {
             "nonlin" | "interpolate" => self.nonlinear(),
             "linear" => self.linear(),
             "deming" => vec![self.deming()],
+            "passing_bablok" => vec![Self::passing_bablok()],
             "multiple_linear" => vec![self.multiple_linear()],
             "logistic_simple" | "multiple_logistic" => vec![self.logistic()],
             "cox" => vec![self.cox()],

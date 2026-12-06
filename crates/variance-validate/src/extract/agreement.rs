@@ -1,7 +1,10 @@
 //! Agreement between raters and between measurement methods: Cohen's and Fleiss' kappas,
-//! intraclass correlation, and Lin's concordance correlation.
+//! intraclass correlation, Lin's concordance correlation and Passing-Bablok regression.
 
-use super::{Ex, ExResult, Unit, ci_label, confidence, find, find_prefix};
+use super::{
+    Ex, ExResult, Unit, ci_label, conf_label, confidence, extract_err, find, find_prefix, section,
+};
+use variance_core::results::ResultValue;
 
 /// Cohen's kappa: agreement observed and expected, kappa with its standard error and
 /// interval, the maximum kappa (unweighted), and the z test of kappa = 0.
@@ -151,4 +154,46 @@ pub fn ccc(ex: &mut Ex<'_>) -> ExResult<()> {
     ex.put_row("location_shift", find(rows, "Location shift"), 0, Unit::None)?;
     ex.put_row("n", find(rows, "Number of pairs"), 0, Unit::None)?;
     ex.put_row("left_out", find(rows, "Pairs left out (a value is missing)"), 0, Unit::None)
+}
+
+/// Passing-Bablok nonparametric regression of each XY data set: slope, Y- and X-intercepts,
+/// analytical confidence intervals, cusum linearity test (`H`, `P`) and pair/slope counts.
+///
+/// # Errors
+///
+/// Returns an error if the `Main results` tab, required sections, or rows are missing.
+pub fn passing_bablok(ex: &mut Ex<'_>) -> ExResult<()> {
+    let tab = ex.tab("Main results")?;
+    let cl = conf_label(ex);
+    let best = section(tab, "Fitted parameters")
+        .ok_or_else(|| extract_err("missing 'Fitted parameters'"))?;
+    let ci = section(tab, &cl).ok_or_else(|| extract_err("missing CI section"))?;
+    let lin = section(tab, "Linearity (cusum test)")
+        .ok_or_else(|| extract_err("missing 'Linearity (cusum test)'"))?;
+    let data = section(tab, "Data").ok_or_else(|| extract_err("missing 'Data'"))?;
+    for (j, name) in tab.columns.iter().enumerate() {
+        if matches!(
+            find(best, "Slope").and_then(|r| r.cells.get(j)),
+            Some(ResultValue::Empty) | None
+        ) {
+            continue;
+        }
+        let k = |q: &str| format!("{q}.{name}");
+        ex.put_row(&k("slope"), find(best, "Slope"), j, Unit::Slope)?;
+        ex.put_row(&k("intercept"), find(best, "Y-intercept"), j, Unit::Data)?;
+        ex.put_row(&k("x_intercept"), find(best, "X-intercept"), j, Unit::XIntercept)?;
+        ex.put_interval_as(&k("ci_slope_lo"), &k("ci_slope_hi"), find(ci, "Slope"), j, Unit::Slope);
+        ex.put_interval_as(
+            &k("ci_intercept_lo"),
+            &k("ci_intercept_hi"),
+            find(ci, "Y-intercept"),
+            j,
+            Unit::Data,
+        );
+        ex.put_row(&k("cusum_h"), find(lin, "Cusum statistic H"), j, Unit::None)?;
+        ex.put_row(&k("cusum_p"), find(lin, "P value"), j, Unit::None)?;
+        ex.put_row(&k("n"), find(data, "Number of XY pairs"), j, Unit::None)?;
+        ex.put_row(&k("n_slopes"), find(data, "Valid pairwise slopes"), j, Unit::None)?;
+    }
+    Ok(())
 }

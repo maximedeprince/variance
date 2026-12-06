@@ -101,6 +101,7 @@ pub const COVERED: &[&str] = &[
     "nonlin",
     "interpolate",
     "deming",
+    "passing_bablok",
     "logistic_simple",
     "multiple_logistic",
     "cox",

@@ -179,6 +179,7 @@ pub fn export(analysis: &str, ctx: &Ctx<'_>) -> Result<Export, RExportError> {
         "correlation" => correlation::export(ctx),
         "linear" => linear::export(ctx),
         "deming" => deming::export(ctx),
+        "passing_bablok" => agreement::export_passing_bablok(ctx),
         "multiple_linear" => multireg::export(ctx),
         "logistic_simple" => logistic::export_simple(ctx),
         "multiple_logistic" => Ok(logistic::export_multiple(ctx)),

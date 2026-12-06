@@ -2016,6 +2016,7 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ("Simple Logistic Regression", "Régression logistique simple"),
     ("Smoothing Curve (Spline, LOWESS)", "Courbe de lissage (spline, LOWESS)"),
     ("Deming Regression", "Régression de Deming"),
+    ("Passing-Bablok Regression", "Régression de Passing-Bablok"),
     ("Multiple Linear Regression", "Régression linéaire multiple"),
     ("Multiple Logistic Regression", "Régression logistique multiple"),
     ("Cox Proportional Hazards Regression", "Régression de Cox à risques proportionnels"),
@@ -3156,6 +3157,10 @@ const ANALYSES_FR: &[(&str, &str)] = &[
         "Accord entre deux méthodes de mesure autour de la droite d'identité : corrélation de concordance de Lin ρc, précision (r de Pearson), exactitude (Cb), décalages d'échelle et de position.",
     ),
     (
+        "Nonparametric method-comparison line fit, resistant to outliers, with cusum linearity test.",
+        "Droite non paramétrique de comparaison de méthodes, résistante aux valeurs aberrantes, avec test cusum de linéarité.",
+    ),
+    (
         "Receiver operating characteristic curve of a diagnostic test.",
         "Courbe ROC (fonction d’efficacité du récepteur) d’un test diagnostique.",
     ),
@@ -4085,6 +4090,10 @@ const TEMPLATES_AND_LABELS_FR: &[(&str, &str)] = &[
     (
         "Method comparison with X and Y error (Deming)",
         "Comparaison de méthodes avec erreur sur X et Y (Deming)",
+    ),
+    (
+        "Two glucose assays with an outlier (Passing-Bablok)",
+        "Deux dosages du glucose avec une valeur aberrante (Passing-Bablok)",
     ),
     ("Three groups (one-way ANOVA)", "Trois groupes (ANOVA à un facteur)"),
     ("Paired data (before/after)", "Données appariées (avant/après)"),

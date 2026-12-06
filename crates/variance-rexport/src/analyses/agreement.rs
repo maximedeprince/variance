@@ -1,10 +1,11 @@
 //! Agreement between raters and between measurement methods: Cohen's and Fleiss' kappas,
-//! intraclass correlation, and Lin's concordance correlation.
+//! intraclass correlation, Lin's concordance correlation and Passing-Bablok regression.
 
 use super::{CH_AGREEMENT, CH_DIAGNOSTIC, Ctx, need_raw_values, row_values, trim_rows};
 use crate::book::{cell, find, find_prefix, interval};
-use crate::data::{Csv, Field, read_block, read_block_text, unique_names, wide};
-use crate::rcode::{rnum, rstr};
+use crate::data::{Csv, Field, read_block, read_block_text, unique_names, wide, xy_wide};
+use crate::rcode::{rnum, rstr, rstr_vec};
+use crate::script::Script;
 use crate::{Export, RExportError};
 use variance_analysis::input::rater_variables;
 
@@ -368,7 +369,7 @@ results <- c(icc(model, type, unit, r0), list(
 }
 
 /// Appends the comparison rows for the chosen ICC, mean squares, counts and all six forms.
-fn icc_checks(s: &mut crate::script::Script, ctx: &Ctx<'_>) {
+fn icc_checks(s: &mut Script, ctx: &Ctx<'_>) {
     let tab = ctx.book.rows("ICC");
     s.check("ICC", "results$icc", cell(find(tab, "ICC"), 0));
     let label = format!("{} of ICC", variance_analysis::build::ci_label(ctx.conf()));
@@ -489,6 +490,157 @@ results <- list(rho_c = rho_c, ci_lo = ci_lo, ci_hi = ci_hi, se = se, r = r, cb 
     Ok(ctx.finish(
         s,
         ctx.tr("Concordance de Lin", "Lin's concordance correlation").to_string(),
+        CH_DIAGNOSTIC,
+        data,
+    ))
+}
+
+/// Appends Passing-Bablok comparison checks for one dataset column `j`.
+fn check_paba_set(ctx: &Ctx<'_>, s: &mut Script, j: usize, nm: &str) {
+    let best = ctx.book.section("Main results", "Fitted parameters");
+    let ci_rows = ctx.book.section("Main results", &ctx.ci_label());
+    let lin_rows = ctx.book.section("Main results", "Linearity (cusum test)");
+    let data_rows = ctx.book.section("Main results", "Data");
+    let key = |q: &str| format!("results[[{}]]", rstr(&format!("{q}.{nm}")));
+    s.check(format!("{nm}: Slope"), key("slope"), cell(find(best, "Slope"), j));
+    s.check(format!("{nm}: Y-intercept"), key("intercept"), cell(find(best, "Y-intercept"), j));
+    s.check(format!("{nm}: X-intercept"), key("x_intercept"), cell(find(best, "X-intercept"), j));
+    let (slo, shi) = interval(find(ci_rows, "Slope"), j);
+    s.check(format!("{nm}: CI slope lower"), key("ci_slope_lo"), slo);
+    s.check(format!("{nm}: CI slope upper"), key("ci_slope_hi"), shi);
+    let (ilo, ihi) = interval(find(ci_rows, "Y-intercept"), j);
+    s.check(format!("{nm}: CI Y-intercept lower"), key("ci_intercept_lo"), ilo);
+    s.check(format!("{nm}: CI Y-intercept upper"), key("ci_intercept_hi"), ihi);
+    s.check(
+        format!("{nm}: Cusum statistic H"),
+        key("cusum_h"),
+        cell(find(lin_rows, "Cusum statistic H"), j),
+    );
+    s.check(format!("{nm}: Cusum P value"), key("cusum_p"), cell(find(lin_rows, "P value"), j));
+    s.check(
+        format!("{nm}: Number of XY pairs"),
+        key("n"),
+        cell(find(data_rows, "Number of XY pairs"), j),
+    );
+    s.check(
+        format!("{nm}: Valid pairwise slopes"),
+        key("n_slopes"),
+        cell(find(data_rows, "Valid pairwise slopes"), j),
+    );
+}
+
+/// Base R implementation of Passing-Bablok (1983) regression and the cusum linearity test.
+const PABA_R: &str = r"paba_fit <- function(x, y, conf) {
+  n <- length(x)
+  i <- rep(seq_len(n - 1L), (n - 1L):1L)
+  j <- sequence((n - 1L):1L, from = 2L:n)
+  prod_xy <- (x[j] - x[i]) * (y[j] - y[i])
+  pos_cor <- sum(prod_xy > 0) >= sum(prod_xy < 0)
+  yw <- if (pos_cor) y else -y
+  dx <- x[j] - x[i]; dy <- yw[j] - yw[i]
+  keep <- !(dx == 0 & dy == 0)
+  dx <- dx[keep]; dy <- dy[keep]
+  sl <- ifelse(dx == 0, Inf, dy / dx)
+  sl <- sort(sl[sl != -1])
+  N <- length(sl)
+  if (N == 0L) return(NULL)
+  K <- sum(sl < -1)
+  at_pos <- function(p) 0.5 * (sl[floor(p)] + sl[ceiling(p)])
+  b_pos <- (N + 1) / 2 + K
+  if (ceiling(b_pos) > N) return(NULL)
+  b <- at_pos(b_pos)
+  if (!is.finite(b)) return(NULL)
+  a <- median(yw - b * x)
+  c_int <- floor(qnorm(0.5 + conf / 2) * sqrt(n * (n - 1) * (2 * n + 5) / 18) + 0.5)
+  lo_p <- (N - c_int + 1) / 2 + K; hi_p <- (N + c_int + 1) / 2 + K
+  if (floor(lo_p) < 1 || ceiling(hi_p) > N) {
+    b_lo <- -Inf; b_hi <- Inf; a_lo <- -Inf; a_hi <- Inf
+  } else {
+    b_lo <- at_pos(lo_p); b_hi <- at_pos(hi_p)
+    a_lo <- if (is.finite(b_hi)) median(yw - b_hi * x) else -Inf
+    a_hi <- if (is.finite(b_lo)) median(yw - b_lo * x) else Inf
+  }
+  if (!pos_cor) {
+    b <- -b; tmp <- b_lo; b_lo <- -b_hi; b_hi <- -tmp
+    a <- -a; tmp <- a_lo; a_lo <- -a_hi; a_hi <- -tmp
+  }
+  res <- (y - b * x) - a
+  tol <- 1e-12 * max(abs(y) + abs(b * x), abs(a))
+  n_pos <- sum(res > tol); n_neg <- sum(res < -tol)
+  if (n_pos == 0L || n_neg == 0L) {
+    H <- 0; p_cusum <- 1
+  } else {
+    D <- (x - x[1]) + b * (y - y[1])
+    ks <- suppressWarnings(ks.test(D[res > tol], D[res < -tol], exact = FALSE))
+    H <- sqrt(n_pos * n_neg / (n_pos + n_neg)) * unname(ks$statistic)
+    p_cusum <- if (H <= 0) 1 else if (H < 1) {
+      kk <- 1:20
+      1 - sqrt(2 * pi) / H * sum(exp(-(2 * kk - 1)^2 * pi^2 / (8 * H^2)))
+    } else {
+      kk <- 1:50
+      2 * sum((-1)^(kk - 1) * exp(-2 * kk^2 * H^2))
+    }
+    p_cusum <- min(1, max(0, p_cusum))
+  }
+  list(slope = b, intercept = a, x_intercept = if (b == 0) NA_real_ else -a / b,
+       ci_slope_lo = b_lo, ci_slope_hi = b_hi,
+       ci_intercept_lo = a_lo, ci_intercept_hi = a_hi,
+       cusum_h = H, cusum_p = p_cusum, n = n, n_slopes = N)
+}";
+
+/// Exports a Passing-Bablok regression results sheet to CSV and base R.
+pub fn export_passing_bablok(ctx: &Ctx<'_>) -> Result<Export, RExportError> {
+    let (data, sets) = xy_wide(ctx.table(), &ctx.input.datasets, ctx.opts.decimal_comma);
+    if sets.is_empty() {
+        return Err(RExportError::Data(
+            "Passing-Bablok regression needs at least one XY data set.".into(),
+        ));
+    }
+    let mut s = ctx.script();
+    read_block(
+        &mut s,
+        &ctx.opts.data_file,
+        ctx.opts.decimal_comma,
+        false,
+        (
+            "Première colonne : X ; colonnes suivantes : valeurs Y de chaque série.",
+            "First column: X; following columns: Y values of each data set.",
+        ),
+    );
+    s.section("Régression de Passing-Bablok", "Passing-Bablok regression");
+    s.note(
+        "Régression non paramétrique de Passing-Bablok (1983) : médiane décalée des pentes entre \
+         paires (pente exacte −1 exclue), ordonnée à l'origine médiane, intervalles analytiques \
+         sans hypothèse de distribution et test cusum de linéarité (Kolmogorov-Smirnov asymptotique).",
+        "Nonparametric Passing-Bablok (1983) regression: shifted median of pairwise slopes (exact \
+         slope −1 excluded), median intercept, distribution-free analytical confidence intervals \
+         and cusum linearity test (asymptotic Kolmogorov-Smirnov).",
+    );
+    s.code(&format!("conf <- {}\n{PABA_R}\nresults <- list()", rnum(ctx.conf())));
+    let tab_cols = ctx.book.columns("Main results");
+    for (j, set) in sets.iter().enumerate() {
+        let nm = tab_cols.get(j).map_or(set.title.as_str(), String::as_str);
+        s.code(&format!(
+            r"ycols <- {ycols}
+xx <- numeric(0); yy <- numeric(0)
+for (cn in ycols) {{
+  ok <- !is.na(data$X) & !is.na(data[[cn]])
+  xx <- c(xx, data$X[ok]); yy <- c(yy, data[[cn]][ok])
+}}
+if (length(xx) >= 3L && length(unique(xx)) >= 2L && length(unique(yy)) >= 2L) {{
+  fit <- paba_fit(xx, yy, conf)
+  if (!is.null(fit)) {{
+    for (k in names(fit)) results[[paste0(k, '.', {nm})]] <- fit[[k]]
+  }}
+}}",
+            ycols = rstr_vec(&set.columns),
+            nm = rstr(nm),
+        ));
+        check_paba_set(ctx, &mut s, j, nm);
+    }
+    Ok(ctx.finish(
+        s,
+        ctx.tr("Régression de Passing-Bablok", "Passing-Bablok regression").to_string(),
         CH_DIAGNOSTIC,
         data,
     ))

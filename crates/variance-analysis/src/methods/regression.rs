@@ -139,6 +139,14 @@ impl Writer<'_> {
         format!("The two methods were compared with Deming regression, {errors}.")
     }
 
+    /// Passing-Bablok nonparametric regression.
+    pub(super) fn passing_bablok() -> String {
+        "The two methods were compared with Passing-Bablok nonparametric regression (Passing and \
+         Bablok, 1983), with distribution-free confidence intervals for the slope and intercept \
+         and the cusum test of linearity."
+            .into()
+    }
+
     /// Multiple linear or Poisson regression.
     pub(super) fn multiple_linear(&self) -> String {
         let model = if self.str("method") == "poisson" {

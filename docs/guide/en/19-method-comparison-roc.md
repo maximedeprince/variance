@@ -1,6 +1,6 @@
 # Method comparison and ROC curves
 
-This chapter presents three analyses that evaluate a measurement method rather than an effect: **Bland-Altman Agreement** and **Lin's Concordance Correlation**, which measure the agreement between two methods measuring the same quantity in the same subjects, and **ROC Curve**, which describes how well a quantitative test distinguishes diseased from non-diseased subjects. All three are in **Analysis › Compare Groups** and use a **One factor** table (chapter 03). General notions (confidence interval, P value, multiple comparisons) are covered in chapter 10; the choice of an analysis, in chapter 11. The ROC curve of a logistic regression model, built on predicted probabilities, is covered in chapter 16.
+This chapter presents four analyses that evaluate a measurement method rather than an effect: **Bland-Altman Agreement**, **Lin's Concordance Correlation** and **Passing-Bablok Regression**, which assess agreement and systematic bias between two methods measuring the same quantity in the same subjects, and **ROC Curve**, which describes how well a quantitative test distinguishes diseased from non-diseased subjects. The first two and **ROC Curve** are in **Analysis › Compare Groups** on a **One factor** table; **Passing-Bablok Regression** is in **Analysis › Regression & Curves** on an **XY** table (chapter 03). General notions (confidence interval, P value, multiple comparisons) are covered in chapter 10; the choice of an analysis, in chapter 11. The ROC curve of a logistic regression model, built on predicted probabilities, is covered in chapter 16.
 
 ---
 
@@ -271,6 +271,119 @@ Cb = 2 / (0.9725 + 1/0.9725 + 0.01903²) = 2 / 2.0011 = 0.9994
 
 ---
 
+## Passing-Bablok Regression
+
+When comparing a new assay or instrument (Y) with a reference method (X), both measurements contain error and clinical data often include skewed values or a few gross outliers. Ordinary least-squares regression underestimates the slope when X has measurement error, and both least-squares and Deming regression can be pulled strongly by a single aberrant reading. Passing-Bablok regression (Passing and Bablok, 1983) is a nonparametric procedure that estimates the straight line Y = a + b X from the **median of the slopes** between all pairs of points, with distribution-free confidence intervals for the slope and intercept and a **cusum test of linearity**.
+
+### When to use it
+
+- Two continuous measurement methods are compared on the same samples (XY table: X = reference method, Y = new method), both carry measurement error, and you want to test for **constant bias** (intercept ≠ 0) and **proportional bias** (slope ≠ 1) without assuming Gaussian errors or constant variance.
+- Especially useful in clinical chemistry and method validation when a few outliers may be present or when the error variance increases with concentration (heteroscedasticity).
+- Complements **Bland-Altman Agreement** (size of individual differences), **Lin's Concordance Correlation** (overall concordance ρc), and **Deming Regression** (chapter 16, parametric errors-in-variables regression when error SDs are known or equal and there are no outliers).
+
+### Assumptions and checks
+
+- **Continuous, linearly related measurements**: Passing-Bablok assumes an underlying linear relationship between X and Y; check the scatter plot, the "Residuals" output table and the **cusum linearity test** before interpreting the slope and intercept.
+- **No distributional assumption on errors**: neither X nor Y needs to follow a normal distribution, and measurement errors need not have constant variance across the range.
+- **At least three pairs, both variables varying**: with fewer than about 10 pairs, the distribution-free confidence intervals become very wide (and unbounded when n is too small for the chosen confidence level, such as n = 3 or 4 at 95%).
+- **Symmetry between X and Y**: exchanging X and Y inverts the slope (1/b) and transforms the intercept (−a/b) consistently, unlike ordinary least-squares regression.
+
+### Step by step in Variance
+
+1. Create an **XY** table: X = reference method, Y = new method (one or more data sets; replicates are treated as individual pairs). Or pick the built-in sample **Two glucose assays with an outlier (Passing-Bablok)**.
+2. Choose **Analysis › Regression & Curves › Passing-Bablok Regression**.
+3. **Options** tab:
+   - "Confidence level (%)" (95 by default): level of the analytical confidence intervals of the slope and Y-intercept;
+   - "Significant digits" and "P value format".
+4. **Data sets** tab, then **OK**.
+5. Variance creates the results sheet, overlays the fitted Passing-Bablok line on the input XY graph, and produces a **Residuals** XY output table (`Y − (a + b X)` vs. `X`).
+
+### Calculations
+
+Following Passing and Bablok (1983, tangent formulation, matching R's `mcr::mcreg(..., method.reg = "PaBa", method.ci = "analytical", slope.measure = "tangent")`), Variance first checks the sign of Kendall's correlation between X and Y. When the correlation is strictly negative, Y is negated for the computation and the fitted line and intervals are reflected back at the end.
+
+For every pair of points i < j, excluding identical pairs (`xi = xj` and `yi = yj`):
+
+```
+S_ij = (yj − yi) / (xj − xi)        (S_ij = +∞ when xj = xi and yj ≠ yi)
+```
+
+Exact slopes `S_ij = −1` are excluded (so the procedure remains symmetric between X and Y). Let N be the number of remaining pairwise slopes, sorted ascending `S_(1) ≤ … ≤ S_(N)`, and let K be the number of slopes strictly less than −1 (the shift compensating for the cut at −1):
+
+```
+slope        b = S at position (N + 1)/2 + K
+intercept    a = median( yi − b · xi )
+X-intercept    = −a / b
+```
+
+where a half-integer position `m + 0.5` is the average `½ (S_(m) + S_(m+1))`.
+
+**Analytical confidence intervals** (Passing and Bablok, 1983; z = quantile of order (1 + C)/2 of the standard normal distribution, 1.96 for 95%):
+
+```
+C     = round( z · √[ n (n − 1) (2n + 5) / 18 ] )
+lo,hi = (N − C + 1)/2 + K ,  (N + C + 1)/2 + K
+CI(b) = [ S at lo,  S at hi ]              (unbounded if lo < 1 or hi > N)
+CI(a) = [ median(yi − b_hi · xi),  median(yi − b_lo · xi) ]
+```
+
+**Cusum test of linearity.** Residuals are computed as `ri = (yi − b · xi) − a` (values within floating-point rounding noise, 10⁻¹² of the data scale, are treated as zero so points lying mathematically on the fitted line are not given spurious signs). Let `n+` and `n−` be the counts of strictly positive and strictly negative residuals; each point receives score `+√(n− / n+)` if `ri > 0`, `−√(n+ / n−)` if `ri < 0`, and `0` if `ri = 0`. Points with nonzero residuals are ordered by their projection along the fitted line `Di = (xi − x1) + b (yi − y1)`. The cumulative sum of scores is evaluated across distinct values of `Di`:
+
+```
+H = max |cumsum(scores)| / √(n+ + n−)
+```
+
+which equals the two-sample Kolmogorov-Smirnov statistic comparing the projections `Di` of points above and below the line. The two-sided P value is computed from the asymptotic Kolmogorov distribution `P(K ≥ H)`. A small P value (P < 0.05) warns of significant curvature, meaning a straight line does not describe the comparison well.
+
+### Reading the results
+
+- "Main results" tab (one column per XY data set):
+  - "Fitted parameters": "Slope", "Y-intercept", "X-intercept";
+  - "95% CI": "Slope" and "Y-intercept". If the confidence interval of the slope excludes 1, there is evidence of **proportional bias**; if the confidence interval of the Y-intercept excludes 0, there is evidence of **constant bias**. When the sample is too small for finite order-statistic bounds, Variance displays "(Very wide)";
+  - "Linearity (cusum test)": "Cusum statistic H", "P value", "Significance";
+  - "Data": "Number of XY pairs", "Valid pairwise slopes".
+- "Narrative results" tab: summarizes proportional bias (slope vs. 1), constant bias (intercept vs. 0) and the cusum linearity test.
+- "Residuals" output table: vertical residuals `y − (a + b x)` against X, ready to plot.
+
+### Worked example
+
+Built-in XY sample **Two glucose assays with an outlier (Passing-Bablok)**: blood glucose (mg/dL) measured in 20 patients with a laboratory reference assay (X, 68 to 265 mg/dL) and a point-of-care meter (Y), where Patient 19 (250 vs. 298 mg/dL) is a clear outlier. With the default options (95% CI), Variance displays:
+
+```
+Main results                 Point-of-care meter (mg/dL)
+Fitted parameters
+Slope                        1.061
+Y-intercept                  -4.574
+X-intercept                  4.312
+95% CI
+Slope                        1.041 to 1.09
+Y-intercept                  -7.757 to -1.756
+Linearity (cusum test)
+Cusum statistic H            0.4472
+P value                      0.9883
+Significance                 ns
+Data
+Number of XY pairs           20
+Valid pairwise slopes        190
+```
+
+**Comparison with ordinary least squares.** On the same 20 patients, Simple Linear Regression gives a slope of 1.105 and an intercept of −9.354: the single outlier at (250, 298) tilts the least-squares line markedly upward. Passing-Bablok regression (slope 1.061, intercept −4.574) is barely affected because only 19 of the 190 pairwise slopes involve Patient 19.
+
+**Interpretation.** Linearity is well supported (cusum H = 0.447, P = 0.99). The 95% CI of the slope (1.041 to 1.090) excludes 1 and the 95% CI of the intercept (−7.76 to −1.76 mg/dL) excludes 0: the point-of-care meter shows a small constant negative offset (−4.6 mg/dL) combined with a +6.1% proportional bias across the glucose range.
+
+### Reporting the results
+
+"Across 20 patients (68 to 265 mg/dL), Passing-Bablok regression comparing the point-of-care meter with the reference glucose assay gave Y = −4.57 + 1.061 X (95% CI for slope: 1.041 to 1.090; 95% CI for intercept: −7.76 to −1.76 mg/dL), indicating both a small constant offset and a 6% proportional bias, with no deviation from linearity (cusum test H = 0.45, P = 0.99)."
+
+### Common pitfalls
+
+- **Ignoring a significant cusum test**: if the relationship is curved (P < 0.05), the linear slope and intercept are misleading; inspect the scatter plot and the Residuals output table.
+- **Expecting a tight CI on a small sample**: with fewer than 10 pairs, the distribution-free intervals are very wide (and unbounded for n = 3 or 4 at 95%); Passing and Bablok (1984) recommend at least 30 to 50 pairs for routine method comparison.
+- **Confusing Passing-Bablok with Bland-Altman**: Passing-Bablok detects constant and proportional systematic differences, whereas Bland-Altman quantifies how far individual measurements can disagree. Use both together.
+- **Applying it to discrete or heavily tied variables**: when X and Y take only a few discrete values, many pairwise slopes are 0, ∞ or undefined; for ordinal ratings, use weighted kappa (chapter 22).
+
+---
+
 ## ROC Curve
 
 A quantitative diagnostic test (assay of a marker, score) declares a subject positive when their value exceeds a cutoff. Each cutoff has its sensitivity (proportion of diseased subjects declared positive) and its specificity (proportion of non-diseased subjects declared negative); lowering the cutoff increases the former and decreases the latter. The ROC ("receiver operating characteristic") curve plots sensitivity against 1 − specificity for all possible cutoffs; its area summarizes the ability of the test to separate the two populations. Variance computes the curve, its area (with standard error, confidence interval and P) and, for each cutoff, the sensitivity, the specificity and the likelihood ratio.
@@ -480,6 +593,8 @@ Articles:
 - Bland JM, Altman DG. Comparing methods of measurement: why plotting difference against standard method is misleading. *Lancet* 1995;346:1085-1087.
 - Bland JM, Altman DG. Measuring agreement in method comparison studies. *Statistical Methods in Medical Research* 1999;8:135-160.
 - Lin LI-K. A concordance correlation coefficient to evaluate reproducibility. *Biometrics* 1989;45:255-268 (correction: *Biometrics* 2000;56:324-325).
+- Passing H, Bablok W. A new biometrical procedure for testing the equality of measurements from two different analytical methods. Application of linear regression procedures for method comparison studies in clinical chemistry, Part I. *Journal of Clinical Chemistry and Clinical Biochemistry* 1983;21:709-720.
+- Passing H, Bablok W. Comparison of several regression procedures for method comparison studies and determination of sample sizes. Application of linear regression procedures for method comparison studies in clinical chemistry, Part II. *Journal of Clinical Chemistry and Clinical Biochemistry* 1984;22:431-445.
 - Altman DG, Bland JM. Diagnostic tests 1: sensitivity and specificity. *BMJ* 1994;308:1552.
 - Altman DG, Bland JM. Diagnostic tests 2: predictive values. *BMJ* 1994;309:102.
 - Altman DG, Bland JM. Diagnostic tests 3: receiver operating characteristic plots. *BMJ* 1994;309:188.

@@ -1,9 +1,10 @@
 //! Case generators for agreement between raters and between measurement methods: Cohen's
-//! and Fleiss' kappas, intraclass correlation, and Lin's concordance correlation.
+//! and Fleiss' kappas, intraclass correlation, Lin's concordance correlation and
+//! Passing-Bablok regression.
 
 use super::column;
 use crate::case::{MvVar, TableSpec};
-use crate::generator::{Built, Draw, Factor, f_num, f_str, params};
+use crate::generator::{Built, Draw, Factor, f_num, f_str, params, present};
 use crate::rng::{Rng, round_dec, round_sig};
 
 // ------------------------------------------------------------------ Cohen's kappa
@@ -344,5 +345,130 @@ pub(super) fn ccc_build(rng: &mut Rng, d: &Draw) -> Built {
             ("confidence", d.f("confidence").into()),
         ]),
         variant: format!("{}% CI", d.f("confidence")),
+    }
+}
+
+// ------------------------------------------------------------------ Passing-Bablok regression
+
+/// Factors for Passing-Bablok regression cases.
+pub(super) fn paba_factors() -> Vec<Factor> {
+    vec![
+        f_str(
+            "shape",
+            &[
+                "close",
+                "bias",
+                "outlier",
+                "ties",
+                "curved",
+                "negative",
+                "missing",
+                "tiny",
+                "large",
+                "offset",
+                "replicates",
+                "constant",
+            ],
+        ),
+        f_num("confidence", &[95.0, 90.0, 99.0]),
+        f_num("datasets", &[1.0, 1.0, 2.0]),
+    ]
+}
+
+/// Builds an XY method-comparison case for Passing-Bablok regression. Values are kept positive
+/// so R's `mcr::mcreg` reference accepts every case directly; shapes cover close agreement,
+/// proportional/constant bias, gross outliers, ties (including vertical `dx = 0` ties),
+/// curvature for the cusum test, negative slope, missing cells, tiny (`n = 3..6`), large
+/// (`n = 120..260`), large common offset, replicate Y columns, and constant variables (refused).
+pub(super) fn paba_build(rng: &mut Rng, d: &Draw) -> Built {
+    let shape = d.shape.as_str();
+    let n = match shape {
+        "tiny" => rng.range(3, 6),
+        "large" => rng.range(120, 260),
+        "curved" => rng.range(25, 60),
+        _ => rng.range(12, 55),
+    };
+    let reps = if shape == "replicates" { 2 } else { 1 };
+    let k = d.f("datasets") as usize;
+    let (loc, span) = match shape {
+        "offset" => (rng.range(1, 5) as f64 * 1e5, round_dec(40.0 + rng.uniform() * 60.0, 1)),
+        "ties" => (20.0, 40.0),
+        _ => {
+            (round_dec(30.0 + rng.uniform() * 70.0, 1), round_dec(40.0 + rng.uniform() * 160.0, 1))
+        }
+    };
+    let round_v = |v: f64| if shape == "ties" { round_dec(v, 0) } else { round_sig(v, 8) };
+    let mut xs: Vec<f64> = (0..n)
+        .map(|i| {
+            let t = (i as f64 + 0.3 * rng.uniform()) / n.max(1) as f64;
+            round_v(loc + t * span)
+        })
+        .collect();
+    if shape == "constant" && rng.chance(0.5) {
+        xs.fill(loc);
+    }
+    let mut y = Vec::new();
+    for di in 0..k {
+        let slope = match shape {
+            "close" | "offset" => 1.0 + (rng.uniform() - 0.5) * 0.04,
+            "negative" => -(0.5 + 0.8 * rng.uniform()),
+            _ => (0.65 + 0.75 * rng.uniform()) * if di == 1 { 1.08 } else { 1.0 },
+        };
+        let intercept = match shape {
+            "close" | "offset" => (rng.uniform() - 0.5) * 0.04 * span,
+            "negative" => span * (1.8 + 0.8 * rng.uniform()) + loc * (1.0 - slope),
+            _ => (rng.uniform() - 0.3) * 0.25 * span + loc * (1.0 - slope),
+        };
+        let noise = span * if shape == "close" || shape == "offset" { 0.025 } else { 0.045 };
+        let mut raw_ds: Vec<Vec<f64>> = Vec::with_capacity(n);
+        let mut min_y = f64::INFINITY;
+        for (i, &xv) in xs.iter().enumerate() {
+            let mut row = Vec::with_capacity(reps);
+            for _ in 0..reps {
+                let mut yv = if shape == "constant" {
+                    loc + 10.0
+                } else {
+                    let u = (xv - loc) / span.max(1.0);
+                    let curve =
+                        if shape == "curved" { 0.55 * span * (u - 0.5).powi(2) } else { 0.0 };
+                    intercept + slope * xv + curve + noise * rng.normal()
+                };
+                if shape == "outlier" && (i == n / 3 || (n >= 16 && i == 3 * n / 4)) {
+                    yv += span * (0.45 + 0.3 * rng.uniform());
+                }
+                if yv < min_y {
+                    min_y = yv;
+                }
+                row.push(yv);
+            }
+            raw_ds.push(row);
+        }
+        // Shift Y upward if any value fell <= 0 (mcr::mcreg requires non-negative data).
+        let lift = if min_y < 1.0 { (1.0 - min_y).ceil() + 5.0 } else { 0.0 };
+        let ds: Vec<Vec<Option<f64>>> = raw_ds
+            .into_iter()
+            .map(|row| {
+                row.into_iter()
+                    .map(|yv| {
+                        if shape == "missing" && rng.chance(0.12) {
+                            None
+                        } else {
+                            Some(round_v(yv + lift))
+                        }
+                    })
+                    .collect()
+            })
+            .collect();
+        y.push(ds);
+    }
+    let x_col = if shape == "missing" {
+        xs.into_iter().map(|xv| if rng.chance(0.08) { None } else { Some(xv) }).collect()
+    } else {
+        present(xs)
+    };
+    Built {
+        table: TableSpec::Xy { x: x_col, y, titles: Vec::new() },
+        params: params(vec![("confidence", d.f("confidence").into())]),
+        variant: format!("{}% CI, {k} set(s)", d.f("confidence")),
     }
 }

@@ -69,6 +69,7 @@ pub fn generators() -> Vec<Generator> {
         entry("fleiss_kappa", 5.0, agreement::fleiss_factors, agreement::fleiss_build),
         entry("icc", 5.0, agreement::icc_factors, agreement::icc_build),
         entry("ccc", 5.0, agreement::ccc_factors, agreement::ccc_build),
+        entry("passing_bablok", 5.0, agreement::paba_factors, agreement::paba_build),
     ]
 }
 

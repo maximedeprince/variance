@@ -1626,3 +1626,41 @@ fn undefined_correlation_distance_is_refused() {
     let def = find("hclust").unwrap();
     assert!(run(def, &t, &[], &p, &Project::new(), "Data 1", None).is_err());
 }
+
+#[test]
+fn passing_bablok_analysis_matches_mcr_and_writes_residuals() {
+    let xs = [
+        68.0, 74.0, 82.0, 88.0, 95.0, 102.0, 110.0, 118.0, 126.0, 134.0, 145.0, 156.0, 168.0,
+        180.0, 194.0, 208.0, 222.0, 236.0, 250.0, 265.0,
+    ];
+    let ys = [
+        69.0, 73.0, 84.0, 86.0, 94.0, 107.0, 113.0, 124.0, 127.0, 136.0, 152.0, 160.0, 177.0,
+        184.0, 204.0, 213.0, 234.0, 243.0, 298.0, 274.0,
+    ];
+    let mut t = DataTable::new(TableKind::XY, YFormat::Replicates, 1, 1, xs.len());
+    t.x_title = "Reference assay (mg/dL)".into();
+    t.datasets[0].title = "Point-of-care meter (mg/dL)".into();
+    for (r, (&x, &y)) in xs.iter().zip(&ys).enumerate() {
+        t.set_number(GridCol::X, r, x);
+        t.set_number(GridCol::Y(0, 0), r, y);
+    }
+    let book = run_id("passing_bablok", &t, ParamSet::new());
+    let slope = value(&book, 0, "Slope", 0);
+    let intercept = value(&book, 0, "Y-intercept", 0);
+    let h = value(&book, 0, "Cusum statistic H", 0);
+    let p = value(&book, 0, "P value", 0);
+    assert!((slope - 1.060_708_435_708_435_5).abs() < 1e-12);
+    assert!((intercept - (-4.574_221_949_221_929)).abs() < 1e-11);
+    assert!((h - 0.447_213_595_499_958).abs() < 1e-12);
+    assert!((p - 0.988_261_077_643_524).abs() < 1e-11);
+    assert_eq!(book.curves.len(), 1);
+    assert_eq!(book.outputs.len(), 1);
+    assert_eq!(book.outputs[0].name, "Residuals");
+    assert_eq!(book.outputs[0].table.n_rows, xs.len());
+    assert!(book.tabs.iter().any(|tab| tab.name == "Narrative results"));
+
+    let methods =
+        crate::methods_paragraph("passing_bablok", &ParamSet::new(), Some(&book), "0.3.0");
+    assert!(methods.contains("Passing-Bablok nonparametric regression"));
+    assert!(methods.contains("95% level"));
+}

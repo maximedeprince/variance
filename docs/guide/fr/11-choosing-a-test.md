@@ -173,7 +173,7 @@ risques proportionnels.
 | Deux variables mesurées, sans rôle explicatif, relation linéaire | **Correlation**, « Pearson (assume Gaussian distribution) » |
 | Relation monotone, données ordinales ou valeurs extrêmes | **Correlation**, « Spearman (nonparametric) » |
 | Prédire Y à partir de X (X fixé ou mesuré sans erreur notable) | **Simple Linear Regression** (pente, ordonnée à l'origine, comparaison de droites) |
-| X et Y mesurés avec erreur (comparaison de méthodes) | **Deming Regression** |
+| X et Y mesurés avec erreur (comparaison de méthodes) | **Deming Regression** (paramétrique, rapport d'erreurs connu) ou **Passing-Bablok Regression** (non paramétrique, résistante aux valeurs aberrantes) |
 | Relation non linéaire décrite par un modèle | **Nonlinear Regression** |
 | Courbe lisse sans modèle | **Smoothing Curve (Spline, LOWESS)** |
 | Y binaire (0/1) en fonction de X | **Simple Logistic Regression** |
@@ -216,10 +216,12 @@ Voir le chapitre « Ajustement de courbes ».
 
 - **Accord entre deux méthodes de mesure** : **Bland-Altman Agreement** (biais et
   limites d'agrément) et **Lin's Concordance Correlation** (concordance autour de la droite
-  d'identité, séparant précision et exactitude ; chapitre 19) ; la régression de Deming
-  estime la relation linéaire entre méthodes. Un coefficient de corrélation de Pearson élevé
-  ne prouve pas l'accord : deux méthodes peuvent être parfaitement corrélées et différer
-  systématiquement (Bland et Altman, 1986).
+  d'identité, séparant précision et exactitude ; chapitre 19) ; **Deming Regression**
+  (chapitre 16) et **Passing-Bablok Regression** (non paramétrique, résistante aux valeurs
+  aberrantes, avec test cusum de linéarité ; chapitre 19) estiment la relation linéaire entre
+  méthodes. Un coefficient de corrélation de Pearson élevé ne prouve pas l'accord : deux
+  méthodes peuvent être parfaitement corrélées et différer systématiquement (Bland et Altman,
+  1986).
 - **Accord entre deux évaluateurs** qui classent les mêmes sujets : **Cohen's Kappa (Two
   Raters)** sur une table de contingence carrée (lignes = premier évaluateur, colonnes =
   second) ; kappa pondéré pour des catégories ordonnées (chapitre 22). Avec davantage

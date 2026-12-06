@@ -14,6 +14,7 @@ pub fn sample_names(kind: TableKind) -> &'static [&'static str] {
             "Saturation binding (total & nonspecific)",
             "Competitive binding (two compounds)",
             "Method comparison with X and Y error (Deming)",
+            "Two glucose assays with an outlier (Passing-Bablok)",
         ],
         TableKind::Column => &[
             "Three groups (one-way ANOVA)",
@@ -116,6 +117,7 @@ fn sample_xy(index: usize, nz: &mut Noise) -> Option<DataTable> {
         5 => xy_saturation_binding(nz),
         6 => xy_competitive_binding(nz),
         7 => xy_deming(nz),
+        8 => xy_passing_bablok(),
         _ => return None,
     })
 }
@@ -257,6 +259,42 @@ fn xy_deming(nz: &mut Noise) -> DataTable {
         t.set_number(GridCol::X, r, true_v + 1.8 * nz.next());
         t.set_number(GridCol::XError, r, 1.5);
         t.set_number(GridCol::Y(0, 0), r, 1.04 * true_v - 1.2 + 2.1 * nz.next());
+    }
+    t
+}
+
+/// Two blood glucose assays measured on 20 patients (mg/dL), with one aberrant reading on the
+/// point-of-care meter (Passing-Bablok regression).
+fn xy_passing_bablok() -> DataTable {
+    const PAIRS: [(f64, f64); 20] = [
+        (68.0, 69.0),
+        (74.0, 73.0),
+        (82.0, 84.0),
+        (88.0, 86.0),
+        (95.0, 94.0),
+        (102.0, 107.0),
+        (110.0, 113.0),
+        (118.0, 124.0),
+        (126.0, 127.0),
+        (134.0, 136.0),
+        (145.0, 152.0),
+        (156.0, 160.0),
+        (168.0, 177.0),
+        (180.0, 184.0),
+        (194.0, 204.0),
+        (208.0, 213.0),
+        (222.0, 234.0),
+        (236.0, 243.0),
+        (250.0, 298.0),
+        (265.0, 274.0),
+    ];
+    let mut t = DataTable::new(TableKind::XY, YFormat::Replicates, 1, 1, PAIRS.len());
+    t.x_title = "Reference assay (mg/dL)".into();
+    t.datasets[0].title = "Point-of-care meter (mg/dL)".into();
+    for (r, &(x, y)) in PAIRS.iter().enumerate() {
+        t.row_titles[r] = format!("Patient {}", r + 1);
+        t.set_number(GridCol::X, r, x);
+        t.set_number(GridCol::Y(0, 0), r, y);
     }
     t
 }
@@ -826,6 +864,6 @@ mod tests {
             }
             assert!(sample(kind, sample_names(kind).len()).is_none());
         }
-        assert_eq!(total, 35);
+        assert_eq!(total, 36);
     }
 }

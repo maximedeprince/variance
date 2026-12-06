@@ -1,9 +1,12 @@
 //! Agreement between raters and method comparison: Cohen's and Fleiss' kappas, intraclass
-//! correlation, and Lin's concordance correlation.
+//! correlation, Lin's concordance correlation and Passing-Bablok regression.
 
 use super::tables::{READ_COUNTS, counts_csv};
-use super::{Ctx, need_raw_values, row_values, trim_rows, wide_columns_csv};
-use crate::script::{Csv, CsvField, find, find_prefix, interval, num, pynum, pystr, unique_names};
+use super::{Ctx, need_raw_values, row_values, trim_rows, wide_columns_csv, xy_wide_csv};
+use crate::script::{
+    Csv, CsvField, PyScript, find, find_prefix, interval, num, pynum, pystr, pystr_list,
+    unique_names,
+};
 use crate::{Export, PyExportError};
 use variance_analysis::input::rater_variables;
 
@@ -484,6 +487,141 @@ pub(crate) fn export_ccc(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
         ("Pairs left out (a value is missing)", "left_out"),
     ] {
         s.check(label, format!("results['{key}']"), num(find(tab, label), 0));
+    }
+    Ok(Export { script: s.finish(), data })
+}
+
+/// Python implementation of Passing-Bablok (1983) regression and the cusum linearity test.
+const PABA_PY: &str = r"def paba_fit(x, y):
+    n = len(x)
+    i, j = np.triu_indices(n, k=1)
+    prod = (x[j] - x[i]) * (y[j] - y[i])
+    pos_cor = int(np.sum(prod > 0)) >= int(np.sum(prod < 0))
+    yw = y if pos_cor else -y
+    dx, dy = x[j] - x[i], yw[j] - yw[i]
+    keep = (dx != 0) | (dy != 0)
+    dx, dy = dx[keep], dy[keep]
+    sl = np.divide(dy, dx, out=np.full_like(dx, np.inf, dtype=float), where=dx != 0)
+    sl = np.sort(sl[sl != -1.0])
+    N = len(sl)
+    if N == 0:
+        return None
+    K = int(np.sum(sl < -1.0))
+    def at_pos(p):
+        return 0.5 * float(sl[int(math.floor(p)) - 1] + sl[int(math.ceil(p)) - 1])
+    b_pos = (N + 1) / 2.0 + K
+    if math.ceil(b_pos) > N:
+        return None
+    b = at_pos(b_pos)
+    if not math.isfinite(b):
+        return None
+    a = float(np.median(yw - b * x))
+    c_int = math.floor(float(stats.norm.ppf(0.5 + CONF / 2.0))
+                       * math.sqrt(n * (n - 1) * (2 * n + 5) / 18.0) + 0.5)
+    lo_p, hi_p = (N - c_int + 1) / 2.0 + K, (N + c_int + 1) / 2.0 + K
+    if math.floor(lo_p) < 1 or math.ceil(hi_p) > N:
+        b_lo, b_hi, a_lo, a_hi = -math.inf, math.inf, -math.inf, math.inf
+    else:
+        b_lo, b_hi = at_pos(lo_p), at_pos(hi_p)
+        a_lo = float(np.median(yw - b_hi * x)) if math.isfinite(b_hi) else -math.inf
+        a_hi = float(np.median(yw - b_lo * x)) if math.isfinite(b_lo) else math.inf
+    if not pos_cor:
+        b, b_lo, b_hi = -b, -b_hi, -b_lo
+        a, a_lo, a_hi = -a, -a_hi, -a_lo
+    res = (y - b * x) - a
+    tol = 1e-12 * max(float(np.max(np.abs(y) + np.abs(b * x))), abs(a))
+    n_pos, n_neg = int(np.sum(res > tol)), int(np.sum(res < -tol))
+    if n_pos == 0 or n_neg == 0:
+        cusum_h, cusum_p = 0.0, 1.0
+    else:
+        d = (x - x[0]) + b * (y - y[0])
+        d_ks = float(stats.ks_2samp(d[res > tol], d[res < -tol]).statistic)
+        cusum_h = math.sqrt(n_pos * n_neg / (n_pos + n_neg)) * d_ks
+        cusum_p = float(stats.kstwobign.sf(cusum_h)) if cusum_h > 0.0 else 1.0
+    return dict(slope=b, intercept=a,
+                x_intercept=float('nan') if b == 0.0 else -a / b,
+                ci_slope_lo=b_lo, ci_slope_hi=b_hi,
+                ci_intercept_lo=a_lo, ci_intercept_hi=a_hi,
+                cusum_h=cusum_h, cusum_p=cusum_p, n=float(n), n_slopes=float(N))
+
+def run_paba(ycols, nm):
+    x_all = col_nums('X')
+    xx, yy = [], []
+    for cn in ycols:
+        yv = col_nums(cn)
+        ok = np.isfinite(x_all) & np.isfinite(yv)
+        xx.extend(x_all[ok].tolist())
+        yy.extend(yv[ok].tolist())
+    if len(xx) < 3:
+        return
+    xa, ya = np.array(xx, dtype=float), np.array(yy, dtype=float)
+    if np.ptp(xa) == 0.0 or np.ptp(ya) == 0.0:
+        return
+    fit = paba_fit(xa, ya)
+    if fit is not None:
+        for k, v in fit.items():
+            results[f'{k}.{nm}'] = v";
+
+/// Appends Passing-Bablok comparison checks for one dataset column `j`.
+fn check_paba_set(ctx: &Ctx<'_>, s: &mut PyScript, j: usize, nm: &str) {
+    let book = ctx.book();
+    let best = book.section("Main results", "Fitted parameters");
+    let ci_rows = book.section("Main results", &ctx.ci_label());
+    let lin_rows = book.section("Main results", "Linearity (cusum test)");
+    let data_rows = book.section("Main results", "Data");
+    let key = |q: &str| format!("results[{}]", pystr(&format!("{q}.{nm}")));
+    s.check(format!("{nm}: Slope"), key("slope"), num(find(best, "Slope"), j));
+    s.check(format!("{nm}: Y-intercept"), key("intercept"), num(find(best, "Y-intercept"), j));
+    s.check(format!("{nm}: X-intercept"), key("x_intercept"), num(find(best, "X-intercept"), j));
+    let (slo, shi) = interval(find(ci_rows, "Slope"), j);
+    s.check(format!("{nm}: CI slope lower"), key("ci_slope_lo"), slo);
+    s.check(format!("{nm}: CI slope upper"), key("ci_slope_hi"), shi);
+    let (ilo, ihi) = interval(find(ci_rows, "Y-intercept"), j);
+    s.check(format!("{nm}: CI Y-intercept lower"), key("ci_intercept_lo"), ilo);
+    s.check(format!("{nm}: CI Y-intercept upper"), key("ci_intercept_hi"), ihi);
+    s.check(
+        format!("{nm}: Cusum statistic H"),
+        key("cusum_h"),
+        num(find(lin_rows, "Cusum statistic H"), j),
+    );
+    s.check(format!("{nm}: Cusum P value"), key("cusum_p"), num(find(lin_rows, "P value"), j));
+    s.check(
+        format!("{nm}: Number of XY pairs"),
+        key("n"),
+        num(find(data_rows, "Number of XY pairs"), j),
+    );
+    s.check(
+        format!("{nm}: Valid pairwise slopes"),
+        key("n_slopes"),
+        num(find(data_rows, "Valid pairwise slopes"), j),
+    );
+}
+
+/// Exports a Passing-Bablok regression results sheet to CSV + Python.
+pub(crate) fn export_passing_bablok(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
+    let (data, sets) =
+        xy_wide_csv(ctx.table(), &ctx.input.datasets, ctx.opts.decimal_comma, false, false);
+    if sets.is_empty() {
+        return Err(PyExportError::Data(
+            "Passing-Bablok regression needs at least one XY data set.".into(),
+        ));
+    }
+    let mut s = ctx.script("Régression de Passing-Bablok", "Passing-Bablok regression");
+    s.section("Régression de Passing-Bablok", "Passing-Bablok regression");
+    s.note(
+        "Régression non paramétrique de Passing-Bablok (1983) : médiane décalée des pentes entre \
+         paires (pente exacte −1 exclue), ordonnée à l'origine médiane, intervalles analytiques \
+         sans hypothèse de distribution et test cusum de linéarité (Kolmogorov-Smirnov asymptotique).",
+        "Nonparametric Passing-Bablok (1983) regression: shifted median of pairwise slopes (exact \
+         slope −1 excluded), median intercept, distribution-free analytical confidence intervals \
+         and cusum linearity test (asymptotic Kolmogorov-Smirnov).",
+    );
+    s.code(&format!("CONF = {}\n{PABA_PY}", pynum(ctx.conf())));
+    let tab_cols = ctx.book().columns("Main results");
+    for (j, set) in sets.iter().enumerate() {
+        let nm = tab_cols.get(j).map_or(set.title.as_str(), String::as_str);
+        s.code(&format!("run_paba({}, {})", pystr_list(&set.columns), pystr(nm)));
+        check_paba_set(ctx, &mut s, j, nm);
     }
     Ok(Export { script: s.finish(), data })
 }

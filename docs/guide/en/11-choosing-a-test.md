@@ -168,7 +168,7 @@ on the prognosis); the hazard ratio and the Cox model assume proportional hazard
 | Two measured variables, no explanatory role, linear relationship | **Correlation**, "Pearson (assume Gaussian distribution)" |
 | Monotonic relationship, ordinal data or extreme values | **Correlation**, "Spearman (nonparametric)" |
 | Predict Y from X (X set or measured without notable error) | **Simple Linear Regression** (slope, intercept, comparison of lines) |
-| X and Y both measured with error (method comparison) | **Deming Regression** |
+| X and Y both measured with error (method comparison) | **Deming Regression** (parametric, known error ratio) or **Passing-Bablok Regression** (nonparametric, outlier-resistant) |
 | Nonlinear relationship described by a model | **Nonlinear Regression** |
 | Smooth curve without a model | **Smoothing Curve (Spline, LOWESS)** |
 | Binary Y (0/1) as a function of X | **Simple Logistic Regression** |
@@ -209,10 +209,11 @@ See the chapter "Curve fitting".
 
 - **Agreement between two measurement methods**: **Bland-Altman Agreement** (bias
   and limits of agreement) and **Lin's Concordance Correlation** (concordance around the line
-  of identity, separating precision from accuracy; chapter 19); Deming regression estimates
-  the linear relationship between methods. A high Pearson correlation coefficient does not
-  prove agreement: two methods can be perfectly correlated and differ systematically (Bland
-  and Altman, 1986).
+  of identity, separating precision from accuracy; chapter 19); **Deming Regression**
+  (chapter 16) and **Passing-Bablok Regression** (nonparametric, resistant to outliers, with
+  cusum linearity test; chapter 19) estimate the linear relationship between methods. A high
+  Pearson correlation coefficient does not prove agreement: two methods can be perfectly
+  correlated and differ systematically (Bland and Altman, 1986).
 - **Agreement between two raters** who classify the same subjects: **Cohen's Kappa (Two
   Raters)** on a square contingency table (rows = first rater, columns = second rater);
   weighted kappa for ordered categories (chapter 22). With more raters: **Fleiss' Kappa

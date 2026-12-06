@@ -1,6 +1,6 @@
 # Comparaison de méthodes et courbes ROC
 
-Ce chapitre présente trois analyses qui évaluent une méthode de mesure plutôt qu'un effet : **Bland-Altman Agreement** et **Lin's Concordance Correlation**, qui mesurent l'accord entre deux méthodes mesurant la même grandeur chez les mêmes sujets, et **ROC Curve**, qui décrit la capacité d'un test quantitatif à distinguer des malades de non-malades. Toutes trois se trouvent dans **Analyse › Comparer des groupes** et utilisent une table **One factor** (chapitre 03). Les notions générales (intervalle de confiance, valeur P, tests multiples) sont exposées au chapitre 10 ; le choix d'une analyse, au chapitre 11. La courbe ROC d'un modèle de régression logistique, construite sur des probabilités prédites, est traitée au chapitre 16.
+Ce chapitre présente quatre analyses qui évaluent une méthode de mesure plutôt qu'un effet : **Bland-Altman Agreement**, **Lin's Concordance Correlation** et **Passing-Bablok Regression**, qui évaluent l'accord et les biais systématiques entre deux méthodes mesurant la même grandeur chez les mêmes sujets, et **ROC Curve**, qui décrit la capacité d'un test quantitatif à distinguer des malades de non-malades. Les deux premières et **ROC Curve** se trouvent dans **Analyse › Comparer des groupes** sur une table **One factor** ; **Passing-Bablok Regression** se trouve dans **Analyse › Régression et courbes** sur une table **XY** (chapitre 03). Les notions générales (intervalle de confiance, valeur P, tests multiples) sont exposées au chapitre 10 ; le choix d'une analyse, au chapitre 11. La courbe ROC d'un modèle de régression logistique, construite sur des probabilités prédites, est traitée au chapitre 16.
 
 ---
 
@@ -271,6 +271,119 @@ Cb = 2 / (0,9725 + 1/0,9725 + 0,01903²) = 2 / 2,0011 = 0,9994
 
 ---
 
+## Régression de Passing-Bablok
+
+Quand on compare un nouveau dosage ou appareil (Y) à une méthode de référence (X), les deux mesures comportent une erreur et les données cliniques contiennent souvent des valeurs asymétriques ou quelques valeurs aberrantes. La régression ordinaire par moindres carrés sous-estime la pente dès que X a une erreur de mesure, et les moindres carrés comme la régression de Deming peuvent être fortement tirés par une seule mesure aberrante. La régression de Passing-Bablok (Passing et Bablok, 1983) est une méthode non paramétrique qui estime la droite Y = a + b X par la **médiane des pentes** entre toutes les paires de points, avec des intervalles de confiance sans hypothèse de distribution pour la pente et l'ordonnée à l'origine et un **test cusum de linéarité**.
+
+### Quand l'utiliser
+
+- Deux méthodes de mesure continues sont comparées sur les mêmes échantillons (table XY : X = méthode de référence, Y = nouvelle méthode), toutes deux comportent une erreur de mesure, et l'on souhaite tester un **biais constant** (ordonnée à l'origine ≠ 0) et un **biais proportionnel** (pente ≠ 1) sans supposer la normalité des erreurs ni une variance constante.
+- Particulièrement utile en biologie clinique et en validation de méthodes lorsqu'il peut y avoir quelques valeurs aberrantes ou que la dispersion augmente avec la concentration (hétéroscédasticité).
+- Complète **Bland-Altman Agreement** (ampleur des écarts individuels), **Lin's Concordance Correlation** (concordance globale ρc) et **Deming Regression** (chapitre 16, régression paramétrique avec erreurs sur X et Y quand les écarts-types d'erreur sont connus ou égaux et sans valeurs aberrantes).
+
+### Hypothèses et vérifications
+
+- **Mesures continues et relation linéaire** : la méthode suppose une relation sous-jacente linéaire entre X et Y ; examinez le nuage de points, la table de sortie « Residuals » et le **test cusum de linéarité** avant d'interpréter la pente et l'ordonnée à l'origine.
+- **Aucune hypothèse de loi sur les erreurs** : ni X ni Y n'ont besoin de suivre une loi normale, et la variance d'erreur n'a pas à être constante sur toute l'étendue.
+- **Au moins trois paires, deux variables non constantes** : en dessous d'une dizaine de paires, les intervalles de confiance non paramétriques deviennent très larges (et non bornés si n est trop petit pour le niveau choisi, par exemple n = 3 ou 4 à 95 %).
+- **Symétrie entre X et Y** : échanger X et Y inverse la pente (1/b) et transforme l'ordonnée à l'origine (−a/b) de façon cohérente, contrairement aux moindres carrés ordinaires.
+
+### Pas à pas dans Variance
+
+1. Créez une table **XY** : X = méthode de référence, Y = nouvelle méthode (une ou plusieurs séries ; les réplicats sont traités comme des paires individuelles). Ou choisissez l'exemple intégré **Deux dosages du glucose avec une valeur aberrante (Passing-Bablok)**.
+2. Choisissez **Analyse › Régression et courbes › Régression de Passing-Bablok**.
+3. Onglet **Options** :
+   - « Confidence level (%) » (95 par défaut) : niveau des intervalles de confiance analytiques de la pente et de l'ordonnée à l'origine ;
+   - « Significant digits » et « P value format ».
+4. Onglet **Data sets**, puis **OK**.
+5. Variance crée la feuille de résultats, superpose la droite de Passing-Bablok sur le graphe XY d'entrée et produit une table XY de sortie **Residuals** (`Y − (a + b X)` en fonction de `X`).
+
+### Calculs
+
+Selon Passing et Bablok (1983, formulation tangente, identique à `mcr::mcreg(..., method.reg = "PaBa", method.ci = "analytical", slope.measure = "tangent")` dans R), Variance vérifie d'abord le signe de la corrélation de Kendall entre X et Y. Si la corrélation est strictement négative, Y est remplacé par −Y le temps du calcul, puis la droite et les intervalles sont symétrisés à la fin.
+
+Pour chaque paire de points i < j, en écartant les paires identiques (`xi = xj` et `yi = yj`) :
+
+```
+S_ij = (yj − yi) / (xj − xi)        (S_ij = +∞ si xj = xi et yj ≠ yi)
+```
+
+Les pentes exactement égales à −1 sont écartées (pour préserver la symétrie entre X et Y). Soit N le nombre de pentes restantes, rangées par ordre croissant `S_(1) ≤ … ≤ S_(N)`, et K le nombre de pentes strictement inférieures à −1 (décalage compensant la coupure en −1) :
+
+```
+pente              b = S à la position (N + 1)/2 + K
+ordonnée origine   a = médiane( yi − b · xi )
+abscisse origine     = −a / b
+```
+
+où une position demi-entière `m + 0,5` vaut la moyenne `½ (S_(m) + S_(m+1))`.
+
+**Intervalles de confiance analytiques** (Passing et Bablok, 1983 ; z = quantile d'ordre (1 + C)/2 de la loi normale centrée réduite, 1,96 pour 95 %) :
+
+```
+C     = round( z · √[ n (n − 1) (2n + 5) / 18 ] )
+lo,hi = (N − C + 1)/2 + K ,  (N + C + 1)/2 + K
+IC(b) = [ S en lo,  S en hi ]              (non borné si lo < 1 ou hi > N)
+IC(a) = [ médiane(yi − b_hi · xi),  médiane(yi − b_lo · xi) ]
+```
+
+**Test cusum de linéarité.** Les résidus sont calculés par `ri = (yi − b · xi) − a` (les valeurs à l'intérieur du bruit d'arrondi en virgule flottante, 10⁻¹² de l'échelle des données, sont traitées comme nulles afin qu'un point situé mathématiquement sur la droite ne reçoive pas de signe parasite). Soient `n+` et `n−` les nombres de résidus strictement positifs et strictement négatifs ; chaque point reçoit le score `+√(n− / n+)` si `ri > 0`, `−√(n+ / n−)` si `ri < 0`, et `0` si `ri = 0`. Les points de résidu non nul sont ordonnés selon leur projection sur la droite ajustée `Di = (xi − x1) + b (yi − y1)`. La somme cumulée des scores est évaluée à chaque valeur distincte de `Di` :
+
+```
+H = max |cumsum(scores)| / √(n+ + n−)
+```
+
+ce qui coïncide avec la statistique de Kolmogorov-Smirnov à deux échantillons comparant les projections `Di` des points au-dessus et en dessous de la droite. La valeur P bilatérale est calculée par la loi asymptotique de Kolmogorov `P(K ≥ H)`. Une petite valeur P (P < 0,05) signale une courbure significative : une droite ne décrit pas bien la comparaison.
+
+### Lire les résultats
+
+- Onglet « Main results » (une colonne par série XY) :
+  - « Fitted parameters » : « Slope », « Y-intercept », « X-intercept » ;
+  - « 95% CI » : « Slope » et « Y-intercept ». Si l'intervalle de confiance de la pente exclut 1, il existe un **biais proportionnel** ; si l'intervalle de l'ordonnée à l'origine exclut 0, il existe un **biais constant**. Lorsque l'échantillon est trop petit pour borner l'intervalle, Variance affiche « (Very wide) » ;
+  - « Linearity (cusum test) » : « Cusum statistic H », « P value », « Significance » ;
+  - « Data » : « Number of XY pairs », « Valid pairwise slopes ».
+- Onglet « Narrative results » : résume le biais proportionnel (pente vs 1), le biais constant (ordonnée à l'origine vs 0) et le test cusum de linéarité.
+- Table de sortie « Residuals » : résidus verticaux `y − (a + b x)` en fonction de X, prêts à tracer.
+
+### Exemple travaillé
+
+Jeu d'exemple XY intégré **Deux dosages du glucose avec une valeur aberrante (Passing-Bablok)** : glycémie (mg/dL) mesurée chez 20 patients par une méthode de référence de laboratoire (X, 68 à 265 mg/dL) et un lecteur portable (Y), où le patient 19 (250 vs 298 mg/dL) est nettement aberrant. Avec les options par défaut (IC à 95 %), Variance affiche :
+
+```
+Main results                 Point-of-care meter (mg/dL)
+Fitted parameters
+Slope                        1.061
+Y-intercept                  -4.574
+X-intercept                  4.312
+95% CI
+Slope                        1.041 to 1.09
+Y-intercept                  -7.757 to -1.756
+Linearity (cusum test)
+Cusum statistic H            0.4472
+P value                      0.9883
+Significance                 ns
+Data
+Number of XY pairs           20
+Valid pairwise slopes        190
+```
+
+**Comparaison avec les moindres carrés ordinaires.** Sur les mêmes 20 patients, la régression linéaire simple donne une pente de 1,105 et une ordonnée à l'origine de −9,354 : la seule valeur aberrante en (250, 298) fait nettement basculer la droite des moindres carrés vers le haut. La régression de Passing-Bablok (pente 1,061, ordonnée −4,574) est à peine déplacée, car seules 19 des 190 pentes entre paires font intervenir le patient 19.
+
+**Interprétation.** La linéarité est bien compatible avec les données (cusum H = 0,447, P = 0,99). L'IC à 95 % de la pente (1,041 à 1,090) exclut 1 et celui de l'ordonnée à l'origine (−7,76 à −1,76 mg/dL) exclut 0 : le lecteur portable présente un léger décalage constant négatif (−4,6 mg/dL) associé à un biais proportionnel de +6,1 % sur toute l'étendue des glycémies.
+
+### Rédiger les résultats
+
+« Chez 20 patients (68 à 265 mg/dL), la régression de Passing-Bablok comparant le lecteur portable au dosage de référence du glucose a donné Y = −4,57 + 1,061 X (IC 95 % de la pente : 1,041 à 1,090 ; IC 95 % de l'ordonnée à l'origine : −7,76 à −1,76 mg/dL), indiquant à la fois un faible décalage constant et un biais proportionnel de 6 %, sans écart à la linéarité (test cusum H = 0,45, P = 0,99). »
+
+### Pièges fréquents
+
+- **Négliger un test cusum significatif** : si la relation est courbe (P < 0,05), la pente et l'ordonnée à l'origine d'une droite sont trompeuses ; examinez le nuage de points et la table de sortie Residuals.
+- **Attendre un IC étroit sur un petit échantillon** : avec moins de 10 paires, les intervalles non paramétriques sont très larges (et non bornés pour n = 3 ou 4 à 95 %) ; Passing et Bablok (1984) recommandent au moins 30 à 50 paires pour une comparaison de méthodes de routine.
+- **Confondre Passing-Bablok et Bland-Altman** : Passing-Bablok détecte les biais systématiques constant et proportionnel, tandis que Bland-Altman quantifie jusqu'où deux mesures individuelles peuvent diverger. Utilisez les deux ensemble.
+- **L'appliquer à des variables discrètes ou fortement ex aequo** : lorsque X et Y ne prennent que quelques valeurs discrètes, de nombreuses pentes valent 0, ∞ ou sont indéfinies ; pour des notes ordinales, utilisez le kappa pondéré (chapitre 22).
+
+---
+
 ## ROC Curve
 
 Un test diagnostique quantitatif (dosage d'un marqueur, score) déclare un sujet positif quand sa valeur dépasse un seuil. Chaque seuil a sa sensibilité (proportion des malades déclarés positifs) et sa spécificité (proportion des non-malades déclarés négatifs) ; abaisser le seuil augmente la première et diminue la seconde. La courbe ROC (« receiver operating characteristic ») trace la sensibilité en fonction de 1 − spécificité pour tous les seuils possibles ; son aire résume la capacité du test à séparer les deux populations. Variance calcule la courbe, son aire (avec erreur type, intervalle de confiance et P) et, pour chaque seuil, la sensibilité, la spécificité et le rapport de vraisemblance.
@@ -480,6 +593,8 @@ Articles :
 - Bland JM, Altman DG. Comparing methods of measurement: why plotting difference against standard method is misleading. *Lancet* 1995;346:1085-1087.
 - Bland JM, Altman DG. Measuring agreement in method comparison studies. *Statistical Methods in Medical Research* 1999;8:135-160.
 - Lin LI-K. A concordance correlation coefficient to evaluate reproducibility. *Biometrics* 1989;45:255-268 (correction : *Biometrics* 2000;56:324-325).
+- Passing H, Bablok W. A new biometrical procedure for testing the equality of measurements from two different analytical methods. Application of linear regression procedures for method comparison studies in clinical chemistry, Part I. *Journal of Clinical Chemistry and Clinical Biochemistry* 1983;21:709-720.
+- Passing H, Bablok W. Comparison of several regression procedures for method comparison studies and determination of sample sizes. Application of linear regression procedures for method comparison studies in clinical chemistry, Part II. *Journal of Clinical Chemistry and Clinical Biochemistry* 1984;22:431-445.
 - Altman DG, Bland JM. Diagnostic tests 1: sensitivity and specificity. *BMJ* 1994;308:1552.
 - Altman DG, Bland JM. Diagnostic tests 2: predictive values. *BMJ* 1994;309:102.
 - Altman DG, Bland JM. Diagnostic tests 3: receiver operating characteristic plots. *BMJ* 1994;309:188.

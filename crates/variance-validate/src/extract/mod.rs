@@ -280,6 +280,7 @@ pub fn extract(case: &Case, book: &ResultBook) -> ExResult<Outcome> {
         "roc" => groups::roc(&mut ex)?,
         "linear" => regression::linear(&mut ex)?,
         "deming" => regression::deming(&mut ex)?,
+        "passing_bablok" => agreement::passing_bablok(&mut ex)?,
         "nested_t" | "nested_anova" => groups::nested(&mut ex)?,
         "fraction_total" => processing::fraction_total(&mut ex)?,
         "row_stats" => processing::row_stats(&mut ex)?,

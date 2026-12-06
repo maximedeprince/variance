@@ -1,8 +1,9 @@
 //! Agreement between raters and between measurement methods: Cohen's kappa (unweighted and
-//! weighted), Fleiss' kappa, intraclass correlation coefficients and Lin's concordance
-//! correlation coefficient.
+//! weighted), Fleiss' kappa, intraclass correlation coefficients, Lin's concordance correlation
+//! coefficient and Passing-Bablok regression.
 
 use crate::Interval;
+use crate::descriptive::median;
 use crate::dist::{Continuous, FisherF};
 use crate::error::{StatsResult, invalid, not_enough};
 use crate::special::{norm_quantile, norm_sf};
@@ -573,6 +574,274 @@ pub fn lin_ccc(a: &[f64], b: &[f64], conf: f64) -> StatsResult<Concordance> {
     Ok(Concordance { n, rho_c, se, ci, r, cb, scale_shift, location_shift })
 }
 
+// ------------------------------------------------------------------ Passing-Bablok regression
+
+/// Result of a Passing-Bablok (1983) nonparametric method-comparison regression.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PassingBablok {
+    /// Number of paired observations.
+    pub n: usize,
+    /// Number of valid pairwise slopes `S_ij` (excluding ties `dx = dy = 0` and exact `-1`, or
+    /// `+1` when the Kendall correlation is negative).
+    pub n_slopes: usize,
+    /// Estimated slope (shifted median of valid pairwise slopes).
+    pub slope: f64,
+    /// Analytical distribution-free confidence interval of the slope (unbounded `(-∞, ∞)` when
+    /// the sample is too small for the chosen confidence level).
+    pub ci_slope: Interval,
+    /// Estimated Y-intercept `median(y - slope * x)`.
+    pub intercept: f64,
+    /// Analytical confidence interval of the Y-intercept.
+    pub ci_intercept: Interval,
+    /// Estimated X-intercept `-intercept / slope` (`NaN` when `slope == 0`).
+    pub x_intercept: f64,
+    /// Cusum linearity statistic `H = max |cumsum(scores)| / sqrt(n_pos + n_neg)`.
+    pub cusum_h: f64,
+    /// Two-sided asymptotic Kolmogorov-Smirnov P value of the cusum linearity test.
+    pub cusum_p: f64,
+    /// Number of observations strictly above the fitted line (`residual > 0`).
+    pub cusum_pos: usize,
+    /// Number of observations strictly below the fitted line (`residual < 0`).
+    pub cusum_neg: usize,
+    /// Vertical residuals `(y - slope * x) - intercept` for each input pair.
+    pub residuals: Vec<f64>,
+}
+
+/// Passing-Bablok nonparametric linear regression (`tangent` formulation of Passing and
+/// Bablok, 1983) with distribution-free confidence intervals and the cusum test of linearity.
+///
+/// Requires at least 3 finite `(x, y)` pairs with variation in both variables. When the Kendall
+/// correlation between `x` and `y` is strictly negative, the procedure is applied to `(x, -y)`
+/// and the fitted line and intervals are reflected back (matching R's `mcr::mcreg` with
+/// `method.reg = "PaBa", method.ci = "analytical", slope.measure = "tangent"`).
+///
+/// # Errors
+///
+/// Returns an error if lengths differ, fewer than 3 pairs are given, any value is non-finite,
+/// either variable is constant, `confidence` is outside `(0, 1)`, or no finite slope exists.
+pub fn passing_bablok(x: &[f64], y: &[f64], confidence: f64) -> StatsResult<PassingBablok> {
+    if x.len() != y.len() {
+        return Err(invalid("X and Y must have the same length"));
+    }
+    let n = x.len();
+    if n < 3 {
+        return Err(not_enough("Passing-Bablok regression requires at least 3 XY pairs"));
+    }
+    if !confidence.is_finite() || confidence <= 0.0 || confidence >= 1.0 {
+        return Err(invalid("confidence level must be between 0 and 1"));
+    }
+    if x.iter().chain(y).any(|v| !v.is_finite()) {
+        return Err(invalid("values must be finite"));
+    }
+    if x.iter().all(|&v| v == x[0]) || y.iter().all(|&v| v == y[0]) {
+        return Err(invalid("both X and Y must vary"));
+    }
+    let (mut conc, mut disc) = (0usize, 0usize);
+    for i in 0..n {
+        for j in (i + 1)..n {
+            let prod = (x[j] - x[i]) * (y[j] - y[i]);
+            if prod > 0.0 {
+                conc += 1;
+            } else if prod < 0.0 {
+                disc += 1;
+            }
+        }
+    }
+    let pos_cor = conc >= disc;
+    let y_neg: Vec<f64> = if pos_cor { Vec::new() } else { y.iter().map(|&v| -v).collect() };
+    let yw = if pos_cor { y } else { &y_neg };
+    let (n_slopes, mut slope, mut ci_slope, mut intercept, mut ci_intercept) =
+        passing_bablok_positive(x, yw, confidence)?;
+    if !pos_cor {
+        slope = -slope;
+        ci_slope = Interval::new(-ci_slope.upper, -ci_slope.lower);
+        intercept = -intercept;
+        ci_intercept = Interval::new(-ci_intercept.upper, -ci_intercept.lower);
+    }
+    let x_intercept = if slope == 0.0 { f64::NAN } else { -intercept / slope };
+    let residuals: Vec<f64> =
+        x.iter().zip(y).map(|(&xi, &yi)| (yi - slope * xi) - intercept).collect();
+    let (cusum_h, cusum_p, cusum_pos, cusum_neg) =
+        passing_bablok_cusum(x, y, slope, intercept, &residuals);
+    Ok(PassingBablok {
+        n,
+        n_slopes,
+        slope,
+        ci_slope,
+        intercept,
+        ci_intercept,
+        x_intercept,
+        cusum_h,
+        cusum_p,
+        cusum_pos,
+        cusum_neg,
+        residuals,
+    })
+}
+
+/// Core Passing-Bablok slope, intercept and analytical CIs assuming non-negative Kendall
+/// correlation (cut point at slope `-1`, vertical ties at `+∞`).
+fn passing_bablok_positive(
+    x: &[f64],
+    y: &[f64],
+    confidence: f64,
+) -> StatsResult<(usize, f64, Interval, f64, Interval)> {
+    let n = x.len();
+    let mut slopes = Vec::with_capacity(n * (n - 1) / 2);
+    for i in 0..n {
+        for j in (i + 1)..n {
+            let dx = x[j] - x[i];
+            let dy = y[j] - y[i];
+            if dx == 0.0 && dy == 0.0 {
+                continue;
+            }
+            if dx == 0.0 {
+                slopes.push(f64::INFINITY);
+            } else {
+                let s = dy / dx;
+                if s != -1.0 {
+                    slopes.push(s);
+                }
+            }
+        }
+    }
+    let n_slopes = slopes.len();
+    if n_slopes == 0 {
+        return Err(invalid("no valid pairwise slopes"));
+    }
+    slopes.sort_by(f64::total_cmp);
+    let k_neg = slopes.iter().take_while(|&&s| s < -1.0).count();
+    let at_pos = |pos: f64| -> f64 {
+        let i1 = pos.floor() as usize;
+        let i2 = pos.ceil() as usize;
+        0.5 * (slopes[i1 - 1] + slopes[i2 - 1])
+    };
+    let b_pos = (n_slopes + 1) as f64 / 2.0 + k_neg as f64;
+    if (b_pos.ceil() as usize) > n_slopes {
+        return Err(invalid("Passing-Bablok slope is not finite"));
+    }
+    let slope = at_pos(b_pos);
+    if !slope.is_finite() {
+        return Err(invalid("Passing-Bablok slope is not finite"));
+    }
+    let intercept_for = |b: f64| -> f64 {
+        let vals: Vec<f64> = x.iter().zip(y).map(|(&xi, &yi)| yi - b * xi).collect();
+        median(&vals)
+    };
+    let intercept = intercept_for(slope);
+    let nf = n as f64;
+    let z = norm_quantile(0.5 + confidence / 2.0);
+    let c_int = (z * (nf * (nf - 1.0) * (2.0 * nf + 5.0) / 18.0).sqrt() + 0.5).floor();
+    let lo_pos = (n_slopes as f64 - c_int + 1.0) / 2.0 + k_neg as f64;
+    let hi_pos = (n_slopes as f64 + c_int + 1.0) / 2.0 + k_neg as f64;
+    let (ci_slope, ci_intercept) = if lo_pos.floor() < 1.0 || (hi_pos.ceil() as usize) > n_slopes {
+        (
+            Interval::new(f64::NEG_INFINITY, f64::INFINITY),
+            Interval::new(f64::NEG_INFINITY, f64::INFINITY),
+        )
+    } else {
+        let b_lo = at_pos(lo_pos);
+        let b_hi = at_pos(hi_pos);
+        let a_lo = if b_hi.is_finite() { intercept_for(b_hi) } else { f64::NEG_INFINITY };
+        let a_hi = if b_lo.is_finite() { intercept_for(b_lo) } else { f64::INFINITY };
+        (Interval::new(b_lo, b_hi), Interval::new(a_lo, a_hi))
+    };
+    Ok((n_slopes, slope, ci_slope, intercept, ci_intercept))
+}
+
+/// Passing-Bablok (1983) cusum test of linearity, returning `(H, P, n_pos, n_neg)`.
+///
+/// Residuals within floating-point rounding noise (`1e-12` of `max(|y_i| + |b * x_i|, |a|)`) are
+/// treated as zero so points lying mathematically on the fitted line (such as the defining pair
+/// of an odd-sample median slope) are not assigned spurious signs. Observations with nonzero
+/// residuals are ordered by their projection along the fitted line
+/// `D_i = (x_i - x_0) + b * (y_i - y_0)`. Evaluating the cumulative score at the end of each
+/// block of tied `D_i` makes `H` invariant to row order and equal to the two-sample
+/// Kolmogorov-Smirnov statistic `sqrt(n_pos * n_neg / (n_pos + n_neg)) * D_KS`.
+fn passing_bablok_cusum(
+    x: &[f64],
+    y: &[f64],
+    slope: f64,
+    intercept: f64,
+    residuals: &[f64],
+) -> (f64, f64, usize, usize) {
+    let scale = x
+        .iter()
+        .zip(y)
+        .map(|(&xi, &yi)| yi.abs() + (slope * xi).abs())
+        .fold(intercept.abs(), f64::max);
+    let tol = 1e-12 * scale;
+    let n_pos = residuals.iter().filter(|&&r| r > tol).count();
+    let n_neg = residuals.iter().filter(|&&r| r < -tol).count();
+    if n_pos == 0 || n_neg == 0 {
+        return (0.0, 1.0, n_pos, n_neg);
+    }
+    let s_pos = (n_neg as f64 / n_pos as f64).sqrt();
+    let s_neg = -(n_pos as f64 / n_neg as f64).sqrt();
+    let (x0, y0) = (x[0], y[0]);
+    let mut ranked: Vec<(f64, f64)> = residuals
+        .iter()
+        .enumerate()
+        .filter_map(|(i, &r)| {
+            let sc = if r > tol {
+                s_pos
+            } else if r < -tol {
+                s_neg
+            } else {
+                return None;
+            };
+            Some(((x[i] - x0) + slope * (y[i] - y0), sc))
+        })
+        .collect();
+    ranked.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let mut sum = 0.0;
+    let mut max_abs = 0.0_f64;
+    let mut i = 0;
+    while i < ranked.len() {
+        let d = ranked[i].0;
+        while i < ranked.len() && ranked[i].0 == d {
+            sum += ranked[i].1;
+            i += 1;
+        }
+        max_abs = max_abs.max(sum.abs());
+    }
+    let h = max_abs / ((n_pos + n_neg) as f64).sqrt();
+    (h, ks_sf(h), n_pos, n_neg)
+}
+
+/// Asymptotic Kolmogorov-Smirnov survival function `P(K >= h)` (Smirnov 1948), accurate to full
+/// double precision across both tails via the Jacobi theta dual series for `h < 1`.
+fn ks_sf(h: f64) -> f64 {
+    if !h.is_finite() || h <= 0.0 {
+        return 1.0;
+    }
+    let p = if h < 1.0 {
+        let factor = std::f64::consts::PI * std::f64::consts::PI / (8.0 * h * h);
+        let mut s = 0.0;
+        for k in 1..=20 {
+            let odd = f64::from(2 * k - 1);
+            let term = (-odd * odd * factor).exp();
+            s += term;
+            if term < 1e-18 * s {
+                break;
+            }
+        }
+        1.0 - (2.0 * std::f64::consts::PI).sqrt() / h * s
+    } else {
+        let mut s = 0.0;
+        for k in 1..=50 {
+            let kf = f64::from(k);
+            let term = (-2.0 * kf * kf * h * h).exp();
+            s += if k % 2 == 1 { term } else { -term };
+            if term < 1e-18 * s.abs() {
+                break;
+            }
+        }
+        2.0 * s
+    };
+    p.clamp(0.0, 1.0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -933,5 +1202,93 @@ mod tests {
         assert!(lin_ccc(&[1.0, 2.0, 3.0], &[1.0, 2.0], 0.95).is_err());
         assert!(lin_ccc(&[5.0, 5.0, 5.0], &[1.0, 2.0, 3.0], 0.95).is_err());
         assert!(lin_ccc(&[1.0, f64::NAN, 3.0], &[1.0, 2.0, 3.0], 0.95).is_err());
+    }
+
+    /// Reference values: R 4.6.2, `mcr::mcreg(..., method.reg = "PaBa", method.ci =
+    /// "analytical", slope.measure = "tangent")` and `stats::ks.test(..., exact = FALSE)`.
+    #[test]
+    fn passing_bablok_matches_r() {
+        let x = [
+            68.0, 74.0, 82.0, 88.0, 95.0, 102.0, 110.0, 118.0, 126.0, 134.0, 145.0, 156.0, 168.0,
+            180.0, 194.0, 208.0, 222.0, 236.0, 250.0, 265.0,
+        ];
+        let y = [
+            69.0, 73.0, 84.0, 86.0, 94.0, 107.0, 113.0, 124.0, 127.0, 136.0, 152.0, 160.0, 177.0,
+            184.0, 204.0, 213.0, 234.0, 243.0, 298.0, 274.0,
+        ];
+        let r95 = passing_bablok(&x, &y, 0.95).unwrap();
+        assert_eq!(r95.n, 20);
+        assert_eq!(r95.n_slopes, 190);
+        close(r95.slope, 1.060_708_435_708_435_5, 1e-13);
+        close(r95.ci_slope.lower, 1.040_574_838_798_189, 1e-13);
+        close(r95.ci_slope.upper, 1.089_572_192_513_369, 1e-13);
+        close(r95.intercept, -4.574_221_949_221_929, 1e-12);
+        close(r95.ci_intercept.lower, -7.756_684_491_978_618, 1e-12);
+        close(r95.ci_intercept.upper, -1.755_710_659_898_462, 1e-12);
+        close(r95.x_intercept, -r95.intercept / r95.slope, 1e-14);
+        assert_eq!((r95.cusum_pos, r95.cusum_neg), (10, 10));
+        close(r95.cusum_h, 0.447_213_595_499_958, 1e-13);
+        close(r95.cusum_p, 0.988_261_077_643_524, 1e-12);
+
+        let r90 = passing_bablok(&x, &y, 0.90).unwrap();
+        close(r90.ci_slope.lower, 1.046_511_627_906_976_8, 1e-13);
+        close(r90.ci_slope.upper, 1.083_333_333_333_333_3, 1e-13);
+        close(r90.ci_intercept.lower, -6.833_333_333_333_314, 1e-12);
+        close(r90.ci_intercept.upper, -2.709_302_325_581_397_5, 1e-12);
+
+        // Negative correlation reflects cleanly.
+        let xn = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0];
+        let yn = [20.0, 18.2, 16.5, 14.1, 12.8, 10.9, 8.7, 7.1, 5.2, 3.0];
+        let rn = passing_bablok(&xn, &yn, 0.95).unwrap();
+        close(rn.slope, -1.883_333_333_333_333_5, 1e-13);
+        close(rn.ci_slope.lower, -1.9, 1e-13);
+        close(rn.ci_slope.upper, -1.8, 1e-13);
+        close(rn.intercept, 22.058_333_333_333_33, 1e-12);
+        close(rn.ci_intercept.lower, 21.6, 1e-12);
+        close(rn.ci_intercept.upper, 22.1, 1e-12);
+    }
+
+    #[test]
+    fn passing_bablok_edge_cases() {
+        // n = 3 has unbounded 95% CI.
+        let tiny = passing_bablok(&[1.0, 2.0, 4.0], &[2.0, 4.0, 8.0], 0.95).unwrap();
+        close(tiny.slope, 2.0, 1e-14);
+        close(tiny.intercept, 0.0, 1e-14);
+        assert!(tiny.ci_slope.lower.is_infinite() && tiny.ci_slope.lower.is_sign_negative());
+        assert!(tiny.ci_slope.upper.is_infinite() && tiny.ci_slope.upper.is_sign_positive());
+        assert_eq!((tiny.cusum_pos, tiny.cusum_neg), (0, 0));
+        close(tiny.cusum_p, 1.0, 1e-15);
+
+        // Regression test: on n = 3 non-collinear points, the two endpoints define the median
+        // slope and lie mathematically on the fitted line; 1-ULP rounding dust in y - b*x must
+        // not produce a spurious nonzero residual (passing_bablok-100-1365).
+        let three = passing_bablok(
+            &[65.779_495, 126.859, 181.701_57],
+            &[52.242_147, 124.396_85, 196.337_17],
+            0.95,
+        )
+        .unwrap();
+        assert_eq!((three.cusum_pos, three.cusum_neg), (0, 1));
+        close(three.cusum_h, 0.0, 1e-15);
+        close(three.cusum_p, 1.0, 1e-15);
+
+        // Vertical ties (dx == 0) are kept as +Inf slopes; identical pairs (dx == dy == 0) are skipped.
+        let ties = passing_bablok(
+            &[1.0, 1.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0],
+            &[1.0, 2.0, 3.0, 2.1, 3.2, 4.1, 5.3, 6.0, 7.1, 8.2],
+            0.95,
+        )
+        .unwrap();
+        close(ties.slope, 1.0, 1e-13);
+        close(ties.ci_slope.lower, 0.8, 1e-13);
+        close(ties.ci_slope.upper, 1.066_666_666_666_666_7, 1e-13);
+        close(ties.intercept, 0.15, 1e-13);
+
+        // Errors on unusable inputs.
+        assert!(passing_bablok(&[1.0, 2.0], &[1.0, 2.0], 0.95).is_err());
+        assert!(passing_bablok(&[1.0, 2.0, 3.0], &[1.0, 2.0], 0.95).is_err());
+        assert!(passing_bablok(&[2.0, 2.0, 2.0], &[1.0, 2.0, 3.0], 0.95).is_err());
+        assert!(passing_bablok(&[1.0, 2.0, 3.0], &[4.0, 4.0, 4.0], 0.95).is_err());
+        assert!(passing_bablok(&[1.0, f64::NAN, 3.0], &[1.0, 2.0, 3.0], 0.95).is_err());
     }
 }

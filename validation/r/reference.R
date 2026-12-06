@@ -20,7 +20,7 @@ local({
 })
 
 PACKAGES <- c("jsonlite", "car", "lme4", "mvtnorm", "e1071", "DescTools", "survival", "MASS", "nortest",
-              "minpack.lm", "irr")
+              "minpack.lm", "irr", "mcr")
 
 load_packages <- function() {
   for (p in PACKAGES) suppressPackageStartupMessages(requireNamespace(p, quietly = TRUE))
@@ -1752,6 +1752,80 @@ ref_deming <- function(case) {
     put("ci_intercept_lo", f[2] - tq * se[2]); put("ci_intercept_hi", f[2] + tq * se[2])
     put("n", n)
   }
+  v
+}
+
+# ------------------------------------------------------------------------------- Passing-Bablok regression
+
+ref_passing_bablok <- function(case) {
+  if (!requireNamespace("mcr", quietly = TRUE)) stop("mcr package is required")
+  p <- case$params; conf <- conf_of(p)
+  x <- col_values(case$table$x); ys <- case$table$y; k <- length(ys)
+  tt <- titles_of(case$table$titles, k)
+  v <- list()
+  fitted <- 0L
+  for (dd in seq_len(k)) {
+    xx <- c(); yy <- c(); rows <- ys[[dd]]
+    for (i in seq_along(x)) {
+      if (is.na(x[i]) || i > length(rows)) next
+      vv <- col_values(rows[[i]]); vv <- vv[!is.na(vv)]
+      if (length(vv)) { xx <- c(xx, rep(x[i], length(vv))); yy <- c(yy, vv) }
+    }
+    nm <- tt[dd]; n <- length(xx)
+    put <- function(key, val) v[[paste0(key, ".", nm)]] <<- val
+    if (n < 3 || length(unique(xx)) < 2 || length(unique(yy)) < 2) next
+    fit <- mcr::mcreg(xx, yy, method.reg = "PaBa", method.ci = "analytical",
+                      slope.measure = "tangent", alpha = 1 - conf)
+    para <- fit@para
+    b <- unname(para["Slope", "EST"]); a <- unname(para["Intercept", "EST"])
+    b_lo <- unname(para["Slope", "LCI"]); b_hi <- unname(para["Slope", "UCI"])
+    a_lo <- unname(para["Intercept", "LCI"]); a_hi <- unname(para["Intercept", "UCI"])
+    ii <- rep(seq_len(n - 1L), (n - 1L):1L)
+    jj <- sequence((n - 1L):1L, from = 2L:n)
+    pr <- (xx[jj] - xx[ii]) * (yy[jj] - yy[ii])
+    pos_cor <- sum(pr > 0) >= sum(pr < 0)
+    yw <- if (pos_cor) yy else -yy
+    dx <- xx[jj] - xx[ii]; dy <- yw[jj] - yw[ii]
+    keep <- !(dx == 0 & dy == 0)
+    sl <- ifelse(dx[keep] == 0, Inf, dy[keep] / dx[keep])
+    sl <- sl[sl != -1]
+    N_sl <- length(sl)
+    K_sl <- sum(sl < -1)
+    c_int <- floor(qnorm(0.5 + conf / 2) * sqrt(n * (n - 1) * (2 * n + 5) / 18) + 0.5)
+    lo_p <- (N_sl - c_int + 1) / 2 + K_sl; hi_p <- (N_sl + c_int + 1) / 2 + K_sl
+    if (floor(lo_p) < 1 || ceiling(hi_p) > N_sl) {
+      b_lo <- -Inf; b_hi <- Inf; a_lo <- -Inf; a_hi <- Inf
+    }
+    res <- (yy - b * xx) - a
+    tol <- 1e-12 * max(abs(yy) + abs(b * xx), abs(a))
+    n_pos <- sum(res > tol); n_neg <- sum(res < -tol)
+    if (n_pos == 0L || n_neg == 0L) {
+      H <- 0; p_cusum <- 1
+    } else {
+      D <- (xx - xx[1]) + b * (yy - yy[1])
+      ks <- suppressWarnings(stats::ks.test(D[res > tol], D[res < -tol], exact = FALSE))
+      H <- sqrt(n_pos * n_neg / (n_pos + n_neg)) * unname(ks$statistic)
+      # stats::ks.test(..., exact = FALSE) calls C_pkolmogorov_two_limit with tol = 1e-6
+      # (truncating P at ~1e-8); evaluate the exact asymptotic Kolmogorov survival function
+      # to full double precision (matching scipy.stats.kstwobign.sf).
+      p_cusum <- if (H <= 0) 1 else if (H < 1) {
+        kk <- 1:20
+        1 - sqrt(2 * pi) / H * sum(exp(-(2 * kk - 1)^2 * pi^2 / (8 * H^2)))
+      } else {
+        kk <- 1:50
+        2 * sum((-1)^(kk - 1) * exp(-2 * kk^2 * H^2))
+      }
+      p_cusum <- min(1, max(0, p_cusum))
+    }
+    put("slope", b); put("intercept", a)
+    put("x_intercept", if (b == 0) NaN else -a / b)
+    put("ci_slope_lo", b_lo); put("ci_slope_hi", b_hi)
+    put("ci_intercept_lo", a_lo); put("ci_intercept_hi", a_hi)
+    put("cusum_h", H); put("cusum_p", p_cusum)
+    put("n", n); put("n_slopes", N_sl)
+    fitted <- fitted + 1L
+  }
+  if (fitted == 0L) stop("no data set could be fitted")
   v
 }
 
@@ -4375,7 +4449,7 @@ REF <- list(descriptive = ref_descriptive, ttest = ref_ttest, one_sample = ref_o
             anova1 = ref_anova1, anova2 = ref_anova2, correlation = ref_correlation,
             linear = ref_linear, contingency = ref_contingency, survival = ref_survival,
             normality = ref_normality, mcnemar = ref_mcnemar, kappa = ref_kappa, fleiss_kappa = ref_fleiss_kappa, icc = ref_icc, ccc = ref_ccc, bland_altman = ref_bland_altman,
-            deming = ref_deming, roc = ref_roc, logistic_simple = ref_logistic_simple,
+            deming = ref_deming, passing_bablok = ref_passing_bablok, roc = ref_roc, logistic_simple = ref_logistic_simple,
             cox = ref_cox, multiple_logistic = ref_multiple_logistic,
             pca = ref_pca, nonlin = ref_nonlin, nested_t = ref_nested, nested_anova = ref_nested,
             fraction_total = ref_fraction_total, row_stats = ref_row_stats, outliers = ref_outliers,

@@ -128,6 +128,7 @@ pub const COVERED: &[&str] = &[
     "correlation",
     "linear",
     "deming",
+    "passing_bablok",
     "multiple_linear",
     "logistic_simple",
     "multiple_logistic",

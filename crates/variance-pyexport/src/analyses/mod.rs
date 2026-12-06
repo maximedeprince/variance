@@ -122,6 +122,7 @@ pub(crate) fn dispatch(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
         "nonlin" => nonlin::export_nonlin(ctx, false),
         "interpolate" => nonlin::export_nonlin(ctx, true),
         "deming" => curves::export_deming(ctx),
+        "passing_bablok" => agreement::export_passing_bablok(ctx),
         "logistic_simple" => logistic::export_simple(ctx),
         "multiple_logistic" => logistic::export_multiple(ctx),
         "cox" => cox::export_cox(ctx),
