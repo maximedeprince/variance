@@ -7,6 +7,7 @@
 //! option the script cannot reproduce faithfully is refused with
 //! [`PyExportError::OptionNotCovered`], which points to Check in R.
 
+mod agreement;
 mod anova;
 mod anova3;
 mod cluster;
@@ -110,6 +111,7 @@ pub(crate) fn dispatch(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
         "pstack" => explore_more::export_pstack(ctx),
         "contingency" => tables::export_contingency(ctx),
         "mcnemar" => tables::export_mcnemar(ctx),
+        "kappa" => agreement::export_kappa(ctx),
         "survival" => survival::export_survival(ctx),
         "correlation" => regression::export_correlation(ctx),
         "linear" => Ok(regression::export_linear(ctx)),

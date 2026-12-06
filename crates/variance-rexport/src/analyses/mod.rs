@@ -1,5 +1,6 @@
 //! One module per analysis: the data file, the R code and the quantities compared.
 
+mod agreement;
 mod anova1;
 mod anova2;
 mod anova2_rm;
@@ -141,6 +142,9 @@ pub const CH_MULTIVARIATE: (u32, &str, &str) =
     (20, "Analyses multivariées", "Multivariate analyses");
 /// Guide chapter for simulation.
 pub const CH_SIMULATE: (u32, &str, &str) = (21, "Simulation", "Simulation");
+/// Guide chapter for agreement between raters and reliability.
+pub const CH_AGREEMENT: (u32, &str, &str) =
+    (22, "Accord entre évaluateurs et fiabilité", "Agreement between raters and reliability");
 
 /// Builds the export of an analysis.
 pub fn export(analysis: &str, ctx: &Ctx<'_>) -> Result<Export, RExportError> {
@@ -185,6 +189,7 @@ pub fn export(analysis: &str, ctx: &Ctx<'_>) -> Result<Export, RExportError> {
         "plot_function" => curves::export_plot_function(ctx),
         "contingency" => contingency::export(ctx),
         "mcnemar" => diagnostic::export_mcnemar(ctx),
+        "kappa" => agreement::export_kappa(ctx),
         "bland_altman" => diagnostic::export_bland_altman(ctx),
         "roc" => diagnostic::export_roc(ctx),
         "survival" => survival::export(ctx),

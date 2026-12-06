@@ -108,6 +108,7 @@ pub const COVERED: &[&str] = &[
     "plot_function",
     "contingency",
     "mcnemar",
+    "kappa",
     "survival",
     "roc",
     "bland_altman",

@@ -243,7 +243,7 @@ pub(super) fn run_contingency(input: &AnalysisInput<'_>) -> AnalysisResult<Resul
 
 /// The counts of the data sets selected, row by row, with the labels of the rows; rows with
 /// a missing count are left out.
-fn counts(input: &AnalysisInput<'_>) -> AnalysisResult<(Vec<Vec<f64>>, Vec<String>)> {
+pub(super) fn counts(input: &AnalysisInput<'_>) -> AnalysisResult<(Vec<Vec<f64>>, Vec<String>)> {
     let t = input.table;
     let mut table: Vec<Vec<f64>> = Vec::new();
     let mut row_names = Vec::new();

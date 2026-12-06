@@ -35,6 +35,7 @@ CHAPTER_FILES: list[str] = [
     "19-method-comparison-roc",
     "20-multivariate",
     "21-simulation",
+    "22-agreement-reliability",
 ]
 
 

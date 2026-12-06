@@ -2030,6 +2030,7 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ("Nested One-way ANOVA", "ANOVA emboîtée à un facteur"),
     ("Contingency Table Tests", "Tests sur une table de contingence"),
     ("McNemar's Test (Paired Proportions)", "Test de McNemar (proportions appariées)"),
+    ("Cohen's Kappa (Two Raters)", "Kappa de Cohen (deux évaluateurs)"),
     ("Bland-Altman Agreement", "Concordance de Bland-Altman"),
     ("ROC Curve", "Courbe ROC"),
     ("Survival Curves (Kaplan-Meier)", "Courbes de survie (Kaplan-Meier)"),
@@ -2337,6 +2338,23 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ("Method A", "Méthode A"),
     ("Method B", "Méthode B"),
     ("Limits of agreement (%)", "Limites d’agrément (%)"),
+    ("Weights", "Pondération"),
+    (
+        "None: only identical ratings count as agreement",
+        "Aucune : seules les notes identiques comptent comme un accord",
+    ),
+    (
+        "Linear: credit decreases with the distance between categories",
+        "Linéaire : le crédit diminue avec l’écart entre les catégories",
+    ),
+    (
+        "Quadratic: credit decreases with the squared distance between categories",
+        "Quadratique : le crédit diminue avec le carré de l’écart entre les catégories",
+    ),
+    (
+        "Weighted kappas give partial credit to near disagreements. They need ordered categories, in the same order in the rows and in the columns.",
+        "Les kappas pondérés accordent un crédit partiel aux désaccords proches. Ils demandent des catégories ordonnées, dans le même ordre en lignes et en colonnes.",
+    ),
     ("Control values", "Valeurs des témoins"),
     ("Patient values", "Valeurs des patients"),
     ("Patients have", "Les patients ont"),
@@ -3079,6 +3097,10 @@ const ANALYSES_FR: &[(&str, &str)] = &[
         "Table 2×2 appariée (lignes : première condition +/−, colonnes : seconde condition +/−) : compare les deux proportions appariées à partir des paires discordantes.",
     ),
     ("Agreement between two measurement methods.", "Concordance entre deux méthodes de mesure."),
+    (
+        "Agreement between two raters beyond chance: square table, rows = first rater, columns = second rater; weighted kappa for ordered categories.",
+        "Accord entre deux évaluateurs au-delà du hasard : table carrée, lignes = premier évaluateur, colonnes = second évaluateur ; kappa pondéré pour des catégories ordonnées.",
+    ),
     (
         "Receiver operating characteristic curve of a diagnostic test.",
         "Courbe ROC (fonction d’efficacité du récepteur) d’un test diagnostique.",
@@ -4036,6 +4058,10 @@ const TEMPLATES_AND_LABELS_FR: &[(&str, &str)] = &[
     ("Treatment and outcome (2×2)", "Traitement et issue (2×2)"),
     ("Multi-category association (3×3 chi-square)", "Association multi-catégories (chi-carré 3×3)"),
     ("Matched pairs (McNemar's test)", "Paires appariées (test de McNemar)"),
+    (
+        "Two raters grading the same biopsies (kappa)",
+        "Deux évaluateurs notant les mêmes biopsies (kappa)",
+    ),
     ("Survival of two groups", "Survie de deux groupes"),
     (
         "Three treatment arms with censoring (log-rank trend)",

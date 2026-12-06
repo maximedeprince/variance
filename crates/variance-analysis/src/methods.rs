@@ -172,6 +172,7 @@ impl<'a> Writer<'a> {
             "nested_t" | "nested_anova" => self.nested(),
             "contingency" => self.contingency(),
             "mcnemar" => vec![self.mcnemar()],
+            "kappa" => vec![self.kappa()],
             "bland_altman" => vec![self.bland_altman()],
             "roc" => vec![self.roc()],
             "survival" => self.survival(),

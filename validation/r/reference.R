@@ -20,7 +20,7 @@ local({
 })
 
 PACKAGES <- c("jsonlite", "car", "lme4", "mvtnorm", "e1071", "DescTools", "survival", "MASS", "nortest",
-              "minpack.lm")
+              "minpack.lm", "irr")
 
 load_packages <- function() {
   for (p in PACKAGES) suppressPackageStartupMessages(requireNamespace(p, quietly = TRUE))
@@ -1549,6 +1549,42 @@ ref_bland_altman <- function(case) {
        loa_lo = back(lo), loa_hi = back(hi),
        loa_lo_ci_lo = back(lo - tq * se_lim), loa_lo_ci_hi = back(lo + tq * se_lim),
        loa_hi_ci_lo = back(hi - tq * se_lim), loa_hi_ci_hi = back(hi + tq * se_lim), n = n)
+}
+
+# ------------------------------------------------------------------------------- Cohen's kappa
+
+ref_kappa <- function(case) {
+  p <- case$params; conf <- conf_of(p)
+  x <- do.call(rbind, lapply(case$table$counts, as.numeric))
+  k <- nrow(x); n <- sum(x)
+  if (k < 2 || ncol(x) != k) stop("kappa needs a square table")
+  wt <- p$weights %||% "none"
+  dist <- abs(outer(1:k, 1:k, "-")) / (k - 1)
+  W <- switch(wt, linear = 1 - dist, quadratic = 1 - dist^2, diag(k))
+  pr <- rowSums(x) / n; pc <- colSums(x) / n
+  po <- sum(W * x) / n; pe <- sum(W * outer(pr, pc))
+  if (1 - pe <= 1e-12) stop("the agreement expected by chance is 1: kappa is not defined")
+  # Kappa and its interval with the standard error of Fleiss, Cohen and Everitt (1969).
+  d <- DescTools::CohenKappa(x, weights = switch(wt, linear = "Equal-Spacing", quadratic = "Fleiss-Cohen", "Unweighted"),
+                             conf.level = conf)
+  zc <- qnorm(0.5 + conf / 2)
+  v <- list(po = po, pe = pe, kappa = d[["kappa"]], ci_lo = d[["lwr.ci"]], ci_hi = d[["upr.ci"]],
+            se = (d[["upr.ci"]] - d[["lwr.ci"]]) / (2 * zc), n = n)
+  # Standard error under kappa = 0 (same paper) and z test: irr::kappa2 on the ratings when
+  # every category is used (irr builds its categories from the ratings), else the formula.
+  wr <- as.vector(W %*% pc); wc <- as.vector(t(W) %*% pr)
+  s0 <- sum(outer(pr, pc) * (W - outer(wr, wc, "+"))^2) - pe^2
+  v$se0 <- sqrt(max(0, s0 / (n * (1 - pe)^2)))
+  if (all(rowSums(x) + colSums(x) > 0)) {
+    idx <- which(x > 0, arr.ind = TRUE)
+    rat <- idx[rep(seq_len(nrow(idx)), x[idx]), , drop = FALSE]
+    z <- irr::kappa2(rat, weight = switch(wt, linear = "equal", quadratic = "squared", "unweighted"))$statistic
+  } else {
+    z <- v$kappa / v$se0
+  }
+  v$z <- z; v$p <- 2 * pnorm(-abs(z))
+  if (wt == "none") v$kmax <- (sum(pmin(pr, pc)) - pe) / (1 - pe)
+  v
 }
 
 # ------------------------------------------------------------------------------- Deming regression
@@ -4212,7 +4248,7 @@ ref_monte_carlo <- function(case) {
 REF <- list(descriptive = ref_descriptive, ttest = ref_ttest, one_sample = ref_one_sample,
             anova1 = ref_anova1, anova2 = ref_anova2, correlation = ref_correlation,
             linear = ref_linear, contingency = ref_contingency, survival = ref_survival,
-            normality = ref_normality, mcnemar = ref_mcnemar, bland_altman = ref_bland_altman,
+            normality = ref_normality, mcnemar = ref_mcnemar, kappa = ref_kappa, bland_altman = ref_bland_altman,
             deming = ref_deming, roc = ref_roc, logistic_simple = ref_logistic_simple,
             cox = ref_cox, multiple_logistic = ref_multiple_logistic,
             pca = ref_pca, nonlin = ref_nonlin, nested_t = ref_nested, nested_anova = ref_nested,

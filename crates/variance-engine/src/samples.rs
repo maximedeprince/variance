@@ -34,6 +34,7 @@ pub fn sample_names(kind: TableKind) -> &'static [&'static str] {
             "Treatment and outcome (2×2)",
             "Multi-category association (3×3 chi-square)",
             "Matched pairs (McNemar's test)",
+            "Two raters grading the same biopsies (kappa)",
         ],
         TableKind::Survival => {
             &["Survival of two groups", "Three treatment arms with censoring (log-rank trend)"]
@@ -489,6 +490,19 @@ fn sample_contingency(index: usize) -> Option<DataTable> {
             fill(&mut t, 1, 0, &[21.0, 45.0]);
             t
         }
+        3 => {
+            // Rows: grade given by the first pathologist; columns: by the second.
+            let mut t = DataTable::new(TableKind::Contingency, YFormat::Replicates, 1, 4, 4);
+            t.row_titles = (1..=4).map(|g| format!("A: Grade {g}")).collect();
+            for (d, g) in (1..=4).enumerate() {
+                t.datasets[d].title = format!("B: Grade {g}");
+            }
+            fill(&mut t, 0, 0, &[21.0, 5.0, 1.0, 0.0]);
+            fill(&mut t, 1, 0, &[4.0, 24.0, 5.0, 1.0]);
+            fill(&mut t, 2, 0, &[1.0, 6.0, 19.0, 3.0]);
+            fill(&mut t, 3, 0, &[0.0, 1.0, 4.0, 25.0]);
+            t
+        }
         _ => return None,
     })
 }
@@ -732,6 +746,6 @@ mod tests {
             }
             assert!(sample(kind, sample_names(kind).len()).is_none());
         }
-        assert_eq!(total, 32);
+        assert_eq!(total, 33);
     }
 }

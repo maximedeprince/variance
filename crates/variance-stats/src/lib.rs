@@ -14,6 +14,7 @@
 //! Every procedure takes plain slices and returns plain result structures; there is no
 //! knowledge of data tables or user interface here, which keeps the engine easy to test.
 
+pub mod agreement;
 pub mod anova;
 pub mod cluster;
 pub mod contingency;

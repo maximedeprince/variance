@@ -1,5 +1,6 @@
 //! Group comparisons: t tests, one-sample tests, one-, two- and three-way ANOVA,
-//! multiple t tests, nested designs, contingency tables, Bland-Altman and ROC curves.
+//! multiple t tests, nested designs, contingency tables, agreement between raters and between
+//! methods (kappa, Bland-Altman) and ROC curves.
 
 use crate::build::{int, num, p, stars, txt, xy_table};
 use crate::input::Group;
@@ -16,6 +17,7 @@ mod anova3;
 mod bland_altman;
 mod comparisons;
 mod contingency;
+mod kappa;
 mod multiple_t;
 mod nested;
 mod one_sample;
@@ -28,6 +30,7 @@ use anova3::{anova3_params, run_anova3};
 use bland_altman::{bland_params, run_bland_altman};
 use comparisons::{mc_params, mc_tab, mc_test, padjust_of};
 use contingency::{contingency_params, mcnemar_params, run_contingency, run_mcnemar};
+use kappa::{kappa_params, run_kappa};
 use multiple_t::{multiple_t_params, run_multiple_t};
 use nested::{nested_params, run_nested};
 use one_sample::{one_sample_params, run_one_sample};
@@ -136,6 +139,16 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
             description: "Paired 2×2 table (rows: first condition +/−, columns: second condition +/−): compares the two paired proportions from the discordant pairs.",
             params: mcnemar_params,
             run: run_mcnemar,
+            graph: GraphHint::None,
+        },
+        AnalysisDef {
+            id: "kappa",
+            name: "Cohen's Kappa (Two Raters)",
+            family: Family::GroupComparison,
+            tables: &[TableKind::Contingency],
+            description: "Agreement between two raters beyond chance: square table, rows = first rater, columns = second rater; weighted kappa for ordered categories.",
+            params: kappa_params,
+            run: run_kappa,
             graph: GraphHint::None,
         },
         AnalysisDef {

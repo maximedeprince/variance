@@ -8,6 +8,7 @@
 //! the number of significant digits shown ([`Ex::put_shown`]), so that the comparator allows
 //! for that rounding and nothing more.
 
+mod agreement;
 mod cluster;
 mod explore;
 mod groups;
@@ -271,6 +272,7 @@ pub fn extract(case: &Case, book: &ResultBook) -> ExResult<Outcome> {
         "multiple_t" => groups::multiple_t(&mut ex)?,
         "contingency" => groups::contingency(&mut ex)?,
         "mcnemar" => groups::mcnemar(&mut ex)?,
+        "kappa" => agreement::kappa(&mut ex)?,
         "bland_altman" => groups::bland_altman(&mut ex)?,
         "roc" => groups::roc(&mut ex)?,
         "linear" => regression::linear(&mut ex)?,

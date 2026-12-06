@@ -660,6 +660,38 @@ fn splines_use_every_data_set_range_and_survive_a_failed_set() {
 }
 
 #[test]
+fn kappa_of_two_raters_matches_r_and_refuses_a_table_that_is_not_square() {
+    // Rows: first rater; columns: second rater (R: DescTools::CohenKappa, irr::kappa2).
+    let mut t = DataTable::new(TableKind::Contingency, YFormat::Replicates, 1, 3, 3);
+    set(&mut t, 0, 0, &[22.0, 4.0, 1.0]);
+    set(&mut t, 1, 0, &[5.0, 17.0, 3.0]);
+    set(&mut t, 2, 0, &[2.0, 6.0, 25.0]);
+    let book = run_id("kappa", &t, ParamSet::new());
+    assert!((value(&book, 0, "Kappa", 0) - 0.628_898_128_898_129).abs() < 1e-12);
+    assert!((value(&book, 0, "z", 0) - 8.214_547_883_178_58).abs() < 1e-10);
+    match book.lookup(0, "95% CI of kappa", 0) {
+        Some(ResultValue::Interval(a, b)) => {
+            assert!((a - 0.492_186_611_014_925).abs() < 1e-12, "{a}");
+            assert!((b - 0.765_609_646_781_333).abs() < 1e-12, "{b}");
+        }
+        other => panic!("{other:?}"),
+    }
+    assert!(book.tabs.iter().any(|t| t.name == "Narrative results"));
+    let mut p = ParamSet::new();
+    p.set_str("weights", "quadratic");
+    let book = run_id("kappa", &t, p);
+    assert!((value(&book, 0, "Kappa", 0) - 0.745_762_711_864_407).abs() < 1e-12);
+    assert!(book.lookup(0, "Maximum kappa allowed by the margins", 0).is_none());
+    let mut wide = DataTable::new(TableKind::Contingency, YFormat::Replicates, 1, 3, 2);
+    set(&mut wide, 0, 0, &[5.0, 3.0]);
+    set(&mut wide, 1, 0, &[2.0, 6.0]);
+    set(&mut wide, 2, 0, &[1.0, 4.0]);
+    let def = find("kappa").unwrap();
+    let e = run(def, &wide, &[], &ParamSet::new(), &Project::new(), "Data 1", None).unwrap_err();
+    assert!(e.to_string().contains("square table"), "{e}");
+}
+
+#[test]
 fn bland_altman_gives_the_intervals_of_the_bias_and_limits() {
     // Bland and Altman (1986): peak expiratory flow, Wright (A) and Mini Wright (B).
     let wright = [

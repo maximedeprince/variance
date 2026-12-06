@@ -10,7 +10,12 @@ use crate::{Export, PyExportError};
 use variance_core::results::ResultRow;
 
 /// CSV of a table of counts: the first column names the rows, one column per data set.
-fn counts_csv(ctx: &Ctx<'_>, rows: &[String], cols: &[String], counts: &[Vec<f64>]) -> String {
+pub(super) fn counts_csv(
+    ctx: &Ctx<'_>,
+    rows: &[String],
+    cols: &[String],
+    counts: &[Vec<f64>],
+) -> String {
     let mut csv = Csv::new(ctx.opts.decimal_comma);
     let mut header = vec![String::new()];
     header.extend(cols.iter().cloned());
@@ -24,7 +29,7 @@ fn counts_csv(ctx: &Ctx<'_>, rows: &[String], cols: &[String], counts: &[Vec<f64
 }
 
 /// Python code reading the table of counts.
-const READ_COUNTS: &str = "row_names = raw_cols[headers[0]]\n\
+pub(super) const READ_COUNTS: &str = "row_names = raw_cols[headers[0]]\n\
 counts = np.column_stack([col_nums(h) for h in headers[1:]])\nprint(counts)";
 
 /// The Wilson score interval of a proportion (the interval of R's prop.test without

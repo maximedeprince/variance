@@ -559,6 +559,20 @@ impl Writer<'_> {
         format!("The paired proportions were compared with {test}.")
     }
 
+    /// Cohen's kappa.
+    pub(super) fn kappa(&self) -> String {
+        let which = match self.str("weights") {
+            "linear" => "a weighted kappa with linear weights (Cicchetti and Allison, 1971)",
+            "quadratic" => "a weighted kappa with quadratic weights (Fleiss and Cohen, 1973)",
+            _ => "Cohen's kappa",
+        };
+        format!(
+            "Agreement between the two raters beyond chance was measured with {which}, with \
+             the large-sample standard errors of Fleiss, Cohen and Everitt (1969) for its \
+             confidence interval and for the z test of kappa = 0."
+        )
+    }
+
     /// Bland-Altman analysis of agreement.
     pub(super) fn bland_altman(&self) -> String {
         let measure = match self.str("calc") {

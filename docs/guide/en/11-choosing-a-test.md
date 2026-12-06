@@ -45,6 +45,7 @@ multiple comparisons…) are explained in the chapter "Principles of statistics"
 | Predict with several variables | Multivariable | **Curves and Regression › Multiple Linear Regression**, **Multiple Logistic Regression**, **Cox Proportional Hazards Regression** |
 | Fit a curve, a model | XY | **Curves and Regression › Nonlinear Regression**, **Standard Curve Interpolation**, **Smoothing Curve (Spline, LOWESS)** |
 | Agreement between two measurement methods | One factor; XY | **Compare Groups › Bland-Altman Agreement**; **Curves and Regression › Deming Regression** |
+| Agreement between two raters (categories) | Contingency | **Compare Groups › Cohen's Kappa (Two Raters)** |
 | Performance of a diagnostic test | One factor; Contingency | **Compare Groups › ROC Curve**; Contingency Table Tests with "Diagnostic measures (sensitivity, specificity, predictive values)" |
 | Reduce the number of variables | Multivariable | **Describe and Explore › Principal Component Analysis (PCA)** |
 | Group individuals | Multivariable | **Clusters › Hierarchical Clustering**, **K-means Clustering** |
@@ -209,6 +210,9 @@ See the chapter "Curve fitting".
   and limits of agreement); Deming regression estimates the relationship between methods. A
   high correlation coefficient does not prove agreement: two methods can be perfectly
   correlated and differ systematically (Bland and Altman, 1986).
+- **Agreement between two raters** who classify the same subjects: **Cohen's Kappa (Two
+  Raters)** on a square contingency table (rows = first rater, columns = second rater);
+  weighted kappa for ordered categories (chapter 22).
 - **Quantitative diagnostic test**: **ROC Curve** ("Control values" and "Patient values"
   columns); area under the curve, sensitivity and specificity at each threshold.
 - **Binary diagnostic test**: 2 × 2 table (test in rows, reference in columns) analyzed with
