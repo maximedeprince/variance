@@ -74,8 +74,8 @@ SEM = SD / √n
 3. **Transforming and preparing data**: transformations, normalization, outliers.
 4. **Describing and exploring**: descriptive statistics, normality tests, frequency
    distributions, area under the curve.
-5. **Comparing groups**: t tests and nonparametric tests, one-, two- and three-way ANOVA,
-   analysis of covariance (ANCOVA), multiple comparisons, nested data.
+5. **Comparing groups**: t tests and nonparametric tests, equivalence and non-inferiority, one-,
+   two- and three-way ANOVA, analysis of covariance (ANCOVA), multiple comparisons, nested data.
 6. **Contingency tables**: chi-square, Fisher's exact test, relative risk, odds ratio.
 7. **Correlation and regression**: correlation, simple linear, Deming, multiple and
    logistic regression.

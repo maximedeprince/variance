@@ -2,10 +2,11 @@
 
 Ce chapitre présente les analyses du sous-menu **Analyse › Comparer des groupes** qui comparent
 des moyennes, des médianes ou des distributions entre groupes : tests t et leurs équivalents
-non paramétriques, test sur un échantillon, tests t multiples, ANOVA à un, deux et trois
-facteurs (avec mesures répétées et modèle mixte), analyse de covariance (ANCOVA) et analyses
-emboîtées. Les tables de contingence (khi-deux, test exact de Fisher) font l'objet du chapitre suivant ; Bland-Altman et
-les courbes ROC sont traités dans le chapitre « Comparaison de méthodes et courbes ROC ».
+non paramétriques, test sur un échantillon, tests d'équivalence et de non-infériorité, tests t
+multiples, ANOVA à un, deux et trois facteurs (avec mesures répétées et modèle mixte), analyse de
+covariance (ANCOVA) et analyses emboîtées. Les tables de contingence (khi-deux, test exact de
+Fisher) font l'objet du chapitre suivant ; Bland-Altman et les courbes ROC sont traités dans le
+chapitre « Comparaison de méthodes et courbes ROC ».
 
 Pour chaque analyse, le tutoriel décrit exactement ce que calcule Variance. Les exemples
 travaillés utilisent les données d'exemple de la fenêtre Démarrer ; les valeurs indiquées ont
@@ -377,7 +378,9 @@ P du TOST = max(P₁ ; P₂)        équivalence si P du TOST < α
 ```
 
 De façon équivalente, les moyennes sont équivalentes si l'intervalle de confiance à
-100(1 − 2α) % de D (90 % pour α = 0,05) est entièrement compris entre −Δ et +Δ.
+100(1 − 2α) % de D (90 % pour α = 0,05) est entièrement compris entre −Δ et +Δ. Pour des marges
+qui ne sont pas symétriques, un rapport, une non-infériorité ou plusieurs groupes contre une
+référence, utilisez **Equivalence and Non-Inferiority Tests** (plus bas dans ce chapitre).
 
 ### Lire les résultats
 
@@ -665,6 +668,165 @@ t = 2,49, ddl = 11, P = 0,030, bilatéral). »
 - Choisir μ0 après avoir regardé les données.
 - Lire l'IC du test de Wilcoxon comme un IC de l'écart : c'est l'IC de la médiane.
 - Tester plusieurs colonnes sans tenir compte de la multiplicité des tests.
+
+---
+
+## Equivalence and Non-Inferiority Tests
+
+Cette analyse montre qu'un groupe **est équivalent** ou **n'est pas inférieur** à une référence,
+à une marge près fixée d'avance. Le test t habituel ne sait pas le faire : il cherche une
+différence, et un P élevé dit seulement qu'il n'en a pas trouvé. Ici, l'hypothèse à rejeter est
+que l'effet atteint ou dépasse la marge. L'effet est la différence des moyennes ou le rapport
+des moyennes géométriques, comme dans les études de bioéquivalence.
+
+### Quand l'utiliser
+
+- **Équivalence** : montrer qu'une nouvelle méthode, une nouvelle formulation ou un générique
+  donne le même résultat que la référence, ni trop bas ni trop haut.
+- **Non-infériorité** : montrer qu'un traitement plus simple, mieux toléré ou moins cher ne fait
+  pas moins bien que le traitement de référence de plus d'une marge tolérée. Faire mieux n'est
+  pas un problème : une seule marge suffit.
+- **Supériorité d'au moins une marge** : le même test, avec une marge du côté favorable (par
+  exemple une marge basse de +5 quand les valeurs hautes sont les meilleures).
+- Pour chercher une différence, utilisez **Two-Group Comparisons**. Pour comparer deux méthodes
+  de mesure sujet par sujet, voyez Bland-Altman (chapitre « Comparaison de méthodes et courbes
+  ROC »).
+
+### Choisir la marge
+
+La marge est la plus grande différence qui resterait sans importance en pratique. Elle se
+justifie par des arguments cliniques, biologiques ou réglementaires, et se fixe **avant** de voir
+les données. En bioéquivalence, la règle est un rapport compris entre 0,80 et 1,25 pour l'aire
+sous la courbe et la concentration maximale ; ce sont les valeurs par défaut du rapport. Pour
+une différence, il n'y a pas de valeur par défaut raisonnable : Variance demande la marge.
+
+### Hypothèses et vérifications
+
+- Celles du test t correspondant : observations indépendantes, distribution à peu près normale
+  des valeurs (des différences, pour des données appariées), ou de leurs logarithmes pour un
+  rapport. L'onglet « Residuals » aide à en juger.
+- Un rapport demande des valeurs toutes positives.
+- L'étude doit être capable de montrer une différence s'il y en a une. Des mesures imprécises
+  élargissent l'intervalle et empêchent de conclure ; des données de mauvaise qualité (patients
+  qui n'ont pas pris le traitement, erreurs d'attribution) rapprochent les groupes et font
+  conclure à tort à l'équivalence.
+
+### Pas à pas dans Variance
+
+1. Table **One factor**, une colonne par groupe. Pour des données appariées ou croisées, une
+   ligne par sujet. Des moyennes saisies avec leur SD et leur effectif conviennent aussi, pour la
+   différence entre groupes indépendants.
+2. **Analyse › Comparer des groupes › Tests d'équivalence et de non-infériorité**.
+3. Onglet « Experimental Design » : « Independent groups, against a reference group », « Paired
+   or crossover data, against a reference group » ou « Each group against a reference value » ;
+   puis le « Reference group » ou la « Reference value ». Pour des groupes indépendants,
+   « Standard deviations of the groups » : « May differ (Welch) » (par défaut) ou « Assumed
+   equal ».
+4. Onglet « Margins » : « What the test must show » (équivalence, ou non-infériorité selon que
+   les valeurs hautes ou basses sont les meilleures), « Compare » (la différence des moyennes ou
+   le rapport des moyennes géométriques) et les marges, pour **groupe − référence** ou
+   **groupe / référence**. Une perte tolérée de 5 s'écrit −5 comme marge basse.
+5. Onglet « Options » : « Significance level (alpha) », le seuil de **chaque** test unilatéral.
+   0,05 est l'usage en bioéquivalence ; les essais de non-infériorité prennent le plus souvent
+   0,025, soit un intervalle de confiance à 95 %.
+
+Avec plus de deux colonnes, chaque groupe est comparé à la référence, dans sa propre colonne de
+résultats. Les P ne sont pas corrigés pour le nombre de groupes.
+
+### Calculs
+
+Soit D la différence groupe − référence, ES son erreur type et ν ses degrés de liberté : ceux du
+test t non apparié (Welch ou variances égales), apparié ou à un échantillon, décrits dans les
+sections précédentes. Avec les marges Δ₁ (basse) et Δ₂ (haute) :
+
+```
+H0 : D ≤ Δ₁   contre D > Δ₁ :   t₁ = (D − Δ₁) / ES      P₁ = Prob(T > t₁)
+H0 : D ≥ Δ₂   contre D < Δ₂ :   t₂ = (D − Δ₂) / ES      P₂ = Prob(T < t₂)
+
+Équivalence                              P = max(P₁ ; P₂)
+Non-infériorité, valeurs hautes meilleures   P = P₁
+Non-infériorité, valeurs basses meilleures   P = P₂
+IC à 100(1 − 2α) % :  D ± t*(1 − α ; ν) · ES
+```
+
+Les deux tests de l'équivalence (TOST, Schuirmann, 1987) doivent être significatifs l'un et
+l'autre ; c'est pourquoi le plus grand des deux P est celui de l'analyse, sans correction de
+multiplicité. Conclure à partir de P revient à regarder l'intervalle à 100(1 − 2α) % : il y a
+équivalence quand il est tout entier entre les marges, non-infériorité quand il ne franchit pas
+la marge.
+
+**Rapport.** Le calcul porte sur les logarithmes des valeurs et des marges ; l'effet et son
+intervalle sont ensuite ramenés à l'échelle du rapport. La différence des moyennes des
+logarithmes est le logarithme du rapport des moyennes géométriques.
+
+### Lire les résultats
+
+L'onglet « Equivalence results » a une colonne par groupe comparé à la référence :
+
+- les moyennes (géométriques pour un rapport) et les effectifs ;
+- « Size of the effect » : la différence ou le rapport, et son intervalle au niveau 1 − 2α. **À
+  lire en premier**, en le comparant aux marges ;
+- « Equivalence (two one-sided t tests) » ou « Non-inferiority (one-sided t test) » : les marges,
+  les t et les P, puis la décision ;
+- « Usual test of a difference (two-tailed t test) » : le test t habituel, pour situer les deux
+  réponses l'une par rapport à l'autre.
+
+| Test d'équivalence | Test habituel | Lecture |
+|---|---|---|
+| significatif | non significatif | équivalent |
+| significatif | significatif | équivalent : une différence existe, mais trop petite pour compter |
+| non significatif | significatif | différent, sans pouvoir exclure un écart supérieur à la marge |
+| non significatif | non significatif | on ne peut rien conclure : l'étude est trop imprécise |
+
+La table de sortie « Forest plot » représente les effets et leurs intervalles ; ajoutez-y deux
+lignes verticales aux marges. L'onglet « Narrative results » énonce la conclusion de chaque
+comparaison en phrases.
+
+### Exemple travaillé
+
+Exemple intégré « Bioequivalence of two tablets in the same volunteers (equivalence test) »
+(table One factor) : l'aire sous la courbe des concentrations (ng·h/mL) de 14 volontaires qui ont
+pris le comprimé de référence et le nouveau. Choisissez « Paired or crossover data, against a
+reference group » et « The ratio of the geometric means », avec les marges 0,8 et 1,25.
+
+```
+Moyennes géométriques : 2103 (référence) et 1940 (nouveau)      rapport = 0,9223
+Moyenne des ln(nouveau / référence) = −0,08084    s = 0,11139    ES = 0,11139 / √14 = 0,02977
+t*(0,95 ; 13) = 1,7709  →  IC à 90 % = exp(−0,08084 ± 0,05272) = [0,875 ; 0,972]
+t₁ = (−0,08084 − ln 0,8)  / 0,02977 =   4,780      P₁ = 0,0002
+t₂ = (−0,08084 − ln 1,25) / 0,02977 = −10,21       P₂ < 0,0001      P = 0,0002
+```
+
+L'intervalle est tout entier entre 0,80 et 1,25 : les deux comprimés sont bioéquivalents. Le test
+habituel trouve pourtant une différence (t = −2,715, P = 0,018) : l'exposition est bien un peu
+plus basse avec le nouveau comprimé, d'environ 8 %, mais cet écart est sans importance au regard
+des marges.
+
+Analysées à tort comme deux groupes indépendants, les mêmes données donnent un IC à 90 % de 0,771
+à 1,104 : il sort des marges, et on ne pourrait pas conclure. Le plan croisé compare chaque
+volontaire à lui-même et élimine les différences entre personnes.
+
+### Rédiger les résultats
+
+« Le rapport des moyennes géométriques de l'AUC (nouveau comprimé / référence) était de 0,92
+(IC à 90 % 0,87 à 0,97), compris entre les marges de bioéquivalence de 0,80 et 1,25 (deux tests t
+appariés unilatéraux sur les logarithmes, t(13) = 4,78, P = 0,0002). »
+
+Donnez toujours la marge, sa justification, le niveau de l'intervalle et le seuil α.
+
+### Pièges fréquents
+
+- Conclure à l'équivalence parce que le test t habituel donne P > 0,05.
+- Choisir la marge après avoir vu les données, ou la prendre assez large pour conclure.
+- Se tromper de sens : la différence est **groupe − référence**. Vérifiez quel groupe est la
+  référence et si les valeurs hautes ou basses sont les meilleures.
+- Lire l'intervalle à 95 % alors que α = 0,05 : celui qui correspond au test est à 90 %.
+- Passer de la non-infériorité à l'équivalence, ou changer de marge, après coup. En revanche, une
+  fois la non-infériorité montrée, tester ensuite la supériorité sur le même intervalle ne
+  demande pas de correction.
+- Analyser un essai croisé comme deux groupes indépendants. L'analyse appariée ne tient pas
+  compte d'un effet de période ou de séquence, que les dossiers réglementaires demandent
+  d'examiner à part.
 
 ---
 
@@ -2212,6 +2374,9 @@ Articles :
   measurements. *BMJ* 2001;323:1123-1124.
 - Miller GA, Chapman JP. Misunderstanding analysis of covariance. *Journal of Abnormal
   Psychology* 2001;110:40-48.
+- Piaggio G, Elbourne DR, Pocock SJ, Evans SJW, Altman DG. Reporting of noninferiority and
+  equivalence randomized trials: extension of the CONSORT 2010 statement. *JAMA*
+  2012;308:2594-2604.
 - Schuirmann DJ. A comparison of the two one-sided tests procedure and the power approach for
   assessing the equivalence of average bioavailability. *Journal of Pharmacokinetics and
   Biopharmaceutics* 1987;15:657-680.

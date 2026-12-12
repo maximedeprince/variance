@@ -3,6 +3,7 @@
 
 mod agreement;
 mod covariance;
+mod equivalence;
 mod explore;
 mod groups;
 mod processing;
@@ -72,6 +73,7 @@ pub fn generators() -> Vec<Generator> {
         entry("ccc", 5.0, agreement::ccc_factors, agreement::ccc_build),
         entry("passing_bablok", 5.0, agreement::paba_factors, agreement::paba_build),
         entry("ancova", 6.0, covariance::ancova_factors, covariance::ancova_build),
+        entry("equivalence", 6.0, equivalence::equivalence_factors, equivalence::equivalence_build),
     ]
 }
 

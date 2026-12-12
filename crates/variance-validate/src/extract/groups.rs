@@ -298,6 +298,53 @@ pub fn one_sample(ex: &mut Ex<'_>) -> ExResult<()> {
     Ok(())
 }
 
+/// Equivalence and non-inferiority tests: one column per group compared with the reference.
+///
+/// # Errors
+///
+/// Returns an error if the results tab or a required statistic row is missing.
+pub fn equivalence(ex: &mut Ex<'_>) -> ExResult<()> {
+    let tab = ex.tab("Equivalence results")?;
+    let rows = &tab.rows[..];
+    let alpha = ex.case.params.get("alpha").and_then(serde_json::Value::as_f64).unwrap_or(0.05);
+    let level = ci_label(1.0 - 2.0 * alpha);
+    let ratio = param(ex, "scale", "difference") == "ratio";
+    let unit = if ratio { Unit::None } else { Unit::Data };
+    let usual = section(tab, "Usual test of a difference (two-tailed t test)").unwrap_or(&[]);
+    for (j, name) in tab.columns.iter().enumerate() {
+        let k = |q: &str| format!("{q}.{name}");
+        // The rows shown depend on the design, the scale and the goal.
+        for (key, label, unit) in [
+            ("center", "Mean of the group", Unit::Data),
+            ("center", "Geometric mean of the group", Unit::Data),
+            ("ref_center", "Mean of the reference", Unit::Data),
+            ("ref_center", "Geometric mean of the reference", Unit::Data),
+            ("n", "Number of values of the group", Unit::None),
+            ("ref_n", "Number of values of the reference", Unit::None),
+            ("n", "Number of pairs", Unit::None),
+            ("diff", "Difference (group - reference)", Unit::Data),
+            ("ratio", "Ratio (group / reference)", Unit::None),
+            ("se", "Standard error of the difference", Unit::Data),
+            ("t_lower", "t against the lower margin", Unit::None),
+            ("p_lower", "P value against the lower margin", Unit::None),
+            ("t_upper", "t against the upper margin", Unit::None),
+            ("p_upper", "P value against the upper margin", Unit::None),
+            ("p_test", "P value of the test (larger of the two)", Unit::None),
+            ("t_margin", "t against the margin", Unit::None),
+            ("p_test", "P value of the test", Unit::None),
+        ] {
+            if find(rows, label).is_some() {
+                ex.put_row(&k(key), find(rows, label), j, unit)?;
+            }
+        }
+        ex.put_row(&k("df"), find(rows, "df"), j, Unit::None)?;
+        ex.put_interval_as(&k("ci_lo"), &k("ci_hi"), find(rows, &level), j, unit);
+        ex.put_row(&k("t"), find(usual, "t"), j, Unit::None)?;
+        ex.put_row(&k("p"), find(usual, "P value"), j, Unit::None)?;
+    }
+    Ok(())
+}
+
 /// Rows of an F test in a section: the statistic (row `stat`), `DFn` and `DFd`.
 fn f_dfs(ex: &mut Ex<'_>, prefix: &str, rows: &[ResultRow], stat: &str) -> ExResult<()> {
     ex.put_row(&format!("{prefix}_f"), find(rows, stat), 0, Unit::None)?;

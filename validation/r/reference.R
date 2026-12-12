@@ -395,6 +395,73 @@ ref_ttest <- function(case) {
   v
 }
 
+# ------------------------------------------------------------------------------- equivalence
+# Two one-sided t tests (or one, for non-inferiority) by t.test(mu = margin), on the
+# differences or on the logarithms of the ratios (base 10, relative to a common value).
+ref_equivalence <- function(case) {
+  p <- case$params; alpha <- as.numeric(p$alpha %||% 0.05)
+  cols <- columns_of(case); k <- length(cols); tt <- titles_of(case$table$titles, k)
+  one <- identical(p$design, "one_sample"); paired <- identical(p$design, "paired")
+  ratio <- identical(p$scale, "ratio"); goal <- p$goal %||% "equivalence"
+  mu <- as.numeric(p$mu %||% 0)
+  if (ratio) { lower <- log10(p$ratio_lower); upper <- log10(p$ratio_upper) }
+  else { lower <- as.numeric(p$lower); upper <- as.numeric(p$upper) }
+  ref <- as.integer(p$reference %||% 0) + 1L
+  groups <- if (one) seq_len(k) else setdiff(seq_len(k), ref)
+  scaled <- function(x, s) if (ratio) log10_rel(x, s) else x - s
+  shown <- function(x) if (ratio) 10^x else x
+  centre <- function(x) if (ratio) x[1] * 10^mean(log10_rel(x, x[1])) else mean(x)
+  v <- list()
+  compare <- function(j) {
+    x <- cols[[j]]; r <- list()
+    if (!one) {
+      y <- cols[[ref]]
+      if (paired) { keep <- !is.na(x) & !is.na(y); x <- x[keep]; y <- y[keep] } else y <- y[!is.na(y)]
+    }
+    x <- x[!is.na(x)]
+    if (ratio && (any(x <= 0) || (one && mu <= 0) || (!one && any(y <= 0)))) stop("positive values needed")
+    if (length(x) < 2 || (!one && length(y) < 2)) stop("not enough values")
+    if (one || paired) {
+      d <- if (one) scaled(x, mu) else scaled(x, y[1]) - scaled(y, y[1])
+      if (sd(d) == 0) stop("all the differences are identical")
+      tfun <- function(...) t.test(d, ...)
+      effect <- mean(d)
+    } else {
+      g <- scaled(x, y[1]); h <- scaled(y, y[1])
+      if (var(g) + var(h) == 0) stop("zero variance in both groups")
+      tfun <- function(...) t.test(g, h, var.equal = identical(p$variances, "equal"), ...)
+      effect <- mean(g) - mean(h)
+      r$ref_n <- length(y)
+    }
+    r$center <- centre(x); if (!one) r$ref_center <- centre(y)
+    r$n <- length(x)
+    two <- tfun(conf.level = 1 - 2 * alpha)
+    if (ratio) r$ratio <- 10^effect else { r$diff <- effect; r$se <- two$stderr }
+    r$df <- unname(two$parameter)
+    r$ci_lo <- shown(two$conf.int[1]); r$ci_hi <- shown(two$conf.int[2])
+    r$t <- unname(two$statistic); r$p <- two$p.value
+    low <- tfun(mu = lower, alternative = "greater"); up <- tfun(mu = upper, alternative = "less")
+    if (goal == "equivalence") {
+      r$t_lower <- unname(low$statistic); r$p_lower <- low$p.value
+      r$t_upper <- unname(up$statistic); r$p_upper <- up$p.value
+      r$p_test <- max(low$p.value, up$p.value)
+    } else {
+      side <- if (goal == "higher") low else up
+      r$t_margin <- unname(side$statistic); r$p_test <- side$p.value
+    }
+    r
+  }
+  keys <- c("center", if (!one) "ref_center", "n", if (!one && !paired) "ref_n",
+            if (ratio) "ratio" else c("diff", "se"), "df", "ci_lo", "ci_hi", "t", "p",
+            if (goal == "equivalence") c("t_lower", "p_lower", "t_upper", "p_upper", "p_test")
+            else c("t_margin", "p_test"))
+  done <- lapply(groups, function(j) tryCatch(compare(j), error = function(e) NULL))
+  if (all(vapply(done, is.null, TRUE))) stop("no group can be compared")
+  for (i in seq_along(groups)) for (kk in keys)
+    v[[paste0(kk, ".", tt[groups[i]])]] <- if (is.null(done[[i]])) NaN else done[[i]][[kk]]
+  v
+}
+
 # ------------------------------------------------------------------------------- one sample
 
 ref_one_sample <- function(case) {
@@ -4722,7 +4789,7 @@ ref_monte_carlo <- function(case) {
   v
 }
 
-REF <- list(descriptive = ref_descriptive, ttest = ref_ttest, one_sample = ref_one_sample,
+REF <- list(descriptive = ref_descriptive, ttest = ref_ttest, one_sample = ref_one_sample, equivalence = ref_equivalence,
             anova1 = ref_anova1, anova2 = ref_anova2, correlation = ref_correlation,
             linear = ref_linear, contingency = ref_contingency, survival = ref_survival,
             normality = ref_normality, mcnemar = ref_mcnemar, kappa = ref_kappa, fleiss_kappa = ref_fleiss_kappa, icc = ref_icc, ccc = ref_ccc, bland_altman = ref_bland_altman,

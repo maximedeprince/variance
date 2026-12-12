@@ -2,6 +2,7 @@
 //! (contingency tables, McNemar's test, agreement, ROC curves) and of the survival curves.
 
 use super::{Writer, adjustment_phrase, comparisons_sentence, list};
+use variance_core::format::format_general;
 
 impl Writer<'_> {
     // ------------------------------------------------------------------ two groups
@@ -164,6 +165,55 @@ impl Writer<'_> {
             self.tails(
                 &format!("{statistic} is greater than {mu}"),
                 &format!("{statistic} is smaller than {mu}"),
+            ),
+        ]
+    }
+
+    /// Equivalence (two one-sided t tests) or non-inferiority (one-sided t test).
+    pub(super) fn equivalence(&self) -> Vec<String> {
+        let ratio = self.str("scale") == "ratio";
+        let (effect, lower, upper) = if ratio {
+            ("the ratio of the geometric means", "ratio_lower", "ratio_upper")
+        } else {
+            ("the difference between the means", "lower", "upper")
+        };
+        let test = match self.str("design") {
+            "paired" => "paired t tests",
+            "one_sample" => "one-sample t tests",
+            _ if self.str("variances") == "equal" => "unpaired t tests (assuming equal SDs)",
+            _ => "Welch's t tests (not assuming equal SDs)",
+        };
+        let logs = if ratio { " on the logarithms of the values" } else { "" };
+        let reference = if self.str("design") == "one_sample" {
+            format!("the reference value {}", self.number("mu"))
+        } else {
+            "the reference group".into()
+        };
+        let first = match self.str("goal") {
+            "equivalence" => format!(
+                "Equivalence to {reference} was tested with two one-sided tests (TOST; \
+                 Schuirmann, 1987), {test}{logs}, with margins of {} and {} for {effect}.",
+                self.number(lower),
+                self.number(upper)
+            ),
+            goal => {
+                let (better, margin) =
+                    if goal == "higher" { ("higher", lower) } else { ("lower", upper) };
+                format!(
+                    "Non-inferiority to {reference} was tested with one-sided {test}{logs}, with \
+                     a margin of {} for {effect} ({better} values being better).",
+                    self.number(margin)
+                )
+            }
+        };
+        let level =
+            format_general(((1.0 - 2.0 * self.params.f64("alpha", 0.05)) * 1e4).round() / 1e2);
+        vec![
+            first,
+            format!(
+                "Each one-sided test was performed at the level {}, which amounts to comparing the \
+                 {level}% confidence interval with the margins.",
+                self.number("alpha")
             ),
         ]
     }

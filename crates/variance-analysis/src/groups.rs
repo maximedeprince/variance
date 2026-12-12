@@ -1,4 +1,4 @@
-//! Group comparisons: t tests, one-sample tests, one-, two- and three-way ANOVA, analysis of
+//! Group comparisons: t tests, one-sample tests, equivalence tests, one-, two- and three-way ANOVA, analysis of
 //! covariance, multiple t tests, nested designs, contingency tables, agreement between raters and between
 //! methods (Cohen's and Fleiss' kappas, intraclass correlation, Lin's concordance,
 //! Bland-Altman) and ROC curves.
@@ -20,6 +20,7 @@ mod bland_altman;
 mod ccc;
 mod comparisons;
 mod contingency;
+mod equivalence;
 mod fleiss;
 mod icc;
 mod kappa;
@@ -37,6 +38,7 @@ use bland_altman::{bland_params, run_bland_altman};
 use ccc::{ccc_params, run_ccc};
 use comparisons::{mc_params, mc_tab, mc_test, padjust_of};
 use contingency::{contingency_params, mcnemar_params, run_contingency, run_mcnemar};
+use equivalence::{equivalence_params, run_equivalence};
 use fleiss::{fleiss_params, run_fleiss};
 use icc::{icc_params, run_icc};
 use kappa::{kappa_params, run_kappa};
@@ -68,6 +70,16 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
             description: "Compare each column with a hypothetical value.",
             params: one_sample_params,
             run: run_one_sample,
+            graph: GraphHint::None,
+        },
+        AnalysisDef {
+            id: "equivalence",
+            name: "Equivalence and Non-Inferiority Tests",
+            family: Family::GroupComparison,
+            tables: &[TableKind::Column],
+            description: "Show that a group is equivalent or not inferior to a reference, within a margin: independent, paired or crossover data, difference or ratio (TOST).",
+            params: equivalence_params,
+            run: run_equivalence,
             graph: GraphHint::None,
         },
         AnalysisDef {

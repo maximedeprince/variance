@@ -34,6 +34,7 @@ comparaisons multiples…) sont expliquées au chapitre « Principes de statisti
 | Vérifier la normalité | One factor | **Décrire et explorer › Tests de normalité** |
 | Comparer une moyenne ou une médiane à une valeur | One factor | **Comparer des groupes › Tests sur un échantillon** |
 | Comparer deux groupes | One factor | **Comparer des groupes › Comparaisons de deux groupes** |
+| Montrer qu'un groupe est équivalent ou non inférieur à une référence | One factor | **Comparer des groupes › Tests d'équivalence et de non-infériorité** |
 | Comparer trois groupes ou plus | One factor | **Comparer des groupes › ANOVA à un facteur** |
 | Deux ou trois facteurs | Two factors | **Comparer des groupes › ANOVA à deux facteurs**, **Three-Way ANOVA** |
 | Comparer des groupes en tenant compte d'une covariable (valeur initiale, âge) | XY | **Comparer des groupes › Analyse de covariance (ANCOVA)** |
@@ -67,6 +68,7 @@ Baseline Subtraction and Column Arithmetic…) préparent les données ; elles n
 | Un groupe contre une valeur théorique | test t à un échantillon (« One sample t test » ; « One sample t test on logarithms (ratio) ») | « Wilcoxon signed rank test » |
 | Deux groupes indépendants | test t non apparié ; correction de Welch si les SD peuvent différer ; test t sur les logarithmes (rapport des moyennes géométriques) | Mann-Whitney ; Kolmogorov-Smirnov pour comparer des distributions entières |
 | Deux mesures appariées | test t apparié ; test t apparié des rapports (« Lognormal ») | Wilcoxon apparié (matched-pairs signed rank) |
+| Équivalence ou non-infériorité, à une marge près | tests d'équivalence et de non-infériorité (deux groupes, données appariées ou valeur de référence ; différence ou rapport) | pas d'équivalent |
 | Trois groupes ou plus, indépendants | ANOVA à un facteur ; Brown-Forsythe et Welch si les SD diffèrent ; puis comparaisons multiples | Kruskal-Wallis, puis test de Dunn |
 | Trois conditions ou plus, appariées ou répétées | ANOVA à mesures répétées (correction de Geisser-Greenhouse) ; modèle mixte si des valeurs manquent | Friedman, puis test de Dunn |
 | Deux facteurs croisés | ANOVA à deux facteurs (mesures répétées sur un ou deux facteurs, modèle mixte) | pas d'équivalent non paramétrique dans Variance |
@@ -288,9 +290,9 @@ Voir le chapitre « Ajustement de courbes ».
   par construction dues au hasard ; un test n'a pas de sens (Altman, 1985). Décrivez les
   groupes et discutez les déséquilibres importants.
 - **Pour « prouver » l'absence de différence** : un P > 0,05 ne le permet pas. Fixez une
-  marge d'équivalence avant l'étude et faites un test d'équivalence : « Equivalence margin »
-  du test t (deux tests unilatéraux, TOST, chapitre « Comparer des groupes »), ce qui revient à
-  vérifier que l'IC à 90 % de la différence est entièrement compris dans la marge.
+  marge d'équivalence avant l'étude et lancez **Comparer des groupes › Tests d'équivalence et
+  de non-infériorité** (deux tests unilatéraux, TOST, chapitre « Comparer des groupes »), ce qui
+  revient à vérifier que l'IC à 90 % de l'effet est entièrement compris entre les marges.
 - **Quand les observations ne sont pas indépendantes et que le plan n'est pas modélisé**
   (réplicats techniques traités comme des sujets, mesures répétées traitées comme des
   groupes indépendants) : corrigez d'abord la structure de l'analyse.

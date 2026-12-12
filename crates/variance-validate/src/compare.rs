@@ -252,7 +252,7 @@ pub fn floor_unit<'a>(case: &Case, key: &str, recorded: Option<&'a str>) -> Opti
         | "mc_se" | "mc_ci_lo" | "mc_ci_hi" | "trend_slope" | "syx" | "se_intercept" | "adj_se"
         | "discrepancy" => true,
         "ci_lo" | "ci_hi" => {
-            matches!(case.analysis.as_str(), "ttest" | "nested_t" | "nested_anova")
+            matches!(case.analysis.as_str(), "ttest" | "nested_t" | "nested_anova" | "equivalence")
                 || (case.analysis == "one_sample" && !wilcoxon_location)
         }
         _ => false,

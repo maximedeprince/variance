@@ -266,6 +266,7 @@ pub fn extract(case: &Case, book: &ResultBook) -> ExResult<Outcome> {
         "pca" => explore::pca(&mut ex)?,
         "ttest" => groups::ttest(&mut ex)?,
         "one_sample" => groups::one_sample(&mut ex)?,
+        "equivalence" => groups::equivalence(&mut ex)?,
         "anova1" => groups::anova1(&mut ex)?,
         "anova2" => groups::anova2(&mut ex)?,
         "anova3" => groups::anova3(&mut ex)?,

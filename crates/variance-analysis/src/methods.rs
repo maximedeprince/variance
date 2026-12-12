@@ -165,6 +165,7 @@ impl<'a> Writer<'a> {
         match self.def.id {
             "ttest" => self.two_groups(),
             "one_sample" => self.one_sample(),
+            "equivalence" => self.equivalence(),
             "anova1" => self.one_way(),
             "anova2" => self.two_way(),
             "anova3" => self.three_way(),

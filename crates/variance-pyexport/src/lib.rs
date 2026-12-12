@@ -88,6 +88,7 @@ pub const COVERED: &[&str] = &[
     "outliers",
     "ttest",
     "one_sample",
+    "equivalence",
     "anova1",
     "anova2",
     "anova3",

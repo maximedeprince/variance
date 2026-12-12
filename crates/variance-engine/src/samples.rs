@@ -26,6 +26,7 @@ pub fn sample_names(kind: TableKind) -> &'static [&'static str] {
             "Diagnostic biomarker (ROC curve)",
             "Skewed groups with outliers (nonparametric / ROUT)",
             "Three raters measuring the same knee angles (ICC)",
+            "Bioequivalence of two tablets in the same volunteers (equivalence test)",
         ],
         TableKind::Grouped => &[
             "Two-way ANOVA (3 rows × 2 data sets, triplicates)",
@@ -397,8 +398,33 @@ fn sample_column(index: usize, nz: &mut Noise) -> Option<DataTable> {
         5 => column_roc(nz),
         6 => column_skewed_outliers(nz),
         7 => column_knee_angles(),
+        8 => column_bioequivalence(),
         _ => return None,
     })
+}
+
+/// Exposure (area under the concentration curve, ng·h/mL) of the same 14 volunteers to the
+/// reference tablet and to a new one: about 8% lower with the new one, within 0.80 and 1.25.
+fn column_bioequivalence() -> DataTable {
+    const AUC: [[f64; 14]; 2] = [
+        [
+            1790.0, 2420.0, 1530.0, 1810.0, 3130.0, 1720.0, 3230.0, 2850.0, 2260.0, 1880.0, 1920.0,
+            2180.0, 1530.0, 2050.0,
+        ],
+        [
+            1870.0, 2040.0, 1310.0, 1390.0, 3380.0, 1460.0, 2970.0, 2830.0, 2180.0, 2020.0, 1670.0,
+            1970.0, 1220.0, 2100.0,
+        ],
+    ];
+    let mut t = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 2, 14);
+    for r in 0..14 {
+        t.row_titles[r] = format!("Volunteer {}", r + 1);
+    }
+    for (d, (name, values)) in ["Reference tablet", "New tablet"].iter().zip(&AUC).enumerate() {
+        t.datasets[d].title = (*name).into();
+        fill(&mut t, d, 0, values);
+    }
+    t
 }
 
 /// Three raters measure the knee flexion angle (degrees) of the same 15 patients; rater B
@@ -984,6 +1010,6 @@ mod tests {
             }
             assert!(sample(kind, sample_names(kind).len()).is_none());
         }
-        assert_eq!(total, 38);
+        assert_eq!(total, 39);
     }
 }

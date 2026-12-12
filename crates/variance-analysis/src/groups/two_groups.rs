@@ -142,14 +142,14 @@ fn effect_size_rows(
 /// error and degrees of freedom.
 fn tost_rows(tab: &mut ResultTab, diff: f64, se: f64, df: f64, margin: f64, alpha: f64) {
     use variance_stats::dist::{Continuous, StudentT};
+    use variance_stats::ttest::{Margins, margin_tests};
     let valid = margin > 0.0 && se > 0.0 && df > 0.0;
     if !valid {
         return;
     }
-    let dist = StudentT::new(df);
-    let p_low = dist.sf((diff + margin) / se);
-    let p_high = dist.cdf((diff - margin) / se);
-    let half = dist.quantile(1.0 - alpha) * se;
+    let margins = Margins { lower: Some(-margin), upper: Some(margin) };
+    let tests = margin_tests(diff, se, df, margins);
+    let half = StudentT::new(df).quantile(1.0 - alpha) * se;
     tab.header("Equivalence test (TOST)");
     tab.row("Equivalence margins", vec![crate::build::ci2(-margin, margin)]);
     tab.row(
@@ -158,17 +158,14 @@ fn tost_rows(tab: &mut ResultTab, diff: f64, se: f64, df: f64, margin: f64, alph
     );
     tab.row(
         format!("P value (difference > {})", variance_core::format::format_general(-margin)),
-        vec![p(p_low)],
+        vec![p(tests.p_lower)],
     );
     tab.row(
         format!("P value (difference < {})", variance_core::format::format_general(margin)),
-        vec![p(p_high)],
+        vec![p(tests.p_upper)],
     );
-    tab.row("TOST P value (larger of the two)", vec![p(p_low.max(p_high))]);
-    tab.row(
-        format!("Equivalent (both P < {alpha})?"),
-        vec![crate::build::yes_no(p_low.max(p_high) < alpha)],
-    );
+    tab.row("TOST P value (larger of the two)", vec![p(tests.p)]);
+    tab.row(format!("Equivalent (both P < {alpha})?"), vec![crate::build::yes_no(tests.p < alpha)]);
 }
 
 /// Runs the analysis *Two-Group Comparisons*.

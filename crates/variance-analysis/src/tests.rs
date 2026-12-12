@@ -197,6 +197,11 @@ fn every_analysis_runs_on_sample_data() {
         if def.id == "multiple_logistic" {
             params.set("y", ParamValue::Number(1.0));
         }
+        if def.id == "equivalence" {
+            // The margins have no default: they must be chosen.
+            params.set_f64("lower", -5.0);
+            params.set_f64("upper", 5.0);
+        }
         if def.id == "pstack" || def.id == "monte_carlo" {
             continue; // need P values / a project with a simulation: tested separately
         }
@@ -1807,4 +1812,87 @@ fn ancova_refuses_tables_without_two_groups_or_a_covariate() {
     assert!(error(&t).contains("at least two points"));
     t.set_number(GridCol::Y(1, 0), 1, 5.0);
     assert!(error(&t).contains("does not vary"));
+}
+
+/// Two formulations measured on the same subjects (area under the curve), and a third group.
+fn formulations() -> DataTable {
+    let mut t = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 0, 8);
+    let data = [
+        ("Reference", [102.0, 87.5, 95.1, 110.3, 78.9, 99.0, 121.4, 90.2]),
+        ("Test", [98.7, 91.0, 93.8, 104.9, 80.1, 101.2, 115.0, 88.6]),
+        ("Other", [120.1, 131.5, 98.4, 140.2, 109.9, 125.0, 133.3, 111.7]),
+    ];
+    for (d, (title, values)) in data.iter().enumerate() {
+        t.push_dataset(title);
+        for (r, v) in values.iter().enumerate() {
+            t.set_number(GridCol::Y(d, 0), r, *v);
+        }
+    }
+    t
+}
+
+#[test]
+fn equivalence_matches_one_sided_t_tests() {
+    let mut params = ParamSet::new();
+    params.set_f64("lower", -10.0);
+    params.set_f64("upper", 12.0);
+    let book = run_id("equivalence", &formulations(), params.clone());
+    let near = |v: f64, e: f64| assert!((v - e).abs() <= 1e-11 * e.abs(), "{v} vs {e}");
+    // R: t.test(group, reference, mu = -10, alternative = "greater"), then mu = 12, "less".
+    near(value(&book, 0, "t against the lower margin", 0), 1.417_056_671_040_52);
+    near(value(&book, 0, "P value against the lower margin", 0), 0.089_678_865_603_599_4);
+    near(value(&book, 0, "t against the upper margin", 0), -2.202_710_732_488_24);
+    near(value(&book, 0, "P value against the upper margin", 0), 0.022_867_726_121_168_4);
+    near(value(&book, 0, "P value of the test (larger of the two)", 1), 0.938_035_800_025_929);
+    let interval = |book: &ResultBook, row: &str| match book.tabs[0].find(row).unwrap().cells[0] {
+        ResultValue::Interval(a, b) => (a, b),
+        ref other => panic!("{row}: {other:?}"),
+    };
+    let (lo, hi) = interval(&book, "90% CI");
+    near(lo, -12.128_465_860_718);
+    near(hi, 9.353_465_860_718_01);
+    assert_eq!(
+        book.tabs[0].find("Equivalent at α = 0.05").unwrap().cells[1],
+        ResultValue::YesNo(false)
+    );
+    // Paired data, ratio of the geometric means within 0.80 and 1.25.
+    params.set_str("design", "paired");
+    params.set_str("scale", "ratio");
+    let book = run_id("equivalence", &formulations(), params.clone());
+    near(value(&book, 0, "Ratio (group / reference)", 0), 0.988_490_439_534_378);
+    near(value(&book, 0, "t against the lower margin", 0), 17.461_089_179_766_5);
+    near(value(&book, 0, "t against the upper margin", 0), -19.371_923_250_186_8);
+    near(value(&book, 0, "P value against the lower margin", 0), 2.486_386_474_112_99e-7);
+    let (lo, hi) = interval(&book, "90% CI");
+    near(lo, 0.966_057_459_146_922);
+    near(hi, 1.011_444_339_877_78);
+    assert_eq!(
+        book.tabs[0].find("Equivalent at α = 0.05").unwrap().cells[0],
+        ResultValue::YesNo(true)
+    );
+    assert!(book.outputs.iter().any(|o| o.name == "Forest plot: ratio to the reference (90% CI)"));
+    // Each group against a value, lower values being better, at α = 0.025.
+    params.set_str("design", "one_sample");
+    params.set_str("scale", "difference");
+    params.set_str("goal", "lower");
+    params.set_f64("mu", 100.0);
+    params.set_f64("upper", 12.0);
+    params.set_f64("alpha", 0.025);
+    let book = run_id("equivalence", &formulations(), params);
+    near(value(&book, 0, "t against the margin", 1), -4.036_686_556_268_02);
+    near(value(&book, 0, "P value of the test", 1), 0.002_476_811_649_247_48);
+    assert!(book.tabs[0].find("95% CI").is_some());
+}
+
+#[test]
+fn equivalence_refuses_what_it_cannot_test() {
+    let t = formulations();
+    let def = find("equivalence").unwrap();
+    let message = |params: &ParamSet| {
+        run(def, &t, &[], params, &Project::new(), "Data 1", None).unwrap_err().to_string()
+    };
+    let mut params = ParamSet::new();
+    assert!(message(&params).contains("enter the equivalence margins"));
+    params.set_str("goal", "higher");
+    assert!(message(&params).contains("enter the non-inferiority margin"));
 }

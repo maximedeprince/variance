@@ -119,6 +119,7 @@ pub const COVERED: &[&str] = &[
     "pstack",
     "ttest",
     "one_sample",
+    "equivalence",
     "anova1",
     "anova2",
     "anova3",

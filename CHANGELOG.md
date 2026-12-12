@@ -36,6 +36,12 @@ All notable changes to Variance are listed here. The format follows
   intervals, multiple comparisons (all pairs or against a control), compact letter display and
   parallel lines on the graph, with **Copy Methods**, **Narrative results**, **Check in R…**,
   **Check in Python…** and a built-in sample.
+- **Equivalence and Non-Inferiority Tests** (`equivalence`): each group against a reference group
+  (independent, paired or crossover data) or a reference value, on the difference of the means or
+  the ratio of the geometric means, with two margins (TOST) or one, the matching 100(1 − 2α)%
+  confidence interval and the usual two-tailed test beside it, with **Copy Methods**,
+  **Narrative results**, **Check in R…**, **Check in Python…** and a built-in bioequivalence
+  sample.
 - **Negative binomial regression** for overdispersed counts, a new type of **Multiple Linear
   Regression**: rate ratios, dispersion θ with its standard error, likelihood ratio test of
   overdispersion against Poisson, comparison of nested models, **Copy Methods**, **Check in R…**

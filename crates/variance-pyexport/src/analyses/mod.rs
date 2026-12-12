@@ -16,6 +16,7 @@ mod cox;
 mod curves;
 mod describe;
 mod diagnostic;
+mod equivalence;
 mod explore;
 mod explore_more;
 mod groups;
@@ -104,6 +105,7 @@ pub(crate) fn dispatch(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
         "normality" => describe::export_normality(ctx),
         "ttest" => groups::export_ttest(ctx),
         "one_sample" => groups::export_one_sample(ctx),
+        "equivalence" => equivalence::export_equivalence(ctx),
         "multiple_t" => groups::export_multiple_t(ctx),
         "anova1" => anova::export_anova1(ctx),
         "anova2" => anova::export_anova2(ctx),

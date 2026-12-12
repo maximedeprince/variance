@@ -33,6 +33,7 @@ multiple comparisons…) are explained in the chapter "Principles of statistics"
 | Check normality | One factor | **Describe and Explore › Normality Tests** |
 | Compare a mean or median with a value | One factor | **Compare Groups › One-Sample Tests** |
 | Compare two groups | One factor | **Compare Groups › Two-Group Comparisons** |
+| Show that a group is equivalent or not inferior to a reference | One factor | **Compare Groups › Equivalence and Non-Inferiority Tests** |
 | Compare three or more groups | One factor | **Compare Groups › One-Way ANOVA** |
 | Two or three factors | Two factors | **Compare Groups › Two-Way ANOVA**, **Three-Way ANOVA** |
 | Compare groups while allowing for a covariate (baseline, age) | XY | **Compare Groups › Analysis of Covariance (ANCOVA)** |
@@ -66,6 +67,7 @@ Baseline Subtraction and Column Arithmetic…) prepare the data; they do not tes
 | One group against a theoretical value | one-sample t test ("One sample t test"; "One sample t test on logarithms (ratio)") | "Wilcoxon signed rank test" |
 | Two independent groups | unpaired t test; Welch's correction if the SDs may differ; t test on logarithms (ratio of geometric means) | Mann-Whitney; Kolmogorov-Smirnov to compare whole distributions |
 | Two paired measurements | paired t test; ratio paired t test ("Lognormal") | Wilcoxon signed-rank test (paired) |
+| Equivalence or non-inferiority within a margin | equivalence and non-inferiority tests (two groups, paired data or a reference value; difference or ratio) | no equivalent |
 | Three or more independent groups | one-way ANOVA; Brown-Forsythe and Welch if the SDs differ; then multiple comparisons | Kruskal-Wallis, then Dunn's test |
 | Three or more paired or repeated conditions | repeated-measures ANOVA (Geisser-Greenhouse correction); mixed model if values are missing | Friedman, then Dunn's test |
 | Two crossed factors | two-way ANOVA (repeated measures on one or both factors, mixed model) | no nonparametric equivalent in Variance |
@@ -277,9 +279,9 @@ See the chapter "Curve fitting".
   differences are due to chance; a test makes no sense (Altman, 1985). Describe the groups
   and discuss important imbalances.
 - **To "prove" the absence of a difference**: a P > 0.05 does not allow it. Set an
-  equivalence margin before the study and run an equivalence test: the "Equivalence margin"
-  of the t test (two one-sided tests, TOST, chapter "Comparing groups"), which amounts to
-  checking that the 90% CI of the difference lies entirely within the margin.
+  equivalence margin before the study and run **Compare Groups › Equivalence and
+  Non-Inferiority Tests** (two one-sided tests, TOST, chapter "Comparing groups"), which amounts
+  to checking that the 90% CI of the effect lies entirely between the margins.
 - **When the observations are not independent and the design is not modeled** (technical
   replicates treated as subjects, repeated measures treated as independent groups): fix the
   structure of the analysis first.

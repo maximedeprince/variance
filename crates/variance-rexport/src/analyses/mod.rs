@@ -14,6 +14,7 @@ mod curves;
 mod deming;
 mod descriptive;
 mod diagnostic;
+mod equivalence;
 mod explore_more;
 mod linear;
 mod logistic;
@@ -171,6 +172,7 @@ pub fn export(analysis: &str, ctx: &Ctx<'_>) -> Result<Export, RExportError> {
         "pstack" => explore_more::export_pstack(ctx),
         "ttest" => ttest::export(ctx),
         "one_sample" => one_sample::export(ctx),
+        "equivalence" => equivalence::export(ctx),
         "anova1" => anova1::export(ctx),
         "anova2" => anova2::export(ctx),
         "anova3" => anova3::export(ctx),
