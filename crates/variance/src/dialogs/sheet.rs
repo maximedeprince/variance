@@ -68,6 +68,14 @@ pub(super) fn about(ctx: &egui::Context) -> bool {
         ui.label(
             tr("It includes open-source components whose licenses are listed in THIRD-PARTY-LICENSES.html, distributed with the program."),
         );
+        // In the browser, the list is published next to the application.
+        if cfg!(target_arch = "wasm32") {
+            let label = tr("Open the list of licenses");
+            ui.add(
+                egui::Hyperlink::from_label_and_url(label.as_ref(), "THIRD-PARTY-LICENSES.html")
+                    .open_in_new_tab(true),
+            );
+        }
     });
     open
 }

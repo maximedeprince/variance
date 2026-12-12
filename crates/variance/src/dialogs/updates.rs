@@ -9,8 +9,8 @@ use variance_engine::system::{ReleaseInfo, check_latest_github_release, is_newer
 
 /// GitHub repository checked when the user explicitly selects **Help › Check for Updates…**.
 const REPO: &str = "maximedeprince/variance";
-/// Fallback web URL opened if the user clicks "Releases page" while offline or rate-limited.
-const RELEASES_URL: &str = "https://github.com/maximedeprince/variance/releases";
+/// Page of every release, which also works while offline checks fail or are rate-limited.
+pub(super) const RELEASES_URL: &str = "https://github.com/maximedeprince/variance/releases";
 
 /// Current status of the opt-in update check.
 enum CheckStatus {

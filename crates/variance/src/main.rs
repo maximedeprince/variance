@@ -1,7 +1,8 @@
-//! Variance desktop application.
+//! Variance desktop application, also built for the browser (`target_arch = "wasm32"`).
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod app;
+#[cfg(not(target_arch = "wasm32"))]
 mod audio;
 mod commands;
 mod dialogs;
@@ -19,12 +20,17 @@ mod ribbon;
 mod theme;
 mod thumbs;
 mod views;
+#[cfg(target_arch = "wasm32")]
+mod web;
+
+#[cfg(target_arch = "wasm32")]
+use web::audio;
 
 use eframe::egui;
 
 /// Command-line options: an optional project file, and the options of a screenshot of the
 /// window (documentation and visual checks): `--screenshot out.png [--theme light|dark]
-/// [--demo] [--sheet "Name"] [--size 1360x860] [--zoom 1.5] [--dialog guide:en:17]`.
+/// [--lang en|fr] [--demo] [--sheet "Name"] [--size 1360x860] [--zoom 1.5] [--dialog guide:en:17]`.
 #[derive(Default)]
 struct Options {
     /// Optional project file passed as a positional argument.
@@ -33,6 +39,8 @@ struct Options {
     screenshot: Option<std::path::PathBuf>,
     /// Theme override (`light`, `dark`, or `system`).
     theme: Option<variance_engine::core::prefs::Theme>,
+    /// Interface language override (`en` or `fr`).
+    language: Option<variance_engine::core::prefs::Language>,
     /// Whether to load the built-in demonstration project at startup.
     demo: bool,
     /// Sheet to select at startup (`"Name"` or `"Kind:Name"`).
@@ -48,11 +56,10 @@ struct Options {
     inspector: bool,
 }
 
-/// Parses command-line arguments into [`Options`].
-fn options() -> Options {
-    use variance_engine::core::prefs::Theme;
+/// Parses command-line arguments (without the program name) into [`Options`].
+fn options(mut args: impl Iterator<Item = String>) -> Options {
+    use variance_engine::core::prefs::{Language, Theme};
     let mut o = Options::default();
-    let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         match a.as_str() {
             "--screenshot" => o.screenshot = args.next().map(Into::into),
@@ -61,6 +68,13 @@ fn options() -> Options {
                     "light" => Some(Theme::Light),
                     "dark" => Some(Theme::Dark),
                     "system" => Some(Theme::System),
+                    _ => None,
+                });
+            }
+            "--lang" => {
+                o.language = args.next().and_then(|l| match l.as_str() {
+                    "en" => Some(Language::English),
+                    "fr" => Some(Language::French),
                     _ => None,
                 });
             }
@@ -83,6 +97,20 @@ fn options() -> Options {
         }
     }
     o
+}
+
+/// The saved preferences, with the theme and the language asked for at startup.
+fn startup_preferences(opts: &Options) -> variance_engine::core::prefs::Preferences {
+    use variance_engine::core::prefs::Language;
+    let mut prefs = prefs_store::load();
+    if let Some(theme) = opts.theme {
+        prefs.theme = theme;
+    }
+    if let Some(language) = opts.language {
+        prefs.language = language;
+        prefs.guide_english = language == Language::English;
+    }
+    prefs
 }
 
 /// Applies `--demo`, `--sheet`, `--dialog`, and `--screenshot` flags after creating [`app::App`].
@@ -235,13 +263,17 @@ fn apply_startup_dialog(ctx: &egui::Context, app: &mut app::App, dialog: &str) {
     }
 }
 
+/// Starts the application in the web page (see [`web::start`]).
+#[cfg(target_arch = "wasm32")]
+fn main() {
+    web::start();
+}
+
 /// Launches the desktop application window.
+#[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result {
-    let opts = options();
-    let mut prefs = prefs_store::load();
-    if let Some(t) = opts.theme {
-        prefs.theme = t;
-    }
+    let opts = options(std::env::args().skip(1));
+    let prefs = startup_preferences(&opts);
     // Screenshots open the file at once, so that --sheet and --dialog apply to it.
     let file_arg = if opts.screenshot.is_some() { None } else { opts.file.clone() };
     let options = eframe::NativeOptions {

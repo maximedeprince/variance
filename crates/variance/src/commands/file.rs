@@ -1,5 +1,8 @@
 //! File, project lifecycle, import/export, printing, Office, mail, and script commands.
 
+#[cfg(target_arch = "wasm32")]
+use crate::web::rfd;
+
 use super::Cmd;
 use crate::app::App;
 use crate::dialogs::{
@@ -616,7 +619,7 @@ impl App {
                     .add_filter("Variance script", &["vrs", "txt"])
                     .pick_file()
                 {
-                    match std::fs::read_to_string(&p) {
+                    match variance_engine::io::fs::read_to_string(&p) {
                         Ok(src) => {
                             self.ui.dialog =
                                 Dialog::Script(Box::new(ScriptState::with_source(src, Some(p))));

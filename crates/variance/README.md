@@ -19,6 +19,7 @@ Native desktop application for Variance built with `egui` and `eframe` on top of
 | `objects`, `paint`, `thumbs` | Multi-object selection/alignment/grouping, `DisplayList` painter onto `egui`, and graph-type preview tiles |
 | `guide` | Built-in bilingual (French/English) User Guide and Statistics Tutorial reader compiled from `docs/guide/` (`markdown`, `blocks`, `pages`) |
 | `theme`, `icons`, `audio`, `prefs_store` | Light/dark themes and fonts, 16×16 procedural vector icons, WAV voice-memo recorder (`AudioError`), and local preferences/backup persistence |
+| `web` | Browser version (WebAssembly): startup on the page, files opened through the browser and saved as downloads, stand-ins for the system dialogs, clipboard, and microphone. The page itself and its build script are in `web/` |
 | `ui_tests` | Headless UI test suite driving views, dialogs, menus, and mouse/keyboard interactions via `eframe::Frame::_new_kittest` |
 
 ## Design choices
@@ -37,6 +38,7 @@ Native desktop application for Variance built with `egui` and `eframe` on top of
 ```bash
 cargo run --release -p variance
 cargo test -p variance
+sh crates/variance/web/build.sh   # browser version, in target/web
 ```
 
 Headless screenshot capture (used for visual checks and documentation figures):

@@ -490,6 +490,18 @@ impl App {
 
     /// Executes a command by routing it through domain handlers.
     pub fn exec(&mut self, ctx: &egui::Context, cmd: Cmd) {
+        #[cfg(target_arch = "wasm32")]
+        let again = {
+            crate::web::files::command_begins();
+            cmd.clone()
+        };
+        self.route(ctx, cmd);
+        #[cfg(target_arch = "wasm32")]
+        crate::web::files::command_ends(again);
+    }
+
+    /// Hands a command over to the domain handlers, until one takes it.
+    fn route(&mut self, ctx: &egui::Context, cmd: Cmd) {
         let Some(cmd) = self.exec_file(ctx, cmd) else { return };
         let Some(cmd) = self.exec_edit(ctx, cmd) else { return };
         let Some(cmd) = self.exec_view(ctx, cmd) else { return };

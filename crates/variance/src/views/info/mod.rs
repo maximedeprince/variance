@@ -8,6 +8,9 @@
 //!   a white page. The toolbar, the context menu and Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+= and
 //!   Ctrl+Shift+= format the selection; Ctrl+click opens a web link.
 
+#[cfg(target_arch = "wasm32")]
+use crate::web::arboard;
+
 mod dialogs;
 mod notes;
 
