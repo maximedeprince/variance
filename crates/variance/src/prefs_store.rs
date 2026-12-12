@@ -10,6 +10,11 @@ pub fn config_dir() -> PathBuf {
     if cfg!(test) {
         return std::env::temp_dir().join("variance-tests");
     }
+    // The browser has no folders: reading and writing there fail quietly, and the preferences
+    // are the defaults.
+    if cfg!(target_arch = "wasm32") {
+        return PathBuf::from("Variance");
+    }
     #[cfg(target_os = "macos")]
     {
         if let Some(home) = std::env::var_os("HOME").map(PathBuf::from) {
@@ -98,9 +103,8 @@ pub fn log(line: &str) {
     if std::fs::create_dir_all(&dir).is_err() {
         return;
     }
-    let secs = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs());
+    let secs =
+        web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
     if let Ok(mut f) =
         std::fs::OpenOptions::new().create(true).append(true).open(dir.join("variance.log"))
     {

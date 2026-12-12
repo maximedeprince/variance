@@ -1,6 +1,7 @@
 # Configuration of cargo-about (https://github.com/EmbarkStudios/cargo-about), run by the
 # "Release builds" workflow (.github/workflows/release.yml): it writes the license texts of
 # every crate compiled into the executables to THIRD-PARTY-LICENSES.html, shipped with them.
+# pages.yml does the same for the version for the browser (--target wasm32-unknown-unknown).
 # To run it locally:
 #
 #   cargo install --locked cargo-about --features cli

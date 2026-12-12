@@ -237,10 +237,15 @@ pub(super) fn export_office(
         ui.add_space(4.0);
         ui.horizontal(|ui| {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if crate::theme::primary_button(ui, "Create & Open").clicked() {
-                    close = run_office_export(app, st, false);
-                }
-                if crate::theme::secondary_button(ui, "Save As…").clicked() {
+                // Opening the document takes Word or PowerPoint, out of reach of a web page.
+                if super::RUNS_PROGRAMS {
+                    if crate::theme::primary_button(ui, "Create & Open").clicked() {
+                        close = run_office_export(app, st, false);
+                    }
+                    if crate::theme::secondary_button(ui, "Save As…").clicked() {
+                        close = run_office_export(app, st, true);
+                    }
+                } else if crate::theme::primary_button(ui, "Save As…").clicked() {
                     close = run_office_export(app, st, true);
                 }
                 if crate::theme::secondary_button(ui, "Cancel").clicked() {

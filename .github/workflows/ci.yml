@@ -40,7 +40,7 @@ concurrency:
 env:
   # The compiler the project is developed and checked with. rust-toolchain.toml asks for
   # "stable"; the workflows pin the version so that a new compiler cannot fail a build by
-  # itself. To move to a newer Rust, change it here, in release.yml and in validation.yml.
+  # itself. To move to a newer Rust, change it in every workflow that has this variable.
   RUSTUP_TOOLCHAIN: "1.92.0"
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: "0"
@@ -63,6 +63,28 @@ jobs:
           components: rustfmt
       - name: cargo fmt --check
         run: cargo fmt --all --check
+
+  web:
+    name: Lints (browser version)
+    # Compiles the application for WebAssembly; pages.yml builds and publishes it.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master, 2026-11-15
+        with:
+          toolchain: ${{ env.RUSTUP_TOOLCHAIN }}
+          components: clippy
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Clippy
+        run: cargo clippy -p variance --target wasm32-unknown-unknown --locked -- -D warnings
 
   test:
     name: Lints and tests (Windows)

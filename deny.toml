@@ -5,9 +5,9 @@
 #   cargo deny check
 
 [graph]
-# The systems Variance is built for: crates used only elsewhere (macOS, Android,
-# WebAssembly…) are left out of every check.
-targets = ["x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu"]
+# The systems Variance is built for, and the browser: crates used only elsewhere (macOS,
+# Android…) are left out of every check.
+targets = ["x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu", "wasm32-unknown-unknown"]
 all-features = true
 
 [advisories]

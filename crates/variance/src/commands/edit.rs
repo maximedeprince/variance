@@ -1,5 +1,8 @@
 //! Undo/redo, clipboard, table row/column edits, and sheet management commands.
 
+#[cfg(target_arch = "wasm32")]
+use crate::web::arboard;
+
 use super::Cmd;
 use crate::app::App;
 use crate::dialogs::{self, Dialog, FindState};

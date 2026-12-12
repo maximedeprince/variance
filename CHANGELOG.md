@@ -8,6 +8,11 @@ All notable changes to Variance are listed here. The format follows
 
 ### Added
 
+- Variance runs in the browser, with nothing to install: <https://variance-stats.org/app/?demo>.
+  Files are opened from the computer or dropped on the page, saved as downloads, and never sent
+  anywhere. Running the checks in R or Python, automatic backups and printing stay in the
+  desktop version.
+- `--lang en|fr` option at startup (`?lang=fr` in the browser).
 - Five **agreement and reliability** analyses (bringing the registry from 49 to 54), each complete
   with **Copy Methods**, plain-language **Narrative results**, **Check in R…**, **Check in
   Python…**, differential R validation (frozen golden cases) and bilingual EN/FR guide sections:
@@ -51,6 +56,11 @@ All notable changes to Variance are listed here. The format follows
   show a warning that the fit did not converge.
 - **Check in R…** and **Check in Python…** of multiple regressions no longer report a difference
   when R² is 0 up to rounding.
+
+### Security
+
+- Updated `serde_json` to 1.0.157 (RUSTSEC-2026-0649, 0650 and 0659). Variance does not use the
+  features these advisories are about.
 
 ## [0.3.0] - 2026-12-05
 
@@ -128,6 +138,7 @@ All notable changes to Variance are listed here. The format follows
 
 First public release.
 
+[Unreleased]: https://github.com/maximedeprince/variance/compare/v0.3.0...HEAD
 [0.3.0]: https://github.com/maximedeprince/variance/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/maximedeprince/variance/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/maximedeprince/variance/compare/v0.1.0...v0.1.1

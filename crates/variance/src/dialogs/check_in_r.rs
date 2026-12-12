@@ -2,7 +2,7 @@
 //! in the background, open the generated script in `RStudio` / R, or save the script and CSV
 //! data for publication supplementary materials.
 
-use super::window;
+use super::{RUNS_PROGRAMS, check_in_browser_notice, window};
 use crate::app::{App, clipboard_newlines, decimal_text};
 use crate::i18n::tr;
 use eframe::egui;
@@ -192,7 +192,16 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App, st: &mut CheckInRState) -
             ui.add_space(6.0);
             action_bar(ctx, ui, app, st);
             script_language(ui, app, st);
-            if st.rscript.is_none() {
+            if !RUNS_PROGRAMS {
+                ui.add_space(6.0);
+                check_in_browser_notice(
+                    ui,
+                    "In the browser, save the script and its data, then run them in R yourself. \
+                     The desktop version of Variance does it for you: if R is installed, it runs \
+                     the script in the background, without opening R, and shows the comparison in \
+                     this window.",
+                );
+            } else if st.rscript.is_none() {
                 ui.add_space(6.0);
                 missing_r_banner(ui);
             }
@@ -239,6 +248,9 @@ fn header_bar(ui: &mut egui::Ui, st: &CheckInRState) {
                 );
             }
         });
+        if !RUNS_PROGRAMS {
+            return;
+        }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let (label, color, tip) = match &st.rscript {
                 Some(path) => (
@@ -266,6 +278,12 @@ fn header_bar(ui: &mut egui::Ui, st: &CheckInRState) {
 
 /// Row of the three verification workflows: run directly in R, open in R / `RStudio`, or save files.
 fn action_bar(ctx: &egui::Context, ui: &mut egui::Ui, app: &mut App, st: &mut CheckInRState) {
+    if !RUNS_PROGRAMS {
+        if crate::theme::primary_button(ui, "Save script & data…").clicked() {
+            save_script_and_data(app, st);
+        }
+        return;
+    }
     let running = matches!(st.phase, RunPhase::Running(_));
     let has_r = st.rscript.is_some();
     let run_label = if running {
@@ -415,10 +433,12 @@ fn content_area(ctx: &egui::Context, ui: &mut egui::Ui, app: &App, st: &mut Chec
             let p = crate::theme::ui_palette(ui);
             ui.horizontal(|ui| {
                 ui.label(
-                    egui::RichText::new(tr(
+                    egui::RichText::new(tr(if RUNS_PROGRAMS {
                         "Preview of the R verification script (click \"Run in R now\" to compare \
-                         every value automatically):",
-                    ))
+                         every value automatically):"
+                    } else {
+                        "Preview of the R verification script:"
+                    }))
                     .size(12.0)
                     .color(p.text_weak),
                 );

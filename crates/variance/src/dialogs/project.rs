@@ -1,6 +1,9 @@
 //! Project-level dialogs: Export, Print, Preferences, Script editor, Links, Attachments and
 //! Voice Memos, and Unsaved Work Recovery.
 
+#[cfg(target_arch = "wasm32")]
+use crate::web::rfd;
+
 use super::window;
 use crate::app::App;
 use crate::i18n::tr;
@@ -329,7 +332,8 @@ pub(super) fn print(ctx: &egui::Context, app: &mut App, st: &mut PrintState) -> 
                         .set_file_name(format!("{name}.pdf"))
                         .save_file()
                     {
-                        match std::fs::write(&path, app.session.document_pdf(&ids)) {
+                        match variance_engine::io::fs::write(&path, app.session.document_pdf(&ids))
+                        {
                             Ok(()) => app
                                 .status(crate::i18n::tr_args("PDF saved: {}", &[&path.display()])),
                             Err(e) => app.status(e.to_string()),
@@ -673,7 +677,7 @@ fn script_toolbar(ui: &mut egui::Ui, app: &mut App, st: &mut ScriptState) {
                         .as_ref()
                         .and_then(|p| p.parent().map(std::path::Path::to_path_buf))
                 })
-                .unwrap_or_else(std::env::temp_dir);
+                .unwrap_or_else(variance_engine::system::script_folder);
             match run_script(&mut app.session, &st.source, &folder) {
                 Ok(r) => {
                     st.log = r.log;
@@ -682,12 +686,12 @@ fn script_toolbar(ui: &mut egui::Ui, app: &mut App, st: &mut ScriptState) {
                 Err(e) => st.log.push(crate::i18n::tr_args("Error: {}", &[&e])),
             }
         }
-        if ui.button(tr("Open…")).clicked()
+        if (ui.button(tr("Open…")).clicked() || crate::app::file_arrived())
             && let Some(p) = crate::app::file_dialog(&app.session.prefs.script_folder)
                 .add_filter("Variance script", &["vrs", "txt"])
                 .pick_file()
         {
-            st.source = std::fs::read_to_string(&p).unwrap_or_default();
+            st.source = variance_engine::io::fs::read_to_string(&p).unwrap_or_default();
             st.path = Some(p);
         }
         if ui.button(tr("Save…")).clicked()
@@ -696,7 +700,7 @@ fn script_toolbar(ui: &mut egui::Ui, app: &mut App, st: &mut ScriptState) {
                 .set_file_name("script.vrs")
                 .save_file()
         {
-            let _ = std::fs::write(&p, &st.source);
+            let _ = variance_engine::io::fs::write(&p, &st.source);
             st.path = Some(p);
         }
         // The script loaded from the project is updated; "Store as New" adds another one.
@@ -802,12 +806,13 @@ pub(super) fn links(ctx: &egui::Context, app: &mut App) -> bool {
         ui.separator();
         ui.horizontal(|ui| {
             let table = app.current().filter(|(_, k)| *k == SheetKind::Data).map(|(i, _)| i);
-            if ui
+            let clicked = ui
                 .add_enabled(
                     table.is_some(),
                     egui::Button::new(tr("Import and link a file into the current table…")),
                 )
-                .clicked()
+                .clicked();
+            if (clicked || crate::app::file_arrived())
                 && let (Some(t), Some(p)) = (
                     table,
                     crate::app::file_dialog(&app.session.prefs.project_folder)
@@ -839,7 +844,8 @@ pub(super) fn attachments(ctx: &egui::Context, app: &mut App) -> bool {
         ui.separator();
         voice_memo_controls(ui, ctx, app, sheet);
         ui.horizontal(|ui| {
-            if ui.button(tr("Attach a file (voice memo, document…)")).clicked()
+            let clicked = ui.button(tr("Attach a file (voice memo, document…)")).clicked();
+            if (clicked || crate::app::file_arrived())
                 && let Some(p) = crate::app::file_dialog(&app.session.prefs.project_folder)
                     .add_filter("Audio", &["wav", "mp3", "m4a", "ogg", "flac"])
                     .add_filter("All files", &["*"])

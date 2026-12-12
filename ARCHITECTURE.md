@@ -200,7 +200,7 @@ Immediate-mode `egui`/`eframe` desktop application organized by domain under `cr
 
 | Module / folder | Role |
 |---|---|
-| `main.rs`, `app.rs` | Startup flags (`--demo`, `--sheet`, `--dialog`, `--screenshot`), `App` / `UiState`, frame loop, keyboard shortcuts (with macOS `⌘`/`⇧`/`⌥` adaptation), autosave, external link refresh |
+| `main.rs`, `app.rs` | Startup flags (`--demo`, `--sheet`, `--dialog`, `--lang`, `--theme`, `--screenshot`), `App` / `UiState`, frame loop, keyboard shortcuts (with macOS `⌘`/`⇧`/`⌥` adaptation), autosave, external link refresh |
 | `commands/` | `Cmd` enum and six domain dispatchers (`file`, `edit`, `view`, `insert`, `analysis`, `format`) |
 | `menus.rs`, `ribbon/` | Ten top-level menus and grouped ribbon toolbar (`project`, `annotate`) |
 | `navigator.rs` | Left project tree (section and linked-family views, search, Ctrl+click multi-selection) |
@@ -212,10 +212,28 @@ Immediate-mode `egui`/`eframe` desktop application organized by domain under `cr
 | `objects.rs`, `paint.rs`, `thumbs.rs` | Multi-object selection/alignment/grouping, `DisplayList` painter, graph-type preview tiles |
 | `guide/` | Built-in bilingual (FR/EN) User Guide & Statistics Tutorial compiled from `docs/guide/` |
 | `theme.rs`, `icons/`, `audio.rs`, `prefs_store.rs` | Light/dark themes, 16×16 procedural vector icons, WAV voice memo recorder (`AudioError`), preferences persistence |
+| `web/` (and `crates/variance/web/`) | Browser version: startup on the page's canvas, stand-ins for the file dialogs, clipboard, and microphone; loading page and build script |
 | `ui_tests.rs` | Headless UI tests (`eframe::Frame::_new_kittest`) including mouse/keyboard scenarios (`Driver`) |
 
 Widgets never mutate complex project state directly: menus, ribbon tools, shortcuts, context menus,
 and UI tests all enqueue `Cmd` variants processed at the end of the frame.
+
+### The version for the browser
+
+The same crates compile for `wasm32-unknown-unknown` (`crates/variance/web/build.sh`, profile `web`).
+Three seams keep the rest of the code unaware of it:
+
+- **Files** go through `variance_io::fs`: `std::fs` on the desktop, files kept in memory in the
+  browser. What is written under a bare name is handed to the user as a download at the end of the
+  frame (`web/files.rs`).
+- **System dialogs and the clipboard** (`rfd`, `arboard`) have stand-ins of the same name in `web/`.
+  A page cannot wait for an answer: `pick_file()` opens the chooser of the browser and returns
+  `None`, and the command that asked runs again once the file has been read.
+- **Programs** (R, Python, Office, the printer) are out of reach: `system.rs` reports it, and the
+  dialogs offer to save the file instead (`dialogs::RUNS_PROGRAMS`).
+
+The query of the address takes the startup flags: `?demo&sheet=Layout&theme=dark&lang=fr`. The
+website publishes the result under `app/` (`site/build.py --app target/web`).
 
 ## 9. Validation against R (`variance-validate`)
 

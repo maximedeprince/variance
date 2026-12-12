@@ -283,7 +283,7 @@ impl ScriptHost for Host<'_> {
     fn export_table(&mut self, file: &Path, all: bool) -> HostResult<()> {
         if all {
             let xml = variance_io::xml::export_xml(&self.s.project, None);
-            return std::fs::write(file, xml).map_err(host_err);
+            return variance_io::fs::write(file, xml).map_err(host_err);
         }
         let id = self.current()?;
         self.s.export_table(id, file).map_err(host_err)
@@ -428,7 +428,7 @@ impl ScriptHost for Host<'_> {
     }
 
     fn write_file(&mut self, file: &Path, content: &str) -> HostResult<()> {
-        std::fs::write(file, content)
+        variance_io::fs::write(file, content)
             .map_err(|e| HostError::new(format!("{}: {e}", file.display())))
     }
 

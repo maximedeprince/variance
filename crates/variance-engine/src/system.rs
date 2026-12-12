@@ -39,6 +39,7 @@ fn powershell(script: &str) -> std::io::Result<()> {
 }
 
 /// Spawns `program` with detached standard streams and returns immediately.
+#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
 fn spawn(program: &str, args: &[&std::ffi::OsStr]) -> std::io::Result<()> {
     Command::new(program)
         .args(args)
@@ -47,6 +48,35 @@ fn spawn(program: &str, args: &[&std::ffi::OsStr]) -> std::io::Result<()> {
         .stderr(Stdio::null())
         .spawn()
         .map(|_| ())
+}
+
+/// The error returned in the browser, where Variance cannot launch other programs.
+#[cfg(target_arch = "wasm32")]
+fn unsupported() -> std::io::Error {
+    std::io::Error::new(std::io::ErrorKind::Unsupported, "not available in the browser")
+}
+
+/// Folder of the files named by the scripts of a project that has none of its own yet: the
+/// temporary folder, and in the browser the files of the user.
+pub fn script_folder() -> PathBuf {
+    if cfg!(target_arch = "wasm32") { PathBuf::new() } else { std::env::temp_dir() }
+}
+
+/// A folder of the system's temporary folder, for the files Variance hands to other programs.
+///
+/// # Errors
+///
+/// In the browser, which has no folders (`std::env::temp_dir` would stop the program there).
+pub fn temp_folder(name: &str) -> std::io::Result<PathBuf> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let _ = name;
+        Err(unsupported())
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        Ok(std::env::temp_dir().join(name))
+    }
 }
 
 /// Opens a file, a folder or a URL with its default application.
@@ -67,6 +97,24 @@ pub fn open(target: &str) -> std::io::Result<()> {
     {
         spawn("xdg-open", &[target.as_ref()])
     }
+    #[cfg(target_arch = "wasm32")]
+    {
+        open_tab(target)
+    }
+}
+
+/// Opens a web page (or an e-mail link) in another tab of the browser, which opens nothing else.
+#[cfg(target_arch = "wasm32")]
+fn open_tab(url: &str) -> std::io::Result<()> {
+    if !["https://", "http://", "mailto:"].iter().any(|scheme| url.starts_with(scheme)) {
+        return Err(unsupported());
+    }
+    let window = js_sys::global();
+    js_sys::Reflect::get(&window, &"open".into())
+        .and_then(js_sys::wasm_bindgen::JsCast::dyn_into::<js_sys::Function>)
+        .and_then(|open| open.call3(&window, &url.into(), &"_blank".into(), &"noopener".into()))
+        .map(drop)
+        .map_err(|_| unsupported())
 }
 
 /// Opens a file with its default application.
@@ -91,9 +139,14 @@ pub fn print_file(path: &Path) -> std::io::Result<()> {
             ps_quote(&path.to_string_lossy())
         ))
     }
-    #[cfg(not(windows))]
+    #[cfg(all(not(windows), not(target_arch = "wasm32")))]
     {
         spawn("lp", &[path.as_os_str()])
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let _ = path;
+        Err(unsupported())
     }
 }
 
@@ -114,6 +167,10 @@ pub fn printer_settings() -> std::io::Result<()> {
     #[cfg(all(unix, not(target_os = "macos")))]
     {
         spawn("system-config-printer", &[])
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        Err(unsupported())
     }
 }
 
@@ -136,6 +193,11 @@ pub fn reveal(path: &Path) -> std::io::Result<()> {
     {
         let folder = path.parent().unwrap_or(path);
         spawn("xdg-open", &[folder.as_os_str()])
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let _ = path;
+        Err(unsupported())
     }
 }
 
@@ -286,6 +348,12 @@ fn detect_decimal_comma() -> bool {
     locale_uses_decimal_comma(&loc)
 }
 
+/// In the browser there is no system setting to read: a point by default.
+#[cfg(target_arch = "wasm32")]
+fn detect_decimal_comma() -> bool {
+    false
+}
+
 /// Parses `defaults read -g AppleICUNumberSymbols` output for key `0` (decimal separator).
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 fn parse_macos_icu_decimal(stdout: &str) -> Option<bool> {
@@ -367,6 +435,16 @@ fn detect_system_french() -> bool {
         .is_some_and(|loc| locale_is_french(&loc))
 }
 
+/// Reads the language of the browser (`navigator.language`).
+#[cfg(target_arch = "wasm32")]
+fn detect_system_french() -> bool {
+    js_sys::Reflect::get(&js_sys::global(), &"navigator".into())
+        .and_then(|navigator| js_sys::Reflect::get(&navigator, &"language".into()))
+        .ok()
+        .and_then(|language| language.as_string())
+        .is_some_and(|language| locale_is_french(&language))
+}
+
 /// Extracts a `REG_SZ` value named `key` from `reg query` stdout.
 #[cfg_attr(not(windows), allow(dead_code))]
 fn parse_reg_sz<'a>(stdout: &'a str, key: &str) -> Option<&'a str> {
@@ -403,7 +481,7 @@ fn parse_reg_decimal(stdout: &str) -> bool {
 
 /// Infers whether a POSIX locale identifier (such as `fr_FR.UTF-8` or `de_CH.UTF-8`) uses a
 /// decimal comma.
-#[cfg_attr(windows, allow(dead_code))]
+#[cfg_attr(any(windows, target_arch = "wasm32"), allow(dead_code))]
 fn locale_uses_decimal_comma(locale: &str) -> bool {
     let base = locale.split(['.', '@']).next().unwrap_or("").trim();
     if base.is_empty() || base.eq_ignore_ascii_case("C") || base.eq_ignore_ascii_case("POSIX") {
@@ -624,6 +702,10 @@ pub fn find_rscript() -> Option<PathBuf> {
             .iter()
             .map(PathBuf::from)
             .find(|p| p.exists())
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        None
     }
 }
 
@@ -846,6 +928,10 @@ pub fn find_python() -> Option<PathBuf> {
             let exe = dir.join("python.exe");
             exe.exists().then_some(exe)
         })
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        None
     }
 }
 

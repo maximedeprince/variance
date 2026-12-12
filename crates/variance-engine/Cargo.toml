@@ -24,6 +24,10 @@ variance-pyexport.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 log.workspace = true
+web-time.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+js-sys.workspace = true
 
 [dev-dependencies]
 # Finds Rscript for the test that runs the R scripts exported from the demo project.
