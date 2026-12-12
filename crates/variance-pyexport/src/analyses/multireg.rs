@@ -317,16 +317,213 @@ if SIMPLER_TERMS is not None:
 print(est)
 print(results)";
 
-/// Exports a multiple linear or Poisson regression to CSV + Python.
+/// Negative binomial (NB2) regression: the maximum of the likelihood over the coefficients and
+/// `ln θ`, found by `scipy.optimize` from the Poisson estimates, then Newton steps to full precision.
+const NEGBIN_PY: &str = r"from scipy import optimize, special
+
+def shift(u):
+    return u[0] + np.mean(u - u[0])
+
+def nb_ll(yv, mu, th):
+    m = np.maximum(mu, 1e-300)
+    return float(np.sum(
+        special.gammaln(yv + th) - special.gammaln(th) - special.gammaln(yv + 1)
+        + np.where(yv > 0, yv * np.log(m / (m + th)), 0.0)
+        - th * np.log1p(m / th)
+    ))
+
+def nb_dev(yv, mu, th):
+    m = np.maximum(mu, 1e-300)
+    return 2.0 * float(np.sum(
+        np.where(yv > 0, yv * np.log(np.where(yv > 0, yv, 1.0) / m), 0.0)
+        - (yv + th) * np.log1p((yv - m) / (m + th))
+    ))
+
+def score_info(yv, mu, th):
+    # First and minus second derivative of the log-likelihood in theta (the differences of
+    # digamma and trigamma functions are sums over 0..y-1)
+    d1 = np.array([np.sum(1.0 / (th + np.arange(int(v)))) for v in yv])
+    d2 = np.array([np.sum(1.0 / (th + np.arange(int(v))) ** 2) for v in yv])
+    return (float(np.sum(d1 - np.log1p(mu / th) + (mu - yv) / (mu + th))),
+            float(np.sum(d2 - 1.0 / th + 2.0 / (mu + th) - (yv + th) / (mu + th) ** 2)))
+
+def theta_ml(yv, mu):
+    # Maximum likelihood theta at fixed means (infinite: no more variable than Poisson counts)
+    if score_info(yv, mu, 1e6)[0] > 0:
+        return math.inf
+    th = len(yv) / float(np.sum((yv / mu - 1) ** 2))
+    for _ in range(200):
+        sc, inf = score_info(yv, mu, th)
+        step = max(sc / inf if inf > 0 else 0.5 * th * np.sign(sc), -0.5 * th)
+        th += step
+        if abs(step) < 1e-13 * th:
+            break
+    return th
+
+def nb_fit(M, yv, add_intercept):
+    nc = M.shape[1]
+    m, sc = np.zeros(nc), np.ones(nc)
+    for j in range(nc):
+        if add_intercept and j == 0:
+            continue
+        if add_intercept:
+            m[j] = shift(M[:, j])
+        rms = math.sqrt(np.mean((M[:, j] - m[j]) ** 2))
+        if rms > 0:
+            sc[j] = rms
+    Z = (M - m) / sc
+    if add_intercept:
+        Z[:, 0] = 1.0
+    gam = np.zeros(nc)
+    if add_intercept:
+        gam[0] = math.log(max(np.mean(yv), 1e-10))
+    # Initial Poisson fit
+    for _ in range(100):
+        eta = np.clip(Z @ gam, -700, 700)
+        mu = np.exp(eta)
+        w = np.sqrt(np.maximum(mu, 1e-12))
+        new = np.linalg.lstsq(Z * w[:, None], (eta + (yv - mu) / np.maximum(mu, 1e-12)) * w, rcond=None)[0]
+        if np.max(np.abs(new - gam)) < 1e-10:
+            gam = new
+            break
+        gam = new
+    mu_p = np.exp(np.clip(Z @ gam, -700, 700))
+    ll_p = float(np.sum(yv * np.log(np.maximum(mu_p, 1e-300)) - mu_p - special.gammaln(yv + 1)))
+    def means(v):
+        return np.exp(np.clip(Z @ v[:nc], -700, 700))
+    def minus_ll(v):
+        return -nb_ll(yv, means(v), math.exp(min(v[nc], 100.0)))
+    def gradient(v):
+        mu, t = means(v), math.exp(min(v[nc], 100.0))
+        return -np.append(Z.T @ (t * (yv - mu) / (t + mu)), t * score_info(yv, mu, t)[0])
+    def hessian(v):
+        mu, t = means(v), math.exp(min(v[nc], 100.0))
+        sc_t, inf_t = score_info(yv, mu, t)
+        H = np.empty((nc + 1, nc + 1))
+        H[:nc, :nc] = Z.T @ (Z * (t * mu * (yv + t) / (t + mu) ** 2)[:, None])
+        H[:nc, nc] = H[nc, :nc] = -Z.T @ (t * (yv - mu) * mu / (t + mu) ** 2)
+        H[nc, nc] = t ** 2 * inf_t - t * sc_t
+        return H
+    v = np.append(gam, math.log(theta_ml(yv, mu_p)))
+    v = optimize.minimize(minus_ll, v, jac=gradient, hess=hessian, method='trust-exact',
+                          options=dict(gtol=1e-8, maxiter=2000)).x
+    for _ in range(30):
+        step = np.linalg.solve(hessian(v), -gradient(v))
+        v = v + step
+        if np.max(np.abs(step) / (np.abs(v) + 1.0)) < 1e-10:
+            break
+    gam, th, mu = v[:nc], math.exp(v[nc]), means(v)
+    ll, se_th = nb_ll(yv, mu, th), 1.0 / math.sqrt(score_info(yv, mu, th)[1])
+    w = th * mu / (th + mu)
+    Vz = np.linalg.inv(Z.T @ (Z * w[:, None]))
+    Tm = np.diag(1 / sc)
+    if add_intercept and nc > 1:
+        Tm[0, 1:] = -m[1:] / sc[1:]
+    return dict(b=Tm @ gam, V=Tm @ Vz @ Tm.T, th=th, se_th=se_th, ll=ll, ll_p=ll_p, dev=nb_dev(yv, mu, th), k=nc)
+
+def aicc_nb(ll, kk):
+    kp = kk + 1
+    return -2 * ll + 2 * kp + 2 * kp * (kp + 1) / np.float64(n - kp - 1) if n > kp + 1 else float('nan')
+
+z = stats.norm.ppf(0.5 + CONF / 2)
+fit = nb_fit(X, y, INTERCEPT)
+est = {key: [] for key in ('b', 'se', 'ci_lo', 'ci_hi', 't', 'p', 'rr', 'rr_ci_lo', 'rr_ci_hi')}
+for j in range(k):
+    b, se = fit['b'][j], math.sqrt(fit['V'][j, j])
+    for key, v in (('b', b), ('se', se), ('ci_lo', b - z * se), ('ci_hi', b + z * se),
+                   ('t', abs(b / se)), ('p', float(2 * stats.norm.sf(abs(b / se)))),
+                   ('rr', np.exp(b)), ('rr_ci_lo', np.exp(b - z * se)),
+                   ('rr_ci_hi', np.exp(b + z * se))):
+        est[key].append(v)
+mu0 = np.full(n, max(np.mean(y), 1e-300) if INTERCEPT else 1.0)
+th0 = theta_ml(y, mu0)
+ll0 = nb_ll(y, mu0, th0) if math.isfinite(th0) else float(np.sum(y * np.log(mu0) - mu0 - special.gammaln(y + 1)))
+dfl = fit['k'] - int(INTERCEPT)
+lr_pois = max(2 * (fit['ll'] - fit['ll_p']), 0.0)
+results.update(theta=fit['th'], se_theta=fit['se_th'], alpha=1.0 / fit['th'],
+               deviance=fit['dev'], loglik=fit['ll'], aicc=aicc_nb(fit['ll'], fit['k']),
+               lr_chi2=max(2 * (fit['ll'] - ll0), 0.0),
+               lr_pois_chi2=lr_pois,
+               lr_pois_p=float(0.5 * stats.chi2.sf(lr_pois, 1)) if lr_pois > 0 else 1.0)
+results['lr_p'] = float(stats.chi2.sf(results['lr_chi2'], dfl)) if dfl > 0 else float('nan')
+if SIMPLER_TERMS is not None:
+    _, Xs = build_design(SIMPLER_TERMS, INTERCEPT)
+    g = nb_fit(Xs, y, INTERCEPT)
+    chi, dfc = 2 * (fit['ll'] - g['ll']), fit['k'] - Xs.shape[1]
+    a_s, a_f = aicc_nb(g['ll'], Xs.shape[1]), results['aicc']
+    results.update(cmp_chi2=chi, cmp_df=dfc, cmp_p=float(stats.chi2.sf(max(chi, 0), dfc)),
+                   cmp_aicc_simple=a_s, cmp_aicc_full=a_f,
+                   cmp_prob=100 / (1 + np.exp(0.5 * (a_f - a_s))))
+print(est)
+print(results)";
+
+/// The section that fits the model, by the method chosen.
+fn emit_fit(s: &mut PyScript, method: &str) {
+    match method {
+        "poisson" => {
+            s.section("Régression de Poisson", "Poisson regression");
+            s.note(
+                "Modèle linéaire généralisé de Poisson (lien log) ajusté par moindres carrés \
+                 itérativement repondérés sur les colonnes centrées et réduites, puis ramené à \
+                 l'échelle d'origine ; covariance (Xᵀ diag(μ) X)⁻¹, statistiques z de Wald, \
+                 rapports de taux exp(β). Le test du rapport de vraisemblance compare au modèle \
+                 sans variable (ou à tous les coefficients nuls sans constante).",
+                "Poisson generalized linear model (log link) fitted by iteratively reweighted least \
+                 squares on the centered and scaled columns, then brought back to the original \
+                 scale; covariance (Xᵀ diag(μ) X)⁻¹, Wald z statistics, rate ratios exp(β). The \
+                 likelihood ratio test compares with the model without variable (or with every \
+                 coefficient zero without constant).",
+            );
+            s.code(POISSON_PY);
+        }
+        "negbin" => {
+            s.section("Régression binomiale négative", "Negative binomial regression");
+            s.note(
+                "Modèle binomial négatif (NB2, lien log, Var(Y) = μ + μ²/θ) : les coefficients et θ \
+                 maximisent ensemble la vraisemblance (scipy.optimize, à partir des estimations \
+                 de Poisson), sur les colonnes centrées et réduites, puis sont ramenés à \
+                 l'échelle d'origine. Le test de surdispersion compare au modèle de Poisson \
+                 (mélange 50:50 de χ² à 0 et 1 ddl).",
+                "Negative binomial model (NB2, log link, Var(Y) = μ + μ²/θ): the coefficients and θ \
+                 maximize the likelihood together (scipy.optimize, from the Poisson estimates), \
+                 on the centered and scaled columns, then are brought back to the original \
+                 scale. The overdispersion test compares with the Poisson model (50:50 mixture \
+                 of χ² with 0 and 1 df).",
+            );
+            s.code(NEGBIN_PY);
+        }
+        _ => {
+            s.section(
+                "Régression linéaire multiple (moindres carrés)",
+                "Multiple linear regression (least squares)",
+            );
+            s.note(
+                "Comme Variance : les colonnes presque colinéaires aux précédentes sont écartées \
+                 (tolérance 1e-9) ; les autres sont centrées et mises à l'échelle avant une \
+                 décomposition QR, puis les estimations sont ramenées à l'échelle d'origine. Le VIF \
+                 d'une colonne vaut SC totale / SC résiduelle de sa régression sur les autres.",
+                "As Variance does: the columns almost collinear with the previous ones are left out \
+                 (tolerance 1e-9); the others are centered and scaled before a QR decomposition, \
+                 then the estimates are brought back to the original scale. The VIF of a column is \
+                 total SS / residual SS of its regression on the others.",
+            );
+            s.code(OLS_PY);
+        }
+    }
+}
+
+/// Exports a multiple linear, Poisson, or negative binomial regression to CSV + Python.
 pub(crate) fn export_multiple_linear(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
     let y_var = variance_analysis::input::dataset_param(ctx.input, "y", 0);
     let (full, simpler) = variance_analysis::model_terms(ctx.input, y_var)
         .map_err(|e| PyExportError::Data(e.to_string()))?;
-    let poisson = ctx.s("method", "ls") == "poisson";
+    let method = ctx.s("method", "ls");
+    let is_count = matches!(method, "poisson" | "negbin");
     let est = ctx.book().rows("Parameter estimates");
-    if poisson && est.iter().any(|r| r.label == "Warning") {
+    if is_count && est.iter().any(|r| r.label == "Warning") {
         return Err(PyExportError::OptionNotCovered(
-            "a Poisson fit that Variance flags as unreliable (no convergence)".into(),
+            "a count regression fit that Variance flags as unreliable (no convergence or Poisson boundary)"
+                .into(),
         ));
     }
     let mut vars = vec![y_var];
@@ -339,10 +536,10 @@ pub(crate) fn export_multiple_linear(ctx: &Ctx<'_>) -> Result<Export, PyExportEr
     }
     let (data, cols) = variables_csv(ctx, &vars);
     let names: HashMap<usize, String> = cols.iter().map(|c| (c.dataset, c.name.clone())).collect();
-    let (fr, en) = if poisson {
-        ("Régression de Poisson", "Poisson regression")
-    } else {
-        ("Régression linéaire multiple", "Multiple linear regression")
+    let (fr, en) = match method {
+        "poisson" => ("Régression de Poisson", "Poisson regression"),
+        "negbin" => ("Régression binomiale négative", "Negative binomial regression"),
+        _ => ("Régression linéaire multiple", "Multiple linear regression"),
     };
     let mut s = ctx.script(fr, en);
     s.section("Les variables du modèle", "The variables of the model");
@@ -378,44 +575,13 @@ pub(crate) fn export_multiple_linear(ctx: &Ctx<'_>) -> Result<Export, PyExportEr
     );
     s.code("np.seterr(divide='ignore', invalid='ignore', over='ignore')");
     s.code(DESIGN_PY);
-    if poisson {
-        s.section("Régression de Poisson", "Poisson regression");
-        s.note(
-            "Modèle linéaire généralisé de Poisson (lien log) ajusté par moindres carrés \
-             itérativement repondérés sur les colonnes centrées et réduites, puis ramené à \
-             l'échelle d'origine ; covariance (Xᵀ diag(μ) X)⁻¹, statistiques z de Wald, \
-             rapports de taux exp(β). Le test du rapport de vraisemblance compare au modèle \
-             sans variable (ou à tous les coefficients nuls sans constante).",
-            "Poisson generalized linear model (log link) fitted by iteratively reweighted least \
-             squares on the centered and scaled columns, then brought back to the original \
-             scale; covariance (Xᵀ diag(μ) X)⁻¹, Wald z statistics, rate ratios exp(β). The \
-             likelihood ratio test compares with the model without variable (or with every \
-             coefficient zero without constant).",
-        );
-        s.code(POISSON_PY);
-    } else {
-        s.section(
-            "Régression linéaire multiple (moindres carrés)",
-            "Multiple linear regression (least squares)",
-        );
-        s.note(
-            "Comme Variance : les colonnes presque colinéaires aux précédentes sont écartées \
-             (tolérance 1e-9) ; les autres sont centrées et mises à l'échelle avant une \
-             décomposition QR, puis les estimations sont ramenées à l'échelle d'origine. Le VIF \
-             d'une colonne vaut SC totale / SC résiduelle de sa régression sur les autres.",
-            "As Variance does: the columns almost collinear with the previous ones are left out \
-             (tolerance 1e-9); the others are centered and scaled before a QR decomposition, \
-             then the estimates are brought back to the original scale. The VIF of a column is \
-             total SS / residual SS of its regression on the others.",
-        );
-        s.code(OLS_PY);
-    }
-    checks(ctx, &mut s, poisson);
+    emit_fit(&mut s, method);
+    checks(ctx, &mut s, is_count);
     Ok(Export { script: s.finish(), data })
 }
 
 /// Compares the estimates, the goodness of fit, the rate ratios and the comparison of models.
-fn checks(ctx: &Ctx<'_>, s: &mut PyScript, poisson: bool) {
+fn checks(ctx: &Ctx<'_>, s: &mut PyScript, is_count: bool) {
     let est = ctx.book().rows("Parameter estimates");
     let first_header = est.iter().position(|r| r.style == RowStyle::Header).unwrap_or(est.len());
     let mut index = HashMap::new();
@@ -431,7 +597,7 @@ fn checks(ctx: &Ctx<'_>, s: &mut PyScript, poisson: bool) {
         s.check(format!("{}: CI upper limit", r.label), format!("est['ci_hi'][{j}]"), hi);
         s.check(format!("{}: |t| or |z|", r.label), format!("est['t'][{j}]"), num(row, 3));
         s.check(format!("{}: P value", r.label), format!("est['p'][{j}]"), num(row, 4));
-        if !poisson {
+        if !is_count {
             s.check(format!("{}: VIF", r.label), format!("est['vif'][{j}]"), num(row, 5));
         }
     }
@@ -444,6 +610,9 @@ fn checks(ctx: &Ctx<'_>, s: &mut PyScript, poisson: bool) {
         ("Sum of squares", "ss"),
         ("Sy.x", "syx"),
         ("RMSE", "rmse"),
+        ("Dispersion (θ)", "theta"),
+        ("SE of θ", "se_theta"),
+        ("Overdispersion (α = 1/θ)", "alpha"),
         ("AICc", "aicc"),
         ("F", "f"),
         ("DFn", "dfn"),
@@ -454,12 +623,25 @@ fn checks(ctx: &Ctx<'_>, s: &mut PyScript, poisson: bool) {
         ("Log likelihood", "loglik"),
     ] {
         if let Some(r) = find(rest, label) {
-            s.check(label, format!("results['{key}']"), num(Some(r), 0));
+            // An R² of zero is rounding noise on either side.
+            let absolute = if label.contains("squared") { 1e-12 } else { 0.0 };
+            s.check_tol(label, format!("results['{key}']"), num(Some(r), 0), 1e-6, absolute);
         }
     }
     if let Some(r) = rest.iter().find(|r| r.label.starts_with("Likelihood ratio χ²")) {
         s.check("Likelihood ratio chi-square", "results['lr_chi2']", num(Some(r), 0));
         s.check("Likelihood ratio P value", "results['lr_p']", num(Some(r), 4));
+    }
+    if let Some(r) = find(rest, "Overdispersion test vs Poisson (LR χ²)") {
+        // The difference of two log-likelihoods, close to zero without overdispersion.
+        s.check_tol(
+            "Overdispersion LR chi-square",
+            "results['lr_pois_chi2']",
+            num(Some(r), 0),
+            1e-6,
+            1e-9,
+        );
+        s.check("Overdispersion LR P value", "results['lr_pois_p']", num(Some(r), 4));
     }
     for r in ctx.book().rows("Rate ratios").iter().filter(|r| r.style == RowStyle::Normal) {
         let Some(&j) = index.get(&r.label) else { continue };

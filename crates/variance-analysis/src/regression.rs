@@ -109,7 +109,7 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
             name: "Multiple Linear Regression",
             family: Family::Regression,
             tables: &[TableKind::MultipleVariables],
-            description: "Least squares or Poisson regression with several predictors.",
+            description: "Least squares, Poisson or negative binomial regression with several predictors.",
             params: multi_params,
             run: run_multiple_linear,
             graph: GraphHint::Output(0, GraphKind::XyPoints),

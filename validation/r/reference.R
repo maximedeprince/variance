@@ -3110,6 +3110,7 @@ ref_multiple_linear <- function(case) {
   } else NULL
   v <- list()
   if (identical(p$method, "poisson")) return(ref_mlin_poisson(X, y, design, simpler, intercept, conf))
+  if (identical(p$method, "negbin")) return(ref_mlin_negbin(X, y, design, simpler, intercept, conf))
   f <- ls_doc(X, y, intercept)
   dfr <- n - f$rank; s2 <- f$rss / dfr; tq <- qt(0.5 + conf / 2, dfr)
   for (j in seq_len(k)) {
@@ -3158,6 +3159,30 @@ ref_multiple_linear <- function(case) {
 
 # Poisson regression by maximum likelihood (documented IRLS), on the columns centered (with an
 # intercept) and scaled, moved back afterwards; covariance (X'WX)^-1 at the estimates by QR.
+# Whether the maximum likelihood estimates of a Poisson (or negative binomial) regression of
+# the counts y on Z are infinite: fitted counts go to 0, and without their rows the design
+# loses its rank (the coefficients can move without changing the other fitted counts). A tiny
+# fitted count alone is not enough: finite estimates can predict one. Weighted least squares
+# with halved steps: glm.fit, which does not shorten its steps, can diverge.
+no_finite_estimate <- function(Z, y, b) {
+  minus_ll <- function(b) { eta <- pmin(as.vector(Z %*% b), 700); sum(exp(eta) - y * eta) }
+  value <- minus_ll(b)
+  for (i in 1:60) {
+    eta <- as.vector(Z %*% b); mu <- pmax(exp(pmin(eta, 700)), 1e-300)
+    step <- lm.fit(Z * sqrt(mu), (y - mu) / sqrt(mu), tol = 1e-14)$coefficients
+    if (any(!is.finite(step))) break
+    for (h in 1:40) {
+      new <- minus_ll(b + step)
+      if (is.finite(new) && new <= value + 1e-12 * (abs(value) + 1)) break
+      step <- step / 2
+    }
+    b <- b + step; value <- minus_ll(b)
+    if (max(abs(step) / (abs(b) + 1)) < 1e-9) break
+  }
+  kept <- exp(as.vector(Z %*% b)) >= 1e-10
+  any(!kept) && (sum(kept) < ncol(Z) || qr(Z[kept, , drop = FALSE], tol = 1e-9)$rank < ncol(Z))
+}
+
 poisson_doc <- function(X, y, intercept) {
   n <- nrow(X); k <- ncol(X)
   shift <- function(u) u[1] + mean(u - u[1])
@@ -3172,10 +3197,8 @@ poisson_doc <- function(X, y, intercept) {
   fit <- tryCatch(suppressWarnings(glm.fit(Z, y, family = poisson(), control = glm.control(epsilon = 1e-10, maxit = 100))),
                   error = function(e) NULL)
   if (is.null(fit) || any(is.na(fit$coefficients))) stop("the model cannot be fitted")
-  more <- tryCatch(suppressWarnings(glm.fit(Z, y, family = poisson(), start = fit$coefficients,
-                                            control = glm.control(epsilon = 1e-14, maxit = 200))),
-                   error = function(e) NULL)
-  warn <- !fit$converged || (!is.null(more) && any(more$fitted.values < 1e-10))
+  start <- c(if (intercept) log(max(mean(y), 1e-10)), rep(0, k - intercept))
+  warn <- !fit$converged || no_finite_estimate(Z, y, start)
   gam <- fit$coefficients
   small <- seq_along(gam) > (if (intercept) 1 else 0) & abs(gam) < 1e-10
   if (any(small)) gam[small] <- 0
@@ -3215,6 +3238,138 @@ ref_mlin_poisson <- function(X, y, design, simpler, intercept, conf) {
     v$cmp_chi2 <- chi; v$cmp_df <- dfc; v$cmp_p <- pchisq(max(chi, 0), dfc, lower.tail = FALSE)
     a_s <- aicc(g$ll, ncol(Xs)); a_f <- v$aicc
     v$cmp_aicc_simple <- a_s; v$cmp_aicc_full <- a_f; v$cmp_prob <- 100 / (1 + exp(0.5 * (a_f - a_s)))
+  }
+  v
+}
+
+nb_ll_ref <- function(y, mu, th) {
+  mu <- pmax(mu, 1e-300)
+  sum(lgamma(y + th) - lgamma(th) - lgamma(y + 1) +
+      ifelse(y > 0, y * log(mu / (mu + th)), 0) - th * log1p(mu / th))
+}
+
+# Score and observed information of theta for counts y of means mu. The differences of digamma
+# and trigamma functions are sums over 0..y-1: exact, also for a large theta.
+nb_theta_score <- function(y, mu, th) {
+  d1 <- vapply(y, function(v) sum(1 / (th + seq_len(v) - 1)), 0)
+  d2 <- vapply(y, function(v) sum(1 / (th + seq_len(v) - 1)^2), 0)
+  c(sum(d1 - log1p(mu / th) + (mu - y) / (mu + th)),
+    sum(d2 - 1 / th + 2 / (mu + th) - (y + th) / (mu + th)^2))
+}
+
+# Maximum likelihood theta at fixed means mu, Inf when the likelihood still increases at 1e6.
+nb_theta <- function(y, mu, th = length(y) / sum((y / mu - 1)^2)) {
+  if (nb_theta_score(y, mu, 1e6)[1] > 0) return(Inf)
+  for (i in 1:200) {
+    u <- nb_theta_score(y, mu, th)
+    step <- max(if (u[2] > 0) u[1] / u[2] else sign(u[1]) * th / 2, -th / 2)
+    th <- th + step
+    if (abs(step) < 1e-13 * th || th > 1e6) break
+  }
+  if (th > 1e6) Inf else th
+}
+
+# Negative binomial regression: the maximum of the likelihood over (coefficients, ln theta) by
+# nlminb from the estimates of MASS::glm.nb, then Newton steps to full precision. glm.nb alone
+# is not enough: theta.ml stops at a change of 1e-4 and takes the standard error of theta one
+# iteration earlier; glm.nb gives up on its alternation limit for a likelihood flat in theta;
+# and glm.fit, which does not shorten its steps, can oscillate between two points that are not
+# the maximum (gradient not zero, lower likelihood).
+negbin_doc <- function(X, y, intercept) {
+  n <- nrow(X); k <- ncol(X)
+  shift <- function(u) u[1] + mean(u - u[1])
+  m <- rep(0, k); s <- rep(1, k)
+  for (j in seq_len(k)) {
+    if (intercept && j == 1) next
+    if (intercept) m[j] <- shift(X[, j])
+    rms <- sqrt(mean((X[, j] - m[j])^2)); if (rms > 0) s[j] <- rms
+  }
+  Z <- sweep(sweep(X, 2, m), 2, s, "/"); if (intercept) Z[, 1] <- 1
+  if (qr(Z, tol = 1e-10)$rank < k) stop("design matrix is singular (collinear predictors?)")
+  none <- list(warn = TRUE, k = k)
+  # The estimates are finite for the same designs and zero counts as in Poisson regression.
+  pois <- tryCatch(suppressWarnings(glm.fit(Z, y, family = poisson(), control = glm.control(epsilon = 1e-14, maxit = 200))),
+                   error = function(e) NULL)
+  if (is.null(pois) || any(is.na(pois$coefficients))) return(none)
+  if (no_finite_estimate(Z, y, c(if (intercept) log(max(mean(y), 1e-10)), rep(0, k - intercept)))) return(none)
+  # No more variable than a Poisson distribution: the likelihood increases up to theta = Inf.
+  th <- nb_theta(y, pois$fitted.values)
+  if (!is.finite(th)) return(none)
+  v <- c(pois$coefficients, log(th))
+  fit <- tryCatch(suppressWarnings(MASS::glm.nb(y ~ Z - 1, control = glm.control(epsilon = 1e-12, maxit = 100))),
+                  error = function(e) NULL)
+  if (!is.null(fit) && is.finite(fit$theta) && fit$theta > 0 && fit$theta < 1e6) v <- c(fit$coefficients, log(fit$theta))
+  means <- function(v) as.vector(exp(pmin(Z %*% v[seq_len(k)], 700)))
+  minus_ll <- function(v) -nb_ll_ref(y, means(v), exp(v[k + 1]))
+  gradient <- function(v) {
+    mu <- means(v); th <- exp(v[k + 1])
+    -c(crossprod(Z, th * (y - mu) / (th + mu)), th * nb_theta_score(y, mu, th)[1])
+  }
+  hessian <- function(v) {
+    mu <- means(v); th <- exp(v[k + 1]); u <- nb_theta_score(y, mu, th)
+    cross <- -crossprod(Z, th * (y - mu) * mu / (th + mu)^2)
+    rbind(cbind(crossprod(Z, Z * (th * mu * (y + th) / (th + mu)^2)), cross), c(cross, th^2 * u[2] - th * u[1]))
+  }
+  o <- nlminb(v, minus_ll, gradient, hessian, upper = c(rep(Inf, k), log(1e6)),
+              control = list(eval.max = 2000, iter.max = 2000, rel.tol = 1e-14))
+  v <- as.vector(o$par); settled <- FALSE
+  for (i in 1:30) {
+    step <- tryCatch(as.vector(solve(hessian(v), -gradient(v), tol = 0)), error = function(e) NULL)
+    if (is.null(step) || any(!is.finite(step))) return(none)
+    v <- v + step
+    if (max(abs(step) / (abs(v) + 1)) < 1e-10) { settled <- TRUE; break }
+  }
+  # Far from the Poisson limit, rounding noise only lets a flat likelihood settle to 1e-7.
+  if (!settled && max(abs(step) / (abs(v) + 1)) > 1e-7) return(none)
+  gam <- v[seq_len(k)]; th <- exp(v[k + 1]); mu <- means(v)
+  if (th > 1e6) return(none)
+  w <- th * mu / (th + mu)
+  Vz <- chol2inv(qr.R(qr(Z * sqrt(w), tol = 0)))
+  Tm <- diag(1 / s, k); if (intercept && k > 1) Tm[1, -1] <- -m[-1] / s[-1]
+  b <- as.vector(Tm %*% gam); V <- Tm %*% Vz %*% t(Tm)
+  ll <- nb_ll_ref(y, mu, th)
+  dev <- 2 * sum(ifelse(y > 0, y * log(y / mu), 0) - (y + th) * log1p((y - mu) / (mu + th)))
+  list(b = b, V = V, th = th, se_th = 1 / sqrt(nb_theta_score(y, mu, th)[2]), ll = ll, dev = dev,
+       mu = mu, warn = FALSE, k = k)
+}
+
+ref_mlin_negbin <- function(X, y, design, simpler, intercept, conf) {
+  n <- nrow(X); z <- qnorm(0.5 + conf / 2)
+  if (any(y < 0 | y != round(y))) stop("counts are needed")
+  f <- negbin_doc(X, y, intercept)
+  v <- list(warning = as.numeric(f$warn))
+  if (f$warn) return(v)
+  k <- f$k
+  for (j in seq_len(k)) {
+    b <- f$b[j]; se <- sqrt(f$V[j, j]); lo <- b - z * se; hi <- b + z * se
+    v[[paste0("b.", j)]] <- b; v[[paste0("se.", j)]] <- se
+    v[[paste0("ci_lo.", j)]] <- lo; v[[paste0("ci_hi.", j)]] <- hi
+    v[[paste0("t.", j)]] <- abs(b / se); v[[paste0("p.", j)]] <- 2 * pnorm(-abs(b / se))
+    if (!(intercept && j == 1)) {
+      v[[paste0("rr.", j)]] <- exp(b); v[[paste0("rr_ci_lo.", j)]] <- exp(lo); v[[paste0("rr_ci_hi.", j)]] <- exp(hi)
+    }
+  }
+  aicc_nb <- function(ll, kk) { kp <- kk + 1; if (n > kp + 1) -2 * ll + 2 * kp + 2 * kp * (kp + 1) / (n - kp - 1) else NaN }
+  v$theta <- f$th; v$se_theta <- f$se_th; v$alpha <- 1 / f$th
+  v$deviance <- f$dev; v$loglik <- f$ll; v$aicc <- aicc_nb(f$ll, k)
+  mu0 <- if (intercept) rep(mean(y), n) else rep(1, n)
+  th0 <- nb_theta(y, mu0)
+  ll0 <- if (is.finite(th0)) nb_ll_ref(y, mu0, th0) else sum(y * log(pmax(mu0, 1e-300)) - mu0 - lgamma(y + 1))
+  dfl <- if (intercept) k - 1 else k
+  v$lr_chi2 <- max(2 * (f$ll - ll0), 0)
+  v$lr_p <- if (dfl > 0) pchisq(v$lr_chi2, dfl, lower.tail = FALSE) else NaN
+  fp <- poisson_doc(X, y, intercept)
+  v$lr_pois_chi2 <- max(2 * (f$ll - fp$ll), 0)
+  v$lr_pois_p <- if (v$lr_pois_chi2 > 0) 0.5 * pchisq(v$lr_pois_chi2, 1, lower.tail = FALSE) else 1
+  if (!is.null(simpler)) {
+    Xs <- design(simpler)
+    g <- negbin_doc(Xs, y, intercept)
+    if (!g$warn) {
+      chi <- 2 * (f$ll - g$ll); dfc <- k - ncol(Xs)
+      v$cmp_chi2 <- chi; v$cmp_df <- dfc; v$cmp_p <- pchisq(max(chi, 0), dfc, lower.tail = FALSE)
+      a_s <- aicc_nb(g$ll, ncol(Xs)); a_f <- v$aicc
+      v$cmp_aicc_simple <- a_s; v$cmp_aicc_full <- a_f; v$cmp_prob <- 100 / (1 + exp(0.5 * (a_f - a_s)))
+    }
   }
   v
 }

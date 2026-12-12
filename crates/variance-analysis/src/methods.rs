@@ -487,6 +487,8 @@ mod tests {
         assert!(fit.contains("Cauchy") && fit.contains("ROUT") && fit.contains("Agonist"), "{fit}");
         assert!(methods("one_sample", &[("test", "wilcoxon")]).contains("Wilcoxon signed-rank"));
         assert!(methods("multiple_linear", &[("method", "poisson")]).contains("Poisson"));
+        let counts = methods("multiple_linear", &[("method", "negbin")]);
+        assert!(counts.contains("negative binomial regression"), "{counts}");
         assert!(methods("multiple_logistic", &[]).contains("multiple logistic regression"));
         assert!(methods("nested_t", &[]).contains("nested t test"));
         assert!(methods("correlation", &[("method", "spearman")]).contains("Spearman"));

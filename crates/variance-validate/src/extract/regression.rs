@@ -258,8 +258,12 @@ pub fn multiple_linear(ex: &mut Ex<'_>) -> ExResult<()> {
         .filter(|r| r.style == RowStyle::Normal && r.label != "Warning")
         .collect();
     let warned = est.rows.iter().any(|r| r.label == "Warning");
-    if ex.case.params.get("method").and_then(serde_json::Value::as_str) == Some("poisson") {
+    let method = ex.case.params.get("method").and_then(serde_json::Value::as_str);
+    if matches!(method, Some("poisson" | "negbin")) {
         ex.put("warning", f64::from(u8::from(warned)), Unit::None);
+        if warned {
+            return Ok(());
+        }
     }
     let mut index = std::collections::HashMap::new();
     for (i, r) in coef_rows.iter().enumerate() {
@@ -281,6 +285,9 @@ pub fn multiple_linear(ex: &mut Ex<'_>) -> ExResult<()> {
         ("Sum of squares", "ss"),
         ("Sy.x", "syx"),
         ("RMSE", "rmse"),
+        ("Dispersion (θ)", "theta"),
+        ("SE of θ", "se_theta"),
+        ("Overdispersion (α = 1/θ)", "alpha"),
         ("AICc", "aicc"),
         ("F", "f"),
         ("DFn", "dfn"),
@@ -297,6 +304,10 @@ pub fn multiple_linear(ex: &mut Ex<'_>) -> ExResult<()> {
     if let Some(r) = rest.iter().find(|r| r.label.starts_with("Likelihood ratio χ²")) {
         ex.put_cell("lr_chi2", r.cells.first(), Unit::None);
         ex.put_cell("lr_p", r.cells.get(4), Unit::None);
+    }
+    if let Some(r) = find(rest, "Overdispersion test vs Poisson (LR χ²)") {
+        ex.put_cell("lr_pois_chi2", r.cells.first(), Unit::None);
+        ex.put_cell("lr_pois_p", r.cells.get(4), Unit::None);
     }
     if let Some(rr) = ex.tab_opt("Rate ratios") {
         for r in rr.rows.iter().filter(|r| r.style == RowStyle::Normal) {

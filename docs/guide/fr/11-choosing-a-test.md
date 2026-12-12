@@ -124,7 +124,7 @@ method », « Repeated measures: assume sphericity? ») ; onglet « Multiple Com
 | Groupes ordonnés (doses croissantes) et issue binaire | « Chi-square test for trend » (Cochran-Armitage) |
 | Test diagnostique contre une référence | table 2 × 2, « Diagnostic measures (sensitivity, specificity, predictive values) » |
 | Issue binaire expliquée par une ou plusieurs variables | **Simple Logistic Regression**, **Multiple Logistic Regression** |
-| Comptages d'événements | **Multiple Linear Regression** avec « Poisson (Y is a count) » ; régression non linéaire avec « Poisson regression » |
+| Comptages d'événements | **Multiple Linear Regression** avec « Poisson (Y is a count) », ou « Negative binomial (overdispersed count) » quand la variance des comptages dépasse leur moyenne ; régression non linéaire avec « Poisson regression » |
 | Proportions appariées (mêmes sujets deux fois) | **Comparer des groupes › Test de McNemar (proportions appariées)** (table Contingency des paires) |
 
 Le khi-deux est une approximation : Variance affiche un avertissement quand un effectif
@@ -189,7 +189,7 @@ Les tables **Multivariable** (une ligne par individu, une colonne par variable)
 permettent :
 
 - **Multiple Linear Regression** : Y continu (« Least squares ») ou comptage (« Poisson (Y
-  is a count) ») en fonction de plusieurs prédicteurs, avec interactions possibles ;
+  is a count) », « Negative binomial (overdispersed count) ») en fonction de plusieurs prédicteurs, avec interactions possibles ;
 - **Multiple Logistic Regression** : issue binaire 0/1 ; odds ratios, courbe ROC ;
 - **Cox Proportional Hazards Regression** : temps de survie et événement ; hazard ratios ;
 - **Principal Component Analysis (PCA)** avec « Dependent variable (PCR) » : régression sur

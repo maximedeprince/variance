@@ -50,6 +50,7 @@ pub fn sample_names(kind: TableKind) -> &'static [&'static str] {
             "Oncology survival covariates (Cox proportional hazards)",
             "Adverse event counts (Poisson regression)",
             "Four radiologists reading the same chest X-rays (Fleiss' kappa)",
+            "Ticks counted on voles in two habitats (negative binomial regression)",
         ],
         TableKind::Nested => &[
             "Nested design (2 treatments × 3 animals × 4 measurements)",
@@ -654,6 +655,7 @@ fn sample_multivariate(index: usize, nz: &mut Noise) -> Option<DataTable> {
         2 => mv_cox_oncology(nz),
         3 => mv_poisson_events(nz),
         4 => mv_radiologists(),
+        5 => mv_ticks(),
         _ => return None,
     })
 }
@@ -754,6 +756,66 @@ fn mv_poisson_events(nz: &mut Noise) -> DataTable {
         t.set_number(GridCol::Y(1, 0), r, age);
         t.set_number(GridCol::Y(2, 0), r, exposure);
         t.set_number(GridCol::Y(3, 0), r, count);
+    }
+    t
+}
+
+/// Ticks counted on 40 voles trapped in a meadow or a forest: counts far more variable than a
+/// Poisson distribution allows (negative binomial regression).
+fn mv_ticks() -> DataTable {
+    /// Weight (g) and number of ticks of each vole; meadow and forest alternate.
+    const VOLES: [(f64, f64); 40] = [
+        (22.1, 2.0),
+        (25.8, 6.0),
+        (15.3, 0.0),
+        (26.4, 2.0),
+        (20.8, 2.0),
+        (18.4, 2.0),
+        (18.4, 4.0),
+        (17.5, 5.0),
+        (20.3, 0.0),
+        (23.7, 3.0),
+        (22.9, 2.0),
+        (23.0, 3.0),
+        (15.6, 1.0),
+        (16.0, 1.0),
+        (26.0, 0.0),
+        (24.1, 0.0),
+        (28.0, 0.0),
+        (24.9, 7.0),
+        (17.7, 2.0),
+        (25.1, 1.0),
+        (23.0, 1.0),
+        (21.7, 15.0),
+        (18.4, 1.0),
+        (21.0, 5.0),
+        (20.5, 1.0),
+        (23.9, 1.0),
+        (21.4, 2.0),
+        (26.1, 8.0),
+        (18.5, 1.0),
+        (22.5, 2.0),
+        (22.6, 1.0),
+        (18.2, 2.0),
+        (17.2, 1.0),
+        (24.2, 0.0),
+        (22.7, 1.0),
+        (20.5, 4.0),
+        (22.3, 1.0),
+        (18.8, 2.0),
+        (21.8, 4.0),
+        (19.1, 2.0),
+    ];
+    let mut t = DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 3, 40);
+    for (d, name) in ["Ticks", "Habitat", "Weight"].into_iter().enumerate() {
+        t.datasets[d].title = name.into();
+    }
+    t.datasets[1].levels = vec!["Meadow".into(), "Forest".into()];
+    for (r, (weight, ticks)) in VOLES.into_iter().enumerate() {
+        t.row_titles[r] = format!("Vole {}", r + 1);
+        t.set_number(GridCol::Y(0, 0), r, ticks);
+        t.set_text(GridCol::Y(1, 0), r, if r % 2 == 0 { "Meadow" } else { "Forest" });
+        t.set_number(GridCol::Y(2, 0), r, weight);
     }
     t
 }
@@ -864,6 +926,6 @@ mod tests {
             }
             assert!(sample(kind, sample_names(kind).len()).is_none());
         }
-        assert_eq!(total, 36);
+        assert_eq!(total, 37);
     }
 }

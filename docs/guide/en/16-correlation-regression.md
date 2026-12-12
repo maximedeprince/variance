@@ -1,6 +1,6 @@
 # Correlation and regression
 
-This chapter presents the analyses that relate two or more variables: **correlation** (measuring the strength of an association), **simple linear regression** (describing and predicting Y from X with a straight line), **Deming regression** (comparing two measurement methods, both subject to error), **multiple linear regression** (several predictors, or counts with Poisson regression) and simple and multiple **logistic regression** (predicting a binary outcome). The fitting of nonlinear curves is the subject of the next chapter.
+This chapter presents the analyses that relate two or more variables: **correlation** (measuring the strength of an association), **simple linear regression** (describing and predicting Y from X with a straight line), **Deming regression** (comparing two measurement methods, both subject to error), **multiple linear regression** (several predictors, or counts with Poisson or negative binomial regression) and simple and multiple **logistic regression** (predicting a binary outcome). The fitting of nonlinear curves is the subject of the next chapter.
 
 Two rules apply throughout the chapter. A correlation or a nonzero slope never establishes a cause-and-effect relationship: a third variable may explain the association, and only an experimental design (randomization) allows a conclusion about causality. And a P value above 0.05 does not establish the absence of an association: it only means that the data do not allow you to assert one; the confidence interval tells you which values remain compatible with the data.
 
@@ -502,7 +502,7 @@ Multiple linear regression explains a continuous variable Y by several explanato
 - Several factors influence Y and you want the effect of each adjusted for the others (accounting for measured confounders), or a prediction equation.
 - You mix continuous and categorical variables, for example to compare groups while adjusting for a covariate (analysis of covariance).
 - You want to know whether the effect of one variable depends on another (interaction).
-- Y is a count (number of cells, colonies, events): "Poisson (Y is a count)" option.
+- Y is a count (number of cells, colonies, events): "Poisson (Y is a count)" or, when counts are overdispersed (variance exceeds the mean), "Negative binomial (overdispersed count)".
 - Binary Y: multiple logistic regression; survival time with censoring: Cox model; a single continuous X: simple linear regression (same results).
 
 ### Assumptions and checks
@@ -514,6 +514,7 @@ Multiple linear regression explains a continuous variable Y by several explanato
 - **Sufficient sample size**: at least 10 to 20 observations per estimated coefficient is often recommended.
 - **Explanatory variables measured without substantial error.**
 - **Poisson regression**: independent counts, logarithm of the mean linear in the explanatory variables, variance equal to the mean (no overdispersion).
+- **Negative binomial regression**: same assumptions, except that the variance may exceed the mean and grows with it (μ + μ²/θ); the counts must be whole numbers.
 
 ### Step by step in Variance
 
@@ -524,7 +525,7 @@ Multiple linear regression explains a continuous variable Y by several explanato
   - "Independent variables": the explanatory variables (check boxes). If none is checked, Variance takes all the other variables checked in the "Data sets" tab, except those of Label type;
   - "Include two-way interactions" (unchecked): adds the product of each pair of variables;
   - "Include an intercept" (checked): constant term β0;
-  - "Regression type": "Least squares" (default) or "Poisson (Y is a count)";
+  - "Regression type": "Least squares" (default), "Poisson (Y is a count)", or "Negative binomial (overdispersed count)";
   - "Model terms" (empty by default): the terms of the model, one per line or separated by commas: a variable (`Age`), an interaction (`Age*Sex`, `Age*Sex*Dose`) or a power (`Age^2`, `Age^3`); names are written as in the table, case ignored, a space may be written `_`. Empty: the variables checked above (and their two-way interactions if the box is checked); with terms, these boxes are ignored.
 4. **Compare** tab: "Compare with the same model without" (empty by default): the terms to remove to obtain a simpler model, nested in the first, separated by commas (for example `Age*Sex, Age^2`). Both models are fitted to the same rows and compared (see Calculations).
 5. **Options** tab: "Confidence level (%)", "Significant digits" and "P value format".
@@ -579,6 +580,28 @@ AICc = −2·LL + 2p + 2p(p + 1) / (n − p − 1)
 
 Without a constant, the reference model of the likelihood ratio test is the one in which all the coefficients are zero (η = 0, i.e. μi = 1), the only one that is nested in a model without a constant; the test then has p degrees of freedom.
 
+**Negative binomial regression.** Biological counts (parasites per host, colonies per plate, cells per field) often vary more than a Poisson distribution allows: the subjects differ by more than the variables of the model. The negative binomial model (form known as NB2) keeps log μi = xi'β and adds a dispersion parameter θ > 0: the smaller θ, the greater the overdispersion; when θ is very large, the model becomes the Poisson model. The coefficients and θ together maximize the likelihood:
+
+```
+Var(Yi) = μi + μi²/θ = μi + α·μi²                    α = 1/θ
+LL = Σ [ ln Γ(yi + θ) − ln Γ(θ) − ln(yi!) + yi·ln(μi/(μi + θ)) − θ·ln(1 + μi/θ) ]
+
+start: Poisson regression, then θ by maximum likelihood
+alternation: β by IRLS with W = diag[θμ/(θ + μ)], then θ by Newton-Raphson
+end: Newton-Raphson on β and ln θ together, until they change by less than 10⁻⁹
+
+SE(β̂j) = √[ (X'WX)⁻¹ ]jj                            z, P, CI and rate ratios: as for Poisson
+SE(θ̂) = 1 / √(−∂²LL/∂θ²)
+Deviance = 2·Σ [ yi·ln(yi/μi) − (yi + θ)·ln((yi + θ)/(μi + θ)) ]
+χ² = 2·(LL − LL0), df = p − 1                        LL0: constant-only model, with its own θ
+AICc = −2·LL + 2K + 2K(K + 1) / (n − K − 1)          K = p + 1 (θ is estimated)
+overdispersion: χ² = 2·(LL − LL_Poisson)             P = half of P(χ² with 1 df ≥ χ²)
+```
+
+The P value of the overdispersion test is halved because θ can only depart from the Poisson model in one direction (α cannot be negative; Self and Liang, 1987). When the counts are no more variable than Poisson counts, the likelihood keeps increasing with θ: Variance stops at θ = 10⁶ and says so in a "Warning" row.
+
+*Comparison with R.* `MASS::glm.nb` fits the same model, but stops as soon as θ changes by less than 10⁻⁴: its standard error of θ can differ from that of Variance from the fourth digit on. In addition, it does not shorten the steps that overshoot; with a few very large counts among zeros, it can oscillate without reaching the maximum of the likelihood. The script of **Check in R** starts from its estimates and completes the fit with `nlminb`.
+
 **Model terms.** An interaction is the product of its factors: for two continuous variables, a column A·B; with a categorical variable, one column per indicator column ("Age:Sex[F]"); `Age*Sex*Dose` gives the products of the three. A power `Age^2` adds the column Age² (continuous variables only; `Age*Age` is the same as `Age^2`). A term written twice counts once. Respect the hierarchy of terms: a model that contains `Age*Sex` should usually contain `Age` and `Sex` too, and a model that contains `Age^2` should contain `Age`.
 
 **Comparison of nested models.** With "Compare with the same model without", Variance also fits the model without the terms given, on the same rows, and compares the two:
@@ -588,6 +611,7 @@ least squares:  F = [(SS_simpler − SS_full) / (df_simpler − df_full)] / (SS_
                 SS_simpler − SS_full = Σ(ŷ_full − ŷ_simpler)²
                 P from the F distribution with (df_simpler − df_full, df_full) df
 Poisson:        χ² = deviance_simpler − deviance_full, with as many df as coefficients removed
+neg. binomial:  χ² = 2·(LL_full − LL_simpler), each model with its own θ, same df
 probability that the full model is the better one = 1 / (1 + exp[(AICc_full − AICc_simpler) / 2])
 ```
 
@@ -605,11 +629,13 @@ Next, in the same tab, "Goodness of fit": "Degrees of freedom" (n − p), "Multi
 
 **Poisson.** Same "Parameter estimates" tab (the "|t| or |z|" column contains |z|, the "VIF" column stays empty), then "Goodness of fit": "Deviance", "Log likelihood", "AICc" and "Likelihood ratio χ² vs intercept only" ("Likelihood ratio χ² vs all coefficients zero" without a constant; statistic in the first column, P value in the "P value" column). A "Warning" row precedes these rows if the fit did not converge within 100 iterations. The "Rate ratios" tab (columns "Rate ratio" and "95% CI", without the constant) gives the multiplicative factor of the expected count when the variable increases by one unit.
 
+**Negative binomial.** Same tabs as for Poisson. "Goodness of fit" begins with "Dispersion (θ)", "SE of θ" and "Overdispersion (α = 1/θ)", and ends with "Overdispersion test vs Poisson (LR χ²)": a small P value indicates that the counts vary more than a Poisson distribution allows, so that the Poisson regression would give intervals that are too narrow and P values that are too small. A "Warning" row indicates either that the counts are no more variable than Poisson counts (use the Poisson regression), or that the fit did not converge, usually because a group contains only zeros.
+
 **"Actual vs predicted" output table.** X = "Predicted" (ŷ), data sets "Actual" (y) and "Residual" (y − ŷ); this is what the automatically created graph shows.
 
-- "Comparison of models" tab (Compare tab filled in): "Simpler model" ("without" followed by the terms removed), "Test", then "F", "DFn" and "DFd" (least squares) or "Chi-square" and "df" (Poisson), "P value", "Preferred model (alpha = 0.05)" (the full model if P < 0.05, otherwise the simpler model), "R squared (simpler model)" and "R squared (full model)" (least squares), "AICc (simpler model)", "AICc (full model)" and "Probability the full model is better (%)".
+- "Comparison of models" tab (Compare tab filled in): "Simpler model" ("without" followed by the terms removed), "Test", then "F", "DFn" and "DFd" (least squares) or "Chi-square" and "df" (Poisson and negative binomial), "P value", "Preferred model (alpha = 0.05)" (the full model if P < 0.05, otherwise the simpler model), "R squared (simpler model)" and "R squared (full model)" (least squares), "AICc (simpler model)", "AICc (full model)" and "Probability the full model is better (%)".
 
-The last tab, "Narrative results", states in sentences the overall test (does the model fit better than a horizontal line?, with R² and adjusted R²), then, for each variable, its coefficient (its rate ratio with Poisson regression) with its confidence interval and its P value, the other variables being held constant, and finally the comparison with the nested model, when it is requested.
+The last tab, "Narrative results", states in sentences the overall test (does the model fit better than a horizontal line?, with R² and adjusted R²; for counts, does the model predict them better than the intercept alone?, and, with the negative binomial regression, do they vary more than a Poisson distribution allows?), then, for each variable, its coefficient (its rate ratio with counts) with its confidence interval and its P value, the other variables being held constant, and finally the comparison with the nested model, when it is requested.
 
 ### Worked example
 
@@ -655,9 +681,37 @@ The VIFs of Height and Sex (about 3.2) reflect the correlation between height an
 
 With "Include two-way interactions", the model has 7 coefficients (including "Age:Height", "Age:Sex[F]" and "Height:Sex[F]"): R² = 0.794, adjusted R² = 0.7566, but AICc = 98.03, higher than 94.38 (the model with interactions is not better), and VIFs as high as 2,140, because the products are formed on uncentered variables.
 
+#### Counts: Poisson or negative binomial?
+
+Sample data "Ticks counted on voles in two habitats (negative binomial regression)": 40 voles, with the number of ticks found on each. "Dependent variable (Y)": Ticks; "Independent variables": Habitat and Weight. In the forest, the mean is 3.55 ticks per vole but the variance 12.3: much more than a Poisson distribution allows. The two regressions give:
+
+```
+                                        Poisson                  Negative binomial
+Habitat[Forest]: rate ratio             2.577                    2.587
+                 95% CI                 1.642 to 4.043           1.437 to 4.660
+                 P value                <0.0001                  0.0015
+Weight: rate ratio                      1.016                    1.010
+Dispersion (θ)                                                   2.797
+Deviance                                76.04                    39.98
+Log likelihood                          -83.75                   -76.84
+AICc                                    174.2                    162.8
+Overdispersion test vs Poisson (LR χ²)                           13.81 (P = 0.0001)
+```
+
+Hand check (n = 40, p = 3, K = 4):
+
+```
+overdispersion χ² = 2 × (−76.8433 + 83.7488) = 13.811      P = 0.000202 / 2 = 0.000101
+AICc = 2 × 76.8433 + 2 × 4 + 2 × 4 × 5 / 35 = 162.83
+```
+
+The Poisson deviance (76.0) is twice its degrees of freedom (37), the overdispersion test rejects the Poisson model and the AICc is 11 units lower with the negative binomial: this is the model to report. The estimate hardly changes, but its interval is wider and more honest: at equal weight, a vole of the forest carries 2.6 times as many ticks as a vole of the meadow (95% CI 1.4 to 4.7).
+
 ### Reporting the results
 
 "In a multiple linear regression (least squares; n = 40), weight was associated with height at equal age and sex (+0.52 kg per cm; 95% CI 0.29 to 0.74; P < 0.0001), but neither with age (+0.04 kg per year; 95% CI −0.05 to 0.13; P = 0.36) nor significantly with sex (women −3.0 kg; 95% CI −6.4 to 0.4; P = 0.08). The model explained 77% of the variance in weight (adjusted R² 0.75; F(3, 36) = 39.1; P < 0.0001)."
+
+"Tick counts were analyzed with a negative binomial regression (log link; n = 40 voles), because they were overdispersed (likelihood ratio test against Poisson: χ² = 13.8, P = 0.0001; θ = 2.8). At equal weight, voles of the forest carried 2.6 times as many ticks as voles of the meadow (rate ratio 2.59; 95% CI 1.44 to 4.66; P = 0.0015)."
 
 Give the complete list of the variables in the model, the coding of categorical variables (reference level) and the number of observations used.
 
@@ -673,7 +727,9 @@ Give the complete list of the variables in the model, the coding of categorical 
 - **R² always increases** when a variable is added: compare models with the adjusted R² or the AICc (the smaller is preferable).
 - **Model without a constant**: R² and F are then computed relative to Y = 0, not to ȳ. For Weight as a function of Height alone, R² is 0.9968 without a constant versus 0.739 with one: these values are not comparable. The VIFs, for their part, are always computed with a constant in the auxiliary regressions.
 - **Stepwise selection** of variables based on their P value: Variance does not offer it, and the P values obtained after a selection are too optimistic.
-- **Poisson and overdispersion**: if the deviance is clearly greater than its degrees of freedom n − p, the variance exceeds the mean, the standard errors are underestimated and the P values too small. Variance offers neither a quasi-Poisson model, nor a negative binomial, nor an exposure term (offset): the counts must correspond to equal observation durations or volumes.
+- **Poisson and overdispersion**: if the deviance is clearly greater than its degrees of freedom n − p, the variance exceeds the mean, the standard errors are underestimated and the P values too small. Use "Negative binomial (overdispersed count)" and read "Overdispersion test vs Poisson (LR χ²)".
+- **No exposure term**: Variance has no offset for counts; they must correspond to equal observation durations, areas or volumes.
+- **A group with only zeros** has no finite rate ratio, with Poisson as with the negative binomial: Variance shows a "Warning" row, and the estimates must not be reported.
 
 ---
 
@@ -998,6 +1054,7 @@ Books:
 - Draper NR, Smith H. *Applied Regression Analysis*, 3rd ed. Wiley, 1998.
 - Deming WE. *Statistical Adjustment of Data*. Wiley, 1943.
 - McCullagh P, Nelder JA. *Generalized Linear Models*, 2nd ed. Chapman & Hall, 1989.
+- Venables WN, Ripley BD. *Modern Applied Statistics with S*, 4th ed. Springer, 2002.
 - Cox DR, Snell EJ. *Analysis of Binary Data*, 2nd ed. Chapman & Hall, 1989.
 - Agresti A. *Categorical Data Analysis*, 3rd ed. Wiley, 2013.
 - Hosmer DW, Lemeshow S, Sturdivant RX. *Applied Logistic Regression*, 3rd ed. Wiley, 2013.
@@ -1011,6 +1068,8 @@ Articles:
 - Linnet K. Evaluation of regression procedures for methods comparison studies. *Clinical Chemistry* 1993;39:424-432.
 - Bland JM, Altman DG. Statistical methods for assessing agreement between two methods of clinical measurement. *Lancet* 1986;1:307-310.
 - Nelder JA, Wedderburn RWM. Generalized linear models. *Journal of the Royal Statistical Society A* 1972;135:370-384.
+- Lawless JF. Negative binomial and mixed Poisson regression. *Canadian Journal of Statistics* 1987;15:209-225.
+- Self SG, Liang KY. Asymptotic properties of maximum likelihood estimators and likelihood ratio tests under nonstandard conditions. *Journal of the American Statistical Association* 1987;82:605-610.
 - Hurvich CM, Tsai CL. Regression and time series model selection in small samples. *Biometrika* 1989;76:297-307.
 - Hauck WW, Donner A. Wald's test as applied to hypotheses in logit analysis. *Journal of the American Statistical Association* 1977;72:851-853.
 - Hosmer DW, Lemeshow S. Goodness of fit tests for the multiple logistic regression model. *Communications in Statistics – Theory and Methods* 1980;9:1043-1069.

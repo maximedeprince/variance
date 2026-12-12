@@ -1,6 +1,6 @@
 # Corrélation et régression
 
-Ce chapitre présente les analyses qui relient deux variables ou plus : la **corrélation** (mesurer l'intensité d'une association), la **régression linéaire simple** (décrire et prédire Y à partir de X par une droite), la **régression de Deming** (comparer deux méthodes de mesure, toutes deux entachées d'erreur), la **régression linéaire multiple** (plusieurs prédicteurs, ou des comptages avec la régression de Poisson) et la **régression logistique** simple et multiple (prédire une issue binaire). L'ajustement de courbes non linéaires fait l'objet du chapitre suivant.
+Ce chapitre présente les analyses qui relient deux variables ou plus : la **corrélation** (mesurer l'intensité d'une association), la **régression linéaire simple** (décrire et prédire Y à partir de X par une droite), la **régression de Deming** (comparer deux méthodes de mesure, toutes deux entachées d'erreur), la **régression linéaire multiple** (plusieurs prédicteurs, ou des comptages avec la régression de Poisson ou binomiale négative) et la **régression logistique** simple et multiple (prédire une issue binaire). L'ajustement de courbes non linéaires fait l'objet du chapitre suivant.
 
 Deux règles valent pour tout le chapitre. Une corrélation ou une pente non nulle n'établit jamais une relation de cause à effet : une troisième variable peut expliquer l'association, et seul un plan expérimental (randomisation) permet de conclure à la causalité. Et un P supérieur à 0,05 n'établit pas l'absence d'association : il signifie seulement que les données ne permettent pas de l'affirmer ; l'intervalle de confiance dit quelles valeurs restent compatibles avec les données.
 
@@ -502,7 +502,7 @@ La régression linéaire multiple explique une variable continue Y par plusieurs
 - Plusieurs facteurs influencent Y et vous voulez l'effet de chacun ajusté sur les autres (prise en compte de facteurs de confusion mesurés), ou une équation de prédiction.
 - Vous mélangez variables continues et catégorielles, par exemple pour comparer des groupes en ajustant sur une covariable (analyse de covariance).
 - Vous voulez savoir si l'effet d'une variable dépend d'une autre (interaction).
-- Y est un comptage (nombre de cellules, de colonies, d'événements) : option « Poisson (Y is a count) ».
+- Y est un comptage (nombre de cellules, de colonies, d'événements) : option « Poisson (Y is a count) » ou, si les comptages sont surdispersés (variance supérieure à la moyenne), « Negative binomial (overdispersed count) ».
 - Y binaire : régression logistique multiple ; temps de survie avec censure : modèle de Cox ; un seul X continu : régression linéaire simple (mêmes résultats).
 
 ### Hypothèses et vérifications
@@ -514,6 +514,7 @@ La régression linéaire multiple explique une variable continue Y par plusieurs
 - **Effectif suffisant** : on recommande souvent au moins 10 à 20 observations par coefficient estimé.
 - **Variables explicatives mesurées sans erreur importante.**
 - **Régression de Poisson** : comptages indépendants, logarithme de la moyenne linéaire dans les variables explicatives, variance égale à la moyenne (pas de surdispersion).
+- **Régression binomiale négative** : mêmes hypothèses, sauf que la variance peut dépasser la moyenne et croît avec elle (μ + μ²/θ) ; les comptages doivent être des nombres entiers.
 
 ### Pas à pas dans Variance
 
@@ -524,7 +525,7 @@ La régression linéaire multiple explique une variable continue Y par plusieurs
   - « Independent variables » : les variables explicatives (cases à cocher). Si aucune n'est cochée, Variance prend toutes les autres variables cochées dans l'onglet « Data sets », sauf celles de type Label ;
   - « Include two-way interactions » (décochée) : ajoute le produit de chaque paire de variables ;
   - « Include an intercept » (cochée) : terme constant β0 ;
-  - « Regression type » : « Least squares » (par défaut) ou « Poisson (Y is a count) » ;
+  - « Regression type » : « Least squares » (par défaut), « Poisson (Y is a count) » ou « Negative binomial (overdispersed count) » ;
   - « Model terms » (vide par défaut) : les termes du modèle, un par ligne ou séparés par des virgules : une variable (`Age`), une interaction (`Age*Sex`, `Age*Sex*Dose`) ou une puissance (`Age^2`, `Age^3`) ; les noms s'écrivent comme dans la table, sans tenir compte des majuscules, une espace pouvant s'écrire `_`. Vide : les variables cochées ci-dessus (et leurs interactions deux à deux si la case est cochée) ; avec des termes, ces cases sont ignorées .
 4. Onglet **Compare** : « Compare with the same model without » (vide par défaut) : les termes à retirer pour obtenir un modèle plus simple, emboîté dans le premier, séparés par des virgules (par exemple `Age*Sex, Age^2`). Les deux modèles sont ajustés sur les mêmes lignes et comparés (voir Calculs).
 5. Onglet **Options** : « Confidence level (%) », « Significant digits » et « P value format ».
@@ -579,6 +580,28 @@ AICc = −2·LL + 2p + 2p(p + 1) / (n − p − 1)
 
 Sans constante, le modèle de référence du test du rapport de vraisemblance est celui où tous les coefficients sont nuls (η = 0, soit μi = 1), le seul qui soit emboîté dans un modèle sans constante ; le test a alors p degrés de liberté.
 
+**Régression binomiale négative.** Les comptages biologiques (parasites par hôte, colonies par boîte, cellules par champ) varient souvent plus que ne le permet une loi de Poisson : les sujets diffèrent par bien plus que les variables du modèle. Le modèle binomial négatif (forme dite NB2) garde log μi = xi'β et ajoute un paramètre de dispersion θ > 0 : plus θ est petit, plus la surdispersion est forte ; quand θ est très grand, on retrouve le modèle de Poisson. Les coefficients et θ maximisent ensemble la vraisemblance :
+
+```
+Var(Yi) = μi + μi²/θ = μi + α·μi²                    α = 1/θ
+LL = Σ [ ln Γ(yi + θ) − ln Γ(θ) − ln(yi!) + yi·ln(μi/(μi + θ)) − θ·ln(1 + μi/θ) ]
+
+départ : régression de Poisson, puis θ par maximum de vraisemblance
+alternance : β par IRLS avec W = diag[θμ/(θ + μ)], puis θ par Newton-Raphson
+fin : Newton-Raphson sur β et ln θ ensemble, jusqu'à une variation inférieure à 10⁻⁹
+
+SE(β̂j) = √[ (X'WX)⁻¹ ]jj                            z, P, IC et rapports de taux : comme Poisson
+SE(θ̂) = 1 / √(−∂²LL/∂θ²)
+Deviance = 2·Σ [ yi·ln(yi/μi) − (yi + θ)·ln((yi + θ)/(μi + θ)) ]
+χ² = 2·(LL − LL0), ddl = p − 1                       LL0 : modèle constant, avec son propre θ
+AICc = −2·LL + 2K + 2K(K + 1) / (n − K − 1)          K = p + 1 (θ est estimé)
+surdispersion : χ² = 2·(LL − LL_Poisson)             P = moitié de P(χ² à 1 ddl ≥ χ²)
+```
+
+Le P du test de surdispersion est divisé par deux parce que θ ne peut s'écarter du modèle de Poisson que dans un sens (α ne peut pas être négatif ; Self et Liang, 1987). Quand les comptages ne sont pas plus variables que des comptages de Poisson, la vraisemblance augmente sans fin avec θ : Variance s'arrête à θ = 10⁶ et le signale par une ligne « Warning ».
+
+*Comparaison avec R.* `MASS::glm.nb` ajuste le même modèle, mais s'arrête dès que θ varie de moins de 10⁻⁴ : son erreur type de θ peut différer de celle de Variance à partir du quatrième chiffre. De plus, il ne raccourcit pas les pas trop grands ; avec quelques très grands comptages parmi des zéros, il peut osciller sans atteindre le maximum de vraisemblance. Le script de **Check in R** part de ses estimations et termine l'ajustement avec `nlminb`.
+
 **Termes du modèle.** Une interaction est le produit de ses facteurs : pour deux variables continues, une colonne A·B ; avec une variable catégorielle, une colonne par colonne indicatrice (« Age:Sex[F] ») ; `Age*Sex*Dose` donne les produits des trois. Une puissance `Age^2` ajoute la colonne Age² (variables continues seulement ; `Age*Age` équivaut à `Age^2`). Un terme écrit deux fois ne compte qu'une fois. Respectez la hiérarchie des termes : un modèle qui contient `Age*Sex` doit en général contenir aussi `Age` et `Sex`, et un modèle qui contient `Age^2` aussi `Age`.
 
 **Comparaison de modèles emboîtés.** Avec « Compare with the same model without », Variance ajuste aussi le modèle privé des termes indiqués, sur les mêmes lignes, et compare les deux :
@@ -588,6 +611,7 @@ moindres carrés : F = [(SS_simple − SS_complet) / (ddl_simple − ddl_complet
                   SS_simple − SS_complet = Σ(ŷ_complet − ŷ_simple)²
                   P selon la loi F à (ddl_simple − ddl_complet ; ddl_complet) ddl
 Poisson :         χ² = déviance_simple − déviance_complet, à autant de ddl que de coefficients retirés
+bin. négative :   χ² = 2·(LL_complet − LL_simple), chaque modèle avec son propre θ, mêmes ddl
 probabilité que le modèle complet soit le meilleur = 1 / (1 + exp[(AICc_complet − AICc_simple) / 2])
 ```
 
@@ -605,11 +629,13 @@ Viennent ensuite, dans le même onglet, « Goodness of fit » : « Degrees of fr
 
 **Poisson.** Même onglet « Parameter estimates » (la colonne « |t| or |z| » contient |z|, la colonne « VIF » reste vide), puis « Goodness of fit » : « Deviance », « Log likelihood », « AICc » et « Likelihood ratio χ² vs intercept only » (« Likelihood ratio χ² vs all coefficients zero » sans constante ; statistique dans la première colonne, P dans la colonne « P value »). Une ligne « Warning » précède ces lignes si l'ajustement n'a pas convergé en 100 itérations. L'onglet « Rate ratios » (colonnes « Rate ratio » et « 95% CI », sans la constante) donne le facteur multiplicatif du comptage attendu quand la variable augmente d'une unité.
 
+**Binomiale négative.** Mêmes onglets que pour Poisson. « Goodness of fit » commence par « Dispersion (θ) », « SE of θ » et « Overdispersion (α = 1/θ) », et se termine par « Overdispersion test vs Poisson (LR χ²) » : un P petit indique que les comptages varient plus que ne le permet une loi de Poisson ; la régression de Poisson donnerait alors des intervalles trop étroits et des P trop petits. Une ligne « Warning » signale soit que les comptages ne sont pas plus variables que des comptages de Poisson (utilisez la régression de Poisson), soit que l'ajustement n'a pas convergé, en général parce qu'un groupe ne contient que des zéros.
+
 **Table de sortie « Actual vs predicted ».** X = « Predicted » (ŷ), jeux « Actual » (y) et « Residual » (y − ŷ) ; c'est elle que montre le graphe créé automatiquement.
 
-- Onglet « Comparison of models » (onglet Compare rempli) : « Simpler model » (« without » suivi des termes retirés), « Test », puis « F », « DFn » et « DFd » (moindres carrés) ou « Chi-square » et « df » (Poisson), « P value », « Preferred model (alpha = 0.05) » (le modèle complet si P < 0,05, sinon le modèle simple), « R squared (simpler model) » et « R squared (full model) » (moindres carrés), « AICc (simpler model) », « AICc (full model) » et « Probability the full model is better (%) ».
+- Onglet « Comparison of models » (onglet Compare rempli) : « Simpler model » (« without » suivi des termes retirés), « Test », puis « F », « DFn » et « DFd » (moindres carrés) ou « Chi-square » et « df » (Poisson et binomiale négative), « P value », « Preferred model (alpha = 0.05) » (le modèle complet si P < 0,05, sinon le modèle simple), « R squared (simpler model) » et « R squared (full model) » (moindres carrés), « AICc (simpler model) », « AICc (full model) » et « Probability the full model is better (%) ».
 
-Le dernier onglet, « Narrative results », énonce en phrases le test global (le modèle fait-il mieux qu'une droite horizontale ?, avec R² et R² ajusté), puis, pour chaque variable, son coefficient (son rapport de taux avec la régression de Poisson) avec son intervalle de confiance et sa valeur P, les autres variables restant constantes, et enfin la comparaison avec le modèle emboîté, si elle est demandée.
+Le dernier onglet, « Narrative results », énonce en phrases le test global (le modèle fait-il mieux qu'une droite horizontale ?, avec R² et R² ajusté ; pour des comptages, le modèle les prédit-il mieux que la constante seule ?, et, avec la régression binomiale négative, varient-ils plus que ne le permet une loi de Poisson ?), puis, pour chaque variable, son coefficient (son rapport de taux pour des comptages) avec son intervalle de confiance et sa valeur P, les autres variables restant constantes, et enfin la comparaison avec le modèle emboîté, si elle est demandée.
 
 ### Exemple travaillé
 
@@ -655,9 +681,37 @@ Les VIF de Height et de Sex (environ 3,2) traduisent la corrélation entre taill
 
 Avec « Include two-way interactions », le modèle compte 7 coefficients (dont « Age:Height », « Age:Sex[F] » et « Height:Sex[F] ») : R² = 0,794, R² ajusté = 0,7566, mais AICc = 98,03, plus élevé que 94,38 (le modèle avec interactions n'est pas meilleur), et des VIF allant jusqu'à 2 140, parce que les produits sont formés sur des variables non centrées.
 
+#### Comptages : Poisson ou binomiale négative ?
+
+Données d'exemple « Ticks counted on voles in two habitats (negative binomial regression) » : 40 campagnols, avec le nombre de tiques trouvées sur chacun. « Dependent variable (Y) » : Ticks ; « Independent variables » : Habitat et Weight. En forêt, la moyenne est de 3,55 tiques par campagnol mais la variance de 12,3 : bien plus que ne le permet une loi de Poisson. Les deux régressions donnent :
+
+```
+                                        Poisson                  Negative binomial
+Habitat[Forest]: rate ratio             2.577                    2.587
+                 95% CI                 1.642 to 4.043           1.437 to 4.660
+                 P value                <0.0001                  0.0015
+Weight: rate ratio                      1.016                    1.010
+Dispersion (θ)                                                   2.797
+Deviance                                76.04                    39.98
+Log likelihood                          -83.75                   -76.84
+AICc                                    174.2                    162.8
+Overdispersion test vs Poisson (LR χ²)                           13.81 (P = 0.0001)
+```
+
+Vérification à la main (n = 40, p = 3, K = 4) :
+
+```
+χ² de surdispersion = 2 × (−76,8433 + 83,7488) = 13,811    P = 0,000202 / 2 = 0,000101
+AICc = 2 × 76,8433 + 2 × 4 + 2 × 4 × 5 / 35 = 162,83
+```
+
+La déviance de Poisson (76,0) vaut deux fois ses degrés de liberté (37), le test de surdispersion rejette le modèle de Poisson et l'AICc est plus petit de 11 unités avec la binomiale négative : c'est ce modèle qu'il faut rapporter. L'estimation change à peine, mais son intervalle est plus large et plus honnête : à poids égal, un campagnol de forêt porte 2,6 fois plus de tiques qu'un campagnol de prairie (IC 95 % 1,4 à 4,7).
+
 ### Rédiger les résultats
 
 « Dans une régression linéaire multiple (moindres carrés ; n = 40), le poids était associé à la taille à âge et sexe égaux (+0,52 kg par cm ; IC 95 % 0,29 à 0,74 ; P < 0,0001), mais ni à l'âge (+0,04 kg par an ; IC 95 % −0,05 à 0,13 ; P = 0,36) ni significativement au sexe (femmes −3,0 kg ; IC 95 % −6,4 à 0,4 ; P = 0,08). Le modèle expliquait 77 % de la variance du poids (R² ajusté 0,75 ; F(3, 36) = 39,1 ; P < 0,0001). »
+
+« Les nombres de tiques ont été analysés par une régression binomiale négative (lien log ; n = 40 campagnols), car ils étaient surdispersés (test du rapport de vraisemblance contre Poisson : χ² = 13,8 ; P = 0,0001 ; θ = 2,8). À poids égal, les campagnols de forêt portaient 2,6 fois plus de tiques que ceux de prairie (rapport de taux 2,59 ; IC 95 % 1,44 à 4,66 ; P = 0,0015). »
 
 Donnez la liste complète des variables du modèle, le codage des variables catégorielles (niveau de référence) et le nombre d'observations utilisées.
 
@@ -673,7 +727,9 @@ Donnez la liste complète des variables du modèle, le codage des variables cat�
 - **R² augmente toujours** quand on ajoute une variable : comparez les modèles avec le R² ajusté ou l'AICc (le plus petit est préférable).
 - **Modèle sans constante** : R² et F sont alors calculés par rapport à Y = 0, pas à ȳ. Pour Weight en fonction de Height seule, R² vaut 0,9968 sans constante contre 0,739 avec : ces valeurs ne sont pas comparables. Les VIF, eux, sont toujours calculés avec une constante dans les régressions auxiliaires.
 - **Sélection pas à pas** des variables d'après leur P : Variance ne la propose pas, et les P obtenus après une sélection sont trop optimistes.
-- **Poisson et surdispersion** : si la déviance est nettement supérieure à ses degrés de liberté n − p, la variance dépasse la moyenne, les erreurs types sont sous-estimées et les P trop petits. Variance ne propose ni modèle quasi-Poisson, ni binomial négatif, ni terme d'exposition (offset) : les comptages doivent correspondre à des durées ou volumes d'observation égaux.
+- **Poisson et surdispersion** : si la déviance est nettement supérieure à ses degrés de liberté n − p, la variance dépasse la moyenne, les erreurs types sont sous-estimées et les P trop petits. Choisissez « Negative binomial (overdispersed count) » et lisez « Overdispersion test vs Poisson (LR χ²) ».
+- **Pas de terme d'exposition** : Variance ne propose pas d'offset pour les comptages ; ils doivent correspondre à des durées, des surfaces ou des volumes d'observation égaux.
+- **Un groupe qui ne contient que des zéros** n'a pas de rapport de taux fini, avec Poisson comme avec la binomiale négative : Variance affiche une ligne « Warning », et les estimations ne doivent pas être rapportées.
 
 ---
 
@@ -998,6 +1054,7 @@ Ouvrages :
 - Draper NR, Smith H. *Applied Regression Analysis*, 3e éd. Wiley, 1998.
 - Deming WE. *Statistical Adjustment of Data*. Wiley, 1943.
 - McCullagh P, Nelder JA. *Generalized Linear Models*, 2e éd. Chapman & Hall, 1989.
+- Venables WN, Ripley BD. *Modern Applied Statistics with S*, 4e éd. Springer, 2002.
 - Cox DR, Snell EJ. *Analysis of Binary Data*, 2e éd. Chapman & Hall, 1989.
 - Agresti A. *Categorical Data Analysis*, 3e éd. Wiley, 2013.
 - Hosmer DW, Lemeshow S, Sturdivant RX. *Applied Logistic Regression*, 3e éd. Wiley, 2013.
@@ -1011,6 +1068,8 @@ Articles :
 - Linnet K. Evaluation of regression procedures for methods comparison studies. *Clinical Chemistry* 1993;39:424-432.
 - Bland JM, Altman DG. Statistical methods for assessing agreement between two methods of clinical measurement. *Lancet* 1986;1:307-310.
 - Nelder JA, Wedderburn RWM. Generalized linear models. *Journal of the Royal Statistical Society A* 1972;135:370-384.
+- Lawless JF. Negative binomial and mixed Poisson regression. *Canadian Journal of Statistics* 1987;15:209-225.
+- Self SG, Liang KY. Asymptotic properties of maximum likelihood estimators and likelihood ratio tests under nonstandard conditions. *Journal of the American Statistical Association* 1987;82:605-610.
 - Hurvich CM, Tsai CL. Regression and time series model selection in small samples. *Biometrika* 1989;76:297-307.
 - Hauck WW, Donner A. Wald's test as applied to hypotheses in logit analysis. *Journal of the American Statistical Association* 1977;72:851-853.
 - Hosmer DW, Lemeshow S. Goodness of fit tests for the multiple logistic regression model. *Communications in Statistics – Theory and Methods* 1980;9:1043-1069.

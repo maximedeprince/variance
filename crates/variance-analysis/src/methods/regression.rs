@@ -147,12 +147,12 @@ impl Writer<'_> {
             .into()
     }
 
-    /// Multiple linear or Poisson regression.
+    /// Multiple linear, Poisson, or negative binomial regression.
     pub(super) fn multiple_linear(&self) -> String {
-        let model = if self.str("method") == "poisson" {
-            "Poisson regression (log link, maximum likelihood)"
-        } else {
-            "multiple linear regression (least squares)"
+        let model = match self.str("method") {
+            "poisson" => "Poisson regression (log link, maximum likelihood)",
+            "negbin" => "negative binomial regression (log link, maximum likelihood)",
+            _ => "multiple linear regression (least squares)",
         };
         let mut terms = Vec::new();
         if self.flag("interactions") {

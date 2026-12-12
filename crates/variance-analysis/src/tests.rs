@@ -1011,6 +1011,56 @@ fn survival_times_come_from_start_and_end_dates() {
 }
 
 #[test]
+fn negative_binomial_regression_of_overdispersed_counts_matches_r() {
+    // Counts in two groups of 8 (R: nlminb from MASS::glm.nb, see validation/r/reference.R).
+    let mut t = DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 0, 16);
+    t.push_dataset("Count");
+    t.push_dataset("Group");
+    let counts =
+        [0.0, 2.0, 1.0, 9.0, 0.0, 3.0, 1.0, 4.0, 5.0, 22.0, 3.0, 8.0, 1.0, 14.0, 6.0, 37.0];
+    for (r, count) in counts.into_iter().enumerate() {
+        t.set_number(GridCol::Y(0, 0), r, count);
+        t.set_text(GridCol::Y(1, 0), r, if r < 8 { "A" } else { "B" });
+    }
+    let mut p = ParamSet::new();
+    p.set_str("method", "negbin");
+    let book = run_id("multiple_linear", &t, p.clone());
+    let at = |row: &str, col: usize| value(&book, 0, row, col);
+    // With one factor, the fitted means are those of the groups: 2.5 and 12.
+    assert!((at("Group[B]", 0) - (12.0_f64 / 2.5).ln()).abs() < 1e-9);
+    for (row, col, r) in [
+        ("Group[B]", 1, 0.509_929_173_799_2),
+        ("Dispersion (θ)", 0, 1.252_435_388_01),
+        ("SE of θ", 0, 0.556_145_119_127_8),
+        ("Log likelihood", 0, -44.827_413_873_29),
+        ("AICc", 0, 97.654_827_746_58),
+        ("Likelihood ratio χ² vs intercept only", 0, 7.234_180_474_526),
+        ("Overdispersion test vs Poisson (LR χ²)", 0, 59.033_282_771_84),
+    ] {
+        assert!((at(row, col) / r - 1.0).abs() < 1e-9, "{row}: {}", at(row, col));
+    }
+    assert!(book.tabs.iter().any(|t| t.name == "Rate ratios"));
+    let story = book.tabs.iter().find(|t| t.name == "Narrative results").unwrap();
+    let text = format!("{:?}", story.rows);
+    assert!(text.contains("more than a Poisson distribution allows"), "{text}");
+    assert!(text.contains("better than the intercept alone"), "{text}");
+    // The overall tests are not variables of the model.
+    assert!(text.contains("Group[B]: rate ratio") && !text.contains("coefficient ="), "{text}");
+    // Whole counts only, and a warning when the counts are no more variable than Poisson's.
+    t.set_number(GridCol::Y(0, 0), 0, 1.5);
+    let def = find("multiple_linear").unwrap();
+    let e = run(def, &t, &[], &p, &Project::new(), "Data 1", None).unwrap_err();
+    assert!(e.to_string().contains("whole numbers"), "{e}");
+    for (r, count) in [3.0, 4.0, 4.0, 5.0].into_iter().cycle().take(16).enumerate() {
+        t.set_number(GridCol::Y(0, 0), r, count);
+    }
+    let book = run_id("multiple_linear", &t, p);
+    assert!(
+        matches!(book.lookup(0, "Warning", 0), Some(ResultValue::Text(s)) if s.contains("Poisson"))
+    );
+}
+
+#[test]
 fn models_are_built_from_terms_and_compared() {
     // Time, Event, Age, Weight, Height (numbers) and Group (A or B).
     let t = mv_table();

@@ -17,7 +17,7 @@
   <img src="https://img.shields.io/badge/Rust-1.89%2B-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust 1.89 ou plus récent">
   <img src="https://img.shields.io/badge/unsafe-interdit-16A34A?style=flat-square" alt="unsafe interdit">
   <a href="validation/REPORT.md"><img src="https://img.shields.io/badge/valid%C3%A9%20vs%20R-100%25%20(60%2C062)-059669?style=flat-square&logo=r&logoColor=white" alt="Validé contre R"></a>
-  <a href="validation/PYTHON_REPORT.md"><img src="https://img.shields.io/badge/v%C3%A9rifi%C3%A9%20vs%20Python-100%25%20(54%2F54%20%C2%B7%202%2C712%20scripts)-0284C7?style=flat-square&logo=python&logoColor=white" alt="Vérifié contre Python (NumPy/SciPy)"></a>
+  <a href="validation/PYTHON_REPORT.md"><img src="https://img.shields.io/badge/v%C3%A9rifi%C3%A9%20vs%20Python-100%25%20(54%2F54%20%C2%B7%202%2C710%20scripts)-0284C7?style=flat-square&logo=python&logoColor=white" alt="Vérifié contre Python (NumPy/SciPy)"></a>
   <a href="https://doi.org/10.5281/zenodo.24693963"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fzenodo.org%2Fapi%2Frecords%2F24693963&query=%24.doi&label=DOI&color=1682D4&style=flat-square&logo=zenodo&logoColor=white" alt="DOI Zenodo (dernière version)"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PR-bienvenues-2563EB?style=flat-square" alt="PR bienvenues"></a>
 </p>
@@ -179,7 +179,7 @@ Les mesures répétées incomplètes et les plans emboîtés passent par un mod�
   le projet.
 - Algorithme de Levenberg-Marquardt ; ajustement global avec paramètres partagés entre jeux
   de données ; contraintes et pondérations ; ajustement robuste avec détection des valeurs
-  aberrantes (ROUT) ; régression de Poisson.
+  aberrantes (ROUT) ; régressions de Poisson et binomiale négative.
 - Intervalles de confiance asymptotiques ou par profil de vraisemblance, bandes de confiance
   et de prédiction, comparaison de modèles (AICc, test F), interpolation d'inconnues sur une
   courbe étalon.
@@ -228,7 +228,7 @@ L'export couvre **l'ensemble des 54 analyses de Variance** (statistiques descrip
 comparaisons de deux groupes, tests à un échantillon, ANOVA à un, deux et trois facteurs y compris
 mesures répétées, modèles mixtes REML avec pentes aléatoires et structures de covariance AR(1) /
 diagonale / non structurée, Kruskal-Wallis, Friedman, corrélation, régression linéaire, Deming,
-Passing-Bablok, logistique, de Poisson, de Cox, non linéaire, interpolation, splines et LOWESS,
+Passing-Bablok, logistique, de Poisson, binomiale négative, de Cox, non linéaire, interpolation, splines et LOWESS,
 ROC, Bland-Altman, concordance de Lin, kappas de Cohen et de Fleiss, corrélation intraclasse
 (ICC), contingence, McNemar, survie, ACP, clustering, transformations et simulations). Les paquets
 R éventuellement nécessaires (`survival`, `lme4`, `nlme`…) sont indiqués en tête du script.
@@ -241,7 +241,7 @@ Python…** (`variance-pyexport`), avec les mêmes trois modes (**Exécuter dans
 des versions Python / `NumPy` / `SciPy` et la comparaison automatique valeur par valeur, des
 statistiques descriptives, normalité et valeurs aberrantes aux comparaisons de groupes, ANOVA à un,
 deux et trois facteurs (y compris modèle mixte REML à trois facteurs et analyses emboîtées),
-corrélation, régressions linéaire simple et multiple, de Poisson, de Deming, de Passing-Bablok,
+corrélation, régressions linéaire simple et multiple, de Poisson, binomiale négative, de Deming, de Passing-Bablok,
 logistique, de Cox (Efron/Breslow et résidus de Schoenfeld), régression non linéaire et
 interpolation sur courbe étalon, splines et LOWESS, tracé de fonctions, ROC, Bland-Altman,
 concordance de Lin, kappas de Cohen et de Fleiss, ICC, contingence et McNemar, survie de
@@ -255,7 +255,7 @@ pondéré par 1/SD² ou avec élimination ROUT en régression non linéaire) aff
 
 Les scripts Python générés disposent de leur propre campagne de vérification et de leur propre
 workflow CI ([**Verification against Python**](.github/workflows/python-verification.yml)) :
-**2 712** scripts exécutés sur les 54 analyses (FR et EN, point et virgule décimale), **87 583**
+**2 710** scripts exécutés sur les 54 analyses (FR et EN, point et virgule décimale), **87 499**
 grandeurs comparées, **0 écart** (voir le rapport dédié
 [`validation/PYTHON_REPORT.md`](validation/PYTHON_REPORT.md) et les versions figées dans
 [`validation/python/requirements.txt`](validation/python/requirements.txt)).

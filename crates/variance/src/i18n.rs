@@ -2589,6 +2589,7 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ("Enter SD of X and Y errors", "Saisir l’ET des erreurs en X et en Y"),
     ("Least squares", "Moindres carrés"),
     ("Poisson (Y is a count)", "Poisson (Y est un comptage)"),
+    ("Negative binomial (overdispersed count)", "Binomiale négative (comptage surdispersé)"),
     ("Function only", "Fonction seulement"),
     ("Unpaired", "Non apparié"),
     ("Paired", "Apparié"),
@@ -3045,8 +3046,8 @@ const ANALYSES_FR: &[(&str, &str)] = &[
         "Ajustement d’une droite quand X et Y ont tous deux des erreurs.",
     ),
     (
-        "Least squares or Poisson regression with several predictors.",
-        "Régression par les moindres carrés ou de Poisson avec plusieurs prédicteurs.",
+        "Least squares, Poisson or negative binomial regression with several predictors.",
+        "Régression par les moindres carrés, de Poisson ou binomiale négative avec plusieurs prédicteurs.",
     ),
     (
         "Binary outcome with several predictors; odds ratios, ROC.",
@@ -4166,6 +4167,10 @@ const TEMPLATES_AND_LABELS_FR: &[(&str, &str)] = &[
     (
         "Two raters grading the same biopsies (kappa)",
         "Deux évaluateurs notant les mêmes biopsies (kappa)",
+    ),
+    (
+        "Ticks counted on voles in two habitats (negative binomial regression)",
+        "Tiques comptées sur des campagnols dans deux habitats (régression binomiale négative)",
     ),
     (
         "Four radiologists reading the same chest X-rays (Fleiss' kappa)",

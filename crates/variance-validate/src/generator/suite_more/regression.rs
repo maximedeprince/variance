@@ -539,7 +539,7 @@ pub(super) fn mlin_factors() -> Vec<Factor> {
         f_bool("categorical"),
         f_bool("interactions"),
         f_str("intercept", &["yes", "yes", "no"]),
-        f_str("method", &["ls", "ls", "ls", "poisson"]),
+        f_str("method", &["ls", "ls", "poisson", "negbin"]),
         f_str("terms", &["none", "none", "power", "triple"]),
         f_bool("compare"),
         f_num("confidence", &[95.0, 90.0, 99.0]),
@@ -611,13 +611,15 @@ fn mlin_assemble_vars(
 fn mlin_data(
     rng: &mut Rng,
     shape: &str,
-    poisson: bool,
+    method: &str,
     k: usize,
     categorical: bool,
 ) -> (Vec<MvVar>, String) {
+    let is_count = matches!(method, "poisson" | "negbin");
     let n_coef_max = 1 + k + usize::from(categorical) * 2 + 8;
     let n = match shape {
         "tiny" => rng.range(n_coef_max + 1, n_coef_max + 4),
+        _ if method == "negbin" => rng.range(35, 90).max(n_coef_max + 4),
         _ => rng.range(15, 80).max(n_coef_max + 2),
     };
     let ties = shape == "ties" || shape == "collinear";
@@ -655,13 +657,18 @@ fn mlin_data(
     let beta: Vec<f64> = (0..k).map(|_| *rng.pick(&[0.0, 0.3, 1.0, -2.0])).collect();
     let centers = [50.0, 70.0, 0.5, 5.0];
     let sigma = round_dec(1.0 + rng.uniform() * 5.0, 2);
+    let theta_true = *rng.pick(&[0.8, 1.5, 2.5, 4.0]);
     let mut y: Vec<f64> = (0..n)
         .map(|i| {
             let mut eta: f64 = (0..k).map(|j| beta[j] * (xs[j][i] - centers[j])).sum();
             if let Some(g) = &group {
                 eta += [0.0, 1.5, -1.0][g[i]];
             }
-            if poisson {
+            if method == "negbin" {
+                let mu = (1.5 + 0.02 * eta).clamp(-2.0, 4.0).exp();
+                let lam = rng.gamma(theta_true) * mu / theta_true;
+                rng.poisson(lam.min(1e5)) as f64
+            } else if method == "poisson" {
                 let mu = (1.2 + 0.02 * eta).clamp(-3.0, 4.0).exp();
                 rng.poisson(mu) as f64
             } else {
@@ -677,7 +684,7 @@ fn mlin_data(
         .collect();
     if shape == "extreme" {
         match rng.range(0, 2) {
-            0 if !poisson => {
+            0 if !is_count => {
                 y = y.iter().map(|v| round_sig(1e9 + v, 15)).collect();
                 variant_extra.push_str(", Y near 1e9");
             }
@@ -741,10 +748,10 @@ fn mlin_terms(
 /// or scales Age by 1e-8.
 pub(super) fn mlin_build(rng: &mut Rng, d: &Draw) -> Built {
     let shape = d.shape.as_str();
-    let poisson = d.s("method") == "poisson";
+    let method = d.s("method");
     let k = d.f("predictors") as usize;
     let categorical = d.b("categorical");
-    let (vars, variant_extra) = mlin_data(rng, shape, poisson, k, categorical);
+    let (vars, variant_extra) = mlin_data(rng, shape, method, k, categorical);
     let offset_x = variant_extra.contains("Age near 1e9");
     // Model terms: the predictors (and their two-way interactions), or terms written out with
     // a power or a three-way interaction. Products of a variable near 1e9 are left out: the
@@ -779,7 +786,11 @@ pub(super) fn mlin_build(rng: &mut Rng, d: &Draw) -> Built {
         params: ps,
         variant: format!(
             "{}{}{}{}{}{}",
-            if poisson { "Poisson" } else { "least squares" },
+            match method {
+                "poisson" => "Poisson",
+                "negbin" => "negative binomial",
+                _ => "least squares",
+            },
             if intercept { "" } else { ", no intercept" },
             if categorical { " + group" } else { "" },
             match (text.is_empty(), interactions) {

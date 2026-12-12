@@ -91,8 +91,8 @@ def load_project_meta(repo_root: Path) -> ProjectMeta:
         r_comparisons=r_cases_m.group(2) if r_cases_m else "60,062",
         r_quantities=r_qty_m.group(1) if r_qty_m else "2,702,604",
         r_version=r_ver_m.group(1) if r_ver_m else "4.6.2",
-        py_scripts=py_scripts_m.group(1) if py_scripts_m else "2,712",
-        py_quantities=py_qty_m.group(1) if py_qty_m else "87,583",
+        py_scripts=py_scripts_m.group(1) if py_scripts_m else "2,710",
+        py_quantities=py_qty_m.group(1) if py_qty_m else "87,499",
         py_stack=py_stack_m.group(1).strip() if py_stack_m else "Python 3.11.0, NumPy 2.4.6, SciPy 1.17.1",
         r_rows=r_rows,
         py_rows=py_rows,
@@ -338,7 +338,7 @@ STRINGS: dict[str, dict[str, object]] = {
             "caption": "XY table with triplicate subcolumns, live right-hand Inspector, and linked sheet navigator.",
             "items": [
                 ("Flexible import", "CSV, TSV, single or multi-sheet Excel/ODS (.xlsx, .xls, .xlsb, .ods), XML, .pzfx, and .prism/.prismt with drag-and-drop and live preview."),
-                ("36 sample datasets", "Built-in worked datasets across all 8 table types matching every step-by-step example in the guide."),
+                ("37 sample datasets", "Built-in worked datasets across all 8 table types matching every step-by-step example in the guide."),
                 ("Non-destructive edits", "Exclude individual values without deleting them, style specific points, and undo or redo across linked sheets."),
             ],
         },
@@ -393,7 +393,7 @@ STRINGS: dict[str, dict[str, object]] = {
             "cap_right": "Parameter estimates, standard errors, asymmetric profile-likelihood 95% CIs, EC50, R², and AICc.",
             "families": [
                 ("Compare groups", "Unpaired/paired/Welch t tests, Mann-Whitney, Wilcoxon, one-sample, 1/2/3-way ANOVA (ordinary, repeated measures, REML mixed models with random slopes / AR(1) / unstructured covariance, Welch/Brown-Forsythe, Kruskal-Wallis, Friedman), nested t & ANOVA, row-by-row t tests, contingency (Fisher/chi-square), McNemar, Cohen's & Fleiss' kappas, ICC, Lin's concordance correlation, Bland-Altman, ROC."),
-                ("Curves & regression", "Nonlinear regression, standard-curve interpolation, simple and multiple linear, logistic and Poisson regression, Deming & Passing-Bablok regression, Cox proportional hazards (Schoenfeld residuals), spline & LOWESS, function plotting."),
+                ("Curves & regression", "Nonlinear regression, standard-curve interpolation, simple and multiple linear, logistic, Poisson and negative binomial regression, Deming & Passing-Bablok regression, Cox proportional hazards (Schoenfeld residuals), spline & LOWESS, function plotting."),
                 ("Describe & explore", "Descriptive statistics, row statistics, Pearson/Spearman correlation, frequency distribution, normality tests, observed vs. expected, smoothing, derivative & integral, AUC, PCA, multiple P values (FDR)."),
                 ("Data processing", "Transforms & concentration rescaling, normalize, baseline subtraction & column math, prune rows, transpose, share of total, outlier detection (ROUT/Grubbs), reshape, filter rows & compute variables."),
                 ("Survival, clustering & simulation", "Kaplan-Meier curves, log-rank & Gehan-Breslow-Wilcoxon tests, hazard ratios, hierarchical clustering (dendrograms), k-means, random XY/groups/2×2 tables, and Monte Carlo simulations."),
@@ -451,7 +451,7 @@ STRINGS: dict[str, dict[str, object]] = {
         },
         "validation_page": {
             "title": "Validation against R, NIST StRD and Python | Variance",
-            "desc": "Differential validation of Variance across 60,062 comparisons against R 4.6.2 and NIST StRD plus 2,712 Python (NumPy/SciPy) verification scripts with 0 discrepancies.",
+            "desc": "Differential validation of Variance across 60,062 comparisons against R 4.6.2 and NIST StRD plus 2,710 Python (NumPy/SciPy) verification scripts with 0 discrepancies.",
             "h1": "Validation against R, NIST StRD and Python",
             "lead": "Two independent suites check Variance continuously: a differential validation bench against R and certified NIST StRD datasets, and an execution suite running every exported Python (NumPy/SciPy) script.",
             "tab_r": "R & NIST StRD ({n} entries)",
@@ -582,7 +582,7 @@ STRINGS: dict[str, dict[str, object]] = {
             "caption": "Table XY en triplicats avec l'Inspecteur à droite et le navigateur de feuilles liées à gauche.",
             "items": [
                 ("Import souple", "CSV, TSV, Excel/ODS simple ou multi-feuilles (.xlsx, .xls, .xlsb, .ods), XML, .pzfx et .prism/.prismt par glisser-déposer avec aperçu."),
-                ("36 jeux d'exemple", "Jeux de données prêts à l'emploi sur les 8 types de tables, correspondant aux exemples pas à pas du guide."),
+                ("37 jeux d'exemple", "Jeux de données prêts à l'emploi sur les 8 types de tables, correspondant aux exemples pas à pas du guide."),
                 ("Édition non destructive", "Exclusion de cellules sans suppression, mise en forme par point et annulation multi-niveaux sur toute la famille de feuilles."),
             ],
         },
@@ -638,7 +638,7 @@ STRINGS: dict[str, dict[str, object]] = {
             "cap_right": "Paramètres ajustés, erreurs types, intervalles de confiance asymétriques par profil de vraisemblance, EC50, R² et AICc.",
             "families": [
                 ("Comparer des groupes", "Tests t (Student, Welch, apparié), Mann-Whitney, Wilcoxon, tests à un échantillon, ANOVA à 1, 2 et 3 facteurs (ordinaire, mesures répétées, modèles mixtes REML avec pentes aléatoires / AR(1) / covariance non structurée, Welch/Brown-Forsythe, Kruskal-Wallis, Friedman), test t et ANOVA emboîtés, tests t ligne par ligne, contingence (Fisher/chi-deux), McNemar, kappas de Cohen et de Fleiss, ICC, concordance de Lin, Bland-Altman, ROC."),
-                ("Courbes et régression", "Régression non linéaire, interpolation sur courbe étalon, régressions linéaire, logistique et de Poisson (simples et multiples), régressions de Deming et de Passing-Bablok, modèle de Cox (résidus de Schoenfeld), splines et LOWESS, tracé de fonctions."),
+                ("Courbes et régression", "Régression non linéaire, interpolation sur courbe étalon, régressions linéaire, logistique, de Poisson et binomiale négative (simples et multiples), régressions de Deming et de Passing-Bablok, modèle de Cox (résidus de Schoenfeld), splines et LOWESS, tracé de fonctions."),
                 ("Décrire et explorer", "Statistiques descriptives, résumés par ligne, corrélation Pearson/Spearman, distribution de fréquences, tests de normalité, observé vs attendu, lissage, dérivée et intégrale, aire sous la courbe (AUC), ACP, P multiples (FDR)."),
                 ("Préparer les données", "Transformations et échelles de concentrations, normalisation, soustraction de ligne de base et calcul entre colonnes, éclaircissement, transposition, part du total, détection d'aberrants (ROUT/Grubbs), remise en forme, filtrage et calcul de variables."),
                 ("Survie, groupements et simulation", "Courbes de Kaplan-Meier, tests du log-rank et Gehan-Breslow-Wilcoxon, rapports de risques, classification hiérarchique (dendrogrammes), k-moyennes, tables aléatoires et simulations de Monte Carlo."),
@@ -696,7 +696,7 @@ STRINGS: dict[str, dict[str, object]] = {
         },
         "validation_page": {
             "title": "Validation contre R, NIST StRD et Python | Variance",
-            "desc": "Validation différentielle de Variance sur 60 062 comparaisons contre R 4.6.2 et NIST StRD, et 2 712 scripts Python (NumPy/SciPy) : 0 écart.",
+            "desc": "Validation différentielle de Variance sur 60 062 comparaisons contre R 4.6.2 et NIST StRD, et 2 710 scripts Python (NumPy/SciPy) : 0 écart.",
             "h1": "Validation contre R, NIST StRD et Python",
             "lead": "Deux bancs indépendants contrôlent Variance en continu : une suite de validation différentielle contre R et les jeux certifiés NIST StRD, et l'exécution complète des scripts Python (NumPy/SciPy) exportés.",
             "tab_r": "R et NIST StRD ({n} entrées)",

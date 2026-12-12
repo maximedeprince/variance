@@ -5,10 +5,10 @@ This report verifies the standalone Python scripts exported by **Check in Python
 - **Reference stack:** Python 3.11.0, NumPy 2.4.6, SciPy 1.17.1
 - **Pinned dependencies:** [`validation/python/requirements.txt`](python/requirements.txt)
 - **Campaign parameters:** 54 covered analyses, seed `2026`, target count `3000`
-- **Executed scripts:** **2,712** (1,360 English, 1,352 French; 900 with decimal comma / semicolon CSV)
-- **Individual quantities compared:** **87,583**
+- **Executed scripts:** **2,710** (1,359 English, 1,351 French; 899 with decimal comma / semicolon CSV)
+- **Individual quantities compared:** **87,499**
 - **Disagreements / errors:** **0** (**100.000%** agreement)
-- **Cleanly declined (`OptionNotCovered` → Check in R):** 69 cases (61 degenerate cases refused by Variance)
+- **Cleanly declined (`OptionNotCovered` → Check in R):** 70 cases (62 degenerate cases refused by Variance)
 - **Reproduce locally:** `VARIANCE_PYEXPORT_SEED=2026 VARIANCE_PYEXPORT_COUNT=3000 VARIANCE_PYEXPORT_REPORT=validation/PYTHON_REPORT.md cargo test --release -p variance-pyexport --test py_scripts -- --nocapture`
 
 ## Summary by Analysis
@@ -41,7 +41,7 @@ This report verifies the standalone Python scripts exported by **Check in Python
 | `logistic_simple` | Simple Logistic Regression | 55 | 1,222 | 0 | 0 | 100.000% |
 | `mcnemar` | McNemar's Test (Paired Proportions) | 40 | 526 | 0 | 0 | 100.000% |
 | `monte_carlo` | Monte Carlo Simulation | 15 | 879 | 0 | 0 | 100.000% |
-| `multiple_linear` | Multiple Linear Regression | 79 | 4,438 | 0 | 0 | 100.000% |
+| `multiple_linear` | Multiple Linear Regression | 77 | 4,354 | 1 | 0 | 100.000% |
 | `multiple_logistic` | Multiple Logistic Regression | 57 | 2,320 | 0 | 0 | 100.000% |
 | `multiple_t` | Row-by-Row t Tests | 55 | 6,601 | 0 | 0 | 100.000% |
 | `nested_anova` | Nested One-way ANOVA | 50 | 401 | 0 | 0 | 100.000% |
@@ -69,7 +69,7 @@ This report verifies the standalone Python scripts exported by **Check in Python
 | `transform_conc` | Rescale X (Concentrations) | 20 | 389 | 0 | 0 | 100.000% |
 | `transpose` | Transpose Table | 20 | 267 | 0 | 0 | 100.000% |
 | `ttest` | Two-Group Comparisons | 154 | 2,314 | 0 | 0 | 100.000% |
-| **Total (54 analyses)** | | **2,712** | **87,583** | **69** | **0** | **100.000%** |
+| **Total (54 analyses)** | | **2,710** | **87,499** | **70** | **0** | **100.000%** |
 
 ## Comparison Rules & Tolerances
 
@@ -85,6 +85,7 @@ When an analysis uses a specialized option that pure `NumPy` / `SciPy` cannot re
 
 - `anova1`: the mixed-effects model (REML) of repeated measures (Check in R reproduces it)
 - `anova2`: two-way ANOVA with repeated measures (Check in R reproduces it)
+- `multiple_linear`: a count regression fit that Variance flags as unreliable (no convergence or Poisson boundary)
 
 ## Tested Variants by Analysis
 
@@ -723,63 +724,73 @@ When an analysis uses a specialized option that pure `NumPy` / `SciPy` cannot re
 </details>
 
 <details>
-<summary><b>Multiple Linear Regression</b> (<code>multiple_linear</code>): 79 scripts, 4,438 values compared, 0 disagreements</summary>
+<summary><b>Multiple Linear Regression</b> (<code>multiple_linear</code>): 77 scripts, 4,354 values compared, 0 disagreements</summary>
 
 | Variant | Scripts run | Values compared | Disagreements |
 |---|---:|---:|---:|
-| Poisson | 1 | 47 | 0 |
-| Poisson + group | 1 | 38 | 0 |
-| Poisson + group, comparison | 1 | 62 | 0 |
-| Poisson + group, comparison, Age near 1e9 | 1 | 53 | 0 |
-| Poisson + group, terms (triple), Age × 1e-8 | 1 | 86 | 0 |
-| Poisson + group, terms (triple), comparison | 1 | 62 | 0 |
-| Poisson, Age near 1e9 | 1 | 20 | 0 |
-| Poisson, interactions | 4 | 143 | 0 |
-| Poisson, interactions, comparison | 2 | 178 | 0 |
-| Poisson, no intercept + group, comparison | 1 | 56 | 0 |
-| Poisson, no intercept + group, terms (triple), comparison | 1 | 56 | 0 |
-| Poisson, no intercept, interactions | 1 | 14 | 0 |
-| Poisson, no intercept, interactions, comparison | 1 | 38 | 0 |
-| Poisson, no intercept, terms (power) | 1 | 32 | 0 |
+| Poisson | 2 | 85 | 0 |
+| Poisson + group | 1 | 47 | 0 |
+| Poisson + group, Age near 1e9 | 1 | 56 | 0 |
+| Poisson + group, terms (triple) | 1 | 101 | 0 |
+| Poisson, comparison, Age near 1e9 | 1 | 35 | 0 |
+| Poisson, interactions | 1 | 38 | 0 |
+| Poisson, interactions, comparison | 1 | 44 | 0 |
+| Poisson, no intercept + group, interactions, comparison | 1 | 92 | 0 |
+| Poisson, no intercept, terms (power), comparison | 1 | 29 | 0 |
 | Poisson, no intercept, terms (triple), comparison | 1 | 74 | 0 |
-| Poisson, terms (power) | 1 | 38 | 0 |
-| Poisson, terms (power), comparison | 1 | 62 | 0 |
-| least squares | 4 | 160 | 0 |
-| least squares + group | 3 | 134 | 0 |
-| least squares + group, Age near 1e9 | 1 | 54 | 0 |
+| Poisson, terms (power) | 2 | 85 | 0 |
+| Poisson, terms (power), comparison | 1 | 35 | 0 |
+| Poisson, terms (triple) | 1 | 83 | 0 |
+| least squares | 2 | 73 | 0 |
+| least squares + group | 2 | 87 | 0 |
 | least squares + group, comparison | 2 | 126 | 0 |
 | least squares + group, comparison, Age near 1e9 | 1 | 70 | 0 |
 | least squares + group, interactions | 1 | 54 | 0 |
 | least squares + group, interactions, comparison | 1 | 91 | 0 |
-| least squares + group, interactions, comparison, Age × 1e-8 | 1 | 168 | 0 |
 | least squares + group, terms (power) | 1 | 47 | 0 |
 | least squares + group, terms (power), comparison | 1 | 70 | 0 |
-| least squares + group, terms (triple) | 2 | 185 | 0 |
+| least squares + group, terms (power), comparison, Y near 1e9 | 1 | 77 | 0 |
+| least squares + group, terms (triple) | 1 | 96 | 0 |
 | least squares + group, terms (triple), comparison | 1 | 63 | 0 |
-| least squares + group, terms (triple), comparison, constant predictor | 1 | 40 | 0 |
-| least squares, Age near 1e9 | 1 | 33 | 0 |
-| least squares, comparison, Age near 1e9 | 2 | 91 | 0 |
-| least squares, interactions | 4 | 153 | 0 |
+| least squares, Age × 1e-8 | 1 | 33 | 0 |
+| least squares, comparison, Age × 1e-8 | 1 | 49 | 0 |
+| least squares, interactions | 3 | 113 | 0 |
 | least squares, interactions, Dose = Age + Weight | 1 | 75 | 0 |
-| least squares, interactions, comparison | 2 | 147 | 0 |
+| least squares, interactions, comparison | 1 | 98 | 0 |
 | least squares, interactions, comparison, constant predictor | 1 | 33 | 0 |
 | least squares, no intercept + group | 2 | 110 | 0 |
-| least squares, no intercept + group, interactions, comparison | 3 | 227 | 0 |
+| least squares, no intercept + group, interactions, comparison | 2 | 142 | 0 |
 | least squares, no intercept + group, interactions, constant predictor | 1 | 54 | 0 |
 | least squares, no intercept + group, terms (power), comparison | 1 | 64 | 0 |
 | least squares, no intercept + group, terms (triple), comparison | 1 | 92 | 0 |
+| least squares, no intercept, Age near 1e9 | 1 | 41 | 0 |
 | least squares, no intercept, interactions | 1 | 20 | 0 |
 | least squares, no intercept, interactions, comparison | 1 | 92 | 0 |
 | least squares, no intercept, terms (power) | 1 | 41 | 0 |
-| least squares, no intercept, terms (power), comparison | 2 | 93 | 0 |
-| least squares, no intercept, terms (triple), Age × 1e-8 | 1 | 69 | 0 |
-| least squares, no intercept, terms (triple), comparison | 2 | 149 | 0 |
+| least squares, no intercept, terms (power), comparison | 1 | 57 | 0 |
+| least squares, no intercept, terms (triple), comparison | 1 | 78 | 0 |
 | least squares, no intercept, terms (triple), comparison, constant predictor | 1 | 47 | 0 |
-| least squares, terms (power) | 2 | 87 | 0 |
-| least squares, terms (power), comparison | 4 | 182 | 0 |
-| least squares, terms (triple) | 2 | 115 | 0 |
+| least squares, terms (power), comparison | 3 | 140 | 0 |
+| least squares, terms (triple) | 1 | 40 | 0 |
+| least squares, terms (triple), Age × 1e-8 | 1 | 75 | 0 |
 | least squares, terms (triple), Dose = Age + Weight | 1 | 68 | 0 |
-| least squares, terms (triple), Y near 1e9 | 1 | 75 | 0 |
+| negative binomial | 1 | 52 | 0 |
+| negative binomial + group | 1 | 43 | 0 |
+| negative binomial + group, comparison | 1 | 67 | 0 |
+| negative binomial + group, interactions, comparison, Age × 1e-8 | 1 | 98 | 0 |
+| negative binomial + group, terms (triple), Age × 1e-8 | 1 | 91 | 0 |
+| negative binomial + group, terms (triple), comparison | 1 | 67 | 0 |
+| negative binomial, Age near 1e9 | 1 | 25 | 0 |
+| negative binomial, interactions | 3 | 93 | 0 |
+| negative binomial, interactions, comparison | 2 | 188 | 0 |
+| negative binomial, no intercept + group, comparison | 1 | 61 | 0 |
+| negative binomial, no intercept + group, terms (triple), comparison | 1 | 61 | 0 |
+| negative binomial, no intercept, interactions | 1 | 19 | 0 |
+| negative binomial, no intercept, interactions, comparison | 1 | 43 | 0 |
+| negative binomial, no intercept, terms (power) | 1 | 37 | 0 |
+| negative binomial, no intercept, terms (triple), comparison | 1 | 79 | 0 |
+| negative binomial, terms (power) | 1 | 43 | 0 |
+| negative binomial, terms (power), comparison | 1 | 67 | 0 |
 
 </details>
 

@@ -53,7 +53,7 @@ The type of variable determines which summaries and tests are possible:
 | Type | Examples | Summaries | Typical tests |
 |---|---|---|---|
 | Continuous quantitative | concentration, weight, reaction time | mean, SD, median, quartiles | t, ANOVA, regression, Mann-Whitney |
-| Discrete quantitative (counts) | number of colonies, of cells | mean, median; Poisson distribution | Poisson regression, nonparametric tests |
+| Discrete quantitative (counts) | number of colonies, of cells | mean, median; Poisson distribution | Poisson or negative binomial regression, nonparametric tests |
 | Ordinal | pain score 0–10, stage | median, quartiles, frequencies | rank tests (Mann-Whitney, Kruskal-Wallis, Spearman) |
 | Nominal (categorical) | genotype, sex, blood group | counts, proportions | chi-square, Fisher's exact test |
 | Binary | diseased / healthy, 1 / 0 | proportion | Fisher, chi-square, logistic regression |
@@ -251,6 +251,7 @@ distributions appear throughout the tutorial:
 | F(ν₁; ν₂) | ν₁, ν₂ | ν₂/(ν₂ − 2) (ν₂ > 2) | see textbooks | ANOVA, F test of variances, Brown-Forsythe, Welch, extra sum-of-squares F test |
 | Binomial B(n; π) | n, π | nπ | nπ(1 − π) | binomial test, CI of the median, Clopper-Pearson CI (through the beta distribution) |
 | Poisson P(λ) | λ > 0 | λ | λ | counts: Poisson regressions, "Poisson" error of the simulations |
+| Negative binomial NB(μ; θ) | μ > 0, θ > 0 | μ | μ + μ²/θ | overdispersed counts: negative binomial regression |
 | Hypergeometric | N, K, n | nK/N | n(K/N)(1 − K/N)(N − n)/(N − 1) | Fisher's exact test |
 
 Their definitions:

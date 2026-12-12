@@ -25,9 +25,18 @@ All notable changes to Variance are listed here. The format follows
   - **Passing-Bablok Regression** (`passing_bablok`), nonparametric shifted-median slope and
     intercept with distribution-free confidence intervals, cusum linearity test, fitted line on
     the input XY graph and Residuals output table.
-- Four built-in sample datasets for the new analyses (biopsy grading for Cohen's kappa, chest
-  X-ray ratings for Fleiss' kappa, knee-angle measurements for ICC, and blood glucose assays with
-  an outlier for Passing-Bablok; 36 built-in samples in total).
+- **Negative binomial regression** for overdispersed counts, a new type of **Multiple Linear
+  Regression**: rate ratios, dispersion θ with its standard error, likelihood ratio test of
+  overdispersion against Poisson, comparison of nested models, **Copy Methods**, **Check in R…**
+  and **Check in Python…**. The **Narrative results** of counts now state whether the model
+  predicts better than the intercept alone.
+- **Power and sample size** calculator (**Tools › Calculators…**): one-way ANOVA (exact, from the
+  noncentral *F* distribution), correlation and log-rank survival comparison, next to the *t* tests
+  and two proportions.
+- Five built-in sample datasets for the new analyses (biopsy grading for Cohen's kappa, chest
+  X-ray ratings for Fleiss' kappa, knee-angle measurements for ICC, blood glucose assays with
+  an outlier for Passing-Bablok, and ticks counted on voles for the negative binomial regression;
+  37 built-in samples in total).
 - New bilingual guide chapter **22. Agreement between raters and reliability** (EN & FR) and
   sections on Lin's CCC and Passing-Bablok regression in chapter **19. Method comparison and ROC
   curves**.
@@ -40,6 +49,8 @@ All notable changes to Variance are listed here. The format follows
 - Poisson and multiple logistic regressions whose estimates have no finite value (a group with
   only zeros, for example) could be refused with a message about collinear predictors; they now
   show a warning that the fit did not converge.
+- **Check in R…** and **Check in Python…** of multiple regressions no longer report a difference
+  when R² is 0 up to rounding.
 
 ## [0.3.0] - 2026-12-05
 

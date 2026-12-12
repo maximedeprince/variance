@@ -1,5 +1,5 @@
-//! Multiple linear regression (least squares) or Poisson regression with several
-//! predictors.
+//! Multiple linear regression (least squares), Poisson regression, or negative binomial
+//! regression with several predictors.
 
 use super::{Design, comparison_tab, glm_warning, lr_rows, model_designs, predictors_of};
 use crate::build::{ci, ci_label, int, num, p, txt, xy_table};
@@ -8,6 +8,7 @@ use crate::{AnalysisInput, AnalysisResult, input_err};
 use variance_core::results::{OutputTable, ResultBook, ResultTab, ResultValue};
 use variance_stats::logistic::{Family as GlmFamily, fit_glm};
 use variance_stats::multireg::{MultiRegFit, multiple_linear};
+use variance_stats::negbin::fit_negbin;
 
 /// The options of the analysis *Multiple Linear Regression*.
 pub(super) fn multi_params() -> Vec<ParamSpec> {
@@ -43,7 +44,11 @@ pub(super) fn multi_params() -> Vec<ParamSpec> {
             "Model",
             ParamKind::Choice {
                 default: "ls",
-                options: &[("ls", "Least squares"), ("poisson", "Poisson (Y is a count)")],
+                options: &[
+                    ("ls", "Least squares"),
+                    ("poisson", "Poisson (Y is a count)"),
+                    ("negbin", "Negative binomial (overdispersed count)"),
+                ],
             },
         ),
         confidence_param(),
@@ -71,10 +76,10 @@ pub(super) fn run_multiple_linear(input: &AnalysisInput<'_>) -> AnalysisResult<R
     let y: Vec<f64> = d.rows.iter().map(|&r| t.value(y_var, 0, r).unwrap_or(f64::NAN)).collect();
     let model = Model { d: &d, simpler: simpler.as_ref(), y: &y, intercept, conf, alpha };
     let mut book = ResultBook::default();
-    let fitted = if input.params.str("method", "ls") == "poisson" {
-        model.poisson(&mut book)?
-    } else {
-        model.least_squares(&mut book)?
+    let fitted = match input.params.str("method", "ls") {
+        "poisson" => model.poisson(&mut book)?,
+        "negbin" => model.negbin(&mut book)?,
+        _ => model.least_squares(&mut book)?,
     };
     let resid: Vec<f64> = y.iter().zip(&fitted).map(|(a, b)| a - b).collect();
     book.outputs.push(OutputTable {
@@ -151,6 +156,88 @@ impl Model<'_> {
         if let Some((r, removed)) = self.simpler {
             let gr = fit_glm(&r.x, y, GlmFamily::Poisson, conf)?;
             let (test, pv) = lr_rows(gr.deviance - g.deviance, d.x.cols() - r.x.cols());
+            book.tabs.push(comparison_tab(
+                removed,
+                test,
+                pv,
+                self.alpha,
+                ("AICc", g.aicc, gr.aicc),
+            ));
+        }
+        Ok(fitted)
+    }
+
+    /// Negative binomial (NB2) regression: estimates, dispersion θ, goodness of fit, rate
+    /// ratios, overdispersion test vs Poisson, and optional nested model comparison.
+    fn negbin(&self, book: &mut ResultBook) -> AnalysisResult<Vec<f64>> {
+        let (d, y, intercept, conf) = (self.d, self.y, self.intercept, self.conf);
+        let mut tab = estimates_tab(conf);
+        let g = fit_negbin(&d.x, y, conf)?;
+        for (i, n) in d.names.iter().enumerate() {
+            tab.row(
+                n.clone(),
+                vec![
+                    num(g.coef[i]),
+                    num(g.se[i]),
+                    ci(g.ci[i]),
+                    num(g.z[i].abs()),
+                    p(g.p[i]),
+                    ResultValue::Empty,
+                ],
+            );
+        }
+        if g.poisson_boundary {
+            tab.row(
+                "Warning",
+                vec![txt(
+                    "The counts are no more variable than Poisson counts (θ at its upper limit): use the Poisson regression",
+                )],
+            );
+        } else if !g.converged {
+            tab.row("Warning", vec![txt("No convergence: the estimates are unreliable")]);
+        }
+        tab.header("Goodness of fit");
+        tab.row("Dispersion (θ)", vec![num(g.theta)]);
+        tab.row("SE of θ", vec![num(g.se_theta)]);
+        tab.row("Overdispersion (α = 1/θ)", vec![num(g.alpha)]);
+        tab.row("Deviance", vec![num(g.deviance)]);
+        tab.row("Log likelihood", vec![num(g.log_likelihood)]);
+        tab.row("AICc", vec![num(g.aicc)]);
+        tab.row(
+            if intercept {
+                "Likelihood ratio χ² vs intercept only"
+            } else {
+                "Likelihood ratio χ² vs all coefficients zero"
+            },
+            vec![
+                num(g.lrt.0),
+                ResultValue::Empty,
+                ResultValue::Empty,
+                ResultValue::Empty,
+                p(g.lrt.2),
+            ],
+        );
+        tab.row(
+            "Overdispersion test vs Poisson (LR χ²)",
+            vec![
+                num(g.lrt_poisson.0),
+                ResultValue::Empty,
+                ResultValue::Empty,
+                ResultValue::Empty,
+                p(g.lrt_poisson.1),
+            ],
+        );
+        let fitted = g.fitted.clone();
+        let mut rr = ResultTab::new("Rate ratios", vec!["Rate ratio".into(), ci_label(conf)]);
+        for (i, n) in d.names.iter().enumerate().skip(usize::from(intercept)) {
+            rr.row(n.clone(), vec![num(g.exp_coef[i].0), ci(g.exp_coef[i].1)]);
+        }
+        book.tabs.push(tab);
+        book.tabs.push(rr);
+        if let Some((r, removed)) = self.simpler {
+            let gr = fit_negbin(&r.x, y, conf)?;
+            let (test, pv) =
+                lr_rows(2.0 * (g.log_likelihood - gr.log_likelihood), d.x.cols() - r.x.cols());
             book.tabs.push(comparison_tab(
                 removed,
                 test,

@@ -32,6 +32,7 @@ pub mod mixed;
 mod mixed_cov;
 pub mod multcomp;
 pub mod multireg;
+pub mod negbin;
 pub mod nonlin;
 pub mod nonparam;
 pub mod normality;

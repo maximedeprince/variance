@@ -121,7 +121,7 @@ sphericity?"); "Multiple Comparisons" tab (which comparisons and which test).
 | Ordered groups (increasing doses) and binary outcome | "Chi-square test for trend" (Cochran-Armitage) |
 | Diagnostic test against a reference | 2 × 2 table, "Diagnostic measures (sensitivity, specificity, predictive values)" |
 | Binary outcome explained by one or more variables | **Simple Logistic Regression**, **Multiple Logistic Regression** |
-| Counts of events | **Multiple Linear Regression** with "Poisson (Y is a count)"; nonlinear regression with "Poisson regression" |
+| Counts of events | **Multiple Linear Regression** with "Poisson (Y is a count)", or "Negative binomial (overdispersed count)" when their variance exceeds their mean; nonlinear regression with "Poisson regression" |
 | Paired proportions (same subjects twice) | **Compare Groups › McNemar's Test (Paired Proportions)** (Contingency table of the pairs) |
 
 The chi-square test is an approximation: Variance shows a warning when an expected count is
@@ -182,7 +182,7 @@ to a weak relationship when n is large (r² gives the fraction of shared varianc
 **Multivariable** tables (one row per individual, one column per variable) allow:
 
 - **Multiple Linear Regression**: continuous Y ("Least squares") or count ("Poisson (Y is a
-  count)") as a function of several predictors, with optional interactions;
+  count)", "Negative binomial (overdispersed count)") as a function of several predictors, with optional interactions;
 - **Multiple Logistic Regression**: binary 0/1 outcome; odds ratios, ROC curve;
 - **Cox Proportional Hazards Regression**: survival time and event; hazard ratios;
 - **Principal Component Analysis (PCA)** with "Dependent variable (PCR)": principal

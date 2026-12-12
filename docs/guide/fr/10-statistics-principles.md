@@ -55,7 +55,7 @@ Le type de variable détermine les résumés et les tests possibles :
 | Type | Exemples | Résumés | Tests typiques |
 |---|---|---|---|
 | Quantitative continue | concentration, poids, temps de réaction | moyenne, SD, médiane, quartiles | t, ANOVA, régression, Mann-Whitney |
-| Quantitative discrète (comptages) | nombre de colonies, de cellules | moyenne, médiane ; loi de Poisson | régression de Poisson, tests non paramétriques |
+| Quantitative discrète (comptages) | nombre de colonies, de cellules | moyenne, médiane ; loi de Poisson | régression de Poisson ou binomiale négative, tests non paramétriques |
 | Ordinale | score de douleur 0–10, stade | médiane, quartiles, fréquences | tests de rangs (Mann-Whitney, Kruskal-Wallis, Spearman) |
 | Nominale (catégorielle) | génotype, sexe, groupe sanguin | effectifs, proportions | khi-deux, test exact de Fisher |
 | Binaire | malade / non malade, 1 / 0 | proportion | Fisher, khi-deux, régression logistique |
@@ -262,6 +262,7 @@ reviennent dans tout le tutoriel :
 | F(ν₁ ; ν₂) | ν₁, ν₂ | ν₂/(ν₂ − 2) (ν₂ > 2) | voir les manuels | ANOVA, test F des variances, Brown-Forsythe, Welch, F de la somme des carrés supplémentaire |
 | Binomiale B(n ; π) | n, π | nπ | nπ(1 − π) | test binomial, IC de la médiane, IC de Clopper-Pearson (via la loi bêta) |
 | Poisson P(λ) | λ > 0 | λ | λ | comptages : régressions de Poisson, erreur « Poisson » des simulations |
+| Binomiale négative NB(μ ; θ) | μ > 0, θ > 0 | μ | μ + μ²/θ | comptages surdispersés : régression binomiale négative |
 | Hypergéométrique | N, K, n | nK/N | n(K/N)(1 − K/N)(N − n)/(N − 1) | test exact de Fisher |
 
 Leurs définitions :

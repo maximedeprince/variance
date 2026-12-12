@@ -444,6 +444,64 @@ pub fn norm_quantile(p: f64) -> f64 {
     x - u / (1.0 + 0.5 * x * u)
 }
 
+/// Digamma function `ψ(x) = d/dx ln Γ(x)` for `x > 0`.
+pub fn digamma(mut x: f64) -> f64 {
+    if !x.is_finite() || x <= 0.0 {
+        return f64::NAN;
+    }
+    let mut acc = 0.0;
+    while x < 10.0 {
+        acc -= 1.0 / x;
+        x += 1.0;
+    }
+    let inv = 1.0 / x;
+    let inv2 = inv * inv;
+    // Asymptotic Bernoulli expansion: ln(x) - 1/(2x) - Σ B_{2k}/(2k · x^{2k}).
+    let series = inv2
+        * (-1.0 / 12.0
+            + inv2
+                * (1.0 / 120.0
+                    + inv2
+                        * (-1.0 / 252.0
+                            + inv2
+                                * (1.0 / 240.0
+                                    + inv2
+                                        * (-1.0 / 132.0
+                                            + inv2 * (691.0 / 32_760.0 - inv2 / 12.0))))));
+    acc + x.ln() - 0.5 * inv + series
+}
+
+/// Trigamma function `ψ₁(x) = d²/dx² ln Γ(x)` for `x > 0`.
+pub fn trigamma(mut x: f64) -> f64 {
+    if !x.is_finite() || x <= 0.0 {
+        return f64::NAN;
+    }
+    let mut acc = 0.0;
+    while x < 10.0 {
+        acc += 1.0 / (x * x);
+        x += 1.0;
+    }
+    let inv = 1.0 / x;
+    let inv2 = inv * inv;
+    let series = inv
+        * (1.0
+            + 0.5 * inv
+            + inv2
+                * (1.0 / 6.0
+                    + inv2
+                        * (-1.0 / 30.0
+                            + inv2
+                                * (1.0 / 42.0
+                                    + inv2
+                                        * (-1.0 / 30.0
+                                            + inv2
+                                                * (5.0 / 66.0
+                                                    + inv2
+                                                        * (-691.0 / 2730.0
+                                                            + inv2 * (7.0 / 6.0))))))));
+    acc + series
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -454,9 +512,18 @@ mod tests {
 
     #[test]
     fn gamma_values() {
+        // Euler-Mascheroni constant.
+        const GAMMA_E: f64 = 0.577_215_664_901_532_9;
         assert!(close(gamma(5.0), 24.0, 1e-14));
         assert!(close(gamma(0.5), PI.sqrt(), 1e-13));
         assert!(close(ln_gamma(100.0), 359.134_205_369_575_4, 1e-13));
+        // ψ(1) = −γ (Euler-Mascheroni), ψ(0.5) = −γ − 2 ln 2, ψ₁(1) = π²/6, ψ₁(0.5) = π²/2.
+        assert!(close(digamma(1.0), -GAMMA_E, 1e-14));
+        assert!(close(digamma(0.5), -GAMMA_E - 2.0 * std::f64::consts::LN_2, 1e-14));
+        assert!(close(digamma(15.0), 2.674_346_661_660_793_6, 1e-14));
+        assert!(close(trigamma(1.0), PI * PI / 6.0, 1e-14));
+        assert!(close(trigamma(0.5), PI * PI / 2.0, 1e-14));
+        assert!(close(trigamma(15.0), 0.068_938_227_847_683_82, 1e-14));
     }
 
     #[test]

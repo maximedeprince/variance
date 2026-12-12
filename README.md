@@ -17,7 +17,7 @@
   <img src="https://img.shields.io/badge/Rust-1.89%2B-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust 1.89+">
   <img src="https://img.shields.io/badge/unsafe-forbidden-16A34A?style=flat-square" alt="unsafe forbidden">
   <a href="validation/REPORT.md"><img src="https://img.shields.io/badge/validated%20vs%20R-100%25%20(60%2C062)-059669?style=flat-square&logo=r&logoColor=white" alt="Validated against R"></a>
-  <a href="validation/PYTHON_REPORT.md"><img src="https://img.shields.io/badge/verified%20vs%20Python-100%25%20(54%2F54%20%C2%B7%202%2C712%20scripts)-0284C7?style=flat-square&logo=python&logoColor=white" alt="Verified against Python (NumPy/SciPy)"></a>
+  <a href="validation/PYTHON_REPORT.md"><img src="https://img.shields.io/badge/verified%20vs%20Python-100%25%20(54%2F54%20%C2%B7%202%2C710%20scripts)-0284C7?style=flat-square&logo=python&logoColor=white" alt="Verified against Python (NumPy/SciPy)"></a>
   <a href="https://doi.org/10.5281/zenodo.24693963"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fzenodo.org%2Fapi%2Frecords%2F24693963&query=%24.doi&label=DOI&color=1682D4&style=flat-square&logo=zenodo&logoColor=white" alt="Zenodo DOI (latest release)"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-2563EB?style=flat-square" alt="PRs welcome"></a>
 </p>
@@ -80,7 +80,7 @@ re-entering data.
   decimal separators.
 - **Non-destructive exclusions & styling:** excluded values remain visible while leaving all
   calculations; cell highlights and per-point overrides (**Point Style**).
-- **Worked sample datasets:** 36 built-in datasets across all 8 table types covering every major
+- **Worked sample datasets:** 37 built-in datasets across all 8 table types covering every major
   analysis family and matching the step-by-step examples in the guide.
 - **Flexible import & drag-and-drop:** CSV, TXT, single or multi-worksheet Excel/ODS
   (`.xlsx`, `.xls`, `.xlsb`, `.ods`), and XML exchange files (`.xml`, `.pzfx`) with live
@@ -164,7 +164,7 @@ paragraph citing the exact test, model options, confidence level, and Variance v
 |---|---|
 | **Data processing** | Transforms (including concentration scaling), normalize, baseline subtraction & column math, prune rows, transpose, fraction of total, outlier detection (ROUT/Grubbs), reshape tables, filter rows, compute variables |
 | **Describe & explore** | Descriptive statistics, row statistics, correlation (Pearson/Spearman), frequency distribution, normality tests, observed vs. expected, smoothing, derivative & integral, area under curve, PCA, multiple P values (FDR) |
-| **Curves & regression** | Nonlinear regression, standard-curve interpolation, simple linear & logistic regression, spline & LOWESS smoothing, Deming & Passing-Bablok regression, multiple linear, logistic & Poisson regression, Cox proportional hazards, function plotting |
+| **Curves & regression** | Nonlinear regression, standard-curve interpolation, simple linear & logistic regression, spline & LOWESS smoothing, Deming & Passing-Bablok regression, multiple linear, logistic, Poisson & negative binomial regression, Cox proportional hazards, function plotting |
 | **Compare groups** | Unpaired/paired t tests, Welch, Mann-Whitney, Wilcoxon, one-sample tests, one-/two-/three-way ANOVA (ordinary, repeated measures, REML mixed model, Welch/Brown-Forsythe, Kruskal-Wallis, Friedman, post-hoc tests), row-by-row t tests, nested t test & ANOVA, contingency tables (Fisher/chi-square), McNemar, Cohen's & Fleiss' kappas, intraclass correlation (ICC), Lin's concordance correlation, Bland-Altman, ROC curves |
 | **Survival** | Kaplan-Meier survival curves, log-rank & Gehan-Breslow-Wilcoxon comparisons, hazard ratios |
 | **Clustering** | Hierarchical clustering (dendrograms), k-means |
@@ -234,7 +234,7 @@ R and Variance agree on all compared values (42 values).
 one-sample tests, one-/two-/three-way ANOVA (ordinary, repeated measures, REML mixed-effects models
 with random slopes and AR(1)/diagonal/unstructured covariance structures via `lme4`/`nlme`,
 Kruskal-Wallis, Friedman, and multiple comparisons), correlation, simple and multiple linear,
-Deming, Passing-Bablok, logistic, Poisson, Cox, and nonlinear regression, standard-curve
+Deming, Passing-Bablok, logistic, Poisson, negative binomial, Cox, and nonlinear regression, standard-curve
 interpolation, splines & LOWESS, ROC curves, Bland-Altman, Lin's concordance correlation, Cohen's
 and Fleiss' kappas, intraclass correlation (ICC), contingency & McNemar, Kaplan-Meier survival,
 PCA, hierarchical & k-means clustering, data transforms/reshaping, and simulations.
@@ -246,7 +246,7 @@ Every results sheet across **all 54 analyses** also offers **Check in Python…*
 **Save script & data…**), localized EN/FR comments, automatic Python / `NumPy` / `SciPy` version
 reporting, and side-by-side verification against Variance's computed values, spanning descriptive
 statistics, normality, outliers, group comparisons, one-/two-/three-way ANOVA (including matched
-REML three-way and nested REML), correlation, simple/multiple linear, Poisson, Deming,
+REML three-way and nested REML), correlation, simple/multiple linear, Poisson, negative binomial, Deming,
 Passing-Bablok, logistic, Cox (Efron/Breslow & Schoenfeld PH), nonlinear regression and
 standard-curve interpolation, splines & LOWESS, function plotting, ROC, Bland-Altman, Lin's
 concordance correlation, Cohen's & Fleiss' kappas, ICC, contingency & McNemar, Kaplan-Meier
@@ -259,8 +259,8 @@ nonlinear regression) report a clear message directing you to **Check
 in R…**.
 
 Exported Python scripts are verified independently by their own test suite and CI workflow
-([**Verification against Python**](.github/workflows/python-verification.yml)): **2,712** executed
-scripts across all 54 analyses (English & French, decimal point & decimal comma), **87,583**
+([**Verification against Python**](.github/workflows/python-verification.yml)): **2,710** executed
+scripts across all 54 analyses (English & French, decimal point & decimal comma), **87,499**
 quantities compared, **0 discrepancies** (see
 [`validation/PYTHON_REPORT.md`](validation/PYTHON_REPORT.md) and pinned versions in
 [`validation/python/requirements.txt`](validation/python/requirements.txt)).

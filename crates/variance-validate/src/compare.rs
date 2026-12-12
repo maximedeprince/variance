@@ -84,7 +84,7 @@ pub fn rel_tolerance(case: &Case, key: &str) -> f64 {
         return REL_NUMERIC;
     }
     if case.analysis == "multiple_linear"
-        && case.params.get("method").and_then(|v| v.as_str()) == Some("poisson")
+        && matches!(case.params.get("method").and_then(|v| v.as_str()), Some("poisson" | "negbin"))
     {
         return REL_NUMERIC;
     }
