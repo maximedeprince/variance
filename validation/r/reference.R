@@ -20,7 +20,7 @@ local({
 })
 
 PACKAGES <- c("jsonlite", "car", "lme4", "mvtnorm", "e1071", "DescTools", "survival", "MASS", "nortest",
-              "minpack.lm", "irr", "mcr")
+              "minpack.lm", "irr", "mcr", "emmeans")
 
 load_packages <- function() {
   for (p in PACKAGES) suppressPackageStartupMessages(requireNamespace(p, quietly = TRUE))
@@ -1224,6 +1224,128 @@ ref_linear <- function(case) {
       v$intercepts_p <- p_of(f2, k - 1, N - k - 1)
       v$pooled_slope <- unname(coef(m_com)["X"])
     }
+  }
+  v
+}
+
+# ------------------------------------------------------------------------------- ANCOVA
+# One data set per group, the covariate in X. The effects are tested by anova() with the
+# effect entered last (Type II = Type III sums of squares, the model having no interaction),
+# the adjusted means and their contrasts come from emmeans. Everything is fitted on values
+# centered on their means (same tests, better conditioned).
+ref_ancova <- function(case) {
+  p <- case$params; conf <- conf_of(p)
+  x <- col_values(case$table$x); ys <- case$table$y
+  tt <- titles_of(case$table$titles, length(ys))
+  means <- identical(p$replicates, "mean")
+  sets <- list()
+  for (d in seq_along(ys)) {
+    xx <- c(); yy <- c(); rows <- ys[[d]]
+    for (i in seq_along(x)) {
+      if (is.na(x[i]) || i > length(rows)) next
+      vv <- col_values(rows[[i]]); vv <- vv[!is.na(vv)]
+      if (!length(vv)) next
+      if (means) vv <- mean(vv)
+      xx <- c(xx, rep(x[i], length(vv))); yy <- c(yy, vv)
+    }
+    if (length(xx)) sets[[tt[d]]] <- list(x = xx, y = yy, d = d)
+  }
+  k <- length(sets)
+  if (k < 2) stop("at least two groups are needed")
+  ns <- vapply(sets, function(s) length(s$x), 0L); N <- sum(ns)
+  if (any(ns < 2)) stop("each group needs two points")
+  if (N - k - 1 < 1) stop("no residual degree of freedom")
+  if (all(vapply(sets, function(s) length(unique(s$x)) == 1, TRUE))) stop("constant covariate")
+  X <- unlist(lapply(sets, `[[`, "x"), use.names = FALSE)
+  Y <- unlist(lapply(sets, `[[`, "y"), use.names = FALSE)
+  G <- factor(rep(names(sets), ns), levels = names(sets))
+  # Documented rule: sums of squares at the level of the rounding noise are zero.
+  noise <- (64 * .Machine$double.eps)^2 * sum(Y^2)
+  clean <- function(s) if (s <= noise) 0 else s
+  xm <- mean(X); ym <- mean(Y); Xc <- X - xm; Yc <- Y - ym
+  common <- lm(Yc ~ Xc + G)
+  # One step of iterative refinement: the residuals, recomputed from the coefficients, are
+  # fitted again, which gives back to the slope and to the residual sum of squares the digits
+  # that lm() loses when the lines fit closely (checked against exact rational arithmetic).
+  left <- as.vector(Yc - model.matrix(common) %*% coef(common)); again <- lm(left ~ Xc + G)
+  df_res <- N - k - 1
+  ss_res <- clean(deviance(again))
+  f_of <- function(ss, df1, den, df2) (clean(ss) / df1) / (den / df2)
+  p_of <- function(f, df1, df2) if (is.nan(f)) NaN else pf(f, df1, df2, lower.tail = FALSE)
+  v <- list()
+  # The covariate is tested on the deviations from the group means, which lm() would otherwise
+  # form itself, with a loss of digits when the groups are far apart.
+  Yw <- Yc - ave(Yc, G)
+  ss <- c(group = anova(common)["G", "Sum Sq"],
+          covariate = anova(lm(Yw ~ G + Xc))["Xc", "Sum Sq"])
+  dfs <- c(group = k - 1, covariate = 1)
+  for (e in names(ss)) {
+    key <- if (e == "group") "group" else "cov"
+    f <- f_of(ss[[e]], dfs[[e]], ss_res, df_res)
+    v[[paste0(key, "_f")]] <- f
+    v[[paste0(key, "_df1")]] <- dfs[[e]]; v[[paste0(key, "_df2")]] <- df_res
+    v[[paste0(key, "_p")]] <- p_of(f, dfs[[e]], df_res)
+    v[[paste0(key, "_eta2")]] <- clean(ss[[e]]) / (clean(ss[[e]]) + ss_res)
+    v[[paste0("ss.", e)]] <- clean(ss[[e]]); v[[paste0("df.", e)]] <- dfs[[e]]
+    v[[paste0("ms.", e)]] <- clean(ss[[e]]) / dfs[[e]]
+  }
+  ss_tot <- clean(sum((Y - mean(Y))^2))
+  v$ss.residual <- ss_res; v$df.residual <- df_res; v$ms.residual <- ss_res / df_res
+  v$ss.total <- ss_tot; v$df.total <- N - 1
+  b <- if (clean(ss[["covariate"]]) == 0) 0 else unname(coef(common)["Xc"] + coef(again)["Xc"])
+  se_b <- if (ss_res == 0) 0 else summary(common)$coefficients["Xc", 2]
+  tc <- qt(0.5 + conf / 2, df_res)
+  v$slope <- b; v$se_slope <- se_b
+  v$ci_slope_lo <- b - tc * se_b; v$ci_slope_hi <- b + tc * se_b
+  # One line per group: the slope of a group whose covariate is constant is not estimated.
+  separate <- lm(left ~ Xc * G); s <- anova(separate)
+  if ("Xc:G" %in% rownames(s) && s["Xc:G", "Df"] >= 1 && df.residual(separate) >= 1) {
+    df1 <- s["Xc:G", "Df"]; df2 <- df.residual(separate)
+    f <- f_of(s["Xc:G", "Sum Sq"], df1, clean(deviance(separate)), df2)
+    v$slopes_f <- f; v$slopes_df1 <- df1; v$slopes_df2 <- df2; v$slopes_p <- p_of(f, df1, df2)
+  }
+  v$r2 <- if (ss_tot > 0) 1 - ss_res / ss_tot else NaN
+  v$syx <- sqrt(ss_res / df_res); v$groups <- k; v$n <- N
+  at <- if (identical(p$at, "custom")) as.numeric(p$at_value) else xm
+  v$at <- at
+  emm <- emmeans::emmeans(common, "G", at = list(Xc = at - xm))
+  e <- as.data.frame(summary(emm, level = conf))
+  for (i in seq_len(k)) {
+    put <- function(key, val) v[[paste0(key, ".", names(sets)[i])]] <<- val
+    xx <- sets[[i]]$x; yy <- sets[[i]]$y
+    se <- if (ss_res == 0) 0 else e$SE[i]
+    put("n", ns[[i]]); put("mean_x", mean(xx)); put("mean_y", mean(yy))
+    put("adj", ym + e$emmean[i]); put("adj_se", se)
+    put("adj_lo", ym + e$emmean[i] - tc * se); put("adj_hi", ym + e$emmean[i] + tc * se)
+    put("slope_alone", if (length(unique(xx)) == 1) NaN
+                       else unname(coef(lm(I(yy - mean(yy)) ~ I(xx - mean(xx))))[2]))
+  }
+  comparisons <- p$comparisons %||% "all"
+  if (comparisons != "none") {
+    test <- p$mc_test %||% "tukey"
+    if (comparisons == "control") {
+      origin <- vapply(sets, function(s) s$d, 0L)
+      ctl <- match(as.integer(p$control %||% 0) + 1L, origin); if (is.na(ctl)) ctl <- 1L
+      pr <- cbind(ctl, setdiff(seq_len(k), ctl))
+      if (test == "tukey") test <- "sidak"
+    } else pr <- t(combn(k, 2))
+    weights <- lapply(seq_len(nrow(pr)), function(r) {
+      w <- numeric(k); w[pr[r, 1]] <- 1; w[pr[r, 2]] <- -1; w
+    })
+    ct <- as.data.frame(summary(emmeans::contrast(emm, weights, adjust = "none")))
+    se <- if (ss_res == 0) rep(0, nrow(pr)) else ct$SE
+    # The rule of the noise applies to the sum of squares of each difference, d^2 / l'(X'X)^-1 l.
+    L <- cbind(0, 0, diag(k)[, -1, drop = FALSE]); L[, 1] <- 1
+    l <- L[pr[, 1], , drop = FALSE] - L[pr[, 2], , drop = FALSE]
+    unscaled <- rowSums((l %*% summary(common)$cov.unscaled) * l)
+    d <- vapply(seq_len(nrow(pr)), function(i) {
+      if (clean(ct$estimate[i]^2 / unscaled[i]) == 0) 0 else ct$estimate[i]
+    }, 0)
+    fam <- mc_contrasts(d, se, rep(df_res, nrow(pr)), k, test, conf)
+    t_ratio <- d / se
+    fam$se <- se; fam$df <- rep(df_res, nrow(pr)); fam$p_raw <- 2 * pt(-abs(t_ratio), df_res)
+    fam$stat <- if (test == "tukey") abs(t_ratio) * sqrt(2) else t_ratio
+    v <- put_family(v, fam, paste0(names(sets)[pr[, 1]], "-", names(sets)[pr[, 2]]))
   }
   v
 }
@@ -4604,7 +4726,7 @@ REF <- list(descriptive = ref_descriptive, ttest = ref_ttest, one_sample = ref_o
             anova1 = ref_anova1, anova2 = ref_anova2, correlation = ref_correlation,
             linear = ref_linear, contingency = ref_contingency, survival = ref_survival,
             normality = ref_normality, mcnemar = ref_mcnemar, kappa = ref_kappa, fleiss_kappa = ref_fleiss_kappa, icc = ref_icc, ccc = ref_ccc, bland_altman = ref_bland_altman,
-            deming = ref_deming, passing_bablok = ref_passing_bablok, roc = ref_roc, logistic_simple = ref_logistic_simple,
+            ancova = ref_ancova, deming = ref_deming, passing_bablok = ref_passing_bablok, roc = ref_roc, logistic_simple = ref_logistic_simple,
             cox = ref_cox, multiple_logistic = ref_multiple_logistic,
             pca = ref_pca, nonlin = ref_nonlin, nested_t = ref_nested, nested_anova = ref_nested,
             fraction_total = ref_fraction_total, row_stats = ref_row_stats, outliers = ref_outliers,

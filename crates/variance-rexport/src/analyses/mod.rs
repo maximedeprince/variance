@@ -1,6 +1,7 @@
 //! One module per analysis: the data file, the R code and the quantities compared.
 
 mod agreement;
+mod ancova;
 mod anova1;
 mod anova2;
 mod anova2_rm;
@@ -173,6 +174,7 @@ pub fn export(analysis: &str, ctx: &Ctx<'_>) -> Result<Export, RExportError> {
         "anova1" => anova1::export(ctx),
         "anova2" => anova2::export(ctx),
         "anova3" => anova3::export(ctx),
+        "ancova" => Ok(ancova::export(ctx)),
         "nested_t" => nested::export(ctx, false),
         "nested_anova" => nested::export(ctx, true),
         "multiple_t" => multiple_t::export(ctx),

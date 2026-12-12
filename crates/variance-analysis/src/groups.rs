@@ -1,5 +1,5 @@
-//! Group comparisons: t tests, one-sample tests, one-, two- and three-way ANOVA,
-//! multiple t tests, nested designs, contingency tables, agreement between raters and between
+//! Group comparisons: t tests, one-sample tests, one-, two- and three-way ANOVA, analysis of
+//! covariance, multiple t tests, nested designs, contingency tables, agreement between raters and between
 //! methods (Cohen's and Fleiss' kappas, intraclass correlation, Lin's concordance,
 //! Bland-Altman) and ROC curves.
 
@@ -12,6 +12,7 @@ use variance_core::results::{OutputTable, ResultBook, ResultTab, ResultValue};
 use variance_core::table::TableKind;
 use variance_stats::descriptive::{mean, median, sd};
 
+mod ancova;
 mod anova1;
 mod anova2;
 mod anova3;
@@ -28,6 +29,7 @@ mod one_sample;
 mod roc;
 mod two_groups;
 
+use ancova::{ancova_params, run_ancova};
 use anova1::{anova1_params, run_anova1};
 use anova2::{anova2_params, run_anova2};
 use anova3::{anova3_params, run_anova3};
@@ -97,6 +99,16 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
             params: anova3_params,
             run: run_anova3,
             graph: GraphHint::None,
+        },
+        AnalysisDef {
+            id: "ancova",
+            name: "Analysis of Covariance (ANCOVA)",
+            family: Family::GroupComparison,
+            tables: &[TableKind::XY],
+            description: "Compare groups after adjusting for a covariate: X = covariate, one data set per group; adjusted means, multiple comparisons, test of parallel lines.",
+            params: ancova_params,
+            run: run_ancova,
+            graph: GraphHint::CurvesOnInput,
         },
         AnalysisDef {
             id: "multiple_t",

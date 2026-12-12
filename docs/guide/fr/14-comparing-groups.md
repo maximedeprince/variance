@@ -3,8 +3,8 @@
 Ce chapitre présente les analyses du sous-menu **Analyse › Comparer des groupes** qui comparent
 des moyennes, des médianes ou des distributions entre groupes : tests t et leurs équivalents
 non paramétriques, test sur un échantillon, tests t multiples, ANOVA à un, deux et trois
-facteurs (avec mesures répétées et modèle mixte), et analyses emboîtées. Les tables de
-contingence (khi-deux, test exact de Fisher) font l'objet du chapitre suivant ; Bland-Altman et
+facteurs (avec mesures répétées et modèle mixte), analyse de covariance (ANCOVA) et analyses
+emboîtées. Les tables de contingence (khi-deux, test exact de Fisher) font l'objet du chapitre suivant ; Bland-Altman et
 les courbes ROC sont traités dans le chapitre « Comparaison de méthodes et courbes ROC ».
 
 Pour chaque analyse, le tutoriel décrit exactement ce que calcule Variance. Les exemples
@@ -16,7 +16,7 @@ travaillés utilisent les données d'exemple de la fenêtre Démarrer ; les vale
 ### Lancer une analyse
 
 1. Ouvrez la table de données à analyser (le type de table requis est indiqué pour chaque
-   analyse : **One factor**, **Two factors** ou **Nested**).
+   analyse : **One factor**, **Two factors**, **XY** ou **Nested**).
 2. Choisissez l'analyse dans **Analyse › Comparer des groupes**, ou cliquez sur le bouton
    **Analyser** du ruban (ou **Analyse › Choisir une analyse…**) : la fenêtre « Choisir une analyse » liste
    à gauche les analyses (« Analysis », avec un champ de recherche et le groupe
@@ -62,11 +62,12 @@ dépendent pas de α : ns si P ≥ 0,05, * si P < 0,05, ** si P < 0,01, *** si P
 
 ### L'onglet Residuals
 
-Les tests t paramétriques et l'ANOVA à un facteur ont un onglet « Residuals » qui aide à
-vérifier l'hypothèse de normalité. Un résidu est l'écart d'une valeur à ce que prédit le
+Les tests t paramétriques, l'ANOVA à un facteur et l'analyse de covariance ont un onglet
+« Residuals » qui aide à vérifier l'hypothèse de normalité. Un résidu est l'écart d'une valeur à ce que prédit le
 modèle : valeur moins moyenne de son groupe (tests non appariés, ANOVA ordinaire), différence
 d'une paire moins la moyenne des différences (tests appariés), valeur moins l'effet de sa ligne
-et de sa colonne (mesures répétées). L'onglet donne :
+et de sa colonne (mesures répétées), valeur moins la hauteur de la droite de son groupe
+(analyse de covariance). L'onglet donne :
 
 - trois tests de normalité des résidus regroupés : « D'Agostino-Pearson (K²) »
   (au moins 8 résidus), « Anderson-Darling (A2*) » (au moins 8 résidus ; statistique
@@ -1688,6 +1689,190 @@ montré des effets principaux de A, B et C (P < 0,0001) et une interaction B × 
 
 ---
 
+## Analysis of Covariance (ANCOVA)
+
+L'analyse de covariance compare les moyennes de plusieurs groupes **après ajustement** sur une
+variable quantitative mesurée chez chaque sujet, la **covariable** : la valeur avant traitement,
+l'âge, le poids. Elle ajuste une droite par groupe, avec la même pente pour tous, et compare les
+hauteurs de ces droites parallèles. L'ajustement corrige les écarts de covariable entre les
+groupes et retire de la variabilité résiduelle ce que la covariable explique, ce qui rend le
+test plus puissant. Variance donne les moyennes ajustées, leurs comparaisons multiples et le
+test de l'hypothèse des droites parallèles.
+
+### Quand l'utiliser
+
+- Essai avec une mesure avant et une mesure après traitement : le groupe est comparé sur la
+  valeur finale, ajustée sur la valeur initiale. C'est plus puissant que de comparer les
+  valeurs finales seules ou les différences après − avant (Vickers et Altman, 2001).
+- Expérience où une caractéristique mesurée avant le traitement (poids, âge, taille de la
+  tumeur) influence fortement la réponse.
+- Comparaison de droites quand la question porte sur leur hauteur. Pour comparer seulement les
+  pentes et les ordonnées à l'origine, l'option de comparaison de **Simple Linear Regression**
+  suffit (chapitre 16) : le test des groupes est le même que celui des ordonnées à l'origine.
+
+### Hypothèses et vérifications
+
+- **Droites parallèles** : la covariable a le même effet dans tous les groupes. La section
+  « Parallel lines (equal slopes) » teste cette hypothèse. Si les pentes diffèrent, l'écart entre
+  les groupes dépend de la covariable et une seule différence ajustée ne le résume plus.
+- **Covariable indépendante du traitement** : elle est mesurée avant le traitement, ou ne peut
+  pas en dépendre. Ajuster sur une variable que le traitement modifie efface une partie de son
+  effet.
+- **Relation linéaire** entre la covariable et la réponse dans chaque groupe : regardez le
+  graphe.
+- **Observations indépendantes**, une par sujet ; résidus à peu près normaux et de même
+  variance dans tous les groupes (onglet « Residuals »).
+- **Groupes comparables** : si les groupes ont des covariables qui ne se recouvrent presque
+  pas, les moyennes ajustées sont lues là où certains groupes n'ont pas de données. L'ajustement
+  ne remplace pas la randomisation (Miller et Chapman, 2001).
+
+### Pas à pas dans Variance
+
+1. Table **XY** : la covariable dans la colonne X, un **jeu de données par groupe**, une ligne
+   par sujet. Chaque ligne ne remplit que la colonne de son groupe. L'exemple intégré « Blood
+   pressure before and after three treatments (ANCOVA) » montre cette disposition.
+2. **Analyse › Comparer des groupes › Analyse de covariance (ANCOVA)**.
+3. Onglet « Options » : « Replicates » (« Each replicate as a separate point » par défaut, ou
+   « The mean of the replicates only » quand une ligne répète la mesure d'un même sujet) ;
+   « Adjusted means computed at » : « The mean of the covariate over all the groups » (par
+   défaut) ou « The value of X below » ; niveau de confiance, seuil α, chiffres et style des P.
+4. Onglet « Multiple Comparisons » : « No multiple comparisons », « Every pair of adjusted
+   means » (par défaut) ou « Each adjusted mean against a control group », avec le choix du
+   « Control group » ; « Test » : Tukey (par défaut), Šídák, Bonferroni, Holm-Šídák, Hochberg
+   (step-up), Fisher's LSD ou une méthode FDR ; « Compute compact letter display ».
+5. **OK**. Les droites parallèles s'ajoutent au graphe de la table, chacune sur l'étendue des X
+   de son groupe.
+
+Chaque groupe doit avoir au moins deux points, et la covariable doit varier dans au moins un
+groupe.
+
+### Calculs
+
+Pour les groupes i = 1 à k, avec n_i points et N points en tout, le modèle est
+
+```
+y = a_i + b·x + erreur
+```
+
+soit une hauteur a_i par groupe et une pente commune b. À l'intérieur de chaque groupe :
+
+```
+Sxx_i = Σ (x − x̄_i)²        Sxy_i = Σ (x − x̄_i)(y − ȳ_i)
+Sxx = Σ Sxx_i               b = Σ Sxy_i / Sxx
+SS_résidu     = Σ_i Σ [y − ȳ_i − b(x − x̄_i)]²                 ddl = N − k − 1
+SS_covariable = (Σ Sxy_i)² / Sxx                               ddl = 1
+SS_groupes    = SCR(une seule droite pour tous) − SS_résidu    ddl = k − 1
+F = MS_effet / MS_résidu          Êta² partiel = SS_effet / (SS_effet + SS_résidu)
+```
+
+Chaque effet est ajusté sur l'autre : ce sont les sommes des carrés de type II, égales ici à
+celles de type III puisque le modèle n'a pas d'interaction (`car::Anova` dans R). Leur total ne
+fait donc pas SS_total quand les moyennes de X diffèrent entre les groupes. L'erreur standard de
+la pente vaut √(MS_résidu / Sxx).
+
+**Moyennes ajustées.** Ce sont les hauteurs des droites à une même valeur x0 de la covariable
+(`emmeans` dans R) :
+
+```
+moyenne ajustée_i = ȳ_i − b(x̄_i − x0)      SE = √[MS_résidu · (1/n_i + (x̄_i − x0)² / Sxx)]
+```
+
+Par défaut, x0 est la moyenne de X sur tous les points.
+
+**Comparaisons multiples.** La différence entre deux moyennes ajustées ne dépend pas de x0 :
+
+```
+différence = (ȳ_i − ȳ_j) − b(x̄_i − x̄_j)
+SE = √[MS_résidu · (1/n_i + 1/n_j + (x̄_i − x̄_j)² / Sxx)]        ddl = N − k − 1
+```
+
+Le test choisi s'applique ensuite comme pour l'ANOVA à un facteur. Deux particularités : le test
+de Tukey vaut pour toutes les paires, et contre un témoin Variance le remplace par celui de
+Šídák ; le test de Dunnett n'est pas proposé, car ses tables supposent des moyennes non ajustées.
+Quand les moyennes de X diffèrent, le test de Tukey est une approximation (celle de Tukey-Kramer),
+en général prudente.
+
+**Droites parallèles.** Une pente b_i = Sxy_i / Sxx_i par groupe contre la pente commune, pour
+les k' groupes dont la covariable varie :
+
+```
+F = [Σ Sxx_i (b_i − b)² / (k' − 1)] / [SCR(une droite par groupe) / (N − k − k')]
+```
+
+Cette section indique « Not enough points to compare the slopes » quand il reste moins d'un ddl
+ou que moins de deux groupes ont une pente.
+
+Comme pour l'ANOVA, une somme des carrés au niveau du bruit d'arrondi, (64ε)²·Σy², où ε est la
+précision relative des nombres, vaut 0 ; la même règle s'applique à chaque différence entre deux
+moyennes ajustées.
+
+### Lire les résultats
+
+- Onglet « ANCOVA results », section « Groups, adjusted for the covariate » : la réponse à la
+  question principale (F, P, êta² partiel).
+- Section « Covariate » : la pente commune, son IC et son test. Une covariable sans effet
+  n'apporte rien à l'analyse, mais ne la fausse pas.
+- Section « Parallel lines (equal slopes) » : **à lire en premier**. Un petit P remet en cause
+  les moyennes ajustées.
+- Onglet « ANCOVA table » : la table d'ANOVA. Onglet « Adjusted means » : effectif, moyenne de X
+  et de Y, moyenne ajustée avec son erreur standard et son IC, et la pente de chaque groupe pris
+  seul.
+- Onglets « Multiple comparisons », « Multiple comparisons (details) » (ici « Mean 1 » et
+  « Mean 2 » sont les moyennes ajustées) et « Compact letter display ».
+- Onglets « Residuals » et « Narrative results ». Les tables « Forest plot » se représentent
+  comme les autres tables de sortie.
+
+### Exemple travaillé
+
+Exemple intégré « Blood pressure before and after three treatments (ANCOVA) » (table XY) : la
+pression systolique de 30 patients avant (X) et après (Y) douze semaines de placebo, de
+médicament A ou de médicament B.
+
+| Groupe | n | Moyenne de X | Moyenne de Y | Moyenne ajustée | IC à 95 % |
+|---|---|---|---|---|---|
+| Placebo | 10 | 148,7 | 147,5 | 150,5 | 146,7 à 154,2 |
+| Drug A | 10 | 153,7 | 145,6 | 145,4 | 141,8 à 149,0 |
+| Drug B | 10 | 157,6 | 141,6 | 138,9 | 135,1 à 142,6 |
+
+Par hasard, les patients sous B partaient de 9 mmHg plus haut que ceux sous placebo. Une ANOVA à
+un facteur sur les seules pressions finales ne montre rien : F(2, 27) = 1,52, P = 0,237.
+L'analyse de covariance donne une tout autre lecture :
+
+- droites parallèles : F(2, 24) = 0,45, P = 0,644, rien ne s'oppose à l'ajustement ;
+- pente commune : 0,640 (IC à 95 % 0,387 à 0,893), F(1, 26) = 27,0, P < 0,0001 ;
+- groupes ajustés : F(2, 26) = 9,30, P = 0,0009, êta² partiel = 0,417.
+
+À la main, pour B : 141,6 − 0,640 × (157,6 − 153,33) = 138,9. Comparaisons de Tukey :
+
+| Comparaison | Différence | IC à 95 % | P ajusté |
+|---|---|---|---|
+| Placebo vs. Drug A | 5,10 | −1,22 à 11,4 | 0,131 |
+| Placebo vs. Drug B | 11,6 | 4,89 à 18,3 | 0,0006 |
+| Drug A vs. Drug B | 6,50 | 0,25 à 12,7 | 0,040 |
+
+Le MS résiduel passe de 59,7 (ANOVA) à 30,4 : la pression initiale expliquait la moitié de la
+variabilité entre patients.
+
+### Rédiger les résultats
+
+« Les pressions finales ont été comparées par une analyse de covariance ajustée sur la pression
+initiale, dont l'effet ne différait pas entre les groupes (P = 0,64). Les moyennes ajustées
+différaient (F(2, 26) = 9,30, P = 0,0009) : la pression était plus basse de 11,6 mmHg sous B que
+sous placebo (IC à 95 % 4,9 à 18,3 ; P = 0,0006, test de Tukey). »
+
+### Pièges fréquents
+
+- Interpréter les moyennes ajustées sans regarder le test des droites parallèles ni le graphe.
+- Conclure que les droites sont parallèles parce que P > 0,05 avec très peu de points : ce test a
+  peu de puissance dans les petits groupes.
+- Ajuster sur une variable mesurée après le traitement et que celui-ci modifie.
+- Choisir la covariable après coup, parmi plusieurs, parce qu'elle donne le plus petit P.
+- Mettre chaque groupe sur les mêmes lignes alors que les sujets n'ont pas la même covariable :
+  chaque ligne porte une seule valeur de X.
+- Attendre de l'ajustement qu'il corrige des groupes formés de façon non comparable.
+
+---
+
 ## Nested t Test
 
 Le test t emboîté compare deux groupes quand chaque groupe contient plusieurs **unités
@@ -1953,6 +2138,7 @@ Ouvrages :
 - Maxwell SE, Delaney HD. *Designing Experiments and Analyzing Data*, 2e éd. Lawrence
   Erlbaum, 2004.
 - Hsu JC. *Multiple Comparisons: Theory and Methods*. Chapman & Hall, 1996.
+- Huitema BE. *The Analysis of Covariance and Alternatives*, 2e éd. Wiley, 2011.
 - Pinheiro JC, Bates DM. *Mixed-Effects Models in S and S-PLUS*. Springer, 2000.
 - D'Agostino RB, Stephens MA (dir.). *Goodness-of-Fit Techniques*. Marcel Dekker, 1986.
 
@@ -2020,6 +2206,12 @@ Articles :
 - Cohen J. *Statistical Power Analysis for the Behavioral Sciences*, 2e éd. Lawrence Erlbaum,
   1988.
 - Hedges LV, Olkin I. *Statistical Methods for Meta-Analysis*. Academic Press, 1985.
+- Searle SR, Speed FM, Milliken GA. Population marginal means in the linear model: an
+  alternative to least squares means. *The American Statistician* 1980;34:216-221.
+- Vickers AJ, Altman DG. Analysing controlled trials with baseline and follow up
+  measurements. *BMJ* 2001;323:1123-1124.
+- Miller GA, Chapman JP. Misunderstanding analysis of covariance. *Journal of Abnormal
+  Psychology* 2001;110:40-48.
 - Schuirmann DJ. A comparison of the two one-sided tests procedure and the power approach for
   assessing the equivalence of average bioavailability. *Journal of Pharmacokinetics and
   Biopharmaceutics* 1987;15:657-680.

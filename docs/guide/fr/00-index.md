@@ -75,7 +75,7 @@ SEM = SD / √n
 4. **Décrire et explorer** : statistiques descriptives, tests de normalité, distributions
    de fréquences, aire sous la courbe.
 5. **Comparer des groupes** : tests t et non paramétriques, ANOVA à un, deux et trois
-   facteurs, comparaisons multiples, données emboîtées.
+   facteurs, analyse de covariance (ANCOVA), comparaisons multiples, données emboîtées.
 6. **Tables de contingence** : khi-deux, test exact de Fisher, risque relatif, odds ratio.
 7. **Corrélation et régression** : corrélation, régression linéaire simple, de Deming,
    multiple et logistique.

@@ -83,6 +83,7 @@ jobs:
             any::minpack.lm
             any::irr
             any::mcr
+            any::emmeans
       - name: Pinned versions of the R packages
         run: Rscript --vanilla validation/r/install.R
       - name: Build

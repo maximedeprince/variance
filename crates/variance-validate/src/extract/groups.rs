@@ -347,6 +347,66 @@ fn mc_tabs(ex: &mut Ex<'_>) {
     }
 }
 
+/// Analysis of covariance: the tests of the groups, of the covariate and of the parallel
+/// lines, the ANOVA table, the adjusted means and their comparisons.
+///
+/// # Errors
+///
+/// Returns an error if a tab or a required row is missing.
+pub fn ancova(ex: &mut Ex<'_>) -> ExResult<()> {
+    let cl = conf_label(ex);
+    let tab = ex.tab("ANCOVA results")?;
+    let part = |h: &str| section(tab, h).ok_or_else(|| extract_err(format!("missing '{h}'")));
+    let group = part("Groups, adjusted for the covariate")?;
+    let cov = part("Covariate")?;
+    for (prefix, rows) in [("group", group), ("cov", cov)] {
+        f_dfs(ex, prefix, rows, "F")?;
+        ex.put_row(&format!("{prefix}_p"), find(rows, "P value"), 0, Unit::None)?;
+        ex.put_row(&format!("{prefix}_eta2"), find(rows, "Partial eta squared"), 0, Unit::None)?;
+    }
+    ex.put_row("slope", find(cov, "Common slope"), 0, Unit::Slope)?;
+    ex.put_row("se_slope", find(cov, "Standard error of the slope"), 0, Unit::Slope)?;
+    let ci = find(cov, &format!("{cl} of the slope"));
+    ex.put_interval_as("ci_slope_lo", "ci_slope_hi", ci, 0, Unit::Slope);
+    let parallel = part("Parallel lines (equal slopes)")?;
+    if find(parallel, "F").is_some() {
+        f_dfs(ex, "slopes", parallel, "F")?;
+        ex.put_row("slopes_p", find(parallel, "P value"), 0, Unit::None)?;
+    }
+    let gof = part("Goodness of Fit")?;
+    ex.put_row("r2", find(gof, "R squared"), 0, Unit::None)?;
+    ex.put_row("syx", find(gof, "SD of the residuals"), 0, Unit::Data)?;
+    let data = part("Data summary")?;
+    ex.put_row("groups", find(data, "Number of groups"), 0, Unit::None)?;
+    ex.put_row("n", find(data, "Number of points"), 0, Unit::None)?;
+    ex.put_row("at", find(data, "Adjusted means computed at X ="), 0, Unit::X)?;
+    let table = ex.tab("ANCOVA table")?;
+    for (tag, label) in [
+        ("group", "Groups"),
+        ("covariate", "Covariate"),
+        ("residual", "Residual"),
+        ("total", "Total"),
+    ] {
+        ss_df_ms(ex, tag, find(&table.rows, label))?;
+    }
+    for r in &ex.tab("Adjusted means")?.rows {
+        let k = |q: &str| format!("{q}.{}", r.label);
+        for (key, col, unit) in [
+            ("n", 0, Unit::None),
+            ("mean_x", 1, Unit::X),
+            ("mean_y", 2, Unit::Data),
+            ("adj", 3, Unit::Data),
+            ("adj_se", 4, Unit::Data),
+            ("slope_alone", 6, Unit::Slope),
+        ] {
+            ex.put_cell(&k(key), r.cells.get(col), unit);
+        }
+        ex.put_interval_as(&k("adj_lo"), &k("adj_hi"), Some(r), 5, Unit::Data);
+    }
+    mc_tabs(ex);
+    Ok(())
+}
+
 /// One-way ANOVA (ordinary, Welch/Brown-Forsythe, repeated measures, mixed model) and the
 /// Kruskal-Wallis and Friedman tests.
 ///

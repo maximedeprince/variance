@@ -2047,6 +2047,7 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ("One-Way ANOVA", "ANOVA à un facteur"),
     ("Two-Way ANOVA", "ANOVA à deux facteurs"),
     ("Three-Way ANOVA", "ANOVA à trois facteurs"),
+    ("Analysis of Covariance (ANCOVA)", "Analyse de covariance (ANCOVA)"),
     ("Row-by-Row t Tests", "Tests t ligne par ligne"),
     ("Nested t Test", "Test t emboîté"),
     ("Nested One-way ANOVA", "ANOVA emboîtée à un facteur"),
@@ -2716,6 +2717,32 @@ const ANALYSES_FR: &[(&str, &str)] = &[
         "Chaque cellule de la ligne 1 contre la cellule au-dessous",
     ),
     ("Every pair of row means", "Chaque paire de moyennes de lignes"),
+    ("Every pair of adjusted means", "Chaque paire de moyennes ajustées"),
+    (
+        "Each adjusted mean against a control group",
+        "Chaque moyenne ajustée contre un groupe témoin",
+    ),
+    ("Control group", "Groupe témoin"),
+    ("Šídák (recommended against a control)", "Šídák (recommandé contre un témoin)"),
+    ("Adjusted means computed at", "Moyennes ajustées calculées à"),
+    (
+        "The mean of the covariate over all the groups",
+        "La moyenne de la covariable sur tous les groupes",
+    ),
+    ("The value of X below", "La valeur de X ci-dessous"),
+    ("Value of X", "Valeur de X"),
+    (
+        "Tukey's test is meant for all the pairs: against a control group, Šídák's test is used in its place.",
+        "Le test de Tukey vaut pour toutes les paires : contre un groupe témoin, c'est celui de Šídák qui est utilisé à sa place.",
+    ),
+    (
+        "The adjusted means are the heights of the parallel lines at this value of the covariate. The differences between them do not depend on it.",
+        "Les moyennes ajustées sont les hauteurs des droites parallèles à cette valeur de la covariable. Les différences entre elles n'en dépendent pas.",
+    ),
+    (
+        "Compare groups after adjusting for a covariate: X = covariate, one data set per group; adjusted means, multiple comparisons, test of parallel lines.",
+        "Comparer des groupes après ajustement sur une covariable : X = covariable, un jeu de données par groupe ; moyennes ajustées, comparaisons multiples, test des droites parallèles.",
+    ),
     ("Each row mean against a control row", "Chaque moyenne de ligne contre une ligne témoin"),
     ("Dunnett (comparisons with a control)", "Dunnett (comparaisons avec un témoin)"),
     ("Don't create a consolidated table", "Ne pas créer de table regroupée"),
@@ -4158,6 +4185,10 @@ const TEMPLATES_AND_LABELS_FR: &[(&str, &str)] = &[
     (
         "Two glucose assays with an outlier (Passing-Bablok)",
         "Deux dosages du glucose avec une valeur aberrante (Passing-Bablok)",
+    ),
+    (
+        "Blood pressure before and after three treatments (ANCOVA)",
+        "Pression artérielle avant et après trois traitements (ANCOVA)",
     ),
     ("Three groups (one-way ANOVA)", "Trois groupes (ANOVA à un facteur)"),
     ("Paired data (before/after)", "Données appariées (avant/après)"),

@@ -8,6 +8,7 @@
 //! [`PyExportError::OptionNotCovered`], which points to Check in R.
 
 mod agreement;
+mod ancova;
 mod anova;
 mod anova3;
 mod cluster;
@@ -107,6 +108,7 @@ pub(crate) fn dispatch(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
         "anova1" => anova::export_anova1(ctx),
         "anova2" => anova::export_anova2(ctx),
         "anova3" => anova3::export_anova3(ctx),
+        "ancova" => Ok(ancova::export_ancova(ctx)),
         "nested_t" | "nested_anova" => nested::export_nested(ctx),
         "pstack" => explore_more::export_pstack(ctx),
         "contingency" => tables::export_contingency(ctx),
@@ -395,6 +397,11 @@ pub(crate) fn p_adjust_function(s: &mut PyScript) {
     s.code(
         r"def p_adjust(p, method):
     p = np.asarray(p, dtype=float)
+    ok = np.isfinite(p)
+    if not ok.all():  # undefined P values are left out of the family
+        out = np.full(len(p), np.nan)
+        out[ok] = p_adjust(p[ok], method)
+        return out
     m = len(p)
     if m == 0 or method == 'none':
         return p.copy()

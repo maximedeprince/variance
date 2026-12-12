@@ -1714,3 +1714,97 @@ fn passing_bablok_analysis_matches_mcr_and_writes_residuals() {
     assert!(methods.contains("Passing-Bablok nonparametric regression"));
     assert!(methods.contains("95% level"));
 }
+
+#[test]
+fn ancova_matches_car_and_emmeans_and_draws_the_parallel_lines() {
+    // Weights (lb) of young women before (X) and after (Y) a treatment of anorexia, the first
+    // eight patients of each arm (Hand et al., 1993; MASS::anorexia). R 4.6.2: car::Anova,
+    // emmeans::emmeans, emmeans::contrast(adjust = "tukey" or "sidak").
+    let before = [
+        [80.7, 89.4, 91.8, 74.0, 78.1, 88.3, 87.3, 75.1],
+        [80.5, 84.9, 81.5, 82.6, 79.9, 88.7, 94.9, 76.3],
+        [83.8, 83.3, 86.0, 82.5, 86.7, 79.6, 76.9, 94.2],
+    ];
+    let after = [
+        [80.2, 80.1, 86.4, 86.3, 76.1, 78.1, 75.1, 86.7],
+        [82.2, 85.6, 81.4, 81.9, 76.4, 103.6, 98.4, 93.4],
+        [95.2, 94.3, 91.5, 91.9, 100.3, 76.7, 76.8, 101.6],
+    ];
+    let mut t = DataTable::new(TableKind::XY, YFormat::Replicates, 1, 3, 24);
+    for (d, (name, (x, y))) in
+        ["Control", "CBT", "Family"].iter().zip(before.iter().zip(&after)).enumerate()
+    {
+        t.datasets[d].title = (*name).into();
+        for (i, (a, b)) in x.iter().zip(y).enumerate() {
+            t.set_number(GridCol::X, 8 * d + i, *a);
+            t.set_number(GridCol::Y(d, 0), 8 * d + i, *b);
+        }
+    }
+    let book = run_id("ancova", &t, ParamSet::new());
+    let names: Vec<&str> = book.tabs.iter().map(|t| t.name.as_str()).collect();
+    assert_eq!(
+        names,
+        [
+            "ANCOVA results",
+            "ANCOVA table",
+            "Adjusted means",
+            "Multiple comparisons",
+            "Multiple comparisons (details)",
+            "Compact letter display",
+            "Residuals",
+            "Narrative results",
+        ]
+    );
+    let near = |a: f64, b: f64, tol: f64| assert!((a - b).abs() < tol, "{a} vs {b}");
+    near(value(&book, 0, "F", 0), 3.129_334_097_116_226, 1e-11);
+    near(value(&book, 0, "Common slope", 0), 0.606_959_426_018_610_3, 1e-12);
+    near(value(&book, 1, "Covariate", 5), 0.038_657_388_893_273_33, 1e-11);
+    near(value(&book, 2, "Control", 3), 81.451_240_691_485, 1e-10);
+    near(value(&book, 2, "Family", 4), 2.681_098_464_318_368_6, 1e-11);
+    near(value(&book, 3, "Control vs. Family", 0), -9.282_779_595_505_698, 1e-10);
+    near(value(&book, 3, "Control vs. Family", 4), 0.0594, 5e-5);
+    near(value(&book, 4, "Control vs. Family", 0), 81.451_240_691_485, 1e-10);
+    // One line per group, all with the common slope.
+    assert_eq!(book.curves.len(), 3);
+    for c in &book.curves {
+        let ((x0, y0), (x1, y1)) = (c.points[0], c.points[1]);
+        near((y1 - y0) / (x1 - x0), 0.606_959_426_018_610_3, 1e-10);
+    }
+    // The graph is an XY graph: nothing to draw above the groups.
+    assert!(book.comparisons.is_empty() && book.letters.is_empty());
+    let story = book.tabs.last().unwrap();
+    assert!(story.rows.iter().any(|r| r.label.contains("changes with the covariate")));
+
+    // Against a control, Tukey's test gives way to Šídák's; means adjusted to X = 75.
+    let mut p = ParamSet::new();
+    p.set_str("comparisons", "control");
+    p.set_f64("control", 1.0);
+    p.set_str("at", "custom");
+    p.set_f64("at_value", 75.0);
+    let book = run_id("ancova", &t, p.clone());
+    near(value(&book, 2, "Family", 3), 85.498_995_237_580_18, 1e-10);
+    let raw = value(&book, 4, "CBT vs. Control", 6);
+    near(raw, 0.107_405_922_586_459_91, 1e-11);
+    near(value(&book, 3, "CBT vs. Control", 4), 1.0 - (1.0 - raw).powi(2), 1e-12);
+    let methods = crate::methods_paragraph("ancova", &p, Some(&book), "0.3.0");
+    assert!(methods.contains("analysis of covariance") && methods.contains("at X = 75"));
+    assert!(methods.contains("Šídák's multiple comparisons test"), "{methods}");
+}
+
+#[test]
+fn ancova_refuses_tables_without_two_groups_or_a_covariate() {
+    let error = |t: &DataTable| {
+        let def = find("ancova").unwrap();
+        run(def, t, &[], &ParamSet::new(), &Project::new(), "Data 1", None).unwrap_err().to_string()
+    };
+    let mut t = DataTable::new(TableKind::XY, YFormat::Replicates, 1, 2, 6);
+    for i in 0..6 {
+        t.set_number(GridCol::X, i, 4.0);
+        t.set_number(GridCol::Y(0, 0), i, i as f64);
+    }
+    assert!(error(&t).contains("at least two data sets"));
+    t.set_number(GridCol::Y(1, 0), 0, 3.0);
+    assert!(error(&t).contains("at least two points"));
+    t.set_number(GridCol::Y(1, 0), 1, 5.0);
+    assert!(error(&t).contains("does not vary"));
+}

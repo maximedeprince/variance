@@ -249,7 +249,7 @@ pub fn floor_unit<'a>(case: &Case, key: &str, recorded: Option<&'a str>) -> Opti
     let shift_invariant = match base {
         "diff" | "se" | "sd_diff" | "mean_diff" | "median_diff" | "hl" | "hl_ci_lo"
         | "hl_ci_hi" | "tost_ci_lo" | "tost_ci_hi" | "sd" | "sem" | "range" | "mad" | "mc_diff"
-        | "mc_se" | "mc_ci_lo" | "mc_ci_hi" | "trend_slope" | "syx" | "se_intercept"
+        | "mc_se" | "mc_ci_lo" | "mc_ci_hi" | "trend_slope" | "syx" | "se_intercept" | "adj_se"
         | "discrepancy" => true,
         "ci_lo" | "ci_hi" => {
             matches!(case.analysis.as_str(), "ttest" | "nested_t" | "nested_anova")

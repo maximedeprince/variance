@@ -223,14 +223,9 @@ fn correlation_matrix(
     Ok(Export { script: s.finish(), data })
 }
 
-/// Exports a simple linear regression to CSV + Python.
-pub(crate) fn export_linear(ctx: &Ctx<'_>) -> Export {
-    let forced = ctx.s("force", "none") == "point";
-    let means = ctx.s("replicates", "each") == "mean";
-    let runs = ctx.b("runs_test", false);
-    let (data, sets) =
-        xy_wide_csv(ctx.table(), &ctx.input.datasets, ctx.opts.decimal_comma, false, false);
-    let mut s = ctx.script("Régression linéaire simple", "Simple linear regression");
+/// Emits the Python code that extracts the `(x, y)` points of each XY data set (dictionary
+/// `point_sets`), leaving out those with fewer than `needed` points.
+pub(super) fn emit_points(s: &mut PyScript, sets: &[XyColumns], means: bool, needed: usize) {
     s.section("Les points de chaque série", "The points of each data set");
     s.note(
         "Colonne X, puis les Y de chaque série (une colonne par réplicat) ; une case vide est \
@@ -265,7 +260,6 @@ pub(crate) fn export_linear(ctx: &Ctx<'_>) -> Export {
              \x20   return x[keep], y[keep]",
         );
     }
-    let needed = if forced { 2 } else { 3 };
     let items: Vec<String> = sets
         .iter()
         .map(|set| format!("    {}: points({})", pystr(&set.title), pystr_list(&set.columns)))
@@ -274,6 +268,17 @@ pub(crate) fn export_linear(ctx: &Ctx<'_>) -> Export {
         "point_sets = {{\n{}\n}}\npoint_sets = {{k: v for k, v in point_sets.items() if len(v[0]) >= {needed}}}",
         items.join(",\n")
     ));
+}
+
+/// Exports a simple linear regression to CSV + Python.
+pub(crate) fn export_linear(ctx: &Ctx<'_>) -> Export {
+    let forced = ctx.s("force", "none") == "point";
+    let means = ctx.s("replicates", "each") == "mean";
+    let runs = ctx.b("runs_test", false);
+    let (data, sets) =
+        xy_wide_csv(ctx.table(), &ctx.input.datasets, ctx.opts.decimal_comma, false, false);
+    let mut s = ctx.script("Régression linéaire simple", "Simple linear regression");
+    emit_points(&mut s, &sets, means, if forced { 2 } else { 3 });
     fit_line(ctx, &mut s, forced, runs);
     check_lines(ctx, &mut s, &sets, runs);
     line_comparison(ctx, &mut s);

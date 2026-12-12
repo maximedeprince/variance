@@ -91,7 +91,7 @@ impl Writer<'_> {
     }
 
     /// Clause on the replicates fitted: empty when each replicate is a point.
-    fn replicates(&self) -> &'static str {
+    pub(super) fn replicates(&self) -> &'static str {
         if self.str("replicates") == "mean" { ", fitting the means of the replicates" } else { "" }
     }
 

@@ -36,6 +36,7 @@ comparaisons multiples…) sont expliquées au chapitre « Principes de statisti
 | Comparer deux groupes | One factor | **Comparer des groupes › Comparaisons de deux groupes** |
 | Comparer trois groupes ou plus | One factor | **Comparer des groupes › ANOVA à un facteur** |
 | Deux ou trois facteurs | Two factors | **Comparer des groupes › ANOVA à deux facteurs**, **Three-Way ANOVA** |
+| Comparer des groupes en tenant compte d'une covariable (valeur initiale, âge) | XY | **Comparer des groupes › Analyse de covariance (ANCOVA)** |
 | Deux groupes, une variable par ligne (omique) | Two factors | **Comparer des groupes › Tests t ligne par ligne** |
 | Réplicats techniques emboîtés | Nested | **Comparer des groupes › Test t emboîté**, **Nested One-way ANOVA** |
 | Comparer des proportions | Contingency | **Comparer des groupes › Tests sur une table de contingence** |
@@ -70,6 +71,7 @@ Baseline Subtraction and Column Arithmetic…) préparent les données ; elles n
 | Trois conditions ou plus, appariées ou répétées | ANOVA à mesures répétées (correction de Geisser-Greenhouse) ; modèle mixte si des valeurs manquent | Friedman, puis test de Dunn |
 | Deux facteurs croisés | ANOVA à deux facteurs (mesures répétées sur un ou deux facteurs, modèle mixte) | pas d'équivalent non paramétrique dans Variance |
 | Trois facteurs | ANOVA à trois facteurs | pas d'équivalent |
+| Groupes indépendants et une covariable quantitative | analyse de covariance (ANCOVA) | pas d'équivalent |
 | Deux groupes, nombreuses variables (une par ligne) | t tests multiples (Welch ou SD commun), avec FDR | Mann-Whitney par ligne, avec FDR |
 | Réplicats techniques dans des unités | t test emboîté, ANOVA emboîtée (modèle mixte) | pas d'équivalent |
 
@@ -109,6 +111,9 @@ method », « Repeated measures: assume sphericity? ») ; onglet « Multiple Com
 - **Trois groupes ou plus** : ne faites pas une série de tests t ; utilisez l'ANOVA et ses
   comparaisons multiples (Tukey pour toutes les paires, Dunnett contre un témoin…), ou
   limitez-vous à quelques comparaisons planifiées corrigées.
+- **Mesure avant et après traitement dans plusieurs groupes** : comparez les valeurs finales
+  ajustées sur la valeur initiale par une **analyse de covariance**, plutôt que les valeurs
+  finales seules ou les différences.
 - **Données résumées** : le test t non apparié paramétrique accepte une table saisie en
   moyenne, SD et n ; les tests appariés et non paramétriques et l'ANOVA à un facteur exigent
   les valeurs individuelles.
@@ -259,6 +264,9 @@ Voir le chapitre « Ajustement de courbes ».
   SD peuvent différer.
 - *Pression artérielle de 10 patients avant et après traitement* : même analyse,
   « Paired ».
+- *Pression artérielle avant et après traitement dans trois bras d'un essai* : **Analysis of
+  Covariance (ANCOVA)** sur une table XY (pression initiale en X, un jeu de données par bras),
+  table d'exemple « Blood pressure before and after three treatments (ANCOVA) ».
 - *Charge virale (très asymétrique) dans trois groupes* : **One-Way ANOVA**, « Lognormal: ANOVA on logarithms », comparaisons de Tukey ;
   les moyennes et leurs différences sont alors exprimées en log10 : 10^différence donne le
   rapport des moyennes géométriques.

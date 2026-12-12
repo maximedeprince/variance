@@ -15,6 +15,7 @@ pub fn sample_names(kind: TableKind) -> &'static [&'static str] {
             "Competitive binding (two compounds)",
             "Method comparison with X and Y error (Deming)",
             "Two glucose assays with an outlier (Passing-Bablok)",
+            "Blood pressure before and after three treatments (ANCOVA)",
         ],
         TableKind::Column => &[
             "Three groups (one-way ANOVA)",
@@ -119,6 +120,7 @@ fn sample_xy(index: usize, nz: &mut Noise) -> Option<DataTable> {
         6 => xy_competitive_binding(nz),
         7 => xy_deming(nz),
         8 => xy_passing_bablok(),
+        9 => xy_blood_pressure(),
         _ => return None,
     })
 }
@@ -260,6 +262,62 @@ fn xy_deming(nz: &mut Noise) -> DataTable {
         t.set_number(GridCol::X, r, true_v + 1.8 * nz.next());
         t.set_number(GridCol::XError, r, 1.5);
         t.set_number(GridCol::Y(0, 0), r, 1.04 * true_v - 1.2 + 2.1 * nz.next());
+    }
+    t
+}
+
+/// Systolic blood pressure (mmHg) of 30 patients before and after twelve weeks of placebo, drug
+/// A or drug B. By chance the patients under drug B started higher, which hides its effect
+/// when only the final pressures are compared (analysis of covariance).
+fn xy_blood_pressure() -> DataTable {
+    const PATIENTS: [[(f64, f64); 10]; 3] = [
+        [
+            (137.0, 137.0),
+            (139.0, 144.0),
+            (161.0, 152.0),
+            (145.0, 148.0),
+            (162.0, 165.0),
+            (147.0, 148.0),
+            (152.0, 143.0),
+            (151.0, 155.0),
+            (149.0, 143.0),
+            (144.0, 140.0),
+        ],
+        [
+            (160.0, 142.0),
+            (154.0, 145.0),
+            (143.0, 136.0),
+            (148.0, 141.0),
+            (170.0, 162.0),
+            (153.0, 145.0),
+            (139.0, 139.0),
+            (150.0, 145.0),
+            (152.0, 148.0),
+            (168.0, 153.0),
+        ],
+        [
+            (152.0, 146.0),
+            (148.0, 143.0),
+            (162.0, 129.0),
+            (163.0, 144.0),
+            (165.0, 150.0),
+            (154.0, 135.0),
+            (155.0, 143.0),
+            (171.0, 153.0),
+            (149.0, 133.0),
+            (157.0, 140.0),
+        ],
+    ];
+    let mut t = DataTable::new(TableKind::XY, YFormat::Replicates, 1, 3, 30);
+    t.x_title = "Pressure before treatment (mmHg)".into();
+    for (d, (name, patients)) in ["Placebo", "Drug A", "Drug B"].iter().zip(PATIENTS).enumerate() {
+        t.datasets[d].title = (*name).into();
+        for (i, (before, after)) in patients.into_iter().enumerate() {
+            let r = 10 * d + i;
+            t.row_titles[r] = format!("Patient {}", r + 1);
+            t.set_number(GridCol::X, r, before);
+            t.set_number(GridCol::Y(d, 0), r, after);
+        }
     }
     t
 }
@@ -926,6 +984,6 @@ mod tests {
             }
             assert!(sample(kind, sample_names(kind).len()).is_none());
         }
-        assert_eq!(total, 37);
+        assert_eq!(total, 38);
     }
 }

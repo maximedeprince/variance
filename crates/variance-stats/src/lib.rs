@@ -15,6 +15,7 @@
 //! knowledge of data tables or user interface here, which keeps the engine easy to test.
 
 pub mod agreement;
+pub mod ancova;
 pub mod anova;
 pub mod cluster;
 pub mod contingency;

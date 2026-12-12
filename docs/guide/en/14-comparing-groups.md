@@ -3,8 +3,8 @@
 This chapter presents the analyses of the **Analysis › Compare Groups** submenu that compare
 means, medians or distributions between groups: t tests and their nonparametric equivalents,
 the one-sample test, multiple t tests, one-, two- and three-way ANOVA (with repeated measures
-and mixed models), and nested analyses. Contingency tables (chi-square, Fisher's exact test)
-are covered in the next chapter; Bland-Altman and ROC curves in the chapter "Method comparison
+and mixed models), analysis of covariance (ANCOVA), and nested analyses. Contingency tables
+(chi-square, Fisher's exact test) are covered in the next chapter; Bland-Altman and ROC curves in the chapter "Method comparison
 and ROC curves".
 
 For each analysis, the tutorial describes exactly what Variance computes. The worked
@@ -16,7 +16,7 @@ Variance's code.
 ### Running an analysis
 
 1. Open the data table to analyze (the required table type is given for each analysis:
-   **One factor**, **Two factors** or **Nested**).
+   **One factor**, **Two factors**, **XY** or **Nested**).
 2. Choose the analysis in **Analysis › Compare Groups**, or click the **Analyze** button of
    the ribbon (or **Analysis › Choose an Analysis…**): the "Choose an Analysis" window lists the analyses
    on the left ("Analysis", with a search box and the "Recent" group), and the
@@ -60,10 +60,11 @@ APA and NEJM styles stop at ***).
 
 ### The Residuals tab
 
-The parametric t tests and one-way ANOVA have a "Residuals" tab that helps check the normality
-assumption. A residual is the deviation of a value from what the model predicts: value minus
+The parametric t tests, one-way ANOVA and the analysis of covariance have a "Residuals" tab that
+helps check the normality assumption. A residual is the deviation of a value from what the model predicts: value minus
 the mean of its group (unpaired tests, ordinary ANOVA), difference of a pair minus the mean
-difference (paired tests), value minus the effects of its row and column (repeated measures).
+difference (paired tests), value minus the effects of its row and column (repeated measures),
+value minus the height of the line of its group (analysis of covariance).
 The tab gives:
 
 - three normality tests of the pooled residuals: "D'Agostino-Pearson (K²)" (at least 8
@@ -1652,6 +1653,186 @@ interactions were not significant (P ≥ 0.13)."
 
 ---
 
+## Analysis of Covariance (ANCOVA)
+
+The analysis of covariance compares the means of several groups **after adjusting** for a
+quantitative variable measured on every subject, the **covariate**: the value before treatment,
+age, weight. It fits one line per group, with the same slope for all, and compares the heights of
+these parallel lines. The adjustment corrects for differences in the covariate between the
+groups and removes from the residual variability what the covariate explains, which makes the
+test more powerful. Variance gives the adjusted means, their multiple comparisons and the test
+of the assumption of parallel lines.
+
+### When to use it
+
+- A trial with one measurement before and one after treatment: the groups are compared on the
+  final value, adjusted for the baseline. This is more powerful than comparing the final values
+  alone or the after − before differences (Vickers and Altman, 2001).
+- An experiment where a characteristic measured before treatment (weight, age, tumor size)
+  strongly influences the response.
+- Comparing lines when the question is about their height. To compare only the slopes and the
+  intercepts, the comparison option of **Simple Linear Regression** is enough (chapter 16): the
+  test of the groups is the same as that of the intercepts.
+
+### Assumptions and checks
+
+- **Parallel lines**: the covariate has the same effect in every group. The section "Parallel
+  lines (equal slopes)" tests this assumption. If the slopes differ, the gap between the groups
+  depends on the covariate, and a single adjusted difference no longer sums it up.
+- **Covariate independent of the treatment**: it is measured before the treatment, or cannot
+  depend on it. Adjusting for a variable that the treatment changes removes part of its effect.
+- **Linear relationship** between the covariate and the response within each group: look at the
+  graph.
+- **Independent observations**, one per subject; residuals roughly normal, with the same variance
+  in all groups ("Residuals" tab).
+- **Comparable groups**: when the covariates of the groups hardly overlap, the adjusted means are
+  read where some groups have no data. The adjustment does not replace randomization (Miller and
+  Chapman, 2001).
+
+### Step by step in Variance
+
+1. **XY** table: the covariate in the X column, **one data set per group**, one row per subject.
+   Each row fills only the column of its group. The built-in sample "Blood pressure before and
+   after three treatments (ANCOVA)" shows this layout.
+2. **Analysis › Compare Groups › Analysis of Covariance (ANCOVA)**.
+3. "Options" tab: "Replicates" ("Each replicate as a separate point" by default, or "The mean of
+   the replicates only" when a row repeats the measurement of the same subject); "Adjusted means
+   computed at": "The mean of the covariate over all the groups" (default) or "The value of X
+   below"; confidence level, threshold α, digits and style of the P values.
+4. "Multiple Comparisons" tab: "No multiple comparisons", "Every pair of adjusted means"
+   (default) or "Each adjusted mean against a control group", with the choice of the "Control
+   group"; "Test": Tukey (default), Šídák, Bonferroni, Holm-Šídák, Hochberg (step-up), Fisher's
+   LSD or an FDR method; "Compute compact letter display".
+5. **OK**. The parallel lines are added to the graph of the table, each over the range of X of
+   its group.
+
+Each group needs at least two points, and the covariate must vary within at least one group.
+
+### How it is calculated
+
+For the groups i = 1 to k, with n_i points and N points in all, the model is
+
+```
+y = a_i + b·x + error
+```
+
+that is, one height a_i per group and a common slope b. Within each group:
+
+```
+Sxx_i = Σ (x − x̄_i)²        Sxy_i = Σ (x − x̄_i)(y − ȳ_i)
+Sxx = Σ Sxx_i               b = Σ Sxy_i / Sxx
+SS_residual  = Σ_i Σ [y − ȳ_i − b(x − x̄_i)]²                 df = N − k − 1
+SS_covariate = (Σ Sxy_i)² / Sxx                               df = 1
+SS_groups    = RSS(a single line for all) − SS_residual       df = k − 1
+F = MS_effect / MS_residual       Partial eta squared = SS_effect / (SS_effect + SS_residual)
+```
+
+Each effect is adjusted for the other one: these are the Type II sums of squares, equal here to
+the Type III ones since the model has no interaction (`car::Anova` in R). They therefore do not
+add up to SS_total when the means of X differ between the groups. The standard error of the slope
+is √(MS_residual / Sxx).
+
+**Adjusted means.** These are the heights of the lines at the same value x0 of the covariate
+(`emmeans` in R):
+
+```
+adjusted mean_i = ȳ_i − b(x̄_i − x0)      SE = √[MS_residual · (1/n_i + (x̄_i − x0)² / Sxx)]
+```
+
+By default, x0 is the mean of X over all the points.
+
+**Multiple comparisons.** The difference between two adjusted means does not depend on x0:
+
+```
+difference = (ȳ_i − ȳ_j) − b(x̄_i − x̄_j)
+SE = √[MS_residual · (1/n_i + 1/n_j + (x̄_i − x̄_j)² / Sxx)]        df = N − k − 1
+```
+
+The chosen test then applies as for the one-way ANOVA. Two particular points: Tukey's test is
+meant for all the pairs, and against a control Variance replaces it with Šídák's; Dunnett's test
+is not offered, because its tables assume unadjusted means. When the means of X differ, Tukey's
+test is an approximation (that of Tukey-Kramer), generally a cautious one.
+
+**Parallel lines.** One slope b_i = Sxy_i / Sxx_i per group against the common slope, for the k'
+groups whose covariate varies:
+
+```
+F = [Σ Sxx_i (b_i − b)² / (k' − 1)] / [RSS(one line per group) / (N − k − k')]
+```
+
+This section reads "Not enough points to compare the slopes" when less than one df remains or
+fewer than two groups have a slope.
+
+As in the ANOVA, a sum of squares at the level of the rounding noise, (64ε)²·Σy², where ε is the
+relative precision of the numbers, is 0; the same rule applies to each difference between two
+adjusted means.
+
+### Reading the results
+
+- "ANCOVA results" tab, section "Groups, adjusted for the covariate": the answer to the main
+  question (F, P, partial eta squared).
+- Section "Covariate": the common slope, its CI and its test. A covariate without effect adds
+  nothing to the analysis, but does not bias it.
+- Section "Parallel lines (equal slopes)": **to be read first**. A small P calls the adjusted
+  means into question.
+- "ANCOVA table" tab: the ANOVA table. "Adjusted means" tab: count, mean of X and of Y, adjusted
+  mean with its standard error and CI, and the slope of each group alone.
+- "Multiple comparisons", "Multiple comparisons (details)" (here "Mean 1" and "Mean 2" are the
+  adjusted means) and "Compact letter display" tabs.
+- "Residuals" and "Narrative results" tabs. The "Forest plot" tables can be graphed like the
+  other output tables.
+
+### Worked example
+
+Built-in sample "Blood pressure before and after three treatments (ANCOVA)" (XY table): the
+systolic pressure of 30 patients before (X) and after (Y) twelve weeks of placebo, drug A or
+drug B.
+
+| Group | n | Mean of X | Mean of Y | Adjusted mean | 95% CI |
+|---|---|---|---|---|---|
+| Placebo | 10 | 148.7 | 147.5 | 150.5 | 146.7 to 154.2 |
+| Drug A | 10 | 153.7 | 145.6 | 145.4 | 141.8 to 149.0 |
+| Drug B | 10 | 157.6 | 141.6 | 138.9 | 135.1 to 142.6 |
+
+By chance, the patients under B started 9 mmHg higher than those under placebo. A one-way ANOVA
+of the final pressures alone shows nothing: F(2, 27) = 1.52, P = 0.237. The analysis of
+covariance reads very differently:
+
+- parallel lines: F(2, 24) = 0.45, P = 0.644, nothing stands against the adjustment;
+- common slope: 0.640 (95% CI 0.387 to 0.893), F(1, 26) = 27.0, P < 0.0001;
+- adjusted groups: F(2, 26) = 9.30, P = 0.0009, partial eta squared = 0.417.
+
+By hand, for B: 141.6 − 0.640 × (157.6 − 153.33) = 138.9. Tukey's comparisons:
+
+| Comparison | Difference | 95% CI | Adjusted P |
+|---|---|---|---|
+| Placebo vs. Drug A | 5.10 | −1.22 to 11.4 | 0.131 |
+| Placebo vs. Drug B | 11.6 | 4.89 to 18.3 | 0.0006 |
+| Drug A vs. Drug B | 6.50 | 0.25 to 12.7 | 0.040 |
+
+The residual MS falls from 59.7 (ANOVA) to 30.4: the baseline pressure explained half of the
+variability between patients.
+
+### Reporting
+
+"The final pressures were compared with an analysis of covariance adjusted for the baseline
+pressure, whose effect did not differ between the groups (P = 0.64). The adjusted means differed
+(F(2, 26) = 9.30, P = 0.0009): the pressure was lower by 11.6 mmHg under B than under placebo
+(95% CI 4.9 to 18.3; P = 0.0006, Tukey's test)."
+
+### Common pitfalls
+
+- Interpreting the adjusted means without looking at the test of parallel lines or at the graph.
+- Concluding that the lines are parallel because P > 0.05 with very few points: this test has
+  little power in small groups.
+- Adjusting for a variable measured after the treatment and changed by it.
+- Choosing the covariate afterwards, among several, because it gives the smallest P.
+- Putting the groups on the same rows when the subjects do not have the same covariate: each row
+  holds a single value of X.
+- Expecting the adjustment to correct groups that were not formed in a comparable way.
+
+---
+
 ## Nested t Test
 
 The nested t test compares two groups when each group contains several **experimental units**
@@ -1908,6 +2089,7 @@ Books:
 - Maxwell SE, Delaney HD. *Designing Experiments and Analyzing Data*, 2nd ed. Lawrence
   Erlbaum, 2004.
 - Hsu JC. *Multiple Comparisons: Theory and Methods*. Chapman & Hall, 1996.
+- Huitema BE. *The Analysis of Covariance and Alternatives*, 2nd ed. Wiley, 2011.
 - Pinheiro JC, Bates DM. *Mixed-Effects Models in S and S-PLUS*. Springer, 2000.
 - D'Agostino RB, Stephens MA (eds). *Goodness-of-Fit Techniques*. Marcel Dekker, 1986.
 
@@ -1975,6 +2157,12 @@ Articles:
 - Cohen J. *Statistical Power Analysis for the Behavioral Sciences*, 2nd ed. Lawrence
   Erlbaum, 1988.
 - Hedges LV, Olkin I. *Statistical Methods for Meta-Analysis*. Academic Press, 1985.
+- Searle SR, Speed FM, Milliken GA. Population marginal means in the linear model: an
+  alternative to least squares means. *The American Statistician* 1980;34:216-221.
+- Vickers AJ, Altman DG. Analysing controlled trials with baseline and follow up
+  measurements. *BMJ* 2001;323:1123-1124.
+- Miller GA, Chapman JP. Misunderstanding analysis of covariance. *Journal of Abnormal
+  Psychology* 2001;110:40-48.
 - Schuirmann DJ. A comparison of the two one-sided tests procedure and the power approach for
   assessing the equivalence of average bioavailability. *Journal of Pharmacokinetics and
   Biopharmaceutics* 1987;15:657-680.

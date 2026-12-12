@@ -168,6 +168,7 @@ impl<'a> Writer<'a> {
             "anova1" => self.one_way(),
             "anova2" => self.two_way(),
             "anova3" => self.three_way(),
+            "ancova" => self.covariance_analysis(),
             "multiple_t" => self.row_by_row(),
             "nested_t" | "nested_anova" => self.nested(),
             "contingency" => self.contingency(),

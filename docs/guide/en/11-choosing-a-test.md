@@ -35,6 +35,7 @@ multiple comparisons…) are explained in the chapter "Principles of statistics"
 | Compare two groups | One factor | **Compare Groups › Two-Group Comparisons** |
 | Compare three or more groups | One factor | **Compare Groups › One-Way ANOVA** |
 | Two or three factors | Two factors | **Compare Groups › Two-Way ANOVA**, **Three-Way ANOVA** |
+| Compare groups while allowing for a covariate (baseline, age) | XY | **Compare Groups › Analysis of Covariance (ANCOVA)** |
 | Two groups, one variable per row (omics) | Two factors | **Compare Groups › Row-by-Row t Tests** |
 | Nested technical replicates | Nested | **Compare Groups › Nested t Test**, **Nested One-way ANOVA** |
 | Compare proportions | Contingency | **Compare Groups › Contingency Table Tests** |
@@ -69,6 +70,7 @@ Baseline Subtraction and Column Arithmetic…) prepare the data; they do not tes
 | Three or more paired or repeated conditions | repeated-measures ANOVA (Geisser-Greenhouse correction); mixed model if values are missing | Friedman, then Dunn's test |
 | Two crossed factors | two-way ANOVA (repeated measures on one or both factors, mixed model) | no nonparametric equivalent in Variance |
 | Three factors | three-way ANOVA | no equivalent |
+| Independent groups and a quantitative covariate | analysis of covariance (ANCOVA) | no equivalent |
 | Two groups, many variables (one per row) | multiple t tests (Welch or common SD), with FDR | Mann-Whitney per row, with FDR |
 | Technical replicates within units | nested t test, nested ANOVA (mixed model) | no equivalent |
 
@@ -107,6 +109,9 @@ sphericity?"); "Multiple Comparisons" tab (which comparisons and which test).
 - **Three groups or more**: do not run a series of t tests; use ANOVA and its multiple
   comparisons (Tukey for all pairs, Dunnett against a control…), or restrict yourself to a
   few corrected planned comparisons.
+- **Measurement before and after treatment in several groups**: compare the final values
+  adjusted for the baseline with an **analysis of covariance**, rather than the final values
+  alone or the differences.
 - **Summary data**: the parametric unpaired t test accepts a table entered as mean, SD and
   n; the paired and nonparametric tests and one-way ANOVA require the individual values.
 
@@ -247,6 +252,9 @@ See the chapter "Curve fitting".
 - *Weight of wild-type and knock-out mice (two groups of different animals)*: **Two-Group Comparisons**, "Unpaired", parametric test, Welch's correction if the SDs may
   differ.
 - *Blood pressure of 10 patients before and after treatment*: same analysis, "Paired".
+- *Blood pressure before and after treatment in three arms of a trial*: **Analysis of
+  Covariance (ANCOVA)** on an XY table (baseline pressure in X, one data set per arm), built-in
+  sample "Blood pressure before and after three treatments (ANCOVA)".
 - *Viral load (very skewed) in three groups*: **One-Way ANOVA**, "Lognormal: ANOVA on logarithms", Tukey comparisons; the means and their
   differences are then expressed in log10: 10^difference gives the ratio of geometric
   means.

@@ -30,6 +30,12 @@ All notable changes to Variance are listed here. The format follows
   - **Passing-Bablok Regression** (`passing_bablok`), nonparametric shifted-median slope and
     intercept with distribution-free confidence intervals, cusum linearity test, fitted line on
     the input XY graph and Residuals output table.
+- **Analysis of Covariance (ANCOVA)** (`ancova`): groups compared after adjustment for a
+  covariate, from an XY table with one data set per group. Type II sums of squares (equal to
+  Type III here), common slope, test of parallel lines, adjusted means with their confidence
+  intervals, multiple comparisons (all pairs or against a control), compact letter display and
+  parallel lines on the graph, with **Copy Methods**, **Narrative results**, **Check in R…**,
+  **Check in Python…** and a built-in sample.
 - **Negative binomial regression** for overdispersed counts, a new type of **Multiple Linear
   Regression**: rate ratios, dispersion θ with its standard error, likelihood ratio test of
   overdispersion against Poisson, comparison of nested models, **Copy Methods**, **Check in R…**

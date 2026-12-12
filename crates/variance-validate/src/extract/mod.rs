@@ -279,6 +279,7 @@ pub fn extract(case: &Case, book: &ResultBook) -> ExResult<Outcome> {
         "bland_altman" => groups::bland_altman(&mut ex)?,
         "roc" => groups::roc(&mut ex)?,
         "linear" => regression::linear(&mut ex)?,
+        "ancova" => groups::ancova(&mut ex)?,
         "deming" => regression::deming(&mut ex)?,
         "passing_bablok" => agreement::passing_bablok(&mut ex)?,
         "nested_t" | "nested_anova" => groups::nested(&mut ex)?,

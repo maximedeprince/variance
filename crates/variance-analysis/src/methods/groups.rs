@@ -631,6 +631,42 @@ impl Writer<'_> {
             .into()
     }
 
+    /// Analysis of covariance, with the comparisons of the adjusted means.
+    pub(super) fn covariance_analysis(&self) -> Vec<String> {
+        let at = if self.str("at") == "custom" {
+            format!("at X = {}", self.number("at_value"))
+        } else {
+            "at the overall mean of the covariate".to_string()
+        };
+        let mut s = vec![
+            format!(
+                "The groups were compared with an analysis of covariance (ANCOVA), adjusting for \
+                 the covariate (X){}.",
+                self.replicates()
+            ),
+            format!(
+                "The model assumes parallel lines, which was checked by testing the equality of \
+                 the slopes; adjusted means were computed {at}."
+            ),
+        ];
+        let which = self.str("comparisons");
+        if which != "none" {
+            let control = which == "control";
+            // Tukey's test, asked for comparisons with a control, gives Šídák's.
+            let test = match self.str("mc_test") {
+                "tukey" if control => "sidak",
+                t => t,
+            };
+            let scope = if control {
+                "Each adjusted mean was compared with that of the control group"
+            } else {
+                "Every pair of adjusted means was compared"
+            };
+            s.push(comparisons_sentence(scope, test));
+        }
+        s
+    }
+
     /// Bland-Altman analysis of agreement.
     pub(super) fn bland_altman(&self) -> String {
         let measure = match self.str("calc") {

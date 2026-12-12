@@ -122,6 +122,7 @@ pub const COVERED: &[&str] = &[
     "anova1",
     "anova2",
     "anova3",
+    "ancova",
     "nested_t",
     "nested_anova",
     "multiple_t",

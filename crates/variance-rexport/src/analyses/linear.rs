@@ -8,8 +8,9 @@ use crate::rcode::{rnum, rstr, rstr_vec};
 use crate::script::Script;
 use crate::{Export, RExportError};
 
-/// Emits the R code that extracts `(x, y)` points for each XY data set.
-fn emit_points(s: &mut Script, sets: &[XyColumns], means: bool, needed: usize) {
+/// Emits the R code that extracts `(x, y)` points for each XY data set (list `point_sets`),
+/// leaving out those with fewer than `needed` points.
+pub fn emit_points(s: &mut Script, sets: &[XyColumns], means: bool, needed: usize) {
     s.section("Les points de chaque série", "The points of each data set");
     if means {
         s.note(
