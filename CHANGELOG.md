@@ -4,6 +4,16 @@ All notable changes to Variance are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Variance runs in the browser, with nothing to install: <https://maximedeprince.github.io/variance/app/?demo>.
+  Files are opened from the computer or dropped on the page, saved as downloads, and never sent
+  anywhere. Running the checks in R or Python, automatic backups and printing stay in the
+  desktop version.
+- `--lang en|fr` option at startup (`?lang=fr` in the browser).
+
 ## [0.3.0] - 2026-12-05
 
 ### Added
@@ -80,6 +90,7 @@ All notable changes to Variance are listed here. The format follows
 
 First public release.
 
+[Unreleased]: https://github.com/maximedeprince/variance/compare/v0.3.0...HEAD
 [0.3.0]: https://github.com/maximedeprince/variance/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/maximedeprince/variance/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/maximedeprince/variance/compare/v0.1.0...v0.1.1
