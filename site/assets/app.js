@@ -6,10 +6,22 @@
 
   /* ---------------- Theme toggle (light by default) ---------------- */
   const themeBtn = document.querySelector("[data-theme-toggle]");
+
+  /* The links to the version for the browser open it in the theme of the site. */
+  function themeAppLinks() {
+    const dark = root.getAttribute("data-theme") === "dark";
+    document.querySelectorAll("[data-app-link]").forEach((a) => {
+      const href = (a.getAttribute("href") || "").replace("&theme=dark", "");
+      a.setAttribute("href", dark ? `${href}&theme=dark` : href);
+    });
+  }
+  themeAppLinks();
+
   if (themeBtn) {
     themeBtn.addEventListener("click", () => {
       const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
+      themeAppLinks();
       try {
         localStorage.setItem("variance-theme", next);
       } catch (_) {}
@@ -43,6 +55,53 @@
     });
   }
 
+  /* ---------------- Variance running in the hero frame ---------------- */
+  const launch = document.querySelector("[data-app-launch]");
+  if (launch && heroFrame) {
+    const caption = document.querySelector("[data-hero-caption]");
+    const fullBtn = document.querySelector("[data-app-fullscreen]");
+    const closeBtn = document.querySelector("[data-app-close]");
+    const stillCaption = caption ? caption.textContent : "";
+
+    function setLive(live) {
+      heroFrame.classList.toggle("is-live", live);
+      if (demoBtn) demoBtn.hidden = live;
+      if (fullBtn) fullBtn.hidden = !live || !heroFrame.requestFullscreen;
+      if (closeBtn) closeBtn.hidden = !live;
+      if (caption) caption.textContent = live ? caption.getAttribute("data-live-caption") : stillCaption;
+    }
+
+    launch.addEventListener("click", (e) => {
+      // Too narrow for the application, or another tab asked for: the link does its work.
+      if (heroFrame.clientWidth < 760 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      const frame = document.createElement("iframe");
+      frame.className = "stage-app";
+      frame.title = launch.getAttribute("data-frame-title") || "Variance";
+      frame.allow = "clipboard-read; clipboard-write; fullscreen";
+      frame.src = launch.getAttribute("href");
+      frame.addEventListener("load", () => frame.focus({ preventScroll: true }));
+      heroFrame.appendChild(frame);
+      setLive(true);
+      heroFrame.scrollIntoView({ block: "center" });
+    });
+
+    if (fullBtn) {
+      fullBtn.addEventListener("click", () => {
+        const frame = heroFrame.querySelector(".stage-app");
+        if (frame) frame.requestFullscreen().then(() => frame.focus(), () => {});
+      });
+    }
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => {
+        const frame = heroFrame.querySelector(".stage-app");
+        if (frame) frame.remove();
+        setLive(false);
+      });
+    }
+  }
+
   /* ---------------- Lightbox for inspecting screenshots full-size ---------------- */
   const lightbox = document.getElementById("lightbox");
   if (lightbox) {
@@ -69,9 +128,7 @@
       const trigger = e.target.closest("[data-lightbox]");
       if (!trigger) return;
       let img = null;
-      if (trigger.classList.contains("is-demo")) {
-        img = trigger.querySelector(".shot-demo");
-      } else if (trigger.classList.contains("shot-theme-aware")) {
+      if (trigger.classList.contains("shot-theme-aware")) {
         const dark = root.getAttribute("data-theme") === "dark";
         img = trigger.querySelector(dark ? ".shot-dark" : ".shot-light");
       }
@@ -133,6 +190,9 @@
   /* ---------------- OS detection for direct 1-click download ---------------- */
   function detectOS() {
     const ua = (navigator.userAgent || "").toLowerCase();
+    // Phones and tablets name Linux or Mac OS too, but no package is for them.
+    const tablet = ua.includes("macintosh") && navigator.maxTouchPoints > 1;
+    if (tablet || /android|iphone|ipad|mobile/.test(ua)) return null;
     const plat = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "").toLowerCase();
     if (plat.includes("win") || ua.includes("windows")) return "windows";
     if (plat.includes("mac") || ua.includes("mac os") || ua.includes("macintosh")) return "macos";

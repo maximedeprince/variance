@@ -52,6 +52,19 @@ ICON_DOWNLOAD = (
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
     '<path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>'
 )
+ICON_PLAY = (
+    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
+    '<path d="M8 5.4v13.2c0 .9 1 1.4 1.7.9l9.6-6.6c.6-.4.6-1.4 0-1.8L9.7 4.5C9 4 8 4.5 8 5.4z"/></svg>'
+)
+ICON_CHECK = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
+)
+ICON_PLUS = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
+    'stroke-linecap="round" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>'
+)
 ICON_SEARCH = (
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
     'stroke-linecap="round" stroke-linejoin="round" class="guide-search-icon" aria-hidden="true">'
@@ -96,6 +109,24 @@ def page_rel_href(cur_dir: str, target_rel: str) -> str:
     if not target_rel or target_rel == "/":
         return p or "./"
     return f"{p}{target_rel.lstrip('/')}"
+
+
+def app_href(rel_dir: str, lang: str, demo: bool = True) -> str:
+    """Link to the version for the browser (published under app/), in the language of the page:
+    on the demonstration project, or empty for a visitor with a file to open. app.js adds the
+    dark theme when the site is in it (links with data-app-link)."""
+    query = f"demo&lang={lang}" if demo else f"lang={lang}"
+    return f"{page_rel_href(rel_dir, 'app/')}?{query}"
+
+
+def _try_strip(lang: str, rel_dir: str, text_key: str, demo: bool = True) -> str:
+    """One-line invitation to the version for the browser, on the other pages of the site."""
+    t = STRINGS[lang]["try"]
+    return (
+        f'<div class="try-strip"><p>{esc(t[text_key])}</p>'
+        f'<a class="btn btn-primary" href="{esc(app_href(rel_dir, lang, demo))}" data-app-link>'
+        f"{ICON_PLAY}<span>{esc(t['cta'])}</span></a></div>"
+    )
 
 
 def highlight_code(raw: str, kind: str) -> str:
@@ -266,6 +297,8 @@ def render_shell(
         + f">{esc(label)}</a>"
         for key, label, target in nav_items
     )
+    try_href = esc(app_href(rel_dir, lang))
+    try_label = esc(s["try"]["nav"])
 
     if lang == "en":
         lang_switch_html = (
@@ -299,7 +332,9 @@ def render_shell(
     for col_title, links in s["footer"]["cols"]:
         li_html = []
         for label, dest in links:
-            if dest.startswith("http"):
+            if dest == "app":
+                li_html.append(f'<li><a href="{try_href}" data-app-link>{esc(label)}</a></li>')
+            elif dest.startswith("http"):
                 li_html.append(f'<li><a href="{esc(dest)}" target="_blank" rel="noopener">{esc(label)}</a></li>')
             else:
                 target = f"{lp}{dest.strip('/')}/"
@@ -344,8 +379,10 @@ def render_shell(
       </a>
       <nav class="main-nav" aria-label="Main navigation">
         {nav_links_html}
+        <a class="nav-try" href="{try_href}" data-app-link>{try_label}</a>
       </nav>
       <div class="header-actions">
+        <a class="btn btn-primary header-try" href="{try_href}" data-app-link>{ICON_PLAY}<span>{try_label}</span></a>
         <div class="lang-switch" role="group" aria-label="Language">{lang_switch_html}</div>
         <button type="button" class="icon-btn" data-theme-toggle aria-label="{esc(s['theme_toggle'])}" title="{esc(s['theme_toggle'])}">
           {ICON_MOON}{ICON_SUN}
@@ -391,6 +428,7 @@ def render_shell(
 def render_home(lang: str, meta: ProjectMeta, base_url: str) -> str:
     s = STRINGS[lang]
     h = s["hero"]
+    t = s["try"]
     ts = s["tables_sec"]
     vs = s["verify_sec"]
     fs = s["figures_sec"]
@@ -449,6 +487,9 @@ def render_home(lang: str, meta: ProjectMeta, base_url: str) -> str:
         for fam, desc in ns["families"]
     )
     fam_head = ("Famille", "Analyses incluses") if lang == "fr" else ("Family", "Included analyses")
+    try_href = app_href(rel_dir, lang)
+    web_items = "".join(f"<li>{ICON_CHECK}<span>{esc(item)}</span></li>" for item in t["web_items"])
+    desk_items = "".join(f"<li>{ICON_PLUS}<span>{esc(item)}</span></li>" for item in t["desk_items"])
     guide_btn = "Lire le guide (19 chapitres)" if lang == "fr" else "Read the 19-chapter guide"
     zoom_note = "Cliquer sur une capture pour l'agrandir" if lang == "fr" else "Click any screenshot to view full size"
 
@@ -461,7 +502,10 @@ def render_home(lang: str, meta: ProjectMeta, base_url: str) -> str:
           <p class="section-lead">{esc(h['subtitle'])}</p>
 
           <div class="hero-primary-cta">
-            <a class="btn btn-primary" href="{esc(page_rel_href(rel_dir, f'{lp}download/'))}"
+            <a class="btn btn-primary btn-lg" href="{esc(try_href)}" data-app-link>
+              {ICON_PLAY}<span>{esc(t['cta'])}</span>
+            </a>
+            <a class="btn btn-secondary btn-lg" href="{esc(page_rel_href(rel_dir, f'{lp}download/'))}"
                data-os-direct-dl
                data-label-windows="{esc(h['dl_primary_win'])}"
                data-href-windows="{esc(win_exe_url)}"
@@ -471,8 +515,8 @@ def render_home(lang: str, meta: ProjectMeta, base_url: str) -> str:
                data-href-linux="{esc(lin_tgz_url)}">
               {ICON_DOWNLOAD}<span>{esc(h['dl_primary_default'])} v{esc(v)}</span>
             </a>
-            <a class="btn btn-secondary" href="{esc(page_rel_href(rel_dir, f'{lp}guide/'))}">{esc(guide_btn)}</a>
           </div>
+          <p class="hero-try-note">{esc(t['note'])}<span class="small-screen-note">{esc(t['small_screen'])}</span></p>
 
           <div class="quick-dl-bar" aria-label="Direct downloads">
             <a class="quick-dl-chip" href="{esc(win_exe_url)}">{ICON_DOWNLOAD}{esc(h['dl_win'])}</a>
@@ -482,23 +526,59 @@ def render_home(lang: str, meta: ProjectMeta, base_url: str) -> str:
             <a class="quick-dl-chip" href="{esc(lin_tgz_url)}">{ICON_DOWNLOAD}{esc(h['dl_linux'])}</a>
           </div>
 
-          <p class="hero-meta-line">{esc(h['meta'].format(version=v))}</p>
+          <p class="hero-meta-line">{esc(h['meta'].format(version=v))} · <a href="{esc(page_rel_href(rel_dir, f'{lp}guide/'))}">{esc(guide_btn)}</a></p>
         </div>
 
         <figure class="app-shot">
-          <div class="app-shot-frame shot-theme-aware" data-hero-frame data-lightbox data-caption="{esc(h['caption'])}">
+          <div class="app-shot-frame shot-theme-aware hero-stage" data-hero-frame>
             <img class="shot-light" src="{esc(p)}img/apercu.png" width="1440" height="900" alt="{esc(h['caption'])}" loading="eager">
             <img class="shot-dark" src="{esc(p)}img/theme-sombre.png" width="1440" height="900" alt="{esc(h['caption'])}" loading="lazy">
             <img class="shot-demo" data-src="{esc(p)}img/demo.gif" width="960" height="600" alt="{esc(h['caption'])}">
+            <a class="stage-launch" href="{esc(try_href)}&amp;sheet=Layout" data-app-link data-app-launch
+               data-frame-title="{esc(t['frame_title'])}">
+              <span class="stage-launch-pill">{ICON_PLAY}<span>{esc(t['launch'])}</span></span>
+              <span class="stage-launch-sub">{esc(t['launch_sub'])}</span>
+            </a>
           </div>
           <figcaption class="app-shot-bar">
-            <span>{esc(h['caption'])}</span>
-            <button type="button" class="btn btn-quiet" data-demo-toggle
-                    data-label-play="{esc(h['demo_play'])}"
-                    data-label-stop="{esc(h['demo_stop'])}"
-                    aria-pressed="false">{esc(h['demo_play'])}</button>
+            <span data-hero-caption data-live-caption="{esc(t['live_caption'])}">{esc(h['caption'])}</span>
+            <span class="app-shot-actions">
+              <button type="button" class="btn btn-quiet" data-demo-toggle
+                      data-label-play="{esc(h['demo_play'])}"
+                      data-label-stop="{esc(h['demo_stop'])}"
+                      aria-pressed="false">{esc(h['demo_play'])}</button>
+              <button type="button" class="btn btn-quiet" data-app-fullscreen hidden>{esc(t['fullscreen'])}</button>
+              <button type="button" class="btn btn-quiet" data-app-close hidden>{esc(t['close'])}</button>
+            </span>
           </figcaption>
         </figure>
+      </div>
+    </section>
+
+    <section class="band" id="online">
+      <div class="wrap">
+        <h2 class="section-h2">{esc(t['sec_title'])}</h2>
+        <p class="section-lead">{esc(t['sec_lead'])}</p>
+        <div class="dual-grid">
+          <div class="panel-card">
+            <div>
+              <h3>{esc(t['web_title'])}</h3>
+              <ul class="check-list">{web_items}</ul>
+            </div>
+            <div class="panel-card-foot">
+              <a class="btn btn-primary" href="{esc(try_href)}" data-app-link>{ICON_PLAY}<span>{esc(t['cta'])}</span></a>
+            </div>
+          </div>
+          <div class="panel-card">
+            <div>
+              <h3>{esc(t['desk_title'])}</h3>
+              <ul class="check-list check-list-plus">{desk_items}</ul>
+            </div>
+            <div class="panel-card-foot">
+              <a class="btn btn-secondary" href="{esc(page_rel_href(rel_dir, f'{lp}download/'))}">{ICON_DOWNLOAD}<span>{esc(h['dl_primary_default'])}</span></a>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -663,7 +743,7 @@ def render_home(lang: str, meta: ProjectMeta, base_url: str) -> str:
         "@type": "SoftwareApplication",
         "name": "Variance",
         "applicationCategory": "ScientificApplication",
-        "operatingSystem": "Windows, macOS, Linux",
+        "operatingSystem": "Windows, macOS, Linux, Web browser",
         "softwareVersion": meta.version,
         "license": "https://www.gnu.org/licenses/gpl-3.0.html",
         "url": f"{base_url.rstrip('/')}/",
@@ -723,6 +803,7 @@ def render_download(lang: str, meta: ProjectMeta, base_url: str) -> str:
 
     <section class="band">
       <div class="wrap">
+        {_try_strip(lang, rel_dir, 'strip_dl')}
         {_download_cards_html(lang, meta, rel_dir)}
         <div class="validation-strip">
           <span>{esc(dp['nightly_note'])}</span>
@@ -963,6 +1044,7 @@ def render_prism(lang: str, meta: ProjectMeta, base_url: str) -> str:
 
     <section class="band">
       <div class="wrap">
+        {_try_strip(lang, rel_dir, 'strip_prism', demo=False)}
         <h2 class="section-h2">{esc(pp['transfer_title'])}</h2>
         <div class="table-wrap" style="margin-top:20px;">
           <table class="data-table">
@@ -1383,6 +1465,6 @@ def render_404(meta: ProjectMeta, base_url: str) -> str:
     rendered = rendered.replace('href="assets/', f'href="{base_path}assets/')
     rendered = rendered.replace('src="assets/', f'src="{base_path}assets/')
     rendered = rendered.replace('href="./"', f'href="{base_path}"')
-    for seg in ("validation/", "prism/", "linux/", "guide/", "download/", "fr/"):
+    for seg in ("app/", "validation/", "prism/", "linux/", "guide/", "download/", "fr/"):
         rendered = rendered.replace(f'href="{seg}', f'href="{base_path}{seg}')
     return rendered

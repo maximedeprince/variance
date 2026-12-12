@@ -302,14 +302,50 @@ STRINGS: dict[str, dict[str, object]] = {
             "linux": "Linux",
             "guide": "Guide",
         },
+        "try": {
+            "nav": "Try online",
+            "cta": "Try it in your browser",
+            "note": "Nothing to install and no account. Opens on a demo project, and your data stays on your computer.",
+            "small_screen": "Made for a computer: a phone screen is too small for it.",
+            "launch": "Launch Variance here",
+            "launch_sub": "The real application, on its demo project",
+            "fullscreen": "Full screen",
+            "close": "Close the application",
+            "frame_title": "Variance running in this page",
+            "live_caption": "Variance is running in this page: change a value in a table and watch the results and graphs follow.",
+            "sec_title": "The whole application, in a browser tab",
+            "sec_lead": (
+                "The same Rust code as the desktop version, compiled to WebAssembly. Everything is "
+                "calculated on your computer: there is no server behind it, and no file ever leaves "
+                "the page. The first visit downloads about 6 MB."
+            ),
+            "web_title": "Ready in the browser",
+            "web_items": [
+                "Every table type, analysis, equation and graph of Variance",
+                "Your own files: .var projects, Excel, CSV, .prism and .pzfx, opened or dropped on the page",
+                "Cells pasted from a spreadsheet",
+                "Figures saved as PDF, SVG, PNG, Word or PowerPoint",
+                "Projects saved as .var files, to carry on in the desktop version",
+            ],
+            "desk_title": "What the desktop version adds",
+            "desk_items": [
+                "Check in R and Check in Python run in one click (the browser saves the script for you to run)",
+                "Automatic backups, and preferences kept from one session to the next",
+                "Graphs copied straight into Word or PowerPoint, and printing",
+                "Files linked to a table and imported again when they change",
+                "The variance-cli command line, for batch work",
+            ],
+            "strip_dl": "Want to see it before you install it? Variance also runs in your browser.",
+            "strip_prism": "See your own Prism file in Variance now: open the online version and drop the file on it. It stays on your computer.",
+        },
         "theme_toggle": "Switch light / dark theme",
         "menu_toggle": "Menu",
         "hero": {
             "title": "Biostatistics, curve fitting, and publication figures.",
             "subtitle": (
-                "A native desktop application written in Rust. Enter experimental data, run 49 "
-                "validated statistical analyses, and export vector figures: tables, results, "
-                "graphs, and layouts stay linked and recompute together."
+                "A native application written in Rust, on your desktop or in a browser tab. Enter "
+                "experimental data, run 49 validated statistical analyses, and export vector "
+                "figures: tables, results, graphs, and layouts stay linked and recompute together."
             ),
             "meta": "v{version} · GPL-3.0+ · Windows, macOS & Linux · Offline, zero telemetry",
             "demo_play": "Play 21s walkthrough",
@@ -431,7 +467,7 @@ STRINGS: dict[str, dict[str, object]] = {
             "tagline": "Native biostatistics, curve fitting, and scientific graphing written in Rust.",
             "trademark": "GraphPad Prism is a registered trademark of GraphPad Software, LLC. Variance is an independent open-source project with no affiliation with GraphPad Software.",
             "cols": [
-                ("Download", [("All platforms", "download"), ("Linux guide", "linux"), ("Prism import", "prism"), ("Validation", "validation")]),
+                ("Download", [("Online version", "app"), ("All platforms", "download"), ("Linux guide", "linux"), ("Prism import", "prism"), ("Validation", "validation")]),
                 ("Documentation", [("Guide home", "guide"), ("Getting started", "guide/01-getting-started"), ("Curve fitting", "guide/17-curve-fitting"), ("Choosing a test", "guide/11-choosing-a-test")]),
                 ("Project", [("GitHub", REPO_URL), ("Releases", LATEST_RELEASE_URL), ("Issues", ISSUES_URL), ("Zenodo DOI", "https://doi.org/10.5281/zenodo.24693963")]),
             ],
@@ -546,14 +582,51 @@ STRINGS: dict[str, dict[str, object]] = {
             "linux": "Linux",
             "guide": "Guide",
         },
+        "try": {
+            "nav": "Essayer en ligne",
+            "cta": "Essayer dans le navigateur",
+            "note": "Rien à installer, aucun compte. Un projet de démonstration s'ouvre, et vos données restent sur votre ordinateur.",
+            "small_screen": "Conçu pour un ordinateur : l'écran d'un téléphone est trop petit.",
+            "launch": "Lancer Variance ici",
+            "launch_sub": "La vraie application, sur son projet de démonstration",
+            "fullscreen": "Plein écran",
+            "close": "Fermer l'application",
+            "frame_title": "Variance en marche dans cette page",
+            "live_caption": "Variance tourne dans cette page : changez une valeur dans une table, les résultats et les graphes suivent.",
+            "sec_title": "Toute l'application dans un onglet",
+            "sec_lead": (
+                "Le même code Rust que la version de bureau, compilé en WebAssembly. Tout est calculé "
+                "sur votre ordinateur : il n'y a pas de serveur derrière, et aucun fichier ne quitte "
+                "la page. La première visite télécharge environ 6 Mo."
+            ),
+            "web_title": "Disponible dans le navigateur",
+            "web_items": [
+                "Tous les types de tables, analyses, équations et graphes de Variance",
+                "Vos fichiers : projets .var, Excel, CSV, .prism et .pzfx, ouverts ou déposés sur la page",
+                "Les cellules collées depuis un tableur",
+                "Les figures enregistrées en PDF, SVG, PNG, Word ou PowerPoint",
+                "Les projets enregistrés en .var, pour continuer dans la version de bureau",
+            ],
+            "desk_title": "Ce que la version de bureau ajoute",
+            "desk_items": [
+                "La vérification dans R et dans Python en un clic (le navigateur enregistre le script, à lancer vous-même)",
+                "Les sauvegardes automatiques, et les préférences gardées d'une session à l'autre",
+                "Les graphes copiés directement dans Word ou PowerPoint, et l'impression",
+                "Les fichiers liés à une table, réimportés quand ils changent",
+                "La ligne de commande variance-cli, pour les traitements par lot",
+            ],
+            "strip_dl": "Envie de voir avant d'installer ? Variance fonctionne aussi dans votre navigateur.",
+            "strip_prism": "Voyez tout de suite votre fichier Prism dans Variance : ouvrez la version en ligne et déposez-le dessus. Il reste sur votre ordinateur.",
+        },
         "theme_toggle": "Changer de thème clair / sombre",
         "menu_toggle": "Menu",
         "hero": {
             "title": "Biostatistiques, ajustement de courbes et figures publiables.",
             "subtitle": (
-                "Une application de bureau native écrite en Rust. Saisissez vos données, lancez "
-                "49 analyses statistiques validées et exportez des figures vectorielles : tables, "
-                "résultats, graphes et mises en page restent liés et se recalculent ensemble."
+                "Une application native écrite en Rust, sur votre ordinateur ou dans un onglet du "
+                "navigateur. Saisissez vos données, lancez 49 analyses statistiques validées et "
+                "exportez des figures vectorielles : tables, résultats, graphes et mises en page "
+                "restent liés et se recalculent ensemble."
             ),
             "meta": "v{version} · GPL-3.0+ · Windows, macOS & Linux · Hors ligne, zéro télémétrie",
             "demo_play": "Voir l'aperçu animé (21 s)",
@@ -676,7 +749,7 @@ STRINGS: dict[str, dict[str, object]] = {
             "tagline": "Biostatistiques, ajustement de courbes et graphiques scientifiques en Rust.",
             "trademark": "GraphPad Prism est une marque déposée de GraphPad Software, LLC. Variance est un projet open-source indépendant sans affiliation avec GraphPad Software.",
             "cols": [
-                ("Téléchargement", [("Toutes les plateformes", "download"), ("Guide Linux", "linux"), ("Import Prism", "prism"), ("Validation", "validation")]),
+                ("Téléchargement", [("Version en ligne", "app"), ("Toutes les plateformes", "download"), ("Guide Linux", "linux"), ("Import Prism", "prism"), ("Validation", "validation")]),
                 ("Documentation", [("Accueil du guide", "guide"), ("Premiers pas", "guide/01-getting-started"), ("Ajustement de courbes", "guide/17-curve-fitting"), ("Choisir une analyse", "guide/11-choosing-a-test")]),
                 ("Projet", [("GitHub", REPO_URL), ("Versions", LATEST_RELEASE_URL), ("Signaler un bug", ISSUES_URL), ("DOI Zenodo", "https://doi.org/10.5281/zenodo.24693963")]),
             ],
