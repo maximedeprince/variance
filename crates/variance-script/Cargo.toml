@@ -10,6 +10,7 @@ authors.workspace = true
 
 [dependencies]
 thiserror.workspace = true
+web-time.workspace = true
 
 [lints]
 workspace = true

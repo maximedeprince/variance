@@ -13,6 +13,11 @@
 </p>
 
 <p align="center">
+  <a href="https://variance-stats.org/app/?demo&amp;lang=en"><img src="docs/images/readme/button-try-en.svg" height="50" alt="Try it in your browser"></a>&nbsp;&nbsp;<a href="https://github.com/maximedeprince/variance/releases/latest"><img src="docs/images/readme/button-download-en.svg" height="50" alt="Download Variance"></a><br>
+  <sub>Opens on a demo project in a few seconds: nothing to install, no account, and your data stays on your computer.</sub>
+</p>
+
+<p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-0F6B78?style=flat-square" alt="GPL-3.0-or-later license"></a>
   <img src="https://img.shields.io/badge/Rust-1.89%2B-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust 1.89+">
   <img src="https://img.shields.io/badge/unsafe-forbidden-16A34A?style=flat-square" alt="unsafe forbidden">
@@ -23,7 +28,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/maximedeprince/variance/releases/latest"><b>Download</b></a> ·
+  <a href="https://variance-stats.org/"><b>Website</b></a> ·
   <a href="docs/guide/en/00-index.md"><b>User Guide</b></a> ·
   <a href="validation/REPORT.md"><b>Validation Report (R)</b></a> ·
   <a href="validation/PYTHON_REPORT.md"><b>Python Verification Report</b></a> ·
@@ -33,16 +38,17 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/readme/demo.gif" alt="Variance walkthrough: Start window with Prism/Excel import, structured scientific tables with live Inspector, nonlinear curve fitting, One-Way ANOVA results, 1-click Check in Python verification, raincloud plot, four-panel publication layout, then the French interface in dark mode">
+  <a href="https://variance-stats.org/app/?demo&amp;lang=en"><img src="docs/images/readme/demo.gif" alt="Variance walkthrough: Start window with Prism/Excel import, structured scientific tables with live Inspector, nonlinear curve fitting, One-Way ANOVA results, 1-click Check in Python verification, raincloud plot, four-panel publication layout, then the French interface in dark mode"></a>
 </p>
 
-<p align="center"><sub>A 21-second tour of the built-in demonstration project (<b>Help › Open the Demo Project</b>): structured tables, nonlinear curve fitting, statistical results checked in R or Python in 1 click, raincloud plots, multi-panel layouts, and the French interface in dark mode.</sub></p>
+<p align="center"><sub>A 21-second tour of the built-in demonstration project (click it to open the same project in your browser): structured tables, nonlinear curve fitting, statistical results checked in R or Python in 1 click, raincloud plots, multi-panel layouts, and the French interface in dark mode.</sub></p>
 
 | **8** | **49** | **104** | **48** | **19** | **0** |
 |:-:|:-:|:-:|:-:|:-:|:-:|
 | specialized table types | statistical analyses | built-in equations | graph types | bilingual guide chapters (EN / FR) | discrepancies vs R over 60,062 comparisons |
 
 <p align="center">
+  <a href="#try-it-in-your-browser">Try it online</a> ·
   <a href="#features">Features</a> ·
   <a href="#verify-any-result-in-r-or-python">Check in R &amp; Python</a> ·
   <a href="#validated-against-r">Validated against R</a> ·
@@ -56,12 +62,25 @@
 
 ---
 
-> [!TIP]
-> **Want to explore right away?** Download a prebuilt package for **Windows** (`.exe`/`.zip`),
-> **macOS** (Apple Silicon & Intel `.dmg`), or **Linux** (`x64` `.tar.gz`) from
-> [**Releases**](https://github.com/maximedeprince/variance/releases/latest) and open
-> **Help › Open the Demo Project** to inspect every table type, statistical test, curve fit,
-> annotated figure, and page layout.
+## Try It in Your Browser
+
+[**Open Variance online**](https://variance-stats.org/app/?demo&lang=en) to inspect
+every table type, statistical test, curve fit, annotated figure, and page layout of the
+demonstration project, or [start from an empty project](https://variance-stats.org/app/?lang=en)
+and drop your own file on the page. It is the same Rust code compiled to WebAssembly: everything is
+calculated on your computer, without a server, and no file leaves the page.
+
+| In the browser | What the desktop version adds |
+|---|---|
+| Every table type, analysis, equation, and graph | **Check in R** / **Check in Python** run in one click (the browser saves the script for you to run) |
+| Opening `.var`, Excel, CSV, `.prism`, and `.pzfx` files, and pasting cells from a spreadsheet | Automatic backups, and preferences kept between sessions |
+| Figures saved as PDF, SVG, PNG, Word, or PowerPoint | Graphs copied straight into Word or PowerPoint, and printing |
+| Projects saved as `.var` files, to carry on in the desktop version | Files linked to a table, and the `variance-cli` command line |
+
+The first visit downloads about 6 MB. The interface is made for a computer, with a mouse and a
+keyboard. For daily work, download the package for [**Windows, macOS, or Linux**](#installation--quick-start).
+
+---
 
 ## Features
 
@@ -405,6 +424,16 @@ cargo run --release -p variance -- \
   --screenshot preview.png --demo --theme light --sheet "Graph:Three groups" --size 2160x1350 --zoom 1.5
 ```
 
+The version for the browser is built into `target/web`, a static folder for any web server. It takes
+the WebAssembly target and the `wasm-bindgen` command of the version named in `Cargo.lock`:
+
+```bash
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
+sh crates/variance/web/build.sh
+python -m http.server --directory target/web   # then open http://localhost:8000/?demo
+```
+
 <p align="center">
   <img src="docs/images/readme/accueil.png" width="680" alt="Variance Start window showing table type cards, format settings, live preview, and Demo Project / Guide buttons">
 </p>
@@ -492,7 +521,7 @@ Variance is structured as a cleanly layered Cargo workspace of **13 single-respo
 | [`variance-pyexport`](crates/variance-pyexport/README.md) | CSV + localized, self-checking Python (`NumPy` / `SciPy`) verification script generator (`Check in Python…`, all 49 analyses) |
 | [`variance-engine`](crates/variance-engine/README.md) | Application facade (`Session`): transactional undo/redo, dependency recalculation, family ops, demo project, multi-OS helpers |
 | [`variance-cli`](crates/variance-cli/README.md) | Headless batch command-line interface |
-| [`variance`](crates/variance/README.md) | Native `egui`/`eframe` desktop GUI (`commands/`, `dialogs/`, `views/`, `format/`, `inspector/`, `ribbon/`, `i18n`, `guide/`) |
+| [`variance`](crates/variance/README.md) | Native `egui`/`eframe` desktop GUI, also built for the browser (`web/`) (`commands/`, `dialogs/`, `views/`, `format/`, `inspector/`, `ribbon/`, `i18n`, `guide/`) |
 | [`variance-validate`](crates/variance-validate/README.md) | Differential validation bench against R and NIST StRD certified datasets |
 
 ---
@@ -512,7 +541,8 @@ cargo test --workspace                                  # 390+ tests (unit, head
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
-| [**CI**](.github/workflows/ci.yml) | push to `main`, PR, manual | `rustfmt`, `clippy --all-targets -D warnings`, full workspace test suite (Windows, macOS, Linux) |
+| [**CI**](.github/workflows/ci.yml) | push to `main`, PR, manual | `rustfmt`, `clippy --all-targets -D warnings` (and for the browser version), full workspace test suite (Windows, macOS, Linux) |
+| [**GitHub Pages**](.github/workflows/pages.yml) | push to `main`, PR, after a release, manual | [Website](https://variance-stats.org/) and the version for the browser |
 | [**Release builds**](.github/workflows/release.yml) | push to `main`, tag `vX.Y.Z`, manual | Windows x64 (`.exe`/`.zip`), macOS arm64/x64 (`.dmg`), Linux x64 (`.tar.gz`), `SHA256SUMS.txt`, and GitHub Release on tags |
 | [**Dependency audit**](.github/workflows/audit.yml) | manifest/lockfile changes, weekly, manual | `cargo-deny` (`deny.toml`): RustSec advisories, permissive licenses, crates.io provenance |
 | [**Workflow lint**](.github/workflows/actionlint.yml) | workflow edits | `actionlint` + `shellcheck` validation |

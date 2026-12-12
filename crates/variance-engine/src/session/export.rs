@@ -134,7 +134,7 @@ impl Session {
             "docx" => variance_io::office::docx(&self.office_items(&[id])?)?,
             _ => variance_io::import::info_text(info).into_bytes(),
         };
-        std::fs::write(path, bytes)?;
+        variance_io::fs::write(path, bytes)?;
         Ok(())
     }
 
@@ -160,13 +160,13 @@ impl Session {
             let pages = variance_render::print::sheet_pages(&self.project, id, self.render_options);
             if format == ExportFormat::Pdf {
                 let pdf = variance_render::pdf::to_pdf_pages(&pages.iter().collect::<Vec<_>>());
-                std::fs::write(path, pdf)?;
+                variance_io::fs::write(path, pdf)?;
                 return Ok(());
             }
             pages.into_iter().next().ok_or_else(|| other("nothing to export"))?
         };
         let bytes = variance_render::export(&dl, format, settings)?;
-        std::fs::write(path, bytes)?;
+        variance_io::fs::write(path, bytes)?;
         Ok(())
     }
 
@@ -275,7 +275,7 @@ impl Session {
         opts: &TableExportOptions,
     ) -> EngineResult<()> {
         let content = self.export_table_text(id, opts)?;
-        std::fs::write(path, content)?;
+        variance_io::fs::write(path, content)?;
         Ok(())
     }
 
@@ -369,8 +369,8 @@ impl Session {
             .ok_or_else(|| other("Choose a file name for the R script."))?;
         let files = self.r_export(id, &script_file)?;
         let data_path = path.with_file_name(variance_rexport::data_file_name(&script_file));
-        std::fs::write(path, files.script)?;
-        std::fs::write(&data_path, files.data)?;
+        variance_io::fs::write(path, files.script)?;
+        variance_io::fs::write(&data_path, files.data)?;
         Ok(data_path)
     }
 
@@ -391,7 +391,7 @@ impl Session {
         let script_file = format!("{stem}.R");
         let files = self.r_export(id, &script_file)?;
         let seq = SEQ.fetch_add(1, Ordering::Relaxed);
-        let dir = std::env::temp_dir().join("variance-check-in-r").join(format!(
+        let dir = crate::system::temp_folder("variance-check-in-r")?.join(format!(
             "{}-{}-{seq}",
             std::process::id(),
             id.0
@@ -399,8 +399,8 @@ impl Session {
         std::fs::create_dir_all(&dir)?;
         let script_path = dir.join(&script_file);
         let data_path = dir.join(variance_rexport::data_file_name(&script_file));
-        std::fs::write(&script_path, files.script)?;
-        std::fs::write(&data_path, files.data)?;
+        variance_io::fs::write(&script_path, files.script)?;
+        variance_io::fs::write(&data_path, files.data)?;
         Ok((script_path, data_path))
     }
 
@@ -478,8 +478,8 @@ impl Session {
             .ok_or_else(|| other("Choose a file name for the Python script."))?;
         let files = self.python_export(id, &script_file)?;
         let data_path = path.with_file_name(variance_pyexport::data_file_name(&script_file));
-        std::fs::write(path, files.script)?;
-        std::fs::write(&data_path, files.data)?;
+        variance_io::fs::write(path, files.script)?;
+        variance_io::fs::write(&data_path, files.data)?;
         Ok(data_path)
     }
 
@@ -499,7 +499,7 @@ impl Session {
         let script_file = format!("{stem}.py");
         let files = self.python_export(id, &script_file)?;
         let seq = SEQ.fetch_add(1, Ordering::Relaxed);
-        let dir = std::env::temp_dir().join("variance-check-in-python").join(format!(
+        let dir = crate::system::temp_folder("variance-check-in-python")?.join(format!(
             "{}-{}-{seq}",
             std::process::id(),
             id.0
@@ -507,8 +507,8 @@ impl Session {
         std::fs::create_dir_all(&dir)?;
         let script_path = dir.join(&script_file);
         let data_path = dir.join(variance_pyexport::data_file_name(&script_file));
-        std::fs::write(&script_path, files.script)?;
-        std::fs::write(&data_path, files.data)?;
+        variance_io::fs::write(&script_path, files.script)?;
+        variance_io::fs::write(&data_path, files.data)?;
         Ok((script_path, data_path))
     }
 }

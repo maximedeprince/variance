@@ -17,6 +17,7 @@ zip.workspace = true
 csv.workspace = true
 quick-xml.workspace = true
 calamine.workspace = true
+web-time.workspace = true
 
 [lints]
 workspace = true

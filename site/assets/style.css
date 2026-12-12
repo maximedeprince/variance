@@ -104,6 +104,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
@@ -246,6 +250,7 @@ input {
   font-weight: 500;
   padding: 6px 11px;
   border-radius: var(--radius-xs);
+  white-space: nowrap;
   transition: background 0.12s ease, color 0.12s ease;
 }
 
@@ -413,6 +418,33 @@ input {
   color: var(--ink-strong);
 }
 
+.btn-lg {
+  padding: 12px 22px;
+  font-size: 15.5px;
+  font-weight: 550;
+}
+
+.btn-lg svg {
+  width: 17px;
+  height: 17px;
+}
+
+.header-try {
+  padding: 6px 13px 6px 11px;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+.header-try svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* The same link in the folded menu of small screens. */
+.main-nav .nav-try {
+  display: none;
+}
+
 /* ==========================================================================
    Typography & Sections
    ========================================================================== */
@@ -488,6 +520,23 @@ input {
   justify-content: center;
   gap: 10px;
   margin-bottom: 16px;
+}
+
+.hero-center .hero-primary-cta {
+  margin-bottom: 12px;
+}
+
+.hero-try-note {
+  margin: 0 auto 22px;
+  max-width: 62ch;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.small-screen-note {
+  display: none;
+  margin-top: 6px;
+  font-weight: 600;
 }
 
 .quick-dl-bar {
@@ -576,6 +625,146 @@ input {
 
 .app-shot-frame.is-demo .shot-demo {
   display: block;
+}
+
+/* The hero screenshot, and Variance itself in its place once launched. */
+.hero-stage {
+  position: relative;
+  cursor: default;
+}
+
+.stage-launch {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-decoration: none;
+  background: color-mix(in srgb, var(--bg) 34%, transparent);
+  transition: background 0.18s ease;
+}
+
+.stage-launch:hover {
+  background: color-mix(in srgb, var(--bg) 14%, transparent);
+}
+
+.stage-launch:focus-visible {
+  outline-offset: -4px;
+}
+
+.stage-launch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 15px 28px 15px 23px;
+  border-radius: 999px;
+  background: var(--accent-solid);
+  color: var(--accent-ink);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: 0 2px 4px rgba(14, 19, 24, 0.16), 0 16px 36px -10px rgba(14, 19, 24, 0.45);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.stage-launch-pill svg {
+  width: 19px;
+  height: 19px;
+}
+
+.stage-launch:hover .stage-launch-pill {
+  background: var(--accent-hover);
+  transform: translateY(-2px);
+}
+
+.stage-launch-sub {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.stage-app {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--bg-subtle);
+}
+
+.hero-stage.is-demo .stage-launch,
+.hero-stage.is-live .stage-launch {
+  display: none;
+}
+
+.app-shot-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Browser version and desktop version side by side */
+#online .dual-grid {
+  margin-top: 28px;
+}
+
+.check-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.check-list li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.check-list svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 2.5px;
+  color: var(--green);
+}
+
+.check-list-plus svg {
+  color: var(--accent);
+}
+
+.panel-card-foot {
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.try-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 28px;
+  padding: 16px 20px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+}
+
+.try-strip p {
+  margin: 0;
+  flex: 1 1 320px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-strong);
 }
 
 .app-shot-bar {
@@ -1980,11 +2169,8 @@ input {
   }
 }
 
-@media (max-width: 720px) {
-  .wrap {
-    padding: 0 18px;
-  }
-
+/* The menu folds before its entries run out of room next to the buttons. */
+@media (max-width: 1060px) {
   .main-nav {
     display: none;
     position: fixed;
@@ -2006,6 +2192,29 @@ input {
 
   .nav-toggle {
     display: inline-flex;
+  }
+}
+
+@media (max-width: 720px) {
+  .wrap {
+    padding: 0 18px;
+  }
+
+  .small-screen-note {
+    display: block;
+  }
+
+  .stage-launch {
+    gap: 8px;
+  }
+
+  .stage-launch-pill {
+    padding: 10px 18px 10px 15px;
+    font-size: 14.5px;
+  }
+
+  .stage-launch-sub {
+    display: none;
   }
 
   .brand-version {
@@ -2029,6 +2238,18 @@ input {
 
   .stat-row-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .header-try {
+    display: none;
+  }
+
+  .main-nav .nav-try {
+    display: block;
+    color: var(--accent);
+    font-weight: 600;
   }
 }
 

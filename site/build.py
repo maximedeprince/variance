@@ -9,6 +9,8 @@ Usage:
     python site/build.py
     python site/build.py --base-url https://maximedeprince.github.io/variance --check
     python site/build.py --release-version 0.3.0   # download links of a published release
+    python site/build.py --app target/web   # with the version for the browser, under app/
+                                            # (built by crates/variance/web/build.sh)
 """
 
 from __future__ import annotations
@@ -49,6 +51,11 @@ from render import (  # noqa: E402
 )
 
 DEFAULT_BASE_URL = "https://maximedeprince.github.io/variance"
+
+# The version for the browser, as crates/variance/web/build.sh leaves it in target/web.
+APP_FILES = ["index.html", "variance.js", "variance.png", "variance_bg.wasm"]
+# Written next to them by cargo-about (pages.yml); a local build can do without.
+APP_LICENSES = "THIRD-PARTY-LICENSES.html"
 
 SITE_IMAGES = [
     "apercu.png",
@@ -161,7 +168,12 @@ def write_text(path: Path, content: str) -> None:
     path.write_text(content, encoding="utf-8", newline="\n")
 
 
-def build_site(out_dir: Path, base_url: str, release_version: str | None = None) -> list[str]:
+def build_site(
+    out_dir: Path,
+    base_url: str,
+    release_version: str | None = None,
+    app_dir: Path | None = None,
+) -> list[str]:
     base_url = base_url.rstrip("/")
     if out_dir.exists():
         shutil.rmtree(out_dir)
@@ -191,6 +203,18 @@ def build_site(out_dir: Path, base_url: str, release_version: str | None = None)
 
     sitemap_urls: list[str] = []
 
+    if app_dir is not None:
+        missing = [name for name in APP_FILES if not (app_dir / name).is_file()]
+        if missing:
+            raise SystemExit(f"{app_dir}: not a build of the browser version ({missing} missing)")
+        (out_dir / "app").mkdir()
+        for name in APP_FILES:
+            shutil.copy2(app_dir / name, out_dir / "app" / name)
+        if (app_dir / APP_LICENSES).is_file():
+            shutil.copy2(app_dir / APP_LICENSES, out_dir / "app" / APP_LICENSES)
+        else:
+            print(f"Warning: {app_dir} has no {APP_LICENSES}, which a published site needs.")
+
     def emit(rel_dir: str, html_str: str) -> None:
         clean = rel_dir.strip("/")
         target = out_dir / clean / "index.html" if clean else out_dir / "index.html"
@@ -219,6 +243,9 @@ def build_site(out_dir: Path, base_url: str, release_version: str | None = None)
             assets_out / f"guide-index-{lang}.json",
             json.dumps(search_data, ensure_ascii=False, separators=(",", ":")),
         )
+
+    if app_dir is not None:
+        sitemap_urls.append(f"{base_url}/app/")
 
     write_text(out_dir / "404.html", render_404(meta, base_url))
     write_text(out_dir / ".nojekyll", "")
@@ -250,8 +277,9 @@ class _LinkCollector(html.parser.HTMLParser):
             self.refs.append((tag, attr_map["src"]))
 
 
-def verify_site(out_dir: Path, base_url: str) -> list[str]:
-    """Checks that every local href/src across all generated HTML pages resolves cleanly."""
+def verify_site(out_dir: Path, base_url: str, with_app: bool) -> list[str]:
+    """Checks that every local href/src across all generated HTML pages resolves cleanly (the
+    links to the version for the browser only when it was put in the site)."""
     errors: list[str] = []
     base_path = urlparse(base_url).path.rstrip("/") + "/"
 
@@ -280,6 +308,8 @@ def verify_site(out_dir: Path, base_url: str) -> list[str]:
                 target = (html_path.parent / clean_ref).resolve()
             if target.is_dir():
                 target = target / "index.html"
+            if not with_app and target.resolve() == (out_dir / "app").resolve():
+                continue
             if not target.exists():
                 rel = html_path.relative_to(out_dir)
                 errors.append(f"{rel}: broken <{tag}> reference '{ref}' -> {target}")
@@ -303,6 +333,12 @@ def main() -> int:
         help="Version of the latest published release, for the download links and the version "
         "shown (default: the version in Cargo.toml)",
     )
+    parser.add_argument(
+        "--app",
+        type=Path,
+        help="Folder of the version for the browser (target/web), published under app/. Without "
+        "it, the links to app/ are not checked",
+    )
     args = parser.parse_args()
 
     release_version = args.release_version.removeprefix("v") if args.release_version else None
@@ -310,11 +346,11 @@ def main() -> int:
         parser.error(f"--release-version: not a version number: {args.release_version!r}")
 
     out_dir = Path(args.out).resolve()
-    urls = build_site(out_dir, args.base_url, release_version)
+    urls = build_site(out_dir, args.base_url, release_version, args.app)
     print(f"Built {len(urls)} pages + 404 + search indices into {out_dir}")
 
     if args.check:
-        errors = verify_site(out_dir, args.base_url)
+        errors = verify_site(out_dir, args.base_url, with_app=args.app is not None)
         if errors:
             for err in errors:
                 print(f"ERROR: {err}", file=sys.stderr)

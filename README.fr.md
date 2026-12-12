@@ -13,6 +13,11 @@
 </p>
 
 <p align="center">
+  <a href="https://variance-stats.org/app/?demo&amp;lang=fr"><img src="docs/images/readme/button-try-fr.svg" height="50" alt="Essayer dans le navigateur"></a>&nbsp;&nbsp;<a href="https://github.com/maximedeprince/variance/releases/latest"><img src="docs/images/readme/button-download-fr.svg" height="50" alt="Télécharger Variance"></a><br>
+  <sub>Un projet de démonstration s'ouvre en quelques secondes : rien à installer, aucun compte, et vos données restent sur votre ordinateur.</sub>
+</p>
+
+<p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0--or--later-0F6B78?style=flat-square" alt="Licence GPL-3.0-or-later"></a>
   <img src="https://img.shields.io/badge/Rust-1.89%2B-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust 1.89 ou plus récent">
   <img src="https://img.shields.io/badge/unsafe-interdit-16A34A?style=flat-square" alt="unsafe interdit">
@@ -23,7 +28,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/maximedeprince/variance/releases/latest"><b>Télécharger</b></a> ·
+  <a href="https://variance-stats.org/fr/"><b>Site</b></a> ·
   <a href="docs/guide/fr/00-index.md"><b>Guide</b></a> ·
   <a href="validation/REPORT.md"><b>Rapport R</b></a> ·
   <a href="validation/PYTHON_REPORT.md"><b>Rapport Python</b></a> ·
@@ -33,19 +38,38 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/readme/demo.gif" alt="Aperçu animé de Variance : fenêtre Start avec import Prism/Excel, table structurée et Inspector, ajustement non linéaire, résultats d'ANOVA, vérification en 1 clic dans Python, graphe raincloud, mise en page à quatre graphes, puis interface en français et thème sombre">
+  <a href="https://variance-stats.org/app/?demo&amp;lang=fr"><img src="docs/images/readme/demo.gif" alt="Aperçu animé de Variance : fenêtre Start avec import Prism/Excel, table structurée et Inspector, ajustement non linéaire, résultats d'ANOVA, vérification en 1 clic dans Python, graphe raincloud, mise en page à quatre graphes, puis interface en français et thème sombre"></a>
 </p>
 
-<p align="center"><sub>Tour rapide en 21 secondes du projet de démonstration (<b>Aide › Ouvrir le projet de démonstration</b>) : tables structurées, ajustement de courbes, résultats statistiques vérifiés dans R ou Python en 1 clic, graphes raincloud, mises en page multi-graphes, interface en français et thème sombre.</sub></p>
+<p align="center"><sub>Tour rapide en 21 secondes du projet de démonstration (cliquez dessus pour ouvrir le même projet dans votre navigateur) : tables structurées, ajustement de courbes, résultats statistiques vérifiés dans R ou Python en 1 clic, graphes raincloud, mises en page multi-graphes, interface en français et thème sombre.</sub></p>
 
 | **8** | **49** | **104** | **48** | **19** | **0** |
 |:-:|:-:|:-:|:-:|:-:|:-:|
 | types de tables | analyses statistiques | équations dans la bibliothèque | types de graphes | chapitres de guide, en français et en anglais | écart avec R sur 60 062 comparaisons |
 
-**Sommaire** : [Fonctionnalités](#fonctionnalités) · [Vérifier dans R ou Python](#vérifier-un-résultat-dans-r-ou-python) ·
+**Sommaire** : [Essayer en ligne](#essayer-dans-le-navigateur) · [Fonctionnalités](#fonctionnalités) · [Vérifier dans R ou Python](#vérifier-un-résultat-dans-r-ou-python) ·
 [Validé contre R](#validé-contre-r) · [Installation et lancement](#installation-et-lancement) ·
 [Documentation](#documentation) · [Organisation du code](#organisation-du-code) ·
 [Qualité](#qualité) · [Licence](#licence)
+
+## Essayer dans le navigateur
+
+[**Ouvrez Variance en ligne**](https://variance-stats.org/app/?demo&lang=fr) pour
+parcourir les tables, les analyses, les courbes ajustées, les figures annotées et les mises en page
+du projet de démonstration, ou [partez d'un projet vide](https://variance-stats.org/app/?lang=fr)
+et déposez votre propre fichier sur la page. C'est le même code Rust, compilé en WebAssembly : tout
+est calculé sur votre ordinateur, sans serveur, et aucun fichier ne quitte la page.
+
+| Dans le navigateur | Ce que la version de bureau ajoute |
+|---|---|
+| Tous les types de tables, analyses, équations et graphes | La vérification **dans R** et **dans Python** en un clic (le navigateur enregistre le script, à lancer vous-même) |
+| L'ouverture des fichiers `.var`, Excel, CSV, `.prism` et `.pzfx`, et le collage depuis un tableur | Les sauvegardes automatiques, et les préférences gardées d'une session à l'autre |
+| Les figures enregistrées en PDF, SVG, PNG, Word ou PowerPoint | Les graphes copiés directement dans Word ou PowerPoint, et l'impression |
+| Les projets enregistrés en `.var`, pour continuer dans la version de bureau | Les fichiers liés à une table, et la ligne de commande `variance-cli` |
+
+La première visite télécharge environ 6 Mo. L'interface est conçue pour un ordinateur, avec souris
+et clavier. Pour un usage quotidien, téléchargez le paquet pour
+[**Windows, macOS ou Linux**](#installation-et-lancement).
 
 ## Fonctionnalités
 
@@ -409,6 +433,17 @@ Les exécutables sont produits dans `target/release/` :
 | `variance` | application graphique |
 | `variance-cli` | traitements par lots, sans interface |
 
+La version pour le navigateur se compile dans `target/web`, un dossier statique que n'importe quel
+serveur web peut servir. Il faut la cible WebAssembly et la commande `wasm-bindgen` de la version
+inscrite dans `Cargo.lock` :
+
+```bash
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
+sh crates/variance/web/build.sh
+python -m http.server --directory target/web   # puis ouvrir http://localhost:8000/?demo
+```
+
 ### Premier lancement
 
 ```bash
@@ -535,7 +570,8 @@ Les workflows sont dans `.github/workflows/` :
 
 | Workflow | Déclenchement | Résultat |
 |---|---|---|
-| **CI** (`ci.yml`) | envoi sur `main`, pull request, à la demande | formatage (`cargo fmt --check`), Clippy (avertissements refusés), tous les tests (Windows, macOS, Linux) |
+| **CI** (`ci.yml`) | envoi sur `main`, pull request, à la demande | formatage (`cargo fmt --check`), Clippy (avertissements refusés, version navigateur comprise), tous les tests (Windows, macOS, Linux) |
+| **GitHub Pages** (`pages.yml`) | envoi sur `main`, pull request, après une publication, à la demande | [site](https://variance-stats.org/fr/) et version pour le navigateur |
 | **Release builds** (`release.yml`) | envoi sur `main`, étiquette `vX.Y.Z`, à la demande | exécutables Windows x64, macOS arm64/x64 (`.dmg`) et Linux x64 (`.tar.gz`) + `SHA256SUMS.txt` ; version GitHub pour une étiquette |
 | **Dependency audit** (`audit.yml`) | changement des dépendances, chaque lundi, à la demande | cargo-deny (`deny.toml`) : vulnérabilités connues (base RustSec), licences, provenance des crates |
 | **Workflow lint** (`actionlint.yml`) | changement d'un workflow | vérification des workflows par actionlint |
@@ -571,8 +607,8 @@ les paquets et `SHA256SUMS.txt` (un numéro à suffixe, `0.3.0-rc.1`, est publi�
 **Run workflow** sur l'étiquette (« Use workflow from » › **Tags**) republie les fichiers
 d'une version existante.
 
-**Entretien.** Les workflows utilisent Rust 1.92.0 (variable `RUSTUP_TOOLCHAIN` de `ci.yml`,
-`release.yml` et `validation.yml`), la version avec laquelle le projet est développé : un
+**Entretien.** Les workflows utilisent Rust 1.92.0 (variable `RUSTUP_TOOLCHAIN` de chaque
+workflow qui compile), la version avec laquelle le projet est développé : un
 nouveau compilateur ne peut pas faire échouer une compilation à lui seul. Les actions sont
 figées par l'empreinte de leur commit ; chaque mois, Dependabot propose une pull request
 groupée pour les actions et une pour `Cargo.lock` (versions compatibles seulement). Sur un

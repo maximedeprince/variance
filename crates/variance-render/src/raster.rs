@@ -14,13 +14,37 @@ pub(crate) fn font_database() -> Arc<fontdb::Database> {
     static DB: OnceLock<Arc<fontdb::Database>> = OnceLock::new();
     DB.get_or_init(|| {
         let mut db = fontdb::Database::new();
-        db.load_system_fonts();
-        db.set_sans_serif_family("Arial");
-        db.set_serif_family("Times New Roman");
-        db.set_monospace_family("Courier New");
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            db.load_system_fonts();
+            db.set_sans_serif_family("Arial");
+            db.set_serif_family("Times New Roman");
+            db.set_monospace_family("Courier New");
+        }
+        #[cfg(target_arch = "wasm32")]
+        load_embedded_fonts(&mut db);
         Arc::new(db)
     })
     .clone()
+}
+
+/// Loads the fonts of the interface, for every family: the browser gives no access to the
+/// fonts of the system, and text without a font would be missing from the picture.
+#[cfg(target_arch = "wasm32")]
+fn load_embedded_fonts(db: &mut fontdb::Database) {
+    let mut load = |font: &[u8]| {
+        db.load_font_data(font.to_vec());
+        db.faces().last().and_then(|f| f.families.first()).map(|(name, _)| name.clone())
+    };
+    let sans = load(epaint_default_fonts::UBUNTU_LIGHT);
+    let mono = load(epaint_default_fonts::HACK_REGULAR);
+    if let Some(name) = sans {
+        db.set_sans_serif_family(name.clone());
+        db.set_serif_family(name);
+    }
+    if let Some(name) = mono {
+        db.set_monospace_family(name);
+    }
 }
 
 /// An encoding error with the message of `e`.

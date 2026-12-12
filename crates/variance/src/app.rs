@@ -1,5 +1,8 @@
 //! Main application state and frame loop.
 
+#[cfg(target_arch = "wasm32")]
+use crate::web::rfd;
+
 use crate::commands::Cmd;
 use crate::dialogs::Dialog;
 use crate::i18n::tr;
@@ -16,12 +19,13 @@ use crate::views::{
 use crate::{inspector, menus, navigator, prefs_store, ribbon, theme};
 use eframe::egui;
 use std::path::PathBuf;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 use variance_engine::Session;
 use variance_engine::core::graph::Annotation;
 use variance_engine::core::prefs::{Preferences, Theme};
 use variance_engine::core::{SheetId, SheetKind};
 use variance_engine::render::Tag;
+use web_time::Instant;
 
 /// How the central area is divided.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -190,6 +194,38 @@ pub fn file_dialog(folder: &str) -> rfd::FileDialog {
     let dialog = rfd::FileDialog::new();
     let path = std::path::Path::new(folder.trim());
     if !folder.trim().is_empty() && path.is_dir() { dialog.set_directory(path) } else { dialog }
+}
+
+/// Whether the file that the button of a dialog asked for has arrived, so that the dialog asks
+/// for it again. Only in the browser (see `web::files`): on the desktop, the file dialogs
+/// answer at once.
+pub fn file_arrived() -> bool {
+    #[cfg(target_arch = "wasm32")]
+    {
+        crate::web::files::arrived_for_dialog()
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        false
+    }
+}
+
+/// File dropped onto the window, if any.
+fn dropped_file(ctx: &egui::Context) -> Option<PathBuf> {
+    // The browser gives the contents of the file, not its path.
+    #[cfg(target_arch = "wasm32")]
+    {
+        let (name, bytes) = ctx.input(|i| {
+            i.raw.dropped_files.iter().find_map(|f| Some((f.name.clone(), f.bytes.clone()?)))
+        })?;
+        let path = PathBuf::from(name);
+        variance_engine::io::fs::insert(path.clone(), bytes.to_vec());
+        Some(path)
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        ctx.input(|i| i.raw.dropped_files.iter().find_map(|f| f.path.clone()))
+    }
 }
 
 /// Double-click on `resp`: its second click within half a second of a click at the same place
@@ -541,6 +577,10 @@ impl App {
 
     /// Writes a periodic or sheet-change crash-recovery backup when the project is dirty.
     fn autosave(&mut self) {
+        // The browser has no folder for it: it asks before closing the page instead.
+        if cfg!(target_arch = "wasm32") {
+            return;
+        }
         let minutes = self.session.prefs.autosave_minutes;
         let sheet_changed = self.session.prefs.autosave_on_sheet_change
             && self.ui.last_sheet != self.session.current;
@@ -984,8 +1024,8 @@ impl App {
                 p.text,
             );
         }
-        let dropped = ctx.input(|i| i.raw.dropped_files.iter().find_map(|f| f.path.clone()));
-        if let Some(path) = dropped {
+        if let Some(path) = dropped_file(ctx) {
+            ctx.request_repaint();
             self.handle_dropped_file(path);
         }
     }
@@ -1009,6 +1049,8 @@ impl eframe::App for App {
             self.session.prefs.date_order == variance_engine::core::prefs::DateOrder::MonthDay,
             std::sync::atomic::Ordering::Relaxed,
         );
+        #[cfg(target_arch = "wasm32")]
+        crate::web::files::receive(self, ctx);
         self.shortcuts(ctx);
         // Window close request with unsaved changes.
         if ctx.input(|i| i.viewport().close_requested()) {
@@ -1033,6 +1075,8 @@ impl eframe::App for App {
         }
         self.check_links();
         self.autosave();
+        #[cfg(target_arch = "wasm32")]
+        crate::web::files::deliver(self, ctx);
         self.capture(ctx);
         let title = format!("{} - Variance", self.session.title());
         if title != self.window_title {

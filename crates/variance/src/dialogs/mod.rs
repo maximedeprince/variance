@@ -220,6 +220,30 @@ pub(super) fn window(title: &str) -> egui::Window<'static> {
     crate::theme::dialog(title).resizable(true)
 }
 
+/// Whether R and Python can be started from here: a page of the browser cannot run programs.
+const RUNS_PROGRAMS: bool = cfg!(not(target_arch = "wasm32"));
+
+/// Notice of the browser version in the "Check in…" dialogs, with the way to the version that
+/// runs the checks itself.
+fn check_in_browser_notice(ui: &mut egui::Ui, text: &str) {
+    let p = crate::theme::ui_palette(ui);
+    egui::Frame::new()
+        .fill(p.faint)
+        .stroke(egui::Stroke::new(1.0, p.border))
+        .corner_radius(egui::CornerRadius::same(5))
+        .inner_margin(egui::Margin::symmetric(10, 8))
+        .show(ui, |ui| {
+            ui.label(egui::RichText::new(crate::i18n::tr(text)).size(12.0).color(p.text));
+            ui.add_space(2.0);
+            let link = egui::RichText::new(crate::i18n::tr("Download Variance")).size(12.0);
+            // In another tab: this one holds the project.
+            ui.add(
+                egui::Hyperlink::from_label_and_url(link, updates::RELEASES_URL)
+                    .open_in_new_tab(true),
+            );
+        });
+}
+
 /// Standard right-aligned Cancel / OK footer strip returning `(ok_clicked, cancel_clicked)`.
 pub(super) fn buttons(ui: &mut egui::Ui) -> (bool, bool) {
     let mut ok = false;
