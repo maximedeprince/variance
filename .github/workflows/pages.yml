@@ -1,4 +1,5 @@
-# Builds and deploys the Variance documentation and product website to GitHub Pages.
+# Builds and deploys the Variance documentation and product website to GitHub Pages, with the
+# version of the application for the browser under app/ (built from the same commit).
 # On pull requests touching site sources, runs the build and broken-link check without deploying.
 # The download links name the files of the latest published release, and the site is rebuilt
 # after each "Release builds" run of a version tag so that they move to a new release once it
@@ -16,7 +17,9 @@ on:
       - "crates/variance/assets/variance.png"
       - "validation/REPORT.md"
       - "validation/PYTHON_REPORT.md"
+      - "crates/**"
       - "Cargo.toml"
+      - "Cargo.lock"
       - "CITATION.cff"
       - ".github/workflows/pages.yml"
   pull_request:
@@ -25,6 +28,7 @@ on:
       - "docs/guide/en/**"
       - "docs/guide/fr/**"
       - "docs/images/readme/**"
+      - "crates/variance/web/**"
       - "validation/REPORT.md"
       - "validation/PYTHON_REPORT.md"
       - ".github/workflows/pages.yml"
@@ -39,13 +43,19 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  # The compiler of the other workflows (see ci.yml).
+  RUSTUP_TOOLCHAIN: "1.92.0"
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
 jobs:
   build:
     name: Build & verify site
     # A run of "Release builds" for a tag names the tag as its branch; runs for main are skipped.
     if: github.event_name != 'workflow_run' || startsWith(github.event.workflow_run.head_branch, 'v')
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 45
     permissions:
       contents: read
       pages: read
@@ -68,6 +78,28 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master, 2026-11-15
+        with:
+          toolchain: ${{ env.RUSTUP_TOOLCHAIN }}
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Build the version for the browser
+        # The wasm-bindgen command must have the version of the crate.
+        run: |
+          version=$(grep -A 1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"$/\1/p')
+          cargo install --locked wasm-bindgen-cli --version "$version"
+          sh crates/variance/web/build.sh
+
+      - name: Third-party licenses
+        run: |
+          cargo install --locked cargo-about --version 0.9.3 --features cli
+          cargo about generate --locked --fail --target wasm32-unknown-unknown \
+            --manifest-path crates/variance/Cargo.toml --config about.toml about.hbs \
+            -o target/web/THIRD-PARTY-LICENSES.html
+
       - name: Build static site and verify links
         env:
           PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
@@ -75,7 +107,7 @@ jobs:
         run: |
           base_url="${PAGES_BASE_URL:-https://maximedeprince.github.io/variance}"
           python3 site/build.py --base-url "$base_url" --release-version "$RELEASE_VERSION" \
-            --out site/_site --check
+            --app target/web --out site/_site --check
 
       - name: Upload GitHub Pages artifact
         if: github.event_name != 'pull_request'
