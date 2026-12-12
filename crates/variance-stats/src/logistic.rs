@@ -225,16 +225,18 @@ pub fn fit_glm(x: &Matrix, y: &[f64], family: Family, confidence: f64) -> StatsR
 /// The model is fitted on these predictors: the same model, whose X'WX does not depend on the
 /// offset or the scale of the data (X near 1e9, or of order 1e-8, made it singular). The
 /// estimates and their covariance are transformed back exactly at the end.
-struct Standardized {
+pub(crate) struct Standardized {
     /// The design with its columns centered and scaled.
-    x: Matrix,
-    center: Vec<f64>,
-    scale: Vec<f64>,
+    pub(crate) x: Matrix,
+    /// Value subtracted from each column (0 for the intercept, or without an intercept).
+    pub(crate) center: Vec<f64>,
+    /// Value each column is divided by.
+    pub(crate) scale: Vec<f64>,
 }
 
 impl Standardized {
     /// Standardizes the columns of `x` (all but the intercept column).
-    fn new(x: &Matrix, has_intercept: bool) -> Self {
+    pub(crate) fn new(x: &Matrix, has_intercept: bool) -> Self {
         let n = x.rows();
         let p = x.cols();
         let mut center = vec![0.0; p];
@@ -261,7 +263,7 @@ impl Standardized {
 
     /// Estimates and covariance of the original predictors from those of the standardized
     /// ones: β = T γ, Cov(β) = T Cov(γ) T'.
-    fn back_transform(
+    pub(crate) fn back_transform(
         &self,
         gamma: &[f64],
         cov_s: &Matrix,
@@ -391,18 +393,28 @@ impl Irls<'_> {
         let mut mu = self.means(&beta);
         let mut dev = self.deviance(&mu);
         let mut converged = false;
+        let mut full_rank = false;
         let mut iterations = 0;
         for it in 0..100 {
             iterations = it + 1;
             let mut next = if let Some((b, _)) = self.qr_step(&beta, &mu) {
+                full_rank |= it == 0;
                 b
             } else {
                 // Weights crushed by separation can make the weighted columns look collinear:
                 // the normal equations then take over, as before.
                 let (xtwx, xtwz) = self.normal_equations(&beta, &mu);
-                xtwx.solve_spd(&xtwz).or_else(|_| xtwx.solve(&xtwz)).map_err(|_| {
-                    StatsError::Singular("design matrix is singular (collinear predictors?)".into())
-                })?
+                match xtwx.solve_spd(&xtwz).or_else(|_| xtwx.solve(&xtwz)) {
+                    Ok(b) => b,
+                    // The columns had full rank with the first weights: separation has crushed
+                    // the weights since, and the estimates do not converge.
+                    Err(_) if full_rank => break,
+                    Err(_) => {
+                        return Err(StatsError::Singular(
+                            "design matrix is singular (collinear predictors?)".into(),
+                        ));
+                    }
+                }
             };
             let mut mu_next = self.means(&next);
             let mut dev_next = self.deviance(&mu_next);
@@ -625,6 +637,41 @@ mod tests {
         let g = fit_glm(&design_with_intercept(&[x.to_vec()]), &y, Family::Logistic, 0.95).unwrap();
         assert_eq!(g.coef[1], 0.0);
         assert!(g.fitted.iter().all(|&m| m == g.fitted[0]));
+    }
+
+    #[test]
+    fn separation_of_counts_is_not_taken_for_collinearity() {
+        // Four treated subjects and four coefficients of their own, one count of 0: its fitted
+        // mean tends to 0, and the weighted columns end up looking collinear.
+        let y = [2., 6., 1., 1., 3., 1., 2., 2., 2., 7., 4., 4., 0., 6., 2.];
+        let age = [
+            54.5419, 41.0216, 50.4282, 64.9131, 58.5148, 63.1937, 54.2664, 52.1667, 49.7674,
+            42.4822, 48.3148, 58.1264, 37.902, 47.5528, 49.6288,
+        ];
+        let weight = [
+            84.9067, 57.8885, 85.6989, 84.9213, 72.4952, 62.6841, 66.7244, 73.1103, 77.0213,
+            63.1062, 68.1756, 60.2825, 66.9502, 72.7252, 68.7193,
+        ];
+        let treated = [0., 0., 0., 0., 0., 0., 0., 1., 0., 0., 1., 0., 1., 0., 1.];
+        let dose =
+            [6.2, 9.06, 9.9, 7.52, 3.1, 0.97, 2.49, 4.92, 4.71, 2.44, 2.69, 1.23, 6.91, 4.32, 1.1];
+        let times = |a: &[f64], b: &[f64]| a.iter().zip(b).map(|(u, v)| u * v).collect::<Vec<_>>();
+        let aw = times(&age, &weight);
+        let x = design_with_intercept(&[
+            age.to_vec(),
+            weight.to_vec(),
+            treated.to_vec(),
+            dose.to_vec(),
+            aw.clone(),
+            times(&age, &treated),
+            times(&weight, &treated),
+            times(&aw, &treated),
+        ]);
+        let g = fit_glm(&x, &y, Family::Poisson, 0.95).unwrap();
+        assert!(g.separation || !g.converged);
+        // A truly collinear column is still refused.
+        let x = design_with_intercept(&[age.to_vec(), times(&age, &[2.0; 15])]);
+        assert!(fit_glm(&x, &y, Family::Poisson, 0.95).is_err());
     }
 
     #[test]

@@ -37,6 +37,9 @@ All notable changes to Variance are listed here. The format follows
 - Extreme-tail accuracy of the inverse regularized incomplete beta function (`inv_reg_inc_beta`)
   and Fisher *F* quantiles (`FisherF::quantile`), where linear bisection previously stalled at
   2⁻²⁰⁰ on tiny Satterthwaite degrees of freedom.
+- Poisson and multiple logistic regressions whose estimates have no finite value (a group with
+  only zeros, for example) could be refused with a message about collinear predictors; they now
+  show a warning that the fit did not converge.
 
 ## [0.3.0] - 2026-12-05
 
