@@ -14,6 +14,11 @@ All notable changes to Variance are listed here. The format follows
   desktop version.
 - `--lang en|fr` option at startup (`?lang=fr` in the browser).
 
+### Security
+
+- Updated `serde_json` to 1.0.157 (RUSTSEC-2026-0649, 0650 and 0659). Variance does not use the
+  features these advisories are about.
+
 ## [0.3.0] - 2026-12-05
 
 ### Added
