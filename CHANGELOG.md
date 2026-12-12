@@ -56,6 +56,8 @@ All notable changes to Variance are listed here. The format follows
   show a warning that the fit did not converge.
 - **Check in R…** and **Check in Python…** of multiple regressions no longer report a difference
   when R² is 0 up to rounding.
+- Start window: a long example name no longer covers **Also draw its graph**, and the descriptions
+  of the Multivariable and Nested tables are translated into French.
 
 ### Security
 

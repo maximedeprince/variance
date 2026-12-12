@@ -752,27 +752,37 @@ fn welcome_footer(ui: &mut egui::Ui, app: &mut App, st: &mut WelcomeState) -> bo
     ui.horizontal(|ui| {
         ui.label(egui::RichText::new(tr("Start with").as_ref()).color(p.text_weak));
         segmented_toggle(ui, &mut st.use_sample);
-        if st.use_sample {
-            let names = sample_names(st.kind);
-            let current = names.get(st.sample).copied().unwrap_or_default();
-            crate::theme::combo_box("start_sample")
-                .selected_text(tr(current).as_ref())
-                .width(232.0)
-                .show_ui(ui, |ui| {
-                    for (i, n) in names.iter().enumerate() {
-                        ui.selectable_value(&mut st.sample, i, tr(n).as_ref());
-                    }
-                });
-        }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if crate::theme::primary_button(ui, "Create").clicked() {
                 created = create_table(app, st);
             }
             ui.add_space(6.0);
             ui.checkbox(&mut st.with_graph, tr("Also draw its graph").as_ref());
+            if st.use_sample {
+                ui.add_space(6.0);
+                // The list takes the space that is left, and shortens the names that exceed it.
+                ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                    sample_list(ui, st);
+                });
+            }
         });
     });
     created
+}
+
+/// List of the built-in examples of the selected type of table.
+fn sample_list(ui: &mut egui::Ui, st: &mut WelcomeState) {
+    let names = sample_names(st.kind);
+    let current = names.get(st.sample).copied().unwrap_or_default();
+    crate::theme::combo_box("start_sample").selected_text(tr(current).as_ref()).truncate().show_ui(
+        ui,
+        |ui| {
+            ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
+            for (i, n) in names.iter().enumerate() {
+                ui.selectable_value(&mut st.sample, i, tr(n).as_ref());
+            }
+        },
+    );
 }
 
 /// Creates the table chosen in the Start window.

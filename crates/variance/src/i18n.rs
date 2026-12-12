@@ -1862,6 +1862,14 @@ const SHEETS_AND_VIEWS_FR: &[(&str, &str)] = &[
         "Values are parts of a whole: mutually exclusive categories.",
         "Les valeurs sont les parties d’un tout : des catégories mutuellement exclusives.",
     ),
+    (
+        "Each row is an individual, each column a variable (continuous, categorical or label).",
+        "Chaque ligne est un individu, chaque colonne une variable (continue, catégorielle ou étiquette).",
+    ),
+    (
+        "Hierarchical data: technical replicates nested within experimental replicates.",
+        "Données hiérarchiques : des réplicats techniques imbriqués dans des réplicats expérimentaux.",
+    ),
     ("not for this kind of table", "ne s’applique pas à ce type de table"),
     (
         "Click to select · drag to move · handles resize · double-click to edit · right-click for more",
@@ -4586,6 +4594,9 @@ mod tests {
             );
         }
         for kind in variance_engine::core::TableKind::ALL {
+            for text in [kind.label(), kind.description()] {
+                assert!(lookup_fr(text).is_some(), "missing French translation for {text:?}");
+            }
             for &name in variance_engine::samples::sample_names(kind) {
                 assert!(
                     lookup_fr(name).is_some(),
