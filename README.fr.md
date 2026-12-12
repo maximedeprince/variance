@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://maximedeprince.github.io/variance/app/?demo&amp;lang=fr"><img src="docs/images/readme/button-try-fr.svg" height="50" alt="Essayer dans le navigateur"></a>&nbsp;&nbsp;<a href="https://github.com/maximedeprince/variance/releases/latest"><img src="docs/images/readme/button-download-fr.svg" height="50" alt="Télécharger Variance"></a><br>
+  <a href="https://variance-stats.org/app/?demo&amp;lang=fr"><img src="docs/images/readme/button-try-fr.svg" height="50" alt="Essayer dans le navigateur"></a>&nbsp;&nbsp;<a href="https://github.com/maximedeprince/variance/releases/latest"><img src="docs/images/readme/button-download-fr.svg" height="50" alt="Télécharger Variance"></a><br>
   <sub>Un projet de démonstration s'ouvre en quelques secondes : rien à installer, aucun compte, et vos données restent sur votre ordinateur.</sub>
 </p>
 
@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <a href="https://maximedeprince.github.io/variance/fr/"><b>Site</b></a> ·
+  <a href="https://variance-stats.org/fr/"><b>Site</b></a> ·
   <a href="docs/guide/fr/00-index.md"><b>Guide</b></a> ·
   <a href="validation/REPORT.md"><b>Rapport R</b></a> ·
   <a href="validation/PYTHON_REPORT.md"><b>Rapport Python</b></a> ·
@@ -38,7 +38,7 @@
 </p>
 
 <p align="center">
-  <a href="https://maximedeprince.github.io/variance/app/?demo&amp;lang=fr"><img src="docs/images/readme/demo.gif" alt="Aperçu animé de Variance : fenêtre Start avec import Prism/Excel, table structurée et Inspector, ajustement non linéaire, résultats d'ANOVA, vérification en 1 clic dans Python, graphe raincloud, mise en page à quatre graphes, puis interface en français et thème sombre"></a>
+  <a href="https://variance-stats.org/app/?demo&amp;lang=fr"><img src="docs/images/readme/demo.gif" alt="Aperçu animé de Variance : fenêtre Start avec import Prism/Excel, table structurée et Inspector, ajustement non linéaire, résultats d'ANOVA, vérification en 1 clic dans Python, graphe raincloud, mise en page à quatre graphes, puis interface en français et thème sombre"></a>
 </p>
 
 <p align="center"><sub>Tour rapide en 21 secondes du projet de démonstration (cliquez dessus pour ouvrir le même projet dans votre navigateur) : tables structurées, ajustement de courbes, résultats statistiques vérifiés dans R ou Python en 1 clic, graphes raincloud, mises en page multi-graphes, interface en français et thème sombre.</sub></p>
@@ -54,9 +54,9 @@
 
 ## Essayer dans le navigateur
 
-[**Ouvrez Variance en ligne**](https://maximedeprince.github.io/variance/app/?demo&lang=fr) pour
+[**Ouvrez Variance en ligne**](https://variance-stats.org/app/?demo&lang=fr) pour
 parcourir les tables, les analyses, les courbes ajustées, les figures annotées et les mises en page
-du projet de démonstration, ou [partez d'un projet vide](https://maximedeprince.github.io/variance/app/?lang=fr)
+du projet de démonstration, ou [partez d'un projet vide](https://variance-stats.org/app/?lang=fr)
 et déposez votre propre fichier sur la page. C'est le même code Rust, compilé en WebAssembly : tout
 est calculé sur votre ordinateur, sans serveur, et aucun fichier ne quitte la page.
 
@@ -571,7 +571,7 @@ Les workflows sont dans `.github/workflows/` :
 | Workflow | Déclenchement | Résultat |
 |---|---|---|
 | **CI** (`ci.yml`) | envoi sur `main`, pull request, à la demande | formatage (`cargo fmt --check`), Clippy (avertissements refusés, version navigateur comprise), tous les tests (Windows, macOS, Linux) |
-| **GitHub Pages** (`pages.yml`) | envoi sur `main`, pull request, après une publication, à la demande | [site](https://maximedeprince.github.io/variance/fr/) et version pour le navigateur |
+| **GitHub Pages** (`pages.yml`) | envoi sur `main`, pull request, après une publication, à la demande | [site](https://variance-stats.org/fr/) et version pour le navigateur |
 | **Release builds** (`release.yml`) | envoi sur `main`, étiquette `vX.Y.Z`, à la demande | exécutables Windows x64, macOS arm64/x64 (`.dmg`) et Linux x64 (`.tar.gz`) + `SHA256SUMS.txt` ; version GitHub pour une étiquette |
 | **Dependency audit** (`audit.yml`) | changement des dépendances, chaque lundi, à la demande | cargo-deny (`deny.toml`) : vulnérabilités connues (base RustSec), licences, provenance des crates |
 | **Workflow lint** (`actionlint.yml`) | changement d'un workflow | vérification des workflows par actionlint |

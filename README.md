@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://maximedeprince.github.io/variance/app/?demo&amp;lang=en"><img src="docs/images/readme/button-try-en.svg" height="50" alt="Try it in your browser"></a>&nbsp;&nbsp;<a href="https://github.com/maximedeprince/variance/releases/latest"><img src="docs/images/readme/button-download-en.svg" height="50" alt="Download Variance"></a><br>
+  <a href="https://variance-stats.org/app/?demo&amp;lang=en"><img src="docs/images/readme/button-try-en.svg" height="50" alt="Try it in your browser"></a>&nbsp;&nbsp;<a href="https://github.com/maximedeprince/variance/releases/latest"><img src="docs/images/readme/button-download-en.svg" height="50" alt="Download Variance"></a><br>
   <sub>Opens on a demo project in a few seconds: nothing to install, no account, and your data stays on your computer.</sub>
 </p>
 
@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <a href="https://maximedeprince.github.io/variance/"><b>Website</b></a> ·
+  <a href="https://variance-stats.org/"><b>Website</b></a> ·
   <a href="docs/guide/en/00-index.md"><b>User Guide</b></a> ·
   <a href="validation/REPORT.md"><b>Validation Report (R)</b></a> ·
   <a href="validation/PYTHON_REPORT.md"><b>Python Verification Report</b></a> ·
@@ -38,7 +38,7 @@
 </p>
 
 <p align="center">
-  <a href="https://maximedeprince.github.io/variance/app/?demo&amp;lang=en"><img src="docs/images/readme/demo.gif" alt="Variance walkthrough: Start window with Prism/Excel import, structured scientific tables with live Inspector, nonlinear curve fitting, One-Way ANOVA results, 1-click Check in Python verification, raincloud plot, four-panel publication layout, then the French interface in dark mode"></a>
+  <a href="https://variance-stats.org/app/?demo&amp;lang=en"><img src="docs/images/readme/demo.gif" alt="Variance walkthrough: Start window with Prism/Excel import, structured scientific tables with live Inspector, nonlinear curve fitting, One-Way ANOVA results, 1-click Check in Python verification, raincloud plot, four-panel publication layout, then the French interface in dark mode"></a>
 </p>
 
 <p align="center"><sub>A 21-second tour of the built-in demonstration project (click it to open the same project in your browser): structured tables, nonlinear curve fitting, statistical results checked in R or Python in 1 click, raincloud plots, multi-panel layouts, and the French interface in dark mode.</sub></p>
@@ -64,9 +64,9 @@
 
 ## Try It in Your Browser
 
-[**Open Variance online**](https://maximedeprince.github.io/variance/app/?demo&lang=en) to inspect
+[**Open Variance online**](https://variance-stats.org/app/?demo&lang=en) to inspect
 every table type, statistical test, curve fit, annotated figure, and page layout of the
-demonstration project, or [start from an empty project](https://maximedeprince.github.io/variance/app/?lang=en)
+demonstration project, or [start from an empty project](https://variance-stats.org/app/?lang=en)
 and drop your own file on the page. It is the same Rust code compiled to WebAssembly: everything is
 calculated on your computer, without a server, and no file leaves the page.
 
@@ -542,7 +542,7 @@ cargo test --workspace                                  # 390+ tests (unit, head
 | Workflow | Trigger | Purpose |
 |---|---|---|
 | [**CI**](.github/workflows/ci.yml) | push to `main`, PR, manual | `rustfmt`, `clippy --all-targets -D warnings` (and for the browser version), full workspace test suite (Windows, macOS, Linux) |
-| [**GitHub Pages**](.github/workflows/pages.yml) | push to `main`, PR, after a release, manual | [Website](https://maximedeprince.github.io/variance/) and the version for the browser |
+| [**GitHub Pages**](.github/workflows/pages.yml) | push to `main`, PR, after a release, manual | [Website](https://variance-stats.org/) and the version for the browser |
 | [**Release builds**](.github/workflows/release.yml) | push to `main`, tag `vX.Y.Z`, manual | Windows x64 (`.exe`/`.zip`), macOS arm64/x64 (`.dmg`), Linux x64 (`.tar.gz`), `SHA256SUMS.txt`, and GitHub Release on tags |
 | [**Dependency audit**](.github/workflows/audit.yml) | manifest/lockfile changes, weekly, manual | `cargo-deny` (`deny.toml`): RustSec advisories, permissive licenses, crates.io provenance |
 | [**Workflow lint**](.github/workflows/actionlint.yml) | workflow edits | `actionlint` + `shellcheck` validation |

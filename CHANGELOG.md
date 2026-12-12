@@ -8,7 +8,7 @@ All notable changes to Variance are listed here. The format follows
 
 ### Added
 
-- Variance runs in the browser, with nothing to install: <https://maximedeprince.github.io/variance/app/?demo>.
+- Variance runs in the browser, with nothing to install: <https://variance-stats.org/app/?demo>.
   Files are opened from the computer or dropped on the page, saved as downloads, and never sent
   anywhere. Running the checks in R or Python, automatic backups and printing stay in the
   desktop version.
