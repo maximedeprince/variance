@@ -215,7 +215,7 @@ pub fn info_text(info: &variance_core::InfoSheet) -> String {
 ///
 /// [`IoError::Io`] if the file cannot be read.
 pub fn read_text(path: &Path) -> IoResult<String> {
-    let bytes = std::fs::read(path)?;
+    let bytes = crate::fs::read(path)?;
     let text = match String::from_utf8(bytes) {
         Ok(s) => s,
         Err(e) => e.into_bytes().iter().map(|&b| b as char).collect(), // Latin-1 fallback
@@ -300,17 +300,30 @@ pub fn read_grid(path: &Path, opts: &ImportOptions) -> IoResult<Grid> {
     parse_text(&strip_sections(&read_text(path)?), opts)
 }
 
+/// Opens a spreadsheet file.
+#[cfg(not(target_arch = "wasm32"))]
+fn workbook(path: &Path) -> IoResult<calamine::Sheets<std::io::BufReader<std::fs::File>>> {
+    calamine::open_workbook_auto(path).map_err(|e| IoError::Format(e.to_string()))
+}
+
+/// Opens a spreadsheet file held in memory.
+#[cfg(target_arch = "wasm32")]
+fn workbook(path: &Path) -> IoResult<calamine::Sheets<std::io::Cursor<Vec<u8>>>> {
+    calamine::open_workbook_auto_from_rs(crate::fs::open(path)?)
+        .map_err(|e| IoError::Format(e.to_string()))
+}
+
 /// Names of the worksheets of a spreadsheet (empty for a text file).
 ///
 /// # Errors
 ///
 /// [`IoError::Format`] if the workbook cannot be opened.
 pub fn sheet_names(path: &Path) -> IoResult<Vec<String>> {
-    use calamine::{Reader, open_workbook_auto};
+    use calamine::Reader;
     if !is_spreadsheet(path) {
         return Ok(Vec::new());
     }
-    let wb = open_workbook_auto(path).map_err(|e| IoError::Format(e.to_string()))?;
+    let wb = workbook(path)?;
     Ok(wb.sheet_names().clone())
 }
 
@@ -321,8 +334,8 @@ pub fn sheet_names(path: &Path) -> IoResult<Vec<String>> {
 /// [`IoError::Format`] if the workbook cannot be opened, contains no worksheet, or the
 /// requested sheet cannot be read.
 pub fn read_spreadsheet(path: &Path, sheet: Option<&str>) -> IoResult<Grid> {
-    use calamine::{Data, Reader, open_workbook_auto};
-    let mut wb = open_workbook_auto(path).map_err(|e| IoError::Format(e.to_string()))?;
+    use calamine::{Data, Reader};
+    let mut wb = workbook(path)?;
     let names = wb.sheet_names().clone();
     let name = sheet
         .map(str::to_string)

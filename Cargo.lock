@@ -3748,10 +3748,16 @@ dependencies = [
  "eframe",
  "egui",
  "egui_extras",
+ "js-sys",
+ "log",
  "rfd",
  "serde_json",
  "thiserror 2.0.21",
  "variance-engine",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+ "web-time",
 ]
 
 [[package]]
@@ -3785,6 +3791,7 @@ dependencies = [
 name = "variance-engine"
 version = "0.3.0"
 dependencies = [
+ "js-sys",
  "log",
  "serde_json",
  "thiserror 2.0.21",
@@ -3797,6 +3804,7 @@ dependencies = [
  "variance-script",
  "variance-stats",
  "variance-validate",
+ "web-time",
  "zip",
 ]
 
@@ -3820,6 +3828,7 @@ dependencies = [
  "serde_json",
  "thiserror 2.0.21",
  "variance-core",
+ "web-time",
  "zip",
 ]
 
@@ -3838,6 +3847,7 @@ dependencies = [
 name = "variance-render"
 version = "0.3.0"
 dependencies = [
+ "epaint_default_fonts",
  "image",
  "miniz_oxide 0.9.1",
  "pdf-writer",
@@ -3865,6 +3875,7 @@ name = "variance-script"
 version = "0.3.0"
 dependencies = [
  "thiserror 2.0.21",
+ "web-time",
 ]
 
 [[package]]
@@ -3873,6 +3884,7 @@ version = "0.3.0"
 dependencies = [
  "serde",
  "thiserror 2.0.21",
+ "web-time",
 ]
 
 [[package]]

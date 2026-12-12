@@ -25,8 +25,8 @@ impl Rng {
 
     /// Seed derived from the system clock (for "random" seeds).
     pub fn seed_from_time() -> u64 {
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
+        web_time::SystemTime::now()
+            .duration_since(web_time::UNIX_EPOCH)
             .map(|d| d.as_nanos() as u64)
             .unwrap_or(0x1234_5678)
     }

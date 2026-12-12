@@ -13,13 +13,14 @@ pub use export::{TableExportFormat, TableExportOptions};
 pub use sheets::{BatchGraphItem, GraphRecommendation, recommend_graph, recommend_graph_for_kind};
 
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 use thiserror::Error;
 use variance_core::prefs::Preferences;
 use variance_core::table::{TableKind, XFormat, YFormat};
 use variance_core::undo::{Transaction, UndoStack};
 use variance_core::{Project, SheetId, SheetKind};
 use variance_render::RenderOptions;
+use web_time::Instant;
 
 /// Engine errors (messages are shown to the user).
 #[derive(Debug, Error)]
@@ -345,7 +346,7 @@ impl Session {
             .path
             .as_ref()
             .and_then(|p| p.parent())
-            .map_or_else(std::env::temp_dir, Path::to_path_buf);
+            .map_or_else(crate::system::script_folder, Path::to_path_buf);
         let scripts: Vec<_> = self
             .project
             .scripts

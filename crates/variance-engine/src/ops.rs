@@ -329,14 +329,14 @@ impl Session {
     /// Returns [`EngineError::Io`] if writing the temporary PDF or invoking the printer fails.
     pub fn print(&self, ids: &[SheetId]) -> EngineResult<PathBuf> {
         let path = self.temp_document(ids, "pdf")?;
-        std::fs::write(&path, self.document_pdf(ids))?;
+        variance_io::fs::write(&path, self.document_pdf(ids))?;
         crate::system::print_file(&path)?;
         Ok(path)
     }
 
     /// File in the temporary folder named after the first sheet.
     fn temp_document(&self, ids: &[SheetId], ext: &str) -> EngineResult<PathBuf> {
-        let dir = std::env::temp_dir().join("Variance");
+        let dir = crate::system::temp_folder("Variance")?;
         std::fs::create_dir_all(&dir)?;
         let name = ids
             .first()
@@ -484,7 +484,7 @@ impl Session {
             Some(p) => p.to_path_buf(),
             None => self.temp_document(ids, ext)?,
         };
-        std::fs::write(&path, bytes)?;
+        variance_io::fs::write(&path, bytes)?;
         if dest.is_none() {
             crate::system::open_path(&path)?;
         }
@@ -509,7 +509,7 @@ impl Session {
             path
         } else {
             let path = self.temp_document(ids, "pdf")?;
-            std::fs::write(&path, self.document_pdf(ids))?;
+            variance_io::fs::write(&path, self.document_pdf(ids))?;
             path
         };
         let subject =
@@ -787,7 +787,7 @@ impl Session {
     ///
     /// Returns [`EngineError::Io`] if reading `path` fails.
     pub fn attach_file(&mut self, sheet: SheetId, path: &Path) -> EngineResult<()> {
-        let data = std::fs::read(path)?;
+        let data = variance_io::fs::read(path)?;
         let name = path
             .file_name()
             .map_or_else(|| "file".to_string(), |n| n.to_string_lossy().to_string());
@@ -820,10 +820,16 @@ impl Session {
     /// writing or opening the temporary file fails.
     pub fn open_attachment(&self, index: usize) -> EngineResult<PathBuf> {
         let a = self.project.attachments.get(index).ok_or_else(|| other("no such attachment"))?;
-        let dir = std::env::temp_dir().join("Variance");
+        // The browser opens nothing itself: the file is handed over as a download.
+        if cfg!(target_arch = "wasm32") {
+            let path = PathBuf::from(safe_file_name(&a.name));
+            variance_io::fs::write(&path, &a.data)?;
+            return Ok(path);
+        }
+        let dir = crate::system::temp_folder("Variance")?;
         std::fs::create_dir_all(&dir)?;
         let path = dir.join(safe_file_name(&a.name));
-        std::fs::write(&path, &a.data)?;
+        variance_io::fs::write(&path, &a.data)?;
         crate::system::open_path(&path)?;
         Ok(path)
     }
@@ -851,7 +857,7 @@ impl Session {
     /// image format is unsupported or `sheet` is neither a graph nor a layout.
     pub fn insert_picture(&mut self, sheet: SheetId, path: &Path) -> EngineResult<()> {
         let data =
-            variance_render::picture::embeddable(&std::fs::read(path)?).ok_or_else(|| {
+            variance_render::picture::embeddable(&variance_io::fs::read(path)?).ok_or_else(|| {
                 other(
                     "the picture must be an SVG, EMF, WMF, PNG, JPEG, GIF, BMP, TIFF, TGA, ICO or PCX file",
                 )

@@ -15,6 +15,7 @@
 //! * [`office`]: Word (`.docx`) and PowerPoint (`.pptx`) documents.
 
 pub mod export;
+pub mod fs;
 pub mod import;
 pub mod office;
 mod prism;

@@ -107,8 +107,14 @@ pub fn save(project: &Project, path: &Path) -> IoResult<()> {
         ));
     }
     let template = path.extension().is_some_and(|e| e.eq_ignore_ascii_case(TEMPLATE_EXTENSION));
+    write_checked(project, path, template)
+}
+
+/// Writes the project file: the previous version is replaced only by a complete file, on disk,
+/// that opens.
+#[cfg(not(target_arch = "wasm32"))]
+fn write_checked(project: &Project, path: &Path, template: bool) -> IoResult<()> {
     let tmp = path.with_extension("var.tmp");
-    // The previous version is replaced only by a complete file, on disk, that opens.
     let written = (|| -> IoResult<()> {
         let file = std::fs::File::create(&tmp)?;
         let mut w = std::io::BufWriter::new(file);
@@ -124,6 +130,17 @@ pub fn save(project: &Project, path: &Path) -> IoResult<()> {
         return Err(e);
     }
     std::fs::rename(&tmp, path)?;
+    Ok(())
+}
+
+/// Writes the project file in memory, once it is complete and opens.
+#[cfg(target_arch = "wasm32")]
+fn write_checked(project: &Project, path: &Path, template: bool) -> IoResult<()> {
+    let mut w = std::io::Cursor::new(Vec::new());
+    write_project(project, &mut w, template)?;
+    let bytes = w.into_inner();
+    read_project(std::io::Cursor::new(bytes.as_slice()))?;
+    crate::fs::write(path, bytes)?;
     Ok(())
 }
 
@@ -161,15 +178,13 @@ pub fn open_with_report(path: &Path) -> IoResult<OpenedProject> {
         ));
     }
     if ext == "prism" || ext == "prismt" {
-        let file = std::fs::File::open(path)?;
-        return crate::prism::read(std::io::BufReader::new(file));
+        return crate::prism::read(crate::fs::open(path)?);
     }
     if ext == "pzfx" || ext == "xml" {
-        let text = std::fs::read_to_string(path)?;
+        let text = crate::fs::read_to_string(path)?;
         return crate::xml::import_xml_with_report(&text, ext == "pzfx");
     }
-    let file = std::fs::File::open(path)?;
-    let project = read_project(std::io::BufReader::new(file))?;
+    let project = read_project(crate::fs::open(path)?)?;
     Ok(OpenedProject { project, import_notice: None })
 }
 
@@ -186,7 +201,7 @@ pub fn make_template(p: &mut Project) {
 
 /// Current Unix timestamp in seconds (0 if the system clock precedes the Unix epoch).
 fn now() -> u64 {
-    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs())
+    web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map_or(0, |d| d.as_secs())
 }
 
 #[cfg(test)]

@@ -430,8 +430,8 @@ impl Interp<'_> {
                 self.write(&s, !cont)?;
             }
             "wdate" => {
-                let secs = std::time::SystemTime::now()
-                    .duration_since(std::time::UNIX_EPOCH)
+                let secs = web_time::SystemTime::now()
+                    .duration_since(web_time::UNIX_EPOCH)
                     .map_or(0, |d| d.as_secs());
                 let days = (secs / 86_400) as i64;
                 let s = civil_date(days);
