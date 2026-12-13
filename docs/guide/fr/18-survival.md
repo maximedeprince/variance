@@ -168,7 +168,7 @@ La première formule, appelée aussi estimateur « O − E sur V » ou de Peto, 
 
 Variance n'affiche pas de tableau de S(t) avec son erreur type et son intervalle à chaque temps : S(t) se lit dans la table de sortie « Percent survival » ; l'erreur type et l'intervalle servent aux bandes et à l'intervalle de la médiane. La table « Log-minus-log plot: ln(-ln S) » se trace avec **Plot These Results** depuis son onglet (⊞).
 
-Le dernier onglet, « Narrative results », énonce en phrases la comparaison des courbes (test du log-rank, et test de tendance à partir de trois groupes), la survie médiane de chaque groupe avec son intervalle de confiance (« undefined » quand plus de la moitié des sujets survit jusqu'au bout) et, pour deux groupes, le rapport des risques.
+Le dernier onglet, « Résumé des résultats », énonce en phrases la comparaison des courbes (test du log-rank, et test de tendance à partir de trois groupes), la survie médiane de chaque groupe avec son intervalle de confiance (« undefined » quand plus de la moitié des sujets survit jusqu'au bout) et, pour deux groupes, le rapport des risques.
 
 ### Exemple travaillé
 
@@ -419,7 +419,7 @@ S(t | x̄)  = exp( −H0(t) · exp(β̂·x̄) )            affichée en %
 
 - Onglet « Comparison of models » (onglet Compare rempli) : « Simpler model » (« without » suivi des termes retirés), « Test », puis « Chi-square » et « df », « P value », « Preferred model (alpha = 0.05) » (le modèle complet si P < 0,05, sinon le modèle simple), « AIC (simpler model) », « AIC (full model) » et « Probability the full model is better (%) ».
 
-Le dernier onglet, « Narrative results », énonce en phrases le test du rapport de vraisemblance partielle (le modèle prédit-il la survie mieux qu'aucune covariable ?), le C de Harrell, puis le rapport des risques de chaque covariable avec son intervalle de confiance et sa valeur P, et la comparaison avec le modèle emboîté, si elle est demandée.
+Le dernier onglet, « Résumé des résultats », énonce en phrases le test du rapport de vraisemblance partielle (le modèle prédit-il la survie mieux qu'aucune covariable ?), le C de Harrell, puis le rapport des risques de chaque covariable avec son intervalle de confiance et sa valeur P, et la comparaison avec le modèle emboîté, si elle est demandée.
 
 ### Exemple travaillé
 

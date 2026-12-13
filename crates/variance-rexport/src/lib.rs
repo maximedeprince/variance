@@ -13,7 +13,7 @@
 //! follows the reference computations of the validation bench (`validation/r/reference.R`),
 //! which agree with Variance on every case of its campaigns.
 //!
-//! Covered: all 49 registered analyses across data processing, descriptive statistics,
+//! Covered: all registered analyses across data processing, descriptive statistics,
 //! normality & PCA, group comparisons (t tests, one-sample, one-/two-/three-way ANOVA with
 //! repeated measures and mixed-effects models, nested tests, multiple t tests), correlation
 //! and regression (linear, Deming, multiple linear/Poisson, logistic, Cox, nonlinear &

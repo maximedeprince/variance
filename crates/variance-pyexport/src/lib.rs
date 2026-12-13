@@ -77,7 +77,7 @@ pub struct Export {
     pub data: String,
 }
 
-/// Registered analysis identifiers covered by Python verification export (all 49 analyses).
+/// Registered analysis identifiers covered by Python verification export.
 pub const COVERED: &[&str] = &[
     "descriptive",
     "normality",

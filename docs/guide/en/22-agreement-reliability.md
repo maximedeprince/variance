@@ -71,7 +71,7 @@ between categories, quadratic weights in proportion to its square.
    given by the first rater, the columns the same categories, in the same order, given by
    the second rater. Each cell counts the subjects who received this pair of ratings, so
    that the diagonal holds the agreements.
-2. Choose **Analysis › Compare Groups › Cohen's Kappa (Two Raters)**.
+2. Choose **Analysis › Agreement and Diagnostics › Cohen's Kappa (Two Raters)**.
 3. **Options** tab:
    - "Weights": "None: only identical ratings count as agreement" (default), "Linear: credit
      decreases with the distance between categories" or "Quadratic: credit decreases with
@@ -254,7 +254,7 @@ categories the raters agree and on which they hesitate.
    Each cell holds the category given by this rater, as text (Normal, Pneumonia…) or as a
    number (a grade); each distinct value is a category. A column of subject identifiers must
    have the type Label (chapter 03): it is then ignored.
-2. Choose **Analysis › Compare Groups › Fleiss' Kappa (Several Raters)**.
+2. Choose **Analysis › Agreement and Diagnostics › Fleiss' Kappa (Several Raters)**.
 3. **Options** tab: "Confidence level (%)" (95 by default), level of the confidence interval
    of kappa; "Significant digits" and "P value format".
 4. **Data sets** tab: tick the variables of the raters (all by default), then **OK**. A subject
@@ -458,7 +458,7 @@ Wong, 1996) defined by three choices made from the study design:
 
 1. Create a **One factor** (Column) table: one data set (column) per rater, one row per
    subject. If a column has replicates, the row mean is used.
-2. Choose **Analysis › Compare Groups › Intraclass Correlation (ICC)**.
+2. Choose **Analysis › Agreement and Diagnostics › Intraclass Correlation (ICC)**.
 3. **Options** tab:
    - "Model": "One-way random: each subject has its own raters", "Two-way random: the same
      raters, drawn from many possible ones" (default) or "Two-way mixed: the same raters, the
@@ -708,7 +708,7 @@ computing the proportion of total-score variance explained by the common factor.
 
 1. Create a **Multivariable** table (or a **One factor** table): one row per respondent, one
    numeric column per item. Label or categorical columns in a Multivariable table are ignored.
-2. Choose **Analysis › Compare Groups › Cronbach's Alpha and McDonald's Omega**.
+2. Choose **Analysis › Agreement and Diagnostics › Cronbach's Alpha and McDonald's Omega**.
 3. **Options** tab:
    - "Items to include": leave empty to include every selected numeric item column, or pick a
      subset;

@@ -47,12 +47,12 @@ multiple comparisons…) are explained in the chapter "Principles of statistics"
 | Predict Y from X | XY | **Curves and Regression › Simple Linear Regression**, **Simple Logistic Regression** |
 | Predict with several variables | Multivariable | **Curves and Regression › Multiple Linear Regression**, **Multiple Logistic Regression**, **Cox Proportional Hazards Regression** |
 | Fit a curve, a model | XY | **Curves and Regression › Nonlinear Regression**, **Standard Curve Interpolation**, **Smoothing Curve (Spline, LOWESS)** |
-| Agreement between two measurement methods | One factor; XY | **Compare Groups › Bland-Altman Agreement**, **Lin's Concordance Correlation**; **Curves and Regression › Deming Regression** |
-| Agreement between raters (categories) | Contingency; Multivariable | **Compare Groups › Cohen's Kappa (Two Raters)**; **Fleiss' Kappa (Several Raters)** |
-| Reliability of quantitative ratings | One factor | **Compare Groups › Intraclass Correlation (ICC)** |
-| Internal consistency of a questionnaire or scale | Multivariable, One factor | **Compare Groups › Cronbach's Alpha and McDonald's Omega** |
-| Performance of a diagnostic test | One factor; Contingency | **Compare Groups › ROC Curve**; Contingency Table Tests with "Diagnostic measures (sensitivity, specificity, predictive values)" |
-| Compare two or more diagnostic tests (ROC curves) | Multivariable | **Compare Groups › Compare ROC Curves (DeLong)** (several markers on the same subjects, or one marker across independent groups) |
+| Agreement between two measurement methods | One factor; XY | **Agreement and Diagnostics › Bland-Altman Agreement**, **Lin's Concordance Correlation**; **Curves and Regression › Deming Regression** |
+| Agreement between raters (categories) | Contingency; Multivariable | **Agreement and Diagnostics › Cohen's Kappa (Two Raters)**; **Fleiss' Kappa (Several Raters)** |
+| Reliability of quantitative ratings | One factor | **Agreement and Diagnostics › Intraclass Correlation (ICC)** |
+| Internal consistency of a questionnaire or scale | Multivariable, One factor | **Agreement and Diagnostics › Cronbach's Alpha and McDonald's Omega** |
+| Performance of a diagnostic test | One factor; Contingency | **Agreement and Diagnostics › ROC Curve**; Contingency Table Tests with "Diagnostic measures (sensitivity, specificity, predictive values)" |
+| Compare two or more diagnostic tests (ROC curves) | Multivariable | **Agreement and Diagnostics › Compare ROC Curves (DeLong)** (several markers on the same subjects, or one marker across independent groups) |
 | Reduce the number of variables | Multivariable | **Describe and Explore › Principal Component Analysis (PCA)** |
 | Group individuals | Multivariable | **Clusters › Hierarchical Clustering**, **K-means Clustering** |
 | Analyze a list of P values | One factor | **Describe and Explore › Multiple P Values (FDR)** |

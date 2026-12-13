@@ -13,100 +13,41 @@ All notable changes to Variance are listed here. The format follows
   anywhere. Running the checks in R or Python, automatic backups and printing stay in the
   desktop version.
 - `--lang en|fr` option at startup (`?lang=fr` in the browser).
-- Five **agreement and reliability** analyses (bringing the registry from 49 to 54), each complete
-  with **Copy Methods**, plain-language **Narrative results**, **Check in R…**, **Check in
-  Python…**, differential R validation (frozen golden cases) and bilingual EN/FR guide sections:
-  - **Cohen's Kappa (Two Raters)** (`kappa`), unweighted, linear and quadratic weights, with
-    Fleiss-Cohen-Everitt standard errors, confidence interval, z test, maximum kappa and
-    Landis-Koch benchmark.
-  - **Fleiss' Kappa (Several Raters)** (`fleiss_kappa`), overall and per-category kappa with
-    Fleiss-Nee-Landis standard errors and confidence interval.
-  - **Intraclass Correlation (ICC)** (`icc`), one-way random, two-way random and two-way mixed
-    models, absolute agreement or consistency, single rater or mean of the raters, F test against
-    r0 (McGraw and Wong, 1996), Koo-Li benchmark and an *All forms* tab with the six Shrout-Fleiss
-    forms.
-  - **Lin's Concordance Correlation** (`ccc`), ρc with Fisher z confidence interval, precision r,
-    accuracy Cb, scale and location shifts, and a B vs. A scatter plot with the line of identity.
-  - **Passing-Bablok Regression** (`passing_bablok`), nonparametric shifted-median slope and
-    intercept with distribution-free confidence intervals, cusum linearity test, fitted line on
-    the input XY graph and Residuals output table.
-- **Analysis of Covariance (ANCOVA)** (`ancova`): groups compared after adjustment for a
-  covariate, from an XY table with one data set per group. Type II sums of squares (equal to
-  Type III here), common slope, test of parallel lines, adjusted means with their confidence
-  intervals, multiple comparisons (all pairs or against a control), compact letter display and
-  parallel lines on the graph, with **Copy Methods**, **Narrative results**, **Check in R…**,
-  **Check in Python…** and a built-in sample.
-- **Equivalence and Non-Inferiority Tests** (`equivalence`): each group against a reference group
-  (independent, paired or crossover data) or a reference value, on the difference of the means or
-  the ratio of the geometric means, with two margins (TOST) or one, the matching 100(1 − 2α)%
-  confidence interval and the usual two-tailed test beside it, with **Copy Methods**,
-  **Narrative results**, **Check in R…**, **Check in Python…** and a built-in bioequivalence
-  sample.
-- **Compare ROC Curves (DeLong)** (`roc_compare`): compare two or more correlated ROC curves on the
-  same subjects (with complete-case reporting) or one marker across independent groups (Student *t*
-  test with Welch–Satterthwaite degrees of freedom matching `pROC`), with DeLong standard errors and
-  confidence intervals, pairwise differences with multiplicity correction, omnibus chi-square test for
-  three or more curves, overlaid ROC graph, **Copy Methods**, **Narrative results**, **Check in
-  R…**, **Check in Python…**, 400 frozen R golden cases and a built-in cardiac-biomarkers sample.
-- **Kendall's tau-b** rank correlation, a third option in **Correlation** (alongside Pearson and
-  Spearman, in both XY and matrix/heatmap layouts), with exact P values for small untied samples
-  (`n < 50`), tie-corrected normal approximation otherwise, and symmetric Brown–Benedetti
-  asymptotic standard errors and confidence intervals, with **Copy Methods**, **Narrative
-  results**, **Check in R…**, **Check in Python…** and differential R validation.
-- **Partial Correlation** (`partial_corr`): Pearson or Spearman correlation between two variables
-  adjusted linearly for one or more control variables (automatic QR rank detection drops collinear
-  or constant controls), displayed side by side with the zero-order correlation and a residuals
-  scatter plot with fitted line, with **Copy Methods**, **Narrative results**, **Check in R…**,
-  **Check in Python…**, 400 frozen R golden cases and a built-in age-confounding sample.
-- **Cronbach's Alpha and McDonald's Omega** (`cronbach`): internal consistency of a questionnaire
-  or scale, reporting raw and standardized Cronbach's alpha with exact Feldt confidence interval,
-  McDonald's omega total from a one-factor maximum-likelihood factor model (with Heywood-case and
-  collinearity handling), item-total and corrected item-rest correlations, alpha-if-item-dropped,
-  flagging or automatic reversal of reverse-scored items, item-diagnostics bar graph, **Copy
-  Methods**, **Narrative results**, **Check in R…**, **Check in Python…**, 400 frozen R golden
-  cases and a built-in eight-item fatigue questionnaire sample.
-- **Fisher's exact test on general R×C contingency tables** (Freeman–Halton extension): exact
-  enumeration up to 250,000 search nodes (matching R's `fisher.test()`), automatically switching
-  to fixed-seed Patefield Monte Carlo simulation (20,000 tables, announced clearly with simulation
-  count, seed and warning) on very large tables, with **Copy Methods**, **Narrative results**,
-  **Check in R…**, **Check in Python…** and differential R validation.
-- **Cochran's Q Test (Repeated Proportions)** (`cochran_q`): compare binary (0/1) outcomes across
-  three or more matched conditions on the same subjects, reporting Cochran's Q, Wilson score
-  confidence intervals per condition, pairwise McNemar post-hoc comparisons (exact binomial or
-  chi-square, with Holm, Bonferroni, Holm–Šídák or Benjamini–Hochberg adjustment), positive-rate
-  bar chart, **Copy Methods**, **Narrative results**, **Check in R…**, **Check in Python…**, 400
-  frozen R golden cases and a built-in four-treatment crossover sample.
-- **Jonckheere-Terpstra trend test** for ordered independent groups (e.g., increasing doses), an
-  option in **One-Way ANOVA** (nonparametric, unpaired): exact Harding convolution P values when
-  untied (`N ≤ 100`) and exact tie-corrected normal approximation otherwise, supporting two-sided,
-  increasing and decreasing alternatives, optional Dunn post-hoc comparisons, **Copy Methods**,
-  **Narrative results**, **Check in R…**, **Check in Python…** and differential R validation.
-- **Stratified 2×2 Tables (Cochran-Mantel-Haenszel)** (`cmh`): conditional association across
-  stratified 2×2 tables (both aggregated cell-count tables and subject-level rows), reporting the
-  Cochran–Mantel–Haenszel χ² test (with optional continuity correction), Mantel–Haenszel common
-  odds ratio with Robins–Breslow–Greenland confidence interval, crude pooled odds ratio (flagging
-  Simpson's paradox in the narrative), Breslow–Day test of homogeneity (with optional Tarone
-  adjustment), per-stratum forest plot, **Copy Methods**, **Narrative results**, **Check in R…**,
-  **Check in Python…**, 400 frozen R golden cases and a built-in four-hospital multicenter trial
-  sample.
-- **Negative binomial regression** for overdispersed counts, a new type of **Multiple Linear
-  Regression**: rate ratios, dispersion θ with its standard error, likelihood ratio test of
-  overdispersion against Poisson, comparison of nested models, **Copy Methods**, **Check in R…**
-  and **Check in Python…**. The **Narrative results** of counts now state whether the model
-  predicts better than the intercept alone.
-- **Power and sample size** calculator (**Tools › Calculators…**): one-way ANOVA (exact, from the
-  noncentral *F* distribution), correlation and log-rank survival comparison, next to the *t* tests
-  and two proportions.
-- Five built-in sample datasets for the new analyses (biopsy grading for Cohen's kappa, chest
-  X-ray ratings for Fleiss' kappa, knee-angle measurements for ICC, blood glucose assays with
-  an outlier for Passing-Bablok, and ticks counted on voles for the negative binomial regression;
-  37 built-in samples in total).
-- New bilingual guide chapter **22. Agreement between raters and reliability** (EN & FR) and
-  sections on Lin's CCC and Passing-Bablok regression in chapter **19. Method comparison and ROC
-  curves**.
+- Compare diagnostic markers using **DeLong’s test** on paired measurements or independent
+  groups. View the overlaid ROC curves, confidence intervals for the AUC differences, adjusted
+  pairwise comparisons and a global test for three or more curves.
+- Assess agreement with **Cohen’s and Fleiss’ kappas**, **intraclass correlation** (six forms),
+  **Lin’s concordance correlation** and **Passing-Bablok regression**. Check questionnaire
+  reliability with **Cronbach’s alpha and McDonald’s omega**, including item-rest correlations
+  and alpha after dropping each item.
+- **Correlation** now includes Kendall’s tau-b, with exact P values for small untied samples.
+  **Partial Correlation** reports Pearson or Spearman correlation before and after controlling
+  for other variables, with a residuals plot.
+- Compare groups after adjusting for a covariate with **ANCOVA** (adjusted means, multiple
+  comparisons and parallel-slope test). **Equivalence and Non-Inferiority Tests** evaluate
+  pre-specified margins on a mean difference or ratio for independent, paired or crossover data.
+- Use **Fisher’s test** on larger contingency tables, with a reported fixed-seed Monte Carlo
+  estimate when exact enumeration exceeds its budget. **Cochran’s Q** compares repeated
+  binary responses and offers pairwise McNemar tests. **Stratified 2×2 Tables** estimates
+  the common odds ratio and tests association (Cochran-Mantel-Haenszel) and homogeneity
+  (Breslow-Day). **One-Way ANOVA** now offers the Jonckheere-Terpstra ordered trend test.
+- Fit **negative binomial regression** for overdispersed counts and test overdispersion against
+  Poisson. The power and sample-size calculator now covers one-way ANOVA, correlation and
+  log-rank survival comparisons.
+- The 61 analyses include standalone R and Python verification exports. The Start window offers
+  44 worked datasets, including examples for cardiac biomarkers, an eight-item fatigue
+  questionnaire and a trial across four hospitals. Both editions of the guide include worked
+  examples and a chapter on agreement and reliability.
+
+### Changed
+
+- The **Agreement and Diagnostics** submenu groups rater agreement, scale reliability,
+  method agreement and ROC analyses under **Analysis**.
 
 ### Fixed
 
+- Reopening a 0.3.0 project preserves text-valued analysis parameters, including identifiers
+  with leading zeros.
 - Extreme-tail accuracy of the inverse regularized incomplete beta function (`inv_reg_inc_beta`)
   and Fisher *F* quantiles (`FisherF::quantile`), where linear bisection previously stalled at
   2⁻²⁰⁰ on tiny Satterthwaite degrees of freedom.
@@ -120,8 +61,18 @@ All notable changes to Variance are listed here. The format follows
 
 ### Security
 
+- Local document links in notes and constants show the file path for confirmation. Attachments
+  show their name and type before opening or downloading. Variance blocks executable files,
+  unsupported document types and links to network shares.
+- Companion CSV files for R and Python verification protect text labels that a spreadsheet
+  could interpret as formulas.
 - Updated `serde_json` to 1.0.157 (RUSTSEC-2026-0649, 0650 and 0659). Variance does not use the
   features these advisories are about.
+
+### Known issues
+
+- On macOS, use **File › Open** or drag the `.var` file onto the Variance window to open a
+  project. Double-clicking a project in the Finder remains unsupported.
 
 ## [0.3.0] - 2026-12-05
 

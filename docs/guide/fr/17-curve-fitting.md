@@ -386,7 +386,7 @@ Table de sortie « Residuals » (option « Table of residuals », cochée par d�
 
 Sur le graphe des données, chaque jeu reçoit sa courbe (« Control fit », par exemple) et, si demandé, ses bandes.
 
-Le dernier onglet, « Narrative results », énonce en phrases, pour chaque jeu, la part de la variance suivie par la courbe (R²) et le statut de l'ajustement, puis, selon l'onglet Compare, le modèle préféré (avec la valeur P du test F ou la probabilité de l'AICc) ou la comparaison des jeux de données (une courbe pour tous, ou un paramètre partagé).
+Le dernier onglet, « Résumé des résultats », énonce en phrases, pour chaque jeu, la part de la variance suivie par la courbe (R²) et le statut de l'ajustement, puis, selon l'onglet Compare, le modèle préféré (avec la valeur P du test F ou la probabilité de l'AICc) ou la comparaison des jeux de données (une courbe pour tous, ou un paramètre partagé).
 
 ### Exemple travaillé
 

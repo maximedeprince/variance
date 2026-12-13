@@ -21,8 +21,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0--or--later-0F6B78?style=flat-square" alt="Licence GPL-3.0-or-later"></a>
   <img src="https://img.shields.io/badge/Rust-1.89%2B-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust 1.89 ou plus récent">
   <img src="https://img.shields.io/badge/unsafe-interdit-16A34A?style=flat-square" alt="unsafe interdit">
-  <a href="validation/REPORT.md"><img src="https://img.shields.io/badge/valid%C3%A9%20vs%20R-100%25%20(60%2C062)-059669?style=flat-square&logo=r&logoColor=white" alt="Validé contre R"></a>
-  <a href="validation/PYTHON_REPORT.md"><img src="https://img.shields.io/badge/v%C3%A9rifi%C3%A9%20vs%20Python-100%25%20(54%2F54%20%C2%B7%202%2C710%20scripts)-0284C7?style=flat-square&logo=python&logoColor=white" alt="Vérifié contre Python (NumPy/SciPy)"></a>
+  <a href="validation/REPORT.md"><img src="https://img.shields.io/badge/R%20%C2%B7%20nov.%202026-100%25%20(60%20062)-059669?style=flat-square&logo=r&logoColor=white" alt="Campagne de novembre 2026 contre R et le NIST"></a>
+  <a href="validation/PYTHON_REPORT.md"><img src="https://img.shields.io/badge/v%C3%A9rifi%C3%A9%20vs%20Python-100%25%20(61%2F61%20%C2%B7%202%20709%20scripts)-0284C7?style=flat-square&logo=python&logoColor=white" alt="Vérifié contre Python (NumPy/SciPy)"></a>
   <a href="https://doi.org/10.5281/zenodo.24693963"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fzenodo.org%2Fapi%2Frecords%2F24693963&query=%24.doi&label=DOI&color=1682D4&style=flat-square&logo=zenodo&logoColor=white" alt="DOI Zenodo (dernière version)"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PR-bienvenues-2563EB?style=flat-square" alt="PR bienvenues"></a>
 </p>
@@ -43,9 +43,9 @@
 
 <p align="center"><sub>Tour rapide en 21 secondes du projet de démonstration (cliquez dessus pour ouvrir le même projet dans votre navigateur) : tables structurées, ajustement de courbes, résultats statistiques vérifiés dans R ou Python en 1 clic, graphes raincloud, mises en page multi-graphes, interface en français et thème sombre.</sub></p>
 
-| **8** | **54** | **104** | **48** | **20** | **0** |
+| **8** | **61** | **104** | **48** | **20** | **0** |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| types de tables | analyses statistiques | équations dans la bibliothèque | types de graphes | chapitres de guide, en français et en anglais | écart avec R sur 60 062 comparaisons |
+| types de tables | analyses statistiques | équations dans la bibliothèque | types de graphes | chapitres de guide, en français et en anglais | écart sur 60 062 comparaisons R et NIST (nov. 2026) |
 
 **Sommaire** : [Essayer en ligne](#essayer-dans-le-navigateur) · [Fonctionnalités](#fonctionnalités) · [Vérifier dans R ou Python](#vérifier-un-résultat-dans-r-ou-python) ·
 [Validé contre R](#validé-contre-r) · [Installation et lancement](#installation-et-lancement) ·
@@ -88,7 +88,7 @@ réplicats sans retaper les données.
   point ou virgule décimale au choix.
 - Une valeur exclue reste visible sans entrer dans les calculs ; couleurs de cellules et
   format propre de points choisis (**Point Style**).
-- Données d'exemple pour chaque type de table : ce sont celles des exemples du guide, qu'on
+- 44 jeux de données d'exemple répartis entre les huit types de tables : ce sont celles des exemples du guide, qu'on
   peut refaire pas à pas.
 - Import souple et glisser-déposer : CSV, TXT, Excel/ODS simple ou multi-feuilles (`.xlsx`,
   `.xls`, `.xlsb`, `.ods`) et fichiers d'échange XML (`.xml`, `.pzfx`) avec aperçu, filtres,
@@ -157,7 +157,7 @@ régressions y tracent leurs courbes.
   <img src="docs/images/readme/types-de-graphes.png" width="600" alt="Fenêtre Graph Type : liste Graphs for, onglets (Summaries, Each value, Distributions, Heat map, Forest plot), vignettes des variantes et aperçu du graphe">
 </p>
 
-### 54 analyses, recalculées à chaque modification
+### 61 analyses, recalculées à chaque modification
 
 Une analyse se lance depuis la table (**Analyze**) et crée une feuille de résultats liée :
 qu'une valeur change, et les résultats se recalculent, comme les graphes qui en dépendent.
@@ -166,16 +166,17 @@ comparaisons multiples, résidus, statistiques descriptives, compte rendu rédig
 Ses tables de sortie se représentent ou s'analysent à leur tour. Chaque feuille de résultats
 propose en outre **Copier les méthodes** (**Copy Methods**), qui rédige un paragraphe
 *Statistical Analysis* prêt pour un manuscrit précisant le test exact, les paramètres, le niveau
-de confiance et la version de Variance sur l'ensemble des 54 analyses.
+de confiance et la version de Variance sur l'ensemble des 61 analyses.
 
 ![Feuille de résultats d'une ANOVA à un facteur : F, P, R², tests de Brown-Forsythe et de Bartlett ; onglets ANOVA table, Multiple comparisons, Compact letter display, Residuals, Descriptive statistics, Narrative results ; boutons Copy Methods, Check in R… et Check in Python…](docs/images/readme/resultats-anova.png)
 
 | Famille | Analyses |
 |---|---|
 | Préparer les données | transformations (dont le changement d'échelle des concentrations), normalisation, soustraction d'une ligne de base et calcul entre colonnes, éclaircissement des lignes, transposition, part du total, détection des valeurs aberrantes, remise en forme des tables, filtrage des lignes et calcul de variables |
-| Décrire et explorer | statistiques descriptives, résumés par ligne, corrélation, distribution de fréquences, tests de normalité, fréquences observées et attendues, lissage, dérivée et intégrale, aire sous la courbe, analyse en composantes principales, P multiples (FDR) |
-| Courbes et régression | régression non linéaire, interpolation sur une courbe étalon, régressions linéaire et logistique simples, courbes de lissage (spline, LOWESS), régressions de Deming et de Passing-Bablok, régressions linéaire et logistique multiples, modèle de Cox, courbes de fonctions |
-| Comparer des groupes | tests t et leurs équivalents non paramétriques, tests à un échantillon, ANOVA à un, deux et trois facteurs, tests t ligne par ligne, test t et ANOVA emboîtés, tables de contingence, test de McNemar, kappas de Cohen et de Fleiss, corrélation intraclasse (ICC), concordance de Lin, accord de Bland-Altman, courbe ROC |
+| Décrire et explorer | statistiques descriptives, résumés par ligne, corrélation de Pearson, de Spearman ou de Kendall, corrélation partielle, distribution de fréquences, tests de normalité, fréquences observées et attendues, lissage, dérivée et intégrale, aire sous la courbe, analyse en composantes principales, P multiples (FDR) |
+| Courbes et régression | régression non linéaire, interpolation sur une courbe étalon, régressions linéaire et logistique simples, courbes de lissage (spline, LOWESS), régressions de Deming et de Passing-Bablok, régressions linéaire et logistique multiples, régressions de Poisson et binomiale négative, modèle de Cox, courbes de fonctions |
+| Comparer des groupes | tests t et leurs équivalents non paramétriques, tests à un échantillon, ANOVA à un, deux et trois facteurs, tests t ligne par ligne, test t et ANOVA emboîtés, ANCOVA, équivalence et non-infériorité, tendance de Jonckheere-Terpstra, tables de contingence (Fisher, khi-deux), McNemar, Q de Cochran et tables 2×2 stratifiées (CMH et Breslow-Day) |
+| Accord et diagnostic | kappas de Cohen et de Fleiss, ICC, concordance de Lin, Bland-Altman, alpha de Cronbach et oméga de McDonald, courbes ROC et comparaison de DeLong |
 | Survie | courbes de Kaplan-Meier et comparaison des courbes |
 | Groupements | classification hiérarchique, k-moyennes |
 | Simuler | données XY aléatoires, groupes aléatoires, table 2×2 aléatoire, simulations de Monte Carlo |
@@ -203,14 +204,14 @@ Les mesures répétées incomplètes et les plans emboîtés passent par un mod�
   le projet.
 - Algorithme de Levenberg-Marquardt ; ajustement global avec paramètres partagés entre jeux
   de données ; contraintes et pondérations ; ajustement robuste avec détection des valeurs
-  aberrantes (ROUT) ; régressions de Poisson et binomiale négative.
+  aberrantes (ROUT).
 - Intervalles de confiance asymptotiques ou par profil de vraisemblance, bandes de confiance
   et de prédiction, comparaison de modèles (AICc, test F), interpolation d'inconnues sur une
   courbe étalon.
 
 ### Vérifier un résultat dans R ou Python
 
-#### Vérifier dans R (les 54 analyses)
+#### Vérifier dans R (les 61 analyses)
 
 Le bouton **Vérifier dans R…** (**Check in R…**) d'une feuille de résultats ouvre un dialogue proposant trois choix :
 
@@ -248,7 +249,7 @@ Comparaison avec Variance
 R et Variance concordent sur toutes les valeurs comparées (42 valeurs).
 ```
 
-L'export couvre **l'ensemble des 54 analyses de Variance** (statistiques descriptives,
+L'export couvre **l'ensemble des 61 analyses de Variance** (statistiques descriptives,
 comparaisons de deux groupes, tests à un échantillon, ANOVA à un, deux et trois facteurs y compris
 mesures répétées, modèles mixtes REML avec pentes aléatoires et structures de covariance AR(1) /
 diagonale / non structurée, Kruskal-Wallis, Friedman, corrélation, régression linéaire, Deming,
@@ -257,9 +258,9 @@ ROC, Bland-Altman, concordance de Lin, kappas de Cohen et de Fleiss, corrélatio
 (ICC), contingence, McNemar, survie, ACP, clustering, transformations et simulations). Les paquets
 R éventuellement nécessaires (`survival`, `lme4`, `nlme`…) sont indiqués en tête du script.
 
-#### Vérifier dans Python (`NumPy` / `SciPy`, les 54 analyses)
+#### Vérifier dans Python (`NumPy` / `SciPy`, les 61 analyses)
 
-Chaque feuille de résultats sur **l'ensemble des 54 analyses** propose également **Vérifier dans
+Chaque feuille de résultats sur **l'ensemble des 61 analyses** propose également **Vérifier dans
 Python…** (`variance-pyexport`), avec les mêmes trois modes (**Exécuter dans Python maintenant**,
 **Ouvrir dans l'éditeur**, **Enregistrer script & données…**), des commentaires FR/EN, l'affichage
 des versions Python / `NumPy` / `SciPy` et la comparaison automatique valeur par valeur, des
@@ -279,7 +280,7 @@ pondéré par 1/SD² ou avec élimination ROUT en régression non linéaire) aff
 
 Les scripts Python générés disposent de leur propre campagne de vérification et de leur propre
 workflow CI ([**Verification against Python**](.github/workflows/python-verification.yml)) :
-**2 710** scripts exécutés sur les 54 analyses (FR et EN, point et virgule décimale), **87 499**
+**2 709** scripts exécutés sur les 61 analyses (FR et EN, point et virgule décimale), **86 669**
 grandeurs comparées, **0 écart** (voir le rapport dédié
 [`validation/PYTHON_REPORT.md`](validation/PYTHON_REPORT.md) et les versions figées dans
 [`validation/python/requirements.txt`](validation/python/requirements.txt)).
@@ -365,7 +366,7 @@ propres fonctions, puis chaque grandeur est comparée : statistiques, degrés de
 estimations, erreurs types, bornes des intervalles. R ne sert que de programme de
 référence ; aucun code de R n'est repris dans Variance.
 
-| Dernière grande campagne | 25 novembre 2026, suite `all`, graine 2029 |
+| Campagne de référence | 25 novembre 2026, suite `all`, graine 2029 |
 |---|---|
 | Cas | 60 048 : 60 002 générés sur 43 analyses, 14 jeux certifiés du NIST StRD (11 ANOVA, 3 régressions linéaires), 32 cas tirés des jeux de données de R |
 | Comparaisons | 60 062 (les jeux du NIST sont comparés à R et à leurs valeurs certifiées, second oracle indépendant de R) |
@@ -378,14 +379,14 @@ référence ; aucun code de R n'est repris dans Variance.
   REML), de 10⁻⁵ pour la régression non linéaire, plus un plancher égal au bruit d'arrondi
   de la double précision. Elles ne sont jamais élargies pour faire disparaître un écart :
   chacun est instruit.
-- **Défauts corrigés** : le banc a fait corriger 65 défauts de Variance, chacun avec un
+- **Défauts corrigés** : le banc a fait corriger 67 défauts de Variance, chacun avec un
   test de régression ([validation/DISCREPANCIES.md](validation/DISCREPANCIES.md)).
-- **Sans R** : un échantillon figé de 14 442 cas couvrant **l'ensemble des 54 analyses** (plus la
+- **Sans R** : un échantillon figé de 17 399 cas couvrant **l'ensemble des 61 analyses** (plus la
   vérification en direct des **104 équations** de la bibliothèque) est revérifié par `cargo test`.
   Le workflow **Validation against R** lance une campagne de 3 000 cas à chaque envoi et une
   grande campagne chaque lundi.
 
-Le banc couvre **54 / 54 analyses** ainsi que les **104 équations** intégrées. Le détail par
+Le banc couvre **61 / 61 analyses** ainsi que les **104 équations** intégrées. Le détail par
 analyse et par option est dans [validation/REPORT.md](validation/REPORT.md) ; la méthode, les
 tolérances et les commandes dans [validation/README.md](validation/README.md).
 
@@ -526,10 +527,10 @@ Autres documents :
 - [docs/STATUS.md](docs/STATUS.md) : état de la version, architecture, périmètre et limites connues.
 - [validation/README.md](validation/README.md), [validation/REPORT.md](validation/REPORT.md)
   et [validation/DISCREPANCIES.md](validation/DISCREPANCIES.md) : le banc de validation contre R
-  (54 analyses + NIST StRD), le rapport de la dernière grande campagne et les écarts instruits.
+  (61 analyses + NIST StRD), le rapport de la dernière grande campagne et les écarts instruits.
 - [validation/PYTHON_REPORT.md](validation/PYTHON_REPORT.md) et
   [validation/python/requirements.txt](validation/python/requirements.txt) : le rapport indépendant
-  de vérification contre Python (`NumPy` / `SciPy`) pour **Vérifier dans Python…** (les 54
+  de vérification contre Python (`NumPy` / `SciPy`) pour **Vérifier dans Python…** (les 61
   analyses).
 
 ## Organisation du code
@@ -542,12 +543,12 @@ Le dépôt est un workspace Cargo de **treize crates**, chacune avec une respons
 | `variance-stats` | numérique et statistiques pures (lois, tests, régressions, survie, clustering) |
 | `variance-expr` | langage d'équations (explicites, implicites, différentielles) et génération de fonctions R / Python |
 | `variance-core` | modèle de données : projet, feuilles, tables, graphes, layouts (avec 9 préréglages revues), annulation |
-| `variance-analysis` | catalogue des 54 analyses, générateur **Copier les méthodes** et bibliothèque de 104 équations |
+| `variance-analysis` | catalogue des 61 analyses, générateur **Copier les méthodes** et bibliothèque de 104 équations |
 | `variance-render` | rendu des graphes (48 types), layouts et pages imprimées ; exports PDF/SVG/EPS/EMF/WMF/PNG/JPEG/TIFF/BMP/PCX |
 | `variance-io` | format de projet, import/export (dont `.pzfx` et `.prism`/`.prismt` avec graphes liés au mieux), documents Word et PowerPoint |
 | `variance-script` | analyse et exécution des scripts |
-| `variance-rexport` | export d'une analyse pour R (**Vérifier dans R…**, les 54 analyses) : données CSV et script R commenté avec comparaison automatique |
-| `variance-pyexport` | export d'une analyse pour Python `NumPy` / `SciPy` (**Vérifier dans Python…**, les 54 analyses) : données CSV et script `.py` commenté avec comparaison automatique |
+| `variance-rexport` | export d'une analyse pour R (**Vérifier dans R…**, les 61 analyses) : données CSV et script R commenté avec comparaison automatique |
+| `variance-pyexport` | export d'une analyse pour Python `NumPy` / `SciPy` (**Vérifier dans Python…**, les 61 analyses) : données CSV et script `.py` commenté avec comparaison automatique |
 | `variance-engine` | façade applicative : session, recalcul, historique, hôte de scripts, helpers multi-OS |
 | `variance-cli` | outil en ligne de commande |
 | `variance` | interface graphique native (egui/eframe), bilingue EN / FR à chaud (`i18n`), palette de commandes (`Ctrl+K`) |
@@ -556,7 +557,7 @@ Le dépôt est un workspace Cargo de **treize crates**, chacune avec une respons
 ## Qualité
 
 ```bash
-cargo test --workspace                     # plus de 400 tests (unitaires, UI headless, 14 442 cas R figés)
+cargo test --workspace                     # plus de 400 tests (unitaires, UI headless, 17 399 cas R figés)
 cargo clippy --workspace --all-targets     # aucun avertissement attendu
 cargo fmt --all --check                    # formatage standard (rustfmt.toml)
 ```
@@ -578,8 +579,8 @@ Les workflows sont dans `.github/workflows/` :
 | **Release builds** (`release.yml`) | envoi sur `main`, étiquette `vX.Y.Z`, à la demande | exécutables Windows x64, macOS arm64/x64 (`.dmg`) et Linux x64 (`.tar.gz`) + `SHA256SUMS.txt` ; version GitHub pour une étiquette |
 | **Dependency audit** (`audit.yml`) | changement des dépendances, chaque lundi, à la demande | cargo-deny (`deny.toml`) : vulnérabilités connues (base RustSec), licences, provenance des crates |
 | **Workflow lint** (`actionlint.yml`) | changement d'un workflow | vérification des workflows par actionlint |
-| **Validation against R** (`validation.yml`) | voir [validation/README.md](validation/README.md) | comparaison différentielle des 54 analyses avec R 4.6.2 |
-| **Verification against Python** (`python-verification.yml`) | envoi sur `main`, PR, chaque lundi, à la demande | exécution et vérification des scripts `NumPy` / `SciPy` exportés sur les 54 analyses ([rapport](validation/PYTHON_REPORT.md)) |
+| **Validation against R** (`validation.yml`) | voir [validation/README.md](validation/README.md) | comparaison différentielle des 61 analyses avec R 4.6.2 |
+| **Verification against Python** (`python-verification.yml`) | envoi sur `main`, PR, chaque lundi, à la demande | exécution et vérification des scripts `NumPy` / `SciPy` exportés sur les 61 analyses ([rapport](validation/PYTHON_REPORT.md)) |
 
 « À la demande » : onglet **Actions**, choisir le workflow, puis **Run workflow**. Un envoi
 qui ne touche que la documentation Markdown ne relance ni la CI ni la compilation, sauf le

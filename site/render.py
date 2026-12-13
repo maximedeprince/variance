@@ -460,6 +460,7 @@ def render_home(lang: str, meta: ProjectMeta, base_url: str) -> str:
     )
     val_summary = vs["validation_summary"].format(
         r_version=meta.r_version,
+        r_seed=meta.r_seed,
         r_comparisons=fmt_num(meta.r_comparisons, lang),
         r_quantities=fmt_num(meta.r_quantities, lang),
         py_scripts=fmt_num(meta.py_scripts, lang),
@@ -905,19 +906,19 @@ def render_validation(lang: str, meta: ProjectMeta, base_url: str) -> str:
         r_cols = ("Analyse (référence)", "Cas", "Accord", "Refus mutuel", "Écarts", "Accord", "Pire écart (× tol.)")
         py_cols = ("ID", "Analyse", "Scripts", "Valeurs", "Check in R", "Écarts", "Accord")
         stats_strip = [
-            (fmt_num(meta.r_comparisons, lang), "Comparaisons R & NIST", f"R {meta.r_version}, {fmt_num(meta.r_quantities, lang)} valeurs"),
-            ("0", "Écart", "100,000 % d'accord"),
+            (fmt_num(meta.r_comparisons, lang), "Comparaisons R & NIST", f"Graine {meta.r_seed} · R {meta.r_version} · {fmt_num(meta.r_quantities, lang)} valeurs"),
+            (meta.r_discrepancies, "Écarts R et NIST", meta.r_agreement.replace(".", ",").replace("%", " %") + " d’accord"),
             (fmt_num(meta.py_scripts, lang), "Scripts Python", meta.py_stack),
-            ("14\u202f442", "Cas gelés en CI", "Exécutés dans cargo test"),
+            (fmt_num(meta.frozen_cases, lang), "Cas figés en CI", "Exécutés dans cargo test"),
         ]
     else:
         r_cols = ("Analysis (reference)", "Cases", "Agree", "Both refuse", "Differ", "Agreement", "Worst dev. (× tol.)")
         py_cols = ("ID", "Analysis", "Scripts", "Values", "Check in R", "Differ", "Agreement")
         stats_strip = [
-            (meta.r_comparisons, "R & NIST comparisons", f"R {meta.r_version}, {meta.r_quantities} values"),
-            ("0", "Discrepancies", "100.000% agreement"),
+            (meta.r_comparisons, "R & NIST comparisons", f"Seed {meta.r_seed} · R {meta.r_version} · {meta.r_quantities} values"),
+            (meta.r_discrepancies, "R & NIST discrepancies", f"{meta.r_agreement} agreement"),
             (meta.py_scripts, "Python scripts", meta.py_stack),
-            ("14,442", "Frozen CI cases", "Checked inside cargo test"),
+            (meta.frozen_cases, "Frozen CI cases", "Checked inside cargo test"),
         ]
 
     strip_html = "".join(

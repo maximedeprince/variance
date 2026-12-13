@@ -13,7 +13,7 @@ and prints a side-by-side comparison table against Variance's computed values.
 | `data` | CSV generation (`wide`, `xy_wide`, unique column names, decimal-comma option) and the R data-loading block |
 | `rcode` | Exact R string/numeric literals, CSV escaping, and `@key@` template substitution |
 | `book` | Thin adapter reading Variance `ResultBook` values on top of `variance_core::results` helpers |
-| `analyses` | Per-analysis exporters covering all 54 analyses in the Variance registry plus shared multiple-comparison helpers (`mc`) |
+| `analyses` | Per-analysis exporters covering all 61 analyses in the Variance registry plus shared multiple-comparison helpers (`mc`) |
 
 ## Design choices
 

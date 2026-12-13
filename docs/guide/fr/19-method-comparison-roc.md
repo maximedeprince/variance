@@ -1,6 +1,8 @@
 # Comparaison de méthodes et courbes ROC
 
-Ce chapitre présente quatre analyses qui évaluent une méthode de mesure plutôt qu'un effet : **Bland-Altman Agreement**, **Lin's Concordance Correlation** et **Passing-Bablok Regression**, qui évaluent l'accord et les biais systématiques entre deux méthodes mesurant la même grandeur chez les mêmes sujets, et **ROC Curve**, qui décrit la capacité d'un test quantitatif à distinguer des malades de non-malades. Les deux premières et **ROC Curve** se trouvent dans **Analyse › Comparer des groupes** sur une table **One factor** ; **Passing-Bablok Regression** se trouve dans **Analyse › Régression et courbes** sur une table **XY** (chapitre 03). Les notions générales (intervalle de confiance, valeur P, tests multiples) sont exposées au chapitre 10 ; le choix d'une analyse, au chapitre 11. La courbe ROC d'un modèle de régression logistique, construite sur des probabilités prédites, est traitée au chapitre 16.
+L’analyse de Bland-Altman et la concordance de Lin évaluent l’accord entre deux mesures sur les mêmes sujets. La régression de Passing-Bablok estime les biais systématiques. Les courbes ROC mesurent la capacité d’un marqueur à distinguer les malades des témoins, et le test de DeLong compare les aires sous deux courbes ou plus.
+
+Ouvrez **Analyse › Accord et diagnostic** pour Bland-Altman, la concordance de Lin ou une courbe ROC sur une table **One factor**. Dans ce même menu, **Comparer des courbes ROC (DeLong)** utilise une table **Multivariable**. La régression de Passing-Bablok utilise une table **XY** dans **Analyse › Courbes et régression**. Le chapitre 16 traite des courbes ROC construites à partir des probabilités prédites par régression logistique.
 
 ---
 
@@ -38,7 +40,7 @@ De même, une pente de régression ordinaire de B sur A différente de 1 ne prou
 ### Pas à pas dans Variance
 
 1. Créez une table **One factor** : une colonne par méthode, une ligne par sujet. Une ligne où l'une des deux valeurs manque est ignorée.
-2. Choisissez **Analyse › Comparer des groupes › Concordance de Bland-Altman** (ou le bouton **Analyser** du ruban).
+2. Choisissez **Analyse › Accord et diagnostic › Concordance de Bland-Altman** (ou le bouton **Analyser** du ruban).
 3. Onglet **Options** de la fenêtre « Bland-Altman Agreement – settings » :
   - « Method A » et « Method B » : les deux colonnes à comparer (par défaut, les deux premières colonnes cochées dans l'onglet « Data sets ») ;
   - « Calculate » : « A − B against the mean of A and B » (par défaut), « B − A against the mean of A and B », « A / B against the mean of A and B » ou « `100 × (A − B) / mean, against the mean` » ;
@@ -184,7 +186,7 @@ Le coefficient de corrélation r de Pearson mesure l'alignement des paires de me
 ### Pas à pas dans Variance
 
 1. Créez une table **One factor** : une colonne par méthode, une ligne par sujet (même disposition que Bland-Altman).
-2. Choisissez **Analyse › Comparer des groupes › Concordance de Lin**.
+2. Choisissez **Analyse › Accord et diagnostic › Concordance de Lin**.
 3. Onglet **Options** :
    - « Method A » et « Method B » : les deux colonnes à comparer (X et Y sur le graphe ; par défaut, les deux premières colonnes cochées) ;
    - « Confidence level (%) » (95 par défaut) : niveau de l'intervalle de confiance de ρc ;
@@ -226,7 +228,7 @@ IC     = [ tanh(Z − z · ES(Z)),  tanh(Z + z · ES(Z)) ]
   - « Concordance correlation » : « Concordance correlation (ρc) », « 95% CI of ρc » et « Standard error (asymptotic) » ;
   - « Components (ρc = r × Cb) » : « Pearson r (precision) », « Bias correction factor Cb (accuracy) », « Scale shift (SD B / SD A) » et « Location shift » ;
   - « Sample size » : « Number of pairs » et « Pairs left out (a value is missing) ».
-- Onglet « Narrative results » : ρc avec son intervalle, r, Cb et l'origine principale de l'écart par rapport à l'accord parfait (dispersion aléatoire ou biais systématique / d'échelle).
+- Onglet « Résumé des résultats » : ρc avec son intervalle, r, Cb et l'origine principale de l'écart par rapport à l'accord parfait (dispersion aléatoire ou biais systématique / d'échelle).
 - Table de sortie « B vs. A » : X = Method A, Y = Method B, tracée avec la droite d'identité Y = X.
 
 ### Exemple travaillé
@@ -342,7 +344,7 @@ ce qui coïncide avec la statistique de Kolmogorov-Smirnov à deux échantillons
   - « 95% CI » : « Slope » et « Y-intercept ». Si l'intervalle de confiance de la pente exclut 1, il existe un **biais proportionnel** ; si l'intervalle de l'ordonnée à l'origine exclut 0, il existe un **biais constant**. Lorsque l'échantillon est trop petit pour borner l'intervalle, Variance affiche « (Very wide) » ;
   - « Linearity (cusum test) » : « Cusum statistic H », « P value », « Significance » ;
   - « Data » : « Number of XY pairs », « Valid pairwise slopes ».
-- Onglet « Narrative results » : résume le biais proportionnel (pente vs 1), le biais constant (ordonnée à l'origine vs 0) et le test cusum de linéarité.
+- Onglet « Résumé des résultats » : résume le biais proportionnel (pente vs 1), le biais constant (ordonnée à l'origine vs 0) et le test cusum de linéarité.
 - Table de sortie « Residuals » : résidus verticaux `y − (a + b x)` en fonction de X, prêts à tracer.
 
 ### Exemple travaillé
@@ -428,7 +430,7 @@ Quand la maladie est rare, même un bon test donne surtout des faux positifs (vo
 ### Pas à pas dans Variance
 
 1. Créez une table **One factor** à deux colonnes : les valeurs des contrôles (non-malades) et celles des patients (malades). Les colonnes peuvent avoir des longueurs différentes ; les cellules vides sont ignorées.
-2. Choisissez **Analyse › Comparer des groupes › Courbe ROC**.
+2. Choisissez **Analyse › Accord et diagnostic › Courbe ROC**.
 3. Onglet **Options** de la fenêtre « ROC Curve – settings » :
   - « Control values » et « Patient values » : les deux colonnes (par défaut, la première et la deuxième colonne cochées) ;
   - « Patients have » : « Higher values than controls » (par défaut) ou « Lower values than controls » (voir Hypothèses) ;
@@ -488,7 +490,7 @@ Q1 et Q2 sont des approximations de Hanley et McNeil, établies pour des distrib
 
 Hosmer, Lemeshow et Sturdivant (2013) qualifient une aire de 0,7 à 0,8 d'acceptable, de 0,8 à 0,9 d'excellente et de 0,9 ou plus d'exceptionnelle. Ces repères sont conventionnels : l'utilité d'un test se juge dans la zone de la courbe qui compte pour l'usage prévu.
 
-Le dernier onglet, « Narrative results », énonce en phrases l'aire sous la courbe avec son intervalle de confiance (0,5 : aucune discrimination, 1 : discrimination parfaite), la valeur P du test d'une aire de 0,5 et, quand il est calculé, le seuil qui maximise l'indice de Youden.
+Le dernier onglet, « Résumé des résultats », énonce en phrases l'aire sous la courbe avec son intervalle de confiance (0,5 : aucune discrimination, 1 : discrimination parfaite), la valeur P du test d'une aire de 0,5 et, quand il est calculé, le seuil qui maximise l'indice de Youden.
 
 ### Choisir un seuil
 
@@ -599,7 +601,7 @@ Lorsque deux marqueurs diagnostiques ou plus sont mesurés chez les mêmes patie
 ### Pas à pas dans Variance
 
 1. Créez une table **Multivariable** : une ligne par sujet, une colonne pour le diagnostic binaire (0/1 ou deux catégories) et soit une colonne numérique par marqueur (plan apparié), soit une colonne marqueur et une colonne de groupe (groupes indépendants). Vous pouvez aussi ouvrir l'exemple intégré **Trois biomarqueurs cardiaques chez les mêmes patients (comparaison de courbes ROC)**.
-2. Choisissez **Analyse › Comparer des groupes › Comparer des courbes ROC (DeLong)**.
+2. Choisissez **Analyse › Accord et diagnostic › Comparer des courbes ROC (DeLong)**.
 3. Onglet **Plan expérimental** :
    - « Plan expérimental » : « Plusieurs marqueurs mesurés chez les mêmes sujets » (par défaut) ou « Un marqueur dans des groupes indépendants » ;
    - « Variable de diagnostic (0 = témoin, 1 = malade) » ;
@@ -646,10 +648,10 @@ où `C⁺` est la pseudo-inverse de Moore-Penrose de `C`, afin que deux marqueur
 
 ### Lire les résultats
 
-- Onglet « Areas under the ROC curves » : AUC, erreur type de DeLong, intervalle de confiance, effectifs témoins et malades, sens retenu, nombre de sujets analysés et écartés, et avertissements éventuels.
-- Onglet « Pairwise comparisons » : différence d'AUC, erreur type, intervalle de confiance, z (ou t et ddl en plan indépendant), P brut, P ajusté et résumé de significativité.
-- Onglet « Global test » (à partir de trois courbes) : statistique χ² de DeLong, ddl et valeur P.
-- Onglet « Covariance matrix » (plan apparié) : matrice de covariance complète `S`.
+- Onglet « Aires sous les courbes ROC » : AUC, erreur type de DeLong, intervalle de confiance, effectifs témoins et malades, sens retenu, nombre de sujets analysés et écartés, et avertissements éventuels.
+- Onglet « Comparaisons par paires » : différence d'AUC, erreur type, intervalle de confiance, z (ou t et ddl en plan indépendant), P brut, P ajusté et résumé de significativité.
+- Onglet « Test global » (à partir de trois courbes) : statistique χ² de DeLong, ddl et valeur P.
+- Onglet « Matrice de covariance » (plan apparié) : matrice de covariance complète `S`.
 - Table de sortie et graphe « ROC curves » : toutes les courbes superposées avec la diagonale du classifieur aléatoire.
 
 ### Exemple travaillé

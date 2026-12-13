@@ -72,7 +72,7 @@ catégories, les poids quadratiques en proportion de son carré.
    catégories données par le premier évaluateur, les colonnes les mêmes catégories, dans le
    même ordre, données par le second. Chaque cellule compte les sujets qui ont reçu ce couple
    de notes, si bien que la diagonale contient les accords.
-2. Choisissez **Analyse › Comparer des groupes › Kappa de Cohen (deux évaluateurs)**.
+2. Choisissez **Analyse › Accord et diagnostic › Kappa de Cohen (deux évaluateurs)**.
 3. Onglet **Options** :
    - « Weights » : « None: only identical ratings count as agreement » (par défaut),
      « Linear: credit decreases with the distance between categories » ou « Quadratic: credit
@@ -130,7 +130,7 @@ ni un test ni une norme de qualité, et l'accord nécessaire dépend de l'usage 
   - « Test of kappa = 0 » : « Standard error if kappa = 0 », « z », « P value (two-tailed) »,
     « Significance code » ;
   - « Sample size » : « Number of subjects » (somme de la table) et « Number of categories ».
-- Onglet « Narrative results » : l'accord observé et attendu, le kappa avec son intervalle et
+- Onglet « Résumé des résultats » : l'accord observé et attendu, le kappa avec son intervalle et
   la conclusion du test, en phrases.
 
 ### Exemple travaillé
@@ -258,7 +258,7 @@ catégories les évaluateurs s'accordent et sur lesquelles ils hésitent.
    (Normal, Pneumonia…) ou en nombre (un grade) ; chaque valeur distincte est une catégorie.
    Une colonne d'identifiants des sujets doit avoir le type Label (chapitre 03) : elle est
    alors ignorée.
-2. Choisissez **Analyse › Comparer des groupes › Kappa de Fleiss (plusieurs évaluateurs)**.
+2. Choisissez **Analyse › Accord et diagnostic › Kappa de Fleiss (plusieurs évaluateurs)**.
 3. Onglet **Options** : « Confidence level (%) » (95 par défaut), niveau de l'intervalle de
    confiance du kappa ; « Significant digits » et « P value format ».
 4. Onglet **Data sets** : cochez les variables des évaluateurs (toutes par défaut), puis
@@ -308,7 +308,7 @@ l'échelle de Landis et Koch (1977) décrite pour le kappa de Cohen.
 - Onglet « Each category » : une ligne par catégorie, avec « Proportion of ratings » pj,
   « Kappa » κj, « Standard error if kappa = 0 », « z », « P value (two-tailed) » et
   « Significance code ».
-- Onglet « Narrative results » : l'accord observé et attendu, le kappa avec son intervalle,
+- Onglet « Résumé des résultats » : l'accord observé et attendu, le kappa avec son intervalle,
   la conclusion du test et les catégories sur lesquelles les évaluateurs s'accordent le plus
   et le moins.
 
@@ -470,7 +470,7 @@ McGraw et Wong, 1996) déterminée par trois choix issus du protocole de l'étud
 
 1. Créez une table **One factor** (Column) : un jeu de données (colonne) par évaluateur, une
    ligne par sujet. Si une colonne comporte des réplicats, la moyenne de la ligne est utilisée.
-2. Choisissez **Analyse › Comparer des groupes › Corrélation intraclasse (ICC)**.
+2. Choisissez **Analyse › Accord et diagnostic › Corrélation intraclasse (ICC)**.
 3. Onglet **Options** :
    - « Model » : « One-way random: each subject has its own raters », « Two-way random: the
      same raters, drawn from many possible ones » (par défaut) ou « Two-way mixed: the same
@@ -567,7 +567,7 @@ fiabilité sur l'**intervalle de confiance** plutôt que sur l'estimation ponctu
 - Onglet « All forms » : les six formes de Shrout et Fleiss (1979) côte à côte — ICC(1,1),
   ICC(2,1), ICC(3,1), ICC(1,k), ICC(2,k) et ICC(3,k) — chacune avec son intervalle de
   confiance et son test F de ICC = 0.
-- Onglet « Narrative results » : l'ICC choisi avec son intervalle de confiance sur l'échelle
+- Onglet « Résumé des résultats » : l'ICC choisi avec son intervalle de confiance sur l'échelle
   de Koo et Li et la conclusion du test contre r0, en phrases.
 
 ### Exemple travaillé
@@ -731,7 +731,7 @@ facteur commun.
 1. Créez une table **Multivariable** (ou une table **Un facteur**) : une ligne par répondant,
    une colonne numérique par item. Les colonnes d'étiquettes ou catégorielles d'une table
    Multivariable sont ignorées.
-2. Choisissez **Analyse › Comparer des groupes › Alpha de Cronbach et oméga de McDonald**.
+2. Choisissez **Analyse › Accord et diagnostic › Alpha de Cronbach et oméga de McDonald**.
 3. Onglet **Options** :
    - « Items à inclure » : laissez vide pour inclure toutes les colonnes numériques choisies,
      ou sélectionnez un sous-ensemble ;
@@ -780,7 +780,7 @@ ajustement          χ²   = [ (n − 1) − (2k + 5)/6 − 2/3 ] · f(ψ̂),   
 
 ### Lire les résultats
 
-- Onglet « Reliability » (colonne « Value ») :
+- Onglet « Fiabilité » (colonne « Value ») :
   - « Cronbach's alpha » : « Cronbach's alpha (raw) », « Standardized alpha », « 95% CI of
     alpha (Feldt) » et « Mean inter-item correlation » ;
   - « McDonald's omega (1-factor ML) » : « McDonald's omega total (raw) », « McDonald's omega
@@ -789,10 +789,10 @@ ajustement          χ²   = [ (n − 1) − (2k + 5)/6 − 2/3 ] · f(ψ̂),   
   - « Scale summary » : « Number of items », « Complete respondents », « Respondents left out
     (missing values) », « Total score mean », « Total score SD », et « Items flagged for
     reversal » (ou « Items reversed automatically »).
-- Onglet « Item diagnostics » : une ligne par item avec « Mean », « SD », « Item-total r »,
+- Onglet « Diagnostics des items » : une ligne par item avec « Mean », « SD », « Item-total r »,
   « Item-rest r », « Alpha if dropped (raw) », « Alpha if dropped (std.) », « 1-factor
   loading », « Uniqueness » et « Status » (`OK`, `Check reversal`, ou `Reversed`).
-- Onglet « Narrative results » : l'alpha avec son intervalle de Feldt, l'oméga, les items
+- Onglet « Résumé des résultats » : l'alpha avec son intervalle de Feldt, l'oméga, les items
   signalés ou inversés, et l'éventuel gain d'alpha si un item était retiré.
 
 ### Exemple travaillé
@@ -823,7 +823,7 @@ Total score SD                             4.976
 Items flagged for reversal                 Q5
 ```
 
-Dans l'onglet « Item diagnostics », Q1–Q4 et Q6–Q8 présentent tous des corrélations
+Dans l'onglet « Diagnostics des items », Q1–Q4 et Q6–Q8 présentent tous des corrélations
 item-reste entre 0,684 et 0,880 et des saturations entre 0,752 et 0,906, tandis que **Q5**
 affiche une corrélation item-reste de −0,8673, une saturation de −0,8847, le statut
 `Check reversal`, et le retrait de Q5 seul ferait passer l'alpha brut de 0,7882 à 0,9414.

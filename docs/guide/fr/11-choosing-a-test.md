@@ -48,12 +48,12 @@ comparaisons multiples…) sont expliquées au chapitre « Principes de statisti
 | Prédire Y à partir de X | XY | **Courbes et régression › Régression linéaire simple**, **Simple Logistic Regression** |
 | Prédire avec plusieurs variables | Multivariable | **Courbes et régression › Régression linéaire multiple**, **Multiple Logistic Regression**, **Cox Proportional Hazards Regression** |
 | Ajuster une courbe, un modèle | XY | **Courbes et régression › Régression non linéaire**, **Standard Curve Interpolation**, **Smoothing Curve (Spline, LOWESS)** |
-| Accord entre deux méthodes de mesure | One factor ; XY | **Comparer des groupes › Concordance de Bland-Altman**, **Concordance de Lin** ; **Courbes et régression › Régression de Deming** |
-| Accord entre évaluateurs (catégories) | Contingency ; Multivariable | **Comparer des groupes › Kappa de Cohen (deux évaluateurs)** ; **Kappa de Fleiss (plusieurs évaluateurs)** |
-| Fiabilité de notes quantitatives | One factor | **Comparer des groupes › Corrélation intraclasse (ICC)** |
-| Cohérence interne d'un questionnaire ou d'une échelle | Multivariable, One factor | **Comparer des groupes › Alpha de Cronbach et oméga de McDonald** |
-| Performance d'un test diagnostique | One factor ; Contingency | **Comparer des groupes › Courbe ROC** ; Contingency Table Tests avec « Diagnostic measures (sensitivity, specificity, predictive values) » |
-| Comparer deux tests diagnostiques ou plus (courbes ROC) | Multivariable | **Comparer des groupes › Comparer des courbes ROC (DeLong)** (plusieurs marqueurs chez les mêmes sujets, ou un marqueur dans des groupes indépendants) |
+| Accord entre deux méthodes de mesure | One factor ; XY | **Accord et diagnostic › Concordance de Bland-Altman**, **Concordance de Lin** ; **Courbes et régression › Régression de Deming** |
+| Accord entre évaluateurs (catégories) | Contingency ; Multivariable | **Accord et diagnostic › Kappa de Cohen (deux évaluateurs)** ; **Kappa de Fleiss (plusieurs évaluateurs)** |
+| Fiabilité de notes quantitatives | One factor | **Accord et diagnostic › Corrélation intraclasse (ICC)** |
+| Cohérence interne d'un questionnaire ou d'une échelle | Multivariable, One factor | **Accord et diagnostic › Alpha de Cronbach et oméga de McDonald** |
+| Performance d'un test diagnostique | One factor ; Contingency | **Accord et diagnostic › Courbe ROC** ; Contingency Table Tests avec « Diagnostic measures (sensitivity, specificity, predictive values) » |
+| Comparer deux tests diagnostiques ou plus (courbes ROC) | Multivariable | **Accord et diagnostic › Comparer des courbes ROC (DeLong)** (plusieurs marqueurs chez les mêmes sujets, ou un marqueur dans des groupes indépendants) |
 | Réduire le nombre de variables | Multivariable | **Décrire et explorer › Analyse en composantes principales (ACP)** |
 | Regrouper des individus | Multivariable | **Classification › Classification hiérarchique**, **K-means Clustering** |
 | Analyser une liste de P | One factor | **Décrire et explorer › Valeurs P multiples (FDR)** |

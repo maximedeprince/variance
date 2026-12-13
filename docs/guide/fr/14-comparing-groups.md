@@ -5,8 +5,8 @@ des moyennes, des médianes ou des distributions entre groupes : tests t et leur
 non paramétriques, test sur un échantillon, tests d'équivalence et de non-infériorité, tests t
 multiples, ANOVA à un, deux et trois facteurs (avec mesures répétées et modèle mixte), analyse de
 covariance (ANCOVA) et analyses emboîtées. Les tables de contingence (khi-deux, test exact de
-Fisher) font l'objet du chapitre suivant ; Bland-Altman et les courbes ROC sont traités dans le
-chapitre « Comparaison de méthodes et courbes ROC ».
+Fisher) font l’objet du chapitre suivant. Pour Bland-Altman et les courbes ROC, ouvrez **Analyse ›
+Accord et diagnostic** et consultez le chapitre 19, « Comparaison de méthodes et courbes ROC ».
 
 Pour chaque analyse, le tutoriel décrit exactement ce que calcule Variance. Les exemples
 travaillés utilisent les données d'exemple de la fenêtre Démarrer ; les valeurs indiquées ont
@@ -422,7 +422,7 @@ statistics » (« Number of values », « Mean », « Std. Deviation », « Stan
 « Differences » (colonne « Difference (B - A) », différences brutes), qui se représente
 directement.
 
-Le dernier onglet, « Narrative results », énonce le test en phrases : la différence (différence des moyennes, ou moyenne des différences pour un test apparié, avec son intervalle de confiance) pour le test t ordinaire, la valeur P, la probabilité d'observer une différence aussi grande si les deux populations étaient identiques, la conclusion et, pour un test apparié, l'efficacité de l'appariement.
+Le dernier onglet, « Résumé des résultats », énonce le test en phrases : la différence (différence des moyennes, ou moyenne des différences pour un test apparié, avec son intervalle de confiance) pour le test t ordinaire, la valeur P, la probabilité d'observer une différence aussi grande si les deux populations étaient identiques, la conclusion et, pour un test apparié, l'efficacité de l'appariement.
 
 ### Exemple travaillé
 
@@ -630,7 +630,7 @@ L'onglet « Results » a une colonne par jeu de données :
 Un IC de l'écart qui contient 0 (ou un IC du rapport qui contient 1) correspond à un P
 bilatéral ≥ 1 − C. Pour Wilcoxon, Variance n'indique pas ici si le P est exact.
 
-Le dernier onglet, « Narrative results », énonce le test de chaque colonne en phrases : l'écart entre la moyenne (la médiane pour Wilcoxon, la moyenne géométrique pour le test sur les logarithmes) et la valeur théorique, avec son intervalle de confiance, la valeur P, la probabilité d'un écart aussi grand si la population avait cette valeur, et la conclusion.
+Le dernier onglet, « Résumé des résultats », énonce le test de chaque colonne en phrases : l'écart entre la moyenne (la médiane pour Wilcoxon, la moyenne géométrique pour le test sur les logarithmes) et la valeur théorique, avec son intervalle de confiance, la valeur P, la probabilité d'un écart aussi grand si la population avait cette valeur, et la conclusion.
 
 ### Exemple travaillé
 
@@ -779,7 +779,7 @@ L'onglet « Equivalence results » a une colonne par groupe comparé à la réf�
 | non significatif | non significatif | on ne peut rien conclure : l'étude est trop imprécise |
 
 La table de sortie « Forest plot » représente les effets et leurs intervalles ; ajoutez-y deux
-lignes verticales aux marges. L'onglet « Narrative results » énonce la conclusion de chaque
+lignes verticales aux marges. L'onglet « Résumé des résultats » énonce la conclusion de chaque
 comparaison en phrases.
 
 ### Exemple travaillé
@@ -1338,7 +1338,7 @@ lesquelles diffèrent ; ce sont les comparaisons multiples (ou le test de tendan
 répondent à cette question. Inversement, des comparaisons peuvent être significatives avec un
 F global non significatif, ou l'inverse : les deux approches ne testent pas la même hypothèse.
 
-Le dernier onglet, « Narrative results », énonce le test en phrases : la part de la variance due aux différences entre groupes (R²), la valeur P, la probabilité d'observer des différences aussi grandes si tous les groupes avaient la même moyenne (la même distribution pour Kruskal-Wallis et Friedman), la conclusion et, en mesures répétées, l'efficacité de l'appariement.
+Le dernier onglet, « Résumé des résultats », énonce le test en phrases : la part de la variance due aux différences entre groupes (R²), la valeur P, la probabilité d'observer des différences aussi grandes si tous les groupes avaient la même moyenne (la même distribution pour Kruskal-Wallis et Friedman), la conclusion et, en mesures répétées, l'efficacité de l'appariement.
 
 ### Exemple travaillé
 
@@ -1622,7 +1622,7 @@ avec « Mean Diff. », IC, « Significant? », « Summary » et « Adjusted P Va
 vide pour Holm-Šídák et les méthodes FDR). Seules les comparaisons à l'intérieur des lignes
 sont mémorisées pour annoter un graphe.
 
-Le dernier onglet, « Narrative results », reprend en phrases chaque ligne testée de la table d'ANOVA : « Is there an effect of Dose? Dose explains 80.8% of the total variance. P < 0.0001. If Dose has no overall effect, the probability of observing an effect at least this large by chance alone in an experiment of this size would be less than 0.01%. The effect is highly significant (P < 0.001). » Quand l'interaction est significative, il rappelle que les valeurs P des effets principaux sont difficiles à interpréter ; quand le modèle est ajusté sans interaction, il rappelle ce que suppose ce choix ; en mesures répétées, il dit si l'appariement a été efficace.
+Le dernier onglet, « Résumé des résultats », reprend en phrases chaque ligne testée de la table d'ANOVA : « Is there an effect of Dose? Dose explains 80.8% of the total variance. P < 0.0001. If Dose has no overall effect, the probability of observing an effect at least this large by chance alone in an experiment of this size would be less than 0.01%. The effect is highly significant (P < 0.001). » Quand l'interaction est significative, il rappelle que les valeurs P des effets principaux sont difficiles à interpréter ; quand le modèle est ajusté sans interaction, il rappelle ce que suppose ce choix ; en mesures répétées, il dit si l'appariement a été efficace.
 
 ### Exemple travaillé
 
@@ -1811,7 +1811,7 @@ les libellés de ligne), « Mean Diff. », l'intervalle de confiance, « Signifi
 et « Adjusted P Value » ; avec appariement, la ligne « Standard errors from the mixed model »
 le rappelle. Les comparaisons entre cellules d'une même ligne s'ajoutent aux annotations des
 graphes groupés. La table consolidée apparaît sous ⊞ « Combined data », et le dernier
-onglet, « Narrative results », énonce chaque terme en phrases : les interactions, puis les
+onglet, « Résumé des résultats », énonce chaque terme en phrases : les interactions, puis les
 effets principaux, puis l'appariement.
 
 ### Exemple travaillé
@@ -2001,7 +2001,7 @@ moyennes ajustées.
   seul.
 - Onglets « Multiple comparisons », « Multiple comparisons (details) » (ici « Mean 1 » et
   « Mean 2 » sont les moyennes ajustées) et « Compact letter display ».
-- Onglets « Residuals » et « Narrative results ». Les tables « Forest plot » se représentent
+- Onglets « Residuals » et « Résumé des résultats ». Les tables « Forest plot » se représentent
   comme les autres tables de sortie.
 
 ### Exemple travaillé

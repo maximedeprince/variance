@@ -265,7 +265,7 @@ Onglet « Expected counts » (khi-deux) : effectifs attendus sous l'indépendanc
 « Row percentages » : pour chaque ligne, le pourcentage de son total dans chaque colonne ; elle
 se représente directement (bouton **Plot These Results**).
 
-Le dernier onglet, « Narrative results », énonce le test en phrases (« Are the rows and the columns associated? », ou la question de la tendance pour le test de tendance) avec la valeur P, la probabilité d'une association aussi forte si lignes et colonnes étaient indépendantes, la conclusion et, pour une table 2 × 2, les mesures de l'effet avec leurs intervalles de confiance.
+Le dernier onglet, « Résumé des résultats », énonce le test en phrases (« Are the rows and the columns associated? », ou la question de la tendance pour le test de tendance) avec la valeur P, la probabilité d'une association aussi forte si lignes et colonnes étaient indépendantes, la conclusion et, pour une table 2 × 2, les mesures de l'effet avec leurs intervalles de confiance.
 
 ### Exemple travaillé
 
@@ -602,7 +602,7 @@ Var(ln OR_MH) = Σ(P_k R_k) / (2 (Σ R_k)²)
 ```
 
 Un test de Breslow-Day significatif indique que le rapport des cotes varie d'une strate à l'autre
-(modification d'effet) : présentez alors les rapports des cotes par strate (onglet **Strata** et
+(modification d'effet) : présentez alors les rapports des cotes par strate (onglet **Strates** et
 **graphe en forêt**) plutôt qu'une valeur commune unique.
 
 ### Exemple travaillé (paradoxe de Simpson)

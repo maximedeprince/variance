@@ -326,16 +326,17 @@ A few results have a wider tolerance, stated in the script, because R's function
 
 ### What is covered
 
-The export covers **all 54 analyses in Variance** with their options:
+The export covers **all 61 analyses in Variance** with their options:
 
-- **Describe & explore**: descriptive statistics, row statistics, correlation (Pearson/Spearman), frequency distribution, normality tests, observed vs. expected, smoothing, derivative & integral, area under curve, PCA, multiple P values (FDR);
-- **Compare groups**: two-group comparisons, one-sample tests, one-, two-, and three-way ANOVA (ordinary, Welch/Brown-Forsythe, repeated measures, REML mixed-effects models including random slopes and AR(1)/diagonal/unstructured covariance structures, Kruskal-Wallis, Friedman, and multiple comparisons), row-by-row multiple t tests, nested t test & nested ANOVA, contingency tables, McNemar, Cohen's and Fleiss' kappas, intraclass correlation (ICC), Lin's concordance correlation, Bland-Altman, ROC curves;
+- **Describe & explore**: descriptive statistics, row statistics, correlation (Pearson/Spearman/Kendall), partial correlation, frequency distribution, normality tests, observed vs. expected, smoothing, derivative & integral, area under curve, PCA, multiple P values (FDR);
+- **Compare groups**: two-group comparisons, one-sample tests, one-, two-, and three-way ANOVA (ordinary, Welch/Brown-Forsythe, repeated measures, REML mixed-effects models including random slopes and AR(1)/diagonal/unstructured covariance structures, Kruskal-Wallis, Friedman, and multiple comparisons), row-by-row multiple t tests, nested t test & nested ANOVA, contingency tables, McNemar, equivalence and non-inferiority, ANCOVA, Jonckheere-Terpstra trend, Cochran’s Q and stratified 2×2 tables (CMH);
+- **Agreement and Diagnostics**: Cohen’s and Fleiss’ kappas, ICC, Lin’s concordance, Bland-Altman, Cronbach’s alpha and McDonald’s omega, single ROC curves and DeLong comparisons;
 - **Curves & regression**: simple & multiple linear regression, nonlinear regression (all 104 built-in equations and custom equations), standard-curve interpolation, simple & multiple logistic regression, Poisson and negative binomial regression, Deming and Passing-Bablok regression, Cox proportional hazards, smoothing splines & LOWESS, function plotting;
 - **Survival, clustering, processing & simulation**: Kaplan-Meier survival curves, hierarchical clustering, k-means, all data processing transforms/reshaping, and all random/Monte Carlo simulations.
 
 Optional R packages are requested only when required by the chosen model (`survival` / `MASS` for survival and Cox models, `lme4` for mixed-effects models and random slopes, `nlme` for AR(1)/diagonal/unstructured REML covariance structures). Locked results sheets must be unlocked before checking in R because their stored results may no longer match the data.
 
-Variance's automated tests export hundreds of generated analyses across all 54 analyses with their options, run the scripts in R and require every value compared to agree, in French and in English, with a decimal point or a decimal comma.
+Variance's automated tests export hundreds of generated analyses across all 61 analyses with their options, run the scripts in R and require every value compared to agree, in French and in English, with a decimal point or a decimal comma.
 
 ---
 
@@ -356,16 +357,17 @@ Running the script requires **Python 3** with **NumPy** and **SciPy** 1.9 or lat
 
 ### What is covered
 
-**Check in Python…** covers **all 54 analyses** in Variance:
+**Check in Python…** covers **all 61 analyses** in Variance:
 
 - **Describe and explore**: Descriptive Statistics, Normality Tests, Per-Row Summary, Frequency Distribution, Observed vs. Expected Frequencies, Curve Smoothing / Derivative / Integral, Outlier Detection (ROUT & Grubbs), Area Under Curve, Principal Component Analysis (PCA), Hierarchical Clustering, *k*-Means Clustering;
-- **Compare groups**: Two-Group Comparisons (*t*, Welch, Mann-Whitney, paired *t*, Wilcoxon), One-Sample Tests, One-Way ANOVA (ordinary, Welch/Brown-Forsythe, Kruskal-Wallis, repeated measures, Friedman, and post-hoc multiple comparisons), Two-Way ANOVA (ordinary with multiple comparisons), Three-Way ANOVA (ordinary and matched REML mixed model), Row-by-Row *t* Tests, Multiple P Values (FDR), Nested *t* Test, Nested One-Way ANOVA, Contingency Table Tests, McNemar's Test, Cohen's and Fleiss' Kappas, Intraclass Correlation (ICC), Lin's Concordance Correlation, Bland-Altman Agreement, ROC Curve;
-- **Curves, regression and survival**: Correlation (Pearson / Spearman), Simple Linear Regression, Multiple Linear Regression (OLS, Poisson and negative binomial), Deming Regression, Passing-Bablok Regression, Simple & Multiple Logistic Regression, Cox Proportional Hazards Regression (Efron/Breslow ties, Harrell's C, Schoenfeld residuals), Nonlinear Regression and Standard Curve Interpolation (built-in and custom explicit, implicit, or differential equations, asymptotic and profile-likelihood confidence intervals), Spline / LOWESS curves, Plot a Function, Survival Curves (Kaplan-Meier, log-rank, Gehan-Breslow-Wilcoxon, hazard ratios);
+- **Compare groups**: Two-Group Comparisons (*t*, Welch, Mann-Whitney, paired *t*, Wilcoxon), One-Sample Tests, One-Way ANOVA (ordinary, Welch/Brown-Forsythe, Kruskal-Wallis, repeated measures, Friedman, and post-hoc multiple comparisons), Two-Way ANOVA (ordinary with multiple comparisons), Three-Way ANOVA (ordinary and matched REML mixed model), Row-by-Row *t* Tests, Multiple P Values (FDR), Nested *t* Test, Nested One-Way ANOVA, Contingency Table Tests, McNemar's Test, equivalence and non-inferiority, ANCOVA, Jonckheere-Terpstra trend, Cochran’s Q and stratified 2×2 tables (CMH);
+- **Agreement and Diagnostics**: Cohen’s and Fleiss’ kappas, ICC, Lin’s concordance, Bland-Altman, Cronbach’s alpha and McDonald’s omega, single ROC curves and DeLong comparisons;
+- **Curves, regression and survival**: Correlation (Pearson / Spearman/Kendall), partial correlation, Simple Linear Regression, Multiple Linear Regression (OLS, Poisson and negative binomial), Deming Regression, Passing-Bablok Regression, Simple & Multiple Logistic Regression, Cox Proportional Hazards Regression (Efron/Breslow ties, Harrell's C, Schoenfeld residuals), Nonlinear Regression and Standard Curve Interpolation (built-in and custom explicit, implicit, or differential equations, asymptotic and profile-likelihood confidence intervals), Spline / LOWESS curves, Plot a Function, Survival Curves (Kaplan-Meier, log-rank, Gehan-Breslow-Wilcoxon, hazard ratios);
 - **Process and simulate**: Transform (standard, pharmacological, and custom expressions), Rescale X (Concentrations), Normalize, Baseline Subtraction and Column Arithmetic, Share of Total, Thin Out Rows, Transpose Table, Reshape Table, Filter Rows and Compute Variables, Random XY Data, Random Groups, Random 2×2 Table, and Monte Carlo Simulation.
 
 > **Tip:** A few specialized options cannot be reproduced faithfully with pure `NumPy` and `SciPy` alone, notably the mixed-effects model (REML) of one-way repeated measures, two-way repeated-measures ANOVA, data entered as mean, SD and N (the scripts need the individual values), and, in nonlinear regression, the robust and Poisson fitting methods, `1/SD²` weighting and ROUT outlier elimination. In those cases, Variance refuses cleanly with a message directing you to **Check in R…**. Locked results sheets must also be unlocked first.
 
-Like **Check in R…**, Variance's automated integration tests generate thousands of randomized cases across all 54 analyses (in English and French, with decimal point or decimal comma), execute them in Python (`NumPy`/`SciPy`), and require every compared value to match Variance.
+Like **Check in R…**, Variance's automated integration tests generate thousands of randomized cases across all 61 analyses (in English and French, with decimal point or decimal comma), execute them in Python (`NumPy`/`SciPy`), and require every compared value to match Variance.
 
 ---
 

@@ -1,6 +1,8 @@
 # Method comparison and ROC curves
 
-This chapter presents four analyses that evaluate a measurement method rather than an effect: **Bland-Altman Agreement**, **Lin's Concordance Correlation** and **Passing-Bablok Regression**, which assess agreement and systematic bias between two methods measuring the same quantity in the same subjects, and **ROC Curve**, which describes how well a quantitative test distinguishes diseased from non-diseased subjects. The first two and **ROC Curve** are in **Analysis › Compare Groups** on a **One factor** table; **Passing-Bablok Regression** is in **Analysis › Regression & Curves** on an **XY** table (chapter 03). General notions (confidence interval, P value, multiple comparisons) are covered in chapter 10; the choice of an analysis, in chapter 11. The ROC curve of a logistic regression model, built on predicted probabilities, is covered in chapter 16.
+Bland-Altman and Lin’s concordance assess agreement between two measurements on the same subjects. Passing-Bablok regression estimates systematic bias. ROC curves measure how well a marker separates cases from controls, and DeLong’s test compares the areas under two or more curves.
+
+Open **Analysis › Agreement and Diagnostics** for Bland-Altman, Lin’s concordance or a single ROC curve on a **One factor** table. Use **Compare ROC Curves (DeLong)** in the same menu on a **Multivariable** table. Passing-Bablok regression uses an **XY** table under **Analysis › Curves and Regression**. Chapter 16 covers ROC curves built from predicted probabilities in logistic regression.
 
 ---
 
@@ -38,7 +40,7 @@ Likewise, an ordinary regression slope of B on A different from 1 does not prove
 ### Step by step in Variance
 
 1. Create a **One factor** table: one column per method, one row per subject. A row where one of the two values is missing is ignored.
-2. Choose **Analysis › Compare Groups › Bland-Altman Agreement** (or the **Analyze** button on the ribbon).
+2. Choose **Analysis › Agreement and Diagnostics › Bland-Altman Agreement** (or the **Analyze** button on the ribbon).
 3. **Options** tab of the "Bland-Altman Agreement – settings" window:
   - "Method A" and "Method B": the two columns to compare (by default, the first two columns checked in the "Data sets" tab);
   - "Calculate": "A − B against the mean of A and B" (default), "B − A against the mean of A and B", "A / B against the mean of A and B" or "`100 × (A − B) / mean, against the mean`";
@@ -184,7 +186,7 @@ Pearson's correlation r measures how tightly pairs of measurements fall around *
 ### Step by step in Variance
 
 1. Create a **One factor** table: one column per method, one row per subject (the same layout as Bland-Altman).
-2. Choose **Analysis › Compare Groups › Lin's Concordance Correlation**.
+2. Choose **Analysis › Agreement and Diagnostics › Lin's Concordance Correlation**.
 3. **Options** tab:
    - "Method A" and "Method B": the two columns to compare (X and Y on the scatter plot; by default, the first two columns checked);
    - "Confidence level (%)" (95 by default): level of the confidence interval of ρc;
@@ -428,7 +430,7 @@ When the disease is rare, even a good test gives mostly false positives (see the
 ### Step by step in Variance
 
 1. Create a **One factor** table with two columns: the values of the controls (non-diseased) and those of the patients (diseased). The columns can have different lengths; empty cells are ignored.
-2. Choose **Analysis › Compare Groups › ROC Curve**.
+2. Choose **Analysis › Agreement and Diagnostics › ROC Curve**.
 3. **Options** tab of the "ROC Curve – settings" window:
   - "Control values" and "Patient values": the two columns (by default, the first and second columns checked);
   - "Patients have": "Higher values than controls" (default) or "Lower values than controls" (see Assumptions);
@@ -599,7 +601,7 @@ When two or more diagnostic markers are evaluated on the same patients — or wh
 ### Step by step in Variance
 
 1. Create a **Multivariable** table: one row per subject, one column for the binary diagnosis (0/1 or two categories), and either one numeric column per marker (paired design) or one marker column plus one grouping column (independent groups). Or open the built-in sample **Three cardiac biomarkers in the same patients (ROC comparison)**.
-2. Choose **Analysis › Compare Groups › Compare ROC Curves (DeLong)**.
+2. Choose **Analysis › Agreement and Diagnostics › Compare ROC Curves (DeLong)**.
 3. **Experimental Design** tab:
    - "Experimental design": "Several markers measured on the same subjects" (default) or "One marker in independent groups of subjects";
    - "Diagnosis variable (0 = control, 1 = patient)";

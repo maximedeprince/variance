@@ -104,7 +104,7 @@ Avec une table XY, l'onglet s'appelle « Pearson r », « Spearman r » ou « Ke
 
 Avec une table One factor ou Multivariable, trois onglets donnent les matrices : « Pearson r » (ou « Spearman r » ou « Kendall's tau-b ») avec 1 sur la diagonale, « P values » et « 95% CI of r » (ou « 95% CI of tau-b », diagonale vide). La table de sortie « Correlation matrix » (onglet ⊞) contient les coefficients ; elle est tracée en heat map, ce qui permet de repérer d'un coup d'œil les blocs de variables corrélées.
 
-Pour une table XY, le dernier onglet, « Narrative results », énonce en phrases, pour chaque jeu, le coefficient avec son intervalle de confiance, la part de variance partagée (R², pour Pearson), la valeur P, la probabilité d'une corrélation aussi forte si les deux variables n'étaient pas corrélées, et la conclusion.
+Pour une table XY, le dernier onglet, « Résumé des résultats », énonce en phrases, pour chaque jeu, le coefficient avec son intervalle de confiance, la part de variance partagée (R², pour Pearson), la valeur P, la probabilité d'une corrélation aussi forte si les deux variables n'étaient pas corrélées, et la conclusion.
 
 ### Exemple travaillé
 
@@ -182,7 +182,7 @@ La corrélation partielle mesure l'intensité de l'association entre deux variab
    - **Coefficient de corrélation** : « Pearson (linéaire) » (par défaut) ou « Spearman (sur les rangs) » ;
    - **Valeur P** : test bilatéral ou unilatéral ;
    - **Niveau de confiance (%)** et **Seuil de signification (alpha)**.
-5. Cliquez sur **OK**. Variance crée un onglet « Partial correlation », un onglet « Narrative results » et une table de sortie « Residuals plot » (tracée en nuage de points avec la droite de régression des résidus).
+5. Cliquez sur **OK**. Variance crée un onglet « Corrélation partielle », un onglet « Résumé des résultats » et une table de sortie « Residuals plot » (tracée en nuage de points avec la droite de régression des résidus).
 
 ### Calculs
 
@@ -357,7 +357,7 @@ Onglet « Interpolated X values » (option d'interpolation) : colonnes « Y », 
 
 Table de sortie « Residuals » (option « Table of residuals ») : une table XY dont la colonne X reprend les X des points et dont chaque jeu de données, nommé d'après le jeu analysé (« Sample A residuals », par exemple), contient les résidus yi − Ŷ(xi) ; les jeux sont placés les uns sous les autres. Tracez-la (**Plot These Results**) pour obtenir le graphe des résidus.
 
-Le dernier onglet, « Narrative results », énonce en phrases, pour chaque jeu, la pente avec son intervalle de confiance, la part de la variation de Y expliquée par la droite (R²) et le test d'une pente nulle, puis la comparaison des pentes et, si elles ne diffèrent pas, celle des ordonnées à l'origine (avec la pente commune).
+Le dernier onglet, « Résumé des résultats », énonce en phrases, pour chaque jeu, la pente avec son intervalle de confiance, la part de la variation de Y expliquée par la droite (R²) et le test d'une pente nulle, puis la comparaison des pentes et, si elles ne diffèrent pas, celle des ordonnées à l'origine (avec la pente commune).
 
 ### Exemple travaillé
 
@@ -711,7 +711,7 @@ Viennent ensuite, dans le même onglet, « Goodness of fit » : « Degrees of fr
 
 - Onglet « Comparison of models » (onglet Compare rempli) : « Simpler model » (« without » suivi des termes retirés), « Test », puis « F », « DFn » et « DFd » (moindres carrés) ou « Chi-square » et « df » (Poisson et binomiale négative), « P value », « Preferred model (alpha = 0.05) » (le modèle complet si P < 0,05, sinon le modèle simple), « R squared (simpler model) » et « R squared (full model) » (moindres carrés), « AICc (simpler model) », « AICc (full model) » et « Probability the full model is better (%) ».
 
-Le dernier onglet, « Narrative results », énonce en phrases le test global (le modèle fait-il mieux qu'une droite horizontale ?, avec R² et R² ajusté ; pour des comptages, le modèle les prédit-il mieux que la constante seule ?, et, avec la régression binomiale négative, varient-ils plus que ne le permet une loi de Poisson ?), puis, pour chaque variable, son coefficient (son rapport de taux pour des comptages) avec son intervalle de confiance et sa valeur P, les autres variables restant constantes, et enfin la comparaison avec le modèle emboîté, si elle est demandée.
+Le dernier onglet, « Résumé des résultats », énonce en phrases le test global (le modèle fait-il mieux qu'une droite horizontale ?, avec R² et R² ajusté ; pour des comptages, le modèle les prédit-il mieux que la constante seule ?, et, avec la régression binomiale négative, varient-ils plus que ne le permet une loi de Poisson ?), puis, pour chaque variable, son coefficient (son rapport de taux pour des comptages) avec son intervalle de confiance et sa valeur P, les autres variables restant constantes, et enfin la comparaison avec le modèle emboîté, si elle est demandée.
 
 ### Exemple travaillé
 
@@ -1047,7 +1047,7 @@ P :  z = (A − 0,5) / SE0      P = 2·[1 − Φ(|z|)]
 
 - Onglet « Comparison of models » (onglet Compare rempli) : « Simpler model » (« without » suivi des termes retirés), « Test », puis « Chi-square » et « df », « P value », « Preferred model (alpha = 0.05) » (le modèle complet si P < 0,05, sinon le modèle simple), « AICc (simpler model) », « AICc (full model) » et « Probability the full model is better (%) ».
 
-Le dernier onglet, « Narrative results », énonce en phrases le test du rapport de vraisemblance du modèle (prédit-il mieux que la seule constante ?), l'aire sous la courbe ROC des probabilités prédites, puis le rapport de cotes de chaque variable avec son intervalle de confiance et sa valeur P, et la comparaison avec le modèle emboîté, si elle est demandée.
+Le dernier onglet, « Résumé des résultats », énonce en phrases le test du rapport de vraisemblance du modèle (prédit-il mieux que la seule constante ?), l'aire sous la courbe ROC des probabilités prédites, puis le rapport de cotes de chaque variable avec son intervalle de confiance et sa valeur P, et la comparaison avec le modèle emboîté, si elle est demandée.
 
 ### Exemple travaillé
 

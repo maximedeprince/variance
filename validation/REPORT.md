@@ -1,5 +1,24 @@
 # Variance Validation: Comparison Against R and NIST Certified Values
 
+## Targeted campaigns for the 0.4.0 analyses
+
+Each suite ran twice with 5,000 generated cases per seed. The rows for existing analyses include their other methods. Each suite contributes 400 frozen cases to the regression tests.
+
+| Analysis | Generator suite | Seeds | Cases | Numerical results compared | Mutual refusals | Discrepancies |
+|---|---|---|---:|---:|---:|---:|
+| DeLong comparison | `roc_compare` | 401, 402 | 10,000 | 451,211 | 0 | 0 |
+| Correlation, including Kendall | `correlation` | 411, 413 | 10,000 | 132,660 | 0 | 0 |
+| Partial correlation | `partial_corr` | 412, 414 | 10,000 | 121,814 | 1,299 | 0 |
+| Cronbach’s alpha and McDonald’s omega | `cronbach` | 421, 422 | 10,000 | 232,745 | 911 | 0 |
+| Contingency tables, including Fisher R×C | `contingency` | 401, 402 | 10,000 | 92,826 | 1,845 | 0 |
+| Cochran’s Q | `cochran_q` | 411, 412 | 10,000 | 216,352 | 1,117 | 0 |
+| One-way ANOVA, including Jonckheere–Terpstra | `anova1` | 421, 422 | 10,000 | 243,400 | 855 | 0 |
+| Stratified 2×2 tables | `cmh` | 431, 432 | 10,000 | 202,183 | 1,997 | 0 |
+
+Reproduce one run with `variance-validate campaign --suite roc_compare --seed 401 --count 5000 --out-dir target/validation/roc_compare1`. The table gives the suite and seed for each other run.
+
+## November 2026 full-suite campaign
+
 Final campaign of November 25, 2026: suite `all` (`core` and `more` suites, NIST StRD, classic R datasets), seed 2029, 60,002 generated cases across the 43 covered analyses, plus the 14 NIST StRD datasets (11 ANOVA, 3 linear regression) compared against both R and their certified values, and 32 cases drawn from classic R datasets. R 4.6.2; jsonlite 2.0.0, car 3.1-5, lme4 2.1-0, mvtnorm 1.4-2, e1071 1.7-17, DescTools 0.99.60, survival 3.8-12, MASS 7.3-66, nortest 1.0-4, minpack.lm 1.2-4. Command: `variance-validate campaign --suite all --seed 2029 --count 60000`.
 
 Extending coverage to the remaining analyses in the registry (multiple linear regression, three-way ANOVA, row-by-row t-tests, transforms, normalization, baseline subtraction, smoothing, standard curve interpolation, reshaping, clustering) uncovered twelve Variance defects (#51–#62 in `DISCREPANCIES.md`), all fixed with regression tests. Two earlier final campaigns also revealed discrepancies resolved prior to this run. Seed 2028: #61 (equal means ordered by floating-point rounding) and a local `lme4` optimum in a nested t-test (R reference aligned with documented REML boundary search). Seed 2029: #62 (comparison of exact horizontal lines), a nonlinear fit where the documented algorithm and MINPACK converge from the same start to different valleys (now marked "not covered"), a Wald F near 0 (scaled by its precision `2·√(F/q)`), and the decision rule for an undefined t-test (documented rule in R). This campaign re-runs seed 2029 once with the final code.
