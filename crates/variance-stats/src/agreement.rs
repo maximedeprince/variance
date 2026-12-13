@@ -21,6 +21,17 @@ pub enum KappaWeights {
 }
 
 impl KappaWeights {
+    /// Unscaled disagreement; integer scores keep the kappa numerator exact for
+    /// ordinary integer contingency counts.
+    fn loss(self, i: usize, j: usize) -> f64 {
+        let distance = i.abs_diff(j) as f64;
+        match self {
+            Self::None => f64::from(i != j),
+            Self::Linear => distance,
+            Self::Quadratic => distance * distance,
+        }
+    }
+
     /// Whether the observed agreement is determined entirely by the two margins.
     /// On that support the weights are a sum of row and column effects.
     fn fixed_by_margins(self, rows: &[f64], cols: &[f64]) -> bool {
@@ -116,14 +127,21 @@ pub fn cohen_kappa(
     }
     let w = |i: usize, j: usize| weights.weight(i, j, k);
     let p = |i: usize, j: usize| table[i][j] / n;
-    let rows: Vec<f64> = (0..k).map(|i| (0..k).map(|j| p(i, j)).sum()).collect();
-    let cols: Vec<f64> = (0..k).map(|j| (0..k).map(|i| p(i, j)).sum()).collect();
+    let row_counts: Vec<f64> = table.iter().map(|row| row.iter().sum()).collect();
+    let col_counts: Vec<f64> = (0..k).map(|j| table.iter().map(|row| row[j]).sum()).collect();
+    let rows: Vec<f64> = row_counts.iter().map(|v| v / n).collect();
+    let cols: Vec<f64> = col_counts.iter().map(|v| v / n).collect();
     let mut observed = 0.0;
     let mut expected = 0.0;
+    let mut observed_loss = 0.0;
+    let mut expected_loss = 0.0;
     for i in 0..k {
         for j in 0..k {
             observed += w(i, j) * p(i, j);
             expected += w(i, j) * rows[i] * cols[j];
+            let loss = weights.loss(i, j);
+            observed_loss += loss * table[i][j];
+            expected_loss += loss * row_counts[i] * col_counts[j];
         }
     }
     if 1.0 - expected <= 1e-12 {
@@ -132,7 +150,14 @@ pub fn cohen_kappa(
         ));
     }
     let fixed = weights.fixed_by_margins(&rows, &cols);
-    let kappa = if fixed { 0.0 } else { (observed - expected) / (1.0 - expected) };
+    let excess_loss = expected_loss - n * observed_loss;
+    let kappa = if fixed {
+        0.0
+    } else if excess_loss.is_finite() && expected_loss > 0.0 {
+        excess_loss / expected_loss
+    } else {
+        (observed - expected) / (1.0 - expected)
+    };
     // Mean weights of row category i (over the column margins) and of column category j
     // (over the row margins).
     let wr: Vec<f64> = (0..k).map(|i| (0..k).map(|j| cols[j] * w(i, j)).sum()).collect();
@@ -959,6 +984,19 @@ mod tests {
             assert_eq!((r.kappa, r.se, r.se0, r.ci.lower, r.ci.upper), (0.0, 0.0, 0.0, 0.0, 0.0));
             assert!(r.z.is_nan() && r.p.is_nan());
         }
+    }
+
+    #[test]
+    fn exact_chance_agreement_keeps_a_nonzero_standard_error() {
+        let counts = vec![
+            vec![11.0, 15.0, 1.0, 3.0],
+            vec![8.0, 10.0, 3.0, 3.0],
+            vec![5.0, 2.0, 4.0, 0.0],
+            vec![6.0, 1.0, 0.0, 1.0],
+        ];
+        let r = cohen_kappa(&counts, KappaWeights::Linear, 0.95).unwrap();
+        assert_eq!((r.kappa, r.z, r.p), (0.0, 0.0, 1.0));
+        assert!(r.se > 0.0 && r.se0 > 0.0);
     }
 
     /// Fleiss (1971): 30 patients, each diagnosed by 6 psychiatrists among 5 categories

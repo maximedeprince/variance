@@ -21,11 +21,18 @@ p = counts / n
 pr, pc = p.sum(axis=1), p.sum(axis=0)
 po = float(np.sum(W * p))
 pe = float(np.sum(W * np.outer(pr, pc)))
-scores = {'linear': distance, 'quadratic': distance ** 2}.get(WEIGHTS, np.eye(k))
-scores = scores[np.ix_(pr > 0, pc > 0)]
+loss = {'linear': distance, 'quadratic': distance ** 2}.get(WEIGHTS, 1 - np.eye(k)).astype(float)
+scores = loss[np.ix_(pr > 0, pc > 0)]
 contrasts = scores - scores[:, :1] - scores[:1, :] + scores[0, 0]
 fixed = not np.any(contrasts)
-kappa = 0.0 if fixed else (po - pe) / (1 - pe)
+expected_loss = np.sum(loss * np.outer(counts.sum(axis=1, dtype=float), counts.sum(axis=0, dtype=float)))
+excess_loss = expected_loss - n * np.sum(loss * counts)
+if fixed:
+    kappa = 0.0
+elif np.isfinite(excess_loss) and expected_loss > 0:
+    kappa = excess_loss / expected_loss
+else:
+    kappa = (po - pe) / (1 - pe)
 wr, wc = W @ pc, W.T @ pr
 wrc = np.add.outer(wr, wc)
 center = kappa - pe * (1 - kappa)

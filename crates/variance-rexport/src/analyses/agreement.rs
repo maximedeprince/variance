@@ -74,16 +74,18 @@ pub fn export_kappa(ctx: &Ctx<'_>) -> Result<Export, RExportError> {
     );
     s.code(&format!(
         r#"m <- as.matrix(data); k <- nrow(m); weights <- {weights}; conf <- {conf}
-distance <- abs(outer(1:k, 1:k, "-"))
+distance <- abs(outer(as.numeric(1:k), as.numeric(1:k), "-"))
 d <- distance / (k - 1)
 W <- switch(weights, linear = 1 - d, quadratic = 1 - d^2, diag(k))
 n <- sum(m); p <- m / n; pr <- rowSums(p); pc <- colSums(p)
 po <- sum(W * p); pe <- sum(W * outer(pr, pc))
-scores <- switch(weights, linear = distance, quadratic = distance^2, diag(k))
-scores <- scores[pr > 0, pc > 0, drop = FALSE]
+loss <- switch(weights, linear = distance, quadratic = distance^2, 1 - diag(k))
+scores <- loss[pr > 0, pc > 0, drop = FALSE]
 diffs <- sweep(scores, 1, scores[, 1], "-")
 fixed <- all(sweep(diffs, 2, diffs[1, ], "-") == 0)
-kappa <- if (fixed) 0 else (po - pe) / (1 - pe)
+expected_loss <- sum(loss * outer(rowSums(m), colSums(m)))
+excess_loss <- expected_loss - n * sum(loss * m)
+kappa <- if (fixed) 0 else if (is.finite(excess_loss) && expected_loss > 0) excess_loss / expected_loss else (po - pe) / (1 - pe)
 wr <- as.vector(W %*% pc); wc <- as.vector(t(W) %*% pr); wrc <- outer(wr, wc, "+")
 center <- kappa - pe * (1 - kappa)
 s1 <- sum(p * (W - wrc * (1 - kappa) - center)^2)
