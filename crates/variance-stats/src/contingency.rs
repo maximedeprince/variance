@@ -181,14 +181,8 @@ pub fn fisher_exact_rc(
     if keep_r.len() < 2 || keep_c.len() < 2 {
         return Ok(FisherRc { p: 1.0, exact: true, simulations: 0, seed: 0 });
     }
-    if keep_r.len() == 2 && keep_c.len() == 2 {
-        let p = fisher_exact(
-            table[keep_r[0]][keep_c[0]],
-            table[keep_r[0]][keep_c[1]],
-            table[keep_r[1]][keep_c[0]],
-            table[keep_r[1]][keep_c[1]],
-            Tail::Two,
-        );
+    if r0 == 2 && c0 == 2 {
+        let p = fisher_exact(table[0][0], table[0][1], table[1][0], table[1][1], Tail::Two);
         return Ok(FisherRc { p, exact: true, simulations: 0, seed: 0 });
     }
 
@@ -1083,6 +1077,11 @@ mod tests {
         let result = fisher_exact_rc(&wide, FISHER_RC_WORK_LIMIT, 20, 42).unwrap();
         assert!(!result.exact);
         assert_eq!(result.p, 1.0);
+        // Removing a zero margin from a general table still respects its work budget.
+        let zero_margin = vec![vec![3, 1, 0], vec![1, 3, 0]];
+        let result = fisher_exact_rc(&zero_margin, 1, 100, 42).unwrap();
+        assert!(!result.exact);
+        assert_eq!(result.simulations, 100);
         let overflow = vec![vec![u64::MAX, 1, 0], vec![0, 0, 1]];
         assert!(fisher_exact_rc(&overflow, FISHER_RC_WORK_LIMIT, 20, 42).is_err());
     }
