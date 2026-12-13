@@ -774,6 +774,233 @@ pub fn cochran_q(
     Ok(CochranQ { q, df, p, subjects: n, discordant_subjects, conditions, pairs })
 }
 
+/// Per-stratum counts and odds ratio in a Cochran–Mantel–Haenszel analysis.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CmhStratum {
+    /// Cell counts `[a, b, c, d]` (`row1/col1`, `row1/col2`, `row2/col1`, `row2/col2`).
+    pub counts: [f64; 4],
+    /// Stratum total `a + b + c + d`.
+    pub total: f64,
+    /// Stratum odds ratio `a·d / (b·c)` (`NaN` when any margin is zero).
+    pub odds_ratio: f64,
+    /// Woolf logit confidence interval (with 0.5 Haldane correction when a cell is zero;
+    /// `NaN` when any margin is zero).
+    pub odds_ratio_ci: Interval,
+    /// Whether all four marginal totals are positive (contributes to CMH and Breslow–Day).
+    pub informative: bool,
+}
+
+/// Breslow–Day test of homogeneity of odds ratios across strata (with optional Tarone adjustment).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BreslowDay {
+    /// Chi-square test statistic.
+    pub statistic: f64,
+    /// Degrees of freedom (`informative_strata - 1`).
+    pub df: f64,
+    /// Upper-tail chi-square P value.
+    pub p: f64,
+    /// Whether Tarone's adjustment was applied.
+    pub tarone: bool,
+}
+
+/// Result of a stratified 2×2 Cochran–Mantel–Haenszel analysis with Breslow–Day homogeneity test.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CmhResult {
+    /// Mantel–Haenszel chi-square statistic (`df = 1`).
+    pub statistic: f64,
+    /// Degrees of freedom (always `1.0`).
+    pub df: f64,
+    /// Two-sided chi-square P value.
+    pub p: f64,
+    /// Whether the 0.5 continuity correction was applied to the CMH statistic.
+    pub continuity: bool,
+    /// Mantel–Haenszel common odds ratio `Σ(a_k d_k / n_k) / Σ(b_k c_k / n_k)`.
+    pub common_or: f64,
+    /// Robins–Breslow–Greenland (1986) confidence interval for `common_or`.
+    pub common_or_ci: Interval,
+    /// Pooled (unstratified) counts `[A, B, C, D]`.
+    pub pooled: [f64; 4],
+    /// Crude (unstratified) odds ratio of the pooled 2×2 table.
+    pub crude_or: f64,
+    /// Woolf confidence interval for `crude_or`.
+    pub crude_or_ci: Interval,
+    /// Breslow–Day homogeneity test (`None` if fewer than 2 informative strata or common OR is
+    /// not strictly positive and finite).
+    pub breslow_day: Option<BreslowDay>,
+    /// Per-stratum summaries in input order.
+    pub strata: Vec<CmhStratum>,
+    /// Number of strata with all four margins positive.
+    pub informative_strata: usize,
+    /// Total observations summed across all strata.
+    pub total_n: f64,
+}
+
+/// Computes the odds ratio and Woolf CI (with Haldane 0.5 continuity adjustment for zero cells)
+/// of a 2×2 table `[a, b, c, d]`. Returns `NaN` when any row or column margin is zero.
+fn stratum_or_ci([a, b, c, d]: [f64; 4], z: f64) -> (f64, Interval, bool) {
+    let informative = a + b > 0.0 && c + d > 0.0 && a + c > 0.0 && b + d > 0.0;
+    if !informative {
+        return (f64::NAN, Interval::new(f64::NAN, f64::NAN), false);
+    }
+    let raw_or = (a * d) / (b * c);
+    let (aa, bb, cc, dd) =
+        if a * b * c * d == 0.0 { (a + 0.5, b + 0.5, c + 0.5, d + 0.5) } else { (a, b, c, d) };
+    let adj_or = (aa * dd) / (bb * cc);
+    let se = (1.0 / aa + 1.0 / bb + 1.0 / cc + 1.0 / dd).sqrt();
+    let ci = Interval::new((adj_or.ln() - z * se).exp(), (adj_or.ln() + z * se).exp());
+    (raw_or, ci, true)
+}
+
+/// Computes the Breslow–Day homogeneity test (optionally with Tarone's adjustment) over all
+/// informative strata for a strictly positive finite `common_or`.
+fn breslow_day_homogeneity(
+    strata: &[CmhStratum],
+    common_or: f64,
+    tarone: bool,
+) -> Option<BreslowDay> {
+    if !common_or.is_finite() || common_or <= 0.0 {
+        return None;
+    }
+    let inf: Vec<[f64; 4]> = strata.iter().filter(|s| s.informative).map(|s| s.counts).collect();
+    if inf.len() < 2 {
+        return None;
+    }
+    let mut x2_raw = 0.0;
+    let mut sum_diff = 0.0;
+    let mut sum_var = 0.0;
+    for [a, b, c, d] in inf {
+        let (n1, n2, m1) = (a + b, c + d, a + c);
+        let qa = 1.0 - common_or;
+        let qb = n2 - m1 + common_or * (n1 + m1);
+        let qc = -common_or * m1 * n1;
+        let disc = (qb * qb - 4.0 * qa * qc).max(0.0).sqrt();
+        let tilde_a = if qb >= 0.0 { (-2.0 * qc) / (qb + disc) } else { (-qb + disc) / (2.0 * qa) };
+        let (tilde_b, tilde_c, tilde_d) = (n1 - tilde_a, m1 - tilde_a, n2 - m1 + tilde_a);
+        if tilde_a <= 0.0 || tilde_b <= 0.0 || tilde_c <= 0.0 || tilde_d <= 0.0 {
+            return None;
+        }
+        let var_a = 1.0 / (1.0 / tilde_a + 1.0 / tilde_b + 1.0 / tilde_c + 1.0 / tilde_d);
+        let diff = a - tilde_a;
+        x2_raw += diff * diff / var_a;
+        sum_diff += diff;
+        sum_var += var_a;
+    }
+    if sum_var <= 0.0 {
+        return None;
+    }
+    let stat = if tarone { (x2_raw - sum_diff * sum_diff / sum_var).max(0.0) } else { x2_raw };
+    let df = (strata.iter().filter(|s| s.informative).count() - 1) as f64;
+    Some(BreslowDay { statistic: stat, df, p: chi2_sf(stat, df), tarone })
+}
+
+/// Stratified 2×2 Cochran–Mantel–Haenszel test of conditional independence, common Mantel–Haenszel
+/// odds ratio with Robins–Breslow–Greenland (1986) confidence interval, and Breslow–Day test of
+/// homogeneity across strata (with optional Tarone adjustment).
+///
+/// Each stratum is given as `[a, b, c, d]` corresponding to `[[a, b], [c, d]]`. Matches R's
+/// `stats::mantelhaen.test()` and `DescTools::BreslowDayTest()`.
+///
+/// # Errors
+///
+/// Returns `NotEnoughData` when fewer than two strata are supplied, and `InvalidArgument` when
+/// counts are negative/non-integer or when no stratum has positive hypergeometric variance.
+pub fn cmh_test(
+    strata: &[[f64; 4]],
+    continuity: bool,
+    tarone: bool,
+    confidence: f64,
+) -> StatsResult<CmhResult> {
+    if strata.len() < 2 {
+        return Err(not_enough("Cochran-Mantel-Haenszel test requires at least two strata"));
+    }
+    for s in strata {
+        if s.iter().any(|v| !v.is_finite() || *v < 0.0 || v.fract() != 0.0) {
+            return Err(invalid("contingency counts must be non-negative integers"));
+        }
+    }
+    let z = norm_quantile(0.5 + confidence / 2.0);
+    let mut sum_a = 0.0;
+    let mut sum_e = 0.0;
+    let mut sum_v = 0.0;
+    let mut s_num = 0.0;
+    let mut s_den = 0.0;
+    let mut sum_pr = 0.0;
+    let mut sum_ps_qr = 0.0;
+    let mut sum_qs = 0.0;
+    let mut pooled = [0.0; 4];
+    let mut details = Vec::with_capacity(strata.len());
+
+    for &counts @ [a, b, c, d] in strata {
+        let n = a + b + c + d;
+        for j in 0..4 {
+            pooled[j] += counts[j];
+        }
+        let (or, or_ci, informative) = stratum_or_ci(counts, z);
+        details.push(CmhStratum {
+            counts,
+            total: n,
+            odds_ratio: or,
+            odds_ratio_ci: or_ci,
+            informative,
+        });
+        if n > 0.0 {
+            let (r1, r2, c1, c2) = (a + b, c + d, a + c, b + d);
+            sum_a += a;
+            sum_e += r1 * c1 / n;
+            if n > 1.0 {
+                sum_v += r1 * r2 * c1 * c2 / (n * n * (n - 1.0));
+            }
+            let r_k = a * d / n;
+            let s_k = b * c / n;
+            let p_k = (a + d) / n;
+            let q_k = (b + c) / n;
+            s_num += r_k;
+            s_den += s_k;
+            sum_pr += p_k * r_k;
+            sum_ps_qr += p_k * s_k + q_k * r_k;
+            sum_qs += q_k * s_k;
+        }
+    }
+    if sum_v <= 0.0 {
+        return Err(invalid(
+            "no stratum has positive variance (every stratum has an empty row or column)",
+        ));
+    }
+    let diff = (sum_a - sum_e).abs();
+    let corr = if continuity { 0.5 } else { 0.0 };
+    let statistic = (diff - corr).max(0.0).powi(2) / sum_v;
+    let common_or = s_num / s_den;
+    let common_or_ci = if s_num > 0.0 && s_den > 0.0 {
+        let var_log = sum_pr / (2.0 * s_num * s_num)
+            + sum_ps_qr / (2.0 * s_num * s_den)
+            + sum_qs / (2.0 * s_den * s_den);
+        let se = var_log.max(0.0).sqrt();
+        Interval::new((common_or.ln() - z * se).exp(), (common_or.ln() + z * se).exp())
+    } else {
+        Interval::new(f64::NAN, f64::NAN)
+    };
+    let (crude_or, crude_or_ci, _) = stratum_or_ci(pooled, z);
+    let informative_strata = details.iter().filter(|s| s.informative).count();
+    let total_n = pooled.iter().sum();
+    let breslow_day = breslow_day_homogeneity(&details, common_or, tarone);
+
+    Ok(CmhResult {
+        statistic,
+        df: 1.0,
+        p: chi2_sf(statistic, 1.0),
+        continuity,
+        common_or,
+        common_or_ci,
+        pooled,
+        crude_or,
+        crude_or_ci,
+        breslow_day,
+        strata: details,
+        informative_strata,
+        total_n,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -912,5 +1139,52 @@ mod tests {
         // All-concordant subjects are cleanly refused.
         let same = vec![vec![true, true, true], vec![false, false, false]];
         assert!(cochran_q(&same, PairwiseMcNemar::Exact, PAdjust::Holm, 0.95).is_err());
+    }
+
+    #[test]
+    fn cmh_and_breslow_day_match_r() {
+        // 4-hospital multicenter trial (Simpson's paradox), verified against R 4.6.2
+        // stats::mantelhaen.test() and DescTools::BreslowDayTest().
+        let strata = [
+            [22.0, 3.0, 48.0, 17.0],
+            [25.0, 10.0, 30.0, 30.0],
+            [24.0, 36.0, 6.0, 24.0],
+            [14.0, 51.0, 2.0, 18.0],
+        ];
+        let r_cc = cmh_test(&strata, true, true, 0.95).unwrap();
+        assert!((r_cc.statistic - 10.198_731_356_632).abs() < 1e-10);
+        assert!((r_cc.p - 0.001_405_373_031_01).abs() < 1e-11);
+        assert!((r_cc.common_or - 2.562_247_905_039).abs() < 1e-10);
+        assert!((r_cc.common_or_ci.lower - 1.459_169_628_166).abs() < 1e-10);
+        assert!((r_cc.common_or_ci.upper - 4.499_212_565_938).abs() < 1e-10);
+        assert!((r_cc.crude_or - 0.879_651_162_790_698).abs() < 1e-10);
+        let bd_t = r_cc.breslow_day.as_ref().unwrap();
+        assert!((bd_t.statistic - 0.011_124_793_622).abs() < 1e-10);
+        assert_eq!(bd_t.df, 3.0);
+        assert!((bd_t.p - 0.999_688_966_06).abs() < 1e-10);
+
+        let r_nc = cmh_test(&strata, false, false, 0.95).unwrap();
+        assert!((r_nc.statistic - 11.027_089_454_622).abs() < 1e-10);
+        assert!((r_nc.p - 0.000_897_900_141_378).abs() < 1e-11);
+        let bd_u = r_nc.breslow_day.as_ref().unwrap();
+        assert!((bd_u.statistic - 0.011_124_793_909).abs() < 1e-10);
+
+        // Zero-margin stratum is ignored by CMH and excluded from Breslow-Day df.
+        let with_zero = [[10.0, 5.0, 4.0, 12.0], [8.0, 7.0, 5.0, 9.0], [0.0, 0.0, 5.0, 4.0]];
+        let rz = cmh_test(&with_zero, true, true, 0.95).unwrap();
+        assert_eq!(rz.informative_strata, 2);
+        assert_eq!(rz.breslow_day.as_ref().unwrap().df, 1.0);
+        assert!(rz.strata[2].odds_ratio.is_nan());
+
+        // Infinite common OR (s_den == 0): CMH still runs, CI is NaN, Breslow-Day is None.
+        let inf_or = [[5.0, 0.0, 0.0, 4.0], [3.0, 0.0, 0.0, 6.0]];
+        let ri = cmh_test(&inf_or, true, true, 0.95).unwrap();
+        assert!(ri.common_or.is_infinite() && ri.common_or.is_sign_positive());
+        assert!(ri.common_or_ci.lower.is_nan());
+        assert!(ri.breslow_day.is_none());
+
+        // Refusals: < 2 strata, all-zero variance.
+        assert!(cmh_test(&[[10.0, 5.0, 4.0, 12.0]], true, true, 0.95).is_err());
+        assert!(cmh_test(&[[0.0, 0.0, 3.0, 4.0], [5.0, 2.0, 0.0, 0.0]], true, true, 0.95).is_err());
     }
 }

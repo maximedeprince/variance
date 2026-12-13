@@ -134,6 +134,7 @@ sphericity?"); "Multiple Comparisons" tab (which comparisons and which test).
 | Counts of events | **Multiple Linear Regression** with "Poisson (Y is a count)", or "Negative binomial (overdispersed count)" when their variance exceeds their mean; nonlinear regression with "Poisson regression" |
 | Paired proportions (same subjects twice) | **Compare Groups › McNemar's Test (Paired Proportions)** (Contingency table of the pairs) |
 | Repeated binary responses (same subjects, three or more conditions) | **Compare Groups › Cochran's Q Test (Repeated Proportions)** (0/1 columns, with pairwise McNemar comparisons) |
+| Stratified 2 × 2 tables (adjusted for center, age, sex) | **Compare Groups › Stratified 2×2 Tables (Cochran-Mantel-Haenszel)** (common odds ratio + Breslow–Day homogeneity test, counts or subject-level rows) |
 
 The chi-square test is an approximation: Variance shows a warning when an expected count is
 below 5; Fisher's exact test has no such limit (exact for 2 × 2 and small r × c tables, fixed-seed

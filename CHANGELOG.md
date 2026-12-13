@@ -81,6 +81,14 @@ All notable changes to Variance are listed here. The format follows
   untied (`N ≤ 100`) and exact tie-corrected normal approximation otherwise, supporting two-sided,
   increasing and decreasing alternatives, optional Dunn post-hoc comparisons, **Copy Methods**,
   **Narrative results**, **Check in R…**, **Check in Python…** and differential R validation.
+- **Stratified 2×2 Tables (Cochran-Mantel-Haenszel)** (`cmh`): conditional association across
+  stratified 2×2 tables (both aggregated cell-count tables and subject-level rows), reporting the
+  Cochran–Mantel–Haenszel χ² test (with optional continuity correction), Mantel–Haenszel common
+  odds ratio with Robins–Breslow–Greenland confidence interval, crude pooled odds ratio (flagging
+  Simpson's paradox in the narrative), Breslow–Day test of homogeneity (with optional Tarone
+  adjustment), per-stratum forest plot, **Copy Methods**, **Narrative results**, **Check in R…**,
+  **Check in Python…**, 400 frozen R golden cases and a built-in four-hospital multicenter trial
+  sample.
 - **Negative binomial regression** for overdispersed counts, a new type of **Multiple Linear
   Regression**: rate ratios, dispersion θ with its standard error, likelihood ratio test of
   overdispersion against Poisson, comparison of nested models, **Copy Methods**, **Check in R…**

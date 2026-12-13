@@ -57,6 +57,7 @@ pub fn sample_names(kind: TableKind) -> &'static [&'static str] {
             "Grip strength, arterial stiffness and age (partial correlation)",
             "Eight-item fatigue questionnaire with one reversed item (Cronbach's alpha)",
             "Symptom relief across four treatments (Cochran's Q)",
+            "Multicenter clinical trial across four hospitals (Mantel-Haenszel)",
         ],
         TableKind::Nested => &[
             "Nested design (2 treatments × 3 animals × 4 measurements)",
@@ -748,6 +749,7 @@ fn sample_multivariate(index: usize, nz: &mut Noise) -> Option<DataTable> {
         7 => mv_partial_age(nz),
         8 => mv_fatigue_questionnaire(nz),
         9 => mv_cochran_relief(),
+        10 => mv_cmh_hospitals(),
         _ => return None,
     })
 }
@@ -1072,6 +1074,54 @@ fn mv_cochran_relief() -> DataTable {
     t
 }
 
+/// Multicenter clinical trial across four hospitals (360 patients, aggregated cell counts):
+/// illustrates confounding by center (Simpson's paradox) where the naive pooled odds ratio is
+/// below 1 (0.88) while the treatment raises recovery odds consistently (~2.5–2.7×) within every
+/// hospital (Cochran–Mantel–Haenszel test and Breslow–Day homogeneity test).
+fn mv_cmh_hospitals() -> DataTable {
+    let names = ["Hospital", "Treatment", "Outcome", "Patients"];
+    let rows: [(&str, &str, &str, f64); 16] = [
+        ("Hospital A", "New drug", "Recovered", 22.0),
+        ("Hospital A", "New drug", "Not recovered", 3.0),
+        ("Hospital A", "Standard", "Recovered", 48.0),
+        ("Hospital A", "Standard", "Not recovered", 17.0),
+        ("Hospital B", "New drug", "Recovered", 25.0),
+        ("Hospital B", "New drug", "Not recovered", 10.0),
+        ("Hospital B", "Standard", "Recovered", 30.0),
+        ("Hospital B", "Standard", "Not recovered", 30.0),
+        ("Hospital C", "New drug", "Recovered", 24.0),
+        ("Hospital C", "New drug", "Not recovered", 36.0),
+        ("Hospital C", "Standard", "Recovered", 6.0),
+        ("Hospital C", "Standard", "Not recovered", 24.0),
+        ("Hospital D", "New drug", "Recovered", 14.0),
+        ("Hospital D", "New drug", "Not recovered", 51.0),
+        ("Hospital D", "Standard", "Recovered", 2.0),
+        ("Hospital D", "Standard", "Not recovered", 18.0),
+    ];
+    let mut t = DataTable::new(
+        TableKind::MultipleVariables,
+        YFormat::Replicates,
+        1,
+        names.len(),
+        rows.len(),
+    );
+    for (d, n) in names.iter().enumerate() {
+        t.datasets[d].title = (*n).into();
+    }
+    t.datasets[0].levels =
+        vec!["Hospital A".into(), "Hospital B".into(), "Hospital C".into(), "Hospital D".into()];
+    t.datasets[1].levels = vec!["New drug".into(), "Standard".into()];
+    t.datasets[2].levels = vec!["Recovered".into(), "Not recovered".into()];
+    for (r, (hosp, trt, out, count)) in rows.iter().enumerate() {
+        t.row_titles[r] = format!("Row {:02}", r + 1);
+        t.set_text(GridCol::Y(0, 0), r, hosp);
+        t.set_text(GridCol::Y(1, 0), r, trt);
+        t.set_text(GridCol::Y(2, 0), r, out);
+        t.set_number(GridCol::Y(3, 0), r, *count);
+    }
+    t
+}
+
 /// Builds an unrounded Nested sample table for `index`.
 fn sample_nested(index: usize, nz: &mut Noise) -> Option<DataTable> {
     Some(match index {
@@ -1135,7 +1185,36 @@ mod tests {
             }
             assert!(sample(kind, sample_names(kind).len()).is_none());
         }
-        assert_eq!(total, 43);
+        assert_eq!(total, 44);
+    }
+
+    #[test]
+    fn cmh_hospitals_sample_shows_simpsons_paradox() {
+        let t = sample(TableKind::MultipleVariables, 10).unwrap();
+        let def = variance_analysis::find("cmh").unwrap();
+        let book = variance_analysis::run(
+            def,
+            &t,
+            &[],
+            &variance_core::ParamSet::new(),
+            &variance_core::Project::new(),
+            "Hospitals",
+            None,
+        )
+        .unwrap();
+        let tab = &book.tabs[0];
+        let cmh = tab.find("CMH chi-square").unwrap().cells[0].as_f64().unwrap();
+        let pv = tab.find("P value").unwrap().cells[0].as_f64().unwrap();
+        let cor =
+            tab.find("Common odds ratio (Mantel-Haenszel)").unwrap().cells[0].as_f64().unwrap();
+        let crude = tab.find("Crude (pooled) odds ratio").unwrap().cells[0].as_f64().unwrap();
+        let bd = tab.find("Breslow-Day chi-square").unwrap().cells[0].as_f64().unwrap();
+        assert!((cmh - 10.198_731_356_632).abs() < 1e-10);
+        assert!((pv - 0.001_405_373_031_01).abs() < 1e-11);
+        assert!((cor - 2.562_247_905_039).abs() < 1e-10);
+        assert!(crude < 1.0 && cor > 2.5);
+        assert!((bd - 0.011_124_793_622).abs() < 1e-10);
+        assert!(!book.outputs.is_empty());
     }
 
     #[test]

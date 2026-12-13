@@ -18,6 +18,7 @@ mod anova2;
 mod anova3;
 mod bland_altman;
 mod ccc;
+mod cmh;
 mod cochran_q;
 mod comparisons;
 mod contingency;
@@ -39,6 +40,7 @@ use anova2::{anova2_params, run_anova2};
 use anova3::{anova3_params, run_anova3};
 use bland_altman::{bland_params, run_bland_altman};
 use ccc::{ccc_params, run_ccc};
+use cmh::{cmh_params, run_cmh};
 use cochran_q::{cochran_q_params, run_cochran_q};
 use comparisons::{mc_params, mc_tab, mc_test, padjust_of};
 use contingency::{contingency_params, mcnemar_params, run_contingency, run_mcnemar};
@@ -187,6 +189,16 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
             params: cochran_q_params,
             run: run_cochran_q,
             graph: GraphHint::Output(0, GraphKind::GroupedInterleaved),
+        },
+        AnalysisDef {
+            id: "cmh",
+            name: "Stratified 2×2 Tables (Cochran-Mantel-Haenszel)",
+            family: Family::GroupComparison,
+            tables: &[TableKind::MultipleVariables],
+            description: "Association across stratified 2×2 tables (center, sex, age group): Cochran-Mantel-Haenszel test, common odds ratio (Robins-Breslow-Greenland CI), and Breslow-Day test of homogeneity.",
+            params: cmh_params,
+            run: run_cmh,
+            graph: GraphHint::Output(0, GraphKind::Forest),
         },
         AnalysisDef {
             id: "kappa",

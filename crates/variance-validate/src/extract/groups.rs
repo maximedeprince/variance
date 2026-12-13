@@ -837,6 +837,58 @@ pub fn cochran_q(ex: &mut Ex<'_>) -> ExResult<()> {
     Ok(())
 }
 
+/// Cochran–Mantel–Haenszel test on stratified 2×2 tables, common & crude ORs, Breslow–Day
+/// homogeneity test, and per-stratum odds ratios.
+///
+/// # Errors
+///
+/// Returns an error if the `Mantel-Haenszel test` or `Strata` tab is missing.
+pub fn cmh(ex: &mut Ex<'_>) -> ExResult<()> {
+    let tab = ex.tab("Mantel-Haenszel test")?;
+    let rows = &tab.rows[..];
+    let cmh_sec = section(tab, "Cochran-Mantel-Haenszel test").unwrap_or(rows);
+    let or_sec = section(tab, "Odds ratio").unwrap_or(rows);
+    let bd_sec = section(tab, "Breslow-Day test of homogeneity").unwrap_or(&[]);
+    let n_sec = section(tab, "Sample size").unwrap_or(rows);
+
+    ex.put_row("cmh_chi2", find(cmh_sec, "CMH chi-square"), 0, Unit::None)?;
+    ex.put_row("cmh_p", find(cmh_sec, "P value"), 0, Unit::None)?;
+    ex.put_row("common_or", find(or_sec, "Common odds ratio (Mantel-Haenszel)"), 0, Unit::None)?;
+    let ci_lbl = conf_label(ex);
+    if let Some(r) =
+        find(or_sec, &format!("{ci_lbl} of common odds ratio (Robins-Breslow-Greenland)"))
+    {
+        ex.put_interval("common_or_ci", Some(r), 0, Unit::None)?;
+    }
+    ex.put_row("crude_or", find(or_sec, "Crude (pooled) odds ratio"), 0, Unit::None)?;
+    if let Some(r) = find(or_sec, &format!("{ci_lbl} of crude odds ratio (Woolf)")) {
+        ex.put_interval("crude_or_ci", Some(r), 0, Unit::None)?;
+    }
+    if let Some(r) = find(bd_sec, "Breslow-Day chi-square")
+        && matches!(r.cells.first(), Some(ResultValue::Number(_)))
+    {
+        ex.put_cell("bd_chi2", r.cells.first(), Unit::None);
+        ex.put_row("bd_df", find(bd_sec, "df"), 0, Unit::None)?;
+        ex.put_row("bd_p", find(bd_sec, "P value"), 0, Unit::None)?;
+    }
+    ex.put_row("n_total", find(n_sec, "Total observations"), 0, Unit::None)?;
+    ex.put_row("n_strata", find(n_sec, "Strata"), 0, Unit::None)?;
+    ex.put_row("n_inf", find(n_sec, "Informative strata"), 0, Unit::None)?;
+
+    let st_tab = ex.tab("Strata")?;
+    for r in &st_tab.rows {
+        if r.label == "Pooled (crude)" || r.cells.len() < 7 {
+            continue;
+        }
+        ex.put_cell(&format!("or.{}", r.label), r.cells.get(5), Unit::None);
+        if let Some(ResultValue::Interval(lo, hi)) = r.cells.get(6) {
+            ex.put(&format!("or_lo.{}", r.label), *lo, Unit::None);
+            ex.put(&format!("or_hi.{}", r.label), *hi, Unit::None);
+        }
+    }
+    Ok(())
+}
+
 /// Bland-Altman analysis: bias and its SD and CI, limits of agreement and their CIs. A
 /// difference is in data units; a ratio (geometric) or a percentage has no unit.
 ///

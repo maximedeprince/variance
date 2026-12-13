@@ -523,6 +523,97 @@ after Holm adjustment.
 
 ---
 
+## Stratified 2×2 tables: Cochran–Mantel–Haenszel and Breslow–Day
+
+When subjects come from distinct **strata** — study centers, age brackets, sex, or clinical
+severity tiers — pooling everyone into a single 2 × 2 table can mask or even reverse the true
+association (**Simpson's paradox**). **Analysis › Compare Groups › Stratified 2×2 Tables
+(Cochran-Mantel-Haenszel)** tests conditional independence across `K ≥ 2` strata, estimates the
+common odds ratio, and checks whether the stratum-specific odds ratios are homogeneous.
+
+### Running the analysis
+
+1. Prepare a **Multivariable** table in either layout:
+   - **Aggregated cell counts** (default): four columns — stratum, exposure (2 categories),
+     outcome (2 categories), and non-negative integer count.
+   - **Individual observations**: three columns — one row per subject (stratum, exposure, outcome).
+2. Choose **Analysis › Compare Groups › Stratified 2×2 Tables (Cochran-Mantel-Haenszel)**.
+3. Select the **Data layout** and assign the stratum, exposure, outcome, and (for counts) count
+   columns.
+4. Under **Options**, choose whether to apply the 0.5 **continuity correction** to the
+   Mantel–Haenszel χ² statistic (on by default, matching R's `mantelhaen.test()`) and **Tarone's
+   adjustment** to the Breslow–Day homogeneity test (on by default).
+
+### Formulas
+
+For stratum `k ∈ {1, …, K}` with counts `[[a_k, b_k], [c_k, d_k]]`, row totals `r_{1k}, r_{2k}`,
+column totals `c_{1k}, c_{2k}` and stratum size `n_k = a_k + b_k + c_k + d_k`:
+
+- **Cochran–Mantel–Haenszel test** (Mantel & Haenszel, 1959), `df = 1`:
+
+```
+E_k = r_{1k} c_{1k} / n_k        V_k = r_{1k} r_{2k} c_{1k} c_{2k} / (n_k² (n_k − 1))
+
+χ²_CMH = max(0, |Σ a_k − Σ E_k| − δ)² / Σ V_k       (δ = 0.5 with continuity correction, 0 otherwise)
+```
+
+When `|Σ a_k − Σ E_k| < 0.5` with continuity correction enabled, the numerator is clamped to `0`
+so `χ²_CMH = 0` (`P = 1`), keeping the statistic monotone (whereas R's `mantelhaen.test()` drops
+the correction below 0.5).
+
+- **Mantel–Haenszel common odds ratio** and **Robins–Breslow–Greenland (1986)** confidence
+  interval:
+
+```
+R_k = a_k d_k / n_k       S_k = b_k c_k / n_k       OR_MH = (Σ R_k) / (Σ S_k)
+P_k = (a_k + d_k) / n_k   Q_k = (b_k + c_k) / n_k
+
+Var(ln OR_MH) = Σ(P_k R_k) / (2 (Σ R_k)²)
+              + Σ(P_k S_k + Q_k R_k) / (2 (Σ R_k)(Σ S_k))
+              + Σ(Q_k S_k) / (2 (Σ S_k)²)
+```
+
+- **Breslow–Day test of homogeneity** (Breslow & Day, 1980) with **Tarone's (1985)** adjustment:
+  within each informative stratum (all four margins > 0), the expected cell count `ã_k` is the
+  unique root matching the observed margins and `OR_MH`, with asymptotic variance
+  `v_k = (1/ã_k + 1/b̃_k + 1/c̃_k + 1/d̃_k)⁻¹`. Across `K_inf ≥ 2` informative strata
+  (`df = K_inf − 1`):
+
+```
+χ²_BD = Σ (a_k − ã_k)² / v_k
+χ²_BDT = χ²_BD − (Σ (a_k − ã_k))² / (Σ v_k)      (Tarone's adjustment)
+```
+
+A significant Breslow–Day test warns that the odds ratio differs meaningfully across strata
+(effect modification); report the stratum-specific odds ratios (shown in the **Strata** tab and
+the **Forest plot**) rather than summarizing them with one common value.
+
+### Worked example (Simpson's paradox)
+
+Open the built-in **Multivariable** sample *"Multicenter clinical trial across four hospitals
+(Mantel-Haenszel)"* (360 patients across four hospitals comparing a new drug against standard
+care; severe referral centers enrolled more patients on the new drug).
+
+```
+Crude (pooled) table: New drug 85/185 (45.9%) vs. Standard 86/175 (49.1%) -> Crude OR = 0.880
+
+Within each hospital:
+  Hospital A : 22/25 (88.0%) vs. 48/65 (73.8%),  OR = 2.60
+  Hospital B : 25/35 (71.4%) vs. 30/60 (50.0%),  OR = 2.50
+  Hospital C : 24/60 (40.0%) vs.  6/30 (20.0%),  OR = 2.67
+  Hospital D : 14/65 (21.5%) vs.  2/20 (10.0%),  OR = 2.47
+
+CMH χ² (continuity-corrected) = 10.20,  df = 1,  P = 0.00141
+Common Mantel-Haenszel OR     = 2.56  (95% CI 1.46 to 4.50)
+Breslow-Day (Tarone-adjusted) = 0.0111, df = 3,  P = 0.9997
+```
+
+Naively pooling the four centers reverses the direction of the effect (`crude OR = 0.88`), whereas
+stratifying by hospital reveals a consistent 2.56-fold higher odds of recovery across all four
+hospitals with no evidence of heterogeneity (`P = 0.9997`).
+
+---
+
 ## References
 
 Books:
@@ -566,3 +657,10 @@ Articles:
 - Edwards AL. Note on the "correction for continuity" in testing the significance of the
   difference between correlated proportions. *Psychometrika* 1948;13:185-187.
 - Cochran WG. The comparison of percentages in matched samples. *Biometrika* 1950;37:256-266.
+- Mantel N, Haenszel W. Statistical aspects of the analysis of data from retrospective studies of
+  disease. *Journal of the National Cancer Institute* 1959;22:719-748.
+- Breslow NE, Day NE. *Statistical Methods in Cancer Research, Vol. 1: The Analysis of
+  Case-Control Studies*. IARC Scientific Publications No. 32, 1980.
+- Tarone RE. On heterogeneity tests based on efficient scores. *Biometrika* 1985;72:91-95.
+- Robins J, Breslow N, Greenland S. Estimators of the Mantel-Haenszel variance consistent in both
+  sparse data and large-strata limiting models. *Biometrics* 1986;42:311-323.

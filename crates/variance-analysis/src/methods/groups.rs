@@ -659,6 +659,28 @@ impl Writer<'_> {
         s
     }
 
+    /// Cochran–Mantel–Haenszel test on stratified 2×2 tables with Breslow–Day homogeneity test.
+    pub(super) fn cmh(&self) -> Vec<String> {
+        let cc = if self.flag("continuity") {
+            "with continuity correction"
+        } else {
+            "without continuity correction"
+        };
+        let bd = if self.flag("tarone") {
+            "the Breslow–Day test with Tarone's adjustment"
+        } else {
+            "the Breslow–Day test"
+        };
+        vec![
+            format!(
+                "Conditional association across stratified 2 × 2 tables was tested with the \
+                 Cochran–Mantel–Haenszel chi-square test ({cc}), estimating the Mantel–Haenszel \
+                 common odds ratio with its Robins–Breslow–Greenland confidence interval."
+            ),
+            format!("Homogeneity of the odds ratios across strata was assessed with {bd}."),
+        ]
+    }
+
     /// Cohen's kappa.
     pub(super) fn kappa(&self) -> String {
         let which = match self.str("weights") {

@@ -175,6 +175,7 @@ impl<'a> Writer<'a> {
             "contingency" => self.contingency(),
             "mcnemar" => vec![self.mcnemar()],
             "cochran_q" => self.cochran_q(),
+            "cmh" => self.cmh(),
             "kappa" => vec![self.kappa()],
             "fleiss_kappa" => vec![Self::fleiss_kappa()],
             "icc" => vec![self.icc()],

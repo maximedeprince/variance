@@ -182,6 +182,27 @@ fn every_analysis_runs_on_sample_data() {
                 set(&mut t, 2, 0, &[0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 1.0]);
                 t
             }
+            "cmh" => {
+                let mut t =
+                    DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 4, 8);
+                let rows = [
+                    ("A", "Drug", "Yes", 12.0),
+                    ("A", "Drug", "No", 5.0),
+                    ("A", "Ctrl", "Yes", 6.0),
+                    ("A", "Ctrl", "No", 11.0),
+                    ("B", "Drug", "Yes", 10.0),
+                    ("B", "Drug", "No", 8.0),
+                    ("B", "Ctrl", "Yes", 4.0),
+                    ("B", "Ctrl", "No", 12.0),
+                ];
+                for (r, (s, e, o, n)) in rows.iter().enumerate() {
+                    t.set_text(GridCol::Y(0, 0), r, s);
+                    t.set_text(GridCol::Y(1, 0), r, e);
+                    t.set_text(GridCol::Y(2, 0), r, o);
+                    t.set_number(GridCol::Y(3, 0), r, *n);
+                }
+                t
+            }
             "anova3" => {
                 // 2 × 2 × 3 design: four data sets (B1C1, B2C1, B1C2, B2C2).
                 let mut t = grouped_table();
@@ -391,6 +412,58 @@ fn cochran_q_matches_r_and_excludes_incomplete_subjects() {
     let methods = crate::methods_paragraph("cochran_q", &ParamSet::new(), Some(&book), "0.4.0");
     assert!(methods.contains("Cochran's Q"), "{methods}");
     assert!(methods.contains("McNemar"), "{methods}");
+}
+
+#[test]
+fn cmh_counts_and_raw_layouts_agree_with_r() {
+    let counts_rows = [
+        ("C1", "Drug", "Yes", 10),
+        ("C1", "Drug", "No", 5),
+        ("C1", "Ctrl", "Yes", 4),
+        ("C1", "Ctrl", "No", 12),
+        ("C2", "Drug", "Yes", 8),
+        ("C2", "Drug", "No", 7),
+        ("C2", "Ctrl", "Yes", 5),
+        ("C2", "Ctrl", "No", 9),
+    ];
+    let mut t_cnt = DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 4, 8);
+    for (r, (s, e, o, n)) in counts_rows.iter().enumerate() {
+        t_cnt.set_text(GridCol::Y(0, 0), r, s);
+        t_cnt.set_text(GridCol::Y(1, 0), r, e);
+        t_cnt.set_text(GridCol::Y(2, 0), r, o);
+        t_cnt.set_number(GridCol::Y(3, 0), r, f64::from(*n));
+    }
+    let total_raw: usize = counts_rows.iter().map(|r| r.3 as usize).sum();
+    let mut t_raw =
+        DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 3, total_raw);
+    let mut row_idx = 0;
+    for &(s, e, o, n) in &counts_rows {
+        for _ in 0..n {
+            t_raw.set_text(GridCol::Y(0, 0), row_idx, s);
+            t_raw.set_text(GridCol::Y(1, 0), row_idx, e);
+            t_raw.set_text(GridCol::Y(2, 0), row_idx, o);
+            row_idx += 1;
+        }
+    }
+    let b_cnt = run_id("cmh", &t_cnt, ParamSet::new());
+    let mut p_raw = ParamSet::new();
+    p_raw.set_str("layout", "raw");
+    let b_raw = run_id("cmh", &t_raw, p_raw);
+    for label in [
+        "CMH chi-square",
+        "P value",
+        "Common odds ratio (Mantel-Haenszel)",
+        "Breslow-Day chi-square",
+    ] {
+        let v1 = value(&b_cnt, 0, label, 0);
+        let v2 = value(&b_raw, 0, label, 0);
+        assert!((v1 - v2).abs() < 1e-12, "{label}: {v1} vs {v2}");
+    }
+    let methods = crate::methods_paragraph("cmh", &ParamSet::new(), Some(&b_cnt), "0.4.0");
+    assert!(
+        methods.contains("Cochran–Mantel–Haenszel") && methods.contains("Breslow–Day"),
+        "{methods}"
+    );
 }
 
 #[test]

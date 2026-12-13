@@ -244,6 +244,32 @@ pub fn is_categorical(t: &DataTable, ds: usize) -> bool {
     t.variable_type(ds) == VariableType::Categorical
 }
 
+/// Ordered distinct levels of a discrete column, filtered to values present in `observed`.
+/// Numeric-only columns are sorted numerically (so `0, 1` is canonical); categorical text
+/// columns preserve the table's declared or first-appearance level order.
+pub fn ordered_levels(t: &DataTable, col: usize, observed: &[String]) -> Vec<String> {
+    let mut levels: Vec<String> = Vec::new();
+    for lvl in t.levels(col) {
+        if observed.contains(&lvl) && !levels.contains(&lvl) {
+            levels.push(lvl);
+        }
+    }
+    for v in observed {
+        if !levels.contains(v) {
+            levels.push(v.clone());
+        }
+    }
+    if !is_categorical(t, col)
+        && let Some(nums) =
+            levels.iter().map(|s| s.trim().parse::<f64>().ok()).collect::<Option<Vec<_>>>()
+    {
+        let mut pairs: Vec<(f64, String)> = nums.into_iter().zip(levels).collect();
+        pairs.sort_by(|a, b| a.0.total_cmp(&b.0));
+        return pairs.into_iter().map(|(_, s)| s).collect();
+    }
+    levels
+}
+
 /// Variables of a multiple-variables table that hold ratings, one per rater: the selected
 /// data sets except row labels (variables of type Label).
 pub fn rater_variables(t: &DataTable, datasets: &[usize]) -> Vec<usize> {

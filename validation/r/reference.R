@@ -5338,10 +5338,138 @@ ref_cochran_q <- function(case) {
   v
 }
 
+# ------------------------------------------------------------------------------- Cochran-Mantel-Haenszel
+
+ref_cmh <- function(case) {
+  p <- case$params; conf <- conf_of(p)
+  vars <- case$table$vars
+  counts_mode <- !identical(p$layout %||% "counts", "raw")
+  need <- if (counts_mode) 4L else 3L
+  if (length(vars) < need) stop("not enough variables for CMH")
+  si <- as.integer(p$stratum %||% 0L) + 1L
+  ei <- as.integer(p$exposure %||% 1L) + 1L
+  oi <- as.integer(p$outcome %||% 2L) + 1L
+  ci <- if (counts_mode) as.integer(p$count %||% 3L) + 1L else NA_integer_
+
+  read_cat <- function(vr) {
+    if (length(vr$labels) > 0L) {
+      vals <- vapply(vr$labels, function(x) if (is.null(x)) NA_character_ else as.character(x), character(1))
+      lvls <- if (length(vr$levels) > 0L) as.character(vr$levels) else character(0)
+      list(vals = vals, lvls = lvls, is_num = FALSE)
+    } else {
+      vals <- vapply(vr$values, function(x) if (is.null(x)) NA_character_ else as.character(x), character(1))
+      list(vals = vals, lvls = character(0), is_num = TRUE)
+    }
+  }
+  s_info <- read_cat(vars[[si]])
+  e_info <- read_cat(vars[[ei]])
+  o_info <- read_cat(vars[[oi]])
+  n_rows <- max(length(s_info$vals), length(e_info$vals), length(o_info$vals))
+  w_vals <- if (counts_mode) {
+    vapply(vars[[ci]]$values, function(x) if (is.null(x)) NA_real_ else as.numeric(x), numeric(1))
+  } else {
+    rep(1, n_rows)
+  }
+  ok <- !is.na(s_info$vals) & nzchar(s_info$vals) &
+        !is.na(e_info$vals) & nzchar(e_info$vals) &
+        !is.na(o_info$vals) & nzchar(o_info$vals) & is.finite(w_vals)
+  s_v <- s_info$vals[ok]; e_v <- e_info$vals[ok]; o_v <- o_info$vals[ok]; w_v <- w_vals[ok]
+  if (length(w_v) == 0L) stop("no complete rows")
+  if (any(w_v < 0 | w_v != floor(w_v))) stop("counts must be non-negative integers")
+
+  ord_lvls <- function(info, obs) {
+    lv <- unique(c(info$lvls[info$lvls %in% obs], obs))
+    if (info$is_num) {
+      nv <- suppressWarnings(as.numeric(lv))
+      if (all(is.finite(nv))) lv <- lv[order(nv)]
+    }
+    lv
+  }
+  s_lvls <- ord_lvls(s_info, s_v)
+  e_lvls <- ord_lvls(e_info, e_v)
+  o_lvls <- ord_lvls(o_info, o_v)
+  if (length(s_lvls) < 2L) stop("at least two strata required")
+  if (length(e_lvls) != 2L || length(o_lvls) != 2L) stop("exposure and outcome must have 2 levels")
+
+  K <- length(s_lvls)
+  arr <- array(0, dim = c(2L, 2L, K), dimnames = list(e_lvls, o_lvls, s_lvls))
+  for (idx in seq_along(w_v)) {
+    a_i <- match(e_v[idx], e_lvls); b_i <- match(o_v[idx], o_lvls); c_i <- match(s_v[idx], s_lvls)
+    arr[a_i, b_i, c_i] <- arr[a_i, b_i, c_i] + w_v[idx]
+  }
+  # Positive variance check matches Variance and mantelhaen.test.
+  vars_k <- vapply(seq_len(K), function(k) {
+    m <- arr[, , k]; n <- sum(m)
+    if (n <= 1) return(0)
+    (m[1, 1] + m[1, 2]) * (m[2, 1] + m[2, 2]) * (m[1, 1] + m[2, 1]) * (m[1, 2] + m[2, 2]) / (n^2 * (n - 1))
+  }, numeric(1))
+  if (sum(vars_k) <= 0) stop("no stratum has positive variance")
+
+  use_cc <- isTRUE(p$continuity %||% TRUE)
+  use_tarone <- isTRUE(p$tarone %||% TRUE)
+  mh <- stats::mantelhaen.test(arr, correct = use_cc, conf.level = conf)
+  # R's mantelhaen.test drops Yates' correction when |sum(a - E)| < 0.5 (creating a jump
+  # discontinuity); Variance clamps max(0, |sum(a - E)| - 0.5) so chi-square stays monotone.
+  delta_mh <- sum(vapply(seq_len(K), function(k) {
+    m <- arr[, , k]; n <- sum(m)
+    if (n <= 0) 0 else m[1, 1] - (m[1, 1] + m[1, 2]) * (m[1, 1] + m[2, 1]) / n
+  }, numeric(1)))
+  cmh_chi2 <- if (use_cc && abs(delta_mh) < 0.5) 0 else unname(mh$statistic)
+  cmh_p <- if (use_cc && abs(delta_mh) < 0.5) 1 else mh$p.value
+
+  z_crit <- stats::qnorm(0.5 + conf / 2)
+  woolf <- function(m) {
+    a <- m[1, 1]; b <- m[1, 2]; c <- m[2, 1]; d <- m[2, 2]
+    if (a + b <= 0 || c + d <= 0 || a + c <= 0 || b + d <= 0) return(c(NaN, NaN, NaN))
+    raw <- (a * d) / (b * c)
+    if (a * b * c * d == 0) { a <- a + 0.5; b <- b + 0.5; c <- c + 0.5; d <- d + 0.5 }
+    adj <- (a * d) / (b * c)
+    se <- sqrt(1 / a + 1 / b + 1 / c + 1 / d)
+    c(raw, exp(log(adj) - z_crit * se), exp(log(adj) + z_crit * se))
+  }
+  pooled <- apply(arr, c(1, 2), sum)
+  cr <- woolf(pooled)
+  common_or <- unname(mh$estimate)
+
+  inf_idx <- which(vapply(seq_len(K), function(k) {
+    m <- arr[, , k]
+    (m[1, 1] + m[1, 2] > 0) && (m[2, 1] + m[2, 2] > 0) &&
+      (m[1, 1] + m[2, 1] > 0) && (m[1, 2] + m[2, 2] > 0)
+  }, logical(1)))
+
+  v <- list(
+    cmh_chi2 = cmh_chi2,
+    cmh_p = cmh_p,
+    common_or = common_or,
+    common_or_ci_lo = mh$conf.int[1],
+    common_or_ci_hi = mh$conf.int[2],
+    crude_or = cr[1],
+    crude_or_ci_lo = cr[2],
+    crude_or_ci_hi = cr[3],
+    n_total = sum(arr),
+    n_strata = K,
+    n_inf = length(inf_idx)
+  )
+  if (length(inf_idx) >= 2L && is.finite(common_or) && common_or > 0) {
+    bd <- DescTools::BreslowDayTest(arr[, , inf_idx, drop = FALSE], correct = use_tarone)
+    v$bd_chi2 <- unname(bd$statistic)
+    v$bd_df <- unname(bd$parameter)
+    v$bd_p <- bd$p.value
+  }
+  for (k in seq_len(K)) {
+    w <- woolf(arr[, , k])
+    nm <- s_lvls[k]
+    v[[paste0("or.", nm)]] <- w[1]
+    v[[paste0("or_lo.", nm)]] <- w[2]
+    v[[paste0("or_hi.", nm)]] <- w[3]
+  }
+  v
+}
+
 REF <- list(descriptive = ref_descriptive, ttest = ref_ttest, one_sample = ref_one_sample, equivalence = ref_equivalence,
             anova1 = ref_anova1, anova2 = ref_anova2, correlation = ref_correlation, partial_corr = ref_partial_corr,
             linear = ref_linear, contingency = ref_contingency, survival = ref_survival,
-            normality = ref_normality, mcnemar = ref_mcnemar, cochran_q = ref_cochran_q, kappa = ref_kappa, fleiss_kappa = ref_fleiss_kappa, icc = ref_icc, ccc = ref_ccc, cronbach = ref_cronbach, bland_altman = ref_bland_altman,
+            normality = ref_normality, mcnemar = ref_mcnemar, cochran_q = ref_cochran_q, cmh = ref_cmh, kappa = ref_kappa, fleiss_kappa = ref_fleiss_kappa, icc = ref_icc, ccc = ref_ccc, cronbach = ref_cronbach, bland_altman = ref_bland_altman,
             ancova = ref_ancova, deming = ref_deming, passing_bablok = ref_passing_bablok, roc = ref_roc, roc_compare = ref_roc_compare, logistic_simple = ref_logistic_simple,
             cox = ref_cox, multiple_logistic = ref_multiple_logistic,
             pca = ref_pca, nonlin = ref_nonlin, nested_t = ref_nested, nested_anova = ref_nested,

@@ -137,6 +137,7 @@ method », « Repeated measures: assume sphericity? ») ; onglet « Multiple Com
 | Comptages d'événements | **Multiple Linear Regression** avec « Poisson (Y is a count) », ou « Negative binomial (overdispersed count) » quand la variance des comptages dépasse leur moyenne ; régression non linéaire avec « Poisson regression » |
 | Proportions appariées (mêmes sujets deux fois) | **Comparer des groupes › Test de McNemar (proportions appariées)** (table Contingency des paires) |
 | Réponses binaires répétées (mêmes sujets, trois conditions ou plus) | **Comparer des groupes › Test Q de Cochran (proportions répétées)** (colonnes 0/1, avec comparaisons de McNemar par paires) |
+| Tables 2 × 2 stratifiées (ajustées sur le centre, l'âge, le sexe) | **Comparer des groupes › Tables 2×2 stratifiées (Cochran-Mantel-Haenszel)** (rapport des cotes commun + test d'homogénéité de Breslow-Day, effectifs agrégés ou lignes individuelles) |
 
 Le khi-deux est une approximation : Variance affiche un avertissement quand un effectif
 attendu est inférieur à 5 ; le test exact de Fisher n'a pas cette limite (exact pour les tables

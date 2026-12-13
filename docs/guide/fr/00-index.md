@@ -77,7 +77,7 @@ SEM = SD / √n
 5. **Comparer des groupes** : tests t et non paramétriques, équivalence et
    non-infériorité, ANOVA à un, deux et trois facteurs, analyse de covariance (ANCOVA),
    comparaisons multiples, données emboîtées.
-6. **Tables de contingence** : khi-deux, test exact de Fisher (2×2 et r × c), risque relatif, odds ratio, test de McNemar, Q de Cochran.
+6. **Tables de contingence** : khi-deux, test exact de Fisher (2×2 et r × c), risque relatif, odds ratio, test de McNemar, Q de Cochran, Cochran-Mantel-Haenszel et Breslow-Day.
 7. **Corrélation et régression** : corrélation (Pearson, Spearman, tau-b de Kendall),
    corrélation partielle, régression linéaire simple, de Deming, multiple et logistique.
 8. **Ajustement de courbes** : régression non linéaire, modèles, comparaison de modèles et

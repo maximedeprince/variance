@@ -538,6 +538,100 @@ Drug A ; l'écart brut entre Placebo et Drug A ne franchit plus 0,05 après ajus
 
 ---
 
+## Tables 2×2 stratifiées : Cochran-Mantel-Haenszel et Breslow-Day
+
+Lorsque les sujets appartiennent à des **strates** distinctes — centres d'étude, tranches d'âge,
+sexe ou gravité initiale — regrouper tout le monde dans une seule table 2 × 2 peut masquer ou
+même inverser l'association réelle (**paradoxe de Simpson**). **Analyse › Comparer des groupes ›
+Tables 2×2 stratifiées (Cochran-Mantel-Haenszel)** teste l'indépendance conditionnelle sur
+`K ≥ 2` strates, estime le rapport des cotes commun (odds ratio) et vérifie l'homogénéité entre
+strates.
+
+### Lancer l'analyse
+
+1. Préparez une table **Multivariable** selon l'une des deux dispositions :
+   - **Effectifs agrégés** (par défaut) : quatre colonnes — strate, exposition (2 modalités),
+     résultat (2 modalités) et effectif (entiers positifs ou nuls).
+   - **Observations individuelles** : trois colonnes — une ligne par sujet (strate, exposition,
+     résultat).
+2. Choisissez **Analyse › Comparer des groupes › Tables 2×2 stratifiées (Cochran-Mantel-Haenszel)**.
+3. Indiquez la **Disposition des données** et assignez les colonnes strate, exposition, résultat
+   (et effectif pour les effectifs agrégés).
+4. Dans **Options**, activez ou non la **correction de continuité** de 0,5 pour le χ² de
+   Mantel-Haenszel (activée par défaut, comme `mantelhaen.test()` dans R) et la **correction de
+   Tarone** pour le test d'homogénéité de Breslow-Day (activée par défaut).
+
+### Formules
+
+Pour la strate `k ∈ {1, …, K}` d'effectifs `[[a_k, b_k], [c_k, d_k]]`, de totaux de lignes
+`r_{1k}, r_{2k}`, de colonnes `c_{1k}, c_{2k}` et d'effectif `n_k = a_k + b_k + c_k + d_k` :
+
+- **Test de Cochran-Mantel-Haenszel** (Mantel & Haenszel, 1959), `ddl = 1` :
+
+```
+E_k = r_{1k} c_{1k} / n_k        V_k = r_{1k} r_{2k} c_{1k} c_{2k} / (n_k² (n_k − 1))
+
+χ²_CMH = max(0, |Σ a_k − Σ E_k| − δ)² / Σ V_k       (δ = 0,5 avec correction de continuité, 0 sinon)
+```
+
+Lorsque `|Σ a_k − Σ E_k| < 0,5` avec la correction de continuité activée, le numérateur est borné
+à `0` (`χ²_CMH = 0`, `P = 1`), ce qui préserve la monotonie de la statistique (alors que
+`mantelhaen.test()` dans R retire la correction sous 0,5).
+
+- **Rapport des cotes commun de Mantel-Haenszel** et intervalle de confiance de
+  **Robins-Breslow-Greenland (1986)** :
+
+```
+R_k = a_k d_k / n_k       S_k = b_k c_k / n_k       OR_MH = (Σ R_k) / (Σ S_k)
+P_k = (a_k + d_k) / n_k   Q_k = (b_k + c_k) / n_k
+
+Var(ln OR_MH) = Σ(P_k R_k) / (2 (Σ R_k)²)
+              + Σ(P_k S_k + Q_k R_k) / (2 (Σ R_k)(Σ S_k))
+              + Σ(Q_k S_k) / (2 (Σ S_k)²)
+```
+
+- **Test d'homogénéité de Breslow-Day** (Breslow & Day, 1980) avec **correction de Tarone (1985)** :
+  dans chaque strate informative (les quatre marges > 0), l'effectif attendu `ã_k` est l'unique
+  racine compatible avec les marges observées et `OR_MH`, de variance asymptotique
+  `v_k = (1/ã_k + 1/b̃_k + 1/c̃_k + 1/d̃_k)⁻¹`. Sur `K_inf ≥ 2` strates informatives
+  (`ddl = K_inf − 1`) :
+
+```
+χ²_BD  = Σ (a_k − ã_k)² / v_k
+χ²_BDT = χ²_BD − (Σ (a_k − ã_k))² / (Σ v_k)      (correction de Tarone)
+```
+
+Un test de Breslow-Day significatif indique que le rapport des cotes varie d'une strate à l'autre
+(modification d'effet) : présentez alors les rapports des cotes par strate (onglet **Strata** et
+**graphe en forêt**) plutôt qu'une valeur commune unique.
+
+### Exemple travaillé (paradoxe de Simpson)
+
+Ouvrez l'exemple intégré **Multivariable** « Essai clinique multicentrique sur quatre hôpitaux
+(Mantel-Haenszel) » (360 patients répartis sur quatre hôpitaux comparant un nouveau médicament au
+traitement standard ; les hôpitaux de recours plus graves ont inclus davantage de patients sous le
+nouveau traitement).
+
+```
+Table brute (regroupée) : Nouveau traitement 85/185 (45,9 %) vs Standard 86/175 (49,1 %) → OR brut = 0,880
+
+Dans chaque hôpital :
+  Hospital A : 22/25 (88,0 %) vs 48/65 (73,8 %),  OR = 2,60
+  Hospital B : 25/35 (71,4 %) vs 30/60 (50,0 %),  OR = 2,50
+  Hospital C : 24/60 (40,0 %) vs  6/30 (20,0 %),  OR = 2,67
+  Hospital D : 14/65 (21,5 %) vs  2/20 (10,0 %),  OR = 2,47
+
+χ² CMH (avec correction de continuité) = 10,20,  ddl = 1,  P = 0,00141
+OR commun de Mantel-Haenszel           = 2,56   (IC 95 % : 1,46 à 4,50)
+Breslow-Day (correction de Tarone)     = 0,0111, ddl = 3,  P = 0,9997
+```
+
+Regrouper naïvement les quatre centres inverse le sens de l'effet (`OR brut = 0,88`), tandis que
+la stratification par hôpital met en évidence une cote de guérison multipliée par 2,56 dans tous
+les centres, sans hétérogénéité (`P = 0,9997`).
+
+---
+
 ## Références
 
 Ouvrages :
@@ -581,3 +675,10 @@ Articles :
 - Edwards AL. Note on the "correction for continuity" in testing the significance of the
   difference between correlated proportions. *Psychometrika* 1948;13:185-187.
 - Cochran WG. The comparison of percentages in matched samples. *Biometrika* 1950;37:256-266.
+- Mantel N, Haenszel W. Statistical aspects of the analysis of data from retrospective studies of
+  disease. *Journal of the National Cancer Institute* 1959;22:719-748.
+- Breslow NE, Day NE. *Statistical Methods in Cancer Research, Vol. 1: The Analysis of
+  Case-Control Studies*. IARC Scientific Publications No. 32, 1980.
+- Tarone RE. On heterogeneity tests based on efficient scores. *Biometrika* 1985;72:91-95.
+- Robins J, Breslow N, Greenland S. Estimators of the Mantel-Haenszel variance consistent in both
+  sparse data and large-strata limiting models. *Biometrics* 1986;42:311-323.

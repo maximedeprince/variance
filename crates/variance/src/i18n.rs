@@ -2089,6 +2089,32 @@ const ANALYSES_FR: &[(&str, &str)] = &[
         "Khi-deux de McNemar (avec correction de continuité)",
     ),
     ("McNemar chi-square (uncorrected)", "Khi-deux de McNemar (sans correction)"),
+    (
+        "Stratified 2×2 Tables (Cochran-Mantel-Haenszel)",
+        "Tables 2×2 stratifiées (Cochran-Mantel-Haenszel)",
+    ),
+    (
+        "Association across stratified 2×2 tables (center, sex, age group): Cochran-Mantel-Haenszel test, common odds ratio (Robins-Breslow-Greenland CI), and Breslow-Day test of homogeneity.",
+        "Association dans des tables 2×2 stratifiées (centre, sexe, tranche d'âge) : test de Cochran-Mantel-Haenszel, rapport des cotes commun (IC de Robins-Breslow-Greenland) et test d'homogénéité de Breslow-Day.",
+    ),
+    ("Data layout", "Disposition des données"),
+    (
+        "Aggregated cell counts (one row per cell, with a count column)",
+        "Effectifs agrégés (une ligne par case, avec une colonne d'effectifs)",
+    ),
+    (
+        "Individual observations (one row per subject)",
+        "Observations individuelles (une ligne par sujet)",
+    ),
+    ("Stratum variable (center, age group…)", "Variable de strate (centre, tranche d'âge…)"),
+    ("Exposure / group variable (2 levels)", "Variable d'exposition / groupe (2 modalités)"),
+    ("Outcome variable (2 levels)", "Variable de résultat (2 modalités)"),
+    ("Count variable (non-negative integers)", "Colonne d'effectifs (entiers positifs ou nuls)"),
+    (
+        "Continuity correction (Mantel–Haenszel χ²)",
+        "Correction de continuité (χ² de Mantel-Haenszel)",
+    ),
+    ("Tarone's adjustment (Breslow–Day test)", "Correction de Tarone (test de Breslow-Day)"),
     ("Cohen's Kappa (Two Raters)", "Kappa de Cohen (deux évaluateurs)"),
     ("Fleiss' Kappa (Several Raters)", "Kappa de Fleiss (plusieurs évaluateurs)"),
     ("Intraclass Correlation (ICC)", "Corrélation intraclasse (ICC)"),
@@ -4400,6 +4426,10 @@ const TEMPLATES_AND_LABELS_FR: &[(&str, &str)] = &[
     (
         "Symptom relief across four treatments (Cochran's Q)",
         "Soulagement des symptômes sous quatre traitements (Q de Cochran)",
+    ),
+    (
+        "Multicenter clinical trial across four hospitals (Mantel-Haenszel)",
+        "Essai clinique multicentrique sur quatre hôpitaux (Mantel-Haenszel)",
     ),
     (
         "Four radiologists reading the same chest X-rays (Fleiss' kappa)",
