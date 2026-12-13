@@ -525,7 +525,7 @@ pub fn least_squares(x: &Matrix, y: &[f64], weights: Option<&[f64]>) -> StatsRes
 }
 
 /// Householder QR solve of a full-column-rank system; returns (coefficients, (RᵀR)⁻¹).
-fn qr_solve(a: &Matrix, b: &[f64]) -> StatsResult<(Vec<f64>, Matrix)> {
+pub(crate) fn qr_solve(a: &Matrix, b: &[f64]) -> StatsResult<(Vec<f64>, Matrix)> {
     let n = a.rows();
     let p = a.cols();
     let mut r = a.clone();
