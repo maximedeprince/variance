@@ -85,13 +85,19 @@ if k >= 3:
         for j in range(k):
             st = np.full(k, 0.8); st[j] = 0.05
             starts.append(st)
+        def at_minimum(res):
+            # L-BFGS-B can report a failure at the minimum itself, when rounding stops its line
+            # search: the slope decides (zero, except against a bound).
+            g = np.where(((res.x <= 0.005) & (res.jac > 0)) | ((res.x >= 1.0) & (res.jac < 0)), 0.0, res.jac)
+            return bool(res.success) or float(np.max(np.abs(g))) < 1e-5
         best = None
         for st in starts:
             res = optimize.minimize(fa1_obj_grad, st, jac=True, method='L-BFGS-B',
                                     bounds=[(0.005, 1.0)] * k, options={'ftol': 1e-15, 'gtol': 1e-10})
-            if best is None or (res.success and not best.success) or (res.success == best.success and res.fun < best.fun):
-                best = res
-        if best is not None and best.success:
+            ok = at_minimum(res)
+            if best is None or (ok and not best_ok) or (ok == best_ok and res.fun < best.fun):
+                best, best_ok = res, ok
+        if best is not None and best_ok:
             psi = best.x
             inv_s = 1.0 / np.sqrt(psi)
             vals, vecs = np.linalg.eigh(R * np.outer(inv_s, inv_s))

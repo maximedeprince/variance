@@ -132,9 +132,8 @@ for tag in tags:
     results[f'ss.{tag}'] = ss
     results[f'df.{tag}'] = float(df)
     results[f'ms.{tag}'] = ss / df if df > 0 else float('nan')
-    if df_res > 0:
-        results[f'f.{tag}'] = fv
-        results[f'dfd.{tag}'] = float(df_res)
+    results[f'f.{tag}'] = fv
+    results[f'dfd.{tag}'] = float(df_res)
     results[f'p.{tag}'] = float(stats.f.sf(fv, df, df_res)) if (df > 0 and df_res > 0) else float('nan')
     results[f'pct.{tag}'] = 100.0 * ss / ss_tot if ss_tot > 0.0 else float('nan')
 results['ss.resid'] = rss_full

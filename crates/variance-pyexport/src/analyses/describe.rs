@@ -192,6 +192,10 @@ const NORMALITY_PY: &str = r"def ln_rel(x, s):
 def dagostino_k2(y):
     # scipy.stats.normaltest: skewness and kurtosis tests combined (D'Agostino-Pearson).
     res = stats.normaltest(y)
+    if float(stats.skew(y)) == 0.0:
+        # Symmetric values: the statistic of the skewness test is 0, but scipy replaces it.
+        k2 = float(stats.kurtosistest(y).statistic) ** 2
+        return k2, float(stats.chi2.sf(k2, 2))
     return float(res.statistic), float(res.pvalue)
 
 def ad_test(y):
@@ -288,7 +292,7 @@ for name, nm in zip(columns, out_names):
         run_set(x, '', nm)
     if {log} and len(x) and np.all(x > 0):
         run_set(ln_rel(x, x[0]), 'log_', nm)
-    if {lik} and len(x) >= 3 and np.all(x > 0):
+    if {lik} and len(x) >= 3 and np.all(x > 0) and np.any(x != x[0]):
         n = len(x)
         def var_ml(u):
             w = u - u[0]

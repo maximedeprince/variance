@@ -448,10 +448,12 @@ fn hazard_ratios(ctx: &Ctx<'_>, s: &mut PyScript) {
 results['hr_mh'] = math.exp(l)
 results['hr_mh_ci_lo'] = math.exp(l - Z / math.sqrt(V[0, 0]))
 results['hr_mh_ci_hi'] = math.exp(l + Z / math.sqrt(V[0, 0]))
-results['hr_lr'] = (O[0] / E[0]) / (O[1] / E[1])
 se_log_hr = math.sqrt(1 / E[0] + 1 / E[1])
-results['hr_lr_ci_lo'] = math.exp(math.log(results['hr_lr']) - Z * se_log_hr)
-results['hr_lr_ci_hi'] = math.exp(math.log(results['hr_lr']) + Z * se_log_hr)",
+with np.errstate(divide='ignore'):  # a group without events: ratio of 0 or infinite
+    results['hr_lr'] = float((O[0] / E[0]) / (O[1] / E[1]))
+    log_hr = float(np.log(results['hr_lr']))
+results['hr_lr_ci_lo'] = math.exp(log_hr - Z * se_log_hr)
+results['hr_lr_ci_hi'] = math.exp(log_hr + Z * se_log_hr)",
     );
     for (prefix, key, label) in
         [("Mantel-Haenszel:", "hr_mh", "Mantel-Haenszel"), ("Log-rank:", "hr_lr", "Log-rank")]

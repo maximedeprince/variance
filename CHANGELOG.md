@@ -66,6 +66,13 @@ All notable changes to Variance are listed here. The format follows
   show a warning that the fit did not converge.
 - **Check in R…** and **Check in Python…** of multiple regressions no longer report a difference
   when R² is 0 up to rounding.
+- **Check in R…** and **Check in Python…** of three-way ANOVA no longer report a difference on
+  the denominator degrees of freedom when each cell holds a single value.
+- **Check in Python…** no longer reports false differences for the D’Agostino-Pearson test of
+  perfectly symmetric values, McDonald’s omega at the limit of its factor model, and principal
+  components of equal variance. Its scripts no longer stop with an error on survival curves
+  where one group has no event, on Cox models with a possibly infinite coefficient, or when
+  comparing the normal and lognormal distributions on identical values.
 - Start window: a long example name no longer covers **Also draw its graph**, and the descriptions
   of the Multivariable and Nested tables are translated into French.
 

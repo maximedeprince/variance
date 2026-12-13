@@ -54,11 +54,6 @@ if m_sel is not None:
     results['selected'] = float(max(1, m_sel))
 scores = Z @ V
 for j in range(k):
-    if k > 1:
-        others = np.delete(lam, j)
-        gap = float(np.min(np.abs(lam[j] - others))) / max(float(lam[0]), 1e-300)
-        if gap < 1e-6:
-            continue
     for i in range(k):
         results[f'vec.{i + 1}.{j + 1}'] = float(V[i, j])
         results[f'load.{i + 1}.{j + 1}'] = float(V[i, j] * math.sqrt(lam[j]))
@@ -110,11 +105,20 @@ fn check_pca(ctx: &Ctx<'_>, s: &mut PyScript, sel: &str) {
             r.cells.iter().filter(|c| matches!(c, ResultValue::Text(t) if t == "Yes")).count();
         s.check("Selected components", "results['selected']", Some(yes as f64));
     }
+    // Components of equal variance (or of zero variance) can be turned freely among
+    // themselves: their directions are not determined, and not compared.
+    let eigen: Vec<f64> = (0..ncols).filter_map(|k| num(find(sum, "Eigenvalue"), k)).collect();
+    let determined = |k: usize| {
+        let largest = eigen.iter().copied().fold(1e-300, f64::max);
+        eigen.get(k).is_some_and(|a| {
+            eigen.iter().enumerate().all(|(j, b)| j == k || (a - b).abs() >= 1e-6 * largest)
+        })
+    };
     for (tab_name, key) in [("Loadings", "load"), ("Eigenvectors", "vec")] {
         let rows = book.rows(tab_name);
         let nc = book.columns(tab_name).len();
         for (j, r) in rows.iter().filter(|r| r.style == RowStyle::Normal).enumerate() {
-            for k in 0..nc.min(3) {
+            for k in (0..nc.min(3)).filter(|&k| determined(k)) {
                 s.check(
                     format!("{tab_name} ({}, PC{})", r.label, k + 1),
                     format!("results['{key}.{}.{}']", j + 1, k + 1),
@@ -127,14 +131,14 @@ fn check_pca(ctx: &Ctx<'_>, s: &mut PyScript, sel: &str) {
         let nr = o.table.n_rows;
         let step = (nr / 10).max(1);
         for r in (0..nr).step_by(step) {
-            if let Some(v1) = o.table.x_value(r) {
+            if let Some(v1) = o.table.x_value(r).filter(|_| determined(0)) {
                 s.check(
                     format!("Score PC1 (row {})", r + 1),
                     format!("results['score1.{}']", r + 1),
                     Some(v1),
                 );
             }
-            if let Some(v2) = o.table.value(0, 0, r) {
+            if let Some(v2) = o.table.value(0, 0, r).filter(|_| determined(1)) {
                 s.check(
                     format!("Score PC2 (row {})", r + 1),
                     format!("results['score2.{}']", r + 1),

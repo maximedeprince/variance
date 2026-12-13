@@ -112,7 +112,7 @@ for (tag in names(tags)) {{
   fv <- (ss / df) / ms_res
   results[[paste0("ss.", tag)]] <- ss; results[[paste0("df.", tag)]] <- df
   results[[paste0("ms.", tag)]] <- ss / df
-  if (df_res > 0) {{ results[[paste0("f.", tag)]] <- fv; results[[paste0("dfd.", tag)]] <- df_res }}
+  results[[paste0("f.", tag)]] <- fv; results[[paste0("dfd.", tag)]] <- df_res
   results[[paste0("p.", tag)]] <- if (df_res > 0) pf(fv, df, df_res, lower.tail = FALSE) else NaN
   results[[paste0("pct.", tag)]] <- 100 * ss / ss_tot
 }}

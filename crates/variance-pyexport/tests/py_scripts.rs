@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use variance_core::Project;
 use variance_pyexport::{Export, Lang, Options, Request, export};
-use variance_validate::case::{Case, TableSpec};
+use variance_validate::case::{Case, TableSpec, read_jsonl};
 use variance_validate::{generator, rbridge, runner, tables};
 
 /// Data shapes left out: constant data have no variance, Variance refuses most of them.
@@ -419,6 +419,14 @@ fn verification_cases(suite: &str, seed: u64, count: usize) -> Vec<Case> {
             certified: BTreeMap::new(),
         });
     }
+    // Cases that once made a script stop or report a false difference, one per line: no residual
+    // degree of freedom (anova3), perfectly symmetric or identical values (normality), factor
+    // model at its limit (cronbach), components of zero variance (pca), a curve without event
+    // (survival), infinite coefficients (cox).
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let fixed: Vec<Case> =
+        read_jsonl(&fixtures.join("regression-cases.jsonl")).expect("valid regression cases");
+    cases.extend(fixed.into_iter().filter(|c| suite.split(',').any(|a| a == c.analysis)));
     cases
 }
 
