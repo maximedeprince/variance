@@ -321,6 +321,29 @@ fn survival_and_contingency() {
     let rr =
         ct.tab("Effect size").unwrap().find("Relative risk").unwrap().cells[0].as_f64().unwrap();
     assert!((rr - 2.0).abs() < 1e-12);
+    // R×C Fisher's exact test: exact enumeration for small tables, Monte Carlo for huge ones.
+    let mut rc = DataTable::new(TableKind::Contingency, YFormat::Replicates, 1, 3, 2);
+    set(&mut rc, 0, 0, &[1.0, 7.0]);
+    set(&mut rc, 1, 0, &[5.0, 4.0]);
+    set(&mut rc, 2, 0, &[3.0, 2.0]);
+    let fp = ParamSet::new().with("test", ParamValue::Text("fisher".into()));
+    let rc_book = run_id("contingency", &rc, fp.clone());
+    assert!((value(&rc_book, 0, "P value", 0) - 0.158_176_189_135_939).abs() < 1e-11);
+    assert!(rc_book.tabs[0].find("Calculation").is_some());
+    assert!(rc_book.tabs[0].find("Simulated tables").is_none());
+    let rc_methods = crate::methods_paragraph("contingency", &fp, Some(&rc_book), "0.4.0");
+    assert!(rc_methods.contains("Freeman"), "{rc_methods}");
+    // Large 3×4 table triggers Patefield Monte Carlo fallback with clear warning and seed.
+    let mut big = DataTable::new(TableKind::Contingency, YFormat::Replicates, 1, 4, 3);
+    set(&mut big, 0, 0, &[40.0, 35.0, 30.0]);
+    set(&mut big, 1, 0, &[35.0, 40.0, 30.0]);
+    set(&mut big, 2, 0, &[30.0, 30.0, 45.0]);
+    set(&mut big, 3, 0, &[25.0, 32.0, 38.0]);
+    let big_book = run_id("contingency", &big, fp.clone());
+    assert!(big_book.tabs[0].find("Simulated tables").is_some());
+    assert!(big_book.warnings.iter().any(|w| w.contains("Monte Carlo")));
+    let big_methods = crate::methods_paragraph("contingency", &fp, Some(&big_book), "0.4.0");
+    assert!(big_methods.contains("Patefield"), "{big_methods}");
 }
 
 #[test]

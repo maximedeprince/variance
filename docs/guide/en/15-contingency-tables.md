@@ -13,9 +13,9 @@ Start window; the values quoted were recomputed with Variance's code.
 
 This analysis tests the association between the rows and the columns of a **Contingency** table
 (does the proportion of events differ between groups?) and, for a 2×2 table, measures the size
-of this association. It offers Fisher's exact test (2×2), Pearson's chi-square test (any table
-size), its variant with Yates' continuity correction (2×2) and the Cochran-Armitage chi-square
-test for trend (ordered groups).
+of this association. It offers Fisher's exact test (2×2 and general r × c tables), Pearson's
+chi-square test (any table size), its variant with Yates' continuity correction (2×2) and the
+Cochran-Armitage chi-square test for trend (ordered groups).
 
 ### When to use it
 
@@ -25,8 +25,10 @@ test for trend (ordered groups).
 - **2×2 table**: Fisher's exact test is Variance's default choice; it remains valid with
   small counts. The chi-square test is an approximation that is suitable when the expected
   counts are large enough.
-- **Larger table** (r × c): chi-square test (Variance computes Fisher's exact test only for
-  2×2 tables).
+- **Larger table** (r × c): chi-square test by default when expected counts are large enough, or
+  Fisher's exact test (Freeman-Halton extension) when expected counts are small. For very large
+  tables where exact enumeration exceeds the work limit, Variance automatically switches to
+  fixed-seed Monte Carlo simulation (Patefield's algorithm) and announces it clearly.
 - **Ordered groups** (increasing doses, age classes) and a binary outcome: the test for trend,
   more powerful than the overall chi-square when the proportion changes steadily.
 - Not suitable for **paired proportions** (same subject before and after, matched pairs):
@@ -67,10 +69,11 @@ test for trend (ordered groups).
 3. **Analysis › Compare Groups › Contingency Table Tests**.
 4. "Main calculations" tab:
    - "Test": "Fisher's exact test for 2×2, chi-square otherwise" (default), "Fisher's exact
-     test (2×2)", "Chi-square with Yates' continuity correction", "Chi-square" or "Chi-square
+     test", "Chi-square with Yates' continuity correction", "Chi-square" or "Chi-square
      test for trend";
    - "P value": "Two-tailed" (default), "One-tailed" or "One-tailed (other direction)"; this
-     option only concerns Fisher's exact test;
+     option only concerns Fisher's exact test on 2×2 tables (r × c Fisher's test is always
+     two-sided);
    - "Effect size (2×2)": "Relative risk, difference between proportions, NNT" (default),
      "Odds ratio" or "Diagnostic measures (sensitivity, specificity, predictive values)".
 5. "Options" tab: "Method for proportions" ("Wilson score (recommended)", "Clopper-Pearson
@@ -79,10 +82,12 @@ test for trend (ordered groups).
 6. "Data sets" tab: the columns (outcomes) analyzed. **OK**.
 
 Rules applied: with the default choice, a 2×2 table gets Fisher's test and a larger table the
-uncorrected chi-square; "Fisher's exact test (2×2)" on a larger table also gives the
-uncorrected chi-square; Yates' correction is applied only to 2×2 tables (on a larger table, the
-title "Chi-square with Yates' correction" is shown but the chi-square is not corrected); the
-test for trend requires at least three rows and exactly two columns.
+uncorrected chi-square; choosing "Fisher's exact test" explicitly runs Fisher's exact test on
+any table size (exact Freeman-Halton enumeration up to 250,000 search nodes, then fixed-seed
+Patefield Monte Carlo simulation with 20,000 tables); Yates' correction is applied only to 2×2
+tables (on a larger table, the title "Chi-square with Yates' correction" is shown but the
+chi-square is not corrected); the test for trend requires at least three rows and exactly two
+columns.
 
 ### How it is calculated
 
@@ -134,6 +139,22 @@ probabilities of all tables as likely as or less likely than the observed table 
 small probabilities", the relative tolerance of 10⁻⁷ avoiding excluding a table of equal
 probability through a rounding error); it is not twice the one-tailed P value, and programs that
 double the one-tailed P value give a different result.
+
+**Fisher's exact test (r × c table, Freeman-Halton).** Rows and columns whose total is zero are
+removed first (if fewer than two rows or two columns remain, P = 1). Under independence with
+fixed row totals R_i and column totals C_j, the probability of a table O is:
+
+```
+Prob(O) = ( ∏_i R_i! · ∏_j C_j! ) / ( N! · ∏_i ∏_j O_ij! )
+P       = Σ Prob(T) over all tables T with the same margins such that Prob(T) ≤ Prob(O) × (1 + 10⁻⁷)
+```
+
+Variance enumerates all valid tables with exact row-level probability pruning up to a budget of
+250,000 search nodes (matching R's `fisher.test()`). When a table exceeds this budget, Variance
+estimates P with 20,000 tables drawn at random with the same margins using Patefield's (1981)
+algorithm and a fixed seed (`20260400`), reporting `P = (1 + hits) / (B + 1)` together with the
+simulation count, the seed and a warning. For example, on the 2×3 table `[[1, 5, 3], [7, 4, 2]]`
+(several expected counts below 5), exact enumeration gives **P = 0.1582**.
 
 **Chi-square test for trend (Cochran-Armitage).** Rows receive the scores s_i = 1, 2, …, r in
 table order; x_i is the count in column 1 (events) of row i and n_i the row total:
@@ -207,7 +228,8 @@ small samples and proportions close to 0 or 1.
 
 - "Input table";
 - Fisher's test: "P value", "Significance code", "Sides of the test" ("Two-sided" or
-  "One-sided") and "Statistically significant (P < α)?";
+  "One-sided"), "Calculation" ("Exact" or "Monte Carlo", for tables larger than 2×2; plus
+  "Simulated tables" and "Random seed" when Monte Carlo is used) and "Significant at α = …";
 - chi-square: "Chi-square", "df", "P value", "Significance code" and "Statistically significant
   (P < α)?";
 - trend: "Chi-square", "df" (1), "P value", "Significance code" and "Is there a significant

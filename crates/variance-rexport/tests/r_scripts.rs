@@ -225,7 +225,13 @@ fn verify_prepared(
             "-Inf" => Num::NegInf,
             t => t.parse::<f64>().map_or(Num::NaN, Num::of),
         };
-        let (rel, abs) = cross_tolerance(&p.case, key);
+        let (rel, mut abs) = cross_tolerance(&p.case, key);
+        if p.case.analysis == "contingency"
+            && key == "p"
+            && variance.values.contains_key("__mc_sims")
+        {
+            abs = abs.max(0.03);
+        }
         let unit = compare::floor_unit(&p.case, key, variance.units.get(key).map(String::as_str));
         let floor = compare::floor(unit, &scales).max(abs);
         let shown = variance.shown.get(key).copied();

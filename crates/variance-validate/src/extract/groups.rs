@@ -747,6 +747,9 @@ pub fn contingency(ex: &mut Ex<'_>) -> ExResult<()> {
     let tab = ex.tab("Contingency results")?;
     let rows = &tab.rows[..];
     ex.put_row("p", find(rows, "P value"), 0, Unit::None)?;
+    if let Some(sim) = find(rows, "Simulated tables") {
+        ex.put_cell("__mc_sims", sim.cells.first(), Unit::None);
+    }
     if let Some(r) = find(rows, "Chi-square") {
         ex.put_cell("chi2", r.cells.first(), Unit::None);
         if let Some(d) = find(rows, "df") {

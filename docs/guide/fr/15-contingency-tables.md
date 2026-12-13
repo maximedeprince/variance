@@ -15,9 +15,10 @@ valeurs indiquées ont été recalculées avec le code de Variance.
 
 Cette analyse teste l'association entre les lignes et les colonnes d'une table **Contingency**
 (la proportion d'événements diffère-t-elle entre les groupes ?) et, pour une table 2×2, mesure
-la taille de cette association. Elle propose le test exact de Fisher (2×2), le test du khi-deux
-de Pearson (toute taille de table), sa variante avec correction de continuité de Yates (2×2) et
-le test du khi-deux de tendance de Cochran-Armitage (groupes ordonnés).
+la taille de cette association. Elle propose le test exact de Fisher (tables 2×2 et tables r × c
+quelconques), le test du khi-deux de Pearson (toute taille de table), sa variante avec correction
+de continuité de Yates (2×2) et le test du khi-deux de tendance de Cochran-Armitage (groupes
+ordonnés).
 
 ### Quand l'utiliser
 
@@ -27,8 +28,11 @@ le test du khi-deux de tendance de Cochran-Armitage (groupes ordonnés).
 - **Table 2×2** : le test exact de Fisher est le choix par défaut de Variance ; il reste
   valable avec de petits effectifs. Le khi-deux est une approximation qui convient quand les
   effectifs attendus sont assez grands.
-- **Table plus grande** (r × c) : test du khi-deux (Variance ne calcule le test exact de
-  Fisher que pour les tables 2×2).
+- **Table plus grande** (r × c) : test du khi-deux par défaut quand les effectifs attendus sont
+  assez grands, ou test exact de Fisher (extension de Freeman-Halton) quand des effectifs
+  attendus sont faibles. Si le nombre de tables dépasse la limite d'énumération exacte, Variance
+  passe automatiquement à une simulation de Monte-Carlo à graine fixe (algorithme de Patefield)
+  et l'annonce clairement.
 - **Groupes ordonnés** (doses croissantes, classes d'âge) et issue binaire : le test de
   tendance, plus puissant que le khi-deux global quand la proportion évolue régulièrement.
 - Ne convient pas aux **proportions appariées** (même sujet avant et après, paires
@@ -71,10 +75,11 @@ le test du khi-deux de tendance de Cochran-Armitage (groupes ordonnés).
 3. **Analyse › Comparer des groupes › Tests sur une table de contingence**.
 4. Onglet « Main calculations » :
    - « Test » : « Fisher's exact test for 2×2, chi-square otherwise » (par défaut), « Fisher's
-     exact test (2×2) », « Chi-square with Yates' continuity correction », « Chi-square » ou
+     exact test », « Chi-square with Yates' continuity correction », « Chi-square » ou
      « Chi-square test for trend » ;
    - « P value » : « Two-tailed » (par défaut), « One-tailed » ou « One-tailed (other
-     direction) » ; cette option ne concerne que le test exact de Fisher ;
+     direction) » ; cette option ne concerne que le test exact de Fisher sur les tables 2×2 (le
+     test de Fisher r × c est toujours bilatéral) ;
    - « Effect size (2×2) » : « Relative risk, difference between proportions, NNT » (par
      défaut), « Odds ratio » ou « Diagnostic measures (sensitivity, specificity, predictive values) ».
 5. Onglet « Options » : « Method for proportions » (« Wilson score (recommended) »,
@@ -83,11 +88,12 @@ le test du khi-deux de tendance de Cochran-Armitage (groupes ordonnés).
 6. Onglet « Data sets » : les colonnes (issues) analysées. **OK**.
 
 Règles appliquées : avec le choix par défaut, une table 2×2 reçoit le test de Fisher et une
-table plus grande le khi-deux sans correction ; « Fisher's exact test (2×2) » sur une table
-plus grande donne aussi le khi-deux sans correction ; la correction de Yates n'est appliquée
-qu'aux tables 2×2 (sur une table plus grande, le titre « Chi-square with Yates' correction »
-est affiché mais le khi-deux n'est pas corrigé) ; le test de tendance exige au moins trois
-lignes et exactement deux colonnes.
+table plus grande le khi-deux sans correction ; choisir « Fisher's exact test » lance le test
+exact de Fisher quelle que soit la taille de la table (énumération exacte de Freeman-Halton
+jusqu'à 250 000 nœuds de recherche, puis simulation de Monte-Carlo de Patefield sur 20 000
+tables à graine fixe) ; la correction de Yates n'est appliquée qu'aux tables 2×2 (sur une table
+plus grande, le titre « Chi-square with Yates' correction » est affiché mais le khi-deux n'est
+pas corrigé) ; le test de tendance exige au moins trois lignes et exactement deux colonnes.
 
 ### Calculs
 
@@ -139,6 +145,23 @@ toutes les tables aussi probables ou moins probables que la table observée (mé
 « petites probabilités », la tolérance relative de 10⁻⁷ évitant d'exclure une table d'égale
 probabilité par une erreur d'arrondi) ; ce n'est pas le double du P unilatéral, et certains
 logiciels qui doublent le P unilatéral donnent un résultat différent.
+
+**Test exact de Fisher (table r × c, Freeman-Halton).** Les lignes et colonnes de total nul
+sont retirées d'abord (s'il reste moins de deux lignes ou deux colonnes, P = 1). Sous
+l'indépendance à marges fixées R_i et C_j, la probabilité d'une table O vaut :
+
+```
+Prob(O) = ( ∏_i R_i! · ∏_j C_j! ) / ( N! · ∏_i ∏_j O_ij! )
+P       = Σ Prob(T) sur toutes les tables T de mêmes marges telles que Prob(T) ≤ Prob(O) × (1 + 10⁻⁷)
+```
+
+Variance énumère toutes les tables possibles avec élagage exact par ligne jusqu'à un budget de
+250 000 nœuds de recherche (ce qui reproduit `fisher.test()` de R). Lorsque la table dépasse ce
+budget, Variance estime P sur 20 000 tables tirées au sort à marges fixées par l'algorithme de
+Patefield (1981) avec une graine fixe (`20260400`), en renvoyant `P = (1 + hits) / (B + 1)`
+accompagné du nombre de simulations, de la graine et d'un avertissement. Par exemple, sur la
+table 2×3 `[[1, 5, 3], [7, 4, 2]]` (plusieurs effectifs attendus sous 5), l'énumération exacte
+donne **P = 0,1582**.
 
 **Test du khi-deux de tendance (Cochran-Armitage).** Les lignes reçoivent les scores
 s_i = 1, 2, …, r dans l'ordre de la table ; x_i est l'effectif de la colonne 1 (événements)
@@ -213,7 +236,9 @@ Onglet « Contingency results » :
 
 - « Input table » ;
 - test de Fisher : « P value », « Significance code », « Sides of the test » (« Two-sided » ou
-  « One-sided ») et « Statistically significant (P < α)? » ;
+  « One-sided »), « Calculation » (« Exact » ou « Monte Carlo » pour les tables plus grandes
+  que 2×2 ; plus « Simulated tables » et « Random seed » en cas de Monte-Carlo) et
+  « Significant at α = … » ;
 - khi-deux : « Chi-square », « df », « P value », « Significance code » et « Statistically
   significant (P < α)? » ;
 - tendance : « Chi-square », « df » (1), « P value », « Significance code » et « Is there a

@@ -78,8 +78,8 @@ pub(crate) fn export_contingency(ctx: &Ctx<'_>) -> Result<Export, PyExportError>
     let data = counts_csv(ctx, &rows, &cols, &counts);
     let is_2x2 = counts.len() == 2 && counts[0].len() == 2;
     let test = match ctx.s("test", "auto") {
-        "auto" | "fisher" if is_2x2 => "fisher",
-        "auto" | "fisher" => "chi",
+        "auto" if is_2x2 => "fisher",
+        "auto" => "chi",
         other => other,
     };
     let (fr, en) = match test {
@@ -106,7 +106,8 @@ pub(crate) fn export_contingency(ctx: &Ctx<'_>) -> Result<Export, PyExportError>
     s.code(READ_COUNTS);
     let main = ctx.book().rows("Contingency results");
     match test {
-        "fisher" => fisher(ctx, &mut s, main),
+        "fisher" if is_2x2 => fisher(ctx, &mut s, main),
+        "fisher" => fisher_rc(&mut s, main),
         "trend" => trend(&mut s, main),
         _ => chi_square(ctx, &mut s, main, test == "chi_yates"),
     }
@@ -148,6 +149,100 @@ print(stats.fisher_exact([[a, b], [c, d]], alternative=ALTERNATIVE))",
         pystr(ctx.alt())
     ));
     s.check("P value", "results['p']", num(find(main, "P value"), 0));
+}
+
+/// Emits Fisher's exact test for a general R×C table (exact Freeman-Halton enumeration when
+/// Variance computed the exact P value, or `SciPy`'s `MonteCarloMethod` when Variance fell back
+/// to fixed-seed Monte Carlo simulation).
+fn fisher_rc(s: &mut PyScript, main: &[ResultRow]) {
+    let is_mc = find(main, "Simulated tables").is_some();
+    s.section("Test exact de Fisher (R×C)", "Fisher's exact test (R×C)");
+    if is_mc {
+        s.note(
+            "Table trop grande pour une énumération exacte : Variance estime la P bilatérale par \
+             simulation de Monte-Carlo (algorithme de Patefield, 20 000 tables, graine fixe). \
+             scipy.stats.fisher_exact() avec MonteCarloMethod utilise son propre tirage (50 000 \
+             tables), les deux valeurs concordent à l'erreur d'échantillonnage près.",
+            "Table too large for exact enumeration: Variance estimates the two-sided P value by \
+             Monte Carlo simulation (Patefield's algorithm, 20,000 tables, fixed seed). \
+             scipy.stats.fisher_exact() with MonteCarloMethod uses its own random draws (50,000 \
+             tables), so the two values agree within Monte Carlo sampling error.",
+        );
+        s.code(
+            r"used = counts[counts.sum(axis=1) > 0][:, counts.sum(axis=0) > 0].astype(int)
+test = stats.fisher_exact(used, method=stats.MonteCarloMethod(n_resamples=50000, rng=20260400))
+print(test)
+results['p'] = float(test.pvalue)",
+        );
+        s.check_tol("P value", "results['p']", num(find(main, "P value"), 0), 0.0, 0.03);
+    } else {
+        s.note(
+            "Test exact de Fisher-Freeman-Halton sur une table R×C (toujours bilatéral) : somme \
+             des probabilités des tables à marges fixées au plus aussi probables que la table \
+             observée, à une tolérance relative de 1e-7 près comme R.",
+            "Exact Fisher-Freeman-Halton test on an R×C table (always two-sided): sum of the \
+             probabilities of all tables with the same margins at most as likely as the observed \
+             one, within a relative tolerance of 1e-7 as R.",
+        );
+        s.code(
+            r#"used = counts[counts.sum(axis=1) > 0][:, counts.sum(axis=0) > 0].astype(int)
+if used.shape[0] < 2 or used.shape[1] < 2:
+    results['p'] = 1.0
+else:
+    if used.shape[0] > used.shape[1]:
+        used = used.T
+    row_tot = np.sort(used.sum(axis=1)).tolist()
+    col_tot = np.sort(used.sum(axis=0)).tolist()
+    n_tot = int(sum(row_tot))
+    lf = [0.0] * (n_tot + 1)
+    for k in range(1, n_tot + 1):
+        lf[k] = lf[k - 1] + math.log(k)
+    log_const = sum(lf[v] for v in row_tot) + sum(lf[v] for v in col_tot) - lf[n_tot]
+    threshold = log_const - sum(lf[int(v)] for v in used.ravel()) + math.log(1.0 + 1e-7)
+    r, c = len(row_tot), len(col_tot)
+    row_suf = [0] * (r + 1)
+    row_lf_suf = [0.0] * (r + 1)
+    row_xlnx_suf = [0.0] * (r + 1)
+    xlnx = lambda v: 0.0 if v <= 1 else v * math.log(v)
+    for idx in range(r - 1, -1, -1):
+        rv = row_tot[idx]
+        row_suf[idx] = row_suf[idx + 1] + rv
+        row_lf_suf[idx] = row_lf_suf[idx + 1] + lf[rv]
+        row_xlnx_suf[idx] = row_xlnx_suf[idx + 1] + xlnx(rv)
+    rem_c = list(col_tot)
+    p_sum = [0.0]
+    def visit(i, j, rem_r, lf_acc):
+        if i == r - 1:
+            lp = log_const - (lf_acc + sum(lf[v] for v in rem_c))
+            if lp <= threshold:
+                p_sum[0] += math.exp(lp)
+            return
+        if j == 0 and i > 0:
+            rem_tot = row_suf[i]
+            lf_lb = row_xlnx_suf[i] + sum(xlnx(v) for v in rem_c) - xlnx(rem_tot) - rem_tot
+            if log_const - (lf_acc + lf_lb) <= threshold:
+                block_lp = log_const - lf_acc - row_lf_suf[i] - sum(lf[v] for v in rem_c) + lf[rem_tot]
+                p_sum[0] += math.exp(block_lp)
+                return
+        if j == c - 1:
+            if rem_r <= rem_c[j]:
+                rem_c[j] -= rem_r
+                visit(i + 1, 0, row_tot[i + 1], lf_acc + lf[rem_r])
+                rem_c[j] += rem_r
+            return
+        other_cols = sum(rem_c[j + 1:])
+        lo = max(0, rem_r - other_cols, rem_c[j] - row_suf[i + 1])
+        hi = min(rem_r, rem_c[j])
+        for x in range(lo, hi + 1):
+            rem_c[j] -= x
+            visit(i, j + 1, rem_r - x, lf_acc + lf[x])
+            rem_c[j] += x
+    visit(0, 0, row_tot[0], 0.0)
+    results['p'] = min(1.0, p_sum[0])
+print(f"Exact R x C Fisher P = {results['p']:.12g}")"#,
+        );
+        s.check("P value", "results['p']", num(find(main, "P value"), 0));
+    }
 }
 
 /// Emits the chi-square test for trend.

@@ -1548,10 +1548,34 @@ ref_contingency <- function(case) {
   is22 <- nrow(m) == 2 && ncol(m) == 2
   test <- p$test %||% "auto"
   if (test == "auto") test <- if (is22) "fisher" else "chi"
-  if (test == "fisher" && !is22) test <- "chi"
   v <- list()
   if (test == "fisher") {
-    v$p <- fisher.test(m, alternative = alt)$p.value
+    if (is22) {
+      v$p <- fisher.test(m, alternative = alt)$p.value
+    } else {
+      if (sum(m) <= 0) stop("table is empty")
+      keep_r <- rowSums(m) > 0; keep_c <- colSums(m) > 0
+      if (sum(keep_r) < 2 || sum(keep_c) < 2) {
+        v$p <- 1.0
+      } else {
+        sub <- m[keep_r, keep_c, drop = FALSE]
+        if (nrow(sub) == 2 && ncol(sub) == 2) {
+          v$p <- fisher.test(sub, alternative = "two.sided")$p.value
+        } else {
+          exact_p <- if (sum(sub) <= 150 && length(sub) <= 12) {
+            tryCatch(fisher.test(sub, workspace = 2e6)$p.value, error = function(e) NULL)
+          } else NULL
+          if (!is.null(exact_p)) {
+            v$p <- exact_p
+          } else {
+            set.seed(20260400)
+            pv <- fisher.test(sub, simulate.p.value = TRUE, B = 50000)$p.value
+            v$p <- pv
+            v[["__abs_tol.p"]] <- 6 * sqrt(max(pv * (1 - pv), 0) / 50000) + 6 / 50001
+          }
+        }
+      }
+    }
   } else if (test == "trend") {
     # As documented: at least three ordered rows and exactly two columns.
     if (nrow(m) < 3 || ncol(m) != 2) stop("trend test needs at least 3 ordered rows and 2 columns")

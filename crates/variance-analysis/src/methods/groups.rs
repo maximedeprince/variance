@@ -536,7 +536,6 @@ impl Writer<'_> {
     // ------------------------------------------------------------------ proportions
     /// Contingency table: Fisher's exact test, chi-square tests, effect sizes.
     pub(super) fn contingency(&self) -> Vec<String> {
-        // The test that ran: Fisher's test only applies to a 2 × 2 table.
         let ran = if self.result_has("Fisher's exact test") {
             "fisher"
         } else if self.result_has("Chi-square with Yates") {
@@ -548,9 +547,20 @@ impl Writer<'_> {
         } else {
             self.str("test")
         };
+        let is_rc_fisher = ran == "fisher" && self.result_has("Calculation");
+        let is_mc_fisher = is_rc_fisher && self.result_has("Simulated tables");
         let association = "The association between the rows and the columns was tested with";
         let mut s = vec![match ran {
-            "fisher" => format!("{association} Fisher's exact test (2 × 2 table)."),
+            "fisher" if is_mc_fisher => format!(
+                "{association} Fisher's exact test for R × C tables; because exact enumeration \
+                 exceeded the work limit, the P value was estimated by Monte Carlo simulation \
+                 (Patefield's algorithm, 20,000 tables, fixed seed)."
+            ),
+            "fisher" if is_rc_fisher => format!(
+                "{association} Fisher's exact test for R × C tables (Freeman–Halton exact \
+                 enumeration)."
+            ),
+            "fisher" => format!("{association} Fisher's exact test."),
             "chi_yates" => {
                 format!("{association} the chi-square test with Yates' continuity correction.")
             }
@@ -565,7 +575,7 @@ impl Writer<'_> {
         }];
         if matches!(ran, "fisher" | "auto") {
             s.push(
-                if self.str("tail") == "two" {
+                if is_rc_fisher || self.str("tail") == "two" {
                     "Fisher's test was two-sided."
                 } else {
                     "Fisher's test was one-sided."

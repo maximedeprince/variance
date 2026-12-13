@@ -2908,7 +2908,7 @@ const ANALYSES_FR: &[(&str, &str)] = &[
         "Fisher's exact test for 2×2, chi-square otherwise",
         "Test exact de Fisher pour 2×2, khi-deux sinon",
     ),
-    ("Fisher's exact test (2×2)", "Test exact de Fisher (2×2)"),
+    ("Fisher's exact test", "Test exact de Fisher"),
     (
         "Chi-square with Yates' continuity correction",
         "Khi-deux avec correction de continuité de Yates",

@@ -65,6 +65,11 @@ All notable changes to Variance are listed here. The format follows
   flagging or automatic reversal of reverse-scored items, item-diagnostics bar graph, **Copy
   Methods**, **Narrative results**, **Check in R…**, **Check in Python…**, 400 frozen R golden
   cases and a built-in eight-item fatigue questionnaire sample.
+- **Fisher's exact test on general R×C contingency tables** (Freeman–Halton extension): exact
+  enumeration up to 250,000 search nodes (matching R's `fisher.test()`), automatically switching
+  to fixed-seed Patefield Monte Carlo simulation (20,000 tables, announced clearly with simulation
+  count, seed and warning) on very large tables, with **Copy Methods**, **Narrative results**,
+  **Check in R…**, **Check in Python…** and differential R validation.
 - **Negative binomial regression** for overdispersed counts, a new type of **Multiple Linear
   Regression**: rate ratios, dispersion θ with its standard error, likelihood ratio test of
   overdispersion against Poisson, comparison of nested models, **Copy Methods**, **Check in R…**

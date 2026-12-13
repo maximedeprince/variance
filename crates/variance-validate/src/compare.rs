@@ -554,6 +554,20 @@ fn check_key(
         Some(Num::Value(v)) if v.is_finite() => fl.max(v.abs()),
         _ => fl,
     };
+    let fl = if case.analysis == "contingency"
+        && key == "p"
+        && let Some(Num::Value(b)) = variance.values.get("__mc_sims")
+        && *b > 0.0
+    {
+        let p_ref = match r {
+            Num::Value(v) if v.is_finite() => v.clamp(0.0, 1.0),
+            _ => 0.5,
+        };
+        let mc_tol = 6.0 * (p_ref * (1.0 - p_ref) / *b).sqrt() + 6.0 / (*b + 1.0);
+        fl + mc_tol
+    } else {
+        fl
+    };
     check_value(key, g, r, rel, fl, variance.shown.get(key).copied())
 }
 
@@ -592,7 +606,7 @@ pub fn check_case(case: &Case, variance: &Outcome, reference: &Outcome, oracle: 
         .values
         .keys()
         .chain(variance.above.keys())
-        .filter(|k| !reference.values.contains_key(*k))
+        .filter(|k| !k.starts_with("__") && !reference.values.contains_key(*k))
         .cloned()
         .collect();
     cc.compared = checks.len();

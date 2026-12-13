@@ -127,7 +127,7 @@ sphericity?"); "Multiple Comparisons" tab (which comparisons and which test).
 | One proportion compared with a theoretical value (two categories) | **Observed vs. Expected Frequencies**, "Binomial test (two categories)" (exact binomial test); CI: **Tools › Calculators…** › "CI of a proportion" |
 | Distribution in k categories compared with an expected distribution | **Observed vs. Expected Frequencies**, "Chi-square goodness of fit" |
 | Two groups, binary outcome (2 × 2 table) | **Contingency Table Tests**: Fisher's exact test (automatic choice for a 2 × 2), relative risk, odds ratio, NNT |
-| More than two groups or outcomes (r × c table) | **Contingency Table Tests**, "Chi-square" |
+| More than two groups or outcomes (r × c table) | **Contingency Table Tests**, "Chi-square" or "Fisher's exact test" (Freeman–Halton exact / fixed-seed Monte Carlo when expected counts are small) |
 | Ordered groups (increasing doses) and binary outcome | "Chi-square test for trend" (Cochran-Armitage) |
 | Diagnostic test against a reference | 2 × 2 table, "Diagnostic measures (sensitivity, specificity, predictive values)" |
 | Binary outcome explained by one or more variables | **Simple Logistic Regression**, **Multiple Logistic Regression** |
@@ -135,7 +135,8 @@ sphericity?"); "Multiple Comparisons" tab (which comparisons and which test).
 | Paired proportions (same subjects twice) | **Compare Groups › McNemar's Test (Paired Proportions)** (Contingency table of the pairs) |
 
 The chi-square test is an approximation: Variance shows a warning when an expected count is
-below 5; for a 2 × 2 table, Fisher's exact test has no such limit. Contingency tables hold
+below 5; Fisher's exact test has no such limit (exact for 2 × 2 and small r × c tables, fixed-seed
+Monte Carlo for very large r × c tables). Contingency tables hold
 **counts** (integers), never percentages or means.
 
 Example 1 (sample **Contingency** table "Treatment and outcome (2×2)"): 15 diseased out of

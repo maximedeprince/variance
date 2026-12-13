@@ -5,7 +5,8 @@
 use crate::dist::{chi2_sf, hypergeom_pmf};
 use crate::error::{StatsResult, invalid, not_enough};
 use crate::proportion::{ProportionCi, proportion_ci};
-use crate::special::norm_quantile;
+use crate::random::Rng;
+use crate::special::{ln_gamma, norm_quantile};
 use crate::{Interval, Tail};
 use serde::{Deserialize, Serialize};
 
@@ -81,6 +82,395 @@ pub fn fisher_exact(a: u64, b: u64, c: u64, d: u64, tail: Tail) -> f64 {
         Tail::Less => probs.iter().filter(|(k, _)| *k <= a).map(|(_, p)| p).sum(),
     };
     f64::min(p, 1.0)
+}
+
+/// Default enumeration budget (DFS nodes) for exact R×C Fisher's test before switching to
+/// fixed-seed Monte Carlo simulation.
+pub const FISHER_RC_WORK_LIMIT: usize = 250_000;
+
+/// Default number of Patefield Monte Carlo tables drawn when exact R×C enumeration exceeds
+/// `FISHER_RC_WORK_LIMIT`.
+pub const FISHER_RC_MC_REPLICATES: usize = 20_000;
+
+/// Default fixed PRNG seed used for Monte Carlo fallback in `fisher_exact_rc`.
+pub const FISHER_RC_MC_SEED: u64 = 2026_0400;
+
+/// Result of Fisher's exact test on a general R×C contingency table.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FisherRc {
+    /// Two-sided P value (sum of probabilities of tables at most as likely as the observed one).
+    pub p: f64,
+    /// `true` when computed by exact enumeration, `false` when estimated by Monte Carlo sampling.
+    pub exact: bool,
+    /// Number of simulated tables (`0` when `exact` is `true`).
+    pub simulations: usize,
+    /// Fixed seed used for simulation (`0` when `exact` is `true`).
+    pub seed: u64,
+}
+
+/// Cached log-factorials `ln(k!)` up to a modest bound, falling back to `ln_gamma` beyond it.
+struct LogFact {
+    cache: Vec<f64>,
+}
+
+impl LogFact {
+    fn new(max_n: u64) -> Self {
+        let cap = (max_n as usize).min(100_000);
+        let mut cache = Vec::with_capacity(cap + 1);
+        cache.push(0.0);
+        let mut acc = 0.0;
+        for k in 1..=cap {
+            acc += (k as f64).ln();
+            cache.push(acc);
+        }
+        Self { cache }
+    }
+
+    #[inline]
+    fn get(&self, k: u64) -> f64 {
+        if let Some(&v) = self.cache.get(k as usize) { v } else { ln_gamma(k as f64 + 1.0) }
+    }
+}
+
+/// Exact two-sided Fisher's test for an R×C contingency table (Freeman–Halton), falling back
+/// to fixed-seed Patefield (1981) Monte Carlo simulation when the enumeration tree exceeds
+/// `work_limit` nodes.
+///
+/// Rows and columns whose total is zero carry no information and are removed before
+/// enumeration; if only one nonzero row or column remains, there is a single valid table and
+/// the exact P value is 1.
+///
+/// # Errors
+///
+/// Returns `NotEnoughData` when the input has fewer than 2 rows or 2 columns, and
+/// `InvalidArgument` when an R×C table (beyond 2×2) has total count 0.
+pub fn fisher_exact_rc(
+    table: &[Vec<u64>],
+    work_limit: usize,
+    mc_replicates: usize,
+    seed: u64,
+) -> StatsResult<FisherRc> {
+    let r0 = table.len();
+    let c0 = table.first().map_or(0, Vec::len);
+    if r0 < 2 || c0 < 2 || table.iter().any(|row| row.len() != c0) {
+        return Err(not_enough("table must be at least 2×2"));
+    }
+    let row_sum0: Vec<u64> = table.iter().map(|row| row.iter().sum()).collect();
+    let col_sum0: Vec<u64> = (0..c0).map(|j| table.iter().map(|row| row[j]).sum()).collect();
+    let n: u64 = row_sum0.iter().sum();
+    if n == 0 {
+        if r0 == 2 && c0 == 2 {
+            return Ok(FisherRc { p: 1.0, exact: true, simulations: 0, seed: 0 });
+        }
+        return Err(invalid("table is empty"));
+    }
+    let keep_r: Vec<usize> = (0..r0).filter(|&i| row_sum0[i] > 0).collect();
+    let keep_c: Vec<usize> = (0..c0).filter(|&j| col_sum0[j] > 0).collect();
+    if keep_r.len() < 2 || keep_c.len() < 2 {
+        return Ok(FisherRc { p: 1.0, exact: true, simulations: 0, seed: 0 });
+    }
+    if keep_r.len() == 2 && keep_c.len() == 2 {
+        let p = fisher_exact(
+            table[keep_r[0]][keep_c[0]],
+            table[keep_r[0]][keep_c[1]],
+            table[keep_r[1]][keep_c[0]],
+            table[keep_r[1]][keep_c[1]],
+            Tail::Two,
+        );
+        return Ok(FisherRc { p, exact: true, simulations: 0, seed: 0 });
+    }
+
+    // Build reduced non-empty matrix, transposed if r > c so the outer row loop is shorter,
+    // then sort rows and columns by ascending marginals to shrink the search tree.
+    let mut rows: Vec<u64> = keep_r.iter().map(|&i| row_sum0[i]).collect();
+    let mut cols: Vec<u64> = keep_c.iter().map(|&j| col_sum0[j]).collect();
+    let mut mat: Vec<Vec<u64>> =
+        keep_r.iter().map(|&i| keep_c.iter().map(|&j| table[i][j]).collect()).collect();
+    if rows.len() > cols.len() {
+        let nr = cols.len();
+        let nc = rows.len();
+        let mut tr = vec![vec![0_u64; nc]; nr];
+        for (i, row) in mat.iter().enumerate() {
+            for (j, &v) in row.iter().enumerate() {
+                tr[j][i] = v;
+            }
+        }
+        mat = tr;
+        std::mem::swap(&mut rows, &mut cols);
+    }
+    let mut r_ord: Vec<usize> = (0..rows.len()).collect();
+    r_ord.sort_by_key(|&i| rows[i]);
+    let mut c_ord: Vec<usize> = (0..cols.len()).collect();
+    c_ord.sort_by_key(|&j| cols[j]);
+    let row_tot: Vec<u64> = r_ord.iter().map(|&i| rows[i]).collect();
+    let col_tot: Vec<u64> = c_ord.iter().map(|&j| cols[j]).collect();
+
+    let lf = LogFact::new(n);
+    let log_const: f64 = row_tot.iter().map(|&v| lf.get(v)).sum::<f64>()
+        + col_tot.iter().map(|&v| lf.get(v)).sum::<f64>()
+        - lf.get(n);
+    let obs_lf: f64 = mat.iter().flatten().map(|&v| lf.get(v)).sum();
+    let log_p_obs = log_const - obs_lf;
+    // Match R's fexact relative tolerance (1 + 1e-7) on table probability.
+    let threshold = log_p_obs + (1.0_f64 + 1e-7).ln();
+
+    if work_limit > 0
+        && let Some(p) =
+            fisher_rc_exact_dfs(&row_tot, &col_tot, &lf, log_const, threshold, work_limit)
+    {
+        return Ok(FisherRc { p: p.clamp(0.0, 1.0), exact: true, simulations: 0, seed: 0 });
+    }
+    let reps = mc_replicates.max(1);
+    let p = fisher_rc_monte_carlo(&row_tot, &col_tot, &lf, log_const, threshold, reps, seed);
+    Ok(FisherRc { p: p.clamp(0.0, 1.0), exact: false, simulations: reps, seed })
+}
+
+/// DFS state for exact R×C Fisher enumeration with row-level probability pruning.
+struct FisherDfs<'a> {
+    row_tot: &'a [u64],
+    row_suf: Vec<u64>,
+    row_lf_suf: Vec<f64>,
+    row_xlnx_suf: Vec<f64>,
+    lf: &'a LogFact,
+    log_const: f64,
+    threshold: f64,
+    work_limit: usize,
+    steps: usize,
+    aborted: bool,
+    sum: f64,
+    comp: f64,
+}
+
+impl<'a> FisherDfs<'a> {
+    fn new(
+        row_tot: &'a [u64],
+        lf: &'a LogFact,
+        log_const: f64,
+        threshold: f64,
+        work_limit: usize,
+    ) -> Self {
+        let r = row_tot.len();
+        let mut row_suf = vec![0_u64; r + 1];
+        let mut row_lf_suf = vec![0.0_f64; r + 1];
+        let mut row_xlnx_suf = vec![0.0_f64; r + 1];
+        for i in (0..r).rev() {
+            let rv = row_tot[i];
+            row_suf[i] = row_suf[i + 1] + rv;
+            row_lf_suf[i] = row_lf_suf[i + 1] + lf.get(rv);
+            row_xlnx_suf[i] = row_xlnx_suf[i + 1] + x_ln_x(rv);
+        }
+        Self {
+            row_tot,
+            row_suf,
+            row_lf_suf,
+            row_xlnx_suf,
+            lf,
+            log_const,
+            threshold,
+            work_limit,
+            steps: 0,
+            aborted: false,
+            sum: 0.0,
+            comp: 0.0,
+        }
+    }
+
+    #[inline]
+    fn add_prob(&mut self, p: f64) {
+        // Neumaier compensated sum to preserve full precision across many tables.
+        let t = self.sum + p;
+        if self.sum.abs() >= p.abs() {
+            self.comp += (self.sum - t) + p;
+        } else {
+            self.comp += (p - t) + self.sum;
+        }
+        self.sum = t;
+    }
+
+    fn visit(&mut self, i: usize, j: usize, rem_r: u64, rem_c: &mut [u64], lf_acc: f64) {
+        if self.aborted {
+            return;
+        }
+        self.steps += 1;
+        if self.steps > self.work_limit {
+            self.aborted = true;
+            return;
+        }
+        let r = self.row_tot.len();
+        let c = rem_c.len();
+        if i == r - 1 {
+            let mut total_lf = lf_acc;
+            for &v in rem_c.iter() {
+                total_lf += self.lf.get(v);
+            }
+            let log_p = self.log_const - total_lf;
+            if log_p <= self.threshold {
+                self.add_prob(log_p.exp());
+            }
+            return;
+        }
+        // At the start of an interior row, check whether EVERY completion of rows i..r is
+        // guaranteed to satisfy log_p <= threshold (Stirling + Gibbs lower bound on Σ ln(x!)).
+        if j == 0 && i > 0 {
+            let rem_tot = self.row_suf[i];
+            let col_xlnx: f64 = rem_c.iter().map(|&v| x_ln_x(v)).sum();
+            let lf_lb = self.row_xlnx_suf[i] + col_xlnx - x_ln_x(rem_tot) - rem_tot as f64;
+            let log_p_ub = self.log_const - (lf_acc + lf_lb);
+            if log_p_ub <= self.threshold {
+                let col_lf: f64 = rem_c.iter().map(|&v| self.lf.get(v)).sum();
+                let block_log_p =
+                    self.log_const - lf_acc - self.row_lf_suf[i] - col_lf + self.lf.get(rem_tot);
+                self.add_prob(block_log_p.exp());
+                return;
+            }
+        }
+        if j == c - 1 {
+            if rem_r <= rem_c[j] {
+                rem_c[j] -= rem_r;
+                self.visit(i + 1, 0, self.row_tot[i + 1], rem_c, lf_acc + self.lf.get(rem_r));
+                rem_c[j] += rem_r;
+            }
+            return;
+        }
+        let other_cols: u64 = rem_c[j + 1..].iter().sum();
+        let other_rows = self.row_suf[i + 1];
+        let lo = rem_r.saturating_sub(other_cols).max(rem_c[j].saturating_sub(other_rows));
+        let hi = rem_r.min(rem_c[j]);
+        for x in lo..=hi {
+            rem_c[j] -= x;
+            self.visit(i, j + 1, rem_r - x, rem_c, lf_acc + self.lf.get(x));
+            rem_c[j] += x;
+            if self.aborted {
+                return;
+            }
+        }
+    }
+}
+
+#[inline]
+fn x_ln_x(x: u64) -> f64 {
+    if x <= 1 { 0.0 } else { (x as f64) * (x as f64).ln() }
+}
+
+/// Runs exact R×C enumeration up to `work_limit` nodes, returning `None` if exceeded.
+fn fisher_rc_exact_dfs(
+    row_tot: &[u64],
+    col_tot: &[u64],
+    lf: &LogFact,
+    log_const: f64,
+    threshold: f64,
+    work_limit: usize,
+) -> Option<f64> {
+    let mut dfs = FisherDfs::new(row_tot, lf, log_const, threshold, work_limit);
+    let mut rem_c = col_tot.to_vec();
+    dfs.visit(0, 0, row_tot[0], &mut rem_c, 0.0);
+    if dfs.aborted { None } else { Some(dfs.sum + dfs.comp) }
+}
+
+/// Draws a single `Hypergeometric(N = n_tot, K = k_col, n = n_row)` variate by walking
+/// outward from the mode (Patefield 1981 AS 159 exact ratio search).
+fn sample_hypergeom(rng: &mut Rng, n_tot: u64, k_col: u64, n_row: u64, lf: &LogFact) -> u64 {
+    let lo = (n_row + k_col).saturating_sub(n_tot);
+    let hi = n_row.min(k_col);
+    if lo == hi {
+        return lo;
+    }
+    let m = (((n_row as u128 + 1) * (k_col as u128 + 1)) / (n_tot as u128 + 2)) as u64;
+    let mode = m.clamp(lo, hi);
+    let rem_cell = (n_tot + mode) - k_col - n_row;
+    let p_mode = (lf.get(k_col) + lf.get(n_tot - k_col) + lf.get(n_row) + lf.get(n_tot - n_row)
+        - lf.get(n_tot)
+        - lf.get(mode)
+        - lf.get(k_col - mode)
+        - lf.get(n_row - mode)
+        - lf.get(rem_cell))
+    .exp();
+    let mut u = rng.uniform();
+    if u <= p_mode {
+        return mode;
+    }
+    u -= p_mode;
+    let mut up = mode;
+    let mut dn = mode;
+    let mut p_up = p_mode;
+    let mut p_dn = p_mode;
+    let base = (n_tot as i128) - (k_col as i128) - (n_row as i128);
+    loop {
+        let can_up = up < hi;
+        let can_dn = dn > lo;
+        if can_up {
+            let num = ((k_col - up) as f64) * ((n_row - up) as f64);
+            let den = ((up + 1) as f64) * ((base + up as i128 + 1) as f64);
+            p_up *= num / den;
+            up += 1;
+            if u <= p_up {
+                return up;
+            }
+            u -= p_up;
+        }
+        if can_dn {
+            let num = (dn as f64) * ((base + dn as i128) as f64);
+            let den = ((k_col - dn + 1) as f64) * ((n_row - dn + 1) as f64);
+            p_dn *= num / den;
+            dn -= 1;
+            if u <= p_dn {
+                return dn;
+            }
+            u -= p_dn;
+        }
+        if !can_up && !can_dn {
+            return if p_up >= p_dn { up } else { dn };
+        }
+    }
+}
+
+/// Patefield (1981) Monte Carlo estimator for R×C Fisher's exact test:
+/// `P = (1 + count(log_p_sim <= threshold)) / (B + 1)`.
+fn fisher_rc_monte_carlo(
+    row_tot: &[u64],
+    col_tot: &[u64],
+    lf: &LogFact,
+    log_const: f64,
+    threshold: f64,
+    replicates: usize,
+    seed: u64,
+) -> f64 {
+    let r = row_tot.len();
+    let c = col_tot.len();
+    let total: u64 = row_tot.iter().sum();
+    let mut rng = Rng::new(seed);
+    let mut rem_c = vec![0_u64; c];
+    let mut hits = 0_usize;
+    for _ in 0..replicates {
+        rem_c.copy_from_slice(col_tot);
+        let mut lf_sum = 0.0;
+        let mut rem_total = total;
+        for &ri in &row_tot[..r - 1] {
+            let mut rem_r = ri;
+            let mut rem_cols_sum = rem_total;
+            for cj in &mut rem_c[..c - 1] {
+                let x = if rem_r == 0 || *cj == 0 {
+                    0
+                } else {
+                    sample_hypergeom(&mut rng, rem_cols_sum, *cj, rem_r, lf)
+                };
+                lf_sum += lf.get(x);
+                rem_cols_sum -= *cj;
+                *cj -= x;
+                rem_r -= x;
+            }
+            lf_sum += lf.get(rem_r);
+            rem_c[c - 1] -= rem_r;
+            rem_total -= ri;
+        }
+        for &v in &rem_c {
+            lf_sum += lf.get(v);
+        }
+        if log_const - lf_sum <= threshold {
+            hits += 1;
+        }
+    }
+    (hits + 1) as f64 / (replicates + 1) as f64
 }
 
 /// Chi-square test for trend (Cochran-Armitage) on a table with ordered rows and two
@@ -264,5 +654,52 @@ mod tests {
             let m = two_by_two(a, 10.0, c, 9.0, 0.95, ProportionCi::WilsonBrown);
             assert!(m.relative_risk.1.lower.is_nan() && m.relative_risk.1.upper.is_nan());
         }
+    }
+
+    #[test]
+    fn fisher_rc_exact_and_mc_match_r() {
+        // Values computed with R 4.6.2 stats::fisher.test().
+        let cases: &[(&str, Vec<Vec<u64>>, f64)] = &[
+            ("2x3", vec![vec![1, 5, 3], vec![7, 4, 2]], 0.158_176_189_135_939),
+            ("3x3", vec![vec![2, 0, 1], vec![1, 3, 2], vec![0, 2, 4]], 0.300_699_300_699_301),
+            (
+                "3x4",
+                vec![vec![1, 2, 0, 1], vec![3, 1, 2, 0], vec![0, 2, 3, 2]],
+                0.301_727_684_080_625,
+            ),
+            ("zero_row", vec![vec![0, 0, 0], vec![2, 1, 3], vec![1, 4, 2]], 0.475_524_475_524_475),
+            ("3x2_zero_row", vec![vec![0, 0], vec![3, 1], vec![1, 3]], 0.485_714_285_714_285),
+            ("one_row", vec![vec![0, 0, 0], vec![2, 1, 3], vec![0, 0, 0]], 1.0),
+        ];
+        for (name, tab, expected) in cases {
+            let res = fisher_exact_rc(
+                tab,
+                FISHER_RC_WORK_LIMIT,
+                FISHER_RC_MC_REPLICATES,
+                FISHER_RC_MC_SEED,
+            )
+            .unwrap();
+            assert!(res.exact, "{name} should be exact");
+            assert!(
+                (res.p - expected).abs() < 1e-12,
+                "{name}: got {:.15}, expected {:.15}",
+                res.p,
+                expected
+            );
+        }
+        // All-zero R×C is refused.
+        assert!(fisher_exact_rc(&vec![vec![0; 3]; 3], 10_000, 1_000, FISHER_RC_MC_SEED).is_err());
+        // Monte Carlo fallback (work_limit = 0) agrees closely with exact P and is deterministic.
+        let m34 = vec![vec![1, 2, 0, 1], vec![3, 1, 2, 0], vec![0, 2, 3, 2]];
+        let mc1 = fisher_exact_rc(&m34, 0, 20_000, FISHER_RC_MC_SEED).unwrap();
+        let mc2 = fisher_exact_rc(&m34, 0, 20_000, FISHER_RC_MC_SEED).unwrap();
+        assert!(!mc1.exact);
+        assert_eq!(mc1.simulations, 20_000);
+        assert_eq!(mc1.p, mc2.p);
+        assert!((mc1.p - 0.301_727_684_080_625).abs() < 0.015, "mc={}", mc1.p);
+        // High-overlap table exercising lo > 0 in sample_hypergeom.
+        let big = vec![vec![40, 35, 30], vec![35, 40, 30], vec![30, 30, 45]];
+        let mc_big = fisher_exact_rc(&big, 0, 10_000, FISHER_RC_MC_SEED).unwrap();
+        assert!(mc_big.p > 0.0 && mc_big.p <= 1.0);
     }
 }

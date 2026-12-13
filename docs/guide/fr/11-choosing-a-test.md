@@ -130,7 +130,7 @@ method », « Repeated measures: assume sphericity? ») ; onglet « Multiple Com
 | Une proportion comparée à une valeur théorique (deux catégories) | **Observed vs. Expected Frequencies**, « Binomial test (two categories) » (test binomial exact) ; IC : **Outils › Calculateurs…** › « IC d’une proportion » |
 | Répartition en k catégories comparée à une répartition attendue | **Observed vs. Expected Frequencies**, « Chi-square goodness of fit » |
 | Deux groupes, issue binaire (table 2 × 2) | **Contingency Table Tests** : test exact de Fisher (choix automatique pour une 2 × 2), risque relatif, odds ratio, NNT |
-| Plus de deux groupes ou issues (table r × c) | **Contingency Table Tests**, « Chi-square » |
+| Plus de deux groupes ou issues (table r × c) | **Contingency Table Tests**, « Chi-square » ou « Fisher's exact test » (exact de Freeman–Halton / Monte-Carlo à graine fixe quand des effectifs attendus sont faibles) |
 | Groupes ordonnés (doses croissantes) et issue binaire | « Chi-square test for trend » (Cochran-Armitage) |
 | Test diagnostique contre une référence | table 2 × 2, « Diagnostic measures (sensitivity, specificity, predictive values) » |
 | Issue binaire expliquée par une ou plusieurs variables | **Simple Logistic Regression**, **Multiple Logistic Regression** |
@@ -138,8 +138,9 @@ method », « Repeated measures: assume sphericity? ») ; onglet « Multiple Com
 | Proportions appariées (mêmes sujets deux fois) | **Comparer des groupes › Test de McNemar (proportions appariées)** (table Contingency des paires) |
 
 Le khi-deux est une approximation : Variance affiche un avertissement quand un effectif
-attendu est inférieur à 5 ; pour une table 2 × 2, le test exact de Fisher n'a pas cette
-limite. Les tables de contingence contiennent des **effectifs** (entiers), jamais des
+attendu est inférieur à 5 ; le test exact de Fisher n'a pas cette limite (exact pour les tables
+2 × 2 et les petites tables r × c, Monte-Carlo à graine fixe pour les très grandes tables
+r × c). Les tables de contingence contiennent des **effectifs** (entiers), jamais des
 pourcentages ni des moyennes.
 
 Exemple 1 (table d'exemple **Contingency** « Treatment and outcome (2×2) ») : 15 malades
