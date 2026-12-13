@@ -185,6 +185,7 @@ impl<'a> Writer<'a> {
             "descriptive" => self.descriptive(),
             "normality" => self.normality(),
             "correlation" => self.correlation(),
+            "partial_corr" => self.partial_corr(),
             "compare_expected" => vec![self.observed_expected()],
             "frequency" => vec![self.frequency()],
             "pca" => vec![self.pca()],

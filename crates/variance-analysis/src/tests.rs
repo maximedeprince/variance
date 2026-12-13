@@ -1948,3 +1948,69 @@ fn roc_compare_matches_proc_and_excludes_incomplete_subjects() {
     assert!(ubook.tabs[0].find("Center 2").is_some());
     assert!(ubook.tabs[1].find("Center 1 vs. Center 2").is_some());
 }
+
+#[test]
+fn kendall_correlation_xy_and_matrix() {
+    let mut xy = DataTable::new(TableKind::XY, YFormat::Replicates, 1, 1, 8);
+    xy.x_title = "X".into();
+    xy.datasets[0].title = "Y".into();
+    for (r, (&x, &y)) in
+        [1., 2., 2., 3., 4., 5., 5., 6.].iter().zip(&[2., 1., 3., 3., 4., 6., 5., 7.]).enumerate()
+    {
+        xy.set_number(GridCol::X, r, x);
+        xy.set_number(GridCol::Y(0, 0), r, y);
+    }
+    let mut params = ParamSet::new();
+    params.set_str("method", "kendall");
+    let book = run_id("correlation", &xy, params);
+    assert_eq!(book.tabs[0].name, "Kendall's tau-b");
+    assert!((value(&book, 0, "tau-b", 0) - 0.868_079_059_510_856_7).abs() < 1e-12);
+    assert!((value(&book, 0, "P value", 0) - 0.003_596_811_092_890_666_6).abs() < 1e-12);
+    assert_eq!(
+        book.tabs[0].find("P value method").unwrap().cells[0],
+        ResultValue::Text("Normal approximation".into())
+    );
+    assert_eq!(book.tabs[0].find("Concordant pairs").unwrap().cells[0], ResultValue::Integer(24));
+    assert_eq!(book.tabs[0].find("Discordant pairs").unwrap().cells[0], ResultValue::Integer(1));
+
+    // Matrix mode produces Kendall's tau-b, P values, CI of tau-b and heatmap output.
+    let col = column_table();
+    let mut mp = ParamSet::new();
+    mp.set_str("method", "kendall");
+    let mbook = run_id("correlation", &col, mp);
+    assert_eq!(mbook.tabs[0].name, "Kendall's tau-b");
+    assert_eq!(mbook.tabs[2].name, "95% CI of tau-b");
+    assert_eq!(mbook.outputs.len(), 1);
+}
+
+#[test]
+fn partial_correlation_adjusts_and_drops_collinear_controls() {
+    let mut t = DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 4, 10);
+    for (d, name) in ["X", "Y", "Z1", "Z2_dup"].iter().enumerate() {
+        t.datasets[d].title = (*name).into();
+    }
+    let z = [1., 2., 3., 4., 5., 6., 7., 8., 9., 10.];
+    let ex = [0.4, -0.5, 0.2, 0.7, -0.8, 0.1, -0.3, 0.6, -0.2, -0.2];
+    let ey = [-0.3, 0.4, 0.1, -0.6, 0.5, 0.2, -0.1, -0.4, 0.3, -0.1];
+    for r in 0..10 {
+        t.set_number(GridCol::Y(0, 0), r, 2.0 * z[r] + ex[r]);
+        t.set_number(GridCol::Y(1, 0), r, 3.0 * z[r] + ey[r]);
+        t.set_number(GridCol::Y(2, 0), r, z[r]);
+        t.set_number(GridCol::Y(3, 0), r, 2.0 * z[r] - 5.0);
+    }
+    let book = run_id("partial_corr", &t, ParamSet::new());
+    let tab = &book.tabs[0];
+    assert!(value(&book, 0, "r", 1) > 0.98);
+    assert!(value(&book, 0, "r", 0).abs() < 0.9);
+    assert_eq!(
+        tab.find("Independent control variables").unwrap().cells[0],
+        ResultValue::Integer(1)
+    );
+    assert_eq!(
+        tab.find("Collinear or constant controls dropped").unwrap().cells[0],
+        ResultValue::Integer(1)
+    );
+    assert_eq!(book.outputs.len(), 1);
+    assert_eq!(book.outputs[0].name, "Residuals plot");
+    assert_eq!(book.curves.len(), 1);
+}

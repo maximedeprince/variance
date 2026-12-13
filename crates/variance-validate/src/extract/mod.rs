@@ -262,6 +262,7 @@ pub fn extract(case: &Case, book: &ResultBook) -> ExResult<Outcome> {
     match case.analysis.as_str() {
         "descriptive" => explore::descriptive(&mut ex)?,
         "correlation" => explore::correlation(&mut ex)?,
+        "partial_corr" => explore::partial_corr(&mut ex)?,
         "normality" => explore::normality(&mut ex)?,
         "pca" => explore::pca(&mut ex)?,
         "ttest" => groups::ttest(&mut ex)?,

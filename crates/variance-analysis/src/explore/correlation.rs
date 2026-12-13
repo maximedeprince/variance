@@ -1,6 +1,7 @@
-//! Correlation (Pearson or Spearman) between data sets, as a matrix or for pairs.
+//! Correlation (Pearson, Spearman or Kendall's tau-b) between data sets, as a matrix or
+//! for pairs.
 
-use crate::build::{ci, ci_label, int, num, p, significant, stars};
+use crate::build::{ci, ci_label, int, num, p, significant, stars, txt};
 use crate::input::{XySet, is_categorical, mv_numeric, xy_sets};
 use crate::spec::{
     ParamKind, ParamSpec, alpha_param, confidence_param, read_confidence, tail_param,
@@ -8,8 +9,8 @@ use crate::spec::{
 use crate::{AnalysisInput, AnalysisResult, input_err};
 use variance_core::results::{OutputTable, ResultBook, ResultTab, ResultValue};
 use variance_core::table::TableKind;
-use variance_stats::Tail;
-use variance_stats::correlation::{Correlation, pearson, spearman};
+use variance_stats::correlation::{kendall, pearson, spearman};
+use variance_stats::{Interval, Tail};
 
 // ------------------------------------------------------------------ correlation
 /// The options of the analysis *Correlation*.
@@ -24,6 +25,7 @@ pub(super) fn correlation_params() -> Vec<ParamSpec> {
                 options: &[
                     ("pearson", "Pearson (assume Gaussian distribution)"),
                     ("spearman", "Spearman (nonparametric)"),
+                    ("kendall", "Kendall's tau-b (nonparametric)"),
                 ],
             },
         ),
@@ -90,12 +92,32 @@ pub(super) fn run_correlation(input: &AnalysisInput<'_>) -> AnalysisResult<Resul
     Ok(matrices(&names, &data, coef))
 }
 
+/// Which correlation coefficient is computed.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum CorrMethod {
+    Pearson,
+    Spearman,
+    Kendall,
+}
+
+/// Unified result of a single pair correlation for display in tables and narratives.
+struct PairCorr {
+    value: f64,
+    r_squared: Option<f64>,
+    se: Option<f64>,
+    ci: Interval,
+    p: f64,
+    exact: Option<bool>,
+    concordant: Option<u64>,
+    discordant: Option<u64>,
+    n: usize,
+}
+
 /// The correlation coefficient asked for, with the tail of its test and the level of its
 /// confidence interval.
 #[derive(Clone, Copy)]
 struct Coefficient {
-    /// Spearman's rank correlation rather than Pearson's.
-    spearman: bool,
+    method: CorrMethod,
     tail: Tail,
     conf: f64,
 }
@@ -103,25 +125,81 @@ struct Coefficient {
 impl Coefficient {
     /// Reads the coefficient, the tail of the test and the confidence level.
     fn read(input: &AnalysisInput<'_>) -> Self {
+        let method = match input.params.str("method", "pearson") {
+            "spearman" => CorrMethod::Spearman,
+            "kendall" => CorrMethod::Kendall,
+            _ => CorrMethod::Pearson,
+        };
         Self {
-            spearman: input.params.str("method", "pearson") == "spearman",
+            method,
             tail: crate::spec::read_tail(input.params),
             conf: read_confidence(input.params),
         }
     }
 
     /// The correlation of `x` and `y`.
-    fn of(self, x: &[f64], y: &[f64]) -> variance_stats::StatsResult<Correlation> {
-        if self.spearman {
-            spearman(x, y, self.tail, self.conf)
-        } else {
-            pearson(x, y, self.tail, self.conf)
+    fn of(self, x: &[f64], y: &[f64]) -> variance_stats::StatsResult<PairCorr> {
+        match self.method {
+            CorrMethod::Pearson => {
+                let c = pearson(x, y, self.tail, self.conf)?;
+                Ok(PairCorr {
+                    value: c.r,
+                    r_squared: Some(c.r_squared),
+                    se: None,
+                    ci: c.ci,
+                    p: c.p,
+                    exact: None,
+                    concordant: None,
+                    discordant: None,
+                    n: c.n,
+                })
+            }
+            CorrMethod::Spearman => {
+                let c = spearman(x, y, self.tail, self.conf)?;
+                Ok(PairCorr {
+                    value: c.r,
+                    r_squared: Some(c.r_squared),
+                    se: None,
+                    ci: c.ci,
+                    p: c.p,
+                    exact: None,
+                    concordant: None,
+                    discordant: None,
+                    n: c.n,
+                })
+            }
+            CorrMethod::Kendall => {
+                let k = kendall(x, y, self.tail, self.conf)?;
+                Ok(PairCorr {
+                    value: k.tau,
+                    r_squared: None,
+                    se: Some(k.se),
+                    ci: k.ci,
+                    p: k.p,
+                    exact: Some(k.exact),
+                    concordant: Some(k.concordant),
+                    discordant: Some(k.discordant),
+                    n: k.n,
+                })
+            }
         }
     }
 
     /// The name of the coefficient, which also names its tab.
     fn name(self) -> &'static str {
-        if self.spearman { "Spearman r" } else { "Pearson r" }
+        match self.method {
+            CorrMethod::Pearson => "Pearson r",
+            CorrMethod::Spearman => "Spearman r",
+            CorrMethod::Kendall => "Kendall's tau-b",
+        }
+    }
+
+    /// Short symbol for the CI matrix tab header (`"r"` or `"tau-b"`).
+    fn symbol(self) -> &'static str {
+        match self.method {
+            CorrMethod::Kendall => "tau-b",
+            CorrMethod::Pearson | CorrMethod::Spearman => "r",
+        }
     }
 }
 
@@ -137,17 +215,42 @@ fn xy_correlations(input: &AnalysisInput<'_>, coef: Coefficient, alpha: f64) -> 
 
 /// The coefficient of each data set (`rs`, `None` when it cannot be computed) with its
 /// confidence interval and test.
-fn xy_tab(sets: &[XySet], rs: &[Option<Correlation>], coef: Coefficient, alpha: f64) -> ResultTab {
+fn xy_tab(sets: &[XySet], rs: &[Option<PairCorr>], coef: Coefficient, alpha: f64) -> ResultTab {
     let mut tab = ResultTab::new(coef.name(), sets.iter().map(|s| s.name.clone()).collect());
-    let row = |f: &dyn Fn(&Correlation) -> ResultValue| -> Vec<ResultValue> {
+    let row = |f: &dyn Fn(&PairCorr) -> ResultValue| -> Vec<ResultValue> {
         rs.iter().map(|r| r.as_ref().map_or(ResultValue::Empty, f)).collect()
     };
-    tab.row("r", row(&|c| num(c.r)));
+    tab.row(coef.symbol(), row(&|c| num(c.value)));
+    if coef.method == CorrMethod::Kendall {
+        tab.row("Std. Error", row(&|c| c.se.map_or(ResultValue::Empty, num)));
+    }
     tab.row(ci_label(coef.conf), row(&|c| ci(c.ci)));
-    tab.row("R squared", row(&|c| num(c.r_squared)));
+    if coef.method != CorrMethod::Kendall {
+        tab.row("R squared", row(&|c| c.r_squared.map_or(ResultValue::Empty, num)));
+    }
     tab.row("P value", row(&|c| p(c.p)));
+    if coef.method == CorrMethod::Kendall {
+        tab.row(
+            "P value method",
+            row(&|c| match c.exact {
+                Some(true) => txt("Exact"),
+                Some(false) => txt("Normal approximation"),
+                None => ResultValue::Empty,
+            }),
+        );
+    }
     tab.row("Significance code", row(&|c| stars(c.p)));
     tab.row(format!("Significant correlation (alpha={alpha})?"), row(&|c| significant(c.p, alpha)));
+    if coef.method == CorrMethod::Kendall {
+        tab.row(
+            "Concordant pairs",
+            row(&|c| c.concordant.map_or(ResultValue::Empty, |v| int(v as usize))),
+        );
+        tab.row(
+            "Discordant pairs",
+            row(&|c| c.discordant.map_or(ResultValue::Empty, |v| int(v as usize))),
+        );
+    }
     tab.row("Number of XY pairs", row(&|c| int(c.n)));
     tab
 }
@@ -156,29 +259,47 @@ fn xy_tab(sets: &[XySet], rs: &[Option<Correlation>], coef: Coefficient, alpha: 
 fn xy_story(
     input: &AnalysisInput<'_>,
     sets: &[XySet],
-    rs: &[Option<Correlation>],
+    rs: &[Option<PairCorr>],
     coef: Coefficient,
 ) -> Option<ResultTab> {
     let t = input.table;
-    let spear = coef.spearman;
     let mut n = crate::narrative::Narrative::new(input.params);
     let digits = crate::spec::read_output(input.params).0;
     let level = ci_label(coef.conf).replace(" CI", " confidence interval");
-    let method = if spear { "Spearman" } else { "Pearson" };
+    let method = match coef.method {
+        CorrMethod::Pearson => "Pearson",
+        CorrMethod::Spearman => "Spearman",
+        CorrMethod::Kendall => "Kendall's tau-b",
+    };
     let x = if t.x_title.trim().is_empty() { "X" } else { t.x_title.as_str() };
     for (s, c) in sets.iter().zip(rs) {
         let Some(c) = c else { continue };
         n.question(format!("Are {x} and {} correlated? ({method} correlation)", s.name));
-        let r =
-            crate::narrative::with_interval(c.r, Some((c.ci.lower, c.ci.upper)), &level, digits);
-        n.say(if spear {
-            format!("Spearman r = {r}.")
-        } else {
-            format!(
-                "Pearson r = {r}; the two variables share {} of their variance (R squared = {}).",
-                crate::narrative::percent(c.r_squared),
-                variance_core::format::format_sig(c.r_squared, digits)
-            )
+        let r = crate::narrative::with_interval(
+            c.value,
+            Some((c.ci.lower, c.ci.upper)),
+            &level,
+            digits,
+        );
+        n.say(match coef.method {
+            CorrMethod::Spearman => format!("Spearman r = {r}."),
+            CorrMethod::Kendall => {
+                let kind = if c.exact == Some(true) {
+                    "exact null distribution"
+                } else {
+                    "normal approximation"
+                };
+                format!("Kendall's tau-b = {r} (P value from the {kind}).")
+            }
+            CorrMethod::Pearson => {
+                let r2 = c.r_squared.unwrap_or(c.value * c.value);
+                format!(
+                    "Pearson r = {r}; the two variables share {} of their variance \
+                     (R squared = {}).",
+                    crate::narrative::percent(r2),
+                    variance_core::format::format_sig(r2, digits)
+                )
+            }
         });
         n.test(
             c.p,
@@ -197,7 +318,7 @@ fn matrices(names: &[String], data: &[Vec<f64>], coef: Coefficient) -> ResultBoo
     let k = data.len();
     let mut rm = ResultTab::new(coef.name(), names.to_vec());
     let mut pm = ResultTab::new("P values", names.to_vec());
-    let mut cm = ResultTab::new(format!("{} of r", ci_label(conf)), names.to_vec());
+    let mut cm = ResultTab::new(format!("{} of {}", ci_label(conf), coef.symbol()), names.to_vec());
     let mut heat: Vec<(String, Vec<f64>)> =
         names.iter().map(|n| (n.clone(), vec![f64::NAN; k])).collect();
     for i in 0..k {
@@ -206,10 +327,10 @@ fn matrices(names: &[String], data: &[Vec<f64>], coef: Coefficient) -> ResultBoo
         let mut cr = Vec::new();
         for j in 0..k {
             if let Ok(c) = coef.of(&data[i], &data[j]) {
-                rr.push(num(c.r));
+                rr.push(num(c.value));
                 pr.push(if i == j { ResultValue::Empty } else { p(c.p) });
                 cr.push(if i == j { ResultValue::Empty } else { ci(c.ci) });
-                heat[j].1[i] = c.r;
+                heat[j].1[i] = c.value;
             } else {
                 rr.push(ResultValue::Empty);
                 pr.push(ResultValue::Empty);

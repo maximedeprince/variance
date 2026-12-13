@@ -25,6 +25,7 @@ mod mc;
 mod multireg;
 mod nested;
 mod nonlin;
+mod partial_corr;
 mod processing;
 mod processing_reshape;
 mod regression;
@@ -122,6 +123,7 @@ pub(crate) fn dispatch(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
         "ccc" => agreement::export_ccc(ctx),
         "survival" => survival::export_survival(ctx),
         "correlation" => regression::export_correlation(ctx),
+        "partial_corr" => partial_corr::export_partial_corr(ctx),
         "linear" => Ok(regression::export_linear(ctx)),
         "multiple_linear" => multireg::export_multiple_linear(ctx),
         "nonlin" => nonlin::export_nonlin(ctx, false),

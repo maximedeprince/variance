@@ -77,8 +77,8 @@ SEM = SD / √n
 5. **Comparing groups**: t tests and nonparametric tests, equivalence and non-inferiority, one-,
    two- and three-way ANOVA, analysis of covariance (ANCOVA), multiple comparisons, nested data.
 6. **Contingency tables**: chi-square, Fisher's exact test, relative risk, odds ratio.
-7. **Correlation and regression**: correlation, simple linear, Deming, multiple and
-   logistic regression.
+7. **Correlation and regression**: correlation (Pearson, Spearman, Kendall's tau-b), partial
+   correlation, simple linear, Deming, multiple and logistic regression.
 8. **Curve fitting**: nonlinear regression, models, comparing models and data sets,
    standard curves.
 9. **Survival**: Kaplan-Meier, comparing curves, Cox model.

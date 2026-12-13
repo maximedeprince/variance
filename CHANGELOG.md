@@ -48,6 +48,16 @@ All notable changes to Variance are listed here. The format follows
   confidence intervals, pairwise differences with multiplicity correction, omnibus chi-square test for
   three or more curves, overlaid ROC graph, **Copy Methods**, **Narrative results**, **Check in
   R…**, **Check in Python…**, 400 frozen R golden cases and a built-in cardiac-biomarkers sample.
+- **Kendall's tau-b** rank correlation, a third option in **Correlation** (alongside Pearson and
+  Spearman, in both XY and matrix/heatmap layouts), with exact P values for small untied samples
+  (`n < 50`), tie-corrected normal approximation otherwise, and symmetric Brown–Benedetti
+  asymptotic standard errors and confidence intervals, with **Copy Methods**, **Narrative
+  results**, **Check in R…**, **Check in Python…** and differential R validation.
+- **Partial Correlation** (`partial_corr`): Pearson or Spearman correlation between two variables
+  adjusted linearly for one or more control variables (automatic QR rank detection drops collinear
+  or constant controls), displayed side by side with the zero-order correlation and a residuals
+  scatter plot with fitted line, with **Copy Methods**, **Narrative results**, **Check in R…**,
+  **Check in Python…**, 400 frozen R golden cases and a built-in age-confounding sample.
 - **Negative binomial regression** for overdispersed counts, a new type of **Multiple Linear
   Regression**: rate ratios, dispersion θ with its standard error, likelihood ratio test of
   overdispersion against Poisson, comparison of nested models, **Copy Methods**, **Check in R…**

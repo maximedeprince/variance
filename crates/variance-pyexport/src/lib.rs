@@ -98,6 +98,7 @@ pub const COVERED: &[&str] = &[
     "multiple_t",
     "pstack",
     "correlation",
+    "partial_corr",
     "linear",
     "multiple_linear",
     "nonlin",

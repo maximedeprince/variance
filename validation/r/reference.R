@@ -1138,11 +1138,31 @@ ref_anova2 <- function(case) {
 
 ref_correlation <- function(case) {
   p <- case$params; conf <- conf_of(p); alt <- alt_of(p$tail)
-  spear <- identical(p$method, "spearman")
+  method <- p$method %||% "pearson"
+  spear <- identical(method, "spearman")
+  kend <- identical(method, "kendall")
   one <- function(x, y) {
     ok <- is.finite(x) & is.finite(y); x <- x[ok]; y <- y[ok]; n <- length(x)
     if (n < 3) return(NULL)
     if (sd(x) == 0 || sd(y) == 0) return(NULL)
+    if (kend) {
+      exact <- (n < 50L) && !anyDuplicated(x) && !anyDuplicated(y)
+      ct <- suppressWarnings(cor.test(x, y, method = "kendall", exact = exact, alternative = alt))
+      counts <- vapply(seq_len(n), function(i) {
+        sx <- sign(x[i] - x); sy <- sign(y[i] - y); pr <- sx * sy
+        c(sum(pr > 0), sum(pr < 0), sum(sx == 0), sum(sy == 0))
+      }, numeric(4))
+      c_i <- counts[1, ]; d_i <- counts[2, ]; rk <- counts[3, ]; ck <- counts[4, ]
+      dr <- n * n - sum(rk); dc <- n * n - sum(ck)
+      denom <- sqrt(dr * dc)
+      tau <- max(-1, min(1, (sum(c_i) - sum(d_i)) / denom))
+      g <- 2 * (c_i - d_i) / denom - tau * ((n - rk) / dr + (n - ck) / dc)
+      se <- sqrt(max(0, sum(g^2)))
+      zc <- qnorm(0.5 + conf / 2)
+      ci <- pmax(-1, pmin(1, tau + c(-1, 1) * zc * se))
+      return(list(r = tau, se = se, p = ct$p.value, lo = ci[1], hi = ci[2],
+                  concordant = sum(c_i) / 2, discordant = sum(d_i) / 2, n = n))
+    }
     ct <- if (spear) suppressWarnings(cor.test(x, y, method = "spearman", exact = FALSE, alternative = alt))
           else cor.test(x, y, alternative = alt)
     r <- max(-1, min(1, unname(ct$estimate)))
@@ -1169,7 +1189,14 @@ ref_correlation <- function(case) {
       res <- one(x, y); nm <- tt[d]
       if (is.null(res)) next
       v[[paste0("r.", nm)]] <- res$r; v[[paste0("ci_lo.", nm)]] <- res$lo; v[[paste0("ci_hi.", nm)]] <- res$hi
-      v[[paste0("r2.", nm)]] <- res$r^2; v[[paste0("p.", nm)]] <- res$p; v[[paste0("n.", nm)]] <- res$n
+      if (kend) {
+        v[[paste0("se.", nm)]] <- res$se
+        v[[paste0("concordant.", nm)]] <- res$concordant
+        v[[paste0("discordant.", nm)]] <- res$discordant
+      } else {
+        v[[paste0("r2.", nm)]] <- res$r^2
+      }
+      v[[paste0("p.", nm)]] <- res$p; v[[paste0("n.", nm)]] <- res$n
     }
     return(v)
   }
@@ -1186,6 +1213,90 @@ ref_correlation <- function(case) {
     v[[paste0("ci_lo.", key)]] <- res$lo; v[[paste0("ci_hi.", key)]] <- res$hi
   }
   v
+}
+
+# ------------------------------------------------------------------------------- partial correlation
+
+ref_partial_corr <- function(case) {
+  p <- case$params; conf <- conf_of(p); alt <- alt_of(p$tail)
+  use_spearman <- identical(p$method, "spearman")
+  vars <- case$table$vars
+  xi <- as.integer(p$x %||% 0) + 1L
+  yi <- as.integer(p$y %||% 1) + 1L
+  ctrl_raw <- p$controls
+  if (is.null(ctrl_raw) || length(ctrl_raw) == 0L) {
+    zi <- setdiff(seq_along(vars), c(xi, yi))
+  } else {
+    zi <- unique(as.integer(unlist(ctrl_raw)) + 1L)
+  }
+  if (length(zi) < 1L) stop("partial correlation needs at least one control variable")
+  x_all <- col_values(vars[[xi]]$values)
+  y_all <- col_values(vars[[yi]]$values)
+  Z_list <- lapply(zi, function(j) col_values(vars[[j]]$values))
+  M <- do.call(cbind, c(list(x_all, y_all), Z_list))
+  ok <- stats::complete.cases(M)
+  M <- M[ok, , drop = FALSE]
+  n <- nrow(M)
+  if (n < 4L) stop("at least 4 complete rows are needed for a partial correlation")
+  x <- M[, 1]; y <- M[, 2]; Z <- M[, -(1:2), drop = FALSE]
+  if (sd(x) == 0 || sd(y) == 0) stop("one variable has zero variance")
+
+  ct_s <- if (use_spearman) suppressWarnings(cor.test(x, y, method = "spearman", exact = FALSE, alternative = alt))
+          else cor.test(x, y, alternative = alt)
+  r_simple <- max(-1, min(1, unname(ct_s$estimate)))
+  if (abs(abs(r_simple) - 1) < 1e-13) r_simple <- sign(r_simple)
+  ci_s <- c(NaN, NaN)
+  if (n > 3L && abs(r_simple) < 1) {
+    half_s <- qnorm(0.5 + conf / 2) / sqrt(n - 3)
+    ci_s <- tanh(atanh(r_simple) + c(-1, 1) * half_s)
+  }
+
+  if (use_spearman) {
+    x <- rank(x, ties.method = "average")
+    y <- rank(y, ties.method = "average")
+    Z <- apply(Z, 2, rank, ties.method = "average")
+  }
+  xc <- x - mean(x); yc <- y - mean(y)
+  norm_x <- sqrt(sum(xc^2)); norm_y <- sqrt(sum(yc^2))
+  Zc <- sweep(Z, 2, colMeans(Z), "-")
+  norms <- sqrt(colSums(Zc^2))
+  keep_nz <- norms > 0
+  if (!any(keep_nz)) stop("control variables have zero variance")
+  Zc <- sweep(Zc[, keep_nz, drop = FALSE], 2, norms[keep_nz], "/")
+  qf <- qr(Zc, tol = 1e-9)
+  q <- qf$rank
+  if (q < 1L) stop("control variables have zero variance")
+  if (n <= q + 2L) stop("not enough complete rows for independent control variables")
+  Z_ind <- Zc[, qf$pivot[seq_len(q)], drop = FALSE]
+  rx <- stats::lm(xc ~ Z_ind + 0)$residuals
+  rx <- stats::lm(rx ~ Z_ind + 0)$residuals
+  ry <- stats::lm(yc ~ Z_ind + 0)$residuals
+  ry <- stats::lm(ry ~ Z_ind + 0)$residuals
+  tol <- 1e-9
+  if (sqrt(sum(rx^2)) <= tol * norm_x || sqrt(sum(ry^2)) <= tol * norm_y) {
+    stop("X or Y is completely explained by the control variables")
+  }
+
+  r_part <- max(-1, min(1, cor(rx, ry)))
+  if (abs(abs(r_part) - 1) < 1e-13) r_part <- sign(r_part)
+  df <- n - 2 - q
+  t_part <- if (abs(r_part) >= 1) sign(r_part) * Inf else r_part * sqrt(df / (1 - r_part^2))
+  p_part <- switch(alt,
+    greater = stats::pt(t_part, df, lower.tail = FALSE),
+    less = stats::pt(t_part, df, lower.tail = TRUE),
+    2 * stats::pt(-abs(t_part), df)
+  )
+  ci_p <- c(NaN, NaN)
+  if (n > q + 3L && abs(r_part) < 1) {
+    half_p <- qnorm(0.5 + conf / 2) / sqrt(n - 3 - q)
+    ci_p <- tanh(atanh(r_part) + c(-1, 1) * half_p)
+  }
+  list(
+    r = r_part, r2 = r_part^2, ci_lo = ci_p[1], ci_hi = ci_p[2],
+    t = t_part, df = df, p = p_part,
+    r_simple = r_simple, ci_simple_lo = ci_s[1], ci_simple_hi = ci_s[2],
+    p_simple = ct_s$p.value, n = n, rank_z = q, dropped_z = length(zi) - q
+  )
 }
 
 # ------------------------------------------------------------------------------- linear regression
@@ -4985,7 +5096,7 @@ ref_roc_compare <- function(case) {
 }
 
 REF <- list(descriptive = ref_descriptive, ttest = ref_ttest, one_sample = ref_one_sample, equivalence = ref_equivalence,
-            anova1 = ref_anova1, anova2 = ref_anova2, correlation = ref_correlation,
+            anova1 = ref_anova1, anova2 = ref_anova2, correlation = ref_correlation, partial_corr = ref_partial_corr,
             linear = ref_linear, contingency = ref_contingency, survival = ref_survival,
             normality = ref_normality, mcnemar = ref_mcnemar, kappa = ref_kappa, fleiss_kappa = ref_fleiss_kappa, icc = ref_icc, ccc = ref_ccc, bland_altman = ref_bland_altman,
             ancova = ref_ancova, deming = ref_deming, passing_bablok = ref_passing_bablok, roc = ref_roc, roc_compare = ref_roc_compare, logistic_simple = ref_logistic_simple,

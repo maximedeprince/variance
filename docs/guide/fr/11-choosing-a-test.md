@@ -44,6 +44,7 @@ comparaisons multiples…) sont expliquées au chapitre « Principes de statisti
 | Comparer une répartition à une répartition attendue | Proportions, One factor | **Décrire et explorer › Fréquences observées et attendues** |
 | Comparer des survies | Survival | **Survie › Courbes de survie (Kaplan-Meier)** |
 | Relier deux variables | XY, One factor, Multivariable | **Décrire et explorer › Corrélation** |
+| Relier deux variables en ajustant sur des facteurs de confusion | Multivariable | **Décrire et explorer › Corrélation partielle** |
 | Prédire Y à partir de X | XY | **Courbes et régression › Régression linéaire simple**, **Simple Logistic Regression** |
 | Prédire avec plusieurs variables | Multivariable | **Courbes et régression › Régression linéaire multiple**, **Multiple Logistic Regression**, **Cox Proportional Hazards Regression** |
 | Ajuster une courbe, un modèle | XY | **Courbes et régression › Régression non linéaire**, **Standard Curve Interpolation**, **Smoothing Curve (Spline, LOWESS)** |
@@ -179,7 +180,8 @@ risques proportionnels.
 | Question | Analyse |
 |---|---|
 | Deux variables mesurées, sans rôle explicatif, relation linéaire | **Correlation**, « Pearson (assume Gaussian distribution) » |
-| Relation monotone, données ordinales ou valeurs extrêmes | **Correlation**, « Spearman (nonparametric) » |
+| Relation monotone, données ordinales ou valeurs extrêmes | **Correlation**, « Spearman (nonparametric) » ou « Kendall's tau-b (nonparametric) » (P exact sur petits échantillons sans ex aequo, adapté aux nombreux ex aequo) |
+| Association entre deux variables en contrôlant une ou plusieurs covariables | **Partial Correlation** (Pearson ou Spearman, sur une table Multivariable) |
 | Prédire Y à partir de X (X fixé ou mesuré sans erreur notable) | **Simple Linear Regression** (pente, ordonnée à l'origine, comparaison de droites) |
 | X et Y mesurés avec erreur (comparaison de méthodes) | **Deming Regression** (paramétrique, rapport d'erreurs connu) ou **Passing-Bablok Regression** (non paramétrique, résistante aux valeurs aberrantes) |
 | Relation non linéaire décrite par un modèle | **Nonlinear Regression** |

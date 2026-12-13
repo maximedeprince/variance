@@ -526,7 +526,7 @@ fn anova2_rm_build(rng: &mut Rng, d: &Draw) -> Built {
 fn corr_factors() -> Vec<Factor> {
     vec![
         f_str("shape", SHAPES),
-        f_str("method", &["pearson", "spearman"]),
+        f_str("method", &["pearson", "spearman", "kendall"]),
         f_str("tail", &["two", "greater", "less"]),
         f_num("confidence", &[95.0, 90.0, 99.0]),
         f_str("layout", &["xy", "matrix"]),
@@ -598,7 +598,11 @@ fn corr_build(rng: &mut Rng, d: &Draw) -> Built {
         ]),
         variant: format!(
             "{} ({layout})",
-            if d.s("method") == "spearman" { "Spearman" } else { "Pearson" }
+            match d.s("method") {
+                "spearman" => "Spearman",
+                "kendall" => "Kendall",
+                _ => "Pearson",
+            }
         ),
     }
 }

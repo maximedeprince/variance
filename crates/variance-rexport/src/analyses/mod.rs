@@ -25,6 +25,7 @@ mod nested;
 mod nonlin;
 mod normality;
 mod one_sample;
+mod partial_corr;
 mod pca;
 mod processing;
 mod processing_reshape;
@@ -182,6 +183,7 @@ pub fn export(analysis: &str, ctx: &Ctx<'_>) -> Result<Export, RExportError> {
         "nested_anova" => nested::export(ctx, true),
         "multiple_t" => multiple_t::export(ctx),
         "correlation" => correlation::export(ctx),
+        "partial_corr" => partial_corr::export(ctx),
         "linear" => linear::export(ctx),
         "deming" => deming::export(ctx),
         "passing_bablok" => agreement::export_passing_bablok(ctx),

@@ -43,6 +43,7 @@ multiple comparisons…) are explained in the chapter "Principles of statistics"
 | Compare a distribution with an expected one | Proportions, One factor | **Describe and Explore › Observed vs. Expected Frequencies** |
 | Compare survival | Survival | **Survival › Survival Curves (Kaplan-Meier)** |
 | Relate two variables | XY, One factor, Multivariable | **Describe and Explore › Correlation** |
+| Relate two variables adjusted for confounders | Multivariable | **Describe and Explore › Partial Correlation** |
 | Predict Y from X | XY | **Curves and Regression › Simple Linear Regression**, **Simple Logistic Regression** |
 | Predict with several variables | Multivariable | **Curves and Regression › Multiple Linear Regression**, **Multiple Logistic Regression**, **Cox Proportional Hazards Regression** |
 | Fit a curve, a model | XY | **Curves and Regression › Nonlinear Regression**, **Standard Curve Interpolation**, **Smoothing Curve (Spline, LOWESS)** |
@@ -174,7 +175,8 @@ on the prognosis); the hazard ratio and the Cox model assume proportional hazard
 | Question | Analysis |
 |---|---|
 | Two measured variables, no explanatory role, linear relationship | **Correlation**, "Pearson (assume Gaussian distribution)" |
-| Monotonic relationship, ordinal data or extreme values | **Correlation**, "Spearman (nonparametric)" |
+| Monotonic relationship, ordinal data or extreme values | **Correlation**, "Spearman (nonparametric)" or "Kendall's tau-b (nonparametric)" (exact P for small untied samples, many ties handled well) |
+| Association between two variables while controlling for one or more confounders | **Partial Correlation** (Pearson or Spearman, on a Multivariable table) |
 | Predict Y from X (X set or measured without notable error) | **Simple Linear Regression** (slope, intercept, comparison of lines) |
 | X and Y both measured with error (method comparison) | **Deming Regression** (parametric, known error ratio) or **Passing-Bablok Regression** (nonparametric, outlier-resistant) |
 | Nonlinear relationship described by a model | **Nonlinear Regression** |

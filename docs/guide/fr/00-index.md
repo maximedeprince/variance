@@ -78,8 +78,8 @@ SEM = SD / √n
    non-infériorité, ANOVA à un, deux et trois facteurs, analyse de covariance (ANCOVA),
    comparaisons multiples, données emboîtées.
 6. **Tables de contingence** : khi-deux, test exact de Fisher, risque relatif, odds ratio.
-7. **Corrélation et régression** : corrélation, régression linéaire simple, de Deming,
-   multiple et logistique.
+7. **Corrélation et régression** : corrélation (Pearson, Spearman, tau-b de Kendall),
+   corrélation partielle, régression linéaire simple, de Deming, multiple et logistique.
 8. **Ajustement de courbes** : régression non linéaire, modèles, comparaison de modèles et
    de jeux de données, courbes d'étalonnage.
 9. **Survie** : Kaplan-Meier, comparaison des courbes, modèle de Cox.

@@ -2024,6 +2024,20 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ("Descriptive Statistics", "Statistiques descriptives"),
     ("Per-Row Summary", "Résumé par ligne"),
     ("Correlation", "Corrélation"),
+    ("Partial Correlation", "Corrélation partielle"),
+    (
+        "Pearson or Spearman correlation between two variables adjusted for one or more control variables.",
+        "Corrélation de Pearson ou de Spearman entre deux variables ajustée sur une ou plusieurs variables de contrôle.",
+    ),
+    ("First variable (X)", "Première variable (X)"),
+    ("Second variable (Y)", "Seconde variable (Y)"),
+    ("Control variables (Z)", "Variables de contrôle (Z)"),
+    (
+        "Leave empty to adjust for every other numeric variable of the table.",
+        "Laisser vide pour ajuster sur toutes les autres variables numériques de la table.",
+    ),
+    ("Pearson (linear)", "Pearson (linéaire)"),
+    ("Spearman (on ranks)", "Spearman (sur les rangs)"),
     ("Frequency Distribution", "Distribution de fréquences"),
     ("Normality Tests", "Tests de normalité"),
     ("Observed vs. Expected Frequencies", "Fréquences observées et attendues"),
@@ -2530,6 +2544,7 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ),
     ("Pearson (assume Gaussian distribution)", "Pearson (distribution gaussienne supposée)"),
     ("Spearman (nonparametric)", "Spearman (non paramétrique)"),
+    ("Kendall's tau-b (nonparametric)", "Tau-b de Kendall (non paramétrique)"),
     (
         "Use all available pairs for each correlation",
         "Utiliser toutes les paires disponibles pour chaque corrélation",
@@ -3132,8 +3147,8 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ),
     ("Mean, SD and N of each row.", "Moyenne, ET et N de chaque ligne."),
     (
-        "Pearson or Spearman correlation (matrix or pairs).",
-        "Corrélation de Pearson ou de Spearman (matrice ou paires).",
+        "Pearson, Spearman or Kendall's tau-b correlation (matrix or pairs).",
+        "Corrélation de Pearson, de Spearman ou tau-b de Kendall (matrice ou paires).",
     ),
     ("Histogram or cumulative distribution.", "Histogramme ou distribution cumulée."),
     (
@@ -4316,6 +4331,10 @@ const TEMPLATES_AND_LABELS_FR: &[(&str, &str)] = &[
     (
         "Three cardiac biomarkers in the same patients (ROC comparison)",
         "Trois biomarqueurs cardiaques chez les mêmes patients (comparaison de courbes ROC)",
+    ),
+    (
+        "Grip strength, arterial stiffness and age (partial correlation)",
+        "Force de préhension, rigidité artérielle et âge (corrélation partielle)",
     ),
     (
         "Four radiologists reading the same chest X-rays (Fleiss' kappa)",

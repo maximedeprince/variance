@@ -128,6 +128,7 @@ pub const COVERED: &[&str] = &[
     "nested_anova",
     "multiple_t",
     "correlation",
+    "partial_corr",
     "linear",
     "deming",
     "passing_bablok",

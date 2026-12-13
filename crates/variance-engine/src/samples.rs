@@ -54,6 +54,7 @@ pub fn sample_names(kind: TableKind) -> &'static [&'static str] {
             "Four radiologists reading the same chest X-rays (Fleiss' kappa)",
             "Ticks counted on voles in two habitats (negative binomial regression)",
             "Three cardiac biomarkers in the same patients (ROC comparison)",
+            "Grip strength, arterial stiffness and age (partial correlation)",
         ],
         TableKind::Nested => &[
             "Nested design (2 treatments × 3 animals × 4 measurements)",
@@ -742,6 +743,7 @@ fn sample_multivariate(index: usize, nz: &mut Noise) -> Option<DataTable> {
         4 => mv_radiologists(),
         5 => mv_ticks(),
         6 => mv_cardiac_roc(nz),
+        7 => mv_partial_age(nz),
         _ => return None,
     })
 }
@@ -988,6 +990,27 @@ fn mv_cardiac_roc(nz: &mut Noise) -> DataTable {
     t
 }
 
+/// Grip strength, arterial stiffness (pulse wave velocity) and age in 40 adults:
+/// a strong apparent link that disappears once age is controlled for.
+fn mv_partial_age(nz: &mut Noise) -> DataTable {
+    let names = ["Grip strength (kg)", "Arterial stiffness (m/s)", "Age (years)"];
+    let mut t =
+        DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, names.len(), 40);
+    for (d, n) in names.iter().enumerate() {
+        t.datasets[d].title = (*n).into();
+    }
+    for r in 0..40 {
+        t.row_titles[r] = format!("S{:02}", r + 1);
+        let age = (24.0 + (r as f64) * 1.4 + 2.5 * nz.next()).clamp(22.0, 80.0).round();
+        let grip = 47.0 - 0.36 * (age - 25.0) + 5.2 * nz.next();
+        let pwv = 6.1 + 0.095 * (age - 25.0) + 1.1 * nz.next();
+        t.set_number(GridCol::Y(0, 0), r, grip.max(15.0));
+        t.set_number(GridCol::Y(1, 0), r, pwv.max(4.5));
+        t.set_number(GridCol::Y(2, 0), r, age);
+    }
+    t
+}
+
 /// Builds an unrounded Nested sample table for `index`.
 fn sample_nested(index: usize, nz: &mut Noise) -> Option<DataTable> {
     Some(match index {
@@ -1051,7 +1074,34 @@ mod tests {
             }
             assert!(sample(kind, sample_names(kind).len()).is_none());
         }
-        assert_eq!(total, 40);
+        assert_eq!(total, 41);
+    }
+
+    #[test]
+    fn partial_age_sample_confounding_disappears() {
+        let t = sample(TableKind::MultipleVariables, 7).unwrap();
+        let def = variance_analysis::find("partial_corr").unwrap();
+        let book = variance_analysis::run(
+            def,
+            &t,
+            &[],
+            &variance_core::ParamSet::new(),
+            &variance_core::Project::new(),
+            "Confounding",
+            None,
+        )
+        .unwrap();
+        let tab = &book.tabs[0];
+        let r_row = tab.find("r").unwrap();
+        let p_row = tab.find("P value").unwrap();
+        let r_part = r_row.cells[0].as_f64().unwrap();
+        let r_simp = r_row.cells[1].as_f64().unwrap();
+        let p_part = p_row.cells[0].as_f64().unwrap();
+        let p_simp = p_row.cells[1].as_f64().unwrap();
+        assert!((r_simp - (-0.820_997_123_932_532_9)).abs() < 1e-12);
+        assert!(p_simp < 1e-9);
+        assert!((r_part - 0.048_941_489_144_631_686).abs() < 1e-12);
+        assert!((p_part - 0.767_327_301_111_681_2).abs() < 1e-12);
     }
 
     #[test]

@@ -1,18 +1,18 @@
 # Correlation and regression
 
-This chapter presents the analyses that relate two or more variables: **correlation** (measuring the strength of an association), **simple linear regression** (describing and predicting Y from X with a straight line), **Deming regression** (comparing two measurement methods, both subject to error), **multiple linear regression** (several predictors, or counts with Poisson or negative binomial regression) and simple and multiple **logistic regression** (predicting a binary outcome). The fitting of nonlinear curves is the subject of the next chapter.
+This chapter presents the analyses that relate two or more variables: **correlation** (Pearson, Spearman, and Kendall's tau-b), **partial correlation** (association between two variables after adjusting for one or more confounders), **simple linear regression** (describing and predicting Y from X with a straight line), **Deming regression** (comparing two measurement methods, both subject to error), **multiple linear regression** (several predictors, or counts with Poisson or negative binomial regression) and simple and multiple **logistic regression** (predicting a binary outcome). The fitting of nonlinear curves is the subject of the next chapter.
 
 Two rules apply throughout the chapter. A correlation or a nonzero slope never establishes a cause-and-effect relationship: a third variable may explain the association, and only an experimental design (randomization) allows a conclusion about causality. And a P value above 0.05 does not establish the absence of an association: it only means that the data do not allow you to assert one; the confidence interval tells you which values remain compatible with the data.
 
 ## Correlation
 
-Correlation measures how much two variables vary together. The **Pearson** coefficient r measures the strength of a **linear** relationship; the **Spearman** coefficient rs measures the strength of a **monotonic** relationship (one that always rises or always falls, without necessarily being a straight line) by working on ranks. Both range from −1 (perfect negative association) to +1 (perfect positive association); 0 means no linear association (Pearson) or no monotonic association (Spearman). Variance computes r, its confidence interval, r² and the P value of the test of the null hypothesis "zero correlation in the population", for a pair of variables or for all the pairs in a list of variables (correlation matrix).
+Correlation measures how much two variables vary together. The **Pearson** coefficient r measures the strength of a **linear** relationship; the **Spearman** coefficient rs and **Kendall's tau-b** measure the strength of a **monotonic** relationship (one that always rises or always falls, without necessarily being a straight line). All three range from −1 (perfect negative association) to +1 (perfect positive association); 0 means no linear association (Pearson) or no monotonic association (Spearman, Kendall). Variance computes the coefficient, its confidence interval, r² (for Pearson and Spearman), and the P value of the test of the null hypothesis "zero correlation in the population", for a pair of variables or for all the pairs in a list of variables (correlation matrix).
 
 ### When to use it
 
 - You measured two variables on each subject (weight and height, age and blood pressure...) and you want to quantify their association, without designating either one as the cause of the other.
 - Both variables are random: neither is set by the experimenter. If X is controlled (chosen doses, times or concentrations), use regression: r then depends on the range of X values chosen and has no interpretation of its own.
-- Choose Pearson when the relationship is roughly linear and both variables roughly follow a joint normal distribution; choose Spearman for a nonlinear monotonic relationship, for ordinal data (scores), or in the presence of extreme values.
+- Choose Pearson when the relationship is roughly linear and both variables roughly follow a joint normal distribution; choose Spearman or Kendall's tau-b for a nonlinear monotonic relationship, for ordinal data (scores), or in the presence of extreme values. Kendall's tau-b is especially convenient for small samples without ties (where Variance computes an exact P value) or ordinal scales with many ties, and has a direct probabilistic interpretation (the difference between the proportions of concordant and discordant pairs).
 - The correlation matrix is used to explore many variables at once, for example before a multiple regression.
 - To find out whether two measurement methods **agree**, correlation is not suitable (two highly correlated methods can give very different values): use Bland-Altman analysis or Deming regression.
 
@@ -32,7 +32,7 @@ Correlation measures how much two variables vary together. The **Pearson** coeff
   - a **Multivariable** table: each selected numeric variable enters the matrix; categorical (text) variables are ignored.
 2. Choose **Analysis › Describe and Explore › Correlation** (or the **Analyze** button of the ribbon, then "Correlation" in the "Choose an Analysis" window, where you check the data sets or variables to analyze).
 3. The "Correlation – settings" window opens. **Options** tab:
-  - "Correlation coefficient": "Pearson (assume Gaussian distribution)" (default) or "Spearman (nonparametric)";
+  - "Correlation coefficient": "Pearson (assume Gaussian distribution)" (default), "Spearman (nonparametric)", or "Kendall's tau-b (nonparametric)";
   - "Missing values" (matrices only): "Use all available pairs for each correlation" (default: each coefficient uses all the rows where both variables are present; the n can differ from one pair to another) or "Delete the entire row if any value is missing" (every incomplete row is removed: all the pairs are based on the same subjects);
   - "P value": "Two-tailed" (default), "One-tailed (second group greater)" or "One-tailed (second group smaller)". These labels are shared with the t tests; for a correlation, "greater" tests the alternative hypothesis of a **positive** correlation, "smaller" that of a **negative** correlation. Use a one-tailed P value only if the direction was fixed before seeing the data;
   - "Confidence level (%)": level of the confidence interval of r (95 by default);
@@ -78,21 +78,31 @@ The interval is computed only if n ≥ 4 and |r| < 1; otherwise the cell shows "
 
 **Spearman.** The values of each variable are replaced by their ranks (average ranks in case of ties), then Variance applies exactly the formulas above to the ranks: rs is the Pearson coefficient of the ranks, the P value comes from the same approximation by the Student t distribution with n − 2 df (it is not the exact permutation P value, which R's cor.test computes by default for n < 1290 without ties), and the confidence interval from the same Fisher transformation with SE = 1/√(n − 3). Both approximations are reasonable for n of about 10 or more; for very small samples, interpret the P value and the interval with caution. The "R squared" row then equals rs², which is not a share of the variance of the raw data.
 
+**Kendall's tau-b.** Every pair of observations (i, j) with i < j is classified as **concordant** if (xi − xj)(yi − yj) > 0, **discordant** if (xi − xj)(yi − yj) < 0, or tied in X or Y otherwise. With C concordant pairs, D discordant pairs, tie-group sizes t_g in X and u_h in Y, and dr = n² − Σ t_g², dc = n² − Σ u_h²:
+
+```
+tau-b = 2·(C − D) / √(dr · dc)
+```
+
+For samples smaller than 50 without ties, Variance computes the **exact** P value from the null distribution of inversions (matching R's `cor.test(method = "kendall")`). Otherwise, it uses the tie-corrected normal approximation `z = (C − D) / √Var(S)` (without continuity correction, matching `cor.test`). The asymptotic standard error and confidence interval use the symmetric Brown–Benedetti (1977) multinomial delta-method variance (clamped to `[−1, 1]`), which guarantees that `tau-b(X, Y)` and its confidence interval are identical to `tau-b(Y, X)`.
+
 **Matrices.** Each cell is computed independently for the pair of variables concerned, with the complete rows of that pair (default option) or the rows complete for all the variables ("Delete the entire row..." option). No correction for multiple testing is applied to the P values of the matrix.
 
 ### Reading the results
 
-With an XY table, the tab is called "Pearson r" (or "Spearman r") and contains one column per data set:
+With an XY table, the tab is called "Pearson r", "Spearman r", or "Kendall's tau-b" and contains one column per data set:
 
-- **r**: the coefficient. Its sign gives the direction of the association, its absolute value the strength. It has no unit and does not change if you change the unit of X or Y.
-- **95% CI**: the values of the population correlation compatible with the data. A wide interval (small n) means that r is poorly known, even if the P value is small.
-- **R squared**: for Pearson, the fraction of the variance of each variable "shared" with the other (r = 0.7 → 49%).
-- **P value**: probability of observing a correlation at least this strong if the population correlation were zero. A small P value says that ρ ≠ 0, not that the association is strong: with n = 1000, r = 0.1 is highly significant but r² = 1%.
+- **r** (or **tau-b**): the coefficient. Its sign gives the direction of the association, its absolute value the strength. It has no unit and does not change if you change the unit of X or Y. Note that Kendall's tau-b is typically smaller in magnitude than Pearson r or Spearman rs on the same data (for bivariate normal data, τ ≈ (2/π)·arcsin(r)).
+- **Std. Error** (Kendall's tau-b): symmetric Brown–Benedetti asymptotic standard error of tau-b.
+- **95% CI**: the values of the population correlation compatible with the data. A wide interval (small n) means that the coefficient is poorly known, even if the P value is small.
+- **R squared** (Pearson and Spearman): for Pearson, the fraction of the variance of each variable "shared" with the other (r = 0.7 → 49%). Omitted for Kendall's tau-b because τ² is not a proportion of variance.
+- **P value** (and **P value method** for Kendall's tau-b: "Exact" or "Normal approximation"): probability of observing a correlation at least this strong if the population correlation were zero. A small P value says that the population correlation is nonzero, not that the association is strong: with n = 1000, r = 0.1 is highly significant but r² = 1%.
 - **Significance code**: the stars of the chosen P value format (standard style: ns if P ≥ 0.05; `*` if P < 0.05; `**` if P < 0.01; `***` if P < 0.001; `****` if P < 0.0001).
 - **Significant correlation (alpha=0.05)?**: "Yes" if P < alpha.
+- **Concordant pairs** and **Discordant pairs** (Kendall's tau-b): counts C and D of concordant and discordant pairs.
 - **Number of XY pairs**: number of pairs actually used.
 
-With a One factor or Multivariable table, three tabs give the matrices: "Pearson r" (or "Spearman r") with 1 on the diagonal, "P values" and "95% CI of r" (empty diagonal). The "Correlation matrix" output table (⊞ tab) contains the coefficients; it is plotted as a heat map, which lets you spot blocks of correlated variables at a glance.
+With a One factor or Multivariable table, three tabs give the matrices: "Pearson r" (or "Spearman r" or "Kendall's tau-b") with 1 on the diagonal, "P values" and "95% CI of r" (or "95% CI of tau-b", empty diagonal). The "Correlation matrix" output table (⊞ tab) contains the coefficients; it is plotted as a heat map, which lets you spot blocks of correlated variables at a glance.
 
 For an XY table, the last tab, "Narrative results", states in sentences, for each data set, the coefficient with its confidence interval, the share of variance in common (R², for Pearson), the P value, the chance of a correlation this strong if the two variables were not correlated, and the conclusion.
 
@@ -120,7 +130,7 @@ z  = atanh(0.8597) = 1.2923        SE = 1/√37 = 0.16440
 z ± 1.96 × 0.16440 = 0.9701 to 1.6146   → tanh → 95% CI: 0.7488 to 0.9238
 ```
 
-These values are those of Variance. With Spearman, rs = 0.8697 (P < 0.0001): the two coefficients agree, a sign of a linear relationship without a marked outlier.
+These values are those of Variance. With Spearman, rs = 0.8697 (P < 0.0001); with Kendall's tau-b, tau-b = 0.7087 (95% CI 0.6197 to 0.7977, P < 0.0001): all three coefficients agree, a sign of a linear relationship without a marked outlier.
 
 **A limiting case.** With the XY example "Simple linear regression" (time and two samples), Pearson gives r = 0.9980 (95% CI 0.9913 to 0.9995) for Sample A; Spearman gives rs = 1 exactly, because Y increases at every time step. The confidence interval of rs then cannot be computed (atanh(1) is infinite) and the cell shows "(Very wide)": this is not an imprecision, but the limit of the method. Remember also that here the time is set by the experimenter: linear regression is the appropriate analysis.
 
@@ -140,7 +150,73 @@ For a matrix: "Pearson correlations among the six continuous variables were comp
 - **Non-independent data**: several points per subject artificially inflate n and make the P value too small.
 - **Multiplicity**: a matrix of 10 variables contains 45 tests; a few P < 0.05 are expected by chance. The P values of the matrix are not corrected; if needed, use **Analysis › Describe and Explore › Multiple P Values (FDR)** on the P values that interest you.
 - **Different pairs in different cells**: with the default missing-values option, each coefficient can be based on a different subset of subjects.
-- **Spearman with many ties** (scores with a few levels): the P value approximated by the Student t distribution becomes less reliable.
+- **Spearman with many ties** (scores with a few levels): the P value approximated by the Student t distribution becomes less reliable; Kendall's tau-b adjusts its variance for ties directly.
+
+---
+
+## Partial Correlation
+
+Partial correlation measures the strength of the association between two variables X and Y **after removing the linear effect of one or more control variables Z** (confounders such as age, body size, or batch). Two variables that both depend on age can appear strongly correlated even when they have no direct link at all; partial correlation reveals whether the association still holds among subjects of the same age. Variance computes Pearson or Spearman partial correlation, places the simple (zero-order) correlation on the same complete rows right beside it for direct comparison, and plots the residuals of Y against the residuals of X with a fitted line.
+
+### When to use it
+
+- You observe a correlation between two continuous variables X and Y, and suspect that one or more measured covariates Z (age, BMI, disease duration…) explain part or all of it.
+- You want a symmetric, unit-free measure of association adjusted for confounders without designating X as the predictor and Y as the outcome (otherwise use **Multiple Linear Regression**).
+- Choose **Pearson** when relationships with the control variables are roughly linear; choose **Spearman (on ranks)** to adjust monotonic relationships or dampen the influence of skewed distributions and outliers.
+
+### Assumptions and checks
+
+- **Independent observations**: one row per subject; incomplete rows (missing X, Y, or any selected control variable) are dropped listwise so that the partial and simple correlations use the exact same subjects.
+- **Linear adjustment**: partial correlation removes the *linear* effect of Z on X and Y (or on their ranks for Spearman). A strong nonlinear relationship with Z (for example a U-shaped age effect) can leave residual confounding.
+- **Sample size**: at least `q + 3` complete rows are needed for `q` linearly independent control variables (`q + 4` for a confidence interval).
+- **Collinear or constant controls**: Variance automatically detects and drops redundant or constant control columns via QR rank detection, reporting how many independent controls were kept and how many were dropped. If X or Y itself is completely determined by the control variables, no residual variation remains and Variance refuses the calculation cleanly.
+
+### Step by step in Variance
+
+1. Enter the data in a **Multivariable** table (one row per subject, one column per variable).
+2. Choose **Analysis › Describe and Explore › Partial Correlation**.
+3. In **Variables**:
+   - **First variable (X)** and **Second variable (Y)**: the two numeric variables whose association you want to measure;
+   - **Control variables (Z)**: select one or more numeric variables to adjust for, or leave empty to adjust for every other numeric variable of the table.
+4. In **Options**:
+   - **Correlation coefficient**: "Pearson (linear)" (default) or "Spearman (on ranks)";
+   - **P value**: two-tailed or one-tailed;
+   - **Confidence level (%)** and **Significance level (alpha)**.
+5. Click **OK**. Variance creates a "Partial correlation" summary tab, a "Narrative results" tab, and a "Residuals plot" output table (plotted as a scatter plot with the regression line of the residuals).
+
+### Calculations
+
+On the n complete rows (replacing X, Y and each control variable by midranks when Spearman is chosen), let `x_c` and `y_c` be centered X and Y, and let `Z_ind` be the `n × q` matrix of the `q` linearly independent centered control columns (detected by QR decomposition with relative tolerance `10⁻⁹`). Regressing `x_c` and `y_c` on `Z_ind` yields the residuals `e_x` and `e_y`. The partial correlation is the Pearson correlation of these residuals:
+
+```
+r_XY·Z = cor(e_x, e_y)
+df     = n − 2 − q
+t      = r_XY·Z · √( df / (1 − r_XY·Z²) )
+CI     = tanh( atanh(r_XY·Z) ± z* / √(n − 3 − q) )      (for n > q + 3 and |r| < 1)
+```
+
+For a single control variable Z, this is algebraically equivalent to `(r_XY − r_XZ·r_YZ) / √((1 − r_XZ²)(1 − r_YZ²))`.
+
+### Worked example
+
+Data: Start window, **Multivariable**, built-in example **"Grip strength, arterial stiffness and age (partial correlation)"**: 40 adults with grip strength (kg), arterial stiffness (pulse wave velocity, m/s) and age (years).
+
+Run **Partial Correlation** with default options (`X = Grip strength (kg)`, `Y = Arterial stiffness (m/s)`, `Control = Age (years)`, Pearson):
+
+| Quantity | Partial (adjusted for Age) | Simple (zero-order) |
+|---|---:|---:|
+| r | 0.0489 | −0.8210 |
+| 95% CI | −0.2708 to 0.3589 | −0.9019 to −0.6846 |
+| R squared | 0.0024 | 0.6740 |
+| t | 0.2981 | −8.864 |
+| df | 37 | 38 |
+| P value | 0.7673 (ns) | < 0.0001 (`****`) |
+
+Without adjustment, grip strength and arterial stiffness appear strongly negatively correlated (`r = −0.8210`, `P < 0.0001`). Once age is controlled for, the partial correlation collapses to `r = 0.0489` (95% CI `−0.2708 to 0.3589`, `P = 0.7673`): the residuals scatter plot is a flat cloud around zero, showing that the crude association was driven entirely by age. Switching to **Spearman (on ranks)** gives the same conclusion (simple `rs = −0.8154`, `P < 0.0001`; partial `rs = 0.1366`, `P = 0.4070`).
+
+### Reporting the results
+
+"Although grip strength and arterial stiffness showed a strong unadjusted negative correlation (Pearson r = −0.82; 95% CI −0.90 to −0.68; P < 0.0001; n = 40), no association remained after adjusting for age (partial r = 0.05; 95% CI −0.27 to 0.36; df = 37; P = 0.77)."
 
 ---
 

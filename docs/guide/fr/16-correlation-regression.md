@@ -1,18 +1,18 @@
 # Corrélation et régression
 
-Ce chapitre présente les analyses qui relient deux variables ou plus : la **corrélation** (mesurer l'intensité d'une association), la **régression linéaire simple** (décrire et prédire Y à partir de X par une droite), la **régression de Deming** (comparer deux méthodes de mesure, toutes deux entachées d'erreur), la **régression linéaire multiple** (plusieurs prédicteurs, ou des comptages avec la régression de Poisson ou binomiale négative) et la **régression logistique** simple et multiple (prédire une issue binaire). L'ajustement de courbes non linéaires fait l'objet du chapitre suivant.
+Ce chapitre présente les analyses qui relient deux variables ou plus : la **corrélation** (Pearson, Spearman et tau-b de Kendall), la **corrélation partielle** (association entre deux variables après ajustement sur un ou plusieurs facteurs de confusion), la **régression linéaire simple** (décrire et prédire Y à partir de X par une droite), la **régression de Deming** (comparer deux méthodes de mesure, toutes deux entachées d'erreur), la **régression linéaire multiple** (plusieurs prédicteurs, ou des comptages avec la régression de Poisson ou binomiale négative) et la **régression logistique** simple et multiple (prédire une issue binaire). L'ajustement de courbes non linéaires fait l'objet du chapitre suivant.
 
 Deux règles valent pour tout le chapitre. Une corrélation ou une pente non nulle n'établit jamais une relation de cause à effet : une troisième variable peut expliquer l'association, et seul un plan expérimental (randomisation) permet de conclure à la causalité. Et un P supérieur à 0,05 n'établit pas l'absence d'association : il signifie seulement que les données ne permettent pas de l'affirmer ; l'intervalle de confiance dit quelles valeurs restent compatibles avec les données.
 
 ## Correlation
 
-La corrélation mesure à quel point deux variables varient ensemble. Le coefficient de **Pearson** r mesure l'intensité d'une relation **linéaire** ; le coefficient de **Spearman** rs mesure l'intensité d'une relation **monotone** (qui monte ou descend toujours, sans être forcément une droite) en travaillant sur les rangs. Les deux vont de −1 (association négative parfaite) à +1 (association positive parfaite) ; 0 signifie l'absence d'association linéaire (Pearson) ou monotone (Spearman). Variance calcule r, son intervalle de confiance, r² et le P du test de l'hypothèse nulle « corrélation nulle dans la population », pour une paire de variables ou pour toutes les paires d'une liste de variables (matrice de corrélation).
+La corrélation mesure à quel point deux variables varient ensemble. Le coefficient de **Pearson** r mesure l'intensité d'une relation **linéaire** ; le coefficient de **Spearman** rs et le **tau-b de Kendall** mesurent l'intensité d'une relation **monotone** (qui monte ou descend toujours, sans être forcément une droite). Tous trois vont de −1 (association négative parfaite) à +1 (association positive parfaite) ; 0 signifie l'absence d'association linéaire (Pearson) ou monotone (Spearman, Kendall). Variance calcule le coefficient, son intervalle de confiance, r² (pour Pearson et Spearman) et le P du test de l'hypothèse nulle « corrélation nulle dans la population », pour une paire de variables ou pour toutes les paires d'une liste de variables (matrice de corrélation).
 
 ### Quand l'utiliser
 
 - Vous avez mesuré deux variables sur chaque sujet (poids et taille, âge et pression artérielle…) et vous voulez quantifier leur association, sans désigner l'une comme cause de l'autre.
 - Les deux variables sont aléatoires : aucune n'est fixée par l'expérimentateur. Si X est contrôlé (doses, temps, concentrations choisies), utilisez la régression : r dépend alors de l'étendue des X choisis et n'a pas d'interprétation propre.
-- Choisissez Pearson quand la relation est à peu près linéaire et que les deux variables suivent à peu près une loi normale conjointe ; choisissez Spearman pour une relation monotone non linéaire, des données ordinales (scores), ou en présence de valeurs extrêmes.
+- Choisissez Pearson quand la relation est à peu près linéaire et que les deux variables suivent à peu près une loi normale conjointe ; choisissez Spearman ou le tau-b de Kendall pour une relation monotone non linéaire, des données ordinales (scores), ou en présence de valeurs extrêmes. Le tau-b de Kendall convient particulièrement aux petits échantillons sans ex aequo (où Variance calcule un P exact) ou aux échelles ordinales comportant de nombreux ex aequo, et possède une interprétation probabiliste directe (écart entre proportions de paires concordantes et discordantes).
 - La matrice de corrélation sert à explorer de nombreuses variables à la fois, par exemple avant une régression multiple.
 - Pour savoir si deux méthodes de mesure **concordent**, la corrélation ne convient pas (deux méthodes très corrélées peuvent donner des valeurs très différentes) : utilisez l'analyse de Bland-Altman ou la régression de Deming.
 
@@ -32,7 +32,7 @@ La corrélation mesure à quel point deux variables varient ensemble. Le coeffic
   - une table **Multivariable** : chaque variable numérique sélectionnée entre dans la matrice ; les variables catégorielles (texte) sont ignorées.
 2. Choisissez **Analyse › Décrire et explorer › Corrélation** (ou le bouton **Analyser** du ruban, puis « Correlation » dans la fenêtre « Choisir une analyse », où vous cochez les jeux de données ou variables à analyser).
 3. La fenêtre « Correlation – settings » s'ouvre. Onglet **Options** :
-  - « Correlation coefficient » : « Pearson (assume Gaussian distribution) » (par défaut) ou « Spearman (nonparametric) » ;
+  - « Correlation coefficient » : « Pearson (assume Gaussian distribution) » (par défaut), « Spearman (nonparametric) » ou « Kendall's tau-b (nonparametric) » ;
   - « Missing values » (matrices seulement) : « Use all available pairs for each correlation » (par défaut : chaque coefficient utilise toutes les lignes où les deux variables sont présentes ; les n peuvent différer d'une paire à l'autre) ou « Delete the entire row if any value is missing » (suppression de toute ligne incomplète : toutes les paires portent sur les mêmes sujets) ;
   - « P value » : « Two-tailed » (bilatéral, par défaut), « One-tailed (second group greater) » ou « One-tailed (second group smaller) ». Ces libellés sont partagés avec les tests t ; pour une corrélation, « greater » teste l'hypothèse alternative d'une corrélation **positive**, « smaller » celle d'une corrélation **négative**. N'utilisez un P unilatéral que si le sens a été fixé avant de voir les données ;
   - « Confidence level (%) » : niveau de l'intervalle de confiance de r (95 par défaut) ;
@@ -78,21 +78,31 @@ L'intervalle n'est calculé que si n ≥ 4 et |r| < 1 ; sinon la cellule affiche
 
 **Spearman.** Les valeurs de chaque variable sont remplacées par leurs rangs (rangs moyens en cas d'ex aequo), puis Variance applique exactement les formules ci-dessus aux rangs : rs est le coefficient de Pearson des rangs, le P vient de la même approximation par la loi de Student à n − 2 ddl (ce n'est pas le P exact de permutation, que la fonction cor.test de R calcule par défaut pour n < 1290 sans ex aequo), et l'intervalle de confiance de la même transformation de Fisher avec SE = 1/√(n − 3). Ces deux approximations sont raisonnables pour n ≥ 10 environ ; pour de très petits échantillons, interprétez le P et l'intervalle avec prudence. La ligne « R squared » vaut alors rs², qui n'est pas une part de variance des données brutes.
 
+**Tau-b de Kendall.** Chaque paire d'observations (i, j) avec i < j est dite **concordante** si (xi − xj)(yi − yj) > 0, **discordante** si (xi − xj)(yi − yj) < 0, ou ex aequo selon X ou Y sinon. Avec C paires concordantes, D paires discordantes, les effectifs de groupes d'ex aequo t_g dans X et u_h dans Y, et dr = n² − Σ t_g², dc = n² − Σ u_h² :
+
+```
+tau-b = 2·(C − D) / √(dr · dc)
+```
+
+Pour les échantillons de taille inférieure à 50 sans ex aequo, Variance calcule le P **exact** à partir de la loi nulle du nombre d'inversions (identique à `cor.test(method = "kendall")` dans R). Sinon, il utilise l'approximation normale avec correction de variance pour ex aequo `z = (C − D) / √Var(S)` (sans correction de continuité, comme `cor.test`). L'erreur type asymptotique et l'intervalle de confiance suivent la formule symétrique de Brown et Benedetti (1977) par méthode delta multinomiale (bornée à `[−1 ; 1]`), ce qui garantit que `tau-b(X, Y)` et son intervalle sont identiques à `tau-b(Y, X)`.
+
 **Matrices.** Chaque cellule est calculée indépendamment pour la paire de variables concernée, avec les lignes complètes de cette paire (option par défaut) ou les lignes complètes de toutes les variables (option « Delete the entire row… »). Aucune correction pour la multiplicité des tests n'est appliquée aux P de la matrice.
 
 ### Lire les résultats
 
-Avec une table XY, l'onglet s'appelle « Pearson r » (ou « Spearman r ») et contient une colonne par jeu de données :
+Avec une table XY, l'onglet s'appelle « Pearson r », « Spearman r » ou « Kendall's tau-b » et contient une colonne par jeu de données :
 
-- **r** : le coefficient. Son signe donne le sens de l'association, sa valeur absolue son intensité. Il n'a pas d'unité et ne change pas si l'on change l'unité de X ou de Y.
-- **95% CI** : les valeurs de la corrélation de la population compatibles avec les données. Un intervalle large (petit n) signifie que r est mal connu, même si le P est petit.
-- **R squared** : pour Pearson, la fraction de la variance de chaque variable « partagée » avec l'autre (r = 0,7 → 49 %).
-- **P value** : probabilité d'observer une corrélation au moins aussi forte si la corrélation de la population était nulle. Un P petit dit que ρ ≠ 0, pas que l'association est forte : avec n = 1000, r = 0,1 est très significatif mais r² = 1 %.
+- **r** (ou **tau-b**) : le coefficient. Son signe donne le sens de l'association, sa valeur absolue son intensité. Il n'a pas d'unité et ne change pas si l'on change l'unité de X ou de Y. À noter que le tau-b de Kendall est généralement plus petit en valeur absolue que r ou rs sur les mêmes données (pour une loi normale bivariée, τ ≈ (2/π)·arcsin(r)).
+- **Std. Error** (tau-b de Kendall) : erreur type asymptotique symétrique de Brown-Benedetti.
+- **95% CI** : les valeurs de la corrélation de la population compatibles avec les données. Un intervalle large (petit n) signifie que le coefficient est mal connu, même si le P est petit.
+- **R squared** (Pearson et Spearman) : pour Pearson, la fraction de la variance de chaque variable « partagée » avec l'autre (r = 0,7 → 49 %). Omis pour le tau-b de Kendall car τ² n'est pas une part de variance.
+- **P value** (et **P value method** pour le tau-b de Kendall : « Exact » ou « Normal approximation ») : probabilité d'observer une corrélation au moins aussi forte si la corrélation de la population était nulle. Un P petit dit que la corrélation est non nulle, pas que l'association est forte : avec n = 1000, r = 0,1 est très significatif mais r² = 1 %.
 - **Significance code** : les étoiles du style de P choisi (style standard : ns si P ≥ 0,05 ; `*` si P < 0,05 ; `**` si P < 0,01 ; `***` si P < 0,001 ; `****` si P < 0,0001).
 - **Significant correlation (alpha=0.05)?** : « Yes » si P < alpha.
+- **Concordant pairs** et **Discordant pairs** (tau-b de Kendall) : nombres C et D de paires concordantes et discordantes.
 - **Number of XY pairs** : nombre de paires réellement utilisées.
 
-Avec une table One factor ou Multivariable, trois onglets donnent les matrices : « Pearson r » (ou « Spearman r ») avec 1 sur la diagonale, « P values » et « 95% CI of r » (diagonale vide). La table de sortie « Correlation matrix » (onglet ⊞) contient les coefficients ; elle est tracée en heat map, ce qui permet de repérer d'un coup d'œil les blocs de variables corrélées.
+Avec une table One factor ou Multivariable, trois onglets donnent les matrices : « Pearson r » (ou « Spearman r » ou « Kendall's tau-b ») avec 1 sur la diagonale, « P values » et « 95% CI of r » (ou « 95% CI of tau-b », diagonale vide). La table de sortie « Correlation matrix » (onglet ⊞) contient les coefficients ; elle est tracée en heat map, ce qui permet de repérer d'un coup d'œil les blocs de variables corrélées.
 
 Pour une table XY, le dernier onglet, « Narrative results », énonce en phrases, pour chaque jeu, le coefficient avec son intervalle de confiance, la part de variance partagée (R², pour Pearson), la valeur P, la probabilité d'une corrélation aussi forte si les deux variables n'étaient pas corrélées, et la conclusion.
 
@@ -120,7 +130,7 @@ z  = atanh(0,8597) = 1,2923        SE = 1/√37 = 0,16440
 z ± 1,96 × 0,16440 = 0,9701 à 1,6146   → tanh → IC 95 % : 0,7488 à 0,9238
 ```
 
-Ces valeurs sont celles de Variance. Avec Spearman, rs = 0,8697 (P < 0,0001) : les deux coefficients concordent, signe d'une relation linéaire sans point aberrant marquant.
+Ces valeurs sont celles de Variance. Avec Spearman, rs = 0,8697 (P < 0,0001) ; avec le tau-b de Kendall, tau-b = 0,7087 (IC 95 % 0,6197 à 0,7977, P < 0,0001) : les trois coefficients concordent, signe d'une relation linéaire sans point aberrant marquant.
 
 **Un cas limite.** Avec l'exemple XY « Simple linear regression » (temps et deux échantillons), Pearson donne r = 0,9980 (IC 95 % 0,9913 à 0,9995) pour Sample A ; Spearman donne rs = 1 exactement, car Y croît à chaque pas de temps. L'intervalle de confiance de rs ne peut alors pas être calculé (atanh(1) est infini) et la cellule affiche « (Very wide) » : ce n'est pas une imprécision, mais la limite de la méthode. Rappelons aussi qu'ici le temps est fixé par l'expérimentateur : la régression linéaire est l'analyse appropriée.
 
@@ -140,7 +150,73 @@ Pour une matrice : « Les corrélations de Pearson entre les six variables conti
 - **Données non indépendantes** : plusieurs points par sujet gonflent artificiellement n et rendent le P trop petit.
 - **Multiplicité** : une matrice de 10 variables contient 45 tests ; quelques P < 0,05 sont attendus par hasard. Les P de la matrice ne sont pas corrigés ; utilisez au besoin **Analyse › Décrire et explorer › Valeurs P multiples (FDR)** sur les P qui vous intéressent.
 - **Paires différentes selon les cellules** : avec l'option par défaut des valeurs manquantes, chaque coefficient peut porter sur un sous-ensemble différent de sujets.
-- **Spearman avec beaucoup d'ex aequo** (scores à quelques niveaux) : le P approché par la loi de Student devient moins fiable.
+- **Spearman avec beaucoup d'ex aequo** (scores à quelques niveaux) : le P approché par la loi de Student devient moins fiable ; le tau-b de Kendall corrige directement sa variance pour les ex aequo.
+
+---
+
+## Corrélation partielle
+
+La corrélation partielle mesure l'intensité de l'association entre deux variables X et Y **après avoir retiré l'effet linéaire d'une ou plusieurs variables de contrôle Z** (facteurs de confusion tels que l'âge, la corpulence ou le lot). Deux variables qui évoluent toutes deux avec l'âge peuvent paraître fortement corrélées alors qu'elles n'ont aucun lien direct ; la corrélation partielle montre si l'association persiste chez des sujets de même âge. Variance calcule la corrélation partielle de Pearson ou de Spearman, affiche la corrélation simple (d'ordre zéro) sur les mêmes lignes complètes juste à côté pour comparer, et trace le nuage de points des résidus de Y en fonction des résidus de X avec sa droite d'ajustement.
+
+### Quand l'utiliser
+
+- Vous observez une corrélation entre deux variables continues X et Y, et vous soupçonnez qu'une ou plusieurs covariables mesurées Z (âge, IMC, ancienneté de la maladie…) expliquent tout ou partie du lien.
+- Vous souhaitez une mesure symétrique et sans unité de l'association ajustée sur des covariables, sans désigner X comme prédicteur et Y comme réponse (sinon utilisez **Régression linéaire multiple**).
+- Choisissez **Pearson** lorsque les relations avec les variables de contrôle sont approximativement linéaires ; choisissez **Spearman (sur les rangs)** pour ajuster des relations monotones ou limiter l'influence de distributions asymétriques et de valeurs extrêmes.
+
+### Hypothèses et vérifications
+
+- **Observations indépendantes** : une ligne par sujet ; les lignes incomplètes (X, Y ou une variable de contrôle manquante) sont écartées globalement afin que les corrélations partielle et simple portent exactement sur les mêmes sujets.
+- **Ajustement linéaire** : la corrélation partielle retire l'effet *linéaire* de Z sur X et Y (ou sur leurs rangs pour Spearman). Une relation fortement non linéaire avec Z (par exemple un effet de l'âge en U) peut laisser une confusion résiduelle.
+- **Taille d'échantillon** : au moins `q + 3` lignes complètes sont nécessaires pour `q` variables de contrôle linéairement indépendantes (`q + 4` pour un intervalle de confiance).
+- **Variables de contrôle colinéaires ou constantes** : Variance repère et retire automatiquement les covariables redondantes ou constantes par détection de rang QR, et affiche combien de contrôles indépendants ont été conservés et combien ont été écartés. Si X ou Y est entièrement déterminée par les variables de contrôle, aucune variation résiduelle ne subsiste et Variance refuse proprement le calcul.
+
+### Pas à pas dans Variance
+
+1. Saisissez les données dans une table **Multivariable** (une ligne par sujet, une colonne par variable).
+2. Choisissez **Analyse › Décrire et explorer › Corrélation partielle**.
+3. Dans l'onglet **Variables** :
+   - **Première variable (X)** et **Seconde variable (Y)** : les deux variables numériques dont vous mesurez l'association ;
+   - **Variables de contrôle (Z)** : choisissez une ou plusieurs variables numériques d'ajustement, ou laissez vide pour ajuster sur toutes les autres variables numériques de la table.
+4. Dans l'onglet **Options** :
+   - **Coefficient de corrélation** : « Pearson (linéaire) » (par défaut) ou « Spearman (sur les rangs) » ;
+   - **Valeur P** : test bilatéral ou unilatéral ;
+   - **Niveau de confiance (%)** et **Seuil de signification (alpha)**.
+5. Cliquez sur **OK**. Variance crée un onglet « Partial correlation », un onglet « Narrative results » et une table de sortie « Residuals plot » (tracée en nuage de points avec la droite de régression des résidus).
+
+### Calculs
+
+Sur les n lignes complètes (en remplaçant X, Y et chaque variable de contrôle par leurs rangs moyens pour Spearman), soient `x_c` et `y_c` les vecteurs X et Y centrés, et `Z_ind` la matrice `n × q` des `q` colonnes de contrôle centrées et linéairement indépendantes (détectées par décomposition QR à tolérance relative `10⁻⁹`). La régression linéaire de `x_c` et `y_c` sur `Z_ind` donne les résidus `e_x` et `e_y`. La corrélation partielle est la corrélation de Pearson de ces résidus :
+
+```
+r_XY·Z = cor(e_x, e_y)
+ddl    = n − 2 − q
+t      = r_XY·Z · √( ddl / (1 − r_XY·Z²) )
+IC     = tanh( atanh(r_XY·Z) ± z* / √(n − 3 − q) )      (si n > q + 3 et |r| < 1)
+```
+
+Pour une seule variable de contrôle Z, cette formule est algébriquement équivalente à `(r_XY − r_XZ·r_YZ) / √((1 − r_XZ²)(1 − r_YZ²))`.
+
+### Exemple travaillé
+
+Données : fenêtre Démarrer, **Multivariable**, exemple intégré **« Force de préhension, rigidité artérielle et âge (corrélation partielle) »** : 40 adultes avec la force de préhension (kg), la rigidité artérielle (vitesse de l'onde de pouls, m/s) et l'âge (années).
+
+Lancez **Corrélation partielle** avec les réglages par défaut (`X = Grip strength (kg)`, `Y = Arterial stiffness (m/s)`, `Control = Age (years)`, Pearson) :
+
+| Quantité | Partielle (ajustée sur l'âge) | Simple (ordre zéro) |
+|---|---:|---:|
+| r | 0,0489 | −0,8210 |
+| IC 95 % | −0,2708 à 0,3589 | −0,9019 à −0,6846 |
+| R² | 0,0024 | 0,6740 |
+| t | 0,2981 | −8,864 |
+| ddl | 37 | 38 |
+| Valeur P | 0,7673 (ns) | < 0,0001 (`****`) |
+
+Sans ajustement, la force de préhension et la rigidité artérielle semblent fortement corrélées négativement (`r = −0,8210`, `P < 0,0001`). Une fois l'âge pris en compte, la corrélation partielle s'effondre à `r = 0,0489` (IC 95 % `−0,2708 à 0,3589`, `P = 0,7673`) : le graphique des résidus forme un nuage plat autour de zéro, montrant que le lien brut tenait entièrement à l'âge. En passant à **Spearman (sur les rangs)**, la conclusion est la même (corrélation simple `rs = −0,8154`, `P < 0,0001` ; partielle `rs = 0,1366`, `P = 0,4070`).
+
+### Rédiger les résultats
+
+« Bien que la force de préhension et la rigidité artérielle aient présenté une forte corrélation négative brute (r de Pearson = −0,82 ; IC à 95 % −0,90 à −0,68 ; P < 0,0001 ; n = 40), aucune association ne persistait après ajustement sur l'âge (r partiel = 0,05 ; IC à 95 % −0,27 à 0,36 ; ddl = 37 ; P = 0,77). »
 
 ---
 

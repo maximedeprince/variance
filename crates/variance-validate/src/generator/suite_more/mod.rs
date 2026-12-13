@@ -6,6 +6,7 @@ mod covariance;
 mod equivalence;
 mod explore;
 mod groups;
+mod partial_corr;
 mod processing;
 mod regression;
 mod roc_compare;
@@ -76,6 +77,12 @@ pub fn generators() -> Vec<Generator> {
         entry("ancova", 6.0, covariance::ancova_factors, covariance::ancova_build),
         entry("equivalence", 6.0, equivalence::equivalence_factors, equivalence::equivalence_build),
         entry("roc_compare", 6.0, roc_compare::roc_compare_factors, roc_compare::roc_compare_build),
+        entry(
+            "partial_corr",
+            6.0,
+            partial_corr::partial_corr_factors,
+            partial_corr::partial_corr_build,
+        ),
     ]
 }
 
