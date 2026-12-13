@@ -2,7 +2,7 @@
 
 On 13 December 2026 the full-suite campaign covered all 61 registered analyses. Its 100,043 cases comprised 99,997 generated cases, 32 cases from classic R datasets and 14 NIST datasets. The NIST cases were compared both with R and with the certified values.
 
-The initial pass identified three sparse Cohen’s kappa tables and one Wald interval bound in multiple logistic regression. After correcting the kappa variance and using the converged higher-precision R logistic fit for its Wald interval, we recalculated the 1,473 kappa cases in both engines and the 1,767 multiple-logistic cases in R. Variance also reevaluated all 2,949 contingency tables after the Fisher enumeration change. The final comparison below uses the new results for those suites and the original results for every other case. All 400 frozen kappa references were independently recomputed in R and remained numerically unchanged.
+The initial pass identified three sparse Cohen’s kappa tables and one Wald interval bound in multiple logistic regression. After correcting the kappa variance and its observed-minus-expected numerator and refining the R logistic fit for the Wald interval, we recalculated the 1,473 kappa cases in both engines and the 1,767 multiple-logistic cases in R. Variance also reevaluated all 2,949 contingency tables after the Fisher enumeration change. The final comparison below uses the new results for those suites and the original results for every other case. All 400 frozen kappa references were independently recomputed in R and remained numerically unchanged.
 
 Reference environment: R 4.6.2, jsonlite 2.0.0, car 3.1-5, lme4 2.1-0, mvtnorm 1.5-0, e1071 1.7-17, DescTools 0.99.60, survival 3.8-12, MASS 7.3-66, nortest 1.0-4, minpack.lm 1.2-4, irr 0.85, mcr 1.3.3.1, emmeans 2.0.5, pROC 1.19.1 and psych 2.6.9. The local mvtnorm and emmeans versions differ from the CI pins (1.4-2 and 2.0.4 respectively).
 
@@ -43,7 +43,7 @@ Reproduction command: `variance-validate campaign --suite all --seed 731204 --co
 | hclust (R) | 1178 | 1178 | 0 | 0 | 0 | 0 | 0 | 0 | 100.000% | 0.000 (h.0) |
 | icc (R) | 1473 | 1473 | 0 | 0 | 0 | 0 | 0 | 0 | 100.000% | 0.003 (p) |
 | interpolate (R) | 1473 | 1469 | 0 | 0 | 0 | 0 | 0 | 4 | 100.000% | 0.213 (ci_lo_HillSlope.A) |
-| kappa (R) | 1473 | 1284 | 189 | 0 | 0 | 0 | 0 | 0 | 100.000% | 0.002 (p) |
+| kappa (R) | 1473 | 1284 | 189 | 0 | 0 | 0 | 0 | 0 | 100.000% | 0.001 (p) |
 | kmeans (R) | 884 | 884 | 0 | 0 | 0 | 0 | 0 | 0 | 100.000% | 0.000 (centroid.0.0) |
 | linear (NIST) | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 100.000% | 0.000 (intercept.A) |
 | linear (R) | 2953 | 2953 | 0 | 0 | 0 | 0 | 0 | 0 | 100.000% | 0.005 (slopes_f) |
@@ -3449,18 +3449,18 @@ By data shape: heavy 219 (100.000%); missing 247 (100.000%); normal 247 (100.000
 
 | Variant | Cases | Agree | Both refuse | Discrepancies & single-side refusals | Not covered | Agreement rate | Worst deviation |
 |---|---:|---:|---:|---:|---:|---:|---|
-| 2×2, linear | 112 | 95 | 17 | 0 | 0 | 100.000% | 0.001 (p) |
+| 2×2, linear | 112 | 95 | 17 | 0 | 0 | 100.000% | 0.000 (p) |
 | 2×2, none | 119 | 101 | 18 | 0 | 0 | 100.000% | 0.001 (p) |
 | 2×2, quadratic | 122 | 103 | 19 | 0 | 0 | 100.000% | 0.001 (p) |
 | 3×3, linear | 125 | 113 | 12 | 0 | 0 | 100.000% | 0.001 (p) |
-| 3×3, none | 128 | 117 | 11 | 0 | 0 | 100.000% | 0.001 (p) |
+| 3×3, none | 128 | 117 | 11 | 0 | 0 | 100.000% | 0.000 (p) |
 | 3×3, quadratic | 102 | 90 | 12 | 0 | 0 | 100.000% | 0.001 (p) |
-| 4×4, linear | 132 | 119 | 13 | 0 | 0 | 100.000% | 0.000 (p) |
+| 4×4, linear | 132 | 119 | 13 | 0 | 0 | 100.000% | 0.001 (p) |
 | 4×4, none | 117 | 103 | 14 | 0 | 0 | 100.000% | 0.001 (p) |
 | 4×4, quadratic | 128 | 110 | 18 | 0 | 0 | 100.000% | 0.001 (p) |
-| 5×5, linear | 115 | 99 | 16 | 0 | 0 | 100.000% | 0.001 (p) |
+| 5×5, linear | 115 | 99 | 16 | 0 | 0 | 100.000% | 0.000 (ci_lo) |
 | 5×5, none | 148 | 127 | 21 | 0 | 0 | 100.000% | 0.001 (p) |
-| 5×5, quadratic | 125 | 107 | 18 | 0 | 0 | 100.000% | 0.002 (p) |
+| 5×5, quadratic | 125 | 107 | 18 | 0 | 0 | 100.000% | 0.001 (p) |
 
 By data shape: chance 160 (100.000%); fair 177 (100.000%); good 194 (100.000%); large 200 (100.000%); single 188 (100.000%); skewed 170 (100.000%); small 184 (100.000%); zeros 200 (100.000%)
 
@@ -5756,7 +5756,7 @@ Successive campaigns (300, 1,000, 2,000, 5,000, and finally 100,000 cases) toget
 | 65 | Passing-Bablok regression (cusum test) | On `n = 3` points (or tied integer pairs) lying mathematically on the fitted line, 1-ULP rounding dust in `(y − b·x) − a` produced a spurious nonzero residual sign and `H = 1/√2` instead of `0` | Exact `> 0` / `< 0` sign test without a rounding-noise floor | Treat residuals within `1e-12 · max(|y_i| + |b·x_i|, |a|)` as zero (on the fitted line); documented in Guide | `agreement::tests::passing_bablok_edge_cases` |
 | 66 | Poisson and logistic regression (multiple) | Estimates without a finite value (a group of counts of 0 fitted by its own coefficients) refused with "design matrix is singular (collinear predictors?)" | The fitted means tend to 0 and crush the weights: after some iterations, the weighted normal equations can no longer be solved, which was taken for collinearity | A design of full rank with the first weights is not collinear: stop, report that the fit did not converge, and keep the refusal for truly collinear columns | `logistic::tests::separation_of_counts_is_not_taken_for_collinearity` |
 | 67 | Analysis of covariance (ANCOVA, found before its first release) | Two groups on exactly the same line: infinite *t* and `P = 0` for the difference of their adjusted means instead of an undefined test | The difference was not exactly `0` but `4e-16`, divided by a standard error of `0` | Rounding-noise rule of the sums of squares, `(64ε)²·Σy²`, applied to each difference as well; documented in Guide | `ancova::tests::exact_and_constant_data_follow_the_rule_of_the_noise` |
-| 68 | Cohen’s kappa | Sparse ratings with agreement fixed by the margins could give SE ≈ 6×10⁻⁹ and a finite z test for a kappa with exactly zero variance | Subtracting nearly equal second moments lost precision | Sum squared centered influences and detect fixed agreement from the occupied categories. The R oracle verifies the degenerate case independently with exact integer contrasts of the weights | `agreement::tests::kappa_determined_by_margins_has_zero_variance` |
+| 68 | Cohen’s kappa | Sparse ratings with agreement fixed by the margins could give SE ≈ 6×10⁻⁹ and a finite z test for a kappa with exactly zero variance | Subtracting nearly equal second moments lost precision | Sum squared centered influences, detect fixed agreement from the occupied categories and compute the kappa numerator from count-weighted disagreements to preserve exact zeros. The R oracle verifies the degenerate case independently with exact integer contrasts of the weights | `agreement::tests::kappa_determined_by_margins_has_zero_variance` |
 
 ### Methodological Differences: R Aligned to Variance's Documented Method
 
