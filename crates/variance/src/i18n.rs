@@ -878,6 +878,7 @@ const STATS_AND_PLOTS_FR: &[(&str, &str)] = &[
     ("Describe and Explore", "Décrire et explorer"),
     ("Curves and Regression", "Courbes et régression"),
     ("Compare Groups", "Comparer des groupes"),
+    ("Agreement and Diagnostics", "Accord et diagnostic"),
     ("Clusters", "Classification"),
     ("Simulate", "Simuler"),
     // Graph types (matching GraphKind::label())
@@ -1237,6 +1238,45 @@ const DIALOG_DETAILS_FR: &[(&str, &str)] = &[
         "Aucune table n’est liée à un fichier. Utilisez « Importer et lier un fichier » pour en créer une : la table est alors réimportée à chaque modification du fichier.",
     ),
     ("No file is attached to this sheet.", "Aucun fichier n’est joint à cette feuille."),
+    ("Open document", "Ouvrir le document"),
+    ("Open attachment", "Ouvrir la pièce jointe"),
+    (
+        "Open this local file with its default application?\n{}",
+        "Ouvrir ce fichier local avec son application par défaut ?\n{}",
+    ),
+    (
+        "Open the attached {} file with its default application?\n{}",
+        "Ouvrir la pièce jointe de type {} avec son application par défaut ?\n{}",
+    ),
+    ("Download the attached {} file?\n{}", "Télécharger la pièce jointe de type {} ?\n{}"),
+    ("Invalid link address.", "Adresse du lien incorrecte."),
+    ("Invalid local file address.", "Adresse de fichier local incorrecte."),
+    ("Invalid document name.", "Nom de document incorrect."),
+    (
+        "The file must be on a recognized local volume.",
+        "Le fichier doit se trouver sur un volume local reconnu.",
+    ),
+    (
+        "Opening files on network shares is blocked.",
+        "L’ouverture des fichiers sur un partage réseau est bloquée.",
+    ),
+    (
+        "Opening file system links from a project is blocked.",
+        "L’ouverture de liens du système de fichiers depuis un projet est bloquée.",
+    ),
+    ("This link type cannot be opened here.", "Ce type de lien ne peut pas être ouvert ici."),
+    (
+        "This file type cannot be opened from a project.",
+        "Ce type de fichier ne peut pas être ouvert depuis un projet.",
+    ),
+    (
+        "Only regular documents can be opened from a project.",
+        "Seuls les fichiers ordinaires peuvent être ouverts depuis un projet.",
+    ),
+    (
+        "Opening executable files from a project is blocked.",
+        "L’ouverture de fichiers exécutables depuis un projet est bloquée.",
+    ),
     ("No script stored in this project", "Aucun script stocké dans ce projet"),
     ("Open / Play", "Ouvrir / lire"),
     ("Print:", "Imprimer :"),
@@ -2024,6 +2064,18 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ("Descriptive Statistics", "Statistiques descriptives"),
     ("Per-Row Summary", "Résumé par ligne"),
     ("Correlation", "Corrélation"),
+    // Titles of generated result tabs in the interactive viewer.
+    ("Areas under the ROC curves", "Aires sous les courbes ROC"),
+    ("Global test", "Test global"),
+    ("Covariance matrix", "Matrice de covariance"),
+    ("Partial correlation", "Corrélation partielle"),
+    ("Reliability", "Fiabilité"),
+    ("Item diagnostics", "Diagnostics des items"),
+    ("Cochran's Q test", "Test Q de Cochran"),
+    ("Pairwise McNemar", "McNemar par paires"),
+    ("Mantel-Haenszel test", "Test de Mantel-Haenszel"),
+    ("Strata", "Strates"),
+    ("Narrative results", "Résumé des résultats"),
     ("Partial Correlation", "Corrélation partielle"),
     (
         "Pearson or Spearman correlation between two variables adjusted for one or more control variables.",

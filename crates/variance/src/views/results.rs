@@ -382,7 +382,9 @@ fn results_tab_table(
                 );
                 ui.add_space(6.0);
                 ui.label(
-                    egui::RichText::new(&tab.name).font(crate::theme::semibold(12.5)).color(p.text),
+                    egui::RichText::new(tr(&tab.name).as_ref())
+                        .font(crate::theme::semibold(12.5))
+                        .color(p.text),
                 );
             });
             for c in 0..ncol.max(1) {

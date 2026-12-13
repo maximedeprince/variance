@@ -70,6 +70,8 @@ pub enum Family {
     Regression,
     /// Group comparison.
     GroupComparison,
+    /// Agreement, reliability and diagnostic accuracy.
+    AgreementDiagnostics,
     /// Survival analyses.
     Survival,
     /// Clustering.
@@ -80,11 +82,12 @@ pub enum Family {
 
 impl Family {
     /// All families in menu order.
-    pub const ALL: [Family; 7] = [
+    pub const ALL: [Family; 8] = [
         Family::DataProcessing,
         Family::Exploration,
         Family::Regression,
         Family::GroupComparison,
+        Family::AgreementDiagnostics,
         Family::Survival,
         Family::Clustering,
         Family::Simulation,
@@ -97,6 +100,7 @@ impl Family {
             Family::Exploration => "Describe and Explore",
             Family::Regression => "Curves and Regression",
             Family::GroupComparison => "Compare Groups",
+            Family::AgreementDiagnostics => "Agreement and Diagnostics",
             Family::Survival => "Survival",
             Family::Clustering => "Clusters",
             Family::Simulation => "Simulate",

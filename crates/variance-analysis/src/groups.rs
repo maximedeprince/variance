@@ -203,7 +203,7 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
         AnalysisDef {
             id: "kappa",
             name: "Cohen's Kappa (Two Raters)",
-            family: Family::GroupComparison,
+            family: Family::AgreementDiagnostics,
             tables: &[TableKind::Contingency],
             description: "Agreement between two raters beyond chance: square table, rows = first rater, columns = second rater; weighted kappa for ordered categories.",
             params: kappa_params,
@@ -213,7 +213,7 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
         AnalysisDef {
             id: "fleiss_kappa",
             name: "Fleiss' Kappa (Several Raters)",
-            family: Family::GroupComparison,
+            family: Family::AgreementDiagnostics,
             tables: &[TableKind::MultipleVariables],
             description: "Agreement between several raters beyond chance: one variable per rater, one row per subject, categories as text or numbers; kappa of each category.",
             params: fleiss_params,
@@ -223,7 +223,7 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
         AnalysisDef {
             id: "icc",
             name: "Intraclass Correlation (ICC)",
-            family: Family::GroupComparison,
+            family: Family::AgreementDiagnostics,
             tables: &[TableKind::Column],
             description: "Reliability of quantitative ratings: one data set per rater, one row per subject; the ICC chosen by its model, type and unit, and the six forms of Shrout and Fleiss.",
             params: icc_params,
@@ -233,7 +233,7 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
         AnalysisDef {
             id: "ccc",
             name: "Lin's Concordance Correlation",
-            family: Family::GroupComparison,
+            family: Family::AgreementDiagnostics,
             tables: &[TableKind::Column],
             description: "Agreement between two measurement methods around the line of identity: Lin's concordance correlation ρc, precision (Pearson r), accuracy (Cb), scale and location shifts.",
             params: ccc_params,
@@ -243,7 +243,7 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
         AnalysisDef {
             id: "cronbach",
             name: "Cronbach's Alpha and McDonald's Omega",
-            family: Family::GroupComparison,
+            family: Family::AgreementDiagnostics,
             tables: &[TableKind::MultipleVariables, TableKind::Column],
             description: "Internal consistency of a questionnaire or scale: raw and standardized Cronbach's alpha with exact Feldt CI, McDonald's omega total, item-rest correlations and reverse-item detection.",
             params: cronbach_params,
@@ -253,7 +253,7 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
         AnalysisDef {
             id: "bland_altman",
             name: "Bland-Altman Agreement",
-            family: Family::GroupComparison,
+            family: Family::AgreementDiagnostics,
             tables: &[TableKind::Column],
             description: "Agreement between two measurement methods.",
             params: bland_params,
@@ -263,7 +263,7 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
         AnalysisDef {
             id: "roc",
             name: "ROC Curve",
-            family: Family::GroupComparison,
+            family: Family::AgreementDiagnostics,
             tables: &[TableKind::Column],
             description: "Receiver operating characteristic curve of a diagnostic test.",
             params: roc_params,
@@ -273,7 +273,7 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
         AnalysisDef {
             id: "roc_compare",
             name: "Compare ROC Curves (DeLong)",
-            family: Family::GroupComparison,
+            family: Family::AgreementDiagnostics,
             tables: &[TableKind::MultipleVariables],
             description: "Compare the areas under two or more ROC curves with DeLong's test: several markers on the same subjects, or one marker in independent groups.",
             params: roc_compare_params,
