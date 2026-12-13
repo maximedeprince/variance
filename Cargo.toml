@@ -110,6 +110,8 @@ strip = true
 [profile.web]
 inherits = "release"
 opt-level = "s"
+# wasm-bindgen reads the target_features section before it strips unused metadata.
+strip = "debuginfo"
 
 [profile.web.package.variance-stats]
 opt-level = 3

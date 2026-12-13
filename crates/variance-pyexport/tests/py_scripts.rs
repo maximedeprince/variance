@@ -394,25 +394,9 @@ fn write_report(
     std::fs::write(path, md).expect("cannot write Python verification report");
 }
 
-#[test]
-fn exported_scripts_reproduce_variance_results_in_python() {
-    let Some(py) = python() else {
-        eprintln!("No Python with NumPy and SciPy: the exported scripts are not run (skipped)");
-        return;
-    };
-    let only: Option<Vec<String>> = std::env::var("VARIANCE_PYEXPORT_ONLY")
-        .ok()
-        .map(|v| v.split(',').map(|s| s.trim().to_string()).collect());
-    let count = env_usize("VARIANCE_PYEXPORT_COUNT", 360);
-    let seed = env_usize("VARIANCE_PYEXPORT_SEED", 2026) as u64;
-    runner::quiet_panics();
-    let root = std::env::var("VARIANCE_PYEXPORT_DIR")
-        .map_or_else(|_| rbridge::repo_root().join("target").join("pyexport-test"), PathBuf::from);
-    let _ = std::fs::remove_dir_all(&root);
-    std::fs::create_dir_all(&root).expect("cannot create the test folder");
-
-    let suite = only.as_ref().map_or_else(|| variance_pyexport::COVERED.join(","), |o| o.join(","));
-    let mut cases: Vec<Case> = generator::generate(&suite, seed, count)
+/// Generated cases for the selected analyses, plus their fixed regression cases.
+fn verification_cases(suite: &str, seed: u64, count: usize) -> Vec<Case> {
+    let mut cases: Vec<Case> = generator::generate(suite, seed, count)
         .into_iter()
         .filter(|c| !SKIPPED_SHAPES.contains(&c.shape.as_str()))
         .collect();
@@ -435,6 +419,28 @@ fn exported_scripts_reproduce_variance_results_in_python() {
             certified: BTreeMap::new(),
         });
     }
+    cases
+}
+
+#[test]
+fn exported_scripts_reproduce_variance_results_in_python() {
+    let Some(py) = python() else {
+        eprintln!("No Python with NumPy and SciPy: the exported scripts are not run (skipped)");
+        return;
+    };
+    let only: Option<Vec<String>> = std::env::var("VARIANCE_PYEXPORT_ONLY")
+        .ok()
+        .map(|v| v.split(',').map(|s| s.trim().to_string()).collect());
+    let count = env_usize("VARIANCE_PYEXPORT_COUNT", 360);
+    let seed = env_usize("VARIANCE_PYEXPORT_SEED", 2026) as u64;
+    runner::quiet_panics();
+    let root = std::env::var("VARIANCE_PYEXPORT_DIR")
+        .map_or_else(|_| rbridge::repo_root().join("target").join("pyexport-test"), PathBuf::from);
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).expect("cannot create the test folder");
+
+    let suite = only.as_ref().map_or_else(|| variance_pyexport::COVERED.join(","), |o| o.join(","));
+    let cases = verification_cases(&suite, seed, count);
     assert!(!cases.is_empty(), "no case generated");
     let mut failures: Vec<String> = Vec::new();
     let mut prepared: Vec<(Case, usize, PathBuf)> = Vec::new();
