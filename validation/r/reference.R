@@ -699,6 +699,42 @@ ref_anova1 <- function(case) {
       v$stat <- unname(ft$statistic); v$p <- ft$p.value
       rk <- t(apply(complete, 1, rank)); mr <- colMeans(rk)
       se <- sqrt(k * (k + 1) / (6 * nrow(complete)))
+    } else if (identical(p$nonparam, "jonckheere")) {
+      y <- unlist(vals); g <- factor(rep(seq_len(k), ns))
+      N <- length(y)
+      if (N < 3L) stop("too few values")
+      if (length(unique(y)) == 1L) stop("all values are identical")
+      jt_alt <- p$jt_alternative %||% "two"
+      J <- unname(DescTools::JonckheereTerpstraTest(y, ordered(g), exact = FALSE)$statistic)
+      ts <- as.numeric(table(y))
+      mu_j <- (N^2 - sum(ns^2)) / 4
+      var_j <- (N * (N - 1) * (2 * N + 5) - sum(ns * (ns - 1) * (2 * ns + 5)) - sum(ts * (ts - 1) * (2 * ts + 5))) / 72 +
+        sum(ns * (ns - 1) * (ns - 2)) * sum(ts * (ts - 1) * (ts - 2)) / (36 * N * (N - 1) * (N - 2)) +
+        sum(ns * (ns - 1)) * sum(ts * (ts - 1)) / (8 * N * (N - 1))
+      if (!is.finite(var_j) || var_j <= 0) stop("all values are identical")
+      z_j <- (J - mu_j) / sqrt(var_j)
+      exact_jt <- (length(ts) == N) && (N <= 100L)
+      if (exact_jt) {
+        pmf <- 1; acc <- ns[1]
+        for (nj in ns[-1]) {
+          step <- dwilcox(0:(acc * nj), acc, nj)
+          nxt <- numeric(length(pmf) + length(step) - 1L)
+          for (u in seq_along(step)) nxt[u:(u + length(pmf) - 1L)] <- nxt[u:(u + length(pmf) - 1L)] + pmf * step[u]
+          pmf <- nxt; acc <- acc + nj
+        }
+        idx <- as.integer(round(J))
+        p_inc <- if (idx == 0L) 1 else min(1, sum(pmf[(idx + 1L):length(pmf)]))
+        p_dec <- if (idx + 1L >= length(pmf)) 1 else min(1, sum(pmf[1L:(idx + 1L)]))
+        p_jt <- switch(jt_alt, increasing = p_inc, decreasing = p_dec, min(1, 2 * min(p_inc, p_dec)))
+      } else {
+        p_jt <- switch(jt_alt,
+          increasing = pnorm(z_j, lower.tail = FALSE),
+          decreasing = pnorm(z_j),
+          min(1, 2 * pnorm(-abs(z_j))))
+      }
+      v$stat <- J; v$z <- z_j; v$p <- p_jt; v$exact <- as.numeric(exact_jt)
+      rk <- rank(y); mr <- tapply(rk, g, mean)
+      se <- NULL
     } else {
       y <- unlist(vals); g <- factor(rep(seq_len(k), ns))
       if (length(unique(y)) == 1) stop("all values are identical")

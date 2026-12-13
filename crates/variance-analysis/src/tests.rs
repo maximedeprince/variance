@@ -394,6 +394,30 @@ fn cochran_q_matches_r_and_excludes_incomplete_subjects() {
 }
 
 #[test]
+fn jonckheere_terpstra_in_one_way_anova() {
+    let mut t = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 3, 4);
+    for (d, name) in ["Low", "Medium", "High"].into_iter().enumerate() {
+        t.datasets[d].title = name.into();
+    }
+    set(&mut t, 0, 0, &[1.1, 2.3, 3.0]);
+    set(&mut t, 1, 0, &[2.8, 4.1, 5.2]);
+    set(&mut t, 2, 0, &[4.9, 6.3, 7.5]);
+    let params = ParamSet::new()
+        .with("distribution", ParamValue::Text("nonparametric".into()))
+        .with("nonparam", ParamValue::Text("jonckheere".into()))
+        .with("jt_alternative", ParamValue::Text("increasing".into()));
+    let book = run_id("anova1", &t, params.clone());
+    assert!((value(&book, 0, "Jonckheere-Terpstra statistic (J)", 0) - 25.0).abs() < 1e-12);
+    assert!((value(&book, 0, "P value", 0) - 8.0 / 1680.0).abs() < 1e-12);
+    assert_eq!(
+        book.tabs[0].find("P value method").unwrap().cells[0],
+        ResultValue::Text("Exact".into())
+    );
+    let methods = crate::methods_paragraph("anova1", &params, Some(&book), "0.4.0");
+    assert!(methods.contains("Jonckheere") && methods.contains("exact"), "{methods}");
+}
+
+#[test]
 fn p_value_stack() {
     let mut t = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 1, 6);
     set(&mut t, 0, 0, &[0.001, 0.008, 0.039, 0.041, 0.042, 0.6]);

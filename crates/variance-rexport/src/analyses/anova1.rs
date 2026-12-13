@@ -122,6 +122,12 @@ pub fn export(ctx: &Ctx<'_>) -> Result<Export, RExportError> {
             title =
                 ctx.tr("ANOVA à un facteur - test de Friedman", "One-way ANOVA - Friedman test");
             friedman(ctx, &mut s, res, k);
+        } else if ctx.s("nonparam", "kruskal") == "jonckheere" {
+            title = ctx.tr(
+                "ANOVA à un facteur - test de Jonckheere-Terpstra",
+                "One-way ANOVA - Jonckheere-Terpstra test",
+            );
+            jonckheere(ctx, &mut s, res);
         } else {
             title = ctx.tr(
                 "ANOVA à un facteur - test de Kruskal-Wallis",
@@ -861,6 +867,83 @@ results$mean_rank <- tapply(ranks, long$group, mean)",
         cell(find(res, "Kruskal-Wallis statistic"), 0),
     );
     mean_rank_checks(s, res);
+    kruskal_dunn(ctx, s);
+}
+
+/// Emits the Jonckheere-Terpstra trend test for ordered independent groups and optional Dunn
+/// multiple comparisons.
+fn jonckheere(ctx: &Ctx<'_>, s: &mut Script, res: Rows<'_>) {
+    let alt = ctx.s("jt_alternative", "two");
+    s.section("Test de tendance de Jonckheere-Terpstra", "Jonckheere-Terpstra trend test");
+    s.note(
+        "Somme J des statistiques U de Mann-Whitney sur toutes les paires de groupes ordonnées \
+         (i < j). P exacte par convolution de Harding (dwilcox) sans ex aequo et N ≤ 100 ; \
+         approximation normale à variance corrigée des ex aequo sinon.",
+        "Sum J of Mann-Whitney U statistics over all ordered pairs of groups (i < j). Exact P \
+         value by Harding convolution (dwilcox) when untied and N ≤ 100; tie-corrected normal \
+         approximation otherwise.",
+    );
+    s.code(&format!(
+        r#"jt_alt <- {alt}
+used <- groups[lengths(groups) > 0]
+k_g <- length(used)
+ns <- lengths(used)
+N <- sum(ns)
+J <- 0
+for (a in seq_len(k_g - 1L)) {{
+  for (b in (a + 1L):k_g) {{
+    xa <- used[[a]]; xb <- used[[b]]
+    for (v in xa) J <- J + sum(xb > v) + 0.5 * sum(xb == v)
+  }}
+}}
+y_all <- unlist(used, use.names = FALSE)
+ts <- as.numeric(table(y_all))
+mu_j <- (N^2 - sum(ns^2)) / 4
+var_j <- (N * (N - 1) * (2 * N + 5) - sum(ns * (ns - 1) * (2 * ns + 5)) - sum(ts * (ts - 1) * (2 * ts + 5))) / 72 +
+  sum(ns * (ns - 1) * (ns - 2)) * sum(ts * (ts - 1) * (ts - 2)) / (36 * N * (N - 1) * (N - 2)) +
+  sum(ns * (ns - 1)) * sum(ts * (ts - 1)) / (8 * N * (N - 1))
+z_j <- (J - mu_j) / sqrt(var_j)
+exact_jt <- (length(unique(y_all)) == N) && (N <= 100L)
+if (exact_jt) {{
+  pmf <- 1
+  acc <- ns[1]
+  for (nj in ns[-1]) {{
+    step <- dwilcox(0:(acc * nj), acc, nj)
+    nxt <- numeric(length(pmf) + length(step) - 1L)
+    for (u in seq_along(step)) nxt[u:(u + length(pmf) - 1L)] <- nxt[u:(u + length(pmf) - 1L)] + pmf * step[u]
+    pmf <- nxt; acc <- acc + nj
+  }}
+  idx <- as.integer(round(J))
+  p_inc <- if (idx == 0L) 1 else min(1, sum(pmf[(idx + 1L):length(pmf)]))
+  p_dec <- if (idx + 1L >= length(pmf)) 1 else min(1, sum(pmf[1L:(idx + 1L)]))
+  p_jt <- switch(jt_alt, increasing = p_inc, decreasing = p_dec, min(1, 2 * min(p_inc, p_dec)))
+}} else {{
+  p_jt <- switch(jt_alt,
+    increasing = pnorm(z_j, lower.tail = FALSE),
+    decreasing = pnorm(z_j),
+    min(1, 2 * pnorm(-abs(z_j))))
+}}
+results$stat <- J
+results$z <- z_j
+results$p <- p_jt
+ranks <- rank(long$value)
+results$mean_rank <- tapply(ranks, long$group, mean)
+cat(sprintf("Jonckheere-Terpstra J = %.6g, z = %.6g, P = %.6g\n", J, z_j, p_jt))"#,
+        alt = rstr(&alt),
+    ));
+    s.check("P value", "results$p", cell(find(res, "P value"), 0));
+    s.check(
+        "Jonckheere-Terpstra statistic (J)",
+        "results$stat",
+        cell(find(res, "Jonckheere-Terpstra statistic (J)"), 0),
+    );
+    s.check("Standardized J (z)", "results$z", cell(find(res, "Standardized J (z)"), 0));
+    mean_rank_checks(s, res);
+    kruskal_dunn(ctx, s);
+}
+
+/// Emits Dunn's multiple comparisons after an independent-groups rank test.
+fn kruskal_dunn(ctx: &Ctx<'_>, s: &mut Script) {
     let mt = ctx.book.rows("Multiple comparisons");
     if mt.is_empty() {
         return;

@@ -285,16 +285,30 @@ impl Writer<'_> {
         s
     }
 
-    /// Kruskal-Wallis or Friedman test, with Dunn's comparisons.
+    /// Kruskal-Wallis, Jonckheere-Terpstra or Friedman test, with Dunn's comparisons.
     fn one_way_ranks(&self, paired: bool) -> Vec<String> {
-        let mut s = vec![
-            if paired {
-                "The repeated measures (one subject per row) were compared with the Friedman test."
-            } else {
-                "The groups were compared with the Kruskal–Wallis test."
-            }
-            .to_string(),
-        ];
+        let jt = !paired && self.str("nonparam") == "jonckheere";
+        let mut s = vec![if paired {
+            "The repeated measures (one subject per row) were compared with the Friedman test."
+                .to_string()
+        } else if jt {
+            let alt = match self.str("jt_alternative") {
+                "increasing" => "an increasing trend",
+                "decreasing" => "a decreasing trend",
+                _ => "a monotone trend (two-sided)",
+            };
+            let p_desc = match self.result_text("P value method") {
+                Some("Exact") => " The P value was exact (Harding convolution).",
+                Some(_) => " The P value used the tie-corrected normal approximation.",
+                None => "",
+            };
+            format!(
+                "An ordered trend across the groups (in column order) was tested with the \
+                 Jonckheere–Terpstra test for {alt}.{p_desc}"
+            )
+        } else {
+            "The groups were compared with the Kruskal–Wallis test.".to_string()
+        }];
         let which = self.str("comparisons");
         if matches!(which, "all" | "control") {
             let scope = if which == "control" {

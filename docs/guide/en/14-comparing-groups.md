@@ -1003,7 +1003,8 @@ comparison methods with a compact letter display.
 - Very different standard deviations between groups: Welch's or Brown-Forsythe's ANOVA, and
   Games-Howell or Dunnett T3 comparisons. Skewed positive values: ANOVA on logarithms. Ordinal
   data or data far from normal: Kruskal-Wallis or Friedman.
-- Ordered groups (increasing doses) where only the trend matters: test for linear trend.
+- Ordered groups (increasing doses) where only the trend matters: test for linear trend
+  (parametric) or the Jonckheere-Terpstra test (nonparametric).
 
 ### Assumptions and checks
 
@@ -1032,6 +1033,9 @@ comparison methods with a compact letter display.
    - "Experimental design": "No pairing (independent groups)" or "Paired or repeated measures (one subject per row)";
    - "Distribution of the residuals": "Gaussian: ANOVA", "Lognormal: ANOVA on
      logarithms" or "Not Gaussian: nonparametric test (Kruskal-Wallis / Friedman)";
+   - "Independent nonparametric test": "Kruskal-Wallis test (any difference)" or
+     "Jonckheere-Terpstra test (ordered trend across columns)" (with "Jonckheere-Terpstra
+     alternative": two-sided, increasing or decreasing trend);
    - "Equal SDs assumed": "Equal SDs: ordinary ANOVA" or "Unequal SDs: Brown-Forsythe and Welch ANOVA" (adds these two tests; independent groups only).
 4. "RM Design" tab (repeated measures):
    - "Repeated measures: analysis method": "Mixed-effects model when values are missing, else
@@ -1185,7 +1189,24 @@ P  = Prob( χ²(k − 1) ≥ Fr )
 
 Both P values come from the chi-square approximation (Variance displays "Approximate").
 
-**Dunn's test** (after Kruskal-Wallis or Friedman), for each pair:
+**Jonckheere-Terpstra** (ordered independent groups in column order, 1 < 2 < … < k):
+
+```
+J      = Σ_{i < j} U_{ij}      where U_{ij} counts pairs (x in i, y in j) with y > x (+1) or y = x (+0.5)
+E[J]   = (N² − Σ n_i²) / 4
+Var[J] = [ N(N − 1)(2N + 5) − Σ n_i(n_i − 1)(2n_i + 5) − Σ t_m(t_m − 1)(2t_m + 5) ] / 72
+       + [ Σ n_i(n_i − 1)(n_i − 2) · Σ t_m(t_m − 1)(t_m − 2) ] / [ 36 N(N − 1)(N − 2) ]
+       + [ Σ n_i(n_i − 1) · Σ t_m(t_m − 1) ] / [ 8 N(N − 1) ]
+z      = (J − E[J]) / √Var[J]
+```
+
+When there are no ties and N ≤ 100, Variance computes the **exact** null distribution by
+convolving the exact Mann-Whitney U distributions (Harding, 1984); otherwise it uses the normal
+approximation with the tie-corrected variance above. For example, on three ordered groups
+`{1.1, 2.3, 3.0}`, `{2.8, 4.1, 5.2}` and `{4.9, 6.3, 7.5}` (untied, N = 9), J = 25 (out of 27),
+exact two-sided P = 0.00952 (exact increasing P = 0.00476).
+
+**Dunn's test** (after Kruskal-Wallis, Jonckheere-Terpstra or Friedman), for each pair:
 
 ```
 Kruskal-Wallis: SE = √{ [ N(N + 1)/12 − Σ(t³ − t) / (12(N − 1)) ] · (1/n_i + 1/n_j) }
@@ -2276,6 +2297,12 @@ Articles:
 - Friedman M. The use of ranks to avoid the assumption of normality implicit in the analysis
   of variance. *Journal of the American Statistical Association* 1937;32:675-701.
 - Dunn OJ. Multiple comparisons using rank sums. *Technometrics* 1964;6:241-252.
+- Jonckheere AR. A distribution-free k-sample test against ordered alternatives. *Biometrika*
+  1954;41:133-145.
+- Terpstra TJ. The asymptotic normality and consistency of Kendall's test against trend, when
+  ties are present in one ranking. *Indagationes Mathematicae* 1952;14:327-333.
+- Harding EF. An efficient, minimal-storage procedure for calculating the Mann-Whitney U,
+  generalized U and similar distributions. *Applied Statistics* 1984;33:1-6.
 - Kramer CY. Extension of multiple range tests to group means with unequal numbers of
   replications. *Biometrics* 1956;12:307-310.
 - Dunnett CW. A multiple comparison procedure for comparing several treatments with a control.

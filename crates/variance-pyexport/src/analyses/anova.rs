@@ -44,6 +44,10 @@ pub(crate) fn export_anova1(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
         ("nonparametric", true) => {
             ("ANOVA à un facteur - test de Friedman", "One-way ANOVA - Friedman test")
         }
+        ("nonparametric", false) if ctx.s("nonparam", "kruskal") == "jonckheere" => (
+            "ANOVA à un facteur - test de Jonckheere-Terpstra",
+            "One-way ANOVA - Jonckheere-Terpstra test",
+        ),
         ("nonparametric", false) => {
             ("ANOVA à un facteur - test de Kruskal-Wallis", "One-way ANOVA - Kruskal-Wallis test")
         }
@@ -59,6 +63,9 @@ pub(crate) fn export_anova1(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
     let res = ctx.book().rows("ANOVA results");
     match (dist, paired) {
         ("nonparametric", true) => friedman(ctx, &mut s, res),
+        ("nonparametric", false) if ctx.s("nonparam", "kruskal") == "jonckheere" => {
+            jonckheere(ctx, &mut s, res);
+        }
         ("nonparametric", false) => kruskal(ctx, &mut s, res),
         (_, true) => {
             repeated(ctx, &mut s);
@@ -525,6 +532,113 @@ results['mean_rank'] = {name: float(np.mean(ranks[bounds[c]:bounds[c + 1]]))
         "results['stat']",
         num(find(res, "Kruskal-Wallis statistic"), 0),
     );
+    mean_rank_checks(s, res);
+    if !ctx.book().rows("Multiple comparisons").is_empty() {
+        s.note(
+            "Test de Dunn : z = (rang moyen i − rang moyen j) / √(S² (1/ni + 1/nj)), avec \
+             S² = N(N + 1)/12 − Σ(t³ − t)/(12(N − 1)) corrigé des ex aequo ; P bilatérale de la \
+             loi normale, puis correction.",
+            "Dunn's test: z = (mean rank i − mean rank j) / √(S² (1/ni + 1/nj)), with \
+             S² = N(N + 1)/12 − Σ(t³ − t)/(12(N − 1)) corrected for ties; two-tailed P value of \
+             the normal distribution, then correction.",
+        );
+    }
+    dunn(
+        ctx,
+        s,
+        "N = len(values)\n_, ties = np.unique(values, return_counts=True)\n\
+         s2 = N * (N + 1) / 12 - np.sum(ties ** 3 - ties) / (12 * (N - 1))\n\
+         n_g = np.array([len(g) for g in groups.values()], dtype=float)\n\
+         se = np.array([math.sqrt(s2 * (1 / n_g[a] + 1 / n_g[b])) for a, b in pairs])",
+    );
+}
+
+/// Python (`NumPy` / `SciPy`) computation of the Jonckheere-Terpstra trend test.
+const JONCKHEERE_PY: &str = r"used = [np.sort(g) for g in groups.values() if len(g)]
+ns = np.array([len(g) for g in used], dtype=float)
+N = int(ns.sum())
+J = 0.0
+for i in range(len(used)):
+    for j in range(i + 1, len(used)):
+        a, b = used[i], used[j]
+        lo = np.searchsorted(b, a, side='left')
+        hi = np.searchsorted(b, a, side='right')
+        J += float(np.sum(len(b) - hi) + 0.5 * np.sum(hi - lo))
+values = np.concatenate(list(groups.values()))
+_, ts = np.unique(values, return_counts=True)
+ts = ts.astype(float)
+mu_j = (N * N - float(np.sum(ns ** 2))) / 4.0
+var_j = (
+    (N * (N - 1) * (2 * N + 5) - float(np.sum(ns * (ns - 1) * (2 * ns + 5))) - float(np.sum(ts * (ts - 1) * (2 * ts + 5)))) / 72.0
+    + float(np.sum(ns * (ns - 1) * (ns - 2))) * float(np.sum(ts * (ts - 1) * (ts - 2))) / (36.0 * N * (N - 1) * (N - 2))
+    + float(np.sum(ns * (ns - 1))) * float(np.sum(ts * (ts - 1))) / (8.0 * N * (N - 1))
+)
+z_j = (J - mu_j) / math.sqrt(var_j)
+if len(ts) == N and N <= 100:
+    def mw_pmf(a, b):
+        s_len, t_len = (a, b) if a <= b else (b, a)
+        prev = [np.array([1.0])] * (s_len + 1)
+        for ii in range(1, t_len + 1):
+            cur = [np.array([1.0])]
+            for jj in range(1, s_len + 1):
+                row = np.zeros(ii * jj + 1)
+                left = cur[jj - 1]
+                row[:len(left)] += left
+                up = prev[jj]
+                row[jj:jj + len(up)] += up
+                cur.append(row)
+            prev = cur
+        c = prev[s_len]
+        return c / c.sum()
+    pmf = np.array([1.0])
+    acc = int(ns[0])
+    for nj in ns[1:]:
+        pmf = np.convolve(pmf, mw_pmf(acc, int(nj)))
+        acc += int(nj)
+    idx = int(round(J))
+    p_inc = 1.0 if idx == 0 else min(1.0, float(pmf[idx:].sum()))
+    p_dec = 1.0 if idx + 1 >= len(pmf) else min(1.0, float(pmf[:idx + 1].sum()))
+    if JT_ALT == 'increasing':
+        p_jt = p_inc
+    elif JT_ALT == 'decreasing':
+        p_jt = p_dec
+    else:
+        p_jt = min(1.0, 2.0 * min(p_inc, p_dec))
+else:
+    if JT_ALT == 'increasing':
+        p_jt = float(stats.norm.sf(z_j))
+    elif JT_ALT == 'decreasing':
+        p_jt = float(stats.norm.cdf(z_j))
+    else:
+        p_jt = min(1.0, float(2.0 * stats.norm.sf(abs(z_j))))
+results['stat'] = float(J)
+results['z'] = float(z_j)
+results['p'] = float(p_jt)
+ranks = stats.rankdata(values)
+bounds = np.cumsum([0] + [len(g) for g in groups.values()])
+results['mean_rank'] = {name: float(np.mean(ranks[bounds[c]:bounds[c + 1]]))
+                        for c, name in enumerate(groups)}";
+
+/// Emits the Jonckheere-Terpstra trend test for ordered independent groups and Dunn's comparisons.
+fn jonckheere(ctx: &Ctx<'_>, s: &mut PyScript, res: &[ResultRow]) {
+    let alt = ctx.s("jt_alternative", "two");
+    s.section("Test de tendance de Jonckheere-Terpstra", "Jonckheere-Terpstra trend test");
+    s.note(
+        "Somme J des statistiques U de Mann-Whitney sur toutes les paires de groupes ordonnées \
+         (i < j). P exacte par convolution de Harding sans ex aequo et N ≤ 100 ; approximation \
+         normale à variance corrigée des ex aequo sinon.",
+        "Sum J of Mann-Whitney U statistics over all ordered pairs of groups (i < j). Exact P \
+         value by Harding convolution when untied and N ≤ 100; tie-corrected normal approximation \
+         otherwise.",
+    );
+    s.code(&format!("JT_ALT = {}\n{JONCKHEERE_PY}", pystr(alt)));
+    s.check("P value", "results['p']", num(find(res, "P value"), 0));
+    s.check(
+        "Jonckheere-Terpstra statistic (J)",
+        "results['stat']",
+        num(find(res, "Jonckheere-Terpstra statistic (J)"), 0),
+    );
+    s.check("Standardized J (z)", "results['z']", num(find(res, "Standardized J (z)"), 0));
     mean_rank_checks(s, res);
     if !ctx.book().rows("Multiple comparisons").is_empty() {
         s.note(

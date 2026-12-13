@@ -72,7 +72,7 @@ Baseline Subtraction and Column Arithmetic…) préparent les données ; elles n
 | Deux groupes indépendants | test t non apparié ; correction de Welch si les SD peuvent différer ; test t sur les logarithmes (rapport des moyennes géométriques) | Mann-Whitney ; Kolmogorov-Smirnov pour comparer des distributions entières |
 | Deux mesures appariées | test t apparié ; test t apparié des rapports (« Lognormal ») | Wilcoxon apparié (matched-pairs signed rank) |
 | Équivalence ou non-infériorité, à une marge près | tests d'équivalence et de non-infériorité (deux groupes, données appariées ou valeur de référence ; différence ou rapport) | pas d'équivalent |
-| Trois groupes ou plus, indépendants | ANOVA à un facteur ; Brown-Forsythe et Welch si les SD diffèrent ; puis comparaisons multiples | Kruskal-Wallis, puis test de Dunn |
+| Trois groupes ou plus, indépendants | ANOVA à un facteur ; Brown-Forsythe et Welch si les SD diffèrent ; puis comparaisons multiples (ou tendance linéaire pour des groupes ordonnés) | Kruskal-Wallis, puis test de Dunn ; **Jonckheere-Terpstra** pour une tendance ordonnée entre colonnes (doses) |
 | Trois conditions ou plus, appariées ou répétées | ANOVA à mesures répétées (correction de Geisser-Greenhouse) ; modèle mixte si des valeurs manquent | Friedman, puis test de Dunn |
 | Deux facteurs croisés | ANOVA à deux facteurs (mesures répétées sur un ou deux facteurs, modèle mixte) | pas d'équivalent non paramétrique dans Variance |
 | Trois facteurs | ANOVA à trois facteurs | pas d'équivalent |

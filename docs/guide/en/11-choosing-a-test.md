@@ -71,7 +71,7 @@ Baseline Subtraction and Column Arithmetic…) prepare the data; they do not tes
 | Two independent groups | unpaired t test; Welch's correction if the SDs may differ; t test on logarithms (ratio of geometric means) | Mann-Whitney; Kolmogorov-Smirnov to compare whole distributions |
 | Two paired measurements | paired t test; ratio paired t test ("Lognormal") | Wilcoxon signed-rank test (paired) |
 | Equivalence or non-inferiority within a margin | equivalence and non-inferiority tests (two groups, paired data or a reference value; difference or ratio) | no equivalent |
-| Three or more independent groups | one-way ANOVA; Brown-Forsythe and Welch if the SDs differ; then multiple comparisons | Kruskal-Wallis, then Dunn's test |
+| Three or more independent groups | one-way ANOVA; Brown-Forsythe and Welch if the SDs differ; then multiple comparisons (or linear trend for ordered groups) | Kruskal-Wallis, then Dunn's test; **Jonckheere-Terpstra** for an ordered trend across columns (doses) |
 | Three or more paired or repeated conditions | repeated-measures ANOVA (Geisser-Greenhouse correction); mixed model if values are missing | Friedman, then Dunn's test |
 | Two crossed factors | two-way ANOVA (repeated measures on one or both factors, mixed model) | no nonparametric equivalent in Variance |
 | Three factors | three-way ANOVA | no equivalent |

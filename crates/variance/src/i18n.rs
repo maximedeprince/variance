@@ -2733,6 +2733,19 @@ const ANALYSES_FR: &[(&str, &str)] = &[
         "Not Gaussian: nonparametric test (Kruskal-Wallis / Friedman)",
         "Non gaussienne : test non paramétrique (Kruskal-Wallis / Friedman)",
     ),
+    ("Independent nonparametric test", "Test non paramétrique indépendant"),
+    ("Kruskal-Wallis test (any difference)", "Test de Kruskal-Wallis (toute différence)"),
+    (
+        "Jonckheere-Terpstra test (ordered trend across columns)",
+        "Test de Jonckheere-Terpstra (tendance ordonnée entre colonnes)",
+    ),
+    ("Jonckheere-Terpstra alternative", "Hypothèse alternative (Jonckheere-Terpstra)"),
+    (
+        "Two-sided (increasing or decreasing trend)",
+        "Bilatérale (tendance croissante ou décroissante)",
+    ),
+    ("Increasing trend across columns", "Tendance croissante entre colonnes"),
+    ("Decreasing trend across columns", "Tendance décroissante entre colonnes"),
     ("Equal SDs: ordinary ANOVA", "ET égaux : ANOVA ordinaire"),
     (
         "Unequal SDs: Brown-Forsythe and Welch ANOVA",

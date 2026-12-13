@@ -452,6 +452,15 @@ mod tests {
         assert!(control.contains("Dunnett's"), "{control}");
         let ranks = methods("anova1", &[("distribution", "nonparametric"), ("mc_test", "tukey")]);
         assert!(ranks.contains("Kruskal–Wallis") && ranks.contains("Bonferroni"), "{ranks}");
+        let jt = methods(
+            "anova1",
+            &[
+                ("distribution", "nonparametric"),
+                ("nonparam", "jonckheere"),
+                ("jt_alternative", "increasing"),
+            ],
+        );
+        assert!(jt.contains("Jonckheere–Terpstra") && jt.contains("increasing trend"), "{jt}");
         let fdr = methods("anova1", &[("mc_test", "fdr_bh")]);
         assert!(fdr.contains("false discovery rate") && fdr.contains("Hochberg"), "{fdr}");
         let welch = methods("anova1", &[("sd", "unequal")]);

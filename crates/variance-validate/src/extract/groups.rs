@@ -468,8 +468,18 @@ pub fn anova1(ex: &mut Ex<'_>) -> ExResult<()> {
     if dist == "nonparametric" {
         let rows = &res.rows[..];
         ex.put_row("p", find(rows, "P value"), 0, Unit::None)?;
-        let label = if paired { "Friedman statistic" } else { "Kruskal-Wallis statistic" };
-        ex.put_row("stat", find(rows, label), 0, Unit::None)?;
+        let jt = !paired && param(ex, "nonparam", "kruskal") == "jonckheere";
+        if jt {
+            ex.put_row("stat", find(rows, "Jonckheere-Terpstra statistic (J)"), 0, Unit::None)?;
+            ex.put_row("z", find(rows, "Standardized J (z)"), 0, Unit::None)?;
+            if let Some(m) = find(rows, "P value method") {
+                let exact = matches!(m.cells.first(), Some(ResultValue::Text(s)) if s == "Exact");
+                ex.put("exact", if exact { 1.0 } else { 0.0 }, Unit::None);
+            }
+        } else {
+            let label = if paired { "Friedman statistic" } else { "Kruskal-Wallis statistic" };
+            ex.put_row("stat", find(rows, label), 0, Unit::None)?;
+        }
         for r in rows {
             if let Some(g) = r.label.strip_prefix("Mean rank of ") {
                 ex.put_cell(&format!("mean_rank.{g}"), r.cells.first(), Unit::None);

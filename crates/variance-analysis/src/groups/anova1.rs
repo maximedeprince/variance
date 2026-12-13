@@ -14,10 +14,13 @@ use variance_core::results::{
     OutputTable, PlotComparison, ResultBook, ResultTab, ResultValue, RowStyle,
 };
 use variance_stats::Interval;
+use variance_stats::Tail;
 use variance_stats::anova::{self};
 use variance_stats::descriptive::{SummaryData, mean, sd};
 use variance_stats::multcomp::{self, GroupStats, McTest};
-use variance_stats::nonparam::{dunn, friedman, kruskal_wallis};
+use variance_stats::nonparam::{
+    KSampleRankTest, dunn, friedman, jonckheere_terpstra, kruskal_wallis,
+};
 use variance_stats::padjust::{PAdjust, adjust};
 
 /// Narrative of a one-way ANOVA (or of its nonparametric counterpart), from its results tab.
@@ -40,6 +43,18 @@ fn anova1_story(tab: Option<&ResultTab>, params: &ParamSet, groups: usize) -> Op
         t => t,
     };
     let pv = p_in(tab, None, "P value", 0)?;
+    if test.contains("Jonckheere") {
+        n.question(format!(
+            "Is there a monotone trend across the {groups} ordered groups? ({test})"
+        ));
+        n.test(
+            pv,
+            "there were no ordered trend across the groups",
+            "a trend this strong (or stronger)",
+            "The ordered trend is",
+        );
+        return n.finish();
+    }
     let ranks = test.contains("Kruskal") || test.contains("Friedman");
     n.question(format!("Do the {groups} groups differ? ({test})"));
     if let Some(r2) = number_in(tab, "R squared") {
@@ -93,6 +108,37 @@ pub(super) fn anova1_params() -> Vec<ParamSpec> {
                 ],
             },
         ),
+        ParamSpec::new(
+            "nonparam",
+            "Independent nonparametric test",
+            "Experimental Design",
+            ParamKind::Choice {
+                default: "kruskal",
+                options: &[
+                    ("kruskal", "Kruskal-Wallis test (any difference)"),
+                    ("jonckheere", "Jonckheere-Terpstra test (ordered trend across columns)"),
+                ],
+            },
+        )
+        .disabled_when(&[("design", &["paired"]), ("distribution", &["normal", "lognormal"])]),
+        ParamSpec::new(
+            "jt_alternative",
+            "Jonckheere-Terpstra alternative",
+            "Experimental Design",
+            ParamKind::Choice {
+                default: "two",
+                options: &[
+                    ("two", "Two-sided (increasing or decreasing trend)"),
+                    ("increasing", "Increasing trend across columns"),
+                    ("decreasing", "Decreasing trend across columns"),
+                ],
+            },
+        )
+        .disabled_when(&[
+            ("design", &["paired"]),
+            ("distribution", &["normal", "lognormal"]),
+            ("nonparam", &["kruskal"]),
+        ]),
         ParamSpec::new(
             "sd",
             "Equal SDs assumed",
@@ -269,9 +315,12 @@ impl<'a> OneWay<'a> {
         })
     }
 
-    /// Kruskal-Wallis (independent groups) or Friedman (repeated measures) test, with Dunn's
-    /// multiple comparisons.
+    /// Kruskal-Wallis, Jonckheere-Terpstra (independent groups) or Friedman (repeated
+    /// measures) test, with Dunn's multiple comparisons.
     fn rank_test(&self) -> AnalysisResult<ResultBook> {
+        if !self.paired && self.input.params.str("nonparam", "kruskal") == "jonckheere" {
+            return self.jonckheere_test();
+        }
         let (input, alpha, names, datasets) = (self.input, self.alpha, &self.names, &self.datasets);
         let mut book = ResultBook::default();
         let mut tab = results_tab(input);
@@ -299,59 +348,115 @@ impl<'a> OneWay<'a> {
             tab.row(format!("Mean rank of {n}"), vec![num(*r)]);
         }
         book.tabs.push(tab);
-        if !self.pairs.is_empty() {
-            let d = dunn(&test, &self.pairs, friedman_design);
-            // Dunn's z tests, corrected by the method chosen; the methods that do not apply
-            // to ranks (Tukey, Dunnett, Newman-Keuls…) give Dunn's usual Bonferroni correction.
-            let method = match input.params.str("mc_test", "tukey") {
-                "sidak" => PAdjust::Sidak,
-                "holm_sidak" => PAdjust::HolmSidak,
-                "hochberg" => PAdjust::Hochberg,
-                "fdr_bky" => PAdjust::TwoStageBky,
-                "fdr_bh" => PAdjust::BenjaminiHochberg,
-                "fdr_by" => PAdjust::BenjaminiYekutieli,
-                "fisher" => PAdjust::None,
-                _ => PAdjust::Bonferroni,
-            };
-            let adj = adjust(&d.iter().map(|c| c.p).collect::<Vec<_>>(), method);
-            let mut mt = ResultTab::new(
-                "Multiple comparisons",
-                vec![
-                    "Difference of mean ranks".into(),
-                    "Significant?".into(),
-                    "Summary".into(),
-                    "Adjusted P Value".into(),
-                ],
-            );
-            mt.row(format!("Dunn's multiple comparisons test ({})", method.label()), vec![]);
-            for (c, a) in d.iter().zip(&adj) {
-                mt.row(
-                    format!("{} vs. {}", names[c.i], names[c.j]),
-                    // As in the other tables of multiple comparisons: adjusted P ≤ alpha.
-                    vec![
-                        num(c.mean_rank_diff),
-                        if a.is_finite() {
-                            crate::build::yes_no(*a <= alpha)
-                        } else {
-                            ResultValue::Empty
-                        },
-                        stars(*a),
-                        p(*a),
-                    ],
-                );
-                book.comparisons.push(PlotComparison {
-                    a: datasets[c.i],
-                    b: datasets[c.j],
-                    row: None,
-                    p: *a,
-                });
-            }
-            book.tabs.push(mt);
-        }
+        self.append_dunn(&mut book, &test, friedman_design);
         book.tabs.push(descriptive_tab(&self.groups));
         let story = anova1_story(book.tabs.first(), input.params, self.groups.len());
         book.tabs.extend(story);
         Ok(book)
+    }
+
+    /// Jonckheere-Terpstra trend test for ordered independent groups, with optional Dunn's
+    /// pairwise comparisons.
+    fn jonckheere_test(&self) -> AnalysisResult<ResultBook> {
+        let (input, alpha, names) = (self.input, self.alpha, &self.names);
+        let tail = match input.params.str("jt_alternative", "two") {
+            "increasing" => Tail::Greater,
+            "decreasing" => Tail::Less,
+            _ => Tail::Two,
+        };
+        let jt = jonckheere_terpstra(&self.values, tail)?;
+        let mut book = ResultBook::default();
+        let mut tab = results_tab(input);
+        tab.header("Jonckheere-Terpstra test");
+        tab.row("P value", vec![p(jt.p)]);
+        tab.row("P value method", vec![txt(if jt.exact { "Exact" } else { "Approximate" })]);
+        tab.row(
+            "Alternative",
+            vec![txt(match tail {
+                Tail::Two => "Two-sided",
+                Tail::Greater => "Increasing trend",
+                Tail::Less => "Decreasing trend",
+            })],
+        );
+        tab.row("Significance code", vec![stars(jt.p)]);
+        tab.row(format!("Trend significant at α = {alpha}"), vec![significant(jt.p, alpha)]);
+        tab.row("Number of groups", vec![int(self.groups.len())]);
+        tab.row("Jonckheere-Terpstra statistic (J)", vec![num(jt.statistic)]);
+        tab.row("Standardized J (z)", vec![num(jt.z)]);
+        tab.header("Data summary");
+        for (n, r) in names.iter().zip(&jt.mean_ranks) {
+            tab.row(format!("Mean rank of {n}"), vec![num(*r)]);
+        }
+        book.tabs.push(tab);
+        let dunn_holder = KSampleRankTest {
+            statistic: jt.statistic,
+            df: (self.groups.len().saturating_sub(1)) as f64,
+            p: jt.p,
+            mean_ranks: jt.mean_ranks,
+            rank_sums: Vec::new(),
+            n: jt.n,
+            dunn_variance: jt.dunn_variance,
+        };
+        self.append_dunn(&mut book, &dunn_holder, false);
+        book.tabs.push(descriptive_tab(&self.groups));
+        let story = anova1_story(book.tabs.first(), input.params, self.groups.len());
+        book.tabs.extend(story);
+        Ok(book)
+    }
+
+    /// Appends Dunn's multiple comparisons tab and plot comparisons when requested.
+    fn append_dunn(&self, book: &mut ResultBook, test: &KSampleRankTest, friedman_design: bool) {
+        if self.pairs.is_empty() {
+            return;
+        }
+        let (input, alpha, names, datasets) = (self.input, self.alpha, &self.names, &self.datasets);
+        let d = dunn(test, &self.pairs, friedman_design);
+        // Dunn's z tests, corrected by the method chosen; the methods that do not apply
+        // to ranks (Tukey, Dunnett, Newman-Keuls…) give Dunn's usual Bonferroni correction.
+        let method = match input.params.str("mc_test", "tukey") {
+            "sidak" => PAdjust::Sidak,
+            "holm_sidak" => PAdjust::HolmSidak,
+            "hochberg" => PAdjust::Hochberg,
+            "fdr_bky" => PAdjust::TwoStageBky,
+            "fdr_bh" => PAdjust::BenjaminiHochberg,
+            "fdr_by" => PAdjust::BenjaminiYekutieli,
+            "fisher" => PAdjust::None,
+            _ => PAdjust::Bonferroni,
+        };
+        let adj = adjust(&d.iter().map(|c| c.p).collect::<Vec<_>>(), method);
+        let mut mt = ResultTab::new(
+            "Multiple comparisons",
+            vec![
+                "Difference of mean ranks".into(),
+                "Significant?".into(),
+                "Summary".into(),
+                "Adjusted P Value".into(),
+            ],
+        );
+        mt.row(format!("Dunn's multiple comparisons test ({})", method.label()), vec![]);
+        for (c, a) in d.iter().zip(&adj) {
+            mt.row(
+                format!("{} vs. {}", names[c.i], names[c.j]),
+                // As in the other tables of multiple comparisons: adjusted P ≤ alpha.
+                vec![
+                    num(c.mean_rank_diff),
+                    if a.is_finite() {
+                        crate::build::yes_no(*a <= alpha)
+                    } else {
+                        ResultValue::Empty
+                    },
+                    stars(*a),
+                    p(*a),
+                ],
+            );
+            book.comparisons.push(PlotComparison {
+                a: datasets[c.i],
+                b: datasets[c.j],
+                row: None,
+                p: *a,
+            });
+        }
+        book.tabs.push(mt);
     }
 
     /// Mean, size and variance of each group for the multiple comparisons: the means of the

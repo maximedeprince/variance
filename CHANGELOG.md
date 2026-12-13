@@ -76,6 +76,11 @@ All notable changes to Variance are listed here. The format follows
   chi-square, with Holm, Bonferroni, Holm–Šídák or Benjamini–Hochberg adjustment), positive-rate
   bar chart, **Copy Methods**, **Narrative results**, **Check in R…**, **Check in Python…**, 400
   frozen R golden cases and a built-in four-treatment crossover sample.
+- **Jonckheere-Terpstra trend test** for ordered independent groups (e.g., increasing doses), an
+  option in **One-Way ANOVA** (nonparametric, unpaired): exact Harding convolution P values when
+  untied (`N ≤ 100`) and exact tie-corrected normal approximation otherwise, supporting two-sided,
+  increasing and decreasing alternatives, optional Dunn post-hoc comparisons, **Copy Methods**,
+  **Narrative results**, **Check in R…**, **Check in Python…** and differential R validation.
 - **Negative binomial regression** for overdispersed counts, a new type of **Multiple Linear
   Regression**: rate ratios, dispersion θ with its standard error, likelihood ratio test of
   overdispersion against Poisson, comparison of nested models, **Copy Methods**, **Check in R…**
