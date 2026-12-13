@@ -80,8 +80,10 @@ between categories, quadratic weights in proportion to its square.
    - "Significant digits" and "P value format".
 4. **Data sets** tab, then **OK**. A row with a missing count is left out; if the table is not
    square after that, the analysis stops ("kappa needs a square table…"). If both raters
-   used a single category, the agreement expected by chance is 1 and kappa is not defined:
-   the analysis stops with a message.
+   assign the same category to every subject, chance agreement is 1 and kappa is undefined.
+   If the margins fix κ at zero, for example when one rater uses a single category and the
+   other uses several, Variance reports κ = 0 with confidence interval [0, 0]. The null
+   standard error is zero, so the P value for the z test is left blank.
 
 ### How it is calculated
 

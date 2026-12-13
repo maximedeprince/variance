@@ -81,8 +81,11 @@ catégories, les poids quadratiques en proportion de son carré.
    - « Significant digits » et « P value format ».
 4. Onglet **Data sets**, puis **OK**. Une ligne dont un effectif manque est écartée ; si la
    table n'est plus carrée, l'analyse s'arrête (« kappa needs a square table… »). Si les deux
-   évaluateurs n'ont utilisé qu'une seule catégorie, l'accord attendu par hasard vaut 1 et le
-   kappa n'est pas défini : l'analyse s'arrête avec un message.
+   évaluateurs attribuent la même catégorie à tous les sujets, l’accord attendu par hasard vaut
+   1 et le kappa est indéfini. Si les marges imposent κ = 0, par exemple lorsqu’un évaluateur
+   utilise une seule catégorie et l’autre plusieurs, Variance donne κ = 0 et un intervalle de
+   confiance [0, 0]. L’erreur type sous l’hypothèse nulle vaut zéro, donc la valeur P du test z
+   reste vide.
 
 ### Calculs
 
