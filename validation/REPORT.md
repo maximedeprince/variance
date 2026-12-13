@@ -1,10 +1,10 @@
 # Variance Validation: Comparison Against R and NIST Certified Values
 
-On 13 December 2026 the full-suite campaign covered all 61 registered analyses. Its 100,043 cases comprised 99,997 generated cases, 32 cases from classic R datasets and 14 NIST datasets. The NIST cases were compared both with R and with the certified values.
+On 13 December 2026 the full-suite campaign covered all 61 registered analyses with the code of version 0.4.0. Its 100,043 cases comprised 99,997 generated cases, 32 cases from classic R datasets and 14 NIST datasets. The NIST cases were compared both with R and with the certified values.
 
-The initial pass identified three sparse Cohen’s kappa tables and one Wald interval bound in multiple logistic regression. After correcting the kappa variance and its observed-minus-expected numerator and refining the R logistic fit for the Wald interval, we recalculated the 1,473 kappa cases in both engines and the 1,767 multiple-logistic cases in R. Variance also reevaluated all 2,949 contingency tables after the Fisher enumeration change. The final comparison below uses the new results for those suites and the original results for every other case. All 400 frozen kappa references were independently recomputed in R and remained numerically unchanged.
+The campaign first ran earlier the same day. It identified three sparse Cohen’s kappa tables, where Variance was corrected, and one Wald interval bound in multiple logistic regression, where the R reference fit was refined. Other seeds then led to the corrections of nonlinear regression, mixed models and Cox regression (defects 69 to 71 below). The results below come from a single new run of every case in both engines after all these corrections.
 
-Reference environment: R 4.6.2, jsonlite 2.0.0, car 3.1-5, lme4 2.1-0, mvtnorm 1.5-0, e1071 1.7-17, DescTools 0.99.60, survival 3.8-12, MASS 7.3-66, nortest 1.0-4, minpack.lm 1.2-4, irr 0.85, mcr 1.3.3.1, emmeans 2.0.5, pROC 1.19.1 and psych 2.6.9. The local mvtnorm and emmeans versions differ from the CI pins (1.4-2 and 2.0.4 respectively).
+Reference environment: R 4.6.2, jsonlite 2.0.0, car 3.1-5, lme4 2.1-0, mvtnorm 1.4-2, e1071 1.7-17, DescTools 0.99.60, survival 3.8-12, MASS 7.3-66, nortest 1.0-4, minpack.lm 1.2-4, irr 0.85, mcr 1.3.3.1, emmeans 2.0.4, pROC 1.19.1 and psych 2.6.9.
 
 Reproduction command: `variance-validate campaign --suite all --seed 731204 --count 100000 --out-dir target/validation/full-731204`.
 
@@ -54,7 +54,7 @@ Reproduction command: `variance-validate campaign --suite all --seed 731204 --co
 | multiple_logistic (R) | 1767 | 1710 | 57 | 0 | 0 | 0 | 0 | 0 | 100.000% | 0.000 (ci_lo.3) |
 | multiple_t (R) | 1767 | 1766 | 1 | 0 | 0 | 0 | 0 | 0 | 100.000% | 0.671 (p_adj.Gene 14) |
 | nested_anova (R) | 1473 | 1473 | 0 | 0 | 0 | 0 | 0 | 0 | 100.000% | 0.380 (lrt_p) |
-| nested_t (R) | 1473 | 1470 | 3 | 0 | 0 | 0 | 0 | 0 | 100.000% | 0.377 (var_units) |
+| nested_t (R) | 1473 | 1470 | 3 | 0 | 0 | 0 | 0 | 0 | 100.000% | 0.269 (lrt_p) |
 | nonlin (R) | 2356 | 2355 | 0 | 0 | 0 | 0 | 0 | 1 | 100.000% | 0.476 (se_HillSlope.B) |
 | normality (R) | 2356 | 2356 | 0 | 0 | 0 | 0 | 0 | 0 | 100.000% | 0.013 (dagostino_p.A) |
 | normalize (R) | 884 | 884 | 0 | 0 | 0 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.2.2) |
@@ -80,6 +80,16 @@ Reproduction command: `variance-validate campaign --suite all --seed 731204 --co
 | transform_conc (R) | 589 | 589 | 0 | 0 | 0 | 0 | 0 | 0 | 100.000% | 0.000 (y.0.0.5) |
 | transpose (R) | 589 | 589 | 0 | 0 | 0 | 0 | 0 | 0 | 100.000% | 0.000 (y.1.0.1) |
 | ttest (R) | 5306 | 4629 | 677 | 0 | 0 | 0 | 0 | 0 | 100.000% | 0.429 (p) |
+
+## Tolerances
+
+- Allowed relative deviation: 1e-9 for closed-form formulas, 1e-6 for numerical integration or iterative optimization (studentized range, multivariate t, REML).
+- Absolute floor: 1000 × ε × n (double-precision rounding noise) times the quantity's scale: largest absolute data value for location quantities (mean, quantile, mean CI bound); data range for translation-invariant quantities (difference, SD, SE); n × range² for sums of squares; 1 for dimensionless quantities. A common data offset therefore never widens tolerances for quantities that do not depend on it.
+- NIST certified values: additionally accounts for unavoidable double-precision rounding of decimal inputs.
+- P values: relative agreement on the logarithmic scale is also accepted; any two P values below 1e-300 agree.
+- Display-rounded text values: half a unit in the last displayed digit (none in the covered analyses: t, df, F, and χ² are stored in numeric cells and compared at full precision).
+- NaN, NA, and infinities agree with each other (Variance leaves non-finite results blank), except +∞ against −∞.
+- "Worst deviation" is the ratio deviation / tolerance: values above 1 exceed tolerance.
 
 ## Targeted campaigns for the 0.4.0 analyses
 
@@ -453,62 +463,62 @@ By data shape: certified 11 (100.000%)
 | Welch/Brown-Forsythe, log + trend | 113 | 81 | 32 | 0 | 0 | 100.000% | 0.001 (trend_p) |
 | Welch/Brown-Forsythe, log + tukey (all) | 12 | 6 | 6 | 0 | 0 | 100.000% | 0.000 (mc_p_raw.B-E) |
 | Welch/Brown-Forsythe, log + tukey (control) | 9 | 7 | 2 | 0 | 0 | 100.000% | 0.000 (mc_ci_lo.B-A) |
-| mixed model | 81 | 81 | 0 | 0 | 0 | 100.000% | 0.889 (p) |
-| mixed model + bonferroni (all) | 9 | 9 | 0 | 0 | 0 | 100.000% | 0.099 (var_subject) |
-| mixed model + bonferroni (control) | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.277 (p) |
-| mixed model + dunnett (all) | 8 | 8 | 0 | 0 | 0 | 100.000% | 0.926 (mc_p.B-C) |
-| mixed model + dunnett (control) | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.012 (p) |
-| mixed model + dunnett_t3 (all) | 7 | 7 | 0 | 0 | 0 | 100.000% | 0.125 (p) |
-| mixed model + dunnett_t3 (control) | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.271 (p) |
-| mixed model + fdr_bh (all) | 10 | 9 | 1 | 0 | 0 | 100.000% | 0.019 (p) |
-| mixed model + fdr_bh (control) | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.427 (p) |
-| mixed model + fdr_bky (all) | 6 | 6 | 0 | 0 | 0 | 100.000% | 0.016 (var_subject) |
-| mixed model + fdr_bky (control) | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.287 (p) |
-| mixed model + fdr_by (all) | 6 | 6 | 0 | 0 | 0 | 100.000% | 0.017 (p) |
-| mixed model + fdr_by (control) | 11 | 11 | 0 | 0 | 0 | 100.000% | 0.074 (p) |
-| mixed model + fisher (all) | 10 | 10 | 0 | 0 | 0 | 100.000% | 0.185 (p) |
-| mixed model + fisher (control) | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.306 (p) |
-| mixed model + games_howell (all) | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.091 (p) |
-| mixed model + games_howell (control) | 8 | 8 | 0 | 0 | 0 | 100.000% | 0.131 (var_subject) |
-| mixed model + hochberg (all) | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.121 (p) |
-| mixed model + hochberg (control) | 8 | 8 | 0 | 0 | 0 | 100.000% | 0.540 (p) |
-| mixed model + holm_sidak (all) | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.314 (mc_p_raw.A-C) |
-| mixed model + holm_sidak (control) | 6 | 6 | 0 | 0 | 0 | 100.000% | 0.023 (p) |
-| mixed model + newman_keuls (all) | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.153 (mc_p_raw.A-B) |
-| mixed model + newman_keuls (control) | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.105 (p) |
-| mixed model + sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p) |
-| mixed model + sidak (control) | 9 | 9 | 0 | 0 | 0 | 100.000% | 0.144 (p) |
-| mixed model + trend | 78 | 78 | 0 | 0 | 0 | 100.000% | 0.845 (p) |
-| mixed model + tukey (all) | 6 | 6 | 0 | 0 | 0 | 100.000% | 0.270 (mc_p.A-E) |
-| mixed model + tukey (control) | 7 | 7 | 0 | 0 | 0 | 100.000% | 0.507 (mc_p.A-E) |
-| mixed model, log | 87 | 76 | 11 | 0 | 0 | 100.000% | 0.253 (p) |
-| mixed model, log + bonferroni (all) | 5 | 4 | 1 | 0 | 0 | 100.000% | 0.054 (p) |
-| mixed model, log + bonferroni (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.432 (p) |
-| mixed model, log + dunnett (all) | 12 | 11 | 1 | 0 | 0 | 100.000% | 0.559 (p) |
-| mixed model, log + dunnett (control) | 4 | 3 | 1 | 0 | 0 | 100.000% | 0.060 (p) |
+| mixed model | 81 | 81 | 0 | 0 | 0 | 100.000% | 0.501 (p) |
+| mixed model + bonferroni (all) | 9 | 9 | 0 | 0 | 0 | 100.000% | 0.067 (lrt_p) |
+| mixed model + bonferroni (control) | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.162 (p) |
+| mixed model + dunnett (all) | 8 | 8 | 0 | 0 | 0 | 100.000% | 0.899 (mc_p.B-C) |
+| mixed model + dunnett (control) | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.008 (p) |
+| mixed model + dunnett_t3 (all) | 7 | 7 | 0 | 0 | 0 | 100.000% | 0.075 (p) |
+| mixed model + dunnett_t3 (control) | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.002 (p) |
+| mixed model + fdr_bh (all) | 10 | 9 | 1 | 0 | 0 | 100.000% | 0.013 (mc_p_raw.A-B) |
+| mixed model + fdr_bh (control) | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.055 (p) |
+| mixed model + fdr_bky (all) | 6 | 6 | 0 | 0 | 0 | 100.000% | 0.009 (p) |
+| mixed model + fdr_bky (control) | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.031 (p) |
+| mixed model + fdr_by (all) | 6 | 6 | 0 | 0 | 0 | 100.000% | 0.007 (p) |
+| mixed model + fdr_by (control) | 11 | 11 | 0 | 0 | 0 | 100.000% | 0.056 (p) |
+| mixed model + fisher (all) | 10 | 10 | 0 | 0 | 0 | 100.000% | 0.063 (p) |
+| mixed model + fisher (control) | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.040 (p) |
+| mixed model + games_howell (all) | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.013 (p) |
+| mixed model + games_howell (control) | 8 | 8 | 0 | 0 | 0 | 100.000% | 0.074 (p) |
+| mixed model + hochberg (all) | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.006 (p) |
+| mixed model + hochberg (control) | 8 | 8 | 0 | 0 | 0 | 100.000% | 0.042 (p) |
+| mixed model + holm_sidak (all) | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.031 (p) |
+| mixed model + holm_sidak (control) | 6 | 6 | 0 | 0 | 0 | 100.000% | 0.208 (p) |
+| mixed model + newman_keuls (all) | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.045 (mc_p_raw.A-B) |
+| mixed model + newman_keuls (control) | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.021 (p) |
+| mixed model + sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p) |
+| mixed model + sidak (control) | 9 | 9 | 0 | 0 | 0 | 100.000% | 0.029 (p) |
+| mixed model + trend | 78 | 78 | 0 | 0 | 0 | 100.000% | 0.397 (p) |
+| mixed model + tukey (all) | 6 | 6 | 0 | 0 | 0 | 100.000% | 0.310 (mc_p.A-E) |
+| mixed model + tukey (control) | 7 | 7 | 0 | 0 | 0 | 100.000% | 0.501 (mc_p.A-E) |
+| mixed model, log | 87 | 76 | 11 | 0 | 0 | 100.000% | 0.141 (p) |
+| mixed model, log + bonferroni (all) | 5 | 4 | 1 | 0 | 0 | 100.000% | 0.006 (p) |
+| mixed model, log + bonferroni (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.019 (p) |
+| mixed model, log + dunnett (all) | 12 | 11 | 1 | 0 | 0 | 100.000% | 0.086 (mc_p.A-D) |
+| mixed model, log + dunnett (control) | 4 | 3 | 1 | 0 | 0 | 100.000% | 0.010 (mc_p.A-C) |
 | mixed model, log + dunnett_t3 (all) | 7 | 7 | 0 | 0 | 0 | 100.000% | 0.331 (mc_p.A-C) |
-| mixed model, log + dunnett_t3 (control) | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.051 (p) |
-| mixed model, log + fdr_bh (all) | 9 | 5 | 4 | 0 | 0 | 100.000% | 0.051 (p) |
-| mixed model, log + fdr_bh (control) | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.045 (p) |
+| mixed model, log + dunnett_t3 (control) | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.009 (p) |
+| mixed model, log + fdr_bh (all) | 9 | 5 | 4 | 0 | 0 | 100.000% | 0.006 (mc_p_raw.A-C) |
+| mixed model, log + fdr_bh (control) | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.062 (mc_p_raw.B-A) |
 | mixed model, log + fdr_bky (all) | 6 | 6 | 0 | 0 | 0 | 100.000% | 0.993 (mc_p.D-F) |
 | mixed model, log + fdr_bky (control) | 6 | 6 | 0 | 0 | 0 | 100.000% | 0.721 (mc_p.B-A) |
-| mixed model, log + fdr_by (all) | 6 | 4 | 2 | 0 | 0 | 100.000% | 0.133 (p) |
-| mixed model, log + fdr_by (control) | 6 | 4 | 2 | 0 | 0 | 100.000% | 0.017 (p) |
-| mixed model, log + fisher (all) | 8 | 8 | 0 | 0 | 0 | 100.000% | 0.084 (p) |
-| mixed model, log + fisher (control) | 11 | 5 | 6 | 0 | 0 | 100.000% | 0.164 (p) |
-| mixed model, log + games_howell (all) | 7 | 6 | 1 | 0 | 0 | 100.000% | 0.113 (p) |
+| mixed model, log + fdr_by (all) | 6 | 4 | 2 | 0 | 0 | 100.000% | 0.009 (p) |
+| mixed model, log + fdr_by (control) | 6 | 4 | 2 | 0 | 0 | 100.000% | 0.005 (p) |
+| mixed model, log + fisher (all) | 8 | 8 | 0 | 0 | 0 | 100.000% | 0.031 (p) |
+| mixed model, log + fisher (control) | 11 | 5 | 6 | 0 | 0 | 100.000% | 0.009 (p) |
+| mixed model, log + games_howell (all) | 7 | 6 | 1 | 0 | 0 | 100.000% | 0.034 (lrt_p) |
 | mixed model, log + games_howell (control) | 6 | 5 | 1 | 0 | 0 | 100.000% | 0.269 (lrt_p) |
-| mixed model, log + hochberg (all) | 4 | 3 | 1 | 0 | 0 | 100.000% | 0.081 (p) |
-| mixed model, log + hochberg (control) | 6 | 5 | 1 | 0 | 0 | 100.000% | 0.052 (p) |
-| mixed model, log + holm_sidak (all) | 10 | 9 | 1 | 0 | 0 | 100.000% | 0.117 (p) |
-| mixed model, log + holm_sidak (control) | 7 | 5 | 2 | 0 | 0 | 100.000% | 0.028 (p) |
-| mixed model, log + newman_keuls (all) | 9 | 4 | 5 | 0 | 0 | 100.000% | 0.192 (mc_p_raw.A-B) |
-| mixed model, log + newman_keuls (control) | 5 | 4 | 1 | 0 | 0 | 100.000% | 0.072 (p) |
-| mixed model, log + sidak (all) | 3 | 2 | 1 | 0 | 0 | 100.000% | 0.019 (mc_p_raw.A-B) |
-| mixed model, log + sidak (control) | 6 | 4 | 2 | 0 | 0 | 100.000% | 0.126 (p) |
-| mixed model, log + trend | 80 | 62 | 18 | 0 | 0 | 100.000% | 0.189 (p) |
-| mixed model, log + tukey (all) | 7 | 4 | 3 | 0 | 0 | 100.000% | 0.129 (p) |
-| mixed model, log + tukey (control) | 7 | 5 | 2 | 0 | 0 | 100.000% | 0.042 (mc_p_raw.A-B) |
+| mixed model, log + hochberg (all) | 4 | 3 | 1 | 0 | 0 | 100.000% | 0.012 (mc_p_raw.A-B) |
+| mixed model, log + hochberg (control) | 6 | 5 | 1 | 0 | 0 | 100.000% | 0.013 (p) |
+| mixed model, log + holm_sidak (all) | 10 | 9 | 1 | 0 | 0 | 100.000% | 0.042 (p) |
+| mixed model, log + holm_sidak (control) | 7 | 5 | 2 | 0 | 0 | 100.000% | 0.011 (p) |
+| mixed model, log + newman_keuls (all) | 9 | 4 | 5 | 0 | 0 | 100.000% | 0.060 (mc_p_raw.A-B) |
+| mixed model, log + newman_keuls (control) | 5 | 4 | 1 | 0 | 0 | 100.000% | 0.014 (p) |
+| mixed model, log + sidak (all) | 3 | 2 | 1 | 0 | 0 | 100.000% | 0.008 (mc_p_raw.A-B) |
+| mixed model, log + sidak (control) | 6 | 4 | 2 | 0 | 0 | 100.000% | 0.002 (p) |
+| mixed model, log + trend | 80 | 62 | 18 | 0 | 0 | 100.000% | 0.040 (p) |
+| mixed model, log + tukey (all) | 7 | 4 | 3 | 0 | 0 | 100.000% | 0.028 (p) |
+| mixed model, log + tukey (control) | 7 | 5 | 2 | 0 | 0 | 100.000% | 0.021 (mc_p.A-B) |
 | ordinary | 107 | 107 | 0 | 0 | 0 | 100.000% | 0.002 (bart_chi2) |
 | ordinary (NIST StRD) | 11 | 11 | 0 | 0 | 0 | 100.000% | 0.005 (bart_chi2) |
 | ordinary + bonferroni (all) | 6 | 6 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p_raw.C-D) |
@@ -575,12 +585,12 @@ By data shape: certified 11 (100.000%); constant 561 (100.000%); dataset 9 (100.
 |---|---:|---:|---:|---:|---:|---:|---|
 | RM both, GLM, additive model | 218 | 214 | 4 | 0 | 0 | 100.000% | 0.002 (gg_eps) |
 | RM both, GLM, full model | 217 | 214 | 3 | 0 | 0 | 100.000% | 0.002 (gg_eps) |
-| RM both, mixed model, additive model | 159 | 159 | 0 | 0 | 0 | 100.000% | 0.042 (p.row) |
-| RM both, mixed model, full model | 169 | 169 | 0 | 0 | 0 | 100.000% | 0.105 (p.col) |
+| RM both, mixed model, additive model | 159 | 159 | 0 | 0 | 0 | 100.000% | 0.016 (p.col) |
+| RM both, mixed model, full model | 169 | 169 | 0 | 0 | 0 | 100.000% | 0.021 (p.col) |
 | RM rows, GLM, additive model | 228 | 224 | 4 | 0 | 0 | 100.000% | 0.001 (gg_eps) |
 | RM rows, GLM, full model | 190 | 182 | 8 | 0 | 0 | 100.000% | 0.001 (gg_eps) |
-| RM rows, mixed model, additive model | 138 | 138 | 0 | 0 | 0 | 100.000% | 0.067 (p.row) |
-| RM rows, mixed model, full model | 135 | 134 | 1 | 0 | 0 | 100.000% | 0.099 (p.row) |
+| RM rows, mixed model, additive model | 138 | 138 | 0 | 0 | 0 | 100.000% | 0.027 (p.row) |
+| RM rows, mixed model, full model | 135 | 134 | 1 | 0 | 0 | 100.000% | 0.168 (p.row) |
 | additive model | 147 | 147 | 0 | 0 | 0 | 100.000% | 0.000 (pct.col) |
 | additive model + bonferroni (main_cols, all) | 7 | 7 | 0 | 0 | 0 | 100.000% | 0.000 (mc_ci_lo.Main effect:B-C) |
 | additive model + bonferroni (main_cols, per_row) | 11 | 11 | 0 | 0 | 0 | 100.000% | 0.000 (p.col) |
@@ -813,130 +823,130 @@ By data shape: constant 302 (100.000%); dataset 3 (100.000%); extreme 302 (100.0
 | 2×2×2, full model + tukey (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (pct.ac) |
 | 2×2×2, full model, consolidate b | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 2×2×2, full model, consolidate c | 6 | 6 | 0 | 0 | 0 | 100.000% | 0.000 (pct.bc) |
-| 2×2×2, full model, matched A | 3 | 2 | 1 | 0 | 0 | 100.000% | 0.007 (p.a) |
-| 2×2×2, full model, matched A + bonferroni (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.ac) |
-| 2×2×2, full model, matched A + bonferroni (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
-| 2×2×2, full model, matched A + bonferroni (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 2×2×2, full model, matched A | 3 | 2 | 1 | 0 | 0 | 100.000% | 0.003 (p.a) |
+| 2×2×2, full model, matched A + bonferroni (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
+| 2×2×2, full model, matched A + bonferroni (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×2×2, full model, matched A + bonferroni (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
 | 2×2×2, full model, matched A + bonferroni (rows) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×2, full model, matched A + bonferroni (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
-| 2×2×2, full model, matched A + bonferroni (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (f.a) |
+| 2×2×2, full model, matched A + bonferroni (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (f.a) |
 | 2×2×2, full model, matched A + bonferroni (rows_control), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 2×2×2, full model, matched A + dunnett (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
-| 2×2×2, full model, matched A + dunnett (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
-| 2×2×2, full model, matched A + dunnett (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.014 (p.a) |
+| 2×2×2, full model, matched A + dunnett (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 2×2×2, full model, matched A + dunnett (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
+| 2×2×2, full model, matched A + dunnett (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 2×2×2, full model, matched A + dunnett (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.abc) |
 | 2×2×2, full model, matched A + fdr_bh (all) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 2×2×2, full model, matched A + fdr_bh (below) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
-| 2×2×2, full model, matched A + fdr_bh (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.005 (p.a) |
+| 2×2×2, full model, matched A + fdr_bh (below) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 2×2×2, full model, matched A + fdr_bh (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
 | 2×2×2, full model, matched A + fdr_bh (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.bc) |
 | 2×2×2, full model, matched A + fdr_bh (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.095 (lrt_p) |
-| 2×2×2, full model, matched A + fdr_bky (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.ac) |
-| 2×2×2, full model, matched A + fdr_bky (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.039 (p.a) |
+| 2×2×2, full model, matched A + fdr_bky (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
+| 2×2×2, full model, matched A + fdr_bky (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.a) |
 | 2×2×2, full model, matched A + fdr_bky (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.bc) |
 | 2×2×2, full model, matched A + fdr_bky (one_factor) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 2×2×2, full model, matched A + fdr_bky (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2:B1C1-Row 2:B2C1) |
 | 2×2×2, full model, matched A + fdr_bky (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
-| 2×2×2, full model, matched A + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
-| 2×2×2, full model, matched A + fisher (one_factor) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.009 (mc_p.Row 1:B1C1-Row 2:B1C1) |
-| 2×2×2, full model, matched A + fisher (one_factor), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.006 (mc_p.Row 1:B1C1-Row 2:B1C1) |
-| 2×2×2, full model, matched A + fisher (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.a) |
+| 2×2×2, full model, matched A + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 2×2×2, full model, matched A + fisher (one_factor) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 2:B1C1) |
+| 2×2×2, full model, matched A + fisher (one_factor), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 2:B1C1) |
+| 2×2×2, full model, matched A + fisher (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
 | 2×2×2, full model, matched A + hochberg (one_factor), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×2, full model, matched A + hochberg (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.ab) |
 | 2×2×2, full model, matched A + holm_sidak (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
 | 2×2×2, full model, matched A + holm_sidak (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.095 (lrt_p) |
-| 2×2×2, full model, matched A + holm_sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
-| 2×2×2, full model, matched A + holm_sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.c) |
-| 2×2×2, full model, matched A + sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.ab) |
-| 2×2×2, full model, matched A + sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.c) |
-| 2×2×2, full model, matched A + sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (sd_subject) |
-| 2×2×2, full model, matched A + sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B2C1-Row 1:B2C2) |
+| 2×2×2, full model, matched A + holm_sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×2×2, full model, matched A + holm_sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.c) |
+| 2×2×2, full model, matched A + sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.ab) |
+| 2×2×2, full model, matched A + sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 2×2×2, full model, matched A + sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 2×2×2, full model, matched A + sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.abc) |
 | 2×2×2, full model, matched A + tukey (all) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 2×2×2, full model, matched A + tukey (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (mc_p.Row 1:B2C1-Row 2:B2C1) |
-| 2×2×2, full model, matched A + tukey (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 2×2×2, full model, matched A + tukey (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B2C1-Row 2:B2C1) |
+| 2×2×2, full model, matched A + tukey (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
 | 2×2×2, full model, matched A + tukey (control) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 2×2×2, full model, matched A + tukey (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
-| 2×2×2, full model, matched A + tukey (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.025 (p.a) |
-| 2×2×2, full model, matched A + tukey (rows_control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.008 (mc_p.Row 2-Row 1) |
+| 2×2×2, full model, matched A + tukey (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 2×2×2, full model, matched A + tukey (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (mc_p.Row 1-Row 2) |
+| 2×2×2, full model, matched A + tukey (rows_control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
 | 2×2×2, full model, matched A, consolidate b | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.116 (lrt_p) |
 | 2×2×2, full model, matched A, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
-| 2×2×2, full model, matched B | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.008 (p.bc) |
-| 2×2×2, full model, matched B + bonferroni (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.b) |
-| 2×2×2, full model, matched B + bonferroni (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.b) |
-| 2×2×2, full model, matched B + bonferroni (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
-| 2×2×2, full model, matched B + bonferroni (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.ab) |
+| 2×2×2, full model, matched B | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.004 (p.a) |
+| 2×2×2, full model, matched B + bonferroni (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.b) |
+| 2×2×2, full model, matched B + bonferroni (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
+| 2×2×2, full model, matched B + bonferroni (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 2×2×2, full model, matched B + bonferroni (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ab) |
 | 2×2×2, full model, matched B + dunnett (below) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×2, full model, matched B + dunnett (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.bc) |
-| 2×2×2, full model, matched B + dunnett (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.b) |
+| 2×2×2, full model, matched B + dunnett (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.b) |
 | 2×2×2, full model, matched B + dunnett (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
-| 2×2×2, full model, matched B + dunnett (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.bc) |
+| 2×2×2, full model, matched B + dunnett (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 2×2×2, full model, matched B + fdr_bh (all) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 2×2×2, full model, matched B + fdr_bh (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
-| 2×2×2, full model, matched B + fdr_bh (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (p.abc) |
-| 2×2×2, full model, matched B + fdr_bh (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.b) |
-| 2×2×2, full model, matched B + fdr_bh (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.b) |
+| 2×2×2, full model, matched B + fdr_bh (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×2×2, full model, matched B + fdr_bh (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.abc) |
+| 2×2×2, full model, matched B + fdr_bh (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 2×2×2, full model, matched B + fdr_bh (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
 | 2×2×2, full model, matched B + fdr_bh (rows) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 2×2×2, full model, matched B + fdr_bh (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.b) |
-| 2×2×2, full model, matched B + fdr_bh (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.012 (p.b) |
+| 2×2×2, full model, matched B + fdr_bh (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 2×2×2, full model, matched B + fdr_bh (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.b) |
 | 2×2×2, full model, matched B + fdr_bky (all), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 2×2×2, full model, matched B + fdr_bky (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
-| 2×2×2, full model, matched B + fdr_bky (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.bc) |
+| 2×2×2, full model, matched B + fdr_bky (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×2×2, full model, matched B + fdr_bky (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.bc) |
 | 2×2×2, full model, matched B + fdr_bky (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.067 (lrt_p) |
 | 2×2×2, full model, matched B + fdr_bky (rows) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.bc) |
-| 2×2×2, full model, matched B + fdr_bky (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.ac) |
+| 2×2×2, full model, matched B + fdr_bky (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.ac) |
 | 2×2×2, full model, matched B + fdr_bky (rows_control), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 2×2×2, full model, matched B + fisher (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (mc_p.Row 1:B1C1-Row 2:B1C1) |
-| 2×2×2, full model, matched B + fisher (one_factor) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.003 (p.b) |
-| 2×2×2, full model, matched B + hochberg (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
-| 2×2×2, full model, matched B + hochberg (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.014 (p.a) |
-| 2×2×2, full model, matched B + hochberg (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.b) |
-| 2×2×2, full model, matched B + hochberg (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (sd_subject) |
-| 2×2×2, full model, matched B + hochberg (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.c) |
-| 2×2×2, full model, matched B + hochberg (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.a) |
+| 2×2×2, full model, matched B + fisher (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (mc_p.Row 1:B1C1-Row 2:B1C1) |
+| 2×2×2, full model, matched B + fisher (one_factor) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.006 (p.b) |
+| 2×2×2, full model, matched B + hochberg (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 2×2×2, full model, matched B + hochberg (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×2×2, full model, matched B + hochberg (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 2×2×2, full model, matched B + hochberg (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×2×2, full model, matched B + hochberg (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 2×2×2, full model, matched B + hochberg (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
 | 2×2×2, full model, matched B + holm_sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B2C2-Row 2:B2C2) |
-| 2×2×2, full model, matched B + holm_sidak (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.b) |
+| 2×2×2, full model, matched B + holm_sidak (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.b) |
 | 2×2×2, full model, matched B + holm_sidak (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
-| 2×2×2, full model, matched B + holm_sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.bc) |
+| 2×2×2, full model, matched B + holm_sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.bc) |
 | 2×2×2, full model, matched B + holm_sidak (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.abc) |
-| 2×2×2, full model, matched B + sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
-| 2×2×2, full model, matched B + sidak (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
-| 2×2×2, full model, matched B + sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.ab) |
+| 2×2×2, full model, matched B + sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×2×2, full model, matched B + sidak (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 2×2×2, full model, matched B + sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.ab) |
 | 2×2×2, full model, matched B + sidak (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.067 (lrt_p) |
-| 2×2×2, full model, matched B + sidak (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.c) |
+| 2×2×2, full model, matched B + sidak (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 2×2×2, full model, matched B + sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ab) |
 | 2×2×2, full model, matched B + sidak (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ab) |
-| 2×2×2, full model, matched B + sidak (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 2×2×2, full model, matched B + sidak (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
 | 2×2×2, full model, matched B + tukey (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
-| 2×2×2, full model, matched B + tukey (rows_control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.005 (sd_subject) |
+| 2×2×2, full model, matched B + tukey (rows_control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.003 (p.bc) |
 | 2×2×2, full model, matched B + tukey (rows_control), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 2×2×2, full model, matched B, consolidate b | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.011 (p.ab) |
-| 2×2×2, full model, matched B, consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (p.ab) |
-| 2×2×2, full model, matched C | 8 | 7 | 1 | 0 | 0 | 100.000% | 0.027 (p.c) |
+| 2×2×2, full model, matched B, consolidate b | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 2×2×2, full model, matched B, consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.ab) |
+| 2×2×2, full model, matched C | 8 | 7 | 1 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
 | 2×2×2, full model, matched C + bonferroni (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 2×2×2, full model, matched C + bonferroni (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
-| 2×2×2, full model, matched C + dunnett (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
-| 2×2×2, full model, matched C + dunnett (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.b) |
+| 2×2×2, full model, matched C + bonferroni (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.a) |
+| 2×2×2, full model, matched C + dunnett (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×2×2, full model, matched C + dunnett (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
 | 2×2×2, full model, matched C + dunnett (rows_control), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 2×2×2, full model, matched C + fdr_bh (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.abc) |
-| 2×2×2, full model, matched C + fdr_bh (rows) | 2 | 1 | 1 | 0 | 0 | 100.000% | 0.017 (p.a) |
-| 2×2×2, full model, matched C + fdr_bh (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
-| 2×2×2, full model, matched C + fisher (below) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.006 (p.ac) |
+| 2×2×2, full model, matched C + fdr_bh (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.abc) |
+| 2×2×2, full model, matched C + fdr_bh (rows) | 2 | 1 | 1 | 0 | 0 | 100.000% | 0.009 (p.a) |
+| 2×2×2, full model, matched C + fdr_bh (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×2×2, full model, matched C + fisher (below) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (p.ac) |
 | 2×2×2, full model, matched C + fisher (one_factor), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×2, full model, matched C + fisher (rows_control), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 2×2×2, full model, matched C + hochberg (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
-| 2×2×2, full model, matched C + holm_sidak (below) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.009 (p.ab) |
-| 2×2×2, full model, matched C + holm_sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.bc) |
+| 2×2×2, full model, matched C + hochberg (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×2×2, full model, matched C + holm_sidak (below) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (p.ab) |
+| 2×2×2, full model, matched C + holm_sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.bc) |
 | 2×2×2, full model, matched C + holm_sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.c) |
 | 2×2×2, full model, matched C + holm_sidak (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ab) |
-| 2×2×2, full model, matched C + holm_sidak (rows_control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.013 (p.abc) |
-| 2×2×2, full model, matched C + sidak (all) | 2 | 1 | 1 | 0 | 0 | 100.000% | 0.002 (p.a) |
-| 2×2×2, full model, matched C + sidak (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
-| 2×2×2, full model, matched C + sidak (one_factor) | 3 | 2 | 1 | 0 | 0 | 100.000% | 0.005 (p.abc) |
+| 2×2×2, full model, matched C + holm_sidak (rows_control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.006 (p.a) |
+| 2×2×2, full model, matched C + sidak (all) | 2 | 1 | 1 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×2×2, full model, matched C + sidak (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×2×2, full model, matched C + sidak (one_factor) | 3 | 2 | 1 | 0 | 0 | 100.000% | 0.001 (p.abc) |
 | 2×2×2, full model, matched C + sidak (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.bc) |
 | 2×2×2, full model, matched C + sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.067 (lrt_p) |
 | 2×2×2, full model, matched C + sidak (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
-| 2×2×2, full model, matched C + tukey (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (mc_ci_hi.Row 1:B1C1-Row 1:B1C2) |
-| 2×2×2, full model, matched C + tukey (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.c) |
-| 2×2×2, full model, matched C, consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.012 (p.bc) |
+| 2×2×2, full model, matched C + tukey (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.020 (mc_ci_hi.Row 1:B1C1-Row 1:B1C2) |
+| 2×2×2, full model, matched C + tukey (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 2×2×2, full model, matched C, consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
 | 2×2×2, main effects | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.000 (ss.a) |
 | 2×2×2, main effects + bonferroni (all) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (mc_ci_hi.Row 1:B1C1-Row 2:B2C2) |
 | 2×2×2, main effects + bonferroni (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_ci_hi.Row 2:B1C2-Row 2:B2C2) |
@@ -1005,84 +1015,84 @@ By data shape: constant 302 (100.000%); dataset 3 (100.000%); extreme 302 (100.0
 | 2×2×2, main effects + tukey (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 2×2×2, main effects, consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (pct.b) |
 | 2×2×2, main effects, consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 2×2×2, main effects, matched A | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.007 (p.c) |
+| 2×2×2, main effects, matched A | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 2×2×2, main effects, matched A + bonferroni (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
-| 2×2×2, main effects, matched A + bonferroni (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.c) |
-| 2×2×2, main effects, matched A + dunnett (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (sd_subject) |
-| 2×2×2, main effects, matched A + dunnett (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.c) |
-| 2×2×2, main effects, matched A + dunnett (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.b) |
-| 2×2×2, main effects, matched A + fdr_bh (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.c) |
-| 2×2×2, main effects, matched A + fdr_bh (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (mc_p.Row 1:B2C2-Row 2:B2C2) |
-| 2×2×2, main effects, matched A + fdr_bh (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
-| 2×2×2, main effects, matched A + fdr_bh (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
+| 2×2×2, main effects, matched A + bonferroni (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
+| 2×2×2, main effects, matched A + dunnett (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×2×2, main effects, matched A + dunnett (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.c) |
+| 2×2×2, main effects, matched A + dunnett (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.b) |
+| 2×2×2, main effects, matched A + fdr_bh (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (mc_p.Row 2:B2C1-Row 2:B2C2) |
+| 2×2×2, main effects, matched A + fdr_bh (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×2×2, main effects, matched A + fdr_bh (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 2×2×2, main effects, matched A + fdr_bh (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
 | 2×2×2, main effects, matched A + fdr_bky (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2:B2C1-Row 2:B2C2) |
-| 2×2×2, main effects, matched A + fisher (below), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.014 (p.c) |
-| 2×2×2, main effects, matched A + fisher (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (mc_p.Row 1:B1C1-Row 1:B2C2) |
+| 2×2×2, main effects, matched A + fisher (below), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
+| 2×2×2, main effects, matched A + fisher (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (mc_p.Row 1:B1C1-Row 1:B2C2) |
 | 2×2×2, main effects, matched A + fisher (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_ci_lo.Row 1:B1C1-Row 1:B2C2) |
-| 2×2×2, main effects, matched A + hochberg (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.b) |
+| 2×2×2, main effects, matched A + hochberg (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
 | 2×2×2, main effects, matched A + hochberg (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 2×2×2, main effects, matched A + holm_sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
 | 2×2×2, main effects, matched A + holm_sidak (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 1:B2C1) |
-| 2×2×2, main effects, matched A + holm_sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
-| 2×2×2, main effects, matched A + tukey (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
-| 2×2×2, main effects, matched A + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
-| 2×2×2, main effects, matched A + tukey (rows_control), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.007 (p.b) |
+| 2×2×2, main effects, matched A + holm_sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×2×2, main effects, matched A + tukey (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 2×2×2, main effects, matched A + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.c) |
+| 2×2×2, main effects, matched A + tukey (rows_control), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
 | 2×2×2, main effects, matched A, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 2×2×2, main effects, matched B | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.016 (p.c) |
-| 2×2×2, main effects, matched B + bonferroni (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.b) |
-| 2×2×2, main effects, matched B + bonferroni (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.a) |
-| 2×2×2, main effects, matched B + dunnett (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
-| 2×2×2, main effects, matched B + dunnett (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.b) |
-| 2×2×2, main effects, matched B + dunnett (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (p.a) |
-| 2×2×2, main effects, matched B + fdr_bh (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (sd_subject) |
-| 2×2×2, main effects, matched B + fdr_bh (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
-| 2×2×2, main effects, matched B + fdr_bky (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
-| 2×2×2, main effects, matched B + fdr_bky (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2:B2C1-Row 2:B2C2) |
-| 2×2×2, main effects, matched B + fisher (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (mc_p.Row 1:B1C2-Row 2:B2C1) |
-| 2×2×2, main effects, matched B + fisher (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
-| 2×2×2, main effects, matched B + hochberg (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 2×2×2, main effects, matched B | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.006 (p.a) |
+| 2×2×2, main effects, matched B + bonferroni (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.b) |
+| 2×2×2, main effects, matched B + bonferroni (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.a) |
+| 2×2×2, main effects, matched B + dunnett (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×2×2, main effects, matched B + dunnett (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.b) |
+| 2×2×2, main effects, matched B + dunnett (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.a) |
+| 2×2×2, main effects, matched B + fdr_bh (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 2×2×2, main effects, matched B + fdr_bh (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×2×2, main effects, matched B + fdr_bky (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.a) |
+| 2×2×2, main effects, matched B + fdr_bky (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 2×2×2, main effects, matched B + fisher (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (mc_p.Row 1:B1C2-Row 2:B2C1) |
+| 2×2×2, main effects, matched B + fisher (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
+| 2×2×2, main effects, matched B + hochberg (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
 | 2×2×2, main effects, matched B + hochberg (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 2×2×2, main effects, matched B + hochberg (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 2:B1C1) |
-| 2×2×2, main effects, matched B + hochberg (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.027 (mc_p.Row 2:B2C1-Row 2:B2C2) |
-| 2×2×2, main effects, matched B + holm_sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.c) |
-| 2×2×2, main effects, matched B + holm_sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (sd_subject) |
+| 2×2×2, main effects, matched B + hochberg (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
+| 2×2×2, main effects, matched B + hochberg (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.c) |
+| 2×2×2, main effects, matched B + holm_sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.c) |
+| 2×2×2, main effects, matched B + holm_sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
 | 2×2×2, main effects, matched B + holm_sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
-| 2×2×2, main effects, matched B + holm_sidak (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
-| 2×2×2, main effects, matched B + sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.b) |
+| 2×2×2, main effects, matched B + holm_sidak (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 2×2×2, main effects, matched B + sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
 | 2×2×2, main effects, matched B + sidak (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
-| 2×2×2, main effects, matched B + tukey (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.014 (p.b) |
-| 2×2×2, main effects, matched B + tukey (control), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
-| 2×2×2, main effects, matched B + tukey (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
-| 2×2×2, main effects, matched B, consolidate b | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.018 (p.b) |
-| 2×2×2, main effects, matched C | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.016 (p.a) |
-| 2×2×2, main effects, matched C + bonferroni (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.c) |
-| 2×2×2, main effects, matched C + bonferroni (one_factor), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.002 (p.b) |
-| 2×2×2, main effects, matched C + dunnett (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
-| 2×2×2, main effects, matched C + dunnett (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
-| 2×2×2, main effects, matched C + dunnett (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 2×2×2, main effects, matched C + dunnett (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 2×2×2, main effects, matched B + tukey (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
+| 2×2×2, main effects, matched B + tukey (control), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
+| 2×2×2, main effects, matched B + tukey (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
+| 2×2×2, main effects, matched B, consolidate b | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 2×2×2, main effects, matched C | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.035 (p.a) |
+| 2×2×2, main effects, matched C + bonferroni (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2:B2C1-Row 2:B2C2) |
+| 2×2×2, main effects, matched C + bonferroni (one_factor), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.005 (p.b) |
+| 2×2×2, main effects, matched C + dunnett (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.c) |
+| 2×2×2, main effects, matched C + dunnett (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
+| 2×2×2, main effects, matched C + dunnett (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×2×2, main effects, matched C + dunnett (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
 | 2×2×2, main effects, matched C + fdr_bh (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.165 (lrt_p) |
-| 2×2×2, main effects, matched C + fdr_bh (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (sd_subject) |
-| 2×2×2, main effects, matched C + fdr_bh (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
-| 2×2×2, main effects, matched C + fdr_bh (control), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.007 (p.c) |
+| 2×2×2, main effects, matched C + fdr_bh (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
+| 2×2×2, main effects, matched C + fdr_bh (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×2×2, main effects, matched C + fdr_bh (control), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 2×2×2, main effects, matched C + fdr_bh (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
-| 2×2×2, main effects, matched C + fdr_bh (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
-| 2×2×2, main effects, matched C + fdr_bh (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
-| 2×2×2, main effects, matched C + fdr_bh (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 2×2×2, main effects, matched C + fdr_bky (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.012 (p.c) |
-| 2×2×2, main effects, matched C + fdr_bky (rows_control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.006 (sd_subject) |
+| 2×2×2, main effects, matched C + fdr_bh (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 2×2×2, main effects, matched C + fdr_bh (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 2×2×2, main effects, matched C + fdr_bh (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
+| 2×2×2, main effects, matched C + fdr_bky (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.c) |
+| 2×2×2, main effects, matched C + fdr_bky (rows_control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
 | 2×2×2, main effects, matched C + hochberg (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 2×2×2, main effects, matched C + hochberg (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (mc_p.Row 1:B1C1-Row 2:B2C1) |
-| 2×2×2, main effects, matched C + holm_sidak (rows) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
-| 2×2×2, main effects, matched C + sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.b) |
-| 2×2×2, main effects, matched C + sidak (below) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.007 (p.b) |
-| 2×2×2, main effects, matched C + sidak (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (mc_ci_hi.Row 1:B2C2-Row 2:B2C2) |
-| 2×2×2, main effects, matched C + sidak (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (p.c) |
+| 2×2×2, main effects, matched C + hochberg (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 2:B2C1) |
+| 2×2×2, main effects, matched C + holm_sidak (rows) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.005 (p.a) |
+| 2×2×2, main effects, matched C + sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
+| 2×2×2, main effects, matched C + sidak (below) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.002 (p.b) |
+| 2×2×2, main effects, matched C + sidak (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_ci_hi.Row 1:B2C2-Row 2:B2C2) |
+| 2×2×2, main effects, matched C + sidak (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 2×2×2, main effects, matched C + tukey (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_ci_lo.Row 2:B2C1-Row 2:B2C2) |
 | 2×2×2, main effects, matched C + tukey (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.003 (p.b) |
-| 2×2×2, main effects, matched C + tukey (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.c) |
-| 2×2×2, main effects, matched C + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.c) |
-| 2×2×2, main effects, matched C, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 2×2×2, main effects, matched C + tukey (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.c) |
+| 2×2×2, main effects, matched C + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.c) |
+| 2×2×2, main effects, matched C, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 2×2×3, full model | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.000 (p.abc) |
 | 2×2×3, full model + bonferroni (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
 | 2×2×3, full model + bonferroni (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (ss.b) |
@@ -1151,85 +1161,85 @@ By data shape: constant 302 (100.000%); dataset 3 (100.000%); extreme 302 (100.0
 | 2×2×3, full model + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 2×2×3, full model, consolidate b | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.000 (pct.b) |
 | 2×2×3, full model, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (pct.a) |
-| 2×2×3, full model, matched A | 3 | 2 | 1 | 0 | 0 | 100.000% | 0.006 (p.c) |
-| 2×2×3, full model, matched A + bonferroni (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.bc) |
+| 2×2×3, full model, matched A | 3 | 2 | 1 | 0 | 0 | 100.000% | 0.005 (p.c) |
+| 2×2×3, full model, matched A + bonferroni (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.bc) |
 | 2×2×3, full model, matched A + bonferroni (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
-| 2×2×3, full model, matched A + bonferroni (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
-| 2×2×3, full model, matched A + bonferroni (rows) | 3 | 2 | 1 | 0 | 0 | 100.000% | 0.004 (mc_p.Row 1-Row 2) |
-| 2×2×3, full model, matched A + bonferroni (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.012 (p.abc) |
-| 2×2×3, full model, matched A + dunnett (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
-| 2×2×3, full model, matched A + dunnett (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (mc_p.Row 1-Row 2) |
-| 2×2×3, full model, matched A + dunnett (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.c) |
+| 2×2×3, full model, matched A + bonferroni (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.a) |
+| 2×2×3, full model, matched A + bonferroni (rows) | 3 | 2 | 1 | 0 | 0 | 100.000% | 0.001 (mc_p.Row 1-Row 2) |
+| 2×2×3, full model, matched A + bonferroni (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.abc) |
+| 2×2×3, full model, matched A + dunnett (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 2×2×3, full model, matched A + dunnett (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.a) |
+| 2×2×3, full model, matched A + dunnett (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.c) |
 | 2×2×3, full model, matched A + dunnett (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
-| 2×2×3, full model, matched A + fdr_bh (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.b) |
-| 2×2×3, full model, matched A + fdr_bh (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (p.a) |
-| 2×2×3, full model, matched A + fdr_bky (one_factor) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.013 (mc_p.Row 1:B2C3-Row 2:B2C3) |
-| 2×2×3, full model, matched A + fdr_bky (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
+| 2×2×3, full model, matched A + fdr_bh (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.b) |
+| 2×2×3, full model, matched A + fdr_bh (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.a) |
+| 2×2×3, full model, matched A + fdr_bky (one_factor) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.011 (mc_p.Row 1:B2C3-Row 2:B2C3) |
+| 2×2×3, full model, matched A + fdr_bky (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
 | 2×2×3, full model, matched A + fisher (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (mc_p.Row 1:B1C2-Row 2:B1C2) |
-| 2×2×3, full model, matched A + fisher (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (sd_subject) |
-| 2×2×3, full model, matched A + fisher (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.ab) |
-| 2×2×3, full model, matched A + hochberg (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.a) |
-| 2×2×3, full model, matched A + hochberg (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.a) |
-| 2×2×3, full model, matched A + hochberg (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.004 (mc_p.Row 1:B1C1-Row 1:B2C3) |
-| 2×2×3, full model, matched A + hochberg (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B2C1-Row 1:B2C2) |
-| 2×2×3, full model, matched A + holm_sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.a) |
-| 2×2×3, full model, matched A + holm_sidak (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.005 (p.abc) |
-| 2×2×3, full model, matched A + holm_sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (p.c) |
-| 2×2×3, full model, matched A + holm_sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.abc) |
+| 2×2×3, full model, matched A + fisher (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 2×2×3, full model, matched A + fisher (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.ab) |
+| 2×2×3, full model, matched A + hochberg (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×2×3, full model, matched A + hochberg (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.a) |
+| 2×2×3, full model, matched A + hochberg (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.002 (p.ab) |
+| 2×2×3, full model, matched A + hochberg (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×2×3, full model, matched A + holm_sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
+| 2×2×3, full model, matched A + holm_sidak (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.007 (p.abc) |
+| 2×2×3, full model, matched A + holm_sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.c) |
+| 2×2×3, full model, matched A + holm_sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.abc) |
 | 2×2×3, full model, matched A + sidak (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
-| 2×2×3, full model, matched A + sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.abc) |
-| 2×2×3, full model, matched A + sidak (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (mc_p.Row 1:B1C1-Row 1:B2C1) |
-| 2×2×3, full model, matched A + sidak (rows) | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.007 (p.c) |
+| 2×2×3, full model, matched A + sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.abc) |
+| 2×2×3, full model, matched A + sidak (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 1:B2C1) |
+| 2×2×3, full model, matched A + sidak (rows) | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 2×2×3, full model, matched A + tukey (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.423 (lrt_p) |
 | 2×2×3, full model, matched A + tukey (control), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.005 (p.ac) |
 | 2×2×3, full model, matched A + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.ab) |
-| 2×2×3, full model, matched A, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.c) |
-| 2×2×3, full model, matched A, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.a) |
-| 2×2×3, full model, matched B | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.011 (p.bc) |
+| 2×2×3, full model, matched A, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 2×2×3, full model, matched A, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
+| 2×2×3, full model, matched B | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.006 (p.bc) |
 | 2×2×3, full model, matched B + dunnett (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_diff.Row 1:B2C1-Row 2:B2C1) |
-| 2×2×3, full model, matched B + dunnett (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.b) |
+| 2×2×3, full model, matched B + dunnett (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.b) |
 | 2×2×3, full model, matched B + fdr_bh (control), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×2×3, full model, matched B + fdr_bh (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
-| 2×2×3, full model, matched B + fdr_bky (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.015 (mc_p.Row 1:B1C1-Row 2:B2C2) |
+| 2×2×3, full model, matched B + fdr_bky (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (mc_p.Row 1:B1C1-Row 2:B2C2) |
 | 2×2×3, full model, matched B + fdr_bky (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (mc_p.Row 2:B2C1-Row 2:B2C3) |
-| 2×2×3, full model, matched B + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.a) |
-| 2×2×3, full model, matched B + fisher (below) | 2 | 1 | 1 | 0 | 0 | 100.000% | 0.000 (p.bc) |
+| 2×2×3, full model, matched B + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×2×3, full model, matched B + fisher (below) | 2 | 1 | 1 | 0 | 0 | 100.000% | 0.002 (p.bc) |
 | 2×2×3, full model, matched B + fisher (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 2:B1C2) |
 | 2×2×3, full model, matched B + hochberg (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (mc_p.Row 1:B1C1-Row 1:B2C1) |
-| 2×2×3, full model, matched B + holm_sidak (one_factor), consolidate c | 2 | 1 | 1 | 0 | 0 | 100.000% | 0.004 (p.a) |
+| 2×2×3, full model, matched B + holm_sidak (one_factor), consolidate c | 2 | 1 | 1 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 2×2×3, full model, matched B + holm_sidak (rows) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 2×2×3, full model, matched B + holm_sidak (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.abc) |
-| 2×2×3, full model, matched B + holm_sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.c) |
-| 2×2×3, full model, matched B + sidak (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.c) |
-| 2×2×3, full model, matched B + sidak (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.006 (p.c) |
-| 2×2×3, full model, matched B + sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.b) |
+| 2×2×3, full model, matched B + holm_sidak (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.abc) |
+| 2×2×3, full model, matched B + holm_sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 2×2×3, full model, matched B + sidak (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
+| 2×2×3, full model, matched B + sidak (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.003 (p.b) |
+| 2×2×3, full model, matched B + sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
 | 2×2×3, full model, matched B + tukey (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_ci_hi.Row 1:B1C1-Row 1:B1C3) |
-| 2×2×3, full model, matched B + tukey (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (sd_subject) |
-| 2×2×3, full model, matched B + tukey (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (mc_p.Row 1-Row 2) |
-| 2×2×3, full model, matched B, consolidate b | 3 | 2 | 1 | 0 | 0 | 100.000% | 0.006 (p.abc) |
-| 2×2×3, full model, matched B, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.c) |
-| 2×2×3, full model, matched C + bonferroni (all) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.012 (p.c) |
-| 2×2×3, full model, matched C + bonferroni (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.c) |
-| 2×2×3, full model, matched C + dunnett (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.c) |
-| 2×2×3, full model, matched C + fdr_bh (all), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.005 (sd_subject) |
-| 2×2×3, full model, matched C + fdr_bh (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.a) |
-| 2×2×3, full model, matched C + fdr_bh (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
-| 2×2×3, full model, matched C + fdr_bky (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
+| 2×2×3, full model, matched B + tukey (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 2×2×3, full model, matched B + tukey (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
+| 2×2×3, full model, matched B, consolidate b | 3 | 2 | 1 | 0 | 0 | 100.000% | 0.002 (p.abc) |
+| 2×2×3, full model, matched B, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 2×2×3, full model, matched C + bonferroni (all) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.003 (p.c) |
+| 2×2×3, full model, matched C + bonferroni (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.c) |
+| 2×2×3, full model, matched C + dunnett (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
+| 2×2×3, full model, matched C + fdr_bh (all), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
+| 2×2×3, full model, matched C + fdr_bh (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×2×3, full model, matched C + fdr_bh (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
+| 2×2×3, full model, matched C + fdr_bky (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
 | 2×2×3, full model, matched C + fdr_bky (below), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 2×2×3, full model, matched C + fdr_bky (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
-| 2×2×3, full model, matched C + fisher (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
+| 2×2×3, full model, matched C + fdr_bky (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×2×3, full model, matched C + fisher (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
 | 2×2×3, full model, matched C + fisher (one_factor), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 2×2×3, full model, matched C + fisher (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.014 (p.c) |
-| 2×2×3, full model, matched C + fisher (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.c) |
-| 2×2×3, full model, matched C + holm_sidak (below) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.025 (p.c) |
-| 2×2×3, full model, matched C + holm_sidak (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
+| 2×2×3, full model, matched C + fisher (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
+| 2×2×3, full model, matched C + fisher (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.c) |
+| 2×2×3, full model, matched C + holm_sidak (below) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.015 (p.a) |
+| 2×2×3, full model, matched C + holm_sidak (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
 | 2×2×3, full model, matched C + holm_sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
-| 2×2×3, full model, matched C + sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.026 (p.c) |
-| 2×2×3, full model, matched C + sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.c) |
+| 2×2×3, full model, matched C + sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (p.c) |
+| 2×2×3, full model, matched C + sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
 | 2×2×3, full model, matched C + tukey (below), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 2×2×3, full model, matched C + tukey (rows) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
-| 2×2×3, full model, matched C, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.c) |
-| 2×2×3, full model, matched C, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.a) |
+| 2×2×3, full model, matched C + tukey (rows) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 2×2×3, full model, matched C, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
+| 2×2×3, full model, matched C, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
 | 2×2×3, main effects | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (pct.a) |
 | 2×2×3, main effects + bonferroni (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 2×2×3, main effects + bonferroni (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
@@ -1270,38 +1280,38 @@ By data shape: constant 302 (100.000%); dataset 3 (100.000%); extreme 302 (100.0
 | 2×2×3, main effects + tukey (rows_control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 2×2×3, main effects, consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
 | 2×2×3, main effects, matched A | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
-| 2×2×3, main effects, matched A + bonferroni (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 1:B1C2) |
+| 2×2×3, main effects, matched A + bonferroni (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (mc_p.Row 1:B1C1-Row 1:B1C2) |
 | 2×2×3, main effects, matched A + bonferroni (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 2×2×3, main effects, matched A + dunnett (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 1:B1C2) |
 | 2×2×3, main effects, matched A + fdr_bh (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.233 (lrt_p) |
-| 2×2×3, main effects, matched A + fisher (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 2×2×3, main effects, matched A + hochberg (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
-| 2×2×3, main effects, matched A + holm_sidak (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.016 (mc_p.Row 2:B2C2-Row 2:B1C3) |
-| 2×2×3, main effects, matched A + holm_sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
-| 2×2×3, main effects, matched A + tukey (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
-| 2×2×3, main effects, matched A + tukey (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
-| 2×2×3, main effects, matched B | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.002 (p.b) |
-| 2×2×3, main effects, matched B + bonferroni (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 2×2×3, main effects, matched B + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (mc_ci_lo.Row 1:B1C2-Row 2:B2C3) |
-| 2×2×3, main effects, matched B + hochberg (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
-| 2×2×3, main effects, matched B + hochberg (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
-| 2×2×3, main effects, matched B + hochberg (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
-| 2×2×3, main effects, matched B + sidak (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (p.a) |
-| 2×2×3, main effects, matched B + sidak (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
-| 2×2×3, main effects, matched B + tukey (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.b) |
+| 2×2×3, main effects, matched A + fisher (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.c) |
+| 2×2×3, main effects, matched A + hochberg (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 2×2×3, main effects, matched A + holm_sidak (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (mc_p.Row 2:B2C2-Row 2:B1C3) |
+| 2×2×3, main effects, matched A + holm_sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 2×2×3, main effects, matched A + tukey (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
+| 2×2×3, main effects, matched A + tukey (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.a) |
+| 2×2×3, main effects, matched B | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
+| 2×2×3, main effects, matched B + bonferroni (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×2×3, main effects, matched B + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_ci_lo.Row 1:B1C2-Row 2:B2C3) |
+| 2×2×3, main effects, matched B + hochberg (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×2×3, main effects, matched B + hochberg (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.b) |
+| 2×2×3, main effects, matched B + hochberg (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×2×3, main effects, matched B + sidak (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×2×3, main effects, matched B + sidak (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 2×2×3, main effects, matched B + tukey (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.b) |
 | 2×2×3, main effects, matched B + tukey (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.067 (lrt_p) |
-| 2×2×3, main effects, matched B, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.b) |
+| 2×2×3, main effects, matched B, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
 | 2×2×3, main effects, matched C | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
 | 2×2×3, main effects, matched C + bonferroni (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 1:B1C3) |
-| 2×2×3, main effects, matched C + bonferroni (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (sd_subject) |
-| 2×2×3, main effects, matched C + dunnett (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
-| 2×2×3, main effects, matched C + fdr_bh (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.012 (p.c) |
-| 2×2×3, main effects, matched C + hochberg (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (sd_subject) |
-| 2×2×3, main effects, matched C + holm_sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (p.a) |
-| 2×2×3, main effects, matched C + sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.b) |
+| 2×2×3, main effects, matched C + bonferroni (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 2×2×3, main effects, matched C + dunnett (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 2×2×3, main effects, matched C + fdr_bh (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (mc_p.Row 1:B1C1-Row 1:B1C3) |
+| 2×2×3, main effects, matched C + hochberg (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
+| 2×2×3, main effects, matched C + holm_sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
+| 2×2×3, main effects, matched C + sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
 | 2×2×3, main effects, matched C + tukey (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_ci_hi.Row 1:B2C3-Row 2:B2C3) |
-| 2×2×3, main effects, matched C + tukey (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
-| 2×2×3, main effects, matched C + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (p.b) |
+| 2×2×3, main effects, matched C + tukey (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 2×2×3, main effects, matched C + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
 | 2×2×3, main effects, matched C, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
 | 2×3×2, full model | 11 | 11 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 2×3×2, full model + bonferroni (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_ci_hi.Row 1:B2C1-Row 2:B2C1) |
@@ -1396,18 +1406,18 @@ By data shape: constant 302 (100.000%); dataset 3 (100.000%); extreme 302 (100.0
 | 2×3×2, full model + tukey (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 2×3×2, full model, consolidate b | 6 | 6 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
 | 2×3×2, full model, consolidate c | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 2×3×2, full model, matched A | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 2×3×2, full model, matched A | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
 | 2×3×2, full model, matched A + bonferroni (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
-| 2×3×2, full model, matched A + bonferroni (one_factor) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.005 (p.bc) |
-| 2×3×2, full model, matched A + bonferroni (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
-| 2×3×2, full model, matched A + bonferroni (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.b) |
-| 2×3×2, full model, matched A + dunnett (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.a) |
-| 2×3×2, full model, matched A + dunnett (control), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.012 (p.a) |
-| 2×3×2, full model, matched A + dunnett (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.ab) |
-| 2×3×2, full model, matched A + fdr_bh (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.ab) |
+| 2×3×2, full model, matched A + bonferroni (one_factor) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.bc) |
+| 2×3×2, full model, matched A + bonferroni (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×3×2, full model, matched A + bonferroni (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
+| 2×3×2, full model, matched A + dunnett (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
+| 2×3×2, full model, matched A + dunnett (control), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.004 (p.a) |
+| 2×3×2, full model, matched A + dunnett (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.ab) |
+| 2×3×2, full model, matched A + fdr_bh (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.ab) |
 | 2×3×2, full model, matched A + fdr_bh (rows), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 2×3×2, full model, matched A + fdr_bh (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (mc_p.Row 2-Row 1) |
-| 2×3×2, full model, matched A + fdr_bky (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.016 (p.abc) |
+| 2×3×2, full model, matched A + fdr_bh (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×3×2, full model, matched A + fdr_bky (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.abc) |
 | 2×3×2, full model, matched A + fdr_bky (one_factor) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×3×2, full model, matched A + fdr_bky (one_factor), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×3×2, full model, matched A + fdr_bky (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1-Row 2) |
@@ -1415,93 +1425,93 @@ By data shape: constant 302 (100.000%); dataset 3 (100.000%); extreme 302 (100.0
 | 2×3×2, full model, matched A + fdr_bky (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (mc_p.Row 2-Row 1) |
 | 2×3×2, full model, matched A + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B3C2-Row 2:B2C1) |
 | 2×3×2, full model, matched A + fisher (all), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 2×3×2, full model, matched A + fisher (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×3×2, full model, matched A + fisher (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B3C2-Row 2:B3C2) |
 | 2×3×2, full model, matched A + fisher (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
-| 2×3×2, full model, matched A + fisher (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.016 (p.a) |
-| 2×3×2, full model, matched A + fisher (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.017 (p.ac) |
-| 2×3×2, full model, matched A + hochberg (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
-| 2×3×2, full model, matched A + hochberg (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 2×3×2, full model, matched A + fisher (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
+| 2×3×2, full model, matched A + fisher (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
+| 2×3×2, full model, matched A + hochberg (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×3×2, full model, matched A + hochberg (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 2×3×2, full model, matched A + hochberg (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.190 (lrt_p) |
-| 2×3×2, full model, matched A + holm_sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B3C2-Row 2:B3C2) |
-| 2×3×2, full model, matched A + holm_sidak (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 2×3×2, full model, matched A + holm_sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
+| 2×3×2, full model, matched A + holm_sidak (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
 | 2×3×2, full model, matched A + holm_sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.ac) |
 | 2×3×2, full model, matched A + holm_sidak (rows_control), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 2×3×2, full model, matched A + sidak (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.017 (p.a) |
-| 2×3×2, full model, matched A + sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
-| 2×3×2, full model, matched A + sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.abc) |
-| 2×3×2, full model, matched A + tukey (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.c) |
+| 2×3×2, full model, matched A + sidak (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×3×2, full model, matched A + sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×3×2, full model, matched A + sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.abc) |
+| 2×3×2, full model, matched A + tukey (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
 | 2×3×2, full model, matched A + tukey (control) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 2×3×2, full model, matched A + tukey (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.030 (p.a) |
-| 2×3×2, full model, matched A + tukey (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
-| 2×3×2, full model, matched A, consolidate c | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.013 (p.bc) |
-| 2×3×2, full model, matched B | 5 | 4 | 1 | 0 | 0 | 100.000% | 0.013 (p.c) |
-| 2×3×2, full model, matched B + bonferroni (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.b) |
-| 2×3×2, full model, matched B + bonferroni (all), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.008 (sd_subject) |
-| 2×3×2, full model, matched B + bonferroni (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.b) |
-| 2×3×2, full model, matched B + bonferroni (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
+| 2×3×2, full model, matched A + tukey (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.a) |
+| 2×3×2, full model, matched A + tukey (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 2×3×2, full model, matched A, consolidate c | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.004 (p.bc) |
+| 2×3×2, full model, matched B | 5 | 4 | 1 | 0 | 0 | 100.000% | 0.002 (p.b) |
+| 2×3×2, full model, matched B + bonferroni (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.b) |
+| 2×3×2, full model, matched B + bonferroni (all), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 2×3×2, full model, matched B + bonferroni (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 2×3×2, full model, matched B + bonferroni (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
 | 2×3×2, full model, matched B + dunnett (all), consolidate b | 2 | 1 | 1 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 2×3×2, full model, matched B + dunnett (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
-| 2×3×2, full model, matched B + dunnett (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 2×3×2, full model, matched B + dunnett (rows) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.023 (p.b) |
-| 2×3×2, full model, matched B + fdr_bh (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.014 (p.a) |
-| 2×3×2, full model, matched B + fdr_bh (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (sd_subject) |
-| 2×3×2, full model, matched B + fdr_bky (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 2×3×2, full model, matched B + dunnett (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ab) |
+| 2×3×2, full model, matched B + dunnett (rows) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×3×2, full model, matched B + fdr_bh (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.a) |
+| 2×3×2, full model, matched B + fdr_bh (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×3×2, full model, matched B + fdr_bky (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
 | 2×3×2, full model, matched B + fdr_bky (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.044 (mc_p.Row 1:B3C1-Row 1:B3C2) |
-| 2×3×2, full model, matched B + fdr_bky (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (mc_p.Row 1-Row 2) |
-| 2×3×2, full model, matched B + fisher (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.b) |
+| 2×3×2, full model, matched B + fdr_bky (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1-Row 2) |
+| 2×3×2, full model, matched B + fisher (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.b) |
 | 2×3×2, full model, matched B + fisher (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
-| 2×3×2, full model, matched B + fisher (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.bc) |
+| 2×3×2, full model, matched B + fisher (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.bc) |
 | 2×3×2, full model, matched B + fisher (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
-| 2×3×2, full model, matched B + hochberg (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B2C1-Row 2:B3C1) |
+| 2×3×2, full model, matched B + hochberg (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
 | 2×3×2, full model, matched B + hochberg (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
 | 2×3×2, full model, matched B + hochberg (control), consolidate c | 2 | 1 | 1 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 2:B2C1) |
 | 2×3×2, full model, matched B + hochberg (one_factor), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 2×3×2, full model, matched B + hochberg (rows) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.020 (p.b) |
-| 2×3×2, full model, matched B + hochberg (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 2×3×2, full model, matched B + hochberg (rows) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (p.ab) |
+| 2×3×2, full model, matched B + hochberg (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
 | 2×3×2, full model, matched B + holm_sidak (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
-| 2×3×2, full model, matched B + sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.a) |
-| 2×3×2, full model, matched B + sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (sd_subject) |
-| 2×3×2, full model, matched B + sidak (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.a) |
-| 2×3×2, full model, matched B + sidak (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.ab) |
-| 2×3×2, full model, matched B + sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.b) |
-| 2×3×2, full model, matched B + sidak (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
-| 2×3×2, full model, matched B + tukey (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.012 (p.b) |
-| 2×3×2, full model, matched B + tukey (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.b) |
+| 2×3×2, full model, matched B + sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
+| 2×3×2, full model, matched B + sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 2×3×2, full model, matched B + sidak (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
+| 2×3×2, full model, matched B + sidak (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.ab) |
+| 2×3×2, full model, matched B + sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 2×3×2, full model, matched B + sidak (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 2×3×2, full model, matched B + tukey (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 2×3×2, full model, matched B + tukey (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
 | 2×3×2, full model, matched B + tukey (one_factor), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×3×2, full model, matched B + tukey (rows) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 2×3×2, full model, matched B + tukey (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (sd_subject) |
-| 2×3×2, full model, matched B, consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.013 (p.b) |
-| 2×3×2, full model, matched B, consolidate c | 3 | 2 | 1 | 0 | 0 | 100.000% | 0.014 (p.c) |
-| 2×3×2, full model, matched C | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.004 (p.c) |
-| 2×3×2, full model, matched C + bonferroni (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.c) |
+| 2×3×2, full model, matched B + tukey (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×3×2, full model, matched B, consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
+| 2×3×2, full model, matched B, consolidate c | 3 | 2 | 1 | 0 | 0 | 100.000% | 0.003 (p.c) |
+| 2×3×2, full model, matched C | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.007 (p.bc) |
+| 2×3×2, full model, matched C + bonferroni (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.c) |
 | 2×3×2, full model, matched C + bonferroni (one_factor) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 2×3×2, full model, matched C + bonferroni (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.027 (p.c) |
+| 2×3×2, full model, matched C + bonferroni (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 2×3×2, full model, matched C + dunnett (below) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 2×3×2, full model, matched C + dunnett (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 2×3×2, full model, matched C + dunnett (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.016 (mc_p.Row 1-Row 2) |
-| 2×3×2, full model, matched C + fdr_bh (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.c) |
-| 2×3×2, full model, matched C + fdr_bh (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
-| 2×3×2, full model, matched C + fdr_bky (below) | 4 | 3 | 1 | 0 | 0 | 100.000% | 0.020 (p.c) |
-| 2×3×2, full model, matched C + fdr_bky (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2:B1C1-Row 2:B1C2) |
-| 2×3×2, full model, matched C + fisher (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.b) |
-| 2×3×2, full model, matched C + fisher (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1-Row 2) |
-| 2×3×2, full model, matched C + hochberg (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.a) |
-| 2×3×2, full model, matched C + hochberg (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.015 (p.c) |
+| 2×3×2, full model, matched C + dunnett (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.a) |
+| 2×3×2, full model, matched C + fdr_bh (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.018 (p.c) |
+| 2×3×2, full model, matched C + fdr_bh (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 2×3×2, full model, matched C + fdr_bky (below) | 4 | 3 | 1 | 0 | 0 | 100.000% | 0.004 (p.abc) |
+| 2×3×2, full model, matched C + fdr_bky (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 1:B2C1) |
+| 2×3×2, full model, matched C + fisher (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.b) |
+| 2×3×2, full model, matched C + fisher (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×3×2, full model, matched C + hochberg (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×3×2, full model, matched C + hochberg (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
 | 2×3×2, full model, matched C + hochberg (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
-| 2×3×2, full model, matched C + holm_sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.bc) |
+| 2×3×2, full model, matched C + holm_sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.bc) |
 | 2×3×2, full model, matched C + sidak (below) | 2 | 1 | 1 | 0 | 0 | 100.000% | 0.000 (p.ab) |
 | 2×3×2, full model, matched C + sidak (control), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 2×3×2, full model, matched C + sidak (one_factor) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.007 (p.c) |
+| 2×3×2, full model, matched C + sidak (one_factor) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.015 (p.c) |
 | 2×3×2, full model, matched C + sidak (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_diff.Row 1:B1C2-Row 2:B1C2) |
-| 2×3×2, full model, matched C + sidak (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.034 (p.c) |
-| 2×3×2, full model, matched C + sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.c) |
-| 2×3×2, full model, matched C + tukey (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.abc) |
-| 2×3×2, full model, matched C + tukey (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
+| 2×3×2, full model, matched C + sidak (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.c) |
+| 2×3×2, full model, matched C + sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 2×3×2, full model, matched C + tukey (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.abc) |
+| 2×3×2, full model, matched C + tukey (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
 | 2×3×2, full model, matched C + tukey (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.252 (lrt_p) |
-| 2×3×2, full model, matched C + tukey (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.018 (p.abc) |
-| 2×3×2, full model, matched C + tukey (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
-| 2×3×2, full model, matched C + tukey (one_factor), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
-| 2×3×2, full model, matched C + tukey (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (sd_subject) |
+| 2×3×2, full model, matched C + tukey (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.abc) |
+| 2×3×2, full model, matched C + tukey (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.a) |
+| 2×3×2, full model, matched C + tukey (one_factor), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 2×3×2, full model, matched C + tukey (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
 | 2×3×2, full model, matched C + tukey (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
 | 2×3×2, full model, matched C, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
 | 2×3×2, main effects | 6 | 6 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
@@ -1546,78 +1556,78 @@ By data shape: constant 302 (100.000%); dataset 3 (100.000%); extreme 302 (100.0
 | 2×3×2, main effects + tukey (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 2×3×2, main effects, consolidate b | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
 | 2×3×2, main effects, consolidate c | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 2×3×2, main effects, matched A | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
-| 2×3×2, main effects, matched A + bonferroni (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
+| 2×3×2, main effects, matched A | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
+| 2×3×2, main effects, matched A + bonferroni (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
 | 2×3×2, main effects, matched A + bonferroni (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
 | 2×3×2, main effects, matched A + fdr_bh (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 2×3×2, main effects, matched A + fdr_bky (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
 | 2×3×2, main effects, matched A + fdr_bky (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.491 (mc_p.Row 2:B3C1-Row 2:B3C2) |
-| 2×3×2, main effects, matched A + fdr_bky (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (mc_p.Row 1-Row 2) |
-| 2×3×2, main effects, matched A + fisher (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.012 (p.a) |
-| 2×3×2, main effects, matched A + fisher (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (mc_p.Row 2:B1C2-Row 2:B3C2) |
-| 2×3×2, main effects, matched A + fisher (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
-| 2×3×2, main effects, matched A + hochberg (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
-| 2×3×2, main effects, matched A + hochberg (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.c) |
-| 2×3×2, main effects, matched A + hochberg (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.028 (mc_p.Row 1:B3C2-Row 2:B3C2) |
-| 2×3×2, main effects, matched A + holm_sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.021 (mc_p.Row 2-Row 1) |
+| 2×3×2, main effects, matched A + fdr_bky (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1-Row 2) |
+| 2×3×2, main effects, matched A + fisher (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (mc_p.Row 1:B1C1-Row 2:B1C1) |
+| 2×3×2, main effects, matched A + fisher (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2:B1C2-Row 2:B3C2) |
+| 2×3×2, main effects, matched A + fisher (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 2×3×2, main effects, matched A + hochberg (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 2×3×2, main effects, matched A + hochberg (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.c) |
+| 2×3×2, main effects, matched A + hochberg (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (mc_p.Row 1:B3C2-Row 2:B3C2) |
+| 2×3×2, main effects, matched A + holm_sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2-Row 1) |
 | 2×3×2, main effects, matched A + holm_sidak (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
-| 2×3×2, main effects, matched A + sidak (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
-| 2×3×2, main effects, matched A + tukey (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.a) |
-| 2×3×2, main effects, matched A + tukey (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (p.a) |
+| 2×3×2, main effects, matched A + sidak (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×3×2, main effects, matched A + tukey (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.022 (p.a) |
+| 2×3×2, main effects, matched A + tukey (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 2×3×2, main effects, matched A + tukey (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 2:B1C1) |
-| 2×3×2, main effects, matched A + tukey (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
-| 2×3×2, main effects, matched A + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
-| 2×3×2, main effects, matched A + tukey (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (mc_p.Row 2-Row 1) |
+| 2×3×2, main effects, matched A + tukey (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 2×3×2, main effects, matched A + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×3×2, main effects, matched A + tukey (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (mc_p.Row 2-Row 1) |
 | 2×3×2, main effects, matched B | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.190 (lrt_p) |
-| 2×3×2, main effects, matched B + bonferroni (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.b) |
-| 2×3×2, main effects, matched B + dunnett (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
-| 2×3×2, main effects, matched B + dunnett (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
-| 2×3×2, main effects, matched B + fdr_bh (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
-| 2×3×2, main effects, matched B + fdr_bh (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.b) |
-| 2×3×2, main effects, matched B + fdr_bh (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 2×3×2, main effects, matched B + fdr_bh (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.015 (p.c) |
+| 2×3×2, main effects, matched B + bonferroni (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
+| 2×3×2, main effects, matched B + dunnett (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×3×2, main effects, matched B + dunnett (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 2×3×2, main effects, matched B + fdr_bh (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×3×2, main effects, matched B + fdr_bh (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 2×3×2, main effects, matched B + fdr_bh (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.c) |
+| 2×3×2, main effects, matched B + fdr_bh (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 2×3×2, main effects, matched B + fdr_bh (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
-| 2×3×2, main effects, matched B + fdr_bky (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.b) |
-| 2×3×2, main effects, matched B + fdr_bky (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (mc_p.Row 2-Row 1) |
-| 2×3×2, main effects, matched B + fisher (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.c) |
-| 2×3×2, main effects, matched B + fisher (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (mc_p.Row 1:B1C1-Row 1:B1C2) |
-| 2×3×2, main effects, matched B + fisher (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.b) |
-| 2×3×2, main effects, matched B + fisher (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (sd_subject) |
-| 2×3×2, main effects, matched B + hochberg (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.c) |
+| 2×3×2, main effects, matched B + fdr_bky (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.b) |
+| 2×3×2, main effects, matched B + fdr_bky (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2-Row 1) |
+| 2×3×2, main effects, matched B + fisher (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 2×3×2, main effects, matched B + fisher (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.c) |
+| 2×3×2, main effects, matched B + fisher (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 2×3×2, main effects, matched B + fisher (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 2×3×2, main effects, matched B + hochberg (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
 | 2×3×2, main effects, matched B + holm_sidak (rows) | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.095 (lrt_p) |
-| 2×3×2, main effects, matched B + sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
-| 2×3×2, main effects, matched B + sidak (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 2×3×2, main effects, matched B + sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 2×3×2, main effects, matched B + sidak (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
 | 2×3×2, main effects, matched B + sidak (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
-| 2×3×2, main effects, matched B + tukey (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (sd_subject) |
-| 2×3×2, main effects, matched B + tukey (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
-| 2×3×2, main effects, matched B, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (sd_subject) |
-| 2×3×2, main effects, matched B, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
-| 2×3×2, main effects, matched C + bonferroni (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
-| 2×3×2, main effects, matched C + bonferroni (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.c) |
-| 2×3×2, main effects, matched C + bonferroni (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.b) |
+| 2×3×2, main effects, matched B + tukey (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×3×2, main effects, matched B + tukey (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
+| 2×3×2, main effects, matched B, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 2×3×2, main effects, matched B, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 2×3×2, main effects, matched C + bonferroni (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×3×2, main effects, matched C + bonferroni (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 2×3×2, main effects, matched C + bonferroni (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.b) |
 | 2×3×2, main effects, matched C + dunnett (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.135 (lrt_p) |
 | 2×3×2, main effects, matched C + dunnett (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 2×3×2, main effects, matched C + dunnett (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 2×3×2, main effects, matched C + dunnett (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
 | 2×3×2, main effects, matched C + fdr_bh (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.095 (lrt_p) |
 | 2×3×2, main effects, matched C + fdr_bh (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
-| 2×3×2, main effects, matched C + fdr_bh (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
-| 2×3×2, main effects, matched C + fdr_bh (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (mc_p.Row 1-Row 2) |
-| 2×3×2, main effects, matched C + fdr_bky (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (mc_p.Row 2:B3C1-Row 2:B3C2) |
-| 2×3×2, main effects, matched C + fdr_bky (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
-| 2×3×2, main effects, matched C + fdr_bky (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.012 (p.b) |
-| 2×3×2, main effects, matched C + fisher (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (sd_subject) |
-| 2×3×2, main effects, matched C + fisher (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.017 (mc_p.Row 1:B1C1-Row 1:B2C1) |
-| 2×3×2, main effects, matched C + fisher (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
-| 2×3×2, main effects, matched C + hochberg (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.a) |
-| 2×3×2, main effects, matched C + hochberg (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
-| 2×3×2, main effects, matched C + hochberg (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.b) |
-| 2×3×2, main effects, matched C + hochberg (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.b) |
-| 2×3×2, main effects, matched C + holm_sidak (rows_control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.003 (p.c) |
+| 2×3×2, main effects, matched C + fdr_bh (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×3×2, main effects, matched C + fdr_bh (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×3×2, main effects, matched C + fdr_bky (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (mc_p.Row 2:B3C1-Row 2:B3C2) |
+| 2×3×2, main effects, matched C + fdr_bky (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 2×3×2, main effects, matched C + fdr_bky (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
+| 2×3×2, main effects, matched C + fisher (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 2×3×2, main effects, matched C + fisher (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.012 (mc_p.Row 1:B1C1-Row 1:B2C1) |
+| 2×3×2, main effects, matched C + fisher (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 2×3×2, main effects, matched C + hochberg (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 2×3×2, main effects, matched C + hochberg (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 2×3×2, main effects, matched C + hochberg (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 2×3×2, main effects, matched C + hochberg (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.b) |
+| 2×3×2, main effects, matched C + holm_sidak (rows_control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.007 (p.a) |
 | 2×3×2, main effects, matched C + holm_sidak (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2-Row 1) |
-| 2×3×2, main effects, matched C + sidak (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (mc_p.Row 2-Row 1) |
+| 2×3×2, main effects, matched C + sidak (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 2×3×2, main effects, matched C + tukey (rows_control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.135 (lrt_p) |
-| 2×3×2, main effects, matched C, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
-| 2×3×2, main effects, matched C, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (p.c) |
+| 2×3×2, main effects, matched C, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
+| 2×3×2, main effects, matched C, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.c) |
 | 3×2×2, full model | 15 | 15 | 0 | 0 | 0 | 100.000% | 0.000 (pct.bc) |
 | 3×2×2, full model + bonferroni (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_ci_lo.Row 1:B2C2-Row 3:B2C1) |
 | 3×2×2, full model + bonferroni (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_ci_lo.Row 1:B1C1-Row 2:B1C1) |
@@ -1702,147 +1712,147 @@ By data shape: constant 302 (100.000%); dataset 3 (100.000%); extreme 302 (100.0
 | 3×2×2, full model + tukey (rows_control), consolidate b | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.000 (pct.c) |
 | 3×2×2, full model, consolidate b | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.000 (pct.b) |
 | 3×2×2, full model, consolidate c | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 3×2×2, full model, matched A | 4 | 3 | 1 | 0 | 0 | 100.000% | 0.008 (p.a) |
-| 3×2×2, full model, matched A + bonferroni (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.a) |
-| 3×2×2, full model, matched A + bonferroni (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.bc) |
-| 3×2×2, full model, matched A + bonferroni (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.a) |
-| 3×2×2, full model, matched A + bonferroni (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.a) |
-| 3×2×2, full model, matched A + dunnett (below), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.006 (p.c) |
-| 3×2×2, full model, matched A + dunnett (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (mc_p.Row 1:B1C1-Row 3:B1C1) |
-| 3×2×2, full model, matched A + dunnett (rows) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.006 (p.ac) |
-| 3×2×2, full model, matched A + dunnett (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.bc) |
-| 3×2×2, full model, matched A + fdr_bh (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.a) |
+| 3×2×2, full model, matched A | 4 | 3 | 1 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 3×2×2, full model, matched A + bonferroni (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
+| 3×2×2, full model, matched A + bonferroni (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.bc) |
+| 3×2×2, full model, matched A + bonferroni (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×2, full model, matched A + bonferroni (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
+| 3×2×2, full model, matched A + dunnett (below), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×2, full model, matched A + dunnett (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (mc_p.Row 1:B1C1-Row 3:B1C1) |
+| 3×2×2, full model, matched A + dunnett (rows) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.002 (p.ac) |
+| 3×2×2, full model, matched A + dunnett (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.bc) |
+| 3×2×2, full model, matched A + fdr_bh (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 3×2×2, full model, matched A + fdr_bh (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B2C2-Row 2:B2C2) |
-| 3×2×2, full model, matched A + fdr_bh (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.023 (p.a) |
-| 3×2×2, full model, matched A + fdr_bh (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.a) |
-| 3×2×2, full model, matched A + fdr_bh (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.015 (mc_p.Row 1:B2C2-Row 3:B2C2) |
-| 3×2×2, full model, matched A + fdr_bh (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (mc_p.Row 2-Row 1) |
-| 3×2×2, full model, matched A + fdr_bky (rows), consolidate b | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.023 (p.c) |
-| 3×2×2, full model, matched A + fdr_bky (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.c) |
-| 3×2×2, full model, matched A + fisher (all) | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.028 (mc_p.Row 1:B1C2-Row 3:B1C2) |
-| 3×2×2, full model, matched A + fisher (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
-| 3×2×2, full model, matched A + fisher (below) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.006 (sd_subject) |
-| 3×2×2, full model, matched A + fisher (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
-| 3×2×2, full model, matched A + fisher (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2:B1C1-Row 2:B2C1) |
-| 3×2×2, full model, matched A + fisher (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.024 (p.a) |
-| 3×2×2, full model, matched A + fisher (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.c) |
-| 3×2×2, full model, matched A + hochberg (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
-| 3×2×2, full model, matched A + hochberg (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.ab) |
-| 3×2×2, full model, matched A + hochberg (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
-| 3×2×2, full model, matched A + hochberg (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
-| 3×2×2, full model, matched A + hochberg (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.a) |
-| 3×2×2, full model, matched A + hochberg (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.c) |
-| 3×2×2, full model, matched A + hochberg (rows_control), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.003 (mc_p.Row 2-Row 1) |
-| 3×2×2, full model, matched A + holm_sidak (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.a) |
-| 3×2×2, full model, matched A + holm_sidak (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.016 (p.c) |
-| 3×2×2, full model, matched A + holm_sidak (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.abc) |
-| 3×2×2, full model, matched A + holm_sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.b) |
-| 3×2×2, full model, matched A + holm_sidak (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.020 (p.a) |
+| 3×2×2, full model, matched A + fdr_bh (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
+| 3×2×2, full model, matched A + fdr_bh (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 3×2×2, full model, matched A + fdr_bh (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (mc_p.Row 1:B2C2-Row 3:B2C2) |
+| 3×2×2, full model, matched A + fdr_bh (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (mc_p.Row 2-Row 1) |
+| 3×2×2, full model, matched A + fdr_bky (rows), consolidate b | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.005 (p.c) |
+| 3×2×2, full model, matched A + fdr_bky (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×2×2, full model, matched A + fisher (all) | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.001 (mc_p.Row 1:B1C2-Row 3:B1C2) |
+| 3×2×2, full model, matched A + fisher (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×2, full model, matched A + fisher (below) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.004 (p.a) |
+| 3×2×2, full model, matched A + fisher (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×2, full model, matched A + fisher (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (mc_p.Row 2:B1C1-Row 2:B2C1) |
+| 3×2×2, full model, matched A + fisher (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.a) |
+| 3×2×2, full model, matched A + fisher (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.c) |
+| 3×2×2, full model, matched A + hochberg (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 3×2×2, full model, matched A + hochberg (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.ab) |
+| 3×2×2, full model, matched A + hochberg (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 3×2×2, full model, matched A + hochberg (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.024 (p.a) |
+| 3×2×2, full model, matched A + hochberg (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×2, full model, matched A + hochberg (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.c) |
+| 3×2×2, full model, matched A + hochberg (rows_control), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (mc_p.Row 2-Row 1) |
+| 3×2×2, full model, matched A + holm_sidak (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×2, full model, matched A + holm_sidak (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.c) |
+| 3×2×2, full model, matched A + holm_sidak (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.abc) |
+| 3×2×2, full model, matched A + holm_sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 3×2×2, full model, matched A + holm_sidak (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.a) |
 | 3×2×2, full model, matched A + holm_sidak (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.bc) |
-| 3×2×2, full model, matched A + holm_sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (mc_p.Row 1-Row 3) |
-| 3×2×2, full model, matched A + sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.019 (p.a) |
-| 3×2×2, full model, matched A + sidak (below), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 3×2×2, full model, matched A + holm_sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
+| 3×2×2, full model, matched A + sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.a) |
+| 3×2×2, full model, matched A + sidak (below), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.004 (p.a) |
 | 3×2×2, full model, matched A + sidak (control) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 3×2×2, full model, matched A + sidak (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.012 (p.bc) |
-| 3×2×2, full model, matched A + sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
-| 3×2×2, full model, matched A + sidak (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
-| 3×2×2, full model, matched A + sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (sd_subject) |
-| 3×2×2, full model, matched A + sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.bc) |
-| 3×2×2, full model, matched A + tukey (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.c) |
-| 3×2×2, full model, matched A + tukey (all), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.011 (p.a) |
+| 3×2×2, full model, matched A + sidak (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.bc) |
+| 3×2×2, full model, matched A + sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.a) |
+| 3×2×2, full model, matched A + sidak (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 3×2×2, full model, matched A + sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 3×2×2, full model, matched A + sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.bc) |
+| 3×2×2, full model, matched A + tukey (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
+| 3×2×2, full model, matched A + tukey (all), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.008 (p.a) |
 | 3×2×2, full model, matched A + tukey (below) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 3×2×2, full model, matched A + tukey (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.020 (mc_p.Row 1:B1C1-Row 2:B1C1) |
-| 3×2×2, full model, matched A + tukey (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.a) |
+| 3×2×2, full model, matched A + tukey (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (mc_p.Row 1:B1C1-Row 2:B1C1) |
+| 3×2×2, full model, matched A + tukey (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.a) |
 | 3×2×2, full model, matched A + tukey (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2-Row 3) |
-| 3×2×2, full model, matched A, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.a) |
-| 3×2×2, full model, matched B | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.008 (p.b) |
-| 3×2×2, full model, matched B + bonferroni (below) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.006 (p.c) |
-| 3×2×2, full model, matched B + bonferroni (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.ab) |
-| 3×2×2, full model, matched B + bonferroni (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.012 (p.a) |
+| 3×2×2, full model, matched A, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×2, full model, matched B | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×2, full model, matched B + bonferroni (below) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
+| 3×2×2, full model, matched B + bonferroni (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.ab) |
+| 3×2×2, full model, matched B + bonferroni (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
 | 3×2×2, full model, matched B + bonferroni (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
 | 3×2×2, full model, matched B + dunnett (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C2-Row 3:B1C2) |
-| 3×2×2, full model, matched B + dunnett (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
-| 3×2×2, full model, matched B + dunnett (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.abc) |
-| 3×2×2, full model, matched B + fdr_bh (all) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.013 (p.a) |
-| 3×2×2, full model, matched B + fdr_bh (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.abc) |
-| 3×2×2, full model, matched B + fdr_bh (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.012 (p.c) |
+| 3×2×2, full model, matched B + dunnett (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 3×2×2, full model, matched B + dunnett (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.abc) |
+| 3×2×2, full model, matched B + fdr_bh (all) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.014 (p.c) |
+| 3×2×2, full model, matched B + fdr_bh (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.abc) |
+| 3×2×2, full model, matched B + fdr_bh (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.c) |
 | 3×2×2, full model, matched B + fdr_bh (rows), consolidate b | 2 | 1 | 1 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1-Row 3) |
-| 3×2×2, full model, matched B + fdr_bh (rows_control), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.012 (mc_p.Row 2-Row 3) |
+| 3×2×2, full model, matched B + fdr_bh (rows_control), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2-Row 3) |
 | 3×2×2, full model, matched B + fdr_bky (all) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.709 (mc_p.Row 2:B2C2-Row 3:B2C1) |
-| 3×2×2, full model, matched B + fdr_bky (all), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.010 (mc_p.Row 2:B2C2-Row 3:B2C2) |
-| 3×2×2, full model, matched B + fdr_bky (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.014 (p.a) |
-| 3×2×2, full model, matched B + fdr_bky (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.b) |
-| 3×2×2, full model, matched B + fdr_bky (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (sd_subject) |
-| 3×2×2, full model, matched B + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.018 (mc_p.Row 1:B1C2-Row 2:B2C1) |
-| 3×2×2, full model, matched B + fisher (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B2C1-Row 2:B2C1) |
+| 3×2×2, full model, matched B + fdr_bky (all), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.020 (p.c) |
+| 3×2×2, full model, matched B + fdr_bky (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.a) |
+| 3×2×2, full model, matched B + fdr_bky (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 3×2×2, full model, matched B + fdr_bky (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 3×2×2, full model, matched B + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C2-Row 2:B2C1) |
+| 3×2×2, full model, matched B + fisher (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.bc) |
 | 3×2×2, full model, matched B + fisher (rows) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 3×2×2, full model, matched B + hochberg (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.016 (p.c) |
-| 3×2×2, full model, matched B + hochberg (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.c) |
-| 3×2×2, full model, matched B + holm_sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.ab) |
+| 3×2×2, full model, matched B + hochberg (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.c) |
+| 3×2×2, full model, matched B + hochberg (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×2×2, full model, matched B + holm_sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.ab) |
 | 3×2×2, full model, matched B + holm_sidak (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 3:B1C1) |
-| 3×2×2, full model, matched B + holm_sidak (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
-| 3×2×2, full model, matched B + holm_sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.abc) |
+| 3×2×2, full model, matched B + holm_sidak (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
+| 3×2×2, full model, matched B + holm_sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.abc) |
 | 3×2×2, full model, matched B + holm_sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 3×2×2, full model, matched B + holm_sidak (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.021 (p.abc) |
-| 3×2×2, full model, matched B + sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.014 (p.b) |
+| 3×2×2, full model, matched B + holm_sidak (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.abc) |
+| 3×2×2, full model, matched B + sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.017 (p.b) |
 | 3×2×2, full model, matched B + sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1-Row 2) |
 | 3×2×2, full model, matched B + sidak (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2-Row 3) |
-| 3×2×2, full model, matched B + tukey (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.ac) |
-| 3×2×2, full model, matched B + tukey (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
-| 3×2×2, full model, matched B + tukey (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.026 (p.b) |
-| 3×2×2, full model, matched B, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.017 (p.c) |
-| 3×2×2, full model, matched B, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.b) |
-| 3×2×2, full model, matched C | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.007 (p.ac) |
-| 3×2×2, full model, matched C + bonferroni (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
-| 3×2×2, full model, matched C + bonferroni (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.b) |
-| 3×2×2, full model, matched C + bonferroni (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ab) |
-| 3×2×2, full model, matched C + bonferroni (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.014 (p.c) |
-| 3×2×2, full model, matched C + bonferroni (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
+| 3×2×2, full model, matched B + tukey (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.ac) |
+| 3×2×2, full model, matched B + tukey (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×2, full model, matched B + tukey (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 3×2×2, full model, matched B, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.c) |
+| 3×2×2, full model, matched B, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 3×2×2, full model, matched C | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.011 (p.ac) |
+| 3×2×2, full model, matched C + bonferroni (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×2, full model, matched C + bonferroni (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 3×2×2, full model, matched C + bonferroni (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 2:B2C2) |
+| 3×2×2, full model, matched C + bonferroni (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
+| 3×2×2, full model, matched C + bonferroni (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
 | 3×2×2, full model, matched C + bonferroni (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
-| 3×2×2, full model, matched C + dunnett (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.c) |
+| 3×2×2, full model, matched C + dunnett (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
 | 3×2×2, full model, matched C + dunnett (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
-| 3×2×2, full model, matched C + dunnett (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.c) |
-| 3×2×2, full model, matched C + dunnett (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.ac) |
-| 3×2×2, full model, matched C + fdr_bh (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.022 (p.c) |
-| 3×2×2, full model, matched C + fdr_bh (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (mc_p.Row 2:B1C1-Row 2:B1C2) |
-| 3×2×2, full model, matched C + fdr_bh (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.128 (f.ac) |
-| 3×2×2, full model, matched C + fdr_bh (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.018 (p.bc) |
-| 3×2×2, full model, matched C + fdr_bh (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.047 (p.abc) |
-| 3×2×2, full model, matched C + fdr_bh (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
+| 3×2×2, full model, matched C + dunnett (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
+| 3×2×2, full model, matched C + dunnett (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
+| 3×2×2, full model, matched C + fdr_bh (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.015 (p.c) |
+| 3×2×2, full model, matched C + fdr_bh (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (mc_p.Row 2:B1C1-Row 2:B1C2) |
+| 3×2×2, full model, matched C + fdr_bh (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.170 (f.ac) |
+| 3×2×2, full model, matched C + fdr_bh (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.bc) |
+| 3×2×2, full model, matched C + fdr_bh (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.abc) |
+| 3×2×2, full model, matched C + fdr_bh (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
 | 3×2×2, full model, matched C + fdr_bky (all) | 2 | 1 | 1 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
-| 3×2×2, full model, matched C + fdr_bky (below) | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.005 (p.bc) |
-| 3×2×2, full model, matched C + fdr_bky (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.ab) |
+| 3×2×2, full model, matched C + fdr_bky (below) | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.001 (p.bc) |
+| 3×2×2, full model, matched C + fdr_bky (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ab) |
 | 3×2×2, full model, matched C + fdr_bky (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 3:B1C2) |
-| 3×2×2, full model, matched C + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (mc_p.Row 2:B1C2-Row 3:B1C2) |
-| 3×2×2, full model, matched C + fisher (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (sd_subject) |
-| 3×2×2, full model, matched C + fisher (rows), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.005 (p.abc) |
+| 3×2×2, full model, matched C + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2:B1C2-Row 3:B1C2) |
+| 3×2×2, full model, matched C + fisher (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
+| 3×2×2, full model, matched C + fisher (rows), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (p.abc) |
 | 3×2×2, full model, matched C + hochberg (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 3:B1C2-Row 3:B2C2) |
-| 3×2×2, full model, matched C + hochberg (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.c) |
+| 3×2×2, full model, matched C + hochberg (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (p.c) |
 | 3×2×2, full model, matched C + hochberg (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 2:B1C1) |
 | 3×2×2, full model, matched C + hochberg (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C2-Row 3:B1C2) |
 | 3×2×2, full model, matched C + hochberg (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1-Row 3) |
-| 3×2×2, full model, matched C + hochberg (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.ab) |
+| 3×2×2, full model, matched C + hochberg (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.ab) |
 | 3×2×2, full model, matched C + holm_sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.bc) |
-| 3×2×2, full model, matched C + holm_sidak (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.b) |
-| 3×2×2, full model, matched C + holm_sidak (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.a) |
+| 3×2×2, full model, matched C + holm_sidak (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.b) |
+| 3×2×2, full model, matched C + holm_sidak (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
 | 3×2×2, full model, matched C + holm_sidak (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.213 (lrt_p) |
-| 3×2×2, full model, matched C + holm_sidak (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
-| 3×2×2, full model, matched C + sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
-| 3×2×2, full model, matched C + sidak (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.010 (p.a) |
+| 3×2×2, full model, matched C + holm_sidak (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 3×2×2, full model, matched C + sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 3×2×2, full model, matched C + sidak (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 3×2×2, full model, matched C + sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
-| 3×2×2, full model, matched C + sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
+| 3×2×2, full model, matched C + sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
 | 3×2×2, full model, matched C + tukey (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.230 (mc_p.Row 1:B2C2-Row 2:B1C1) |
 | 3×2×2, full model, matched C + tukey (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 2:B1C1) |
-| 3×2×2, full model, matched C + tukey (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.a) |
-| 3×2×2, full model, matched C + tukey (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.021 (p.c) |
+| 3×2×2, full model, matched C + tukey (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.a) |
+| 3×2×2, full model, matched C + tukey (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
 | 3×2×2, full model, matched C + tukey (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_ci_hi.Row 2:B2C1-Row 3:B2C1) |
 | 3×2×2, full model, matched C + tukey (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.014 (mc_p.Row 2-Row 3) |
-| 3×2×2, full model, matched C + tukey (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.b) |
-| 3×2×2, full model, matched C + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.bc) |
-| 3×2×2, full model, matched C + tukey (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
+| 3×2×2, full model, matched C + tukey (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
+| 3×2×2, full model, matched C + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.bc) |
+| 3×2×2, full model, matched C + tukey (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
 | 3×2×2, full model, matched C + tukey (rows_control), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 3×2×2, full model, matched C, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.016 (p.a) |
-| 3×2×2, full model, matched C, consolidate c | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.018 (p.c) |
+| 3×2×2, full model, matched C, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.a) |
+| 3×2×2, full model, matched C, consolidate c | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.004 (p.abc) |
 | 3×2×2, main effects | 10 | 10 | 0 | 0 | 0 | 100.000% | 0.000 (pct.c) |
 | 3×2×2, main effects + bonferroni (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 3×2×2, main effects + bonferroni (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (pct.c) |
@@ -1907,73 +1917,73 @@ By data shape: constant 302 (100.000%); dataset 3 (100.000%); extreme 302 (100.0
 | 3×2×2, main effects + tukey (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2-Row 3) |
 | 3×2×2, main effects, consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
 | 3×2×2, main effects, consolidate c | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.000 (pct.b) |
-| 3×2×2, main effects, matched A | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.009 (p.a) |
-| 3×2×2, main effects, matched A + bonferroni (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
-| 3×2×2, main effects, matched A + bonferroni (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.015 (p.a) |
+| 3×2×2, main effects, matched A | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 3×2×2, main effects, matched A + bonferroni (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×2×2, main effects, matched A + bonferroni (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
 | 3×2×2, main effects, matched A + bonferroni (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
-| 3×2×2, main effects, matched A + dunnett (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.025 (p.a) |
-| 3×2×2, main effects, matched A + dunnett (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (sd_subject) |
-| 3×2×2, main effects, matched A + dunnett (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (sd_subject) |
-| 3×2×2, main effects, matched A + dunnett (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.023 (p.a) |
-| 3×2×2, main effects, matched A + fdr_bh (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (mc_p.Row 2:B2C2-Row 3:B2C2) |
+| 3×2×2, main effects, matched A + dunnett (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.a) |
+| 3×2×2, main effects, matched A + dunnett (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 3×2×2, main effects, matched A + dunnett (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 3×2×2, main effects, matched A + dunnett (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×2, main effects, matched A + fdr_bh (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (mc_p.Row 2:B2C2-Row 3:B2C2) |
 | 3×2×2, main effects, matched A + fdr_bh (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.135 (lrt_p) |
-| 3×2×2, main effects, matched A + fdr_bh (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.018 (p.a) |
-| 3×2×2, main effects, matched A + fdr_bky (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
-| 3×2×2, main effects, matched A + fdr_bky (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.c) |
+| 3×2×2, main effects, matched A + fdr_bh (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
+| 3×2×2, main effects, matched A + fdr_bky (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.c) |
+| 3×2×2, main effects, matched A + fdr_bky (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
 | 3×2×2, main effects, matched A + fdr_bky (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.026 (mc_p.Row 2-Row 3) |
-| 3×2×2, main effects, matched A + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.015 (p.a) |
-| 3×2×2, main effects, matched A + fisher (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 3:B1C1) |
-| 3×2×2, main effects, matched A + hochberg (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
-| 3×2×2, main effects, matched A + holm_sidak (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
-| 3×2×2, main effects, matched A + holm_sidak (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.b) |
-| 3×2×2, main effects, matched A + sidak (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B2C2-Row 2:B2C1) |
-| 3×2×2, main effects, matched A + sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
-| 3×2×2, main effects, matched A + sidak (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.009 (p.b) |
-| 3×2×2, main effects, matched A + sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
-| 3×2×2, main effects, matched A, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.c) |
-| 3×2×2, main effects, matched A, consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.025 (p.a) |
-| 3×2×2, main effects, matched B | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
-| 3×2×2, main effects, matched B + bonferroni (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
-| 3×2×2, main effects, matched B + bonferroni (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.b) |
-| 3×2×2, main effects, matched B + fdr_bh (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (mc_p.Row 1:B2C1-Row 3:B2C2) |
-| 3×2×2, main effects, matched B + fdr_bh (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.c) |
-| 3×2×2, main effects, matched B + fdr_bh (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (p.b) |
-| 3×2×2, main effects, matched B + fdr_bky (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (mc_p.Row 1:B2C2-Row 2:B2C2) |
+| 3×2×2, main effects, matched A + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.a) |
+| 3×2×2, main effects, matched A + fisher (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 2:B1C1) |
+| 3×2×2, main effects, matched A + hochberg (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.b) |
+| 3×2×2, main effects, matched A + holm_sidak (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×2×2, main effects, matched A + holm_sidak (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 3×2×2, main effects, matched A + sidak (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×2×2, main effects, matched A + sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.c) |
+| 3×2×2, main effects, matched A + sidak (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.007 (p.b) |
+| 3×2×2, main effects, matched A + sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_ci_hi.Row 1:B2C2-Row 2:B2C2) |
+| 3×2×2, main effects, matched A, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×2×2, main effects, matched A, consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
+| 3×2×2, main effects, matched B | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
+| 3×2×2, main effects, matched B + bonferroni (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×2, main effects, matched B + bonferroni (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.b) |
+| 3×2×2, main effects, matched B + fdr_bh (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B2C1-Row 3:B2C2) |
+| 3×2×2, main effects, matched B + fdr_bh (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
+| 3×2×2, main effects, matched B + fdr_bh (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
+| 3×2×2, main effects, matched B + fdr_bky (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (mc_p.Row 1:B2C2-Row 2:B2C2) |
 | 3×2×2, main effects, matched B + fdr_bky (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
-| 3×2×2, main effects, matched B + fdr_bky (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (mc_p.Row 2-Row 3) |
-| 3×2×2, main effects, matched B + fisher (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
-| 3×2×2, main effects, matched B + fisher (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (p.c) |
-| 3×2×2, main effects, matched B + fisher (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (mc_p.Row 2-Row 3) |
-| 3×2×2, main effects, matched B + holm_sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
-| 3×2×2, main effects, matched B + holm_sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.b) |
-| 3×2×2, main effects, matched B + holm_sidak (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2-Row 3) |
-| 3×2×2, main effects, matched B + sidak (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (mc_p.Row 1:B1C1-Row 3:B1C2) |
-| 3×2×2, main effects, matched B + sidak (rows) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.008 (p.a) |
+| 3×2×2, main effects, matched B + fdr_bky (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (mc_p.Row 2-Row 3) |
+| 3×2×2, main effects, matched B + fisher (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 3×2×2, main effects, matched B + fisher (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.c) |
+| 3×2×2, main effects, matched B + fisher (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (mc_p.Row 2-Row 3) |
+| 3×2×2, main effects, matched B + holm_sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 3×2×2, main effects, matched B + holm_sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.b) |
+| 3×2×2, main effects, matched B + holm_sidak (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×2, main effects, matched B + sidak (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (mc_p.Row 1:B1C1-Row 3:B1C2) |
+| 3×2×2, main effects, matched B + sidak (rows) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
 | 3×2×2, main effects, matched B + tukey (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.269 (lrt_p) |
-| 3×2×2, main effects, matched B + tukey (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.a) |
-| 3×2×2, main effects, matched B + tukey (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (mc_p.Row 1-Row 3) |
-| 3×2×2, main effects, matched C | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
-| 3×2×2, main effects, matched C + bonferroni (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×2×2, main effects, matched B + tukey (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
+| 3×2×2, main effects, matched B + tukey (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (mc_p.Row 1-Row 3) |
+| 3×2×2, main effects, matched C | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 3×2×2, main effects, matched C + bonferroni (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (mc_p.Row 3:B2C1-Row 3:B2C2) |
 | 3×2×2, main effects, matched C + bonferroni (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
-| 3×2×2, main effects, matched C + bonferroni (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1-Row 3) |
-| 3×2×2, main effects, matched C + dunnett (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.a) |
-| 3×2×2, main effects, matched C + dunnett (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.b) |
-| 3×2×2, main effects, matched C + fdr_bh (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.018 (p.a) |
-| 3×2×2, main effects, matched C + fdr_bky (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.c) |
+| 3×2×2, main effects, matched C + bonferroni (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (mc_p.Row 1-Row 3) |
+| 3×2×2, main effects, matched C + dunnett (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×2, main effects, matched C + dunnett (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
+| 3×2×2, main effects, matched C + fdr_bh (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×2, main effects, matched C + fdr_bky (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.c) |
 | 3×2×2, main effects, matched C + fdr_bky (control), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.009 (mc_p.Row 1:B1C1-Row 1:B1C2) |
-| 3×2×2, main effects, matched C + fdr_bky (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (sd_subject) |
-| 3×2×2, main effects, matched C + fisher (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
-| 3×2×2, main effects, matched C + fisher (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
-| 3×2×2, main effects, matched C + hochberg (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.020 (p.c) |
+| 3×2×2, main effects, matched C + fdr_bky (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 3×2×2, main effects, matched C + fisher (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×2, main effects, matched C + fisher (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×2×2, main effects, matched C + hochberg (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
 | 3×2×2, main effects, matched C + hochberg (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 3×2×2, main effects, matched C + holm_sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 3×2×2, main effects, matched C + holm_sidak (rows_control), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.007 (p.c) |
-| 3×2×2, main effects, matched C + tukey (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.c) |
-| 3×2×2, main effects, matched C + tukey (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
-| 3×2×2, main effects, matched C + tukey (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.032 (p.a) |
+| 3×2×2, main effects, matched C + holm_sidak (rows_control), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 3×2×2, main effects, matched C + tukey (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
+| 3×2×2, main effects, matched C + tukey (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×2×2, main effects, matched C + tukey (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 3×2×2, main effects, matched C + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.190 (lrt_p) |
-| 3×2×2, main effects, matched C + tukey (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
-| 3×2×2, main effects, matched C, consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.007 (p.c) |
+| 3×2×2, main effects, matched C + tukey (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 3×2×2, main effects, matched C, consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
 | 3×2×3, full model | 11 | 11 | 0 | 0 | 0 | 100.000% | 0.000 (p.ab) |
 | 3×2×3, full model + bonferroni (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
 | 3×2×3, full model + bonferroni (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (mc_ci_hi.Row 1:B2C3-Row 2:B1C2) |
@@ -2034,85 +2044,85 @@ By data shape: constant 302 (100.000%); dataset 3 (100.000%); extreme 302 (100.0
 | 3×2×3, full model + tukey (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
 | 3×2×3, full model + tukey (rows_control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (f.b) |
 | 3×2×3, full model, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (pct.bc) |
-| 3×2×3, full model, matched A | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.b) |
-| 3×2×3, full model, matched A + bonferroni (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.028 (p.c) |
-| 3×2×3, full model, matched A + dunnett (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.a) |
+| 3×2×3, full model, matched A | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 3×2×3, full model, matched A + bonferroni (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.c) |
+| 3×2×3, full model, matched A + dunnett (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 3×2×3, full model, matched A + dunnett (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
-| 3×2×3, full model, matched A + dunnett (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.a) |
+| 3×2×3, full model, matched A + dunnett (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.a) |
 | 3×2×3, full model, matched A + fdr_bh (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.269 (lrt_p) |
-| 3×2×3, full model, matched A + fdr_bh (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.b) |
-| 3×2×3, full model, matched A + fdr_bh (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (mc_p.Row 2-Row 3) |
-| 3×2×3, full model, matched A + fdr_bky (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
-| 3×2×3, full model, matched A + fdr_bky (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.b) |
-| 3×2×3, full model, matched A + fdr_bky (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.abc) |
-| 3×2×3, full model, matched A + fdr_bky (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (mc_p.Row 2-Row 3) |
-| 3×2×3, full model, matched A + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.014 (p.a) |
-| 3×2×3, full model, matched A + fisher (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.024 (p.ac) |
-| 3×2×3, full model, matched A + fisher (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (mc_p.Row 1:B1C1-Row 3:B1C1) |
+| 3×2×3, full model, matched A + fdr_bh (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 3×2×3, full model, matched A + fdr_bh (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (mc_p.Row 2-Row 3) |
+| 3×2×3, full model, matched A + fdr_bky (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×3, full model, matched A + fdr_bky (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 3×2×3, full model, matched A + fdr_bky (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
+| 3×2×3, full model, matched A + fdr_bky (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2-Row 3) |
+| 3×2×3, full model, matched A + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
+| 3×2×3, full model, matched A + fisher (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.ac) |
+| 3×2×3, full model, matched A + fisher (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (mc_p.Row 1:B1C1-Row 3:B1C1) |
 | 3×2×3, full model, matched A + fisher (one_factor), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.135 (lrt_p) |
-| 3×2×3, full model, matched A + fisher (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.023 (p.a) |
-| 3×2×3, full model, matched A + hochberg (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
-| 3×2×3, full model, matched A + holm_sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.028 (p.c) |
-| 3×2×3, full model, matched A + holm_sidak (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.030 (p.a) |
-| 3×2×3, full model, matched A + holm_sidak (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
-| 3×2×3, full model, matched A + sidak (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.024 (p.a) |
+| 3×2×3, full model, matched A + fisher (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.a) |
+| 3×2×3, full model, matched A + hochberg (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.abc) |
+| 3×2×3, full model, matched A + holm_sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.c) |
+| 3×2×3, full model, matched A + holm_sidak (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×3, full model, matched A + holm_sidak (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.a) |
+| 3×2×3, full model, matched A + sidak (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 3×2×3, full model, matched A + sidak (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 1:B2C3) |
-| 3×2×3, full model, matched A + tukey (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.074 (mc_p.Row 1-Row 3) |
-| 3×2×3, full model, matched A, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.a) |
-| 3×2×3, full model, matched B | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.007 (p.b) |
+| 3×2×3, full model, matched A + tukey (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.100 (mc_p.Row 1-Row 3) |
+| 3×2×3, full model, matched A, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×3, full model, matched B | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.005 (p.b) |
 | 3×2×3, full model, matched B + bonferroni (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 3:B1C2-Row 3:B1C3) |
-| 3×2×3, full model, matched B + bonferroni (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 3×2×3, full model, matched B + bonferroni (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
 | 3×2×3, full model, matched B + dunnett (one_factor) | 2 | 1 | 1 | 0 | 0 | 100.000% | 0.000 (mc_ci_lo.Row 3:B2C1-Row 3:B2C3) |
-| 3×2×3, full model, matched B + fdr_bh (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.ac) |
-| 3×2×3, full model, matched B + fisher (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
-| 3×2×3, full model, matched B + fisher (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.b) |
-| 3×2×3, full model, matched B + fisher (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.015 (p.c) |
-| 3×2×3, full model, matched B + fisher (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.c) |
-| 3×2×3, full model, matched B + fisher (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.020 (p.b) |
-| 3×2×3, full model, matched B + hochberg (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.ab) |
+| 3×2×3, full model, matched B + fdr_bh (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.ac) |
+| 3×2×3, full model, matched B + fisher (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 3×2×3, full model, matched B + fisher (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.b) |
+| 3×2×3, full model, matched B + fisher (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×2×3, full model, matched B + fisher (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×2×3, full model, matched B + fisher (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.b) |
+| 3×2×3, full model, matched B + hochberg (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ab) |
 | 3×2×3, full model, matched B + hochberg (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
-| 3×2×3, full model, matched B + hochberg (below), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
-| 3×2×3, full model, matched B + hochberg (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 3×2×3, full model, matched B + hochberg (below), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 3×2×3, full model, matched B + hochberg (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.016 (p.b) |
 | 3×2×3, full model, matched B + hochberg (rows) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 3×2×3, full model, matched B + holm_sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
+| 3×2×3, full model, matched B + holm_sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 3×2×3, full model, matched B + sidak (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_ci_hi.Row 1:B1C2-Row 2:B1C2) |
-| 3×2×3, full model, matched B + sidak (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.b) |
-| 3×2×3, full model, matched B + sidak (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
-| 3×2×3, full model, matched B + tukey (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
-| 3×2×3, full model, matched B + tukey (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.025 (mc_p.Row 1:B1C1-Row 3:B2C3) |
+| 3×2×3, full model, matched B + sidak (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
+| 3×2×3, full model, matched B + sidak (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 3×2×3, full model, matched B + tukey (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 3×2×3, full model, matched B + tukey (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.023 (mc_p.Row 1:B1C1-Row 3:B2C3) |
 | 3×2×3, full model, matched B + tukey (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_ci_hi.Row 1:B1C1-Row 3:B2C1) |
 | 3×2×3, full model, matched B + tukey (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_ci_lo.Row 2:B1C3-Row 2:B2C3) |
-| 3×2×3, full model, matched B + tukey (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.018 (p.b) |
-| 3×2×3, full model, matched B, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.a) |
-| 3×2×3, full model, matched B, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
-| 3×2×3, full model, matched C | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.014 (p.bc) |
-| 3×2×3, full model, matched C + bonferroni (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
-| 3×2×3, full model, matched C + bonferroni (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
-| 3×2×3, full model, matched C + bonferroni (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.b) |
+| 3×2×3, full model, matched B + tukey (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.b) |
+| 3×2×3, full model, matched B, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.014 (p.a) |
+| 3×2×3, full model, matched B, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 3×2×3, full model, matched C | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.bc) |
+| 3×2×3, full model, matched C + bonferroni (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×3, full model, matched C + bonferroni (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×2×3, full model, matched C + bonferroni (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.b) |
 | 3×2×3, full model, matched C + dunnett (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
 | 3×2×3, full model, matched C + dunnett (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.135 (lrt_p) |
 | 3×2×3, full model, matched C + fdr_bh (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.329 (lrt_p) |
-| 3×2×3, full model, matched C + fdr_bh (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.bc) |
-| 3×2×3, full model, matched C + fdr_bky (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×3, full model, matched C + fdr_bh (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.bc) |
+| 3×2×3, full model, matched C + fdr_bky (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 3×2×3, full model, matched C + fdr_bky (all), consolidate c | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 3×2×3, full model, matched C + fisher (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.023 (p.c) |
-| 3×2×3, full model, matched C + hochberg (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.031 (p.a) |
-| 3×2×3, full model, matched C + hochberg (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.020 (p.c) |
-| 3×2×3, full model, matched C + hochberg (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.018 (p.c) |
-| 3×2×3, full model, matched C + hochberg (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (mc_p.Row 1-Row 2) |
-| 3×2×3, full model, matched C + holm_sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×3, full model, matched C + fisher (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.c) |
+| 3×2×3, full model, matched C + hochberg (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
+| 3×2×3, full model, matched C + hochberg (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
+| 3×2×3, full model, matched C + hochberg (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.033 (p.c) |
+| 3×2×3, full model, matched C + hochberg (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (mc_p.Row 1-Row 2) |
+| 3×2×3, full model, matched C + holm_sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
 | 3×2×3, full model, matched C + holm_sidak (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2:B2C1-Row 2:B2C2) |
-| 3×2×3, full model, matched C + holm_sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.012 (p.c) |
-| 3×2×3, full model, matched C + holm_sidak (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.027 (p.a) |
-| 3×2×3, full model, matched C + sidak (all) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.012 (p.a) |
+| 3×2×3, full model, matched C + holm_sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.c) |
+| 3×2×3, full model, matched C + holm_sidak (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 3×2×3, full model, matched C + sidak (all) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 3×2×3, full model, matched C + sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_diff.Row 1:B2C1-Row 2:B2C1) |
 | 3×2×3, full model, matched C + sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
-| 3×2×3, full model, matched C + tukey (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.034 (p.ab) |
-| 3×2×3, full model, matched C + tukey (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.a) |
-| 3×2×3, full model, matched C + tukey (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.abc) |
-| 3×2×3, full model, matched C + tukey (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.019 (p.c) |
-| 3×2×3, full model, matched C + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.029 (mc_p.Row 2-Row 1) |
-| 3×2×3, full model, matched C, consolidate b | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.018 (p.c) |
+| 3×2×3, full model, matched C + tukey (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.ab) |
+| 3×2×3, full model, matched C + tukey (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×3, full model, matched C + tukey (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.abc) |
+| 3×2×3, full model, matched C + tukey (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (mc_p.Row 2:B1C1-Row 2:B1C3) |
+| 3×2×3, full model, matched C + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2-Row 1) |
+| 3×2×3, full model, matched C, consolidate b | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.006 (p.c) |
 | 3×2×3, main effects | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
 | 3×2×3, main effects + bonferroni (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_ci_hi.Row 1:B2C2-Row 3:B1C3) |
 | 3×2×3, main effects + bonferroni (control), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
@@ -2148,48 +2158,48 @@ By data shape: constant 302 (100.000%); dataset 3 (100.000%); extreme 302 (100.0
 | 3×2×3, main effects + tukey (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 3×2×3, main effects + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.242 (mc_p.Row 2-Row 1) |
 | 3×2×3, main effects, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
-| 3×2×3, main effects, matched A + bonferroni (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (sd_subject) |
-| 3×2×3, main effects, matched A + bonferroni (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (mc_p.Row 1-Row 3) |
+| 3×2×3, main effects, matched A + bonferroni (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 3×2×3, main effects, matched A + bonferroni (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (mc_p.Row 1-Row 3) |
 | 3×2×3, main effects, matched A + dunnett (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.190 (lrt_p) |
-| 3×2×3, main effects, matched A + dunnett (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
-| 3×2×3, main effects, matched A + dunnett (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (p.b) |
-| 3×2×3, main effects, matched A + fdr_bh (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.007 (mc_p.Row 1:B1C1-Row 1:B2C3) |
-| 3×2×3, main effects, matched A + fdr_bky (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (mc_p.Row 1:B2C3-Row 3:B2C1) |
-| 3×2×3, main effects, matched A + fdr_bky (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.031 (mc_p.Row 1:B1C1-Row 2:B2C1) |
+| 3×2×3, main effects, matched A + dunnett (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×3, main effects, matched A + dunnett (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.b) |
+| 3×2×3, main effects, matched A + fdr_bh (control) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 3×2×3, main effects, matched A + fdr_bky (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (mc_p.Row 1:B2C3-Row 3:B2C1) |
+| 3×2×3, main effects, matched A + fdr_bky (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (mc_p.Row 1:B1C1-Row 2:B2C1) |
 | 3×2×3, main effects, matched A + fdr_bky (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B1C1-Row 3:B1C1) |
 | 3×2×3, main effects, matched A + hochberg (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.190 (lrt_p) |
-| 3×2×3, main effects, matched A + holm_sidak (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.c) |
-| 3×2×3, main effects, matched A + sidak (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.a) |
-| 3×2×3, main effects, matched A + tukey (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
-| 3×2×3, main effects, matched A, consolidate c | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.021 (p.c) |
-| 3×2×3, main effects, matched B | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
+| 3×2×3, main effects, matched A + holm_sidak (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.c) |
+| 3×2×3, main effects, matched A + sidak (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×2×3, main effects, matched A + tukey (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
+| 3×2×3, main effects, matched A, consolidate c | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.015 (p.c) |
+| 3×2×3, main effects, matched B | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
 | 3×2×3, main effects, matched B + bonferroni (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_ci_hi.Row 1:B1C1-Row 2:B1C1) |
-| 3×2×3, main effects, matched B + bonferroni (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
-| 3×2×3, main effects, matched B + dunnett (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.012 (p.b) |
+| 3×2×3, main effects, matched B + bonferroni (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 3×2×3, main effects, matched B + dunnett (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.b) |
 | 3×2×3, main effects, matched B + fdr_bh (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.329 (lrt_p) |
-| 3×2×3, main effects, matched B + fisher (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (mc_p.Row 3:B2C2-Row 3:B2C3) |
-| 3×2×3, main effects, matched B + fisher (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (mc_p.Row 1-Row 3) |
+| 3×2×3, main effects, matched B + fisher (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (mc_p.Row 3:B2C2-Row 3:B2C3) |
+| 3×2×3, main effects, matched B + fisher (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (mc_p.Row 1-Row 3) |
 | 3×2×3, main effects, matched B + hochberg (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2-Row 3) |
 | 3×2×3, main effects, matched B + sidak (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
-| 3×2×3, main effects, matched B + sidak (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 2-Row 3) |
+| 3×2×3, main effects, matched B + sidak (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 3×2×3, main effects, matched B + tukey (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
-| 3×2×3, main effects, matched C + bonferroni (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.017 (p.c) |
-| 3×2×3, main effects, matched C + bonferroni (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.c) |
-| 3×2×3, main effects, matched C + bonferroni (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1-Row 2) |
-| 3×2×3, main effects, matched C + fdr_bh (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.b) |
-| 3×2×3, main effects, matched C + fdr_bh (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.019 (p.c) |
-| 3×2×3, main effects, matched C + fdr_bh (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.a) |
-| 3×2×3, main effects, matched C + fdr_bky (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.042 (p.c) |
-| 3×2×3, main effects, matched C + fisher (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (mc_p.Row 1:B2C3-Row 2:B2C3) |
-| 3×2×3, main effects, matched C + fisher (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 3×2×3, main effects, matched C + hochberg (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.b) |
-| 3×2×3, main effects, matched C + holm_sidak (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.a) |
-| 3×2×3, main effects, matched C + sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
-| 3×2×3, main effects, matched C + sidak (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 3×2×3, main effects, matched C + bonferroni (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×2×3, main effects, matched C + bonferroni (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
+| 3×2×3, main effects, matched C + bonferroni (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (mc_p.Row 1-Row 2) |
+| 3×2×3, main effects, matched C + fdr_bh (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.b) |
+| 3×2×3, main effects, matched C + fdr_bh (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×2×3, main effects, matched C + fdr_bh (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 3×2×3, main effects, matched C + fdr_bky (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.033 (p.c) |
+| 3×2×3, main effects, matched C + fisher (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (mc_p.Row 1:B2C3-Row 2:B2C3) |
+| 3×2×3, main effects, matched C + fisher (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 3×2×3, main effects, matched C + hochberg (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.b) |
+| 3×2×3, main effects, matched C + holm_sidak (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.a) |
+| 3×2×3, main effects, matched C + sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 3×2×3, main effects, matched C + sidak (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.b) |
 | 3×2×3, main effects, matched C + sidak (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
-| 3×2×3, main effects, matched C + tukey (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.020 (p.c) |
-| 3×2×3, main effects, matched C + tukey (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
-| 3×2×3, main effects, matched C + tukey (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.019 (p.a) |
+| 3×2×3, main effects, matched C + tukey (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (mc_p.Row 3:B2C1-Row 3:B2C2) |
+| 3×2×3, main effects, matched C + tukey (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 3×2×3, main effects, matched C + tukey (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.016 (p.a) |
 | 3×3×2, full model | 10 | 10 | 0 | 0 | 0 | 100.000% | 0.000 (pct.a) |
 | 3×3×2, full model + bonferroni (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 3×3×2, full model + bonferroni (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (f.bc) |
@@ -2261,98 +2271,98 @@ By data shape: constant 302 (100.000%); dataset 3 (100.000%); extreme 302 (100.0
 | 3×3×2, full model, consolidate b | 6 | 6 | 0 | 0 | 0 | 100.000% | 0.000 (pct.c) |
 | 3×3×2, full model, consolidate c | 7 | 7 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 3×3×2, full model, matched A | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.150 (lrt_p) |
-| 3×3×2, full model, matched A + bonferroni (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (sd_subject) |
-| 3×3×2, full model, matched A + bonferroni (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.038 (p.ab) |
-| 3×3×2, full model, matched A + dunnett (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (p.a) |
-| 3×3×2, full model, matched A + dunnett (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.bc) |
-| 3×3×2, full model, matched A + fdr_bh (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.ac) |
-| 3×3×2, full model, matched A + fdr_bh (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.012 (p.c) |
-| 3×3×2, full model, matched A + fdr_bh (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.c) |
-| 3×3×2, full model, matched A + fdr_bh (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
-| 3×3×2, full model, matched A + fdr_bh (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.014 (p.b) |
-| 3×3×2, full model, matched A + fdr_bky (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.a) |
-| 3×3×2, full model, matched A + fdr_bky (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
-| 3×3×2, full model, matched A + fdr_bky (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.c) |
-| 3×3×2, full model, matched A + fdr_bky (rows) | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.018 (p.a) |
-| 3×3×2, full model, matched A + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (sd_subject) |
-| 3×3×2, full model, matched A + fisher (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.b) |
+| 3×3×2, full model, matched A + bonferroni (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 3×3×2, full model, matched A + bonferroni (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.ab) |
+| 3×3×2, full model, matched A + dunnett (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 3×3×2, full model, matched A + dunnett (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.bc) |
+| 3×3×2, full model, matched A + fdr_bh (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
+| 3×3×2, full model, matched A + fdr_bh (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.014 (p.c) |
+| 3×3×2, full model, matched A + fdr_bh (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×3×2, full model, matched A + fdr_bh (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.c) |
+| 3×3×2, full model, matched A + fdr_bh (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
+| 3×3×2, full model, matched A + fdr_bky (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×3×2, full model, matched A + fdr_bky (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 3×3×2, full model, matched A + fdr_bky (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.c) |
+| 3×3×2, full model, matched A + fdr_bky (rows) | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.007 (p.a) |
+| 3×3×2, full model, matched A + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 3×3×2, full model, matched A + fisher (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
 | 3×3×2, full model, matched A + fisher (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
-| 3×3×2, full model, matched A + fisher (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
-| 3×3×2, full model, matched A + hochberg (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
-| 3×3×2, full model, matched A + hochberg (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.018 (p.abc) |
-| 3×3×2, full model, matched A + hochberg (control), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.021 (p.a) |
-| 3×3×2, full model, matched A + sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.bc) |
-| 3×3×2, full model, matched A + sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.028 (mc_p.Row 1:B3C2-Row 2:B3C2) |
-| 3×3×2, full model, matched A + tukey (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.b) |
+| 3×3×2, full model, matched A + fisher (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.c) |
+| 3×3×2, full model, matched A + hochberg (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
+| 3×3×2, full model, matched A + hochberg (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.abc) |
+| 3×3×2, full model, matched A + hochberg (control), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.003 (p.b) |
+| 3×3×2, full model, matched A + sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.bc) |
+| 3×3×2, full model, matched A + sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 3×3×2, full model, matched A + tukey (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.b) |
 | 3×3×2, full model, matched A + tukey (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_ci_lo.Row 2-Row 3) |
-| 3×3×2, full model, matched A + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.016 (mc_p.Row 2-Row 3) |
-| 3×3×2, full model, matched A + tukey (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (mc_p.Row 2-Row 1) |
+| 3×3×2, full model, matched A + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (mc_p.Row 2-Row 3) |
+| 3×3×2, full model, matched A + tukey (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.a) |
 | 3×3×2, full model, matched A, consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.004 (p.c) |
 | 3×3×2, full model, matched A, consolidate c | 6 | 6 | 0 | 0 | 0 | 100.000% | 0.190 (lrt_p) |
-| 3×3×2, full model, matched B | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.a) |
-| 3×3×2, full model, matched B + bonferroni (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.b) |
-| 3×3×2, full model, matched B + bonferroni (one_factor) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.005 (p.ac) |
-| 3×3×2, full model, matched B + dunnett (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.026 (p.a) |
-| 3×3×2, full model, matched B + dunnett (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.ac) |
-| 3×3×2, full model, matched B + fdr_bh (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.a) |
-| 3×3×2, full model, matched B + fdr_bh (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (sd_subject) |
-| 3×3×2, full model, matched B + fdr_bh (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.a) |
-| 3×3×2, full model, matched B + fdr_bh (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (mc_p.Row 1:B1C1-Row 3:B3C2) |
-| 3×3×2, full model, matched B + fdr_bh (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.ab) |
-| 3×3×2, full model, matched B + fdr_bh (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.a) |
-| 3×3×2, full model, matched B + fdr_bky (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.014 (p.a) |
-| 3×3×2, full model, matched B + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.012 (p.a) |
-| 3×3×2, full model, matched B + fisher (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.014 (p.abc) |
-| 3×3×2, full model, matched B + fisher (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.b) |
-| 3×3×2, full model, matched B + hochberg (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (sd_subject) |
-| 3×3×2, full model, matched B + hochberg (one_factor) | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.022 (p.a) |
-| 3×3×2, full model, matched B + hochberg (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.c) |
-| 3×3×2, full model, matched B + holm_sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.b) |
-| 3×3×2, full model, matched B + holm_sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.062 (p.c) |
-| 3×3×2, full model, matched B + holm_sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.c) |
-| 3×3×2, full model, matched B + holm_sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.a) |
-| 3×3×2, full model, matched B + holm_sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
-| 3×3×2, full model, matched B + sidak (all), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.008 (p.b) |
+| 3×3×2, full model, matched B | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.a) |
+| 3×3×2, full model, matched B + bonferroni (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 3×3×2, full model, matched B + bonferroni (one_factor) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.003 (mc_p.Row 3:B1C2-Row 3:B3C2) |
+| 3×3×2, full model, matched B + dunnett (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.a) |
+| 3×3×2, full model, matched B + dunnett (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ac) |
+| 3×3×2, full model, matched B + fdr_bh (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×3×2, full model, matched B + fdr_bh (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 3×3×2, full model, matched B + fdr_bh (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
+| 3×3×2, full model, matched B + fdr_bh (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (mc_p.Row 1:B1C1-Row 3:B3C2) |
+| 3×3×2, full model, matched B + fdr_bh (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.ab) |
+| 3×3×2, full model, matched B + fdr_bh (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
+| 3×3×2, full model, matched B + fdr_bky (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.025 (p.a) |
+| 3×3×2, full model, matched B + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×3×2, full model, matched B + fisher (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.abc) |
+| 3×3×2, full model, matched B + fisher (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.b) |
+| 3×3×2, full model, matched B + hochberg (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 3×3×2, full model, matched B + hochberg (one_factor) | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×3×2, full model, matched B + hochberg (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×3×2, full model, matched B + holm_sidak (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.b) |
+| 3×3×2, full model, matched B + holm_sidak (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
+| 3×3×2, full model, matched B + holm_sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×3×2, full model, matched B + holm_sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×3×2, full model, matched B + holm_sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.c) |
+| 3×3×2, full model, matched B + sidak (all), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.006 (p.b) |
 | 3×3×2, full model, matched B + sidak (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.abc) |
 | 3×3×2, full model, matched B + sidak (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.095 (lrt_p) |
-| 3×3×2, full model, matched B + tukey (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.ac) |
-| 3×3×2, full model, matched B + tukey (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.ac) |
-| 3×3×2, full model, matched B + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 3×3×2, full model, matched B + tukey (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.ac) |
+| 3×3×2, full model, matched B + tukey (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.ac) |
+| 3×3×2, full model, matched B + tukey (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
 | 3×3×2, full model, matched B + tukey (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.285 (lrt_p) |
-| 3×3×2, full model, matched B, consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.005 (p.abc) |
-| 3×3×2, full model, matched B, consolidate c | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.025 (p.b) |
-| 3×3×2, full model, matched C | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.060 (p.abc) |
-| 3×3×2, full model, matched C + bonferroni (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (mc_p.Row 1:B2C1-Row 1:B2C2) |
+| 3×3×2, full model, matched B, consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 3×3×2, full model, matched B, consolidate c | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.006 (p.b) |
+| 3×3×2, full model, matched C | 5 | 5 | 0 | 0 | 0 | 100.000% | 0.009 (p.abc) |
+| 3×3×2, full model, matched C + bonferroni (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B2C1-Row 1:B2C2) |
 | 3×3×2, full model, matched C + bonferroni (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
-| 3×3×2, full model, matched C + bonferroni (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
+| 3×3×2, full model, matched C + bonferroni (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 3×3×2, full model, matched C + bonferroni (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.c) |
 | 3×3×2, full model, matched C + dunnett (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ab) |
 | 3×3×2, full model, matched C + dunnett (control) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
 | 3×3×2, full model, matched C + dunnett (rows_control) | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 3×3×2, full model, matched C + fdr_bh (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
-| 3×3×2, full model, matched C + fdr_bh (one_factor) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.018 (p.c) |
-| 3×3×2, full model, matched C + fdr_bh (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.a) |
-| 3×3×2, full model, matched C + fdr_bky (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (p.abc) |
-| 3×3×2, full model, matched C + fdr_bky (below), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.019 (p.bc) |
-| 3×3×2, full model, matched C + fdr_bky (one_factor) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.013 (p.c) |
-| 3×3×2, full model, matched C + fdr_bky (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.c) |
-| 3×3×2, full model, matched C + fisher (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.c) |
-| 3×3×2, full model, matched C + fisher (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
-| 3×3×2, full model, matched C + fisher (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.abc) |
+| 3×3×2, full model, matched C + fdr_bh (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.b) |
+| 3×3×2, full model, matched C + fdr_bh (one_factor) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.006 (p.a) |
+| 3×3×2, full model, matched C + fdr_bh (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.a) |
+| 3×3×2, full model, matched C + fdr_bky (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.abc) |
+| 3×3×2, full model, matched C + fdr_bky (below), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
+| 3×3×2, full model, matched C + fdr_bky (one_factor) | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×3×2, full model, matched C + fdr_bky (rows), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
+| 3×3×2, full model, matched C + fisher (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×3×2, full model, matched C + fisher (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 3×3×2, full model, matched C + fisher (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.abc) |
 | 3×3×2, full model, matched C + hochberg (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.ab) |
 | 3×3×2, full model, matched C + hochberg (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
-| 3×3×2, full model, matched C + hochberg (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.016 (p.c) |
+| 3×3×2, full model, matched C + hochberg (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
 | 3×3×2, full model, matched C + hochberg (rows_control), consolidate b | 1 | 0 | 1 | 0 | 0 | 100.000% | - |
-| 3×3×2, full model, matched C + holm_sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.c) |
-| 3×3×2, full model, matched C + sidak (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.abc) |
-| 3×3×2, full model, matched C + sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.c) |
-| 3×3×2, full model, matched C + sidak (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.015 (p.c) |
-| 3×3×2, full model, matched C + sidak (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.061 (p.ac) |
-| 3×3×2, full model, matched C + sidak (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.c) |
-| 3×3×2, full model, matched C + tukey (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.c) |
-| 3×3×2, full model, matched C + tukey (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
-| 3×3×2, full model, matched C, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.c) |
-| 3×3×2, full model, matched C, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.a) |
+| 3×3×2, full model, matched C + holm_sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (p.c) |
+| 3×3×2, full model, matched C + sidak (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.abc) |
+| 3×3×2, full model, matched C + sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.c) |
+| 3×3×2, full model, matched C + sidak (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.c) |
+| 3×3×2, full model, matched C + sidak (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.ac) |
+| 3×3×2, full model, matched C + sidak (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×3×2, full model, matched C + tukey (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.c) |
+| 3×3×2, full model, matched C + tukey (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 3×3×2, full model, matched C, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
+| 3×3×2, full model, matched C, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (p.a) |
 | 3×3×2, main effects | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 3×3×2, main effects + bonferroni (control), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 3×3×2, main effects + bonferroni (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
@@ -2402,67 +2412,67 @@ By data shape: constant 302 (100.000%); dataset 3 (100.000%); extreme 302 (100.0
 | 3×3×2, main effects, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 3×3×2, main effects, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 3×3×2, main effects, matched A | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
-| 3×3×2, main effects, matched A + bonferroni (rows_control), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.015 (p.a) |
-| 3×3×2, main effects, matched A + dunnett (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.025 (mc_p.Row 3:B3C1-Row 3:B2C2) |
-| 3×3×2, main effects, matched A + dunnett (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 3×3×2, main effects, matched A + bonferroni (rows_control), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×3×2, main effects, matched A + dunnett (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.013 (mc_p.Row 3:B3C1-Row 3:B2C2) |
+| 3×3×2, main effects, matched A + dunnett (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
 | 3×3×2, main effects, matched A + dunnett (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 3×3×2, main effects, matched A + dunnett (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.042 (mc_p.Row 3:B2C2-Row 3:B3C2) |
+| 3×3×2, main effects, matched A + dunnett (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (mc_p.Row 3:B2C2-Row 3:B3C2) |
 | 3×3×2, main effects, matched A + fdr_bky (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.060 (mc_p.Row 1:B3C2-Row 3:B3C2) |
 | 3×3×2, main effects, matched A + fdr_bky (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.135 (lrt_p) |
 | 3×3×2, main effects, matched A + fdr_bky (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 3:B3C1-Row 3:B3C2) |
-| 3×3×2, main effects, matched A + fdr_bky (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B3C2-Row 3:B3C2) |
-| 3×3×2, main effects, matched A + fdr_bky (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.b) |
+| 3×3×2, main effects, matched A + fdr_bky (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 3:B1C2-Row 3:B3C2) |
+| 3×3×2, main effects, matched A + fdr_bky (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.b) |
 | 3×3×2, main effects, matched A + fisher (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.c) |
-| 3×3×2, main effects, matched A + fisher (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
-| 3×3×2, main effects, matched A + fisher (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (sd_subject) |
-| 3×3×2, main effects, matched A + fisher (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.c) |
-| 3×3×2, main effects, matched A + fisher (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
-| 3×3×2, main effects, matched A + hochberg (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.035 (p.a) |
+| 3×3×2, main effects, matched A + fisher (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×3×2, main effects, matched A + fisher (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
+| 3×3×2, main effects, matched A + fisher (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×3×2, main effects, matched A + fisher (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
+| 3×3×2, main effects, matched A + hochberg (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
 | 3×3×2, main effects, matched A + hochberg (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
 | 3×3×2, main effects, matched A + hochberg (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 3×3×2, main effects, matched A + holm_sidak (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.b) |
-| 3×3×2, main effects, matched A + holm_sidak (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (p.a) |
-| 3×3×2, main effects, matched A + holm_sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
-| 3×3×2, main effects, matched A + holm_sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (sd_subject) |
+| 3×3×2, main effects, matched A + holm_sidak (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 3×3×2, main effects, matched A + holm_sidak (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.004 (p.a) |
+| 3×3×2, main effects, matched A + holm_sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×3×2, main effects, matched A + holm_sidak (rows) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
 | 3×3×2, main effects, matched A + sidak (below), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 3×3×2, main effects, matched A + sidak (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.009 (mc_p.Row 1:B1C1-Row 1:B2C2) |
-| 3×3×2, main effects, matched A + tukey (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.011 (p.a) |
-| 3×3×2, main effects, matched A + tukey (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (mc_p.Row 1-Row 3) |
-| 3×3×2, main effects, matched A, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.036 (p.a) |
-| 3×3×2, main effects, matched A, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.014 (p.c) |
+| 3×3×2, main effects, matched A + sidak (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (mc_p.Row 1:B1C1-Row 1:B2C2) |
+| 3×3×2, main effects, matched A + tukey (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (mc_p.Row 1:B3C2-Row 2:B3C2) |
+| 3×3×2, main effects, matched A + tukey (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.006 (mc_p.Row 1-Row 3) |
+| 3×3×2, main effects, matched A, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×3×2, main effects, matched A, consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
 | 3×3×2, main effects, matched B | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
-| 3×3×2, main effects, matched B + dunnett (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.b) |
-| 3×3×2, main effects, matched B + dunnett (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.024 (p.a) |
+| 3×3×2, main effects, matched B + dunnett (control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 3×3×2, main effects, matched B + dunnett (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
 | 3×3×2, main effects, matched B + fdr_bh (below) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
-| 3×3×2, main effects, matched B + fdr_bh (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
-| 3×3×2, main effects, matched B + fdr_bh (rows), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.010 (p.b) |
-| 3×3×2, main effects, matched B + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (mc_p.Row 1:B3C2-Row 3:B3C1) |
-| 3×3×2, main effects, matched B + hochberg (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.a) |
-| 3×3×2, main effects, matched B + holm_sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.a) |
-| 3×3×2, main effects, matched B + holm_sidak (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 3×3×2, main effects, matched B + fdr_bh (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
+| 3×3×2, main effects, matched B + fdr_bh (rows), consolidate b | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
+| 3×3×2, main effects, matched B + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 1:B3C2-Row 3:B3C1) |
+| 3×3×2, main effects, matched B + hochberg (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×3×2, main effects, matched B + holm_sidak (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
+| 3×3×2, main effects, matched B + holm_sidak (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
 | 3×3×2, main effects, matched B + sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.c) |
-| 3×3×2, main effects, matched B + sidak (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.017 (p.b) |
+| 3×3×2, main effects, matched B + sidak (rows_control), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.b) |
 | 3×3×2, main effects, matched B + tukey (all), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.460 (mc_p.Row 1:B3C2-Row 2:B2C2) |
-| 3×3×2, main effects, matched B + tukey (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.b) |
-| 3×3×2, main effects, matched B + tukey (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.008 (p.a) |
-| 3×3×2, main effects, matched B + tukey (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.003 (p.a) |
-| 3×3×2, main effects, matched B, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.005 (p.a) |
-| 3×3×2, main effects, matched B, consolidate c | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.016 (p.a) |
-| 3×3×2, main effects, matched C | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.005 (sd_subject) |
-| 3×3×2, main effects, matched C + bonferroni (control), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.018 (p.c) |
-| 3×3×2, main effects, matched C + dunnett (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.032 (p.c) |
+| 3×3×2, main effects, matched B + tukey (control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.b) |
+| 3×3×2, main effects, matched B + tukey (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 3×3×2, main effects, matched B + tukey (one_factor), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (p.a) |
+| 3×3×2, main effects, matched B, consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×3×2, main effects, matched B, consolidate c | 3 | 3 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 3×3×2, main effects, matched C | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.000 (sd_subject) |
+| 3×3×2, main effects, matched C + bonferroni (control), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.010 (p.c) |
+| 3×3×2, main effects, matched C + dunnett (one_factor) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (mc_p.Row 3:B3C1-Row 3:B3C2) |
 | 3×3×2, main effects, matched C + fdr_bh (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (mc_p.Row 1:B3C2-Row 2:B3C2) |
-| 3×3×2, main effects, matched C + fdr_bky (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (sd_subject) |
-| 3×3×2, main effects, matched C + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (sd_subject) |
-| 3×3×2, main effects, matched C + fisher (all), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.013 (mc_p.Row 1:B1C2-Row 3:B2C2) |
-| 3×3×2, main effects, matched C + fisher (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.025 (p.c) |
-| 3×3×2, main effects, matched C + hochberg (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.019 (p.a) |
-| 3×3×2, main effects, matched C + hochberg (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.050 (p.a) |
-| 3×3×2, main effects, matched C + holm_sidak (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.015 (mc_p.Row 3:B3C1-Row 3:B3C2) |
-| 3×3×2, main effects, matched C + sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.c) |
-| 3×3×2, main effects, matched C + sidak (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.010 (p.a) |
-| 3×3×2, main effects, matched C + tukey (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.012 (p.c) |
-| 3×3×2, main effects, matched C, consolidate c | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.006 (sd_subject) |
+| 3×3×2, main effects, matched C + fdr_bky (rows), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 3×3×2, main effects, matched C + fisher (all) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 3×3×2, main effects, matched C + fisher (all), consolidate c | 2 | 2 | 0 | 0 | 0 | 100.000% | 0.001 (sd_subject) |
+| 3×3×2, main effects, matched C + fisher (rows_control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.c) |
+| 3×3×2, main effects, matched C + hochberg (control), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×3×2, main effects, matched C + hochberg (rows_control) | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 3×3×2, main effects, matched C + holm_sidak (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.001 (mc_p.Row 3:B3C1-Row 3:B3C2) |
+| 3×3×2, main effects, matched C + sidak (below), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.000 (p.a) |
+| 3×3×2, main effects, matched C + sidak (one_factor), consolidate b | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.002 (p.a) |
+| 3×3×2, main effects, matched C + tukey (all), consolidate c | 1 | 1 | 0 | 0 | 0 | 100.000% | 0.007 (p.c) |
+| 3×3×2, main effects, matched C, consolidate c | 4 | 4 | 0 | 0 | 0 | 100.000% | 0.002 (sd_subject) |
 
 By data shape: constant 260 (100.000%); extreme 236 (100.000%); heavy 259 (100.000%); missing 258 (100.000%); normal 288 (100.000%); signs 269 (100.000%); ties 257 (100.000%); tiny 254 (100.000%); unbalanced 275 (100.000%)
 
@@ -2801,7 +2811,7 @@ By data shape: bias 132 (100.000%); close 122 (100.000%); constant 127 (100.000%
 | simpson (raw, nocc, tarone) | 10 | 10 | 0 | 0 | 0 | 100.000% | 0.000 (bd_chi2) |
 | small (counts, cc, bd) | 27 | 27 | 0 | 0 | 0 | 100.000% | 0.000 (bd_chi2) |
 | small (counts, cc, tarone) | 29 | 29 | 0 | 0 | 0 | 100.000% | 0.000 (bd_chi2) |
-| small (counts, nocc, bd) | 10 | 10 | 0 | 0 | 0 | 100.000% | 0.000 (or_hi.S1) |
+| small (counts, nocc, bd) | 10 | 10 | 0 | 0 | 0 | 100.000% | 0.000 (or_hi. 01) |
 | small (counts, nocc, tarone) | 26 | 26 | 0 | 0 | 0 | 100.000% | 0.000 (bd_chi2) |
 | small (raw, cc, bd) | 23 | 23 | 0 | 0 | 0 | 100.000% | 0.000 (bd_chi2) |
 | small (raw, cc, tarone) | 22 | 22 | 0 | 0 | 0 | 100.000% | 0.000 (bd_chi2) |
@@ -3977,11 +3987,11 @@ By data shape: constant 192 (100.000%); extreme 215 (100.000%); heavy 189 (100.0
 | Variant | Cases | Agree | Both refuse | Discrepancies & single-side refusals | Not covered | Agreement rate | Worst deviation |
 |---|---:|---:|---:|---:|---:|---:|---|
 | 3 groups, keep | 228 | 228 | 0 | 0 | 0 | 100.000% | 0.190 (lrt_p) |
-| 3 groups, nobound | 242 | 242 | 0 | 0 | 0 | 100.000% | 0.300 (var_units) |
-| 3 groups, remove | 226 | 226 | 0 | 0 | 0 | 100.000% | 0.050 (p) |
+| 3 groups, nobound | 242 | 242 | 0 | 0 | 0 | 100.000% | 0.000 (var_units) |
+| 3 groups, remove | 226 | 226 | 0 | 0 | 0 | 100.000% | 0.000 (var_units) |
 | 4 groups, keep | 265 | 265 | 0 | 0 | 0 | 100.000% | 0.380 (lrt_p) |
-| 4 groups, nobound | 253 | 253 | 0 | 0 | 0 | 100.000% | 0.089 (p) |
-| 4 groups, remove | 259 | 259 | 0 | 0 | 0 | 100.000% | 0.083 (p) |
+| 4 groups, nobound | 253 | 253 | 0 | 0 | 0 | 100.000% | 0.000 (p) |
+| 4 groups, remove | 259 | 259 | 0 | 0 | 0 | 100.000% | 0.000 (var_units) |
 
 By data shape: extreme 182 (100.000%); heavy 172 (100.000%); missing 187 (100.000%); no_within 176 (100.000%); normal 192 (100.000%); ties 189 (100.000%); tiny 197 (100.000%); zero_units 178 (100.000%)
 
@@ -3990,8 +4000,8 @@ By data shape: extreme 182 (100.000%); heavy 172 (100.000%); missing 187 (100.00
 | Variant | Cases | Agree | Both refuse | Discrepancies & single-side refusals | Not covered | Agreement rate | Worst deviation |
 |---|---:|---:|---:|---:|---:|---:|---|
 | 2 groups, keep | 477 | 477 | 0 | 0 | 0 | 100.000% | 0.269 (lrt_p) |
-| 2 groups, nobound | 479 | 476 | 3 | 0 | 0 | 100.000% | 0.377 (var_units) |
-| 2 groups, remove | 517 | 517 | 0 | 0 | 0 | 100.000% | 0.032 (p) |
+| 2 groups, nobound | 479 | 476 | 3 | 0 | 0 | 100.000% | 0.000 (var_units) |
+| 2 groups, remove | 517 | 517 | 0 | 0 | 0 | 100.000% | 0.000 (var_within) |
 
 By data shape: extreme 196 (100.000%); heavy 165 (100.000%); missing 166 (100.000%); no_within 182 (100.000%); normal 185 (100.000%); ties 182 (100.000%); tiny 190 (100.000%); zero_units 207 (100.000%)
 
@@ -5757,6 +5767,9 @@ Successive campaigns (300, 1,000, 2,000, 5,000, and finally 100,000 cases) toget
 | 66 | Poisson and logistic regression (multiple) | Estimates without a finite value (a group of counts of 0 fitted by its own coefficients) refused with "design matrix is singular (collinear predictors?)" | The fitted means tend to 0 and crush the weights: after some iterations, the weighted normal equations can no longer be solved, which was taken for collinearity | A design of full rank with the first weights is not collinear: stop, report that the fit did not converge, and keep the refusal for truly collinear columns | `logistic::tests::separation_of_counts_is_not_taken_for_collinearity` |
 | 67 | Analysis of covariance (ANCOVA, found before its first release) | Two groups on exactly the same line: infinite *t* and `P = 0` for the difference of their adjusted means instead of an undefined test | The difference was not exactly `0` but `4e-16`, divided by a standard error of `0` | Rounding-noise rule of the sums of squares, `(64ε)²·Σy²`, applied to each difference as well; documented in Guide | `ancova::tests::exact_and_constant_data_follow_the_rule_of_the_noise` |
 | 68 | Cohen’s kappa | Sparse ratings with agreement fixed by the margins could give SE ≈ 6×10⁻⁹ and a finite z test for a kappa with exactly zero variance | Subtracting nearly equal second moments lost precision | Sum squared centered influences, detect fixed agreement from the occupied categories and compute the kappa numerator from count-weighted disagreements to preserve exact zeros. The R oracle verifies the degenerate case independently with exact integer contrasts of the weights | `agreement::tests::kappa_determined_by_margins_has_zero_variance` |
+| 69 | Nonlinear regression (profile-likelihood CI) | On a very flat profile, a bound too close to the estimate (99% CI of the rate of a one-phase decay: `K ≥ −2.456` instead of `−2.700`), or a finite bound where there is none (`−3.62` instead of `−∞`) | Refits stopped short of the minimum when the effects of two parameters nearly cancel (`Y0` and the plateau): the normal equations `JᵀJ` square the condition of `J` and lose the direction left free | Once the iterations stop, a last Gauss-Newton step solved by QR on `J` itself; the fit resumes if it lowers the sum of squares. Both cases checked by exact calculation (the model is linear at a given rate) | `nonlin::tests::profile_reaches_the_bound_when_two_parameters_nearly_cancel` |
+| 70 | Nested *t* test and ANOVA; REML mixed models of one-way and three-way ANOVA | Nearly equal groups: *t* and the difference of the means off in their fifth digit (`−0.00896911` instead of `−0.00896944`, less than `1e-7` SE) | The maximum over `λ` was located by comparing likelihoods, which double precision cannot tell apart over about `1e-7`; with NOBOUND, the means of units were rounded near `1e9` before being compared | Find where the slope of the likelihood is zero (Brent's method); separate the deviations within subjects from the means of the subjects; compute the means of units on values minus the first one. Checked in 60-digit and exact rational arithmetic; documented in Guide | `mixed::tests::the_maximum_is_located_to_machine_precision`, `tests::nested_unit_means_keep_the_digits_of_values_near_1e9` |
+| 71 | Cox regression | Very few subjects and covariates that order the events perfectly: every SE displayed as 0, with one-point CIs (7 subjects, 4 coefficients; `coxph` gives SEs of 1,494 to 17,269) | The coefficients grew until the sums of `exp(β·x)` overflowed: the likelihood was still finite, the information matrix was not, and its covariance became 0 | Refuse a step whose gradient or information is not finite: the SEs are enormous and every such coefficient has its warning, as documented in Guide | `cox::tests::overflowing_information_is_never_a_standard_error_of_zero` |
 
 ### Methodological Differences: R Aligned to Variance's Documented Method
 
@@ -5813,6 +5826,7 @@ Successive campaigns (300, 1,000, 2,000, 5,000, and finally 100,000 cases) toget
 - `DescTools::BinomDiffCI` overshoots `[−1, 1]` by `5e-9`; bounds are clamped to `[−1, 1]`.
 - `lme4` on very flat REML optima: deviance is identical to 15 digits across `θ` differing by `6e-6`. Attainable precision is therefore computed and passed to the comparator.
 - OpenBLAS `dgemv` on Linux: vectorized matrix-vector products inside `glm.fit` (`fitted(fit)`) and `Z %*% g` can differ by 1 ULP between the SIMD main loop and scalar tail for identical covariate rows, breaking exact ties in ROC AUC and Harrell's C. The reference script computes linear predictors column-by-column in pure R (`linpred`) so identical rows receive bit-for-bit identical predictions.
+- `lme4` with `bobyqa` in nested analyses: comparing deviances locates the optimum to about `1e-6` of `θ` (variances off by `1e-5`; *t* off in its fifth digit for nearly equal groups). The script refines it where the slope of `lme4`'s own deviance is zero and lets `lme4` rebuild the model there. Checked in 80-digit arithmetic; tolerances unchanged.
 - `lme4` can stop at an interior point whose REML deviance is no lower than at the boundary (e.g., between-unit variance of `32` with zero likelihood ratio in a nested *t*-test). The script compares deviance at `θ = 0` and takes the boundary, matching Variance.
 - `mean()`, `var()`, and consequently `t.test`, `bartlett.test`, and total SS on heavily offset data: the returned mean is rounded to `f64`, propagating error into deviations. On SmLs07, R's Bartlett χ² was off by `6e-4` and total SS by `4e-8`, whereas Variance (after fix #23) matched exact values. The script now shifts by a common reference first.
 - `log10` on values sharing many leading digits suffers the same cancellation as Variance before fix #26; the script uses `log10(x/s) = log1p((x − s)/s) / log(10)`.

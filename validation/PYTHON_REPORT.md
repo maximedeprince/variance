@@ -5,8 +5,8 @@ This report verifies the standalone Python scripts exported by **Check in Python
 - **Reference stack:** Python 3.11.0, NumPy 2.4.6, SciPy 1.17.1
 - **Pinned dependencies:** [`validation/python/requirements.txt`](python/requirements.txt)
 - **Campaign parameters:** 61 covered analyses, seed `2026`, target count `3000`
-- **Executed scripts:** **2,710** (1,359 English, 1,351 French; 905 with decimal comma / semicolon CSV)
-- **Individual quantities compared:** **86,672**
+- **Executed scripts:** **2,718** (1,363 English, 1,355 French; 908 with decimal comma / semicolon CSV)
+- **Individual quantities compared:** **86,819**
 - **Disagreements / errors:** **0** (**100.000%** agreement)
 - **Cleanly declined (`OptionNotCovered` → Check in R):** 62 cases (93 degenerate cases refused by Variance)
 - **Reproduce locally:** `VARIANCE_PYEXPORT_SEED=2026 VARIANCE_PYEXPORT_COUNT=3000 VARIANCE_PYEXPORT_REPORT=validation/PYTHON_REPORT.md cargo test --release -p variance-pyexport --test py_scripts -- --nocapture`
@@ -18,7 +18,7 @@ This report verifies the standalone Python scripts exported by **Check in Python
 | `ancova` | Analysis of Covariance (ANCOVA) | 49 | 3,473 | 0 | 0 | 100.000% |
 | `anova1` | One-Way ANOVA | 112 | 2,579 | 19 | 0 | 100.000% |
 | `anova2` | Two-Way ANOVA | 37 | 1,283 | 42 | 0 | 100.000% |
-| `anova3` | Three-Way ANOVA | 62 | 5,808 | 0 | 0 | 100.000% |
+| `anova3` | Three-Way ANOVA | 63 | 5,855 | 0 | 0 | 100.000% |
 | `auc` | Area Under Curve | 35 | 285 | 0 | 0 | 100.000% |
 | `baseline` | Baseline Subtraction and Column Arithmetic | 27 | 680 | 0 | 0 | 100.000% |
 | `bland_altman` | Bland-Altman Agreement | 48 | 528 | 0 | 0 | 100.000% |
@@ -28,8 +28,8 @@ This report verifies the standalone Python scripts exported by **Check in Python
 | `compare_expected` | Observed vs. Expected Frequencies | 27 | 229 | 0 | 0 | 100.000% |
 | `contingency` | Contingency Table Tests | 76 | 837 | 0 | 0 | 100.000% |
 | `correlation` | Correlation | 59 | 748 | 0 | 0 | 100.000% |
-| `cox` | Cox Proportional Hazards Regression | 52 | 2,288 | 0 | 0 | 100.000% |
-| `cronbach` | Cronbach's Alpha and McDonald's Omega | 50 | 906 | 0 | 0 | 100.000% |
+| `cox` | Cox Proportional Hazards Regression | 54 | 2,294 | 0 | 0 | 100.000% |
+| `cronbach` | Cronbach's Alpha and McDonald's Omega | 51 | 919 | 0 | 0 | 100.000% |
 | `deming` | Deming Regression | 47 | 609 | 0 | 0 | 100.000% |
 | `descriptive` | Descriptive Statistics | 63 | 3,401 | 0 | 0 | 100.000% |
 | `equivalence` | Equivalence and Non-Inferiority Tests | 43 | 1,261 | 0 | 0 | 100.000% |
@@ -52,13 +52,13 @@ This report verifies the standalone Python scripts exported by **Check in Python
 | `nested_anova` | Nested One-way ANOVA | 44 | 357 | 0 | 0 | 100.000% |
 | `nested_t` | Nested t Test | 44 | 458 | 0 | 0 | 100.000% |
 | `nonlin` | Nonlinear Regression | 71 | 2,124 | 0 | 0 | 100.000% |
-| `normality` | Normality Tests | 65 | 1,086 | 0 | 0 | 100.000% |
+| `normality` | Normality Tests | 67 | 1,096 | 0 | 0 | 100.000% |
 | `normalize` | Normalize | 27 | 713 | 0 | 0 | 100.000% |
 | `one_sample` | One-Sample Tests | 64 | 681 | 0 | 0 | 100.000% |
 | `outliers` | Outlier Detection | 35 | 323 | 0 | 0 | 100.000% |
 | `partial_corr` | Partial Correlation | 46 | 639 | 0 | 0 | 100.000% |
 | `passing_bablok` | Passing-Bablok Regression | 40 | 594 | 0 | 0 | 100.000% |
-| `pca` | Principal Component Analysis (PCA) | 44 | 2,394 | 0 | 0 | 100.000% |
+| `pca` | Principal Component Analysis (PCA) | 45 | 2,436 | 0 | 0 | 100.000% |
 | `plot_function` | Function Curve | 35 | 2,700 | 0 | 0 | 100.000% |
 | `prune` | Thin Out Rows | 18 | 337 | 0 | 0 | 100.000% |
 | `pstack` | Multiple P Values (FDR) | 27 | 523 | 0 | 0 | 100.000% |
@@ -71,12 +71,12 @@ This report verifies the standalone Python scripts exported by **Check in Python
 | `sim_xy` | Random XY Data | 18 | 258 | 0 | 0 | 100.000% |
 | `smooth` | Curve Smoothing, Derivative and Integral | 39 | 1,081 | 0 | 0 | 100.000% |
 | `spline` | Smoothing Curve (Spline, LOWESS) | 34 | 2,107 | 0 | 0 | 100.000% |
-| `survival` | Survival Curves (Kaplan-Meier) | 88 | 3,689 | 0 | 0 | 100.000% |
+| `survival` | Survival Curves (Kaplan-Meier) | 89 | 3,718 | 0 | 0 | 100.000% |
 | `transform` | Transform | 52 | 1,427 | 0 | 0 | 100.000% |
 | `transform_conc` | Rescale X (Concentrations) | 18 | 347 | 0 | 0 | 100.000% |
 | `transpose` | Transpose Table | 18 | 242 | 0 | 0 | 100.000% |
 | `ttest` | Two-Group Comparisons | 134 | 2,036 | 0 | 0 | 100.000% |
-| **Total (61 analyses)** | | **2,710** | **86,672** | **62** | **0** | **100.000%** |
+| **Total (61 analyses)** | | **2,718** | **86,819** | **62** | **0** | **100.000%** |
 
 ## Comparison Rules & Tolerances
 
@@ -239,10 +239,11 @@ When an analysis uses a specialized option that pure `NumPy` / `SciPy` cannot re
 </details>
 
 <details>
-<summary><b>Three-Way ANOVA</b> (<code>anova3</code>): 62 scripts, 5,808 values compared, 0 disagreements</summary>
+<summary><b>Three-Way ANOVA</b> (<code>anova3</code>): 63 scripts, 5,855 values compared, 0 disagreements</summary>
 
 | Variant | Scripts run | Values compared | Disagreements |
 |---|---:|---:|---:|
+| 2×2×2, full model | 1 | 47 | 0 |
 | 2×2×2, full model + dunnett (rows), consolidate b | 1 | 66 | 0 |
 | 2×2×2, full model + hochberg (all) | 1 | 118 | 0 |
 | 2×2×2, full model + tukey (rows) | 1 | 66 | 0 |
@@ -514,27 +515,27 @@ When an analysis uses a specialized option that pure `NumPy` / `SciPy` cannot re
 </details>
 
 <details>
-<summary><b>Cox Proportional Hazards Regression</b> (<code>cox</code>): 52 scripts, 2,288 values compared, 0 disagreements</summary>
+<summary><b>Cox Proportional Hazards Regression</b> (<code>cox</code>): 54 scripts, 2,294 values compared, 0 disagreements</summary>
 
 | Variant | Scripts run | Values compared | Disagreements |
 |---|---:|---:|---:|
 | breslow ties, 1 covariates | 9 | 270 | 0 |
 | breslow ties, 1 covariates + group | 1 | 54 | 0 |
-| breslow ties, 2 covariates | 5 | 171 | 0 |
+| breslow ties, 2 covariates | 6 | 174 | 0 |
 | breslow ties, 2 covariates + group | 4 | 199 | 0 |
 | breslow ties, 3 covariates | 4 | 162 | 0 |
 | breslow ties, 3 covariates + group | 2 | 81 | 0 |
 | efron ties, 1 covariates | 3 | 90 | 0 |
 | efron ties, 1 covariates + group | 4 | 216 | 0 |
 | efron ties, 2 covariates | 1 | 42 | 0 |
-| efron ties, 2 covariates + group | 7 | 387 | 0 |
+| efron ties, 2 covariates + group | 8 | 390 | 0 |
 | efron ties, 3 covariates | 8 | 379 | 0 |
 | efron ties, 3 covariates + group | 4 | 237 | 0 |
 
 </details>
 
 <details>
-<summary><b>Cronbach's Alpha and McDonald's Omega</b> (<code>cronbach</code>): 50 scripts, 906 values compared, 0 disagreements</summary>
+<summary><b>Cronbach's Alpha and McDonald's Omega</b> (<code>cronbach</code>): 51 scripts, 919 values compared, 0 disagreements</summary>
 
 | Variant | Scripts run | Values compared | Disagreements |
 |---|---:|---:|---:|
@@ -547,7 +548,7 @@ When an analysis uses a specialized option that pure `NumPy` / `SciPy` cannot re
 | missing (reverse=auto) | 4 | 86 | 0 |
 | missing (reverse=none) | 4 | 90 | 0 |
 | offset (reverse=auto) | 2 | 32 | 0 |
-| offset (reverse=none) | 3 | 47 | 0 |
+| offset (reverse=none) | 4 | 60 | 0 |
 | reversed (reverse=auto) | 1 | 13 | 0 |
 | reversed (reverse=none) | 4 | 90 | 0 |
 | skewed (reverse=auto) | 3 | 69 | 0 |
@@ -1051,15 +1052,15 @@ When an analysis uses a specialized option that pure `NumPy` / `SciPy` cannot re
 </details>
 
 <details>
-<summary><b>Normality Tests</b> (<code>normality</code>): 65 scripts, 1,086 values compared, 0 disagreements</summary>
+<summary><b>Normality Tests</b> (<code>normality</code>): 67 scripts, 1,096 values compared, 0 disagreements</summary>
 
 | Variant | Scripts run | Values compared | Disagreements |
 |---|---:|---:|---:|
 | lognormal + likelihood | 1 | 30 | 0 |
-| lognormal + likelihood, some tests | 1 | 3 | 0 |
+| lognormal + likelihood, some tests | 2 | 5 | 0 |
 | lognormal, some tests | 3 | 24 | 0 |
 | normal | 13 | 157 | 0 |
-| normal + likelihood | 13 | 211 | 0 |
+| normal + likelihood | 14 | 219 | 0 |
 | normal + likelihood, some tests | 1 | 25 | 0 |
 | normal + lognormal | 8 | 211 | 0 |
 | normal + lognormal + likelihood | 10 | 260 | 0 |
@@ -1189,7 +1190,7 @@ When an analysis uses a specialized option that pure `NumPy` / `SciPy` cannot re
 </details>
 
 <details>
-<summary><b>Principal Component Analysis (PCA)</b> (<code>pca</code>): 44 scripts, 2,394 values compared, 0 disagreements</summary>
+<summary><b>Principal Component Analysis (PCA)</b> (<code>pca</code>): 45 scripts, 2,436 values compared, 0 disagreements</summary>
 
 | Variant | Scripts run | Values compared | Disagreements |
 |---|---:|---:|---:|
@@ -1197,7 +1198,7 @@ When an analysis uses a specialized option that pure `NumPy` / `SciPy` cannot re
 | center, kaiser | 2 | 100 | 0 |
 | center, parallel | 4 | 218 | 0 |
 | center, threshold | 4 | 195 | 0 |
-| center, variance | 4 | 155 | 0 |
+| center, variance | 5 | 197 | 0 |
 | standardize, fixed | 6 | 308 | 0 |
 | standardize, kaiser | 6 | 366 | 0 |
 | standardize, parallel | 3 | 165 | 0 |
@@ -1478,7 +1479,7 @@ When an analysis uses a specialized option that pure `NumPy` / `SciPy` cannot re
 </details>
 
 <details>
-<summary><b>Survival Curves (Kaplan-Meier)</b> (<code>survival</code>): 88 scripts, 3,689 values compared, 0 disagreements</summary>
+<summary><b>Survival Curves (Kaplan-Meier)</b> (<code>survival</code>): 89 scripts, 3,718 values compared, 0 disagreements</summary>
 
 | Variant | Scripts run | Values compared | Disagreements |
 |---|---:|---:|---:|
@@ -1487,7 +1488,7 @@ When an analysis uses a specialized option that pure `NumPy` / `SciPy` cannot re
 | 4 curves | 18 | 1,006 | 0 |
 | 4 curves + pairwise | 12 | 776 | 0 |
 | one curve | 16 | 160 | 0 |
-| two curves | 21 | 767 | 0 |
+| two curves | 22 | 796 | 0 |
 
 </details>
 

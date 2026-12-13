@@ -279,8 +279,8 @@ nonlinear regression) report a clear message directing you to **Check
 in R…**.
 
 Exported Python scripts are verified independently by their own test suite and CI workflow
-([**Verification against Python**](.github/workflows/python-verification.yml)): **2,710** executed
-scripts across all 61 analyses (English & French, decimal point & decimal comma), **86,672**
+([**Verification against Python**](.github/workflows/python-verification.yml)): **2,718** executed
+scripts across all 61 analyses (English & French, decimal point & decimal comma), **86,819**
 quantities compared, **0 discrepancies** (see
 [`validation/PYTHON_REPORT.md`](validation/PYTHON_REPORT.md) and pinned versions in
 [`validation/python/requirements.txt`](validation/python/requirements.txt)).

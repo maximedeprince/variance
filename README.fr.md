@@ -280,7 +280,7 @@ pondéré par 1/SD² ou avec élimination ROUT en régression non linéaire) aff
 
 Les scripts Python générés disposent de leur propre campagne de vérification et de leur propre
 workflow CI ([**Verification against Python**](.github/workflows/python-verification.yml)) :
-**2 710** scripts exécutés sur les 61 analyses (FR et EN, point et virgule décimale), **86 672**
+**2 718** scripts exécutés sur les 61 analyses (FR et EN, point et virgule décimale), **86 819**
 grandeurs comparées, **0 écart** (voir le rapport dédié
 [`validation/PYTHON_REPORT.md`](validation/PYTHON_REPORT.md) et les versions figées dans
 [`validation/python/requirements.txt`](validation/python/requirements.txt)).
