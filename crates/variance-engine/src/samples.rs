@@ -55,6 +55,7 @@ pub fn sample_names(kind: TableKind) -> &'static [&'static str] {
             "Ticks counted on voles in two habitats (negative binomial regression)",
             "Three cardiac biomarkers in the same patients (ROC comparison)",
             "Grip strength, arterial stiffness and age (partial correlation)",
+            "Eight-item fatigue questionnaire with one reversed item (Cronbach's alpha)",
         ],
         TableKind::Nested => &[
             "Nested design (2 treatments × 3 animals × 4 measurements)",
@@ -744,6 +745,7 @@ fn sample_multivariate(index: usize, nz: &mut Noise) -> Option<DataTable> {
         5 => mv_ticks(),
         6 => mv_cardiac_roc(nz),
         7 => mv_partial_age(nz),
+        8 => mv_fatigue_questionnaire(nz),
         _ => return None,
     })
 }
@@ -1011,6 +1013,31 @@ fn mv_partial_age(nz: &mut Noise) -> DataTable {
     t
 }
 
+/// Eight-item fatigue questionnaire (1–5 Likert scale, 50 respondents) where item Q5
+/// ("I feel full of energy") is reverse-worded relative to the other seven items.
+fn mv_fatigue_questionnaire(nz: &mut Noise) -> DataTable {
+    let names = ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8"];
+    let mut t =
+        DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, names.len(), 50);
+    for (d, n) in names.iter().enumerate() {
+        t.datasets[d].title = (*n).into();
+    }
+    let loadings = [1.20, 1.05, 1.15, 0.95, -1.10, 1.10, 0.90, 1.00];
+    let offsets = [3.1, 2.9, 3.2, 2.8, 3.0, 3.1, 2.7, 3.0];
+    let noise_sd = [0.65, 0.75, 0.70, 0.85, 0.70, 0.75, 0.90, 0.80];
+    for r in 0..50 {
+        t.row_titles[r] = format!("R{:02}", r + 1);
+        // Latent fatigue factor spanning roughly [-1.6, +1.6].
+        let f = 1.1 * nz.next() + 0.7 * nz.next();
+        for d in 0..8 {
+            let raw = offsets[d] + loadings[d] * f + noise_sd[d] * nz.next();
+            let score = raw.round().clamp(1.0, 5.0);
+            t.set_number(GridCol::Y(d, 0), r, score);
+        }
+    }
+    t
+}
+
 /// Builds an unrounded Nested sample table for `index`.
 fn sample_nested(index: usize, nz: &mut Noise) -> Option<DataTable> {
     Some(match index {
@@ -1074,7 +1101,46 @@ mod tests {
             }
             assert!(sample(kind, sample_names(kind).len()).is_none());
         }
-        assert_eq!(total, 41);
+        assert_eq!(total, 42);
+    }
+
+    #[test]
+    fn fatigue_questionnaire_flags_q5_and_reverses_cleanly() {
+        let t = sample(TableKind::MultipleVariables, 8).unwrap();
+        let def = variance_analysis::find("cronbach").unwrap();
+        let raw = variance_analysis::run(
+            def,
+            &t,
+            &[],
+            &variance_core::ParamSet::new(),
+            &variance_core::Project::new(),
+            "Fatigue",
+            None,
+        )
+        .unwrap();
+        assert_eq!(
+            raw.tabs[0].find("Items flagged for reversal").unwrap().cells[0],
+            variance_core::results::ResultValue::Text("Q5".into())
+        );
+        let a_raw = raw.tabs[0].find("Cronbach's alpha (raw)").unwrap().cells[0].as_f64().unwrap();
+        let mut p = variance_core::ParamSet::new();
+        p.set_str("reverse", "auto");
+        let rev = variance_analysis::run(
+            def,
+            &t,
+            &[],
+            &p,
+            &variance_core::Project::new(),
+            "Fatigue",
+            None,
+        )
+        .unwrap();
+        let a_rev = rev.tabs[0].find("Cronbach's alpha (raw)").unwrap().cells[0].as_f64().unwrap();
+        let om_rev =
+            rev.tabs[0].find("McDonald's omega total (raw)").unwrap().cells[0].as_f64().unwrap();
+        assert!((a_raw - 0.788_182_537_589_026_3).abs() < 1e-12);
+        assert!((a_rev - 0.951_247_690_639_902_6).abs() < 1e-12);
+        assert!((om_rev - 0.954_304_123_941_867_7).abs() < 1e-6);
     }
 
     #[test]

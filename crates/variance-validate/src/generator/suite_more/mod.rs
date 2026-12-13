@@ -3,6 +3,7 @@
 
 mod agreement;
 mod covariance;
+mod cronbach;
 mod equivalence;
 mod explore;
 mod groups;
@@ -83,6 +84,7 @@ pub fn generators() -> Vec<Generator> {
             partial_corr::partial_corr_factors,
             partial_corr::partial_corr_build,
         ),
+        entry("cronbach", 6.0, cronbach::cronbach_factors, cronbach::cronbach_build),
     ]
 }
 

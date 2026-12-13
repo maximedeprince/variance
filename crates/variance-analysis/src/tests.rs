@@ -2014,3 +2014,42 @@ fn partial_correlation_adjusts_and_drops_collinear_controls() {
     assert_eq!(book.outputs[0].name, "Residuals plot");
     assert_eq!(book.curves.len(), 1);
 }
+
+#[test]
+fn cronbach_analysis_flags_and_reverses_items_and_computes_omega() {
+    let mut t = DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 5, 12);
+    for d in 0..5 {
+        t.datasets[d].title = format!("Q{}", d + 1);
+    }
+    let cols = [
+        [4., 5., 2., 3., 4., 1., 5., 4., 2., 3., 5., 4.],
+        [4., 4., 2., 4., 3., 1., 5., 3., 2., 3., 5., 4.],
+        [5., 5., 1., 3., 4., 2., 4., 4., 2., 4., 5., 3.],
+        [3., 4., 3., 2., 4., 2., 4., 3., 3., 2., 4., 4.],
+        [2., 1., 5., 3., 2., 5., 1., 3., 4., 3., 1., 2.],
+    ];
+    for (d, col) in cols.iter().enumerate() {
+        for (r, &v) in col.iter().enumerate() {
+            t.set_number(GridCol::Y(d, 0), r, v);
+        }
+    }
+    // Without reversal: Q5 is flagged.
+    let raw = run_id("cronbach", &t, ParamSet::new());
+    assert_eq!(
+        raw.tabs[0].find("Items flagged for reversal").unwrap().cells[0],
+        ResultValue::Text("Q5".into())
+    );
+    assert_eq!(
+        raw.tabs[1].find("Q5").unwrap().cells[8],
+        ResultValue::Text("Check reversal".into())
+    );
+
+    // With automatic reversal: matches R psych::alpha and stats::factanal.
+    let mut params = ParamSet::new();
+    params.set_str("reverse", "auto");
+    let rev = run_id("cronbach", &t, params);
+    assert!((value(&rev, 0, "Cronbach's alpha (raw)", 0) - 0.942_622_950_820).abs() < 1e-10);
+    assert!((value(&rev, 0, "McDonald's omega total (raw)", 0) - 0.963_959_523_006).abs() < 1e-6);
+    assert_eq!(rev.outputs.len(), 1);
+    assert_eq!(rev.outputs[0].name, "Item diagnostics");
+}

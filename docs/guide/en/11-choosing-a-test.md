@@ -50,6 +50,7 @@ multiple comparisons…) are explained in the chapter "Principles of statistics"
 | Agreement between two measurement methods | One factor; XY | **Compare Groups › Bland-Altman Agreement**, **Lin's Concordance Correlation**; **Curves and Regression › Deming Regression** |
 | Agreement between raters (categories) | Contingency; Multivariable | **Compare Groups › Cohen's Kappa (Two Raters)**; **Fleiss' Kappa (Several Raters)** |
 | Reliability of quantitative ratings | One factor | **Compare Groups › Intraclass Correlation (ICC)** |
+| Internal consistency of a questionnaire or scale | Multivariable, One factor | **Compare Groups › Cronbach's Alpha and McDonald's Omega** |
 | Performance of a diagnostic test | One factor; Contingency | **Compare Groups › ROC Curve**; Contingency Table Tests with "Diagnostic measures (sensitivity, specificity, predictive values)" |
 | Compare two or more diagnostic tests (ROC curves) | Multivariable | **Compare Groups › Compare ROC Curves (DeLong)** (several markers on the same subjects, or one marker across independent groups) |
 | Reduce the number of variables | Multivariable | **Describe and Explore › Principal Component Analysis (PCA)** |

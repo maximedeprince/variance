@@ -13,6 +13,7 @@ mod anova;
 mod anova3;
 mod cluster;
 mod cox;
+mod cronbach;
 mod curves;
 mod describe;
 mod diagnostic;
@@ -121,6 +122,7 @@ pub(crate) fn dispatch(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
         "fleiss_kappa" => agreement::export_fleiss_kappa(ctx),
         "icc" => agreement::export_icc(ctx),
         "ccc" => agreement::export_ccc(ctx),
+        "cronbach" => cronbach::export_cronbach(ctx),
         "survival" => survival::export_survival(ctx),
         "correlation" => regression::export_correlation(ctx),
         "partial_corr" => partial_corr::export_partial_corr(ctx),

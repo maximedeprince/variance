@@ -2,15 +2,19 @@
 
 Quand un diagnostic, un grade ou un score dépend du jugement d'une personne, un même sujet
 peut recevoir des notes différentes selon l'évaluateur, ou selon le moment pour un même
-évaluateur. Ce chapitre présente les analyses qui mesurent l'accord et la fiabilité entre
-évaluateurs : **Cohen's Kappa (Two Raters)** pour deux évaluateurs qui classent des sujets
-dans des catégories, **Fleiss' Kappa (Several Raters)** quand chaque sujet est classé par
-davantage d'évaluateurs, et **Intraclass Correlation (ICC)** pour des notes quantitatives
-données par deux évaluateurs ou plus. L'accord entre deux méthodes de mesure quantitatives
-(analyse de Bland-Altman, concordance de Lin et régression de Passing-Bablok) est traité au
-chapitre 19 ; la comparaison de deux proportions appariées (test de McNemar), au chapitre 15.
-Les notions générales (intervalle de confiance, valeur P) sont exposées au chapitre 10. Les exemples utilisent les données d'exemple de la
-fenêtre Démarrer ; les valeurs indiquées ont été recalculées avec le code de Variance.
+évaluateur. De même, lorsqu'un questionnaire additionne plusieurs questions (items) pour
+former un score de symptôme ou de trait, ces items doivent évoluer de manière cohérente. Ce
+chapitre présente quatre analyses de fiabilité : **Cohen's Kappa (Two Raters)** pour deux
+évaluateurs qui classent des sujets dans des catégories, **Fleiss' Kappa (Several Raters)**
+quand chaque sujet est classé par davantage d'évaluateurs, **Intraclass Correlation (ICC)**
+pour des notes quantitatives données par deux évaluateurs ou plus, et **Alpha de Cronbach et
+oméga de McDonald** pour la cohérence interne d'une échelle ou d'un questionnaire à plusieurs
+items. L'accord entre deux méthodes de mesure quantitatives (analyse de Bland-Altman,
+concordance de Lin et régression de Passing-Bablok) est traité au chapitre 19 ; la
+comparaison de deux proportions appariées (test de McNemar), au chapitre 15. Les notions
+générales (intervalle de confiance, valeur P) sont exposées au chapitre 10. Les exemples
+utilisent les données d'exemple de la fenêtre Démarrer ; les valeurs indiquées ont été
+recalculées avec le code de Variance.
 
 ---
 
@@ -664,6 +668,212 @@ valait ICC(C,1) = 0,97 (IC 95 % 0,94 à 0,99), traduisant un décalage systémat
 - **Utiliser le r de Pearson à la place d'un ICC** : r ignore les décalages constants et
   proportionnels entre évaluateurs et ne compare que deux évaluateurs à la fois.
 
+---
+
+## Alpha de Cronbach et oméga de McDonald
+
+Un questionnaire clinique additionne huit items sur une échelle de Likert pour mesurer la
+fatigue, l'anxiété ou la qualité de vie. Avant de se fier à ce score total, il faut vérifier
+que les items mesurent bien le même construit de façon cohérente, qu'aucun item formulé en
+sens inverse n'a été oublié au codage, et si le retrait d'un item bruité renforcerait
+l'échelle.
+
+L'**alpha de Cronbach** (Cronbach, 1951) compare la somme des variances individuelles des
+items à la variance du score total. Quand les items varient de concert, leurs covariances
+gonflent la variance totale bien au-delà de la somme des variances individuelles et alpha
+tend vers 1 ; s'ils sont indépendants, alpha vaut 0. Variance fournit aussi l'**alpha
+standardisé** (calculé sur la matrice de corrélation, chaque item étant ramené à variance 1)
+et l'**intervalle de confiance exact de Feldt (1965)** pour l'alpha brut.
+
+Parce que l'alpha de Cronbach suppose que tous les items ont la même saturation sur un
+facteur commun unique (*équivalence tau essentielle*), il sous-estime la fiabilité lorsque
+les saturations diffèrent. L'**oméga total de McDonald** (McDonald, 1999) lève cette
+contrainte en ajustant un modèle factoriel à un facteur par maximum de vraisemblance sur la
+matrice de corrélation et en calculant la part de variance du score total expliquée par ce
+facteur commun.
+
+### Quand l'utiliser
+
+- Vous disposez de **deux items quantitatifs ou ordinaux ou plus** (échelles de Likert 1–5
+  ou 0–10, ou items binaires 0/1) remplis par les mêmes répondants et combinés en un score
+  total ou moyen.
+- Vous souhaitez évaluer la **cohérence interne**, repérer des **items inversés** non
+  recodés avant la somme, et inspecter les diagnostics par item (corrélation item-reste,
+  alpha si l'item est retiré, saturations factorielles).
+- Pas pour l'accord entre évaluateurs mesurant la même grandeur quantitative sur la même
+  échelle : utilisez la **Corrélation intraclasse (ICC)** plus haut.
+- Pas pour des catégories nominales notées par des observateurs : utilisez le **kappa de
+  Cohen** ou le **kappa de Fleiss**.
+- L'**oméga de McDonald** demande au moins trois items non colinéaires ; avec deux items
+  seulement, Variance affiche l'alpha de Cronbach, l'intervalle de Feldt et les diagnostics
+  par item, et indique que l'oméga n'est pas disponible.
+
+### Hypothèses et vérifications
+
+- **Unidimensionnalité** : alpha et oméga total résument un seul facteur commun. Une faible
+  valeur P d'ajustement (à partir de quatre items) avertit que le questionnaire couvre
+  peut-être plusieurs dimensions ; un alpha élevé seul ne **prouve pas** l'unidimensionnalité.
+- **Répondants indépendants et erreurs non corrélées** : des erreurs corrélées (par exemple
+  deux questions quasi redondantes) gonflent artificiellement alpha et oméga.
+- **Même sens de codage** : un item formulé en sens inverse (ex. « Je me sens plein
+  d'énergie » dans une échelle de fatigue) se corrèle négativement aux autres et fait chuter
+  l'alpha de Cronbach. Laissez d'abord **Items à score inversé** sur *Conserver tels quels*
+  pour repérer les items signalés, puis vérifiez leur libellé avant d'activer l'inversion
+  automatique.
+- **Lignes complètes** : un répondant ayant au moins une valeur manquante est écarté et
+  compté. Chaque item doit avoir une variance non nulle sur les lignes complètes.
+- **Borne de Heywood** : lorsqu'un item domine la solution à un facteur, son unicité atteint
+  la borne inférieure (0,005). Variance émet alors un avertissement pour interpréter l'oméga
+  avec prudence.
+
+### Pas à pas dans Variance
+
+1. Créez une table **Multivariable** (ou une table **Un facteur**) : une ligne par répondant,
+   une colonne numérique par item. Les colonnes d'étiquettes ou catégorielles d'une table
+   Multivariable sont ignorées.
+2. Choisissez **Analyse › Comparer des groupes › Alpha de Cronbach et oméga de McDonald**.
+3. Onglet **Options** :
+   - « Items à inclure » : laissez vide pour inclure toutes les colonnes numériques choisies,
+     ou sélectionnez un sous-ensemble ;
+   - « Items à score inversé » : « Conserver tels quels (signaler les items corrélés
+     négativement) » (par défaut) ou « Inverser automatiquement les items corrélés
+     négativement » (remplace chaque item signalé x par min(x) + max(x) − x, comme
+     `psych::alpha(check.keys = TRUE)`) ;
+   - « Niveau de confiance (%) » (95 par défaut) ; « Chiffres significatifs » et « Format de
+     la valeur P ».
+4. Onglet **Jeux de données**, puis **OK**. Variance produit deux tableaux de résultats, un
+   résumé rédigé et une table de sortie (*Diagnostics des items*) prête à tracer côte à côte
+   les corrélations item-reste et l'alpha si retiré.
+
+### Calculs
+
+Pour n répondants complets et k items de matrice de covariance échantillonnale S (diviseur
+n − 1), écarts types sj = √Sjj et matrice de corrélation R :
+
+```
+alpha brut               α     = [k / (k − 1)] · (1 − Σ Sjj / Σij Sij)
+corrélation moyenne      r̄     = (Σi≠j Rij) / [k (k − 1)]
+alpha standardisé        αstd  = k r̄ / [1 + (k − 1) r̄]
+
+IC de Feldt (1965)       ddl1 = n − 1,   ddl2 = (n − 1)(k − 1)
+                         borne inf. = 1 − (1 − α) · F(1 − γ/2 ; ddl1, ddl2)
+                         borne sup. = 1 − (1 − α) · F(γ/2 ; ddl1, ddl2)
+```
+
+Pour chaque item j, la **corrélation item-total** est le r de Pearson entre l'item j et le
+score total ; la **corrélation item-reste** relie l'item j à la somme des k − 1 autres items
+(évitant le gonflement dû à la présence de l'item dans sa propre somme) ; l'**alpha si retiré**
+recalcule l'alpha brut et standardisé sur les k − 1 items restants. Le signalement d'inversion
+suit le signe du premier vecteur propre de R (orienté de somme positive), comme
+`psych::alpha(check.keys = TRUE)`.
+
+Pour k ≥ 3 items non colinéaires, l'**oméga total de McDonald** ajuste le modèle factoriel
+à un facteur R ≈ λ λ' + diag(ψ) par maximum de vraisemblance avec ψ ∈ [0,005, 1] en
+minimisant la divergence concentrée de Jöreskog (1967) par L-BFGS multi-départs (comme
+`stats::factanal(factors = 1)`) :
+
+```
+oméga standardisé   ωstd = (Σ λj)² / [ (Σ λj)² + Σ ψj ]
+oméga brut          ωraw = (Σ sj λj)² / [ (Σ sj λj)² + Σ sj² ψj ]
+ajustement          χ²   = [ (n − 1) − (2k + 5)/6 − 2/3 ] · f(ψ̂),   ddl = k(k − 3)/2   (k ≥ 4)
+```
+
+### Lire les résultats
+
+- Onglet « Reliability » (colonne « Value ») :
+  - « Cronbach's alpha » : « Cronbach's alpha (raw) », « Standardized alpha », « 95% CI of
+    alpha (Feldt) » et « Mean inter-item correlation » ;
+  - « McDonald's omega (1-factor ML) » : « McDonald's omega total (raw) », « McDonald's omega
+    total (standardized) », « One-factor model status », et (pour k ≥ 4) « Goodness-of-fit
+    chi-square », « Goodness-of-fit df » et « Goodness-of-fit P value » ;
+  - « Scale summary » : « Number of items », « Complete respondents », « Respondents left out
+    (missing values) », « Total score mean », « Total score SD », et « Items flagged for
+    reversal » (ou « Items reversed automatically »).
+- Onglet « Item diagnostics » : une ligne par item avec « Mean », « SD », « Item-total r »,
+  « Item-rest r », « Alpha if dropped (raw) », « Alpha if dropped (std.) », « 1-factor
+  loading », « Uniqueness » et « Status » (`OK`, `Check reversal`, ou `Reversed`).
+- Onglet « Narrative results » : l'alpha avec son intervalle de Feldt, l'oméga, les items
+  signalés ou inversés, et l'éventuel gain d'alpha si un item était retiré.
+
+### Exemple travaillé
+
+Exemple « Questionnaire de fatigue à huit items avec un item inversé (alpha de Cronbach) »
+de la table **Multivariable** : 50 répondants ont coté huit items de fatigue (Q1 à Q8) sur
+une échelle de Likert de 1 à 5. L'item Q5 (« Je me sens plein d'énergie ») est formulé en
+sens inverse des sept autres et n'a pas encore été recodé dans la feuille brute.
+
+Avec les options par défaut (*Conserver tels quels*), Variance signale aussitôt Q5 :
+
+```
+Reliability                                Value
+Cronbach's alpha (raw)                     0.7882
+Standardized alpha                         0.8016
+95% CI of alpha (Feldt)                    0.6863 to 0.8665
+Mean inter-item correlation                0.3356
+McDonald's omega total (raw)               0.9159
+McDonald's omega total (standardized)      0.9153
+One-factor model status                    Converged
+Goodness-of-fit chi-square                 16.04
+Goodness-of-fit df                         20
+Goodness-of-fit P value                    0.7143
+Number of items                            8
+Complete respondents                       50
+Total score mean                           23.76
+Total score SD                             4.976
+Items flagged for reversal                 Q5
+```
+
+Dans l'onglet « Item diagnostics », Q1–Q4 et Q6–Q8 présentent tous des corrélations
+item-reste entre 0,684 et 0,880 et des saturations entre 0,752 et 0,906, tandis que **Q5**
+affiche une corrélation item-reste de −0,8673, une saturation de −0,8847, le statut
+`Check reversal`, et le retrait de Q5 seul ferait passer l'alpha brut de 0,7882 à 0,9414.
+
+En passant **Items à score inversé** sur *Inverser automatiquement les items corrélés
+négativement*, Q5 est recodé en 6 − Q5 (min 1 + max 5 − x) et l'on obtient :
+
+```
+Reliability                                Value
+Cronbach's alpha (raw)                     0.9512
+Standardized alpha                         0.9512
+95% CI of alpha (Feldt)                    0.9278 to 0.9693
+Mean inter-item correlation                0.7090
+McDonald's omega total (raw)               0.9543
+McDonald's omega total (standardized)      0.9520
+Goodness-of-fit chi-square                 16.04   (ddl = 20, P = 0.7143)
+Total score mean                           23.64
+Total score SD                             6.770
+Items reversed automatically               Q5
+```
+
+**Interprétation.** Laisser un seul item inversé sans recodage a fait chuter l'alpha brut de
+0,95 à 0,79 et a divisé par deux la corrélation inter-items moyenne (de 0,71 à 0,34). Une
+fois Q5 correctement inversé, les huit items affichent de fortes corrélations item-reste
+positives (0,727 à 0,887), aucun retrait n'améliore alpha, l'alpha (0,951) et l'oméga de
+McDonald (0,954) concordent étroitement, et le test d'ajustement à un facteur (χ² = 16,04,
+ddl = 20, P = 0,71) est compatible avec une seule dimension de fatigue.
+
+### Rédiger les résultats
+
+« La cohérence interne de l'échelle de fatigue à 8 items a été évaluée chez 50 répondants
+après inversion de l'item Q5 formulé positivement. L'alpha de Cronbach valait 0,951
+(IC 95 % de Feldt 0,928 à 0,969 ; corrélation inter-items moyenne r = 0,709) et l'oméga total
+de McDonald 0,954 (test d'ajustement du modèle à un facteur χ²(20) = 16,04, P = 0,71). Les
+corrélations item-reste corrigées allaient de 0,73 à 0,89. »
+
+### Pièges fréquents
+
+- **Oublier d'inverser les items formulés en sens opposé** : un seul item non inversé annule
+  des covariances et peut faire chuter alpha ou le rendre négatif.
+- **Confondre un alpha élevé avec l'unidimensionnalité** : ajouter beaucoup d'items gonfle
+  alpha même si le questionnaire mesure deux ou trois construits distincts. Examinez le test
+  d'ajustement à un facteur et la corrélation inter-items moyenne à côté d'alpha.
+- **Chercher un alpha supérieur à 0,95** : un alpha très élevé traduit souvent des questions
+  redondantes plutôt qu'une meilleure couverture clinique.
+- **Ne rapporter qu'alpha lorsque les saturations varient beaucoup** : donnez l'oméga total
+  de McDonald en parallèle pour éviter une sous-estimation due à des saturations inégales.
+- **Inverser automatiquement sans relire la formulation** : une corrélation négative peut
+  aussi révéler un item mal formulé ou hors sujet plutôt qu'une inversion volontaire.
+
 ## Références
 
 Ouvrages :
@@ -671,8 +881,16 @@ Ouvrages :
 - Altman DG. *Practical Statistics for Medical Research*. Chapman & Hall, 1991.
 - Fleiss JL, Levin B, Paik MC. *Statistical Methods for Rates and Proportions*, 3rd ed.
   Wiley, 2003.
+- McDonald RP. *Test Theory: A Unified Treatment*. Lawrence Erlbaum Associates, 1999.
 
 Articles :
+
+- Cronbach LJ. Coefficient alpha and the internal structure of tests. *Psychometrika*
+  1951;16:297-334.
+- Feldt LS. The approximate sampling distribution of Kuder-Richardson reliability coefficient
+  twenty. *Psychometrika* 1965;30:357-370.
+- Jöreskog KG. Some contributions to maximum likelihood factor analysis. *Psychometrika*
+  1967;32:443-482.
 
 - Cohen J. A coefficient of agreement for nominal scales. *Educational and Psychological
   Measurement* 1960;20:37-46.

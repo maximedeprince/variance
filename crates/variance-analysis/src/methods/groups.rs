@@ -681,6 +681,22 @@ impl Writer<'_> {
             .into()
     }
 
+    /// Cronbach's alpha and McDonald's omega internal consistency.
+    pub(super) fn cronbach(&self) -> String {
+        let rev = if self.str("reverse") == "auto" {
+            ", after automatically reversing items negatively loaded on the first principal \
+             component"
+        } else {
+            ""
+        };
+        format!(
+            "Internal consistency was assessed on complete respondents{rev} with raw and \
+             standardized Cronbach's alpha (exact Feldt confidence interval), corrected \
+             item-total correlations, alpha-if-item-dropped, and McDonald's omega total from a \
+             one-factor maximum-likelihood factor model."
+        )
+    }
+
     /// Analysis of covariance, with the comparisons of the adjusted means.
     pub(super) fn covariance_analysis(&self) -> Vec<String> {
         let at = if self.str("at") == "custom" {

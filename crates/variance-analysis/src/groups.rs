@@ -20,6 +20,7 @@ mod bland_altman;
 mod ccc;
 mod comparisons;
 mod contingency;
+mod cronbach;
 mod equivalence;
 mod fleiss;
 mod icc;
@@ -39,6 +40,7 @@ use bland_altman::{bland_params, run_bland_altman};
 use ccc::{ccc_params, run_ccc};
 use comparisons::{mc_params, mc_tab, mc_test, padjust_of};
 use contingency::{contingency_params, mcnemar_params, run_contingency, run_mcnemar};
+use cronbach::{cronbach_params, run_cronbach};
 use equivalence::{equivalence_params, run_equivalence};
 use fleiss::{fleiss_params, run_fleiss};
 use icc::{icc_params, run_icc};
@@ -213,6 +215,16 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
             params: ccc_params,
             run: run_ccc,
             graph: GraphHint::Output(0, GraphKind::XyPoints),
+        },
+        AnalysisDef {
+            id: "cronbach",
+            name: "Cronbach's Alpha and McDonald's Omega",
+            family: Family::GroupComparison,
+            tables: &[TableKind::MultipleVariables, TableKind::Column],
+            description: "Internal consistency of a questionnaire or scale: raw and standardized Cronbach's alpha with exact Feldt CI, McDonald's omega total, item-rest correlations and reverse-item detection.",
+            params: cronbach_params,
+            run: run_cronbach,
+            graph: GraphHint::Output(0, GraphKind::GroupedInterleaved),
         },
         AnalysisDef {
             id: "bland_altman",

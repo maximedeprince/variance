@@ -2,14 +2,18 @@
 
 When a diagnosis, a grade or a score depends on the judgment of a person, the same subject
 can receive different ratings from different raters, or from the same rater on two
-occasions. This chapter presents the analyses that measure agreement and reliability across
-raters: **Cohen's Kappa (Two Raters)** for two raters who classify subjects into categories,
-**Fleiss' Kappa (Several Raters)** when each subject is classified by more raters, and
-**Intraclass Correlation (ICC)** for quantitative ratings given by two or more raters. The
-agreement between two quantitative measurement methods (Bland-Altman analysis, Lin's
-concordance correlation, and Passing-Bablok regression) is covered in chapter 19; the
-comparison of two paired proportions (McNemar's test), in chapter 15. General notions (confidence interval, P value) are covered in chapter 10. The examples use the sample
-data of the Start window; the values quoted were recomputed with Variance's code.
+occasions. Similarly, when a questionnaire sums several items to score a symptom or trait,
+those items should move together consistently. This chapter presents four reliability
+analyses: **Cohen's Kappa (Two Raters)** for two raters who classify subjects into
+categories, **Fleiss' Kappa (Several Raters)** when each subject is classified by more
+raters, **Intraclass Correlation (ICC)** for quantitative ratings given by two or more
+raters, and **Cronbach's Alpha and McDonald's Omega** for the internal consistency of a
+multi-item scale or questionnaire. The agreement between two quantitative measurement methods
+(Bland-Altman analysis, Lin's concordance correlation, and Passing-Bablok regression) is
+covered in chapter 19; the comparison of two paired proportions (McNemar's test), in
+chapter 15. General notions (confidence interval, P value) are covered in chapter 10. The
+examples use the sample data of the Start window; the values quoted were recomputed with
+Variance's code.
 
 ---
 
@@ -645,6 +649,205 @@ F(14, 28) = 105.2, P < 0.0001), whereas consistency was ICC(C,1) = 0.97 (95% CI 
 - **Using Pearson's r instead of an ICC**: r ignores systematic shifts and scaling differences
   between raters and only handles two raters at a time.
 
+---
+
+## Cronbach's Alpha and McDonald's Omega
+
+A clinical questionnaire sums eight Likert items to measure fatigue, anxiety or quality of
+life. Before trusting that total score, you want to know whether the items actually measure
+the same underlying construct cleanly, whether any item was reverse-worded and forgotten
+during scoring, and whether dropping a noisy item would strengthen the scale.
+
+**Cronbach's alpha** (Cronbach, 1951) compares the sum of the individual item variances with
+the variance of the total score. When the items move together, their covariances inflate the
+total variance well above the sum of item variances and alpha approaches 1; when they are
+uncorrelated, alpha is 0. Variance also reports **standardized alpha** (computed on the
+correlation matrix, i.e. after scaling every item to unit variance) and the exact **Feldt
+(1965) confidence interval** for raw alpha.
+
+Because Cronbach's alpha assumes that every item has the same true-score loading on a single
+common factor (*essential tau-equivalence*), it underestimates reliability when items have
+unequal loadings. **McDonald's omega total** (McDonald, 1999) relaxes that assumption by
+fitting a one-factor maximum-likelihood factor model to the item correlation matrix and
+computing the proportion of total-score variance explained by the common factor.
+
+### When to use it
+
+- You have **two or more quantitative or ordinal items** (such as Likert scores 1–5 or 0–10,
+  or binary 0/1 test items) answered by the same respondents and combined into a total or
+  average score.
+- You want to check **internal consistency**, identify **reverse-worded items** that were not
+  re-coded before summing, and inspect per-item diagnostics (item-rest correlation, alpha if
+  dropped, one-factor loadings).
+- Not for agreement between raters measuring the same quantitative variable on the same
+  scale: use **Intraclass Correlation (ICC)** above.
+- Not for nominal categories rated by observers: use **Cohen's Kappa** or **Fleiss' Kappa**.
+- **McDonald's omega** requires at least three non-collinear items; with only two items,
+  Variance reports Cronbach's alpha, the Feldt interval and item diagnostics, and notes that
+  omega is unavailable.
+
+### Assumptions and checks
+
+- **Unidimensionality**: both alpha and omega total summarize a single common factor. A
+  small goodness-of-fit P value (for four or more items) warns that the items may span more
+  than one dimension; high alpha alone does **not** prove unidimensionality.
+- **Independent respondents and uncorrelated item errors**: correlated residuals (for
+  example, pairs of nearly rephrased questions) artificially inflate alpha and omega.
+- **Same direction of scoring**: an item worded in the opposite direction (e.g. "I feel full
+  of energy" inside a fatigue scale) correlates negatively with the other items and drags
+  Cronbach's alpha down dramatically. Leave **Reverse-scored items** on *Keep items as
+  entered* first to inspect which items are flagged, then confirm their wording before
+  enabling automatic reversal.
+- **Complete rows**: respondents with any missing item are left out and counted. Every item
+  must have non-zero variance across complete respondents.
+- **Heywood boundary**: when one item dominates the one-factor solution, maximum-likelihood
+  uniqueness hits the lower bound (0.005). Variance warns when a Heywood case occurs so omega
+  can be interpreted cautiously.
+
+### Step by step in Variance
+
+1. Create a **Multivariable** table (or a **One factor** table): one row per respondent, one
+   numeric column per item. Label or categorical columns in a Multivariable table are ignored.
+2. Choose **Analysis › Compare Groups › Cronbach's Alpha and McDonald's Omega**.
+3. **Options** tab:
+   - "Items to include": leave empty to include every selected numeric item column, or pick a
+     subset;
+   - "Reverse-scored items": "Keep items as entered (flag negatively correlated items)"
+     (default) or "Automatically reverse negatively correlated items" (replaces each flagged
+     item x by min(x) + max(x) − x, matching `psych::alpha(check.keys = TRUE)`);
+   - "Confidence level (%)" (95 by default); "Significant digits" and "P value format".
+4. **Data sets** tab, then **OK**. Variance produces two result tables, a narrative summary,
+   and an output table (*Item diagnostics*) ready to plot item-rest correlations and alpha if
+   dropped side by side.
+
+### How it is calculated
+
+For n complete respondents and k items with sample covariance matrix S (divisor n − 1),
+item standard deviations sj = √Sjj, and correlation matrix R:
+
+```
+raw alpha            α     = [k / (k − 1)] · (1 − Σ Sjj / Σij Sij)
+mean inter-item r    r̄     = (Σi≠j Rij) / [k (k − 1)]
+standardized alpha   αstd  = k r̄ / [1 + (k − 1) r̄]
+
+Feldt (1965) CI      df1 = n − 1,   df2 = (n − 1)(k − 1)
+                     lower = 1 − (1 − α) · F(1 − γ/2; df1, df2)
+                     upper = 1 − (1 − α) · F(γ/2; df1, df2)
+```
+
+For each item j, the **item-total correlation** is the Pearson correlation between item j and
+the total score; the **item-rest correlation** correlates item j with the sum of the other
+k − 1 items (avoiding the part-whole inflation of including item j in its own sum); and
+**alpha if dropped** recomputes raw and standardized alpha on the remaining k − 1 items.
+Reversal flags follow the signs of the leading eigenvector of R (oriented so its sum is
+positive), matching `psych::alpha(check.keys = TRUE)`.
+
+For k ≥ 3 non-collinear items, **McDonald's omega total** fits the one-factor ML model
+R ≈ λ λ' + diag(ψ) with uniquenesses ψ ∈ [0.005, 1] by minimizing the Jöreskog (1967)
+concentrated discrepancy f(ψ) via multi-start L-BFGS (matching `stats::factanal(factors = 1)`):
+
+```
+standardized omega   ωstd = (Σ λj)² / [ (Σ λj)² + Σ ψj ]
+raw omega            ωraw = (Σ sj λj)² / [ (Σ sj λj)² + Σ sj² ψj ]
+goodness-of-fit      χ²   = [ (n − 1) − (2k + 5)/6 − 2/3 ] · f(ψ̂),   df = k(k − 3)/2   (k ≥ 4)
+```
+
+### Reading the results
+
+- "Reliability" tab ("Value" column):
+  - "Cronbach's alpha": "Cronbach's alpha (raw)", "Standardized alpha", "95% CI of alpha
+    (Feldt)" and "Mean inter-item correlation";
+  - "McDonald's omega (1-factor ML)": "McDonald's omega total (raw)", "McDonald's omega total
+    (standardized)", "One-factor model status", and (for k ≥ 4) "Goodness-of-fit chi-square",
+    "Goodness-of-fit df" and "Goodness-of-fit P value";
+  - "Scale summary": "Number of items", "Complete respondents", "Respondents left out
+    (missing values)", "Total score mean", "Total score SD", and "Items flagged for reversal"
+    (or "Items reversed automatically").
+- "Item diagnostics" tab: one row per item with "Mean", "SD", "Item-total r", "Item-rest r",
+  "Alpha if dropped (raw)", "Alpha if dropped (std.)", "1-factor loading", "Uniqueness" and
+  "Status" (`OK`, `Check reversal`, or `Reversed`).
+- "Narrative results" tab: alpha with its Feldt interval, omega, any flagged or reversed
+  items, and whether dropping a single item would raise alpha noticeably.
+
+### Worked example
+
+Sample "Eight-item fatigue questionnaire with one reversed item (Cronbach's alpha)" of the
+**Multivariable** table: 50 respondents rated eight fatigue items (Q1 to Q8) on a 1–5 Likert
+scale. Item Q5 ("I feel full of energy") is worded in the opposite direction to the other
+seven items and was left unreversed in the raw sheet.
+
+With the default options (*Keep items as entered*), Variance flags Q5 immediately:
+
+```
+Reliability                                Value
+Cronbach's alpha (raw)                     0.7882
+Standardized alpha                         0.8016
+95% CI of alpha (Feldt)                    0.6863 to 0.8665
+Mean inter-item correlation                0.3356
+McDonald's omega total (raw)               0.9159
+McDonald's omega total (standardized)      0.9153
+One-factor model status                    Converged
+Goodness-of-fit chi-square                 16.04
+Goodness-of-fit df                         20
+Goodness-of-fit P value                    0.7143
+Number of items                            8
+Complete respondents                       50
+Total score mean                           23.76
+Total score SD                             4.976
+Items flagged for reversal                 Q5
+```
+
+In the "Item diagnostics" tab, Q1–Q4 and Q6–Q8 all have item-rest correlations between 0.684
+and 0.880 and loadings between 0.752 and 0.906, whereas **Q5** has item-rest r = −0.8673,
+1-factor loading = −0.8847, status `Check reversal`, and dropping Q5 alone would raise raw
+alpha from 0.7882 to 0.9414.
+
+Switching **Reverse-scored items** to *Automatically reverse negatively correlated items*
+re-codes Q5 as 6 − Q5 (min 1 + max 5 − x) and gives:
+
+```
+Reliability                                Value
+Cronbach's alpha (raw)                     0.9512
+Standardized alpha                         0.9512
+95% CI of alpha (Feldt)                    0.9278 to 0.9693
+Mean inter-item correlation                0.7090
+McDonald's omega total (raw)               0.9543
+McDonald's omega total (standardized)      0.9520
+Goodness-of-fit chi-square                 16.04   (df = 20, P = 0.7143)
+Total score mean                           23.64
+Total score SD                             6.770
+Items reversed automatically               Q5
+```
+
+**Interpretation.** Leaving one reverse-worded item unreversed cut raw Cronbach's alpha from
+0.95 to 0.79 and halved the mean inter-item correlation (from 0.71 to 0.34). Once Q5 is
+properly reversed, all eight items show strong positive item-rest correlations (0.727 to
+0.887), no item improves alpha if dropped, both alpha (0.951) and McDonald's omega (0.954)
+agree closely, and the one-factor goodness-of-fit test (χ² = 16.04, df = 20, P = 0.71) is
+consistent with a single fatigue dimension.
+
+### Reporting
+
+"Internal consistency of the 8-item fatigue scale was assessed in 50 respondents after
+reverse-scoring the positively worded item Q5. Cronbach's alpha was 0.951 (95% Feldt CI
+0.928 to 0.969; mean inter-item r = 0.709) and McDonald's omega total was 0.954 (one-factor
+ML goodness-of-fit χ²(20) = 16.04, P = 0.71). Corrected item-rest correlations ranged from
+0.73 to 0.89."
+
+### Common pitfalls
+
+- **Forgetting to reverse negatively worded items**: one unreversed item cancels covariances
+  and can drag alpha down dramatically or even turn it negative.
+- **Equating high alpha with unidimensionality**: adding many items inflates alpha even when
+  the questionnaire actually measures two or three distinct constructs. Inspect the
+  one-factor goodness-of-fit test and mean inter-item correlation alongside alpha.
+- **Chasing alpha above 0.95**: very high alpha often signals redundant items that ask the
+  same question in slightly different words rather than better clinical coverage.
+- **Using alpha alone when loadings vary widely**: report McDonald's omega total alongside
+  alpha so unequal factor loadings do not distort the reliability estimate.
+- **Auto-reversing blindly without checking item wording**: a negative correlation can also
+  signal a poorly written or off-construct item rather than intentional reverse wording.
+
 ## References
 
 Books:
@@ -652,8 +855,16 @@ Books:
 - Altman DG. *Practical Statistics for Medical Research*. Chapman & Hall, 1991.
 - Fleiss JL, Levin B, Paik MC. *Statistical Methods for Rates and Proportions*, 3rd ed.
   Wiley, 2003.
+- McDonald RP. *Test Theory: A Unified Treatment*. Lawrence Erlbaum Associates, 1999.
 
 Articles:
+
+- Cronbach LJ. Coefficient alpha and the internal structure of tests. *Psychometrika*
+  1951;16:297-334.
+- Feldt LS. The approximate sampling distribution of Kuder-Richardson reliability coefficient
+  twenty. *Psychometrika* 1965;30:357-370.
+- Jöreskog KG. Some contributions to maximum likelihood factor analysis. *Psychometrika*
+  1967;32:443-482.
 
 - Cohen J. A coefficient of agreement for nominal scales. *Educational and Psychological
   Measurement* 1960;20:37-46.

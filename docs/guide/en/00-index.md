@@ -86,7 +86,7 @@ SEM = SD / √n
 11. **Multivariate analyses**: principal component analysis, hierarchical clustering,
     k-means.
 12. **Simulate**: simulating data, Monte Carlo, power.
-13. **Agreement between raters and reliability**: Cohen's kappa, Fleiss' kappa, intraclass correlation (ICC).
+13. **Agreement between raters and reliability**: Cohen's kappa, Fleiss' kappa, intraclass correlation (ICC), Cronbach's alpha and McDonald's omega.
 
 ## Citing Variance
 

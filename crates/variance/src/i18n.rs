@@ -2072,6 +2072,29 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ("Fleiss' Kappa (Several Raters)", "Kappa de Fleiss (plusieurs évaluateurs)"),
     ("Intraclass Correlation (ICC)", "Corrélation intraclasse (ICC)"),
     ("Lin's Concordance Correlation", "Concordance de Lin"),
+    ("Cronbach's Alpha and McDonald's Omega", "Alpha de Cronbach et oméga de McDonald"),
+    (
+        "Internal consistency of a questionnaire or scale: raw and standardized Cronbach's alpha with exact Feldt CI, McDonald's omega total, item-rest correlations and reverse-item detection.",
+        "Cohérence interne d’un questionnaire ou d’une échelle : alpha de Cronbach brut et standardisé avec IC exact de Feldt, oméga total de McDonald, corrélations item-reste et repérage des questions inversées.",
+    ),
+    ("Items to include", "Questions (items) à inclure"),
+    (
+        "Leave empty to include every selected numeric column of the table.",
+        "Laisser vide pour inclure toutes les colonnes numériques sélectionnées de la table.",
+    ),
+    ("Reverse-scored items", "Questions formulées à l’envers"),
+    (
+        "Automatic reversal flips items negatively correlated with the first principal component of the correlation matrix (min + max − x), matching psych::alpha(check.keys = TRUE).",
+        "L’inversion automatique retourne les questions corrélées négativement avec la première composante principale de la matrice de corrélation (min + max − x), comme psych::alpha(check.keys = TRUE).",
+    ),
+    (
+        "Keep items as entered (flag negatively correlated items)",
+        "Conserver les questions telles que saisies (signaler les corrélations négatives)",
+    ),
+    (
+        "Automatically reverse negatively correlated items",
+        "Inverser automatiquement les questions corrélées négativement",
+    ),
     ("Bland-Altman Agreement", "Concordance de Bland-Altman"),
     ("ROC Curve", "Courbe ROC"),
     ("Compare ROC Curves (DeLong)", "Comparer des courbes ROC (DeLong)"),
@@ -4335,6 +4358,10 @@ const TEMPLATES_AND_LABELS_FR: &[(&str, &str)] = &[
     (
         "Grip strength, arterial stiffness and age (partial correlation)",
         "Force de préhension, rigidité artérielle et âge (corrélation partielle)",
+    ),
+    (
+        "Eight-item fatigue questionnaire with one reversed item (Cronbach's alpha)",
+        "Questionnaire de fatigue à huit questions dont une inversée (alpha de Cronbach)",
     ),
     (
         "Four radiologists reading the same chest X-rays (Fleiss' kappa)",

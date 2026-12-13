@@ -10,6 +10,7 @@ mod cluster;
 mod contingency;
 mod correlation;
 mod cox;
+mod cronbach;
 mod curves;
 mod deming;
 mod descriptive;
@@ -201,6 +202,7 @@ pub fn export(analysis: &str, ctx: &Ctx<'_>) -> Result<Export, RExportError> {
         "fleiss_kappa" => agreement::export_fleiss_kappa(ctx),
         "icc" => agreement::export_icc(ctx),
         "ccc" => agreement::export_ccc(ctx),
+        "cronbach" => cronbach::export(ctx),
         "bland_altman" => diagnostic::export_bland_altman(ctx),
         "roc" => diagnostic::export_roc(ctx),
         "roc_compare" => roc_compare::export(ctx),

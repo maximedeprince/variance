@@ -87,7 +87,7 @@ SEM = SD / √n
 11. **Analyses multivariées** : analyse en composantes principales, classification
     hiérarchique, k-means.
 12. **Simulate** : simuler des données, Monte Carlo, puissance.
-13. **Accord entre évaluateurs et fiabilité** : kappa de Cohen, kappa de Fleiss, corrélation intraclasse (ICC).
+13. **Accord entre évaluateurs et fiabilité** : kappa de Cohen, kappa de Fleiss, corrélation intraclasse (ICC), alpha de Cronbach et oméga de McDonald.
 
 ## Citer Variance
 

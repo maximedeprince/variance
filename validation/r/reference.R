@@ -20,7 +20,7 @@ local({
 })
 
 PACKAGES <- c("jsonlite", "car", "lme4", "mvtnorm", "e1071", "DescTools", "survival", "MASS", "nortest",
-              "minpack.lm", "irr", "mcr", "emmeans", "pROC")
+              "minpack.lm", "irr", "mcr", "emmeans", "pROC", "psych")
 
 load_packages <- function() {
   for (p in PACKAGES) suppressPackageStartupMessages(requireNamespace(p, quietly = TRUE))
@@ -5095,10 +5095,117 @@ ref_roc_compare <- function(case) {
   v
 }
 
+# ------------------------------------------------------------------------------- Cronbach's alpha & McDonald's omega
+
+ref_cronbach <- function(case) {
+  p <- case$params; conf <- conf_of(p)
+  auto_rev <- identical(p$reverse, "auto")
+  vars <- case$table$vars
+  k <- length(vars)
+  if (k < 2L) stop("reliability analysis needs at least 2 items")
+  names_v <- vapply(vars, function(v) v$name, "")
+  M <- do.call(cbind, lapply(vars, function(v) col_values(v$values)))
+  colnames(M) <- names_v
+  ok <- stats::complete.cases(M)
+  X <- M[ok, , drop = FALSE]
+  n <- nrow(X)
+  if (n < 3L) stop("at least 3 complete respondents are needed")
+  # Shift each column by its first row before computing variance/correlation (guards 1e9 offsets).
+  Xshift <- sweep(X, 2, X[1, ], "-")
+  sds0 <- apply(Xshift, 2, sd)
+  if (any(!is.finite(sds0) | sds0 == 0)) stop("every item must vary (zero-variance item found)")
+
+  if (auto_rev) {
+    R0 <- cor(Xshift)
+    v1 <- eigen(R0, symmetric = TRUE)$vectors[, 1]
+    s1 <- sum(v1)
+    if (s1 < 0 || (s1 == 0 && v1[which(v1 != 0)[1]] < 0)) v1 <- -v1
+    for (j in seq_len(k)) {
+      if (v1[j] < 0) Xshift[, j] <- -Xshift[, j]
+    }
+  }
+
+  tot <- rowSums(Xshift)
+  if (sd(tot) == 0) stop("the total score has zero variance")
+  # Independent external reference: psych::alpha + DescTools::CronbachAlpha.
+  pa <- suppressMessages(suppressWarnings(psych::alpha(Xshift, check.keys = FALSE, warnings = FALSE)))
+  alpha_raw <- as.numeric(pa$total$raw_alpha)
+  alpha_std <- as.numeric(pa$total$std.alpha)
+  # Exact Feldt CI via psych::alpha's feldt formula at requested confidence level.
+  df1 <- n - 1; df2 <- (n - 1) * (k - 1); tp <- (1 - conf) / 2
+  ci <- if (alpha_raw < 1) {
+    c(1 - (1 - alpha_raw) * stats::qf(1 - tp, df1, df2),
+      1 - (1 - alpha_raw) * stats::qf(tp, df1, df2))
+  } else c(1, 1)
+
+  v <- list(
+    alpha_raw = alpha_raw,
+    alpha_std = alpha_std,
+    ci_lo = ci[1],
+    ci_hi = ci[2],
+    mean_r = as.numeric(pa$total$average_r),
+    n = n,
+    k = k
+  )
+
+  # McDonald's omega total via base R stats::factanal(factors = 1, lower = 0.005).
+  R <- cor(Xshift); sds <- apply(Xshift, 2, sd)
+  omega_raw <- NaN; omega_std <- NaN; fa_chi2 <- NaN; fa_p <- NaN
+  if (k >= 3L) {
+    ev <- eigen(R, symmetric = TRUE, only.values = TRUE)$values
+    if (min(ev) > 1e-10 * max(ev)) {
+      best_fa <- NULL
+      try_fa <- function(st) {
+        call_fa <- function(ctrl) {
+          tryCatch(
+            if (is.null(st)) stats::factanal(covmat = R, factors = 1, n.obs = n, lower = 0.005, control = ctrl)
+            else stats::factanal(covmat = R, factors = 1, n.obs = n, lower = 0.005, start = matrix(st, k, 1), control = ctrl),
+            error = function(e) NULL
+          )
+        }
+        fa <- call_fa(list(opt = list(factr = 1e2)))
+        if (is.null(fa)) fa <- call_fa(list())
+        if (!is.null(fa) && (is.null(best_fa) || fa$criteria[1] < best_fa$criteria[1])) {
+          best_fa <<- fa
+        }
+      }
+      starts <- c(list(NULL, rep(0.5, k), rep(0.2, k)),
+                  lapply(seq_len(k), function(j) { st <- rep(0.8, k); st[j] <- 0.05; st }))
+      for (st in starts) try_fa(st)
+      if (!is.null(best_fa)) {
+        L <- as.numeric(best_fa$loadings)
+        U <- as.numeric(best_fa$uniquenesses)
+        if (sum(L * sds) < 0) L <- -L
+        omega_std <- sum(L)^2 / (sum(L)^2 + sum(U))
+        omega_raw <- sum(L * sds)^2 / (sum(L * sds)^2 + sum(U * sds^2))
+        if (k >= 4L && n > k && !is.null(best_fa$STATISTIC)) {
+          fa_chi2 <- as.numeric(best_fa$STATISTIC)
+          fa_p <- as.numeric(best_fa$PVAL)
+        }
+      }
+    }
+  }
+  v$omega_raw <- omega_raw; v$omega_std <- omega_std
+  if (is.finite(fa_chi2)) { v$chi2 <- fa_chi2; v$p_fit <- fa_p }
+
+  for (j in seq_len(k)) {
+    nm <- names_v[j]
+    v[[paste0("item_rest.", nm)]] <- as.numeric(pa$item.stats$r.drop[j])
+    if (k > 2L) {
+      v[[paste0("drop_raw.", nm)]] <- as.numeric(pa$alpha.drop$raw_alpha[j])
+      v[[paste0("drop_std.", nm)]] <- as.numeric(pa$alpha.drop$std.alpha[j])
+    } else {
+      v[[paste0("drop_raw.", nm)]] <- NaN
+      v[[paste0("drop_std.", nm)]] <- NaN
+    }
+  }
+  v
+}
+
 REF <- list(descriptive = ref_descriptive, ttest = ref_ttest, one_sample = ref_one_sample, equivalence = ref_equivalence,
             anova1 = ref_anova1, anova2 = ref_anova2, correlation = ref_correlation, partial_corr = ref_partial_corr,
             linear = ref_linear, contingency = ref_contingency, survival = ref_survival,
-            normality = ref_normality, mcnemar = ref_mcnemar, kappa = ref_kappa, fleiss_kappa = ref_fleiss_kappa, icc = ref_icc, ccc = ref_ccc, bland_altman = ref_bland_altman,
+            normality = ref_normality, mcnemar = ref_mcnemar, kappa = ref_kappa, fleiss_kappa = ref_fleiss_kappa, icc = ref_icc, ccc = ref_ccc, cronbach = ref_cronbach, bland_altman = ref_bland_altman,
             ancova = ref_ancova, deming = ref_deming, passing_bablok = ref_passing_bablok, roc = ref_roc, roc_compare = ref_roc_compare, logistic_simple = ref_logistic_simple,
             cox = ref_cox, multiple_logistic = ref_multiple_logistic,
             pca = ref_pca, nonlin = ref_nonlin, nested_t = ref_nested, nested_anova = ref_nested,

@@ -278,6 +278,7 @@ pub fn extract(case: &Case, book: &ResultBook) -> ExResult<Outcome> {
         "fleiss_kappa" => agreement::fleiss_kappa(&mut ex)?,
         "icc" => agreement::icc(&mut ex)?,
         "ccc" => agreement::ccc(&mut ex)?,
+        "cronbach" => agreement::cronbach(&mut ex)?,
         "bland_altman" => groups::bland_altman(&mut ex)?,
         "roc" => groups::roc(&mut ex)?,
         "roc_compare" => groups::roc_compare(&mut ex)?,

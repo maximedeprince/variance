@@ -83,6 +83,10 @@ pub fn rel_tolerance(case: &Case, key: &str) -> f64 {
     ) {
         return REL_NUMERIC;
     }
+    // One-factor ML factor analysis inside Cronbach's alpha / McDonald's omega.
+    if case.analysis == "cronbach" && matches!(base, "omega_raw" | "omega_std" | "chi2" | "p_fit") {
+        return REL_NUMERIC;
+    }
     if case.analysis == "multiple_linear"
         && matches!(case.params.get("method").and_then(|v| v.as_str()), Some("poisson" | "negbin"))
     {

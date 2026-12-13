@@ -46,6 +46,7 @@ pub mod quad;
 pub mod random;
 pub mod range;
 pub mod rank;
+pub mod reliability;
 pub mod roc;
 pub mod roots;
 pub mod smooth;

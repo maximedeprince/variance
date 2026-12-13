@@ -58,6 +58,13 @@ All notable changes to Variance are listed here. The format follows
   or constant controls), displayed side by side with the zero-order correlation and a residuals
   scatter plot with fitted line, with **Copy Methods**, **Narrative results**, **Check in R…**,
   **Check in Python…**, 400 frozen R golden cases and a built-in age-confounding sample.
+- **Cronbach's Alpha and McDonald's Omega** (`cronbach`): internal consistency of a questionnaire
+  or scale, reporting raw and standardized Cronbach's alpha with exact Feldt confidence interval,
+  McDonald's omega total from a one-factor maximum-likelihood factor model (with Heywood-case and
+  collinearity handling), item-total and corrected item-rest correlations, alpha-if-item-dropped,
+  flagging or automatic reversal of reverse-scored items, item-diagnostics bar graph, **Copy
+  Methods**, **Narrative results**, **Check in R…**, **Check in Python…**, 400 frozen R golden
+  cases and a built-in eight-item fatigue questionnaire sample.
 - **Negative binomial regression** for overdispersed counts, a new type of **Multiple Linear
   Regression**: rate ratios, dispersion θ with its standard error, likelihood ratio test of
   overdispersion against Poisson, comparison of nested models, **Copy Methods**, **Check in R…**

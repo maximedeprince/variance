@@ -197,3 +197,38 @@ pub fn passing_bablok(ex: &mut Ex<'_>) -> ExResult<()> {
     }
     Ok(())
 }
+
+/// Cronbach's alpha (raw, standardized, Feldt CI), McDonald's omega total (1-factor ML),
+/// and per-item diagnostics (item-rest r, alpha if dropped).
+///
+/// # Errors
+///
+/// Returns an error if the `Reliability` or `Item diagnostics` tab or required rows are missing.
+pub fn cronbach(ex: &mut Ex<'_>) -> ExResult<()> {
+    let tab = ex.tab("Reliability")?;
+    let rows = &tab.rows[..];
+    let cl = ci_label(confidence(ex));
+    ex.put_row("alpha_raw", find(rows, "Cronbach's alpha (raw)"), 0, Unit::None)?;
+    ex.put_row("alpha_std", find(rows, "Standardized alpha"), 0, Unit::None)?;
+    ex.put_interval("ci", find(rows, &format!("{cl} of alpha (Feldt)")), 0, Unit::None)?;
+    ex.put_row("mean_r", find(rows, "Mean inter-item correlation"), 0, Unit::None)?;
+    ex.put_row("omega_raw", find(rows, "McDonald's omega total (raw)"), 0, Unit::None)?;
+    ex.put_row("omega_std", find(rows, "McDonald's omega total (standardized)"), 0, Unit::None)?;
+    if let Some(r) = find(rows, "Goodness-of-fit chi-square") {
+        ex.put_cell("chi2", r.cells.first(), Unit::None);
+    }
+    if let Some(r) = find(rows, "Goodness-of-fit P value") {
+        ex.put_cell("p_fit", r.cells.first(), Unit::None);
+    }
+    ex.put_row("n", find(rows, "Complete respondents"), 0, Unit::None)?;
+    ex.put_row("k", find(rows, "Number of items"), 0, Unit::None)?;
+
+    let items = ex.tab("Item diagnostics")?;
+    for row in &items.rows {
+        let name = &row.label;
+        ex.put_cell(&format!("item_rest.{name}"), row.cells.get(3), Unit::None);
+        ex.put_cell(&format!("drop_raw.{name}"), row.cells.get(4), Unit::None);
+        ex.put_cell(&format!("drop_std.{name}"), row.cells.get(5), Unit::None);
+    }
+    Ok(())
+}

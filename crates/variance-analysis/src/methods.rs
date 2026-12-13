@@ -178,6 +178,7 @@ impl<'a> Writer<'a> {
             "fleiss_kappa" => vec![Self::fleiss_kappa()],
             "icc" => vec![self.icc()],
             "ccc" => vec![Self::ccc()],
+            "cronbach" => vec![self.cronbach()],
             "bland_altman" => vec![self.bland_altman()],
             "roc" => vec![self.roc()],
             "roc_compare" => self.roc_compare(),
