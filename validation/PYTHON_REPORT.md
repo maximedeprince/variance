@@ -5,8 +5,8 @@ This report verifies the standalone Python scripts exported by **Check in Python
 - **Reference stack:** Python 3.11.0, NumPy 2.4.6, SciPy 1.17.1
 - **Pinned dependencies:** [`validation/python/requirements.txt`](python/requirements.txt)
 - **Campaign parameters:** 61 covered analyses, seed `2026`, target count `3000`
-- **Executed scripts:** **2,709** (1,359 English, 1,350 French; 905 with decimal comma / semicolon CSV)
-- **Individual quantities compared:** **86,669**
+- **Executed scripts:** **2,710** (1,359 English, 1,351 French; 905 with decimal comma / semicolon CSV)
+- **Individual quantities compared:** **86,672**
 - **Disagreements / errors:** **0** (**100.000%** agreement)
 - **Cleanly declined (`OptionNotCovered` → Check in R):** 62 cases (93 degenerate cases refused by Variance)
 - **Reproduce locally:** `VARIANCE_PYEXPORT_SEED=2026 VARIANCE_PYEXPORT_COUNT=3000 VARIANCE_PYEXPORT_REPORT=validation/PYTHON_REPORT.md cargo test --release -p variance-pyexport --test py_scripts -- --nocapture`
@@ -26,7 +26,7 @@ This report verifies the standalone Python scripts exported by **Check in Python
 | `cmh` | Stratified 2×2 Tables (Cochran-Mantel-Haenszel) | 40 | 1,026 | 0 | 0 | 100.000% |
 | `cochran_q` | Cochran's Q Test (Repeated Proportions) | 48 | 1,228 | 0 | 0 | 100.000% |
 | `compare_expected` | Observed vs. Expected Frequencies | 27 | 229 | 0 | 0 | 100.000% |
-| `contingency` | Contingency Table Tests | 75 | 834 | 0 | 0 | 100.000% |
+| `contingency` | Contingency Table Tests | 76 | 837 | 0 | 0 | 100.000% |
 | `correlation` | Correlation | 59 | 748 | 0 | 0 | 100.000% |
 | `cox` | Cox Proportional Hazards Regression | 52 | 2,288 | 0 | 0 | 100.000% |
 | `cronbach` | Cronbach's Alpha and McDonald's Omega | 50 | 906 | 0 | 0 | 100.000% |
@@ -76,7 +76,7 @@ This report verifies the standalone Python scripts exported by **Check in Python
 | `transform_conc` | Rescale X (Concentrations) | 18 | 347 | 0 | 0 | 100.000% |
 | `transpose` | Transpose Table | 18 | 242 | 0 | 0 | 100.000% |
 | `ttest` | Two-Group Comparisons | 134 | 2,036 | 0 | 0 | 100.000% |
-| **Total (61 analyses)** | | **2,709** | **86,669** | **62** | **0** | **100.000%** |
+| **Total (61 analyses)** | | **2,710** | **86,672** | **62** | **0** | **100.000%** |
 
 ## Comparison Rules & Tolerances
 
@@ -479,14 +479,14 @@ When an analysis uses a specialized option that pure `NumPy` / `SciPy` cannot re
 </details>
 
 <details>
-<summary><b>Contingency Table Tests</b> (<code>contingency</code>): 75 scripts, 834 values compared, 0 disagreements</summary>
+<summary><b>Contingency Table Tests</b> (<code>contingency</code>): 76 scripts, 837 values compared, 0 disagreements</summary>
 
 | Variant | Scripts run | Values compared | Disagreements |
 |---|---:|---:|---:|
 | 2x2 auto | 10 | 122 | 0 |
 | 2x2 chi | 7 | 125 | 0 |
 | 2x2 chi_yates | 11 | 197 | 0 |
-| 2x2 fisher | 6 | 75 | 0 |
+| 2x2 fisher | 7 | 78 | 0 |
 | rx2 auto | 4 | 44 | 0 |
 | rx2 chi | 5 | 59 | 0 |
 | rx2 chi_yates | 5 | 59 | 0 |

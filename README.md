@@ -22,7 +22,7 @@
   <img src="https://img.shields.io/badge/Rust-1.89%2B-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust 1.89+">
   <img src="https://img.shields.io/badge/unsafe-forbidden-16A34A?style=flat-square" alt="unsafe forbidden">
   <a href="validation/REPORT.md"><img src="https://img.shields.io/badge/R%20%C2%B7%20Nov%202026-100%25%20(60%2C062)-059669?style=flat-square&logo=r&logoColor=white" alt="November 2026 campaign against R and NIST"></a>
-  <a href="validation/PYTHON_REPORT.md"><img src="https://img.shields.io/badge/verified%20vs%20Python-100%25%20(61%2F61%20%C2%B7%202%2C709%20scripts)-0284C7?style=flat-square&logo=python&logoColor=white" alt="Verified against Python (NumPy/SciPy)"></a>
+  <a href="validation/PYTHON_REPORT.md"><img src="https://img.shields.io/badge/verified%20vs%20Python-100%25%20(61%2F61%20%C2%B7%202%2C710%20scripts)-0284C7?style=flat-square&logo=python&logoColor=white" alt="Verified against Python (NumPy/SciPy)"></a>
   <a href="https://doi.org/10.5281/zenodo.24693963"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fzenodo.org%2Fapi%2Frecords%2F24693963&query=%24.doi&label=DOI&color=1682D4&style=flat-square&logo=zenodo&logoColor=white" alt="Zenodo DOI (latest release)"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-2563EB?style=flat-square" alt="PRs welcome"></a>
 </p>
@@ -279,8 +279,8 @@ nonlinear regression) report a clear message directing you to **Check
 in R…**.
 
 Exported Python scripts are verified independently by their own test suite and CI workflow
-([**Verification against Python**](.github/workflows/python-verification.yml)): **2,709** executed
-scripts across all 61 analyses (English & French, decimal point & decimal comma), **86,669**
+([**Verification against Python**](.github/workflows/python-verification.yml)): **2,710** executed
+scripts across all 61 analyses (English & French, decimal point & decimal comma), **86,672**
 quantities compared, **0 discrepancies** (see
 [`validation/PYTHON_REPORT.md`](validation/PYTHON_REPORT.md) and pinned versions in
 [`validation/python/requirements.txt`](validation/python/requirements.txt)).

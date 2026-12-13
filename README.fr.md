@@ -22,7 +22,7 @@
   <img src="https://img.shields.io/badge/Rust-1.89%2B-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust 1.89 ou plus récent">
   <img src="https://img.shields.io/badge/unsafe-interdit-16A34A?style=flat-square" alt="unsafe interdit">
   <a href="validation/REPORT.md"><img src="https://img.shields.io/badge/R%20%C2%B7%20nov.%202026-100%25%20(60%20062)-059669?style=flat-square&logo=r&logoColor=white" alt="Campagne de novembre 2026 contre R et le NIST"></a>
-  <a href="validation/PYTHON_REPORT.md"><img src="https://img.shields.io/badge/v%C3%A9rifi%C3%A9%20vs%20Python-100%25%20(61%2F61%20%C2%B7%202%20709%20scripts)-0284C7?style=flat-square&logo=python&logoColor=white" alt="Vérifié contre Python (NumPy/SciPy)"></a>
+  <a href="validation/PYTHON_REPORT.md"><img src="https://img.shields.io/badge/v%C3%A9rifi%C3%A9%20vs%20Python-100%25%20(61%2F61%20%C2%B7%202%20710%20scripts)-0284C7?style=flat-square&logo=python&logoColor=white" alt="Vérifié contre Python (NumPy/SciPy)"></a>
   <a href="https://doi.org/10.5281/zenodo.24693963"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fzenodo.org%2Fapi%2Frecords%2F24693963&query=%24.doi&label=DOI&color=1682D4&style=flat-square&logo=zenodo&logoColor=white" alt="DOI Zenodo (dernière version)"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PR-bienvenues-2563EB?style=flat-square" alt="PR bienvenues"></a>
 </p>
@@ -280,7 +280,7 @@ pondéré par 1/SD² ou avec élimination ROUT en régression non linéaire) aff
 
 Les scripts Python générés disposent de leur propre campagne de vérification et de leur propre
 workflow CI ([**Verification against Python**](.github/workflows/python-verification.yml)) :
-**2 709** scripts exécutés sur les 61 analyses (FR et EN, point et virgule décimale), **86 669**
+**2 710** scripts exécutés sur les 61 analyses (FR et EN, point et virgule décimale), **86 672**
 grandeurs comparées, **0 écart** (voir le rapport dédié
 [`validation/PYTHON_REPORT.md`](validation/PYTHON_REPORT.md) et les versions figées dans
 [`validation/python/requirements.txt`](validation/python/requirements.txt)).
