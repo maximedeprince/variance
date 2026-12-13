@@ -1167,8 +1167,10 @@ y_ij = μ + τ_j + u_i + e_ij       u_i ~ N(0, σ²_s) (sujet)      e_ij ~ N(0, 
 Les effets fixes sont codés par une constante et k − 1 indicatrices (la première colonne sert
 de référence). Avec λ = σ²_s/σ², σ² est « profilé » et la vraisemblance restreinte (REML) est
 maximisée sur λ ≥ 0 : grille sur ln λ de −12 à 8 par pas de 0,5, prolongée au-delà de 8 tant
-que la vraisemblance augmente (variance résiduelle très petite), affinage par section dorée, et
-comparaison avec λ = 0. Si les valeurs sont exactement additives en sujets et conditions, la
+que la vraisemblance augmente (variance résiduelle très petite), affinage par section dorée, puis
+recherche du point où la pente de la vraisemblance s'annule (méthode de Brent), qui situe le
+maximum à la précision des calculs, et comparaison avec λ = 0, conservé sauf si le maximum
+augmente la vraisemblance de plus de 10⁻¹² en valeur relative. Si les valeurs sont exactement additives en sujets et conditions, la
 variance résiduelle est nulle et la vraisemblance restreinte n'a pas de maximum : le modèle est
 refusé (« no residual variance »). Le test des conditions est un test de Wald :
 

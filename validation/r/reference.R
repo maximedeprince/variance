@@ -3024,10 +3024,29 @@ ref_nested <- function(case) {
                              check.nobs.vs.nlev = "ignore", check.nobs.vs.nRE = "ignore",
                              calc.derivs = FALSE)
     fit <- suppressMessages(lme4::lmer(ys ~ grp + (1 | unit), REML = TRUE, control = ctl))
-    vc <- as.data.frame(lme4::VarCorr(fit)); s2u <- vc$vcov[vc$grp == "unit"]; s2 <- stats::sigma(fit)^2
-    dev <- lme4::lmer(ys ~ grp + (1 | unit), REML = TRUE, devFunOnly = TRUE,
-                      control = lme4::lmerControl(check.nobs.vs.nlev = "ignore", check.nobs.vs.nRE = "ignore"))
+    lf <- lme4::lFormula(ys ~ grp + (1 | unit), REML = TRUE,
+                         control = lme4::lmerControl(check.nobs.vs.nlev = "ignore", check.nobs.vs.nRE = "ignore"))
+    dev <- do.call(lme4::mkLmerDevfun, lf)
     th <- unname(lme4::getME(fit, "theta"))
+    # bobyqa compares deviances, which locates the optimum to about 1e-6 of theta only (1e-5 of
+    # the variances). It is refined where the slope of lme4's own deviance is zero, by central
+    # differences of order 4, and the model is rebuilt there by lme4.
+    if (th > 1e-8) {
+      slope <- function(u) { h <- 1e-3
+        8 * (dev(exp(u + h)) - dev(exp(u - h))) - (dev(exp(u + 2 * h)) - dev(exp(u - 2 * h))) }
+      for (w in c(1e-4, 1e-3, 1e-2)) {
+        a <- slope(log(th) - w); b <- slope(log(th) + w)
+        if (is.finite(a) && is.finite(b) && a < 0 && b > 0) {
+          th <- exp(stats::uniroot(slope, log(th) + c(-w, w), tol = 1e-14)$root)
+          # A function of its own: the model keeps the state of the last evaluation.
+          at_th <- do.call(lme4::mkLmerDevfun, lf); d_th <- at_th(th)
+          fit <- lme4::mkMerMod(environment(at_th), list(par = th, fval = d_th, conv = 0, message = NULL),
+                                lf$reTrms, fr = lf$fr)
+          break
+        }
+      }
+    }
+    vc <- as.data.frame(lme4::VarCorr(fit)); s2u <- vc$vcov[vc$grp == "unit"]; s2 <- stats::sigma(fit)^2
     # REML maximum on the boundary (Variance examines lambda = 0): lme4 can stop at an
     # interior point whose deviance is no lower than at theta = 0 (a variance between units of
     # 32 with a likelihood ratio of 0). The fit at the boundary is ordinary least squares.

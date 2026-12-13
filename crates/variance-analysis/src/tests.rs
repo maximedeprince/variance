@@ -579,6 +579,39 @@ fn nested_variance_components_and_pca_extras() {
 }
 
 #[test]
+fn nested_unit_means_keep_the_digits_of_values_near_1e9() {
+    // Case nested_t-400-223 of the campaign against R: means of units rounded near 1e9 moved
+    // the fifth digit of their difference. Reference: exact rational arithmetic.
+    let groups: [&[&[f64]]; 2] = [
+        &[
+            &[999_999_998.6, 999_999_999.0, 999_999_999.5, 999_999_998.0],
+            &[1_000_000_001.0, 999_999_999.6, 1_000_000_000.0],
+            &[999_999_999.6, 999_999_998.6, 999_999_998.8, 1_000_000_001.0, 1_000_000_001.0],
+            &[1_000_000_001.0, 1_000_000_001.0, 999_999_999.6],
+            &[999_999_999.2],
+            &[1_000_000_000.0, 999_999_999.8],
+        ],
+        &[
+            &[1_000_000_000.0, 999_999_999.6],
+            &[999_999_999.2, 999_999_998.3, 1_000_000_001.0, 1_000_000_000.0, 1_000_000_001.0],
+            &[999_999_999.6, 999_999_999.4],
+        ],
+    ];
+    let mut t = DataTable::new(TableKind::Nested, YFormat::Replicates, 6, 2, 5);
+    for (d, units) in groups.iter().enumerate() {
+        for (s, values) in units.iter().enumerate() {
+            set(&mut t, d, s, values);
+        }
+    }
+    let params = ParamSet::new().with("zero_variance", ParamValue::Text("nobound".into()));
+    let book = run_id("nested_t", &t, params);
+    let value = |label: &str| book.tabs[0].find(label).unwrap().cells[0].as_f64().unwrap();
+    let (diff, tv) = (value("Difference between means (B - A)"), value("t"));
+    assert!((diff / -0.001_388_892_531_394_958_5 - 1.0).abs() < 1e-11, "{diff}");
+    assert!((tv / -0.003_520_091_868_053_461_5 - 1.0).abs() < 1e-11, "{tv}");
+}
+
+#[test]
 fn cox_proportional_hazards_test() {
     let mv = mv_table();
     let params = ParamSet::new()

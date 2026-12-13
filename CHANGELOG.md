@@ -49,6 +49,8 @@ All notable changes to Variance are listed here. The format follows
 - Nonlinear regression: a profile-likelihood confidence bound could lie too close to the
   estimate, or be finite instead of infinite, when the data barely determine the parameter
   (a decay measured on a few scattered points, for example).
+- Nested t test and nested ANOVA, and the mixed models of one-way and three-way ANOVA: *t* and
+  the difference between nearly equal groups could be off in their fifth significant digit.
 - Cohen’s kappa now reports zero standard error when the marginal totals fix agreement
   exactly, including sparse rating tables. The z test is omitted when its denominator is zero.
 - Reopening a 0.3.0 project preserves text-valued analysis parameters, including identifiers

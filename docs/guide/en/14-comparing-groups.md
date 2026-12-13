@@ -1149,7 +1149,9 @@ The fixed effects are coded with an intercept and k − 1 indicators (the first 
 reference). With λ = σ²_s/σ², σ² is profiled out and the restricted likelihood (REML) is
 maximized over λ ≥ 0: grid over ln λ from −12 to 8 in steps of 0.5, continued beyond 8 while
 the likelihood still rises (very small residual variance), refinement by golden-section search,
-and comparison with λ = 0. When the values are exactly additive in subjects and conditions, the
+then search of the point where the slope of the likelihood is zero (Brent's method), which
+locates the maximum to the precision of the calculations, and comparison with λ = 0, kept unless
+the maximum raises the likelihood by more than 10⁻¹² in relative value. When the values are exactly additive in subjects and conditions, the
 residual variance is zero and the restricted likelihood has no maximum: the model is refused
 ("no residual variance"). The conditions are tested with a Wald test:
 

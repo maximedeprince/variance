@@ -76,7 +76,9 @@ struct Nested<'a> {
     input: &'a AnalysisInput<'a>,
     conf: f64,
     alpha: f64,
-    /// The mean of each experimental unit, group by group.
+    /// The mean of each experimental unit, group by group, minus the first value of the table:
+    /// only their differences are used, and they keep the digits that means rounded near 1e9
+    /// would lose.
     unit_means: Vec<Vec<f64>>,
     /// Titles and indices of the groups with data.
     names: Vec<String>,
@@ -106,11 +108,14 @@ impl<'a> Nested<'a> {
         let mut datasets = Vec::new();
         let mut within_ss = 0.0;
         let mut within_df = 0.0;
+        let mut first = None;
         for &d in &input.datasets {
             let mut means = Vec::new();
             for sc in &t.datasets[d].subcolumns {
                 let v: Vec<f64> = sc.iter().filter_map(variance_core::Cell::num).collect();
                 if !v.is_empty() {
+                    let origin = *first.get_or_insert(v[0]);
+                    let v: Vec<f64> = v.iter().map(|x| x - origin).collect();
                     let m = mean(&v);
                     within_ss += v.iter().map(|x| (x - m).powi(2)).sum::<f64>();
                     within_df += v.len() as f64 - 1.0;
