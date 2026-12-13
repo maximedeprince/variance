@@ -138,7 +138,9 @@ a, b, c, d = (int(v) for v in counts.ravel())
 n, row1, col1 = a + b + c + d, a + b, a + c
 k = np.arange(max(0, col1 - (c + d)), min(row1, col1) + 1)
 probs = stats.hypergeom.pmf(k, n, col1, row1)
-if ALTERNATIVE == 'greater':
+if k.size == 1:
+    p = 1.0  # Fixed margins allow only the observed table (also when n = 0).
+elif ALTERNATIVE == 'greater':
     p = probs[k >= a].sum()
 elif ALTERNATIVE == 'less':
     p = probs[k <= a].sum()
@@ -152,7 +154,8 @@ print(stats.fisher_exact([[a, b], [c, d]], alternative=ALTERNATIVE))",
 }
 
 /// Emits Fisher's exact test for a general R×C table (exact Freeman-Halton enumeration when
-/// Variance computed the exact P value, or `SciPy`'s `MonteCarloMethod` when Variance fell back
+/// Variance computed the exact P value, or draws from `SciPy`'s `random_table` distribution
+/// when Variance fell back
 /// to fixed-seed Monte Carlo simulation).
 fn fisher_rc(s: &mut PyScript, main: &[ResultRow]) {
     let is_mc = find(main, "Simulated tables").is_some();
@@ -161,20 +164,26 @@ fn fisher_rc(s: &mut PyScript, main: &[ResultRow]) {
         s.note(
             "Table trop grande pour une énumération exacte : Variance estime la P bilatérale par \
              simulation de Monte-Carlo (algorithme de Patefield, 20 000 tables, graine fixe). \
-             scipy.stats.fisher_exact() avec MonteCarloMethod utilise son propre tirage (50 000 \
+             scipy.stats.random_table utilise son propre tirage (50 000 \
              tables), les deux valeurs concordent à l'erreur d'échantillonnage près.",
             "Table too large for exact enumeration: Variance estimates the two-sided P value by \
              Monte Carlo simulation (Patefield's algorithm, 20,000 tables, fixed seed). \
-             scipy.stats.fisher_exact() with MonteCarloMethod uses its own random draws (50,000 \
+             scipy.stats.random_table uses its own random draws (50,000 \
              tables), so the two values agree within Monte Carlo sampling error.",
         );
         s.code(
             r"used = counts[counts.sum(axis=1) > 0][:, counts.sum(axis=0) > 0].astype(int)
 batch = max(1, min(1024, 1_000_000 // used.size))
-method = stats.MonteCarloMethod(n_resamples=50000, batch=batch, rng=20260400)
-test = stats.fisher_exact(used, method=method)
-print(test)
-results['p'] = float(test.pvalue)",
+rng = np.random.default_rng(20260400)
+distribution = stats.random_table(used.sum(axis=1), used.sum(axis=0))
+limit = distribution.logpmf(used) + math.log1p(1e-7)
+extreme = 0
+draws = 50000
+for start in range(0, draws, batch):
+    tables = distribution.rvs(size=min(batch, draws - start), random_state=rng)
+    extreme += np.count_nonzero(distribution.logpmf(tables) <= limit)
+results['p'] = (extreme + 1) / (draws + 1)
+print(results['p'])",
         );
         s.check_tol("P value", "results['p']", num(find(main, "P value"), 0), 0.0, 0.03);
     } else {

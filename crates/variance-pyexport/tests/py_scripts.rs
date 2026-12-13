@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use variance_core::Project;
 use variance_pyexport::{Export, Lang, Options, Request, export};
-use variance_validate::case::Case;
+use variance_validate::case::{Case, TableSpec};
 use variance_validate::{generator, rbridge, runner, tables};
 
 /// Data shapes left out: constant data have no variance, Variance refuses most of them.
@@ -412,10 +412,29 @@ fn exported_scripts_reproduce_variance_results_in_python() {
     std::fs::create_dir_all(&root).expect("cannot create the test folder");
 
     let suite = only.as_ref().map_or_else(|| variance_pyexport::COVERED.join(","), |o| o.join(","));
-    let cases: Vec<Case> = generator::generate(&suite, seed, count)
+    let mut cases: Vec<Case> = generator::generate(&suite, seed, count)
         .into_iter()
         .filter(|c| !SKIPPED_SHAPES.contains(&c.shape.as_str()))
         .collect();
+    if suite.split(',').any(|analysis| analysis == "contingency") {
+        // The fixed margins permit exactly one table. SciPy's hypergeom.pmf yields
+        // NaN for an empty population, so the script must handle that case explicitly.
+        cases.push(Case {
+            id: "contingency-fisher-empty".into(),
+            analysis: "contingency".into(),
+            variant: "2x2 fisher".into(),
+            shape: "empty".into(),
+            seed: 0,
+            source: "regression".into(),
+            table: TableSpec::Contingency {
+                counts: vec![vec![0.0; 2]; 2],
+                rows: Vec::new(),
+                titles: Vec::new(),
+            },
+            params: [("test".into(), "fisher".into()), ("tail".into(), "two".into())].into(),
+            certified: BTreeMap::new(),
+        });
+    }
     assert!(!cases.is_empty(), "no case generated");
     let mut failures: Vec<String> = Vec::new();
     let mut prepared: Vec<(Case, usize, PathBuf)> = Vec::new();
@@ -425,6 +444,9 @@ fn exported_scripts_reproduce_variance_results_in_python() {
         entry.generated += 1;
         match prepare(case, i, &root) {
             Ok(PrepareOutcome::Exported(dir)) => prepared.push((case.clone(), i, dir)),
+            Ok(_) if case.source == "regression" => {
+                failures.push(format!("{}: regression case was not exported", case.id));
+            }
             Ok(PrepareOutcome::VarianceRefused) => entry.variance_refused += 1,
             Ok(PrepareOutcome::OptionNotCovered(reason)) => {
                 entry.option_not_covered += 1;
