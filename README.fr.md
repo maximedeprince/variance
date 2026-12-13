@@ -601,13 +601,13 @@ besoin du redistribuable Visual C++.
 validez et envoyez, puis envoyez l'étiquette du même numéro :
 
 ```bash
-git tag v0.3.0
-git push origin v0.3.0
+git tag v0.4.0
+git push origin v0.4.0
 ```
 
 **Release builds** vérifie que l'étiquette correspond à la version, relance la CI multi-OS, compile
 pour Windows, macOS et Linux, contrôle les sommes SHA-256, puis crée la version GitHub avec tous
-les paquets et `SHA256SUMS.txt` (un numéro à suffixe, `0.3.0-rc.1`, est publié en préversion).
+les paquets et `SHA256SUMS.txt` (un numéro à suffixe, `0.4.0-rc.1`, est publié en préversion).
 **Run workflow** sur l'étiquette (« Use workflow from » › **Tags**) republie les fichiers
 d'une version existante.
 

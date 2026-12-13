@@ -3741,7 +3741,7 @@ dependencies = [
 
 [[package]]
 name = "variance"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "arboard",
  "cpal",
@@ -3762,7 +3762,7 @@ dependencies = [
 
 [[package]]
 name = "variance-analysis"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde",
  "thiserror 2.0.21",
@@ -3773,14 +3773,14 @@ dependencies = [
 
 [[package]]
 name = "variance-cli"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "variance-engine",
 ]
 
 [[package]]
 name = "variance-core"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3789,7 +3789,7 @@ dependencies = [
 
 [[package]]
 name = "variance-engine"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "js-sys",
  "log",
@@ -3813,7 +3813,7 @@ dependencies = [
 
 [[package]]
 name = "variance-expr"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde",
  "thiserror 2.0.21",
@@ -3822,7 +3822,7 @@ dependencies = [
 
 [[package]]
 name = "variance-io"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "calamine",
  "csv",
@@ -3837,7 +3837,7 @@ dependencies = [
 
 [[package]]
 name = "variance-pyexport"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "thiserror 2.0.21",
  "variance-analysis",
@@ -3848,7 +3848,7 @@ dependencies = [
 
 [[package]]
 name = "variance-render"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "epaint_default_fonts",
  "image",
@@ -3863,7 +3863,7 @@ dependencies = [
 
 [[package]]
 name = "variance-rexport"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde_json",
  "thiserror 2.0.21",
@@ -3875,7 +3875,7 @@ dependencies = [
 
 [[package]]
 name = "variance-script"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "thiserror 2.0.21",
  "web-time",
@@ -3883,7 +3883,7 @@ dependencies = [
 
 [[package]]
 name = "variance-stats"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde",
  "thiserror 2.0.21",
@@ -3892,7 +3892,7 @@ dependencies = [
 
 [[package]]
 name = "variance-validate"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde",
  "serde_json",
