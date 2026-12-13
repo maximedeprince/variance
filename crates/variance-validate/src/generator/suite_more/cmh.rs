@@ -2,7 +2,7 @@
 //! subject-level tables across homogeneous, heterogeneous, Simpson's paradox, null, sparse,
 //! zero-margin, missing, and degenerate refusal shapes.
 
-use super::super::{Built, Draw, Factor, f_bool, f_num, f_str, params, present};
+use super::super::{Built, Draw, Factor, f_bool, f_num, f_str, params};
 use crate::case::{MvVar, TableSpec};
 use crate::rng::Rng;
 
@@ -90,7 +90,9 @@ pub(super) fn cmh_build(rng: &mut Rng, d: &Draw) -> Built {
     let shape = d.shape.as_str();
     let layout = d.s("layout");
     let strata = make_strata(rng, shape);
-    let s_levels: Vec<String> = (0..strata.len()).map(|i| format!("S{}", i + 1)).collect();
+    let s_levels: Vec<String> = (1..=strata.len())
+        .map(|site| if shape == "small" { format!(" {site:02}") } else { format!("S{site}") })
+        .collect();
     let e_levels = vec!["Exposed".to_string(), "Unexposed".to_string()];
     let o_levels = vec!["Event".to_string(), "NoEvent".to_string()];
 
@@ -154,9 +156,6 @@ pub(super) fn cmh_build(rng: &mut Rng, d: &Draw) -> Built {
             labels: Vec::new(),
             levels: Vec::new(),
         });
-    } else {
-        // Make sure unused `present` import isn't flagged.
-        let _ = present;
     }
 
     let cc = d.b("continuity");

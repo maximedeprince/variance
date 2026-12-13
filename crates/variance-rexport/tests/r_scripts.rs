@@ -104,6 +104,11 @@ fn prepare(case: &Case, i: usize, root: &Path) -> Result<Option<Prepared>, Strin
 }
 
 const DRIVER: &str = r#"
+# Windows R may start in the C locale when launched by a shell exporting C.UTF-8.
+# source() must retain the accented labels and mathematical symbols in both languages.
+if (.Platform$OS.type == "windows" && !l10n_info()[["UTF-8"]]) {
+  Sys.setlocale("LC_CTYPE", ".UTF-8")
+}
 dirs <- readLines(commandArgs(trailingOnly = TRUE)[1], encoding = "UTF-8")
 for (d in dirs) {
   env <- new.env()

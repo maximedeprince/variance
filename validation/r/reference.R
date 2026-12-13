@@ -23,6 +23,11 @@ PACKAGES <- c("jsonlite", "car", "lme4", "mvtnorm", "e1071", "DescTools", "survi
               "minpack.lm", "irr", "mcr", "emmeans", "pROC", "psych")
 
 load_packages <- function() {
+  # Windows R falls back to ASCII when a shell supplies the Unix locale name C.UTF-8.
+  # Use the system language with the UTF-8 code page when reading/writing JSONL.
+  if (.Platform$OS.type == "windows" && !l10n_info()[["UTF-8"]]) {
+    Sys.setlocale("LC_CTYPE", ".UTF-8")
+  }
   for (p in PACKAGES) suppressPackageStartupMessages(requireNamespace(p, quietly = TRUE))
   invisible(TRUE)
 }

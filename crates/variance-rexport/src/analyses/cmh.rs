@@ -4,7 +4,7 @@
 
 use super::{CH_CONTINGENCY, Ctx};
 use crate::book::{cell, find, interval};
-use crate::data::{Csv, Field, read_block, unique_names};
+use crate::data::{Csv, Field, read_block_as, unique_names};
 use crate::rcode::{rnum, rstr, rstr_vec};
 use crate::{Export, RExportError};
 use variance_analysis::input::{dataset_param, ordered_levels};
@@ -103,7 +103,8 @@ results <- list(
   bd_p = bd_p,
   n_total = sum(arr),
   n_strata = K,
-  n_inf = length(inf_idx)
+  n_inf = length(inf_idx),
+  n_excluded = sum(!keep)
 )
 for (k in seq_len(K)) {
   w <- woolf(arr[, , k])
@@ -233,6 +234,14 @@ fn add_checks(ctx: &Ctx<'_>, s: &mut crate::script::Script, strata_levels: &[Str
         s.check("Breslow-Day P value", "results$bd_p", cell(find(bd_sec, "P value"), 0));
     }
     let st_rows = ctx.book.rows("Strata");
+    for (label, key) in [
+        ("Total observations", "n_total"),
+        ("Strata", "n_strata"),
+        ("Informative strata", "n_inf"),
+        ("Incomplete rows excluded", "n_excluded"),
+    ] {
+        s.check(label, format!("results${key}"), cell(find(main, label), 0));
+    }
     for nm in strata_levels {
         if let Some(r) = find(st_rows, nm) {
             s.check(
@@ -240,6 +249,14 @@ fn add_checks(ctx: &Ctx<'_>, s: &mut crate::script::Script, strata_levels: &[Str
                 format!("results[[{}]]", rstr(&format!("or.{nm}"))),
                 cell(Some(r), 5),
             );
+            let (lo, hi) = interval(Some(r), 6);
+            for (bound, value) in [("lo", lo), ("hi", hi)] {
+                s.check(
+                    format!("OR CI {bound} ({nm})"),
+                    format!("results[[{}]]", rstr(&format!("or_{bound}.{nm}"))),
+                    value,
+                );
+            }
         }
     }
 }
@@ -252,7 +269,7 @@ pub fn export(ctx: &Ctx<'_>) -> Result<Export, RExportError> {
     let use_tarone = ctx.params.bool("tarone", true);
 
     let mut s = ctx.script();
-    read_block(
+    read_block_as(
         &mut s,
         &ctx.opts.data_file,
         ctx.opts.decimal_comma,
@@ -267,6 +284,11 @@ pub fn export(ctx: &Ctx<'_>) -> Result<Export, RExportError> {
                 "Une ligne par sujet : strate, exposition et résultat.",
                 "One row per subject: stratum, exposure, and outcome.",
             )
+        },
+        if prep.counts_mode {
+            ", colClasses = c('character', 'character', 'character', 'numeric')"
+        } else {
+            ", colClasses = 'character'"
         },
     );
     s.section(

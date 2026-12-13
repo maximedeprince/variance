@@ -111,7 +111,7 @@ if k >= 3:
 /// Unpaired DeLong comparison in Python (`NumPy` / `SciPy`), matching pROC's Student t df.
 const UNPAIRED_PY: &str = r"y_raw = col_nums(OUTCOME_COL)
 x_raw = col_nums(MARKER_COL)
-g_raw = np.array([v.strip() for v in raw_cols[GROUP_COL]])
+g_raw = np.array(raw_cols[GROUP_COL])
 complete = np.isfinite(y_raw) & np.isfinite(x_raw) & (g_raw != '')
 y_c, x_c, g_c = y_raw[complete], x_raw[complete], g_raw[complete]
 z_crit = float(stats.norm.ppf(0.5 + CONF / 2.0))

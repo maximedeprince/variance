@@ -3,7 +3,7 @@
 
 use super::{CH_DIAGNOSTIC, Ctx};
 use crate::book::{cell, find, interval};
-use crate::data::{Csv, Field, read_block, unique_names};
+use crate::data::{Csv, Field, read_block_as, unique_names};
 use crate::rcode::{rnum, rstr, rstr_vec};
 use crate::script::Script;
 use crate::{Export, RExportError};
@@ -135,9 +135,9 @@ if (k >= 3L) {
 
 /// Unpaired DeLong computation in base R (Student t with Welch-Satterthwaite df, matching pROC).
 const UNPAIRED_R: &str = r#"complete <- !is.na(data[[outcome_col]]) & is.finite(data[[marker_col]]) &
-  !is.na(data[[group_col]]) & nzchar(trimws(as.character(data[[group_col]])))
+  !is.na(data[[group_col]])
 df <- data[complete, , drop = FALSE]
-grp_vals <- trimws(as.character(df[[group_col]]))
+grp_vals <- df[[group_col]]
 k <- length(group_names)
 pls <- vector("list", k); vars <- numeric(k); ns <- numeric(k)
 z_crit <- qnorm(0.5 + conf / 2)
@@ -230,7 +230,7 @@ pub fn export(ctx: &Ctx<'_>) -> Result<Export, RExportError> {
     };
 
     let mut s = ctx.script();
-    read_block(
+    read_block_as(
         &mut s,
         &ctx.opts.data_file,
         ctx.opts.decimal_comma,
@@ -239,6 +239,7 @@ pub fn export(ctx: &Ctx<'_>) -> Result<Export, RExportError> {
             "Une ligne par sujet : diagnostic (0 = témoin, 1 = malade) et valeurs des marqueurs.",
             "One row per subject: diagnosis (0 = control, 1 = patient) and marker values.",
         ),
+        if paired { "" } else { ", colClasses = c('numeric', 'numeric', 'character')" },
     );
     s.section("Comparaison de courbes ROC (DeLong)", "ROC curve comparison (DeLong)");
     s.note(

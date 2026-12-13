@@ -194,7 +194,10 @@ fn build_unpaired(
     let mut diag = Vec::new();
     let mut scores = Vec::new();
     let mut groups = Vec::new();
-    let levels: Vec<String> = (0..k).map(|g| format!("G{}", g + 1)).collect();
+    // Imported site identifiers retain significant leading zeros and whitespace.
+    let levels: Vec<String> = (1..=k)
+        .map(|site| if shape == "small" { format!(" {site:02}") } else { format!("G{site}") })
+        .collect();
     for (g, gname) in levels.iter().enumerate() {
         let (nc, np) = match shape {
             "one_case" if g == 0 => (rng.range(4, 10), 1),

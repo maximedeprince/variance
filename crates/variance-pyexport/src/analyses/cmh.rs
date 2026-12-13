@@ -21,10 +21,12 @@ s_map = {v: i for i, v in enumerate(STRATA_LEVELS)}
 e_map = {v: i for i, v in enumerate(EXPOSURE_LEVELS)}
 o_map = {v: i for i, v in enumerate(OUTCOME_LEVELS)}
 tables = np.zeros((K, 2, 2), dtype=float)
+n_excluded = 0
 for sv, ev, ov, w in zip(s_raw, e_raw, o_raw, w_raw):
-    sv, ev, ov = sv.strip(), ev.strip(), ov.strip()
     if sv in s_map and ev in e_map and ov in o_map and math.isfinite(float(w)):
         tables[s_map[sv], e_map[ev], o_map[ov]] += float(w)
+    else:
+        n_excluded += 1
 
 z_crit = float(stats.norm.ppf(0.5 + CONF / 2.0))
 def woolf(m):
@@ -115,6 +117,10 @@ results['crude_or_ci_hi'] = cr_hi
 results['bd_chi2'] = bd_chi2
 results['bd_df'] = bd_df
 results['bd_p'] = bd_p
+results['n_total'] = float(tables.sum())
+results['n_strata'] = K
+results['n_inf'] = len(inf_indices)
+results['n_excluded'] = n_excluded
 for k, nm in enumerate(STRATA_LEVELS):
     sor, slo, shi, _ = woolf(tables[k])
     results[f'or.{nm}'] = sor
@@ -271,6 +277,14 @@ pub(crate) fn export(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
         s.check("Breslow-Day P value", "results['bd_p']", num(find(bd_sec, "P value"), 0));
     }
     let st_rows = ctx.book().rows("Strata");
+    for (label, key) in [
+        ("Total observations", "n_total"),
+        ("Strata", "n_strata"),
+        ("Informative strata", "n_inf"),
+        ("Incomplete rows excluded", "n_excluded"),
+    ] {
+        s.check(label, format!("results['{key}']"), num(find(main, label), 0));
+    }
     for nm in &strata_levels {
         if let Some(r) = find(st_rows, nm) {
             s.check(
@@ -278,6 +292,14 @@ pub(crate) fn export(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
                 format!("results[{}]", pystr(&format!("or.{nm}"))),
                 num(Some(r), 5),
             );
+            let (lo, hi) = interval(Some(r), 6);
+            for (bound, value) in [("lo", lo), ("hi", hi)] {
+                s.check(
+                    format!("OR CI {bound} ({nm})"),
+                    format!("results[{}]", pystr(&format!("or_{bound}.{nm}"))),
+                    value,
+                );
+            }
         }
     }
 

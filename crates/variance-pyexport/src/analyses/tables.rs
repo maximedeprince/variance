@@ -170,7 +170,9 @@ fn fisher_rc(s: &mut PyScript, main: &[ResultRow]) {
         );
         s.code(
             r"used = counts[counts.sum(axis=1) > 0][:, counts.sum(axis=0) > 0].astype(int)
-test = stats.fisher_exact(used, method=stats.MonteCarloMethod(n_resamples=50000, rng=20260400))
+batch = max(1, min(1024, 1_000_000 // used.size))
+method = stats.MonteCarloMethod(n_resamples=50000, batch=batch, rng=20260400)
+test = stats.fisher_exact(used, method=method)
 print(test)
 results['p'] = float(test.pvalue)",
         );
@@ -194,11 +196,12 @@ else:
     row_tot = np.sort(used.sum(axis=1)).tolist()
     col_tot = np.sort(used.sum(axis=0)).tolist()
     n_tot = int(sum(row_tot))
-    lf = [0.0] * (n_tot + 1)
-    for k in range(1, n_tot + 1):
-        lf[k] = lf[k - 1] + math.log(k)
-    log_const = sum(lf[v] for v in row_tot) + sum(lf[v] for v in col_tot) - lf[n_tot]
-    threshold = log_const - sum(lf[int(v)] for v in used.ravel()) + math.log(1.0 + 1e-7)
+    from functools import lru_cache
+    @lru_cache(maxsize=100_000)
+    def log_factorial(value):
+        return math.lgamma(value + 1)
+    log_const = sum(log_factorial(v) for v in row_tot) + sum(log_factorial(v) for v in col_tot) - log_factorial(n_tot)
+    threshold = log_const - sum(log_factorial(int(v)) for v in used.ravel()) + math.log(1.0 + 1e-7)
     r, c = len(row_tot), len(col_tot)
     row_suf = [0] * (r + 1)
     row_lf_suf = [0.0] * (r + 1)
@@ -207,13 +210,13 @@ else:
     for idx in range(r - 1, -1, -1):
         rv = row_tot[idx]
         row_suf[idx] = row_suf[idx + 1] + rv
-        row_lf_suf[idx] = row_lf_suf[idx + 1] + lf[rv]
+        row_lf_suf[idx] = row_lf_suf[idx + 1] + log_factorial(rv)
         row_xlnx_suf[idx] = row_xlnx_suf[idx + 1] + xlnx(rv)
     rem_c = list(col_tot)
     p_sum = [0.0]
     def visit(i, j, rem_r, lf_acc):
         if i == r - 1:
-            lp = log_const - (lf_acc + sum(lf[v] for v in rem_c))
+            lp = log_const - (lf_acc + sum(log_factorial(v) for v in rem_c))
             if lp <= threshold:
                 p_sum[0] += math.exp(lp)
             return
@@ -221,13 +224,13 @@ else:
             rem_tot = row_suf[i]
             lf_lb = row_xlnx_suf[i] + sum(xlnx(v) for v in rem_c) - xlnx(rem_tot) - rem_tot
             if log_const - (lf_acc + lf_lb) <= threshold:
-                block_lp = log_const - lf_acc - row_lf_suf[i] - sum(lf[v] for v in rem_c) + lf[rem_tot]
+                block_lp = log_const - lf_acc - row_lf_suf[i] - sum(log_factorial(v) for v in rem_c) + log_factorial(rem_tot)
                 p_sum[0] += math.exp(block_lp)
                 return
         if j == c - 1:
             if rem_r <= rem_c[j]:
                 rem_c[j] -= rem_r
-                visit(i + 1, 0, row_tot[i + 1], lf_acc + lf[rem_r])
+                visit(i + 1, 0, row_tot[i + 1], lf_acc + log_factorial(rem_r))
                 rem_c[j] += rem_r
             return
         other_cols = sum(rem_c[j + 1:])
@@ -235,7 +238,7 @@ else:
         hi = min(rem_r, rem_c[j])
         for x in range(lo, hi + 1):
             rem_c[j] -= x
-            visit(i, j + 1, rem_r - x, lf_acc + lf[x])
+            visit(i, j + 1, rem_r - x, lf_acc + log_factorial(x))
             rem_c[j] += x
     visit(0, 0, row_tot[0], 0.0)
     results['p'] = min(1.0, p_sum[0])
