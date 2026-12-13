@@ -147,6 +147,7 @@ pub const COVERED: &[&str] = &[
     "ccc",
     "bland_altman",
     "roc",
+    "roc_compare",
     "survival",
     "hclust",
     "kmeans",

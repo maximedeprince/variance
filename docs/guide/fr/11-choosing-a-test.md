@@ -51,6 +51,7 @@ comparaisons multiples…) sont expliquées au chapitre « Principes de statisti
 | Accord entre évaluateurs (catégories) | Contingency ; Multivariable | **Comparer des groupes › Kappa de Cohen (deux évaluateurs)** ; **Kappa de Fleiss (plusieurs évaluateurs)** |
 | Fiabilité de notes quantitatives | One factor | **Comparer des groupes › Corrélation intraclasse (ICC)** |
 | Performance d'un test diagnostique | One factor ; Contingency | **Comparer des groupes › Courbe ROC** ; Contingency Table Tests avec « Diagnostic measures (sensitivity, specificity, predictive values) » |
+| Comparer deux tests diagnostiques ou plus (courbes ROC) | Multivariable | **Comparer des groupes › Comparer des courbes ROC (DeLong)** (plusieurs marqueurs chez les mêmes sujets, ou un marqueur dans des groupes indépendants) |
 | Réduire le nombre de variables | Multivariable | **Décrire et explorer › Analyse en composantes principales (ACP)** |
 | Regrouper des individus | Multivariable | **Classification › Classification hiérarchique**, **K-means Clustering** |
 | Analyser une liste de P | One factor | **Décrire et explorer › Valeurs P multiples (FDR)** |

@@ -28,6 +28,7 @@ mod nonlin;
 mod processing;
 mod processing_reshape;
 mod regression;
+mod roc_compare;
 mod simulate;
 mod survival;
 mod tables;
@@ -133,6 +134,7 @@ pub(crate) fn dispatch(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
         "spline" => curves::export_spline(ctx),
         "plot_function" => curves::export_plot_function(ctx),
         "roc" => diagnostic::export_roc(ctx),
+        "roc_compare" => roc_compare::export_roc_compare(ctx),
         "bland_altman" => diagnostic::export_bland_altman(ctx),
         "pca" => explore::export_pca(ctx),
         "hclust" => cluster::export_hclust(ctx),
@@ -412,6 +414,8 @@ pub(crate) fn p_adjust_function(s: &mut PyScript) {
     i = np.arange(1, m + 1)
     if method == 'bonferroni':
         adj = np.minimum(1.0, ps * m)
+    elif method == 'holm':
+        adj = np.minimum(1.0, np.maximum.accumulate((m - i + 1) * ps))
     elif method == 'sidak':
         adj = 1.0 - (1.0 - ps) ** m
     elif method == 'holm_sidak':

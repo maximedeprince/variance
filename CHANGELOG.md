@@ -42,6 +42,12 @@ All notable changes to Variance are listed here. The format follows
   confidence interval and the usual two-tailed test beside it, with **Copy Methods**,
   **Narrative results**, **Check in R…**, **Check in Python…** and a built-in bioequivalence
   sample.
+- **Compare ROC Curves (DeLong)** (`roc_compare`): compare two or more correlated ROC curves on the
+  same subjects (with complete-case reporting) or one marker across independent groups (Student *t*
+  test with Welch–Satterthwaite degrees of freedom matching `pROC`), with DeLong standard errors and
+  confidence intervals, pairwise differences with multiplicity correction, omnibus chi-square test for
+  three or more curves, overlaid ROC graph, **Copy Methods**, **Narrative results**, **Check in
+  R…**, **Check in Python…**, 400 frozen R golden cases and a built-in cardiac-biomarkers sample.
 - **Negative binomial regression** for overdispersed counts, a new type of **Multiple Linear
   Regression**: rate ratios, dispersion θ with its standard error, likelihood ratio test of
   overdispersion against Poisson, comparison of nested models, **Copy Methods**, **Check in R…**

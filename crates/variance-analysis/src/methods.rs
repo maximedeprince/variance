@@ -180,6 +180,7 @@ impl<'a> Writer<'a> {
             "ccc" => vec![Self::ccc()],
             "bland_altman" => vec![self.bland_altman()],
             "roc" => vec![self.roc()],
+            "roc_compare" => self.roc_compare(),
             "survival" => self.survival(),
             "descriptive" => self.descriptive(),
             "normality" => self.normality(),

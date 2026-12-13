@@ -20,7 +20,7 @@ local({
 })
 
 PACKAGES <- c("jsonlite", "car", "lme4", "mvtnorm", "e1071", "DescTools", "survival", "MASS", "nortest",
-              "minpack.lm", "irr", "mcr", "emmeans")
+              "minpack.lm", "irr", "mcr", "emmeans", "pROC")
 
 load_packages <- function() {
   for (p in PACKAGES) suppressPackageStartupMessages(requireNamespace(p, quietly = TRUE))
@@ -4789,11 +4789,206 @@ ref_monte_carlo <- function(case) {
   v
 }
 
+ref_roc_compare <- function(case) {
+  p <- case$params
+  paired <- (p$design %||% "paired") != "unpaired"
+  dir_opt <- p$direction %||% "higher"
+  corr <- p$correction %||% "holm"
+  conf <- conf_of(p)
+  vars <- case$table$vars
+  outcome_idx <- as.integer(p$outcome %||% 0L) + 1L
+  y_raw <- col_values(vars[[outcome_idx]]$values)
+
+  make_roc <- function(yv, xv) {
+    # Always pass direction = "<" (negating xv when lower values indicate patients),
+    # because pROC::roc.test() refuses DeLong and silently falls back to bootstrap
+    # when two curves carry opposite direction flags.
+    if (dir_opt == "lower") {
+      pROC::roc(yv, -xv, levels = c(0, 1), direction = "<", quiet = TRUE)
+    } else if (dir_opt == "auto") {
+      r_hi <- pROC::roc(yv, xv, levels = c(0, 1), direction = "<", quiet = TRUE)
+      if (as.numeric(pROC::auc(r_hi)) < 0.5 - 1e-12) {
+        pROC::roc(yv, -xv, levels = c(0, 1), direction = "<", quiet = TRUE)
+      } else {
+        r_hi
+      }
+    } else {
+      pROC::roc(yv, xv, levels = c(0, 1), direction = "<", quiet = TRUE)
+    }
+  }
+
+  adjust_vec <- function(pv, method) {
+    ok <- is.finite(pv)
+    out <- rep(NaN, length(pv))
+    if (!any(ok)) return(out)
+    pv_ok <- pv[ok]; m <- length(pv_ok)
+    if (method == "none") { out[ok] <- pv_ok; return(out) }
+    if (method == "holm_sidak") {
+      ord <- order(pv_ok); ps <- pv_ok[ord]
+      adj <- cummax(1 - (1 - ps)^(m - seq_len(m) + 1))
+      tmp <- numeric(m); tmp[ord] <- pmin(1, adj); out[ok] <- tmp
+      return(out)
+    }
+    rmethod <- switch(method, bonferroni = "bonferroni", fdr_bh = "BH", "holm")
+    out[ok] <- stats::p.adjust(pv_ok, method = rmethod)
+    out
+  }
+
+  rocs <- list()
+  if (paired) {
+    m_idxs <- if (!is.null(p$markers) && length(p$markers) > 0L) {
+      as.integer(unlist(p$markers)) + 1L
+    } else {
+      setdiff(seq_along(vars), outcome_idx)
+    }
+    xs <- lapply(m_idxs, function(idx) col_values(vars[[idx]]$values))
+    ok <- !is.na(y_raw)
+    for (xv in xs) ok <- ok & is.finite(xv)
+    yv <- y_raw[ok]
+    if (sum(yv == 0) == 0L || sum(yv == 1) == 0L) stop("both controls and patients are needed")
+    rocs <- lapply(xs, function(xv) make_roc(yv, xv[ok]))
+  } else {
+    m_idx <- as.integer(p$marker %||% 1L) + 1L
+    g_idx <- as.integer(p$group %||% 2L) + 1L
+    x_raw <- col_values(vars[[m_idx]]$values)
+    g_raw <- vapply(vars[[g_idx]]$labels, function(v) if (is.null(v)) NA_character_ else as.character(v), "")
+    lvls <- unlist(vars[[g_idx]]$levels)
+    ok <- !is.na(y_raw) & is.finite(x_raw) & !is.na(g_raw) & nzchar(g_raw)
+    yv <- y_raw[ok]; xv <- x_raw[ok]; gv <- g_raw[ok]
+    lvls <- lvls[lvls %in% gv]
+    if (length(lvls) < 2L) stop("at least two groups are needed")
+    for (lv in lvls) {
+      sel <- gv == lv
+      if (sum(yv[sel] == 0) == 0L || sum(yv[sel] == 1) == 0L) stop("each group needs both controls and patients")
+      rocs[[length(rocs) + 1L]] <- make_roc(yv[sel], xv[sel])
+    }
+  }
+
+  k <- length(rocs)
+  v <- list()
+  aucs <- numeric(k); vars_roc <- numeric(k)
+  for (i in seq_len(k)) {
+    r <- rocs[[i]]
+    a <- as.numeric(pROC::auc(r))
+    nc <- length(r$controls); np <- length(r$cases)
+    vr <- if (nc >= 2L && np >= 2L) max(0, as.numeric(pROC::var(r))) else NaN
+    se <- sqrt(vr)
+    ci <- if (nc >= 2L && np >= 2L) as.numeric(pROC::ci.auc(r, conf.level = conf, method = "delong")) else c(NaN, a, NaN)
+    aucs[i] <- a; vars_roc[i] <- vr
+    v[[sprintf("auc.%d", i)]] <- a
+    v[[sprintf("se.%d", i)]] <- se
+    v[[sprintf("auc_ci_lo.%d", i)]] <- ci[1]
+    v[[sprintf("auc_ci_hi.%d", i)]] <- ci[3]
+    v[[sprintf("nc.%d", i)]] <- nc
+    v[[sprintf("np.%d", i)]] <- np
+  }
+
+  raw_p <- numeric(0); pidx <- 0L
+  for (i in seq_len(k - 1L)) {
+    for (j in (i + 1L):k) {
+      pidx <- pidx + 1L
+      ri <- rocs[[i]]; rj <- rocs[[j]]
+      diff <- aucs[i] - aucs[j]
+      if (paired) {
+        nc <- length(ri$controls); np <- length(ri$cases)
+        if (nc < 2L || np < 2L) {
+          se <- NaN; stat <- NaN; pv <- NaN; lo <- NaN; hi <- NaN
+        } else {
+          tt <- pROC::roc.test(ri, rj, method = "delong", paired = TRUE, conf.level = conf)
+          cov_ij <- as.numeric(pROC::cov(ri, rj))
+          var_d <- max(0, vars_roc[i] + vars_roc[j] - 2 * cov_ij)
+          # Exact 0 when markers have identical placements (avoid 1e-17 cancellation).
+          if (abs(diff) == 0 && var_d <= 1e-15 * max(vars_roc[i], vars_roc[j], 1e-30)) var_d <- 0
+          se <- sqrt(var_d)
+          stat <- as.numeric(tt$statistic)
+          pv <- as.numeric(tt$p.value)
+          if (se == 0) {
+            if (diff == 0) { stat <- 0; pv <- 1; lo <- 0; hi <- 0 }
+            else { stat <- sign(diff) * Inf; pv <- 0; lo <- diff; hi <- diff }
+          } else {
+            lo <- as.numeric(tt$conf.int[1]); hi <- as.numeric(tt$conf.int[2])
+          }
+        }
+        v[[sprintf("diff.%d", pidx)]] <- diff
+        v[[sprintf("pse.%d", pidx)]] <- se
+        v[[sprintf("diff_ci_lo.%d", pidx)]] <- lo
+        v[[sprintf("diff_ci_hi.%d", pidx)]] <- hi
+        v[[sprintf("stat.%d", pidx)]] <- stat
+        v[[sprintf("p.%d", pidx)]] <- pv
+        raw_p <- c(raw_p, pv)
+      } else {
+        vi <- vars_roc[i]; vj <- vars_roc[j]
+        if (!is.finite(vi) || !is.finite(vj)) {
+          se <- NaN; stat <- NaN; df_w <- NaN; pv <- NaN; lo <- NaN; hi <- NaN
+        } else if (vi + vj == 0) {
+          se <- 0; stat <- if (diff == 0) NaN else sign(diff) * Inf
+          df_w <- NaN; pv <- NaN; lo <- NaN; hi <- NaN
+        } else {
+          tt <- pROC::roc.test(ri, rj, method = "delong", paired = FALSE, conf.level = conf)
+          se <- sqrt(vi + vj)
+          stat <- as.numeric(tt$statistic)
+          df_w <- as.numeric(tt$parameter)
+          pv <- as.numeric(tt$p.value)
+          tc <- stats::qt(0.5 + conf / 2, df_w)
+          lo <- diff - tc * se; hi <- diff + tc * se
+        }
+        v[[sprintf("diff.%d", pidx)]] <- diff
+        v[[sprintf("pse.%d", pidx)]] <- se
+        v[[sprintf("diff_ci_lo.%d", pidx)]] <- lo
+        v[[sprintf("diff_ci_hi.%d", pidx)]] <- hi
+        v[[sprintf("stat.%d", pidx)]] <- stat
+        v[[sprintf("df.%d", pidx)]] <- df_w
+        v[[sprintf("p.%d", pidx)]] <- pv
+        raw_p <- c(raw_p, pv)
+      }
+    }
+  }
+  adj_p <- adjust_vec(raw_p, corr)
+  for (idx in seq_along(adj_p)) v[[sprintf("p_adj.%d", idx)]] <- adj_p[idx]
+
+  if (k >= 3L) {
+    q <- k - 1L
+    diffs <- vapply(2:k, function(r) aucs[1] - aucs[r], numeric(1))
+    S <- matrix(0, k, k)
+    if (paired) {
+      for (a in seq_len(k)) for (b in a:k) {
+        val <- if (length(rocs[[1]]$controls) >= 2L && length(rocs[[1]]$cases) >= 2L) {
+          if (a == b) vars_roc[a] else as.numeric(pROC::cov(rocs[[a]], rocs[[b]]))
+        } else NaN
+        S[a, b] <- val; S[b, a] <- val
+      }
+    } else {
+      diag(S) <- vars_roc
+    }
+    L <- cbind(rep(1, q), -diag(1, q))
+    C <- L %*% S %*% t(L)
+    if (any(!is.finite(C)) || any(!is.finite(diffs))) {
+      v$global_chi2 <- NaN; v$global_df <- q; v$global_p <- NaN
+    } else {
+      eig <- eigen(0.5 * (C + t(C)), symmetric = TRUE)
+      tol <- 1e-12 * max(max(eig$values), 1e-30)
+      proj <- as.vector(crossprod(eig$vectors, diffs))
+      keep <- eig$values > tol
+      if (any(!keep & abs(proj) > 1e-12)) {
+        v$global_chi2 <- Inf; v$global_df <- q; v$global_p <- 0
+      } else if (sum(keep) == 0L) {
+        v$global_chi2 <- 0; v$global_df <- 0L; v$global_p <- 1
+      } else {
+        chi2 <- sum(proj[keep]^2 / eig$values[keep])
+        df_g <- sum(keep)
+        v$global_chi2 <- chi2; v$global_df <- df_g
+        v$global_p <- stats::pchisq(chi2, df_g, lower.tail = FALSE)
+      }
+    }
+  }
+  v
+}
+
 REF <- list(descriptive = ref_descriptive, ttest = ref_ttest, one_sample = ref_one_sample, equivalence = ref_equivalence,
             anova1 = ref_anova1, anova2 = ref_anova2, correlation = ref_correlation,
             linear = ref_linear, contingency = ref_contingency, survival = ref_survival,
             normality = ref_normality, mcnemar = ref_mcnemar, kappa = ref_kappa, fleiss_kappa = ref_fleiss_kappa, icc = ref_icc, ccc = ref_ccc, bland_altman = ref_bland_altman,
-            ancova = ref_ancova, deming = ref_deming, passing_bablok = ref_passing_bablok, roc = ref_roc, logistic_simple = ref_logistic_simple,
+            ancova = ref_ancova, deming = ref_deming, passing_bablok = ref_passing_bablok, roc = ref_roc, roc_compare = ref_roc_compare, logistic_simple = ref_logistic_simple,
             cox = ref_cox, multiple_logistic = ref_multiple_logistic,
             pca = ref_pca, nonlin = ref_nonlin, nested_t = ref_nested, nested_anova = ref_nested,
             fraction_total = ref_fraction_total, row_stats = ref_row_stats, outliers = ref_outliers,

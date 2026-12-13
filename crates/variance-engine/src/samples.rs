@@ -53,6 +53,7 @@ pub fn sample_names(kind: TableKind) -> &'static [&'static str] {
             "Adverse event counts (Poisson regression)",
             "Four radiologists reading the same chest X-rays (Fleiss' kappa)",
             "Ticks counted on voles in two habitats (negative binomial regression)",
+            "Three cardiac biomarkers in the same patients (ROC comparison)",
         ],
         TableKind::Nested => &[
             "Nested design (2 treatments × 3 animals × 4 measurements)",
@@ -740,6 +741,7 @@ fn sample_multivariate(index: usize, nz: &mut Noise) -> Option<DataTable> {
         3 => mv_poisson_events(nz),
         4 => mv_radiologists(),
         5 => mv_ticks(),
+        6 => mv_cardiac_roc(nz),
         _ => return None,
     })
 }
@@ -947,6 +949,45 @@ fn mv_radiologists() -> DataTable {
     t
 }
 
+/// Three cardiac biomarkers measured in 48 patients evaluated for acute coronary syndrome
+/// (comparing correlated ROC curves with DeLong's test, or comparing cohorts).
+fn mv_cardiac_roc(nz: &mut Noise) -> DataTable {
+    let names = ["Diagnosis", "Troponin", "Copeptin", "CRP", "Cohort"];
+    let mut t =
+        DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, names.len(), 48);
+    for (d, n) in names.iter().enumerate() {
+        t.datasets[d].title = (*n).into();
+    }
+    t.datasets[4].levels = vec!["Center A".into(), "Center B".into()];
+    for r in 0..48 {
+        let patient = r >= 24;
+        t.row_titles[r] = format!("P{:02}", r + 1);
+        t.set_number(GridCol::Y(0, 0), r, if patient { 1.0 } else { 0.0 });
+        // Shared latent severity creates realistic correlation across biomarkers.
+        let severity = nz.next();
+        let trop = if patient {
+            42.0 + 18.0 * severity + 16.0 * nz.next()
+        } else {
+            11.0 + 6.0 * severity + 11.0 * nz.next()
+        };
+        let copeptin = if patient {
+            28.0 + 12.0 * severity + 15.0 * nz.next()
+        } else {
+            13.0 + 8.0 * severity + 13.0 * nz.next()
+        };
+        let crp = if patient {
+            19.0 + 7.0 * severity + 12.0 * nz.next()
+        } else {
+            11.0 + 6.0 * severity + 12.0 * nz.next()
+        };
+        t.set_number(GridCol::Y(1, 0), r, trop.max(0.5));
+        t.set_number(GridCol::Y(2, 0), r, copeptin.max(0.5));
+        t.set_number(GridCol::Y(3, 0), r, crp.max(0.2));
+        t.set_text(GridCol::Y(4, 0), r, if r % 2 == 0 { "Center A" } else { "Center B" });
+    }
+    t
+}
+
 /// Builds an unrounded Nested sample table for `index`.
 fn sample_nested(index: usize, nz: &mut Noise) -> Option<DataTable> {
     Some(match index {
@@ -1010,6 +1051,28 @@ mod tests {
             }
             assert!(sample(kind, sample_names(kind).len()).is_none());
         }
-        assert_eq!(total, 39);
+        assert_eq!(total, 40);
+    }
+
+    #[test]
+    fn cardiac_roc_sample_separates_biomarkers() {
+        let t = sample(TableKind::MultipleVariables, 6).unwrap();
+        let def = variance_analysis::find("roc_compare").unwrap();
+        let book = variance_analysis::run(
+            def,
+            &t,
+            &[],
+            &variance_core::ParamSet::new(),
+            &variance_core::Project::new(),
+            "Cardiac",
+            None,
+        )
+        .unwrap();
+        let areas = &book.tabs[0];
+        let trop = areas.find("Troponin").unwrap().cells[0].as_f64().unwrap();
+        let cop = areas.find("Copeptin").unwrap().cells[0].as_f64().unwrap();
+        let crp = areas.find("CRP").unwrap().cells[0].as_f64().unwrap();
+        assert!(trop > cop && cop > crp && crp > 0.6);
+        assert!(book.tabs.iter().any(|tb| tb.name == "Global test"));
     }
 }

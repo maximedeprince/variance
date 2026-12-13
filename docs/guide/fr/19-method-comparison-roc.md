@@ -573,8 +573,118 @@ Avec 5 % de knock-out parmi les animaux testés, un résultat positif ne serait 
 - **Optimiser le seuil sur les données qui servent à l'évaluer** (voir « Choisir un seuil »).
 - **Aire inférieure à 0,5** : le sens du test est inversé (voir Hypothèses) ; ce n'est pas un test « significatif ».
 - **Se contenter du P de l'aire** : « mieux que le hasard » ne rend pas un test utile ; ce P est en outre trop petit (voir Calculs).
-- **Comparer deux tests par le chevauchement des IC de leurs aires** : il faut un test adapté, apparié si les deux tests portent sur les mêmes sujets (DeLong et al., 1988), que Variance ne propose pas.
+- **Comparer deux tests par le chevauchement des IC de leurs aires** : utilisez **Comparer des courbes ROC (DeLong)** (ci-dessous), qui tient compte de la corrélation quand les marqueurs sont mesurés chez les mêmes sujets.
 - **Juger un test sur sa seule aire** : deux courbes de même aire peuvent différer dans la zone utile (haute sensibilité pour un dépistage, haute spécificité pour une confirmation).
+
+---
+
+## Comparer des courbes ROC (DeLong)
+
+Lorsque deux marqueurs diagnostiques ou plus sont mesurés chez les mêmes patients — ou qu'un marqueur est évalué dans des groupes indépendants —, comparer leurs aires sous la courbe ROC (AUC) en regardant si leurs intervalles de confiance se chevauchent n'est pas valide. Chez les mêmes sujets, les marqueurs sont généralement corrélés : leur différence a une erreur type plus petite que s'ils provenaient de cohortes distinctes. Le **test de DeLong** (DeLong, DeLong et Clarke-Pearson, 1988) estime de manière non paramétrique la matrice de variance-covariance des AUC empiriques, sans hypothèse de distribution sur les marqueurs.
+
+### Quand l'utiliser
+
+- **Courbes ROC corrélées (appariées)** : deux biomarqueurs, scores ou modèles ou plus mesurés chez les **mêmes sujets**, avec une colonne binaire de diagnostic.
+- **Courbes ROC indépendantes (non appariées)** : un même marqueur comparé entre **deux groupes indépendants ou plus** (centres hospitaliers, tranches d'âge, sexes).
+- À partir de trois courbes, Variance ajoute le test global du khi-deux de DeLong (égalité de toutes les AUC) aux comparaisons par paires avec la correction de multiplicité choisie.
+
+### Hypothèses et vérifications
+
+- **Diagnostic binaire** : la colonne de diagnostic contient 0 (témoin) et 1 (malade), ou deux catégories.
+- **Cas complets en plan apparié** : un sujet à qui il manque l'un des marqueurs sélectionnés (ou le diagnostic) est écarté de **toutes** les courbes, afin que chaque AUC porte sur la même cohorte. Le nombre de sujets écartés est affiché.
+- **Au moins deux témoins et deux malades par courbe** : la variance de DeLong divise par `n_témoins − 1` et `n_malades − 1`. Avec un seul témoin ou un seul malade, l'AUC reste calculée, mais l'erreur type, les intervalles et les P ne sont pas définis.
+- **Sens fixé à l'avance** : précisez si les malades ont des valeurs plus élevées ou plus basses. Le réglage « Automatique par courbe » choisit le sens donnant une AUC ≥ 0,5 pour chaque courbe ; sur les mêmes données, ce choix est optimiste et signalé dans les résultats.
+- **Cas limite AUC = 1 ou 0** : lorsque malades et témoins ne se recouvrent pas du tout (AUC = 1), la variance empirique de DeLong vaut 0 et l'intervalle de Wald se réduit à 1 à 1 ; interprétez avec prudence.
+
+### Pas à pas dans Variance
+
+1. Créez une table **Multivariable** : une ligne par sujet, une colonne pour le diagnostic binaire (0/1 ou deux catégories) et soit une colonne numérique par marqueur (plan apparié), soit une colonne marqueur et une colonne de groupe (groupes indépendants). Vous pouvez aussi ouvrir l'exemple intégré **Trois biomarqueurs cardiaques chez les mêmes patients (comparaison de courbes ROC)**.
+2. Choisissez **Analyse › Comparer des groupes › Comparer des courbes ROC (DeLong)**.
+3. Onglet **Plan expérimental** :
+   - « Plan expérimental » : « Plusieurs marqueurs mesurés chez les mêmes sujets » (par défaut) ou « Un marqueur dans des groupes indépendants » ;
+   - « Variable de diagnostic (0 = témoin, 1 = malade) » ;
+   - Plan apparié : « Marqueurs à comparer » (laissez vide pour inclure toutes les autres variables numériques) ;
+   - Groupes indépendants : « Variable marqueur » et « Variable de groupe ».
+4. Onglet **Options** :
+   - « Les patients ont » : « Des valeurs plus élevées que les témoins » (par défaut), « Des valeurs plus basses que les témoins », ou « Automatique par courbe (optimiste) » ;
+   - « Correction des comparaisons multiples » pour les P par paires : Holm (par défaut), Bonferroni, Holm-Šídák, Benjamini-Hochberg (FDR) ou Aucune ;
+   - « Tracer la sensibilité et la spécificité en pourcentages », « Niveau de confiance (%) », « Seuil de significativité (alpha) ».
+5. Cliquez sur **OK**. Variance crée la feuille de résultats et un graphe XY superposant toutes les courbes ROC avec la diagonale de référence.
+
+### Calculs
+
+Pour chaque courbe comptant `n_P` malades (`x_1, …, x_{nP}`) et `n_C` témoins (`y_1, …, y_{nC}`), Variance calcule les valeurs de placement de DeLong (Sun et Xu, 2014) :
+
+```
+V10(x_i) = (1 / n_C) Σ_j ψ(x_i, y_j)       V01(y_j) = (1 / n_P) Σ_i ψ(x_i, y_j)
+avec ψ(x, y) = 1 si x > y,  0,5 si x = y,  0 si x < y
+AUC = θ = moyenne(V10) = moyenne(V01)
+```
+
+Avec au moins deux témoins et deux malades, la covariance entre les courbes `r` et `s` chez les mêmes sujets vaut :
+
+```
+S10[r, s] = Σ_i (V10_r[i] − θ_r)(V10_s[i] − θ_s) / (n_P − 1)
+S01[r, s] = Σ_j (V01_r[j] − θ_r)(V01_s[j] − θ_s) / (n_C − 1)
+S[r, s]   = S10[r, s] / n_P + S01[r, s] / n_C
+```
+
+L'erreur type de DeLong de la courbe `r` est `ES_r = √S[r, r]`, avec l'intervalle de Wald `θ_r ± z · ES_r` borné à `[0, 1]`.
+
+**Comparaisons par paires (`θ_i − θ_j`) :**
+
+- **Courbes appariées** : `ES(θ_i − θ_j) = √(S[i, i] + S[j, j] − 2 S[i, j])` (calculée directement sur les différences de placements `V10_i − V10_j` et `V01_i − V01_j` afin que deux marqueurs identiques donnent exactement 0), `z = (θ_i − θ_j) / ES`, valeur P normale bilatérale `2 · Φ(−|z|)` et IC de Wald `(θ_i − θ_j) ± z* · ES`.
+- **Courbes indépendantes** : `v_i = S[i, i]`, `v_j = S[j, j]`, `ES = √(v_i + v_j)`, `t = (θ_i − θ_j) / ES`, comparé à une loi de Student aux degrés de liberté de Welch-Satterthwaite `ddl = (v_i + v_j)² / [ v_i² / (N_i − 1) + v_j² / (N_j − 1) ]`, avec `N_i = n_{Ci} + n_{Pi}`, comme `pROC::roc.test(..., method = "delong", paired = FALSE)` dans R.
+
+**Test global (trois courbes ou plus).** Avec la matrice de contrastes `L` de taille `(k − 1) × k` comparant la courbe 1 aux courbes `2, …, k`, `d = L θ` et `C = L S Lᵀ` :
+
+```
+χ² = dᵀ C⁺ d       ddl = rang(C)       P = P(χ²_ddl ≥ χ²)
+```
+
+où `C⁺` est la pseudo-inverse de Moore-Penrose de `C`, afin que deux marqueurs identiques réduisent proprement le rang sans faire échouer le test.
+
+### Lire les résultats
+
+- Onglet « Areas under the ROC curves » : AUC, erreur type de DeLong, intervalle de confiance, effectifs témoins et malades, sens retenu, nombre de sujets analysés et écartés, et avertissements éventuels.
+- Onglet « Pairwise comparisons » : différence d'AUC, erreur type, intervalle de confiance, z (ou t et ddl en plan indépendant), P brut, P ajusté et résumé de significativité.
+- Onglet « Global test » (à partir de trois courbes) : statistique χ² de DeLong, ddl et valeur P.
+- Onglet « Covariance matrix » (plan apparié) : matrice de covariance complète `S`.
+- Table de sortie et graphe « ROC curves » : toutes les courbes superposées avec la diagonale du classifieur aléatoire.
+
+### Exemple travaillé
+
+Exemple Multivariable intégré **Trois biomarqueurs cardiaques chez les mêmes patients (comparaison de courbes ROC)** : 48 patients évalués pour un syndrome coronarien aigu (24 témoins, 24 malades), avec `Troponin`, `Copeptin` et `CRP` dosés chez chacun. Avec les options par défaut (plan apparié, valeurs plus élevées chez les malades, correction de Holm, IC 95 %), Variance affiche :
+
+```
+Marqueur    AUC      Erreur type   IC 95 %              Témoins   Malades
+Troponin    0,9566   0,02677       0,9041 à 1           24        24
+Copeptin    0,8837   0,04908       0,7875 à 0,9799      24        24
+CRP         0,6615   0,07985       0,5050 à 0,8180      24        24
+
+Test global (DeLong) :  χ² = 14,74,  ddl = 2,  P = 0,0006
+
+Comparaisons par paires (Holm)
+Paire                    Diff     ES       IC 95 %              z       P        P adj.
+Troponin vs. Copeptin    0,0729   0,0568   −0,0384 à 0,1842     1,284   0,1991   0,1991  ns
+Troponin vs. CRP         0,2951   0,0793    0,1398 à 0,4505     3,723   0,0002   0,0006  ***
+Copeptin vs. CRP         0,2222   0,0930    0,0399 à 0,4045     2,389   0,0169   0,0338  *
+```
+
+**Vérification depuis la matrice de covariance :** `Var(Troponin) = 0,0007168`, `Var(CRP) = 0,006376`, `Cov(Troponin, CRP) = 0,0004049`, d'où `ES(Troponin − CRP) = √(0,0007168 + 0,006376 − 2 × 0,0004049) = 0,07926` et `z = 0,2951 / 0,07926 = 3,723` (`P = 0,0002`).
+
+**Interprétation.** La performance diagnostique varie nettement entre les trois marqueurs (P = 0,0006). La troponine (AUC 0,957) et la copeptine (AUC 0,884) dépassent toutes deux significativement la CRP (AUC 0,661 ; P ajustés par Holm = 0,0006 et 0,034). Avec 48 patients, l'avantage de la troponine sur la copeptine (+0,073 ; IC 95 % −0,038 à +0,184) n'est pas significatif (P = 0,20).
+
+### Rédiger les résultats
+
+« Chez 48 patients (24 malades, 24 témoins), les aires sous la courbe ROC différaient entre les trois biomarqueurs (test global de DeLong, χ² = 14,74, ddl = 2, P = 0,0006). La troponine (AUC = 0,957 ; IC 95 % 0,904 à 1,000) et la copeptine (0,884 ; 0,787 à 0,980) surpassaient toutes deux la CRP (0,661 ; 0,505 à 0,818 ; tests de DeLong appariés, P ajustés par Holm = 0,0006 et 0,034), tandis que la différence entre troponine et copeptine n'était pas significative (+0,073 ; IC 95 % −0,038 à +0,184 ; P = 0,20). »
+
+### Pièges fréquents
+
+- **Utiliser le test indépendant sur des marqueurs appariés** : négliger la corrélation intra-sujet fait perdre de la puissance et élargit inutilement les intervalles.
+- **Laisser « Automatique par courbe » orienter des marqueurs bruités** : imposer AUC ≥ 0,5 sur les mêmes données biaise les aires vers le haut, surtout sur petits échantillons.
+- **Comparer deux modèles ajustés et évalués sur le même échantillon** : le test de DeLong compare des marqueurs fixés ; comparer des modèles emboîtés ajustés sur les mêmes données relève plutôt de tests de vraisemblance ou d'une validation croisée.
+- **Se fier à l'intervalle de Wald quand AUC = 1** : sans recouvrement entre malades et témoins, la variance de DeLong est identiquement nulle, quelle que soit la taille d'échantillon.
 
 ## Références
 

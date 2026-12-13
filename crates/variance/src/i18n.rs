@@ -2060,6 +2060,40 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ("Lin's Concordance Correlation", "Concordance de Lin"),
     ("Bland-Altman Agreement", "Concordance de Bland-Altman"),
     ("ROC Curve", "Courbe ROC"),
+    ("Compare ROC Curves (DeLong)", "Comparer des courbes ROC (DeLong)"),
+    (
+        "Compare the areas under two or more ROC curves with DeLong's test: several markers on the same subjects, or one marker in independent groups.",
+        "Comparer les aires sous deux courbes ROC ou plus par le test de DeLong : plusieurs marqueurs chez les mêmes sujets, ou un marqueur dans des groupes indépendants.",
+    ),
+    (
+        "Several markers measured on the same subjects",
+        "Plusieurs marqueurs mesurés chez les mêmes sujets",
+    ),
+    ("One marker in independent groups of subjects", "Un marqueur dans des groupes indépendants"),
+    (
+        "Diagnosis variable (0 = control, 1 = patient)",
+        "Variable de diagnostic (0 = témoin, 1 = malade)",
+    ),
+    ("Markers to compare", "Marqueurs à comparer"),
+    (
+        "Leave empty to compare every other numeric variable of the table.",
+        "Laisser vide pour comparer toutes les autres variables numériques de la table.",
+    ),
+    ("Marker variable", "Variable marqueur"),
+    ("Grouping variable", "Variable de groupe"),
+    ("Automatic per curve (optimistic)", "Automatique par courbe (optimiste)"),
+    (
+        "Automatic direction chooses higher or lower per curve so that AUC >= 0.5; on the same data this is optimistic.",
+        "Le sens automatique choisit le sens donnant une aire >= 0,5 pour chaque courbe ; sur les mêmes données, ce choix est optimiste.",
+    ),
+    ("Multiple comparisons correction", "Correction des comparaisons multiples"),
+    ("Holm", "Holm"),
+    ("Benjamini-Hochberg (FDR)", "Benjamini-Hochberg (FDR)"),
+    ("None (no correction)", "Aucune (sans correction)"),
+    (
+        "Plot sensitivity and specificity as percentages",
+        "Tracer la sensibilité et la spécificité en pourcentages",
+    ),
     ("Survival Curves (Kaplan-Meier)", "Courbes de survie (Kaplan-Meier)"),
     ("Hierarchical Clustering", "Classification hiérarchique"),
     ("K-means Clustering", "Classification par k-moyennes"),
@@ -4278,6 +4312,10 @@ const TEMPLATES_AND_LABELS_FR: &[(&str, &str)] = &[
     (
         "Ticks counted on voles in two habitats (negative binomial regression)",
         "Tiques comptées sur des campagnols dans deux habitats (régression binomiale négative)",
+    ),
+    (
+        "Three cardiac biomarkers in the same patients (ROC comparison)",
+        "Trois biomarqueurs cardiaques chez les mêmes patients (comparaison de courbes ROC)",
     ),
     (
         "Four radiologists reading the same chest X-rays (Fleiss' kappa)",

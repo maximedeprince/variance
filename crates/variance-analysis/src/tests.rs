@@ -197,6 +197,9 @@ fn every_analysis_runs_on_sample_data() {
         if def.id == "multiple_logistic" {
             params.set("y", ParamValue::Number(1.0));
         }
+        if def.id == "roc_compare" {
+            params.set("outcome", ParamValue::Number(1.0));
+        }
         if def.id == "equivalence" {
             // The margins have no default: they must be chosen.
             params.set_f64("lower", -5.0);
@@ -1895,4 +1898,53 @@ fn equivalence_refuses_what_it_cannot_test() {
     assert!(message(&params).contains("enter the equivalence margins"));
     params.set_str("goal", "higher");
     assert!(message(&params).contains("enter the non-inferiority margin"));
+}
+
+#[test]
+fn roc_compare_matches_proc_and_excludes_incomplete_subjects() {
+    let mut t = DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 4, 17);
+    for (d, name) in ["Disease", "Marker A", "Marker B", "Cohort"].iter().enumerate() {
+        t.datasets[d].title = (*name).into();
+    }
+    let y = [0., 0., 0., 0., 0., 0., 0., 0., 1., 1., 1., 1., 1., 1., 1., 1.];
+    let m1 = [1., 2., 3., 4., 2., 3., 5., 4., 4., 6., 7., 8., 5., 9., 8., 10.];
+    let m2 = [2., 3., 2., 5., 4., 3., 4., 6., 3., 5., 6., 5., 7., 6., 7., 8.];
+    for r in 0..16 {
+        t.set_number(GridCol::Y(0, 0), r, y[r]);
+        t.set_number(GridCol::Y(1, 0), r, m1[r]);
+        t.set_number(GridCol::Y(2, 0), r, m2[r]);
+        t.set_text(GridCol::Y(3, 0), r, if r % 2 == 0 { "Center 1" } else { "Center 2" });
+    }
+    // Row 16 has Marker A but is missing Marker B: must be excluded from all curves.
+    t.set_number(GridCol::Y(0, 0), 16, 1.0);
+    t.set_number(GridCol::Y(1, 0), 16, 12.0);
+    t.set_text(GridCol::Y(3, 0), 16, "Center 1");
+
+    let mut params = ParamSet::new();
+    params.set_f64("outcome", 0.0);
+    params.set("markers", ParamValue::Numbers(vec![1.0, 2.0]));
+    let book = run_id("roc_compare", &t, params);
+    let near = |v: f64, e: f64| assert!((v - e).abs() <= 1e-10, "{v} vs {e}");
+    near(value(&book, 0, "Marker A", 0), 0.960_937_5);
+    near(value(&book, 0, "Marker B", 0), 0.859_375);
+    assert_eq!(
+        book.tabs[0].find("Subjects left out (missing values)").unwrap().cells[0],
+        ResultValue::Integer(1)
+    );
+    near(value(&book, 1, "Marker A vs. Marker B", 3), 1.361_701_867_121_298);
+    near(value(&book, 1, "Marker A vs. Marker B", 4), 0.173_291_991_789_622_7);
+    assert_eq!(book.outputs.len(), 1);
+    assert_eq!(book.outputs[0].table.datasets.len(), 2);
+    assert_eq!(book.curves.len(), 1);
+
+    // Unpaired comparison across Cohort on Marker A.
+    let mut up = ParamSet::new();
+    up.set_str("design", "unpaired");
+    up.set_f64("outcome", 0.0);
+    up.set_f64("marker", 1.0);
+    up.set_f64("group", 3.0);
+    let ubook = run_id("roc_compare", &t, up);
+    assert!(ubook.tabs[0].find("Center 1").is_some());
+    assert!(ubook.tabs[0].find("Center 2").is_some());
+    assert!(ubook.tabs[1].find("Center 1 vs. Center 2").is_some());
 }

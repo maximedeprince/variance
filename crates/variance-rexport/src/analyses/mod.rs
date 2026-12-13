@@ -28,6 +28,7 @@ mod one_sample;
 mod pca;
 mod processing;
 mod processing_reshape;
+mod roc_compare;
 mod simulate;
 mod survival;
 mod ttest;
@@ -200,6 +201,7 @@ pub fn export(analysis: &str, ctx: &Ctx<'_>) -> Result<Export, RExportError> {
         "ccc" => agreement::export_ccc(ctx),
         "bland_altman" => diagnostic::export_bland_altman(ctx),
         "roc" => diagnostic::export_roc(ctx),
+        "roc_compare" => roc_compare::export(ctx),
         "survival" => survival::export(ctx),
         "hclust" => cluster::export_hclust(ctx),
         "kmeans" => cluster::export_kmeans(ctx),

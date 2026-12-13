@@ -754,6 +754,41 @@ impl Writer<'_> {
         )
     }
 
+    /// Comparison of two or more ROC curves with DeLong's test.
+    pub(super) fn roc_compare(&self) -> Vec<String> {
+        let paired = self.str("design") != "unpaired";
+        let direction = match self.str("direction") {
+            "lower" => "lower values indicating patients",
+            "auto" => "the direction chosen automatically per curve (AUC ≥ 0.5)",
+            _ => "higher values indicating patients",
+        };
+        let first = if paired {
+            format!(
+                "Receiver operating characteristic (ROC) curves measured on the same subjects \
+                 were compared with DeLong's nonparametric test for correlated curves \
+                 ({direction}), excluding subjects with any missing marker."
+            )
+        } else {
+            format!(
+                "Independent receiver operating characteristic (ROC) curves were compared with \
+                 DeLong's variance estimator and Student's t test with Welch–Satterthwaite \
+                 degrees of freedom ({direction})."
+            )
+        };
+        let mut s = vec![first];
+        if self.shows_tab("Global test", true) {
+            let adj = match self.str("correction") {
+                "none" => "without correction for multiple comparisons".to_string(),
+                key => format!("with P values adjusted by {}", adjustment_phrase(key)),
+            };
+            s.push(format!(
+                "With three or more curves, an omnibus DeLong chi-square test of equal AUCs \
+                 accompanied pairwise comparisons, {adj}."
+            ));
+        }
+        s
+    }
+
     // ------------------------------------------------------------------ survival
     /// Kaplan-Meier survival curves and their comparison.
     pub(super) fn survival(&self) -> Vec<String> {

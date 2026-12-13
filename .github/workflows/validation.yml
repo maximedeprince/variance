@@ -84,6 +84,7 @@ jobs:
             any::irr
             any::mcr
             any::emmeans
+            any::pROC
       - name: Pinned versions of the R packages
         run: Rscript --vanilla validation/r/install.R
       - name: Build

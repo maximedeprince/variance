@@ -878,3 +878,71 @@ pub fn mcnemar(ex: &mut Ex<'_>) -> ExResult<()> {
     ex.put_interval("diff_ci", find_suffix(rows, "of the difference (Wald)"), 0, Unit::None)?;
     ex.put_row("n", find(rows, "Number of pairs"), 0, Unit::None)
 }
+
+/// DeLong ROC curve comparison: per-curve AUC/SE/CI, pairwise diff/SE/CI/stat/[df]/P/adj P,
+/// and global omnibus chi-square test when three or more curves are compared.
+///
+/// # Errors
+///
+/// Returns an error if the areas or pairwise comparison tabs are missing.
+pub fn roc_compare(ex: &mut Ex<'_>) -> ExResult<()> {
+    let paired = param(ex, "design", "paired") != "unpaired";
+    let areas = ex.tab("Areas under the ROC curves")?;
+    let mut curve_rows = Vec::new();
+    for r in &areas.rows {
+        if r.style == RowStyle::Header {
+            break;
+        }
+        if r.style == RowStyle::Normal {
+            curve_rows.push(r);
+        }
+    }
+    for (i, r) in curve_rows.iter().enumerate() {
+        let k = i + 1;
+        ex.put_cell(&format!("auc.{k}"), r.cells.first(), Unit::None);
+        ex.put_cell(&format!("se.{k}"), r.cells.get(1), Unit::None);
+        ex.put_interval_as(
+            &format!("auc_ci_lo.{k}"),
+            &format!("auc_ci_hi.{k}"),
+            Some(r),
+            2,
+            Unit::None,
+        );
+        ex.put_cell(&format!("nc.{k}"), r.cells.get(3), Unit::None);
+        ex.put_cell(&format!("np.{k}"), r.cells.get(4), Unit::None);
+    }
+    let pairs = ex.tab("Pairwise comparisons")?;
+    let pair_rows: Vec<&ResultRow> = pairs
+        .rows
+        .iter()
+        .filter(|r| r.style == RowStyle::Normal && r.label.contains(" vs. "))
+        .collect();
+    for (idx, r) in pair_rows.iter().enumerate() {
+        let k = idx + 1;
+        ex.put_cell(&format!("diff.{k}"), r.cells.first(), Unit::None);
+        ex.put_cell(&format!("pse.{k}"), r.cells.get(1), Unit::None);
+        ex.put_interval_as(
+            &format!("diff_ci_lo.{k}"),
+            &format!("diff_ci_hi.{k}"),
+            Some(r),
+            2,
+            Unit::None,
+        );
+        ex.put_cell(&format!("stat.{k}"), r.cells.get(3), Unit::None);
+        if paired {
+            ex.put_cell(&format!("p.{k}"), r.cells.get(4), Unit::None);
+            ex.put_cell(&format!("p_adj.{k}"), r.cells.get(5), Unit::None);
+        } else {
+            ex.put_cell(&format!("df.{k}"), r.cells.get(4), Unit::None);
+            ex.put_cell(&format!("p.{k}"), r.cells.get(5), Unit::None);
+            ex.put_cell(&format!("p_adj.{k}"), r.cells.get(6), Unit::None);
+        }
+    }
+    if let Some(gtab) = ex.tab_opt("Global test") {
+        let grows = &gtab.rows[..];
+        ex.put_row("global_chi2", find(grows, "Chi-square"), 0, Unit::None)?;
+        ex.put_row("global_df", find(grows, "df"), 0, Unit::None)?;
+        ex.put_row("global_p", find(grows, "P value"), 0, Unit::None)?;
+    }
+    Ok(())
+}

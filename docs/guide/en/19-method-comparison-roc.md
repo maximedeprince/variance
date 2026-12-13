@@ -573,8 +573,118 @@ With 5% knock-outs among the animals tested, a positive result would be right on
 - **Optimizing the cutoff on the data used to evaluate it** (see "Choosing a cutoff").
 - **Area below 0.5**: the direction of the test is inverted (see Assumptions); it is not a "significant" test.
 - **Settling for the P of the area**: "better than chance" does not make a test useful; this P is also too small (see Calculations).
-- **Comparing two tests by the overlap of the CIs of their areas**: a suitable test is needed, paired if both tests are performed on the same subjects (DeLong et al., 1988), which Variance does not offer.
+- **Comparing two tests by the overlap of the CIs of their areas**: use **Compare ROC Curves (DeLong)** (below), which accounts for the correlation when the tests are measured on the same subjects.
 - **Judging a test on its area alone**: two curves with the same area can differ in the useful region (high sensitivity for screening, high specificity for confirmation).
+
+---
+
+## Comparing ROC Curves (DeLong)
+
+When two or more diagnostic markers are evaluated on the same patients — or when one marker is evaluated in independent subgroups — comparing their areas under the ROC curve (AUCs) by inspecting whether their individual confidence intervals overlap is invalid. On the same subjects, the markers are usually correlated: their difference has a smaller standard error than if they came from separate cohorts. **DeLong's test** (DeLong, DeLong and Clarke-Pearson, 1988) estimates the exact nonparametric variance and covariance matrix of the empirical AUCs without assuming any distribution for the markers.
+
+### When to use it
+
+- **Correlated (paired) ROC curves**: two or more biomarkers, scores, or models measured on the **same subjects** with a single binary diagnosis column.
+- **Independent (unpaired) ROC curves**: one diagnostic marker compared across **two or more independent groups** of subjects (for example, hospital centers, age strata, or male vs. female cohorts).
+- When three or more curves are compared, Variance runs DeLong's global chi-square test of equal AUCs alongside every pairwise comparison with your chosen multiplicity adjustment.
+
+### Assumptions and checks
+
+- **Binary diagnosis**: the diagnosis column holds 0 (control) and 1 (patient), or two categories.
+- **Complete cases in paired designs**: if a subject is missing any selected marker (or the diagnosis), that subject is excluded from **all** curves so every AUC is computed on the same cohort. The count of excluded subjects is reported in the results.
+- **At least two controls and two patients per curve**: DeLong's variance estimator divides by `n_controls − 1` and `n_patients − 1`. With a single control or a single patient, Variance still reports the AUC, but the standard error, confidence intervals, and P values are undefined.
+- **Direction chosen in advance**: specify whether patients are expected to have higher or lower values. The "Automatic per curve" option chooses the direction giving AUC ≥ 0.5 for each curve separately, which is optimistic on the same data and flagged in the results.
+- **Boundary AUC = 1 or 0**: when patients and controls do not overlap at all (AUC = 1), DeLong's empirical variance equals 0 and the Wald interval collapses to 1 to 1; interpret with caution.
+
+### Step by step in Variance
+
+1. Create a **Multivariable** table: one row per subject, one column for the binary diagnosis (0/1 or two categories), and either one numeric column per marker (paired design) or one marker column plus one grouping column (independent groups). Or open the built-in sample **Three cardiac biomarkers in the same patients (ROC comparison)**.
+2. Choose **Analysis › Compare Groups › Compare ROC Curves (DeLong)**.
+3. **Experimental Design** tab:
+   - "Experimental design": "Several markers measured on the same subjects" (default) or "One marker in independent groups of subjects";
+   - "Diagnosis variable (0 = control, 1 = patient)";
+   - Paired design: "Markers to compare" (leave empty to compare all other numeric variables);
+   - Independent groups: "Marker variable" and "Grouping variable".
+4. **Options** tab:
+   - "Patients have": "Higher values than controls" (default), "Lower values than controls", or "Automatic per curve (optimistic)";
+   - "Multiple comparisons correction" for pairwise P values: Holm (default), Bonferroni, Holm-Šídák, Benjamini-Hochberg (FDR), or None;
+   - "Plot sensitivity and specificity as percentages", "Confidence level (%)", "Significance level (alpha)".
+5. Click **OK**. Variance creates the results sheet and an XY line graph overlaying all ROC curves with the diagonal reference line.
+
+### Calculations
+
+For each curve with `n_P` patients (`x_1, …, x_{nP}`) and `n_C` controls (`y_1, …, y_{nC}`), Variance computes the DeLong structural components (placement values, Sun and Xu, 2014):
+
+```
+V10(x_i) = (1 / n_C) Σ_j ψ(x_i, y_j)       V01(y_j) = (1 / n_P) Σ_i ψ(x_i, y_j)
+where ψ(x, y) = 1 if x > y,  0.5 if x = y,  0 if x < y
+AUC = θ = mean(V10) = mean(V01)
+```
+
+With at least two controls and two patients, the covariance between curves `r` and `s` on the same subjects is:
+
+```
+S10[r, s] = Σ_i (V10_r[i] − θ_r)(V10_s[i] − θ_s) / (n_P − 1)
+S01[r, s] = Σ_j (V01_r[j] − θ_r)(V01_s[j] − θ_s) / (n_C − 1)
+S[r, s]   = S10[r, s] / n_P + S01[r, s] / n_C
+```
+
+The DeLong standard error of curve `r` is `SE_r = √S[r, r]`, with Wald confidence interval `θ_r ± z · SE_r` clamped to `[0, 1]`.
+
+**Pairwise comparisons (`θ_i − θ_j`):**
+
+- **Paired curves**: `SE(θ_i − θ_j) = √(S[i, i] + S[j, j] − 2 S[i, j])` (computed directly from the placement differences `V10_i − V10_j` and `V01_i − V01_j` so identical markers give exact zero variance), `z = (θ_i − θ_j) / SE`, two-tailed normal P value `2 · Φ(−|z|)`, and Wald CI `(θ_i − θ_j) ± z* · SE`.
+- **Independent curves**: `v_i = S[i, i]`, `v_j = S[j, j]`, `SE = √(v_i + v_j)`, `t = (θ_i − θ_j) / SE`, compared against Student's t distribution with Welch–Satterthwaite degrees of freedom `df = (v_i + v_j)² / [ v_i² / (N_i − 1) + v_j² / (N_j − 1) ]`, where `N_i = n_{Ci} + n_{Pi}`, matching R's `pROC::roc.test(..., method = "delong", paired = FALSE)`.
+
+**Global omnibus test (three or more curves).** With the `(k − 1) × k` contrast matrix `L` comparing curve 1 against curves `2, …, k`, `d = L θ` and `C = L S Lᵀ`:
+
+```
+χ² = dᵀ C⁺ d       df = rank(C)       P = P(χ²_df ≥ χ²)
+```
+
+where `C⁺` is the Moore–Penrose pseudoinverse of `C` so identical markers reduce the rank gracefully instead of failing.
+
+### Reading the results
+
+- "Areas under the ROC curves" tab: AUC, DeLong SE, confidence interval, control and patient counts, effective direction, plus total analyzed and excluded subjects and any boundary warnings.
+- "Pairwise comparisons" tab: AUC difference, SE, confidence interval, z (or t and df for independent groups), unadjusted P value, adjusted P value, and significance summary.
+- "Global test" tab (for three or more curves): omnibus DeLong χ², df, and P value.
+- "Covariance matrix" tab (paired design): full DeLong covariance matrix `S`.
+- "ROC curves" output table and graph: all curves overlaid with the random-classifier diagonal.
+
+### Worked example
+
+Built-in Multivariable sample **Three cardiac biomarkers in the same patients (ROC comparison)**: 48 patients evaluated for acute coronary syndrome (24 controls, 24 cases) with `Troponin`, `Copeptin`, and `CRP` measured in every patient. With the default options (paired design, patients higher, Holm adjustment, 95% CI), Variance displays:
+
+```
+Marker      AUC      Std. Error   95% CI               Controls   Patients
+Troponin    0.9566   0.02677      0.9041 to 1          24         24
+Copeptin    0.8837   0.04908      0.7875 to 0.9799     24         24
+CRP         0.6615   0.07985      0.5050 to 0.8180     24         24
+
+Global test (DeLong):  Chi-square = 14.74,  df = 2,  P = 0.0006
+
+Pairwise comparisons (Holm)
+Pair                     Diff     SE       95% CI               z       P        Adj. P
+Troponin vs. Copeptin    0.0729   0.0568   −0.0384 to 0.1842    1.284   0.1991   0.1991  ns
+Troponin vs. CRP         0.2951   0.0793    0.1398 to 0.4505    3.723   0.0002   0.0006  ***
+Copeptin vs. CRP         0.2222   0.0930    0.0399 to 0.4045    2.389   0.0169   0.0338  *
+```
+
+**Check from the covariance matrix:** `Var(Troponin) = 0.0007168`, `Var(CRP) = 0.006376`, `Cov(Troponin, CRP) = 0.0004049`, so `SE(Troponin − CRP) = √(0.0007168 + 0.006376 − 2 × 0.0004049) = 0.07926` and `z = 0.2951 / 0.07926 = 3.723` (`P = 0.0002`).
+
+**Interpretation.** Overall diagnostic accuracy differs strongly across the three biomarkers (P = 0.0006). Both Troponin (AUC 0.957) and Copeptin (AUC 0.884) discriminate significantly better than CRP (AUC 0.661; Holm-adjusted P = 0.0006 and P = 0.034). With 48 patients, the advantage of Troponin over Copeptin (+0.073, 95% CI −0.038 to +0.184) is not statistically significant (P = 0.20).
+
+### Reporting the results
+
+"Across 48 patients (24 cases, 24 controls), the areas under the ROC curve differed across the three biomarkers (DeLong omnibus test, χ² = 14.74, df = 2, P = 0.0006). Troponin (AUC = 0.957, 95% CI 0.904 to 1.000) and Copeptin (0.884, 0.787 to 0.980) both outperformed CRP (0.661, 0.505 to 0.818; paired DeLong tests, Holm-adjusted P = 0.0006 and P = 0.034), while Troponin and Copeptin did not differ significantly (difference 0.073, 95% CI −0.038 to 0.184, P = 0.20)."
+
+### Common pitfalls
+
+- **Using the unpaired test on paired markers**: ignoring the within-subject correlation throws away power and yields wider confidence intervals.
+- **Letting "Automatic per curve" pick the direction on noisy markers**: forcing every curve above 0.5 inflates AUCs upward, especially in small samples.
+- **Comparing two models fitted and evaluated on the same data**: DeLong's test compares fixed markers; comparing nested predictive models refitted on the same sample requires cross-validation or likelihood-based tests.
+- **Relying on AUC = 1 Wald intervals**: when there is no overlap between cases and controls, DeLong's variance is identically zero regardless of sample size.
 
 ## References
 

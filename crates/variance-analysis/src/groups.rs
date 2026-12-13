@@ -28,6 +28,7 @@ mod multiple_t;
 mod nested;
 mod one_sample;
 mod roc;
+mod roc_compare;
 mod two_groups;
 
 use ancova::{ancova_params, run_ancova};
@@ -46,6 +47,7 @@ use multiple_t::{multiple_t_params, run_multiple_t};
 use nested::{nested_params, run_nested};
 use one_sample::{one_sample_params, run_one_sample};
 use roc::{roc_params, run_roc};
+use roc_compare::{roc_compare_params, run_roc_compare};
 use two_groups::{run_ttest, ttest_params};
 
 /// The definitions of the analyses of this module, for the [`registry`](crate::registry).
@@ -230,6 +232,16 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
             description: "Receiver operating characteristic curve of a diagnostic test.",
             params: roc_params,
             run: run_roc,
+            graph: GraphHint::Output(0, GraphKind::XyLines),
+        },
+        AnalysisDef {
+            id: "roc_compare",
+            name: "Compare ROC Curves (DeLong)",
+            family: Family::GroupComparison,
+            tables: &[TableKind::MultipleVariables],
+            description: "Compare the areas under two or more ROC curves with DeLong's test: several markers on the same subjects, or one marker in independent groups.",
+            params: roc_compare_params,
+            run: run_roc_compare,
             graph: GraphHint::Output(0, GraphKind::XyLines),
         },
     ]
