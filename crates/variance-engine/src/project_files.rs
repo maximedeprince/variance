@@ -31,7 +31,10 @@ pub fn note_link(address: &str) -> io::Result<NoteLink> {
         "file" => {
             let url =
                 url::Url::parse(address).map_err(|_| denied("Invalid local file address."))?;
-            if url.host().is_some() || url.path().starts_with("//") {
+            // Counted in the address itself: parsing drops the extra slashes of
+            // `file:////server/…`, which would then pass for a local path outside Windows.
+            let slashes = rest.chars().take_while(|c| matches!(c, '/' | '\\')).count();
+            if url.host().is_some() || slashes > 3 {
                 return Err(denied("Opening files on network shares is blocked."));
             }
             if url.query().is_some() || url.fragment().is_some() {
@@ -292,6 +295,8 @@ mod tests {
         for address in [
             "file://server/reports/data.pdf",
             "file:////server/reports/data.pdf",
+            r"file:///\server/reports/data.pdf",
+            r"file:\\server\reports\data.pdf",
             "file:///C:/study.%65xe",
             "file:///C:/study.pdf?mode=open",
             "custom:report",
