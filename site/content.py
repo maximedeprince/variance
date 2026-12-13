@@ -139,6 +139,7 @@ def _parse_r_report_table(text: str) -> list[dict[str, str]]:
                         "both_refuse": cells[3],
                         # Numerical disagreements, one-sided refusals and unreadable results.
                         "differ": str(sum(int(value.replace(",", "")) for value in cells[4:8])),
+                        "not_covered": cells[8],
                         "agreement": cells[9],
                         "worst": cells[10],
                     }
@@ -223,9 +224,8 @@ def chapter_part(file_stem: str) -> int:
 
 
 def fmt_num(raw_en: str, lang: str) -> str:
-    if lang == "fr":
-        return raw_en.replace(",", "\u202f")
-    return raw_en
+    grouped = f"{int(raw_en.replace(',', '')):,}"
+    return grouped.replace(",", "\u202f") if lang == "fr" else grouped
 
 
 def release_asset_url(version: str, filename: str) -> str:
@@ -520,7 +520,7 @@ STRINGS: dict[str, dict[str, object]] = {
                 ("1e-9 relative", "Closed-form formulas (means, sums of squares, F/t statistics, exact probabilities)."),
                 ("1e-6 relative", "Numerical integration and iterative solvers (studentized range, multivariate t, REML mixed models)."),
                 ("1e-5 relative", "Nonlinear regression parameters, standard errors, and profile-likelihood confidence intervals."),
-                ("67 defects fixed", "Tolerances are never loosened. Every defect uncovered by the bench is logged in DISCREPANCIES.md with a regression test."),
+                ("68 defects fixed", "Tolerances are never loosened. Every defect uncovered by the bench is logged in DISCREPANCIES.md with a regression test."),
             ],
             "raw_links_title": "Full reports in repository",
         },
@@ -802,7 +802,7 @@ STRINGS: dict[str, dict[str, object]] = {
                 ("1e-9 relatif", "Formules fermées (moyennes, sommes des carrés, statistiques F/t, probabilités exactes)."),
                 ("1e-6 relatif", "Intégration numérique et solveurs itératifs (étendue studentisée, loi t multivariée, modèles mixtes REML)."),
                 ("1e-5 relatif", "Paramètres de régression non linéaire, erreurs types et intervalles par profil de vraisemblance."),
-                ("67 défauts corrigés", "Les tolérances ne sont jamais relâchées. Chaque écart détecté est consigné dans DISCREPANCIES.md avec un test de régression."),
+                ("68 défauts corrigés", "Les tolérances ne sont jamais relâchées. Chaque écart détecté est consigné dans DISCREPANCIES.md avec un test de régression."),
             ],
             "raw_links_title": "Rapports complets dans le dépôt",
         },

@@ -21,7 +21,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-0F6B78?style=flat-square" alt="GPL-3.0-or-later license"></a>
   <img src="https://img.shields.io/badge/Rust-1.89%2B-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust 1.89+">
   <img src="https://img.shields.io/badge/unsafe-forbidden-16A34A?style=flat-square" alt="unsafe forbidden">
-  <a href="validation/REPORT.md"><img src="https://img.shields.io/badge/R%20%C2%B7%20Nov%202026-100%25%20(60%2C062)-059669?style=flat-square&logo=r&logoColor=white" alt="November 2026 campaign against R and NIST"></a>
+  <a href="validation/REPORT.md"><img src="https://img.shields.io/badge/R%20%C2%B7%20Dec%202026-100%25%20(100%2C057)-059669?style=flat-square&logo=r&logoColor=white" alt="December 2026 campaign against R and NIST"></a>
   <a href="validation/PYTHON_REPORT.md"><img src="https://img.shields.io/badge/verified%20vs%20Python-100%25%20(61%2F61%20%C2%B7%202%2C710%20scripts)-0284C7?style=flat-square&logo=python&logoColor=white" alt="Verified against Python (NumPy/SciPy)"></a>
   <a href="https://doi.org/10.5281/zenodo.24693963"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fzenodo.org%2Fapi%2Frecords%2F24693963&query=%24.doi&label=DOI&color=1682D4&style=flat-square&logo=zenodo&logoColor=white" alt="Zenodo DOI (latest release)"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-2563EB?style=flat-square" alt="PRs welcome"></a>
@@ -45,7 +45,7 @@
 
 | **8** | **61** | **104** | **48** | **20** | **0** |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| specialized table types | statistical analyses | built-in equations | graph types | bilingual guide chapters (EN / FR) | discrepancies in 60,062 R and NIST comparisons (Nov 2026) |
+| specialized table types | statistical analyses | built-in equations | graph types | bilingual guide chapters (EN / FR) | discrepancies in 100,057 R and NIST comparisons (Dec 2026) |
 
 <p align="center">
   <a href="#try-it-in-your-browser">Try it online</a> ·
@@ -345,18 +345,18 @@ values, tiny sample sizes, unbalanced groups, huge offsets (`10⁹`), tiny scale
 survival data, and sparse contingency tables. R is used solely as an external reference oracle;
 zero R code is reused inside Variance.
 
-| Metric | November 25, 2026 campaign (suite `all`, seed `2029`) |
-|---|---|
-| **Test cases** | **60,048** *(60,002 generated across 43 analyses, 14 NIST StRD certified datasets, 32 classic R datasets)* |
-| **Comparisons** | **60,062** *(NIST datasets verified against both R and certified values)* |
-| **Individual quantities checked** | **2,702,604** |
-| **Discrepancies** | **0** (**100% agreement**) |
-| **Reference environment** | R 4.6.2 with pinned package versions ([`validation/r/packages.txt`](validation/r/packages.txt)) |
+| Metric | December 13, 2026 (seed `731204`) | November 25, 2026 (seed `2029`) |
+|---|---|---|
+| **Test cases** | **100,043** (99,997 generated across 61 analyses, 14 NIST datasets, 32 classic R dataset cases) | **60,048** *(60,002 generated across 43 analyses, 14 NIST StRD certified datasets, 32 classic R datasets)* |
+| **Comparisons** | **100,057** | **60,062** *(NIST datasets verified against both R and certified values)* |
+| **Individual quantities checked** | **4,170,582** | **2,702,604** |
+| **Discrepancies** | **0** (95,955 agreements, 4,097 mutual refusals and 5 comparisons outside reference coverage) | **0** (**100% agreement**) |
+| **Reference environment** | R 4.6.2 ([versions used](validation/REPORT.md)) | R 4.6.2 |
 
 - **Strict tolerances:** `1e-9` relative for closed-form formulas, `1e-6` for numerical integration
   and iterative solvers (studentized range, multivariate *t*, REML), `1e-5` for nonlinear
   regression, plus a double-precision rounding floor. Tolerances are never loosened to hide a bug:
-  the bench uncovered and helped fix **67 defects**, each locked down with a regression test
+  the bench uncovered and helped fix **68 defects**, each locked down with a regression test
   ([`validation/DISCREPANCIES.md`](validation/DISCREPANCIES.md)).
 - **Offline CI protection:** a frozen golden sample of **17,399 cases** across **all 61 analyses**
   (plus live verification of **all 104 built-in equations**) runs automatically inside

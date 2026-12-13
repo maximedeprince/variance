@@ -21,7 +21,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0--or--later-0F6B78?style=flat-square" alt="Licence GPL-3.0-or-later"></a>
   <img src="https://img.shields.io/badge/Rust-1.89%2B-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust 1.89 ou plus récent">
   <img src="https://img.shields.io/badge/unsafe-interdit-16A34A?style=flat-square" alt="unsafe interdit">
-  <a href="validation/REPORT.md"><img src="https://img.shields.io/badge/R%20%C2%B7%20nov.%202026-100%25%20(60%20062)-059669?style=flat-square&logo=r&logoColor=white" alt="Campagne de novembre 2026 contre R et le NIST"></a>
+  <a href="validation/REPORT.md"><img src="https://img.shields.io/badge/R%20%C2%B7%20d%C3%A9c.%202026-100%25%20(100%20057)-059669?style=flat-square&logo=r&logoColor=white" alt="Campagne de décembre 2026 contre R et le NIST"></a>
   <a href="validation/PYTHON_REPORT.md"><img src="https://img.shields.io/badge/v%C3%A9rifi%C3%A9%20vs%20Python-100%25%20(61%2F61%20%C2%B7%202%20710%20scripts)-0284C7?style=flat-square&logo=python&logoColor=white" alt="Vérifié contre Python (NumPy/SciPy)"></a>
   <a href="https://doi.org/10.5281/zenodo.24693963"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fzenodo.org%2Fapi%2Frecords%2F24693963&query=%24.doi&label=DOI&color=1682D4&style=flat-square&logo=zenodo&logoColor=white" alt="DOI Zenodo (dernière version)"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PR-bienvenues-2563EB?style=flat-square" alt="PR bienvenues"></a>
@@ -45,7 +45,7 @@
 
 | **8** | **61** | **104** | **48** | **20** | **0** |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| types de tables | analyses statistiques | équations dans la bibliothèque | types de graphes | chapitres de guide, en français et en anglais | écart sur 60 062 comparaisons R et NIST (nov. 2026) |
+| types de tables | analyses statistiques | équations dans la bibliothèque | types de graphes | chapitres de guide, en français et en anglais | écart sur 100 057 comparaisons R et NIST (déc. 2026) |
 
 **Sommaire** : [Essayer en ligne](#essayer-dans-le-navigateur) · [Fonctionnalités](#fonctionnalités) · [Vérifier dans R ou Python](#vérifier-un-résultat-dans-r-ou-python) ·
 [Validé contre R](#validé-contre-r) · [Installation et lancement](#installation-et-lancement) ·
@@ -366,20 +366,20 @@ propres fonctions, puis chaque grandeur est comparée : statistiques, degrés de
 estimations, erreurs types, bornes des intervalles. R ne sert que de programme de
 référence ; aucun code de R n'est repris dans Variance.
 
-| Campagne de référence | 25 novembre 2026, suite `all`, graine 2029 |
-|---|---|
-| Cas | 60 048 : 60 002 générés sur 43 analyses, 14 jeux certifiés du NIST StRD (11 ANOVA, 3 régressions linéaires), 32 cas tirés des jeux de données de R |
-| Comparaisons | 60 062 (les jeux du NIST sont comparés à R et à leurs valeurs certifiées, second oracle indépendant de R) |
-| Grandeurs comparées | 2 702 604 |
-| Écarts | **0**, soit un taux d'accord de 100 % |
-| Référence | R 4.6.2, versions des paquets figées (`validation/r/packages.txt`) |
+| Campagne générale | 13 décembre 2026 (graine `731204`) | 25 novembre 2026 (graine `2029`) |
+|---|---|---|
+| Cas | **100 043** (99 997 générés sur 61 analyses, 14 jeux du NIST et 32 cas tirés des jeux de R) | 60 048 : 60 002 générés sur 43 analyses, 14 jeux certifiés du NIST StRD (11 ANOVA, 3 régressions linéaires), 32 cas tirés des jeux de données de R |
+| Comparaisons | **100 057** | 60 062 (les jeux du NIST sont comparés à R et à leurs valeurs certifiées, second oracle indépendant de R) |
+| Grandeurs comparées | **4 170 582** | 2 702 604 |
+| Écarts | **0** (95 955 accords, 4 097 refus mutuels et 5 comparaisons hors couverture de la référence) | **0**, soit un taux d'accord de 100 % |
+| Référence | R 4.6.2 ([versions utilisées](validation/REPORT.md)) | R 4.6.2 |
 
 - **Tolérances** : écart relatif de 10⁻⁹ pour les formules fermées, de 10⁻⁶ pour les
   intégrations numériques et les calculs itératifs (étendue studentisée, t multivarié,
   REML), de 10⁻⁵ pour la régression non linéaire, plus un plancher égal au bruit d'arrondi
   de la double précision. Elles ne sont jamais élargies pour faire disparaître un écart :
   chacun est instruit.
-- **Défauts corrigés** : le banc a fait corriger 67 défauts de Variance, chacun avec un
+- **Défauts corrigés** : le banc a fait corriger 68 défauts de Variance, chacun avec un
   test de régression ([validation/DISCREPANCIES.md](validation/DISCREPANCIES.md)).
 - **Sans R** : un échantillon figé de 17 399 cas couvrant **l'ensemble des 61 analyses** (plus la
   vérification en direct des **104 équations** de la bibliothèque) est revérifié par `cargo test`.
