@@ -13,7 +13,7 @@ This directory and the `crates/variance-validate` crate implement a differential
 | `validation/r/datasets.R` | Exporter for classic R datasets (`sleep`, `PlantGrowth`, `ToothGrowth`, `survival::lung`, etc.) as validation cases |
 | `validation/datasets/` | Classic R dataset validation cases (`datasets` suite) |
 | `validation/nist/` | NIST StRD ANOVA and linear regression reference datasets with certified values (`nist` suite) |
-| `validation/golden/` | Frozen golden subset (12,644 cases with stored R results across all 49 analyses), verified by `cargo test` without R (~120 s in debug mode) |
+| `validation/golden/` | Frozen golden subset (17,399 cases with stored R results across all 61 analyses), verified by `cargo test` without R (~120 s in debug mode) |
 | `validation/DISCREPANCIES.md` | Catalog of every discrepancy discovered and how each was resolved, embedded in every generated report |
 | `validation/REPORT.md` | Full report from the latest large-scale validation campaign |
 | `.github/workflows/validation.yml` | CI campaign on every push (3,000 cases, `all` suite) plus a scheduled weekly large campaign and manual workflow dispatch |
@@ -36,7 +36,7 @@ Rscript --vanilla validation/r/install.R
 Run a full campaign (generate, execute Variance, run R, compare, and write `report.md` and `report.html`):
 
 ```bash
-cargo run -p variance-validate --release -- campaign --suite core --seed 100 --count 100000 --out-dir target/validation/core
+cargo run -p variance-validate --release -- campaign --suite all --seed 731204 --count 100000 --out-dir target/validation/full-731204
 ```
 
 The command exits with status code `1` if any discrepancy remains.
@@ -46,19 +46,19 @@ Suites can be combined with commas (`--suite core,nist,datasets`), `--suite all`
 Replay a single case with detailed outputs from both engines and any discrepant quantities:
 
 ```bash
-cargo run -p variance-validate --release -- replay --cases target/validation/core/cases.jsonl --id ttest-100-42
+cargo run -p variance-validate --release -- replay --cases target/validation/full-731204/cases.jsonl --id ttest-731204-42
 ```
 
 Shrink a failing case to a minimal reproducer (removing values, rows, or groups and rounding values while preserving the same discrepancy):
 
 ```bash
-cargo run -p variance-validate --release -- shrink --cases target/validation/core/cases.jsonl --id ttest-100-42 --out min.jsonl
+cargo run -p variance-validate --release -- shrink --cases target/validation/full-731204/cases.jsonl --id ttest-731204-42 --out min.jsonl
 ```
 
 Regenerate the frozen golden suite from a completed campaign:
 
 ```bash
-cargo run -p variance-validate --release -- freeze --dir target/validation/core --out validation/golden
+cargo run -p variance-validate --release -- freeze --dir target/validation/full-731204 --out validation/golden
 ```
 
 Individual pipeline stages are also available as standalone subcommands: `generate`, `run`, `reference`, and `compare`.
@@ -71,8 +71,8 @@ For each analysis, every option affecting the computation and every data-shape c
 
 Synthetic datasets span diverse numerical regimes: Gaussian, skewed (log-normal), heavy-tailed, tied values, missing data, small samples (*n* = 2 or 3), unbalanced groups, constant data, extreme magnitudes (offset by 10⁹ or scaled by 10⁻⁸), zeros, and negative values. Specialized generators cover censored survival times with ties, contingency tables with zero cells or rows, and summary mean-and-error tables (SD, SEM, or %CV, with or without *N*, ± error, or upper/lower bounds).
 
-- **`core` suite**: descriptive statistics, *t*-tests and nonparametric equivalents, one-sample tests, one-way ANOVA (ordinary, Welch and Brown-Forsythe, repeated measures, REML mixed-effects model, Kruskal-Wallis, Friedman, multiple comparisons), two-way ANOVA (ordinary, repeated measures on one or both factors, GLM or mixed-effects), correlation, simple linear regression, contingency tables, and survival analysis.
-- **`more` suite**: normality tests, McNemar's test, Bland-Altman, Deming regression, ROC curves, simple and multiple logistic regression, Cox proportional hazards regression, multiple linear regression (OLS and Poisson, interactions, polynomial terms, nested model comparison), PCA, nonlinear regression (4PL sigmoid, exponential decay/growth, Michaelis-Menten, polynomial; `1/Y²` weighting; fixed or shared parameters; asymptotic and profile-likelihood CIs), standard curve interpolation, three-way ANOVA (ordinary, mixed-effects matching, multiple comparisons, consolidated table), row-by-row multiple *t*-tests, nested *t*-test and nested ANOVA, data processing (transforms including pharmacological, concentration rescaling, normalization, baseline subtraction, smoothing, derivative/integral, row pruning, transposition, extraction/variable selection, fraction of total, row statistics, outlier detection, multiple P-value adjustment, observed vs. expected, frequency distribution, area under the curve), and hierarchical / *k*-means clustering.
+- **`core` suite**: descriptive statistics, *t*-tests and nonparametric equivalents, one-sample tests, one-way ANOVA (ordinary, Welch and Brown-Forsythe, repeated measures, REML mixed-effects model, Kruskal-Wallis, Friedman, Jonckheere-Terpstra, multiple comparisons), two-way ANOVA (ordinary, repeated measures on one or both factors, GLM or mixed-effects), Pearson, Spearman and Kendall correlations, simple linear regression, contingency tables (including Fisher's exact test for R×C tables), and survival analysis.
+- **`more` suite**: normality tests, ANCOVA, equivalence and noninferiority, partial correlation, Cronbach's alpha and McDonald's omega, DeLong comparisons of ROC curves, Cochran's Q, stratified 2×2 tables (Cochran–Mantel–Haenszel and Breslow–Day), McNemar's test, Cohen's and Fleiss' kappas, intraclass correlation (ICC), Lin's concordance correlation, Bland-Altman, Deming and Passing-Bablok regression, ROC curves, simple and multiple logistic regression, Cox proportional hazards regression, multiple linear regression (OLS, Poisson and negative binomial, interactions, polynomial terms, nested model comparison), PCA, nonlinear regression (4PL sigmoid, exponential decay/growth, Michaelis-Menten, polynomial; `1/Y²` weighting; fixed or shared parameters; asymptotic and profile-likelihood CIs), standard curve interpolation, three-way ANOVA (ordinary, mixed-effects matching, multiple comparisons, consolidated table), row-by-row multiple *t*-tests, nested *t*-test and nested ANOVA, data processing (transforms including pharmacological, concentration rescaling, normalization, baseline subtraction, smoothing, derivative/integral, row pruning, transposition, extraction/variable selection, fraction of total, row statistics, outlier detection, multiple P-value adjustment, observed vs. expected, frequency distribution, area under the curve), and hierarchical / *k*-means clustering.
 - **`all` suite**: combines `core`, `more`, `nist`, and `datasets`.
 
 ## Tolerances
@@ -93,6 +93,7 @@ Against NIST certified values, the comparator additionally accounts for the unav
 
 Special rules:
 
+- **Fisher's test on R×C tables**: exact probabilities use the ordinary P-value tolerance. When enumeration exceeds the work limit, Variance samples 20,000 tables with fixed margins. R either enumerates the tables or independently samples 50,000. For each Monte Carlo estimate, the comparison includes six binomial standard errors and six times its probability resolution, `1/(B+1)`, where `B` is the number of draws.
 - **P values**: relative agreement on the logarithmic scale is also accepted; any two P values below `1e-300` agree.
 - **Display-rounded text values**: half a unit in the last displayed place would be accepted, though none of the covered analyses rely on this (*t*, df, *F*, and χ² are stored in numeric cells and compared at full precision).
 - **Non-finite values**: `NaN`, `NA`, and infinities agree with each other, except `+∞` against `−∞`.
@@ -107,13 +108,13 @@ Tolerances are **never** widened to hide a discrepancy. Every discrepancy is inv
 
 ## Independent Verification Against Python (`NumPy` / `SciPy`)
 
-Separate from the full 49-analysis R / NIST StRD oracle above, Variance also verifies every standalone script exported by **Check in Python…** (`crates/variance-pyexport`, all 49 analyses) against a pinned `NumPy` / `SciPy` environment:
+Variance runs the scripts exported by **Check in Python…** for all 61 registered analyses using the pinned NumPy and SciPy versions.
 
 | Path | Role |
 |---|---|
-| `crates/variance-pyexport/tests/py_scripts.rs` | Generates pairwise cases via `variance-validate` across all 49 analyses, exports real `.py` + `.csv` pairs (EN/FR, dot/comma decimals), executes them in Python, and checks every row of the comparison table |
+| `crates/variance-pyexport/tests/py_scripts.rs` | Generates pairwise cases via `variance-validate` across all 61 analyses, exports real `.py` + `.csv` pairs (EN/FR, dot/comma decimals), executes them in Python, and checks every row of the comparison table |
 | `validation/python/requirements.txt` | Pinned `numpy` and `scipy` versions used for reproducible verification |
-| `validation/PYTHON_REPORT.md` | Latest verification report (2,704 executed scripts across all 49 analyses, 89,267 quantities compared, 0 disagreements) |
+| `validation/PYTHON_REPORT.md` | Script counts, numerical comparisons and discrepancies from the verification run, broken down by analysis and option |
 | `.github/workflows/python-verification.yml` | Dedicated CI workflow running on pushes/PRs touching analysis or Python-export code, plus weekly and manual runs |
 
 Reproduce the report locally:

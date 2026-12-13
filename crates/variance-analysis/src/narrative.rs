@@ -180,7 +180,7 @@ fn text_of(v: Option<&ResultValue>) -> Option<&str> {
 }
 
 /// Narrative results of the analyses that do not write their own, read from their tabs:
-/// multiple regressions (linear, Poisson, logistic), Cox regression, nonlinear regression
+/// multiple regressions (linear, Poisson, negative binomial, logistic), Cox regression, nonlinear regression
 /// and ROC curves.
 pub(crate) fn from_book(id: &str, book: &ResultBook, params: &ParamSet) -> Option<ResultTab> {
     let mut n = Narrative::new(params);
@@ -206,6 +206,7 @@ fn model_story(n: &mut Narrative, id: &str, book: &ResultBook, digits: usize, le
         "multiple_linear" => {
             if let Some(est) = estimates {
                 linear_fit_story(n, est, digits);
+                count_fit_story(n, est);
             }
         }
         "multiple_logistic" => {
@@ -256,6 +257,39 @@ fn linear_fit_story(n: &mut Narrative, est: &ResultTab, digits: usize) {
         "a fit at least this good",
         "The model is",
     );
+}
+
+/// Poisson and negative binomial regressions: whether the variables predict the counts, and
+/// whether the counts vary more than a Poisson distribution allows once they are taken into
+/// account.
+fn count_fit_story(n: &mut Narrative, est: &ResultTab) {
+    for (label, question, null) in [
+        (
+            "Likelihood ratio χ² vs intercept only",
+            "Does the model predict the counts better than the intercept alone?",
+            "the variables had no effect on the counts",
+        ),
+        (
+            "Likelihood ratio χ² vs all coefficients zero",
+            "Does the model predict the counts better than a mean of 1 for every subject?",
+            "all the coefficients were zero",
+        ),
+    ] {
+        if let Some(p) = p_in(est, None, label, 4) {
+            n.question(question);
+            n.test(p, null, "an improvement at least this large", "The model is");
+        }
+    }
+    let label = "Overdispersion test vs Poisson (LR χ²)";
+    if let Some(p) = p_in(est, None, label, 4) {
+        n.question("Do the counts vary more than a Poisson distribution allows?");
+        n.test(
+            p,
+            "the counts followed a Poisson distribution",
+            "an improvement of the fit at least this large with the negative binomial distribution",
+            "The overdispersion is",
+        );
+    }
 }
 
 /// Multiple logistic regression: whether the model predicts better than the intercept
@@ -309,8 +343,9 @@ fn effects_story(
     level: &str,
 ) {
     let mut asked = false;
-    for r in est.rows.iter().filter(|r| r.style == RowStyle::Normal) {
-        if r.label.eq_ignore_ascii_case("intercept") {
+    // The coefficients come first; the goodness of fit and the overall tests follow a header.
+    for r in est.rows.iter().take_while(|r| r.style != RowStyle::Header) {
+        if r.style != RowStyle::Normal || r.label.eq_ignore_ascii_case("intercept") {
             continue;
         }
         let Some(ResultValue::P(p)) = r.cells.get(4) else { continue };

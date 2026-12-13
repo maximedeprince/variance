@@ -88,7 +88,7 @@ cargo test -p variance-stats
 cargo test -p variance-analysis
 cargo test -p variance
 
-# Full workspace suite (includes the 12,644-case frozen R golden benchmark across all 49 analyses)
+# Full workspace suite (includes the 17,399-case frozen R golden benchmark across all 61 analyses)
 cargo test --workspace
 ```
 

@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use variance_core::Project;
 use variance_pyexport::{Export, Lang, Options, Request, export};
-use variance_validate::case::Case;
+use variance_validate::case::{Case, TableSpec, read_jsonl};
 use variance_validate::{generator, rbridge, runner, tables};
 
 /// Data shapes left out: constant data have no variance, Variance refuses most of them.
@@ -244,11 +244,13 @@ fn append_report_summary(
     };
 
     let n_analyses = stats.len();
+    let n_registry = variance_analysis::registry().len();
     md.push_str("# Variance Verification Against Python (`NumPy` / `SciPy`)\n\n");
     md.push_str(&format!(
         "This report verifies the standalone Python scripts exported by **Check in Python…** \
-         (`crates/variance-pyexport`) across all **{n_analyses} covered analyses** (full 49 / 49 \
-         parity with Variance's analysis registry). It is intentionally separate from the \
+         (`crates/variance-pyexport`) across all **{n_analyses} covered analyses** (full \
+         {n_analyses} / {n_registry} parity with Variance's analysis registry). It is intentionally \
+         separate from the \
          differential validation against **R 4.6.2** and **NIST StRD** ([`REPORT.md`](REPORT.md)): \
          here, every generated test case is exported to its real `.py` script and companion `.csv` \
          file (alternating English and French comments, and both decimal-point `,` and \
@@ -330,13 +332,14 @@ fn append_report_details(md: &mut String, stats: &BTreeMap<String, AnalysisStats
          uncomputable must also be `NaN` in Python); infinities agree only with matching sign.\n\n",
     );
 
+    let n_registry = variance_analysis::registry().len();
     md.push_str("## Options Cleanly Declined (Pointing to Check in R)\n\n");
-    md.push_str(
+    md.push_str(&format!(
         "When an analysis uses a specialized option that pure `NumPy` / `SciPy` cannot reproduce \
          faithfully without extra dependencies, `variance-pyexport` returns \
          `PyExportError::OptionNotCovered` with an explicit message directing the user to \
-         **Check in R…** (which covers all 49 analyses). Reasons exercised during this run:\n\n",
-    );
+         **Check in R…** (which covers all {n_registry} analyses). Reasons exercised during this run:\n\n",
+    ));
     let mut all_reasons: BTreeSet<(String, String)> = BTreeSet::new();
     for (id, st) in stats {
         for r in &st.declined_reasons {
@@ -391,6 +394,42 @@ fn write_report(
     std::fs::write(path, md).expect("cannot write Python verification report");
 }
 
+/// Generated cases for the selected analyses, plus their fixed regression cases.
+fn verification_cases(suite: &str, seed: u64, count: usize) -> Vec<Case> {
+    let mut cases: Vec<Case> = generator::generate(suite, seed, count)
+        .into_iter()
+        .filter(|c| !SKIPPED_SHAPES.contains(&c.shape.as_str()))
+        .collect();
+    if suite.split(',').any(|analysis| analysis == "contingency") {
+        // The fixed margins permit exactly one table. SciPy's hypergeom.pmf yields
+        // NaN for an empty population, so the script must handle that case explicitly.
+        cases.push(Case {
+            id: "contingency-fisher-empty".into(),
+            analysis: "contingency".into(),
+            variant: "2x2 fisher".into(),
+            shape: "empty".into(),
+            seed: 0,
+            source: "regression".into(),
+            table: TableSpec::Contingency {
+                counts: vec![vec![0.0; 2]; 2],
+                rows: Vec::new(),
+                titles: Vec::new(),
+            },
+            params: [("test".into(), "fisher".into()), ("tail".into(), "two".into())].into(),
+            certified: BTreeMap::new(),
+        });
+    }
+    // Cases that once made a script stop or report a false difference, one per line: no residual
+    // degree of freedom (anova3), perfectly symmetric or identical values (normality), factor
+    // model at its limit (cronbach), components of zero variance (pca), a curve without event
+    // (survival), infinite coefficients (cox).
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let fixed: Vec<Case> =
+        read_jsonl(&fixtures.join("regression-cases.jsonl")).expect("valid regression cases");
+    cases.extend(fixed.into_iter().filter(|c| suite.split(',').any(|a| a == c.analysis)));
+    cases
+}
+
 #[test]
 fn exported_scripts_reproduce_variance_results_in_python() {
     let Some(py) = python() else {
@@ -409,10 +448,7 @@ fn exported_scripts_reproduce_variance_results_in_python() {
     std::fs::create_dir_all(&root).expect("cannot create the test folder");
 
     let suite = only.as_ref().map_or_else(|| variance_pyexport::COVERED.join(","), |o| o.join(","));
-    let cases: Vec<Case> = generator::generate(&suite, seed, count)
-        .into_iter()
-        .filter(|c| !SKIPPED_SHAPES.contains(&c.shape.as_str()))
-        .collect();
+    let cases = verification_cases(&suite, seed, count);
     assert!(!cases.is_empty(), "no case generated");
     let mut failures: Vec<String> = Vec::new();
     let mut prepared: Vec<(Case, usize, PathBuf)> = Vec::new();
@@ -422,6 +458,9 @@ fn exported_scripts_reproduce_variance_results_in_python() {
         entry.generated += 1;
         match prepare(case, i, &root) {
             Ok(PrepareOutcome::Exported(dir)) => prepared.push((case.clone(), i, dir)),
+            Ok(_) if case.source == "regression" => {
+                failures.push(format!("{}: regression case was not exported", case.id));
+            }
             Ok(PrepareOutcome::VarianceRefused) => entry.variance_refused += 1,
             Ok(PrepareOutcome::OptionNotCovered(reason)) => {
                 entry.option_not_covered += 1;

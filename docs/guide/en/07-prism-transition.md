@@ -36,7 +36,7 @@ If a specific `.prism` table uses a legacy or unrecognised column encoding (such
 
 - **Save a .var project.** Variance stores the editable project in a ZIP archive with JSON. Keep the source file alongside it if you need to refer back to the original project.
 - **Check the statistical settings.** For Mann–Whitney, the results report whether the p-value is exact or approximate. With the normal approximation, **Mann-Whitney: apply continuity correction** controls the correction and is off by default. When comparing p-values, check the method, the number of tails and any ties.
-- **Verify in R or Python.** Use **Check in R…** or **Check in Python…** (both cover all 49 analyses; Python uses NumPy/SciPy) on the results sheet to run an independent verification directly inside Variance or save the companion CSV and standalone script. The script reruns the analysis, compares every result against Variance, and records software and package versions (`sessionInfo()` in R; Python/NumPy/SciPy versions in Python).
+- **Verify in R or Python.** Use **Check in R…** or **Check in Python…** (both cover all 61 analyses; Python uses NumPy/SciPy) on the results sheet to run an independent verification directly inside Variance or save the companion CSV and standalone script. The script reruns the analysis, compares every result against Variance, and records software and package versions (`sessionInfo()` in R; Python/NumPy/SciPy versions in Python).
 
 ## Avoid common import and export problems
 

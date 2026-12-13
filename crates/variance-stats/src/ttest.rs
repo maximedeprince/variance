@@ -47,6 +47,50 @@ fn finish(t: f64, df: f64, diff: f64, se: f64, tail: Tail, confidence: f64) -> T
     }
 }
 
+/// Margins of an equivalence or non-inferiority test, on the scale of the difference.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Margins {
+    /// The difference must be shown to be above this margin.
+    pub lower: Option<f64>,
+    /// The difference must be shown to be below this margin.
+    pub upper: Option<f64>,
+}
+
+/// One-sided t tests of a difference against its margins (the fields of a margin that is not
+/// given are `NaN`).
+#[derive(Debug, Clone, Copy)]
+pub struct MarginTests {
+    /// t statistic against the lower margin.
+    pub t_lower: f64,
+    /// P value of "the difference is not above the lower margin".
+    pub p_lower: f64,
+    /// t statistic against the upper margin.
+    pub t_upper: f64,
+    /// P value of "the difference is not below the upper margin".
+    pub p_upper: f64,
+    /// P value of the whole test: the larger of the two (Schuirmann, 1987), or that of the only
+    /// margin given.
+    pub p: f64,
+}
+
+/// One-sided t tests of a difference, given with its standard error and its degrees of freedom,
+/// against a lower margin, an upper margin, or both (two one-sided tests, TOST). All the values
+/// are `NaN` when the standard error or the degrees of freedom are not positive.
+pub fn margin_tests(difference: f64, se: f64, df: f64, margins: Margins) -> MarginTests {
+    let dist = (se > 0.0 && df > 0.0).then(|| StudentT::new(df));
+    let side = |margin: Option<f64>, above: bool| match (margin, &dist) {
+        (Some(m), Some(dist)) => {
+            let t = (difference - m) / se;
+            (t, if above { dist.sf(t) } else { dist.cdf(t) })
+        }
+        _ => (f64::NAN, f64::NAN),
+    };
+    let (t_lower, p_lower) = side(margins.lower, true);
+    let (t_upper, p_upper) = side(margins.upper, false);
+    // f64::max ignores a NaN: that of the margin that is not given.
+    MarginTests { t_lower, p_lower, t_upper, p_upper, p: p_lower.max(p_upper) }
+}
+
 /// F test for equality of two variances (larger variance in the numerator, two-tailed).
 pub fn variance_f_test(a: SummaryData, b: SummaryData) -> (f64, f64, f64, f64) {
     let (va, vb) = (a.sd * a.sd, b.sd * b.sd);
@@ -232,6 +276,31 @@ mod tests {
         assert!((r.t - e.t).abs() <= 1e-12 * e.t.abs(), "t = {} vs {}", r.t, e.t);
         let ratio = 10f64.powf(mean(&l));
         assert!((r.difference - ratio).abs() <= 1e-15, "{} vs {ratio}", r.difference);
+    }
+
+    #[test]
+    fn margins_are_tested_one_side_at_a_time() {
+        // R: t.test(b, a, mu = -3, alternative = "greater") and mu = 4, alternative = "less".
+        let a = [10.1, 9.4, 11.2, 10.8, 9.9, 10.5];
+        let b = [10.9, 11.4, 10.2, 12.1, 11.0];
+        let r = unpaired(&a, &b, true, Tail::Two, 0.90).unwrap();
+        let both = Margins { lower: Some(-3.0), upper: Some(4.0) };
+        let e = margin_tests(r.difference, r.se, r.df, both);
+        assert!(
+            (e.t_lower - 9.288_094_702_390_966).abs() < 1e-12
+                && (e.p_lower - 5.430_003_646_137_336e-6).abs() < 1e-14
+        );
+        assert!(
+            (e.t_upper + 7.806_558_124_095_476).abs() < 1e-12
+                && (e.p_upper - 2.027_785_469_349_336e-5).abs() < 1e-14
+        );
+        assert_eq!(e.p, e.p_lower.max(e.p_upper));
+        // The test at level α decides as the interval at 1 − 2α does: a margin placed on its
+        // limit gives P = α.
+        let at_limit = Margins { lower: Some(r.ci.lower), upper: None };
+        let one = margin_tests(r.difference, r.se, r.df, at_limit);
+        assert!((one.p - 0.05).abs() < 1e-12 && one.p_upper.is_nan());
+        assert!(margin_tests(1.0, 0.0, 5.0, both).p.is_nan());
     }
 
     #[test]

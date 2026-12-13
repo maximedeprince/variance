@@ -74,18 +74,19 @@ SEM = SD / √n
 3. **Transforming and preparing data**: transformations, normalization, outliers.
 4. **Describing and exploring**: descriptive statistics, normality tests, frequency
    distributions, area under the curve.
-5. **Comparing groups**: t tests and nonparametric tests, one-, two- and three-way ANOVA,
-   multiple comparisons, nested data.
-6. **Contingency tables**: chi-square, Fisher's exact test, relative risk, odds ratio.
-7. **Correlation and regression**: correlation, simple linear, Deming, multiple and
-   logistic regression.
+5. **Comparing groups**: t tests and nonparametric tests, equivalence and non-inferiority, one-,
+   two- and three-way ANOVA, analysis of covariance (ANCOVA), multiple comparisons, nested data.
+6. **Contingency tables**: chi-square, Fisher's exact test (2×2 and r × c), relative risk, odds ratio, McNemar's test, Cochran's Q, Cochran–Mantel–Haenszel and Breslow–Day.
+7. **Correlation and regression**: correlation (Pearson, Spearman, Kendall's tau-b), partial
+   correlation, simple linear, Deming, multiple and logistic regression.
 8. **Curve fitting**: nonlinear regression, models, comparing models and data sets,
    standard curves.
 9. **Survival**: Kaplan-Meier, comparing curves, Cox model.
-10. **Method comparison and ROC curves**: Bland-Altman, ROC curves.
+10. **Method comparison and ROC curves**: Bland-Altman, Lin's concordance correlation, Passing-Bablok regression, ROC curves, comparing ROC curves (DeLong).
 11. **Multivariate analyses**: principal component analysis, hierarchical clustering,
     k-means.
 12. **Simulate**: simulating data, Monte Carlo, power.
+13. **Agreement between raters and reliability**: Cohen's kappa, Fleiss' kappa, intraclass correlation (ICC), Cronbach's alpha and McDonald's omega.
 
 ## Citing Variance
 

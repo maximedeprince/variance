@@ -152,6 +152,8 @@ impl Csv {
     /// Escapes a single CSV field when it contains quotes, separators, or newlines.
     fn push_field(&mut self, text: &str) {
         let sep = if self.decimal_comma { ';' } else { ',' };
+        let encoded = variance_core::format::encode_csv_text(text);
+        let text = encoded.as_ref();
         if text.contains(sep) || text.contains('"') || text.contains('\n') || text.contains('\r') {
             self.out.push('"');
             for ch in text.chars() {
@@ -356,7 +358,7 @@ impl PyScript {
              \x20       return float('nan')\n\n\
              def read_csv_columns(path):\n\
              \x20   with open(path, 'r', encoding='utf-8-sig', newline='') as f:\n\
-             \x20       rows = list(csv.reader(f, delimiter={sep}))\n\
+             \x20       rows = [[cell.removeprefix(\"'\") for cell in row] for row in csv.reader(f, delimiter={sep})]\n\
              \x20   headers = rows[0] if rows else []\n\
              \x20   cols = {{h: [] for h in headers}}\n\
              \x20   for row in rows[1:]:\n\
@@ -518,6 +520,14 @@ impl PyScript {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn companion_csv_protects_text_and_preserves_numbers() {
+        let mut csv = Csv::new(true);
+        csv.header(&["=Dose".into(), "'=Dose".into()]);
+        csv.row(&[CsvField::Text("@Group;B"), CsvField::Num(Some(-1.25))]);
+        assert_eq!(csv.finish(), "\u{feff}'=Dose;''=Dose\n\"'@Group;B\";-1,25\n");
+    }
 
     /// A line break in a name from the project file stays inside its comment instead of
     /// starting a line of Python code.

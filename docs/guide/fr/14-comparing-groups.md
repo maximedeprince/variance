@@ -2,10 +2,11 @@
 
 Ce chapitre présente les analyses du sous-menu **Analyse › Comparer des groupes** qui comparent
 des moyennes, des médianes ou des distributions entre groupes : tests t et leurs équivalents
-non paramétriques, test sur un échantillon, tests t multiples, ANOVA à un, deux et trois
-facteurs (avec mesures répétées et modèle mixte), et analyses emboîtées. Les tables de
-contingence (khi-deux, test exact de Fisher) font l'objet du chapitre suivant ; Bland-Altman et
-les courbes ROC sont traités dans le chapitre « Comparaison de méthodes et courbes ROC ».
+non paramétriques, test sur un échantillon, tests d'équivalence et de non-infériorité, tests t
+multiples, ANOVA à un, deux et trois facteurs (avec mesures répétées et modèle mixte), analyse de
+covariance (ANCOVA) et analyses emboîtées. Les tables de contingence (khi-deux, test exact de
+Fisher) font l’objet du chapitre suivant. Pour Bland-Altman et les courbes ROC, ouvrez **Analyse ›
+Accord et diagnostic** et consultez le chapitre 19, « Comparaison de méthodes et courbes ROC ».
 
 Pour chaque analyse, le tutoriel décrit exactement ce que calcule Variance. Les exemples
 travaillés utilisent les données d'exemple de la fenêtre Démarrer ; les valeurs indiquées ont
@@ -16,7 +17,7 @@ travaillés utilisent les données d'exemple de la fenêtre Démarrer ; les vale
 ### Lancer une analyse
 
 1. Ouvrez la table de données à analyser (le type de table requis est indiqué pour chaque
-   analyse : **One factor**, **Two factors** ou **Nested**).
+   analyse : **One factor**, **Two factors**, **XY** ou **Nested**).
 2. Choisissez l'analyse dans **Analyse › Comparer des groupes**, ou cliquez sur le bouton
    **Analyser** du ruban (ou **Analyse › Choisir une analyse…**) : la fenêtre « Choisir une analyse » liste
    à gauche les analyses (« Analysis », avec un champ de recherche et le groupe
@@ -62,11 +63,12 @@ dépendent pas de α : ns si P ≥ 0,05, * si P < 0,05, ** si P < 0,01, *** si P
 
 ### L'onglet Residuals
 
-Les tests t paramétriques et l'ANOVA à un facteur ont un onglet « Residuals » qui aide à
-vérifier l'hypothèse de normalité. Un résidu est l'écart d'une valeur à ce que prédit le
+Les tests t paramétriques, l'ANOVA à un facteur et l'analyse de covariance ont un onglet
+« Residuals » qui aide à vérifier l'hypothèse de normalité. Un résidu est l'écart d'une valeur à ce que prédit le
 modèle : valeur moins moyenne de son groupe (tests non appariés, ANOVA ordinaire), différence
 d'une paire moins la moyenne des différences (tests appariés), valeur moins l'effet de sa ligne
-et de sa colonne (mesures répétées). L'onglet donne :
+et de sa colonne (mesures répétées), valeur moins la hauteur de la droite de son groupe
+(analyse de covariance). L'onglet donne :
 
 - trois tests de normalité des résidus regroupés : « D'Agostino-Pearson (K²) »
   (au moins 8 résidus), « Anderson-Darling (A2*) » (au moins 8 résidus ; statistique
@@ -376,7 +378,9 @@ P du TOST = max(P₁ ; P₂)        équivalence si P du TOST < α
 ```
 
 De façon équivalente, les moyennes sont équivalentes si l'intervalle de confiance à
-100(1 − 2α) % de D (90 % pour α = 0,05) est entièrement compris entre −Δ et +Δ.
+100(1 − 2α) % de D (90 % pour α = 0,05) est entièrement compris entre −Δ et +Δ. Pour des marges
+qui ne sont pas symétriques, un rapport, une non-infériorité ou plusieurs groupes contre une
+référence, utilisez **Equivalence and Non-Inferiority Tests** (plus bas dans ce chapitre).
 
 ### Lire les résultats
 
@@ -418,7 +422,7 @@ statistics » (« Number of values », « Mean », « Std. Deviation », « Stan
 « Differences » (colonne « Difference (B - A) », différences brutes), qui se représente
 directement.
 
-Le dernier onglet, « Narrative results », énonce le test en phrases : la différence (différence des moyennes, ou moyenne des différences pour un test apparié, avec son intervalle de confiance) pour le test t ordinaire, la valeur P, la probabilité d'observer une différence aussi grande si les deux populations étaient identiques, la conclusion et, pour un test apparié, l'efficacité de l'appariement.
+Le dernier onglet, « Résumé des résultats », énonce le test en phrases : la différence (différence des moyennes, ou moyenne des différences pour un test apparié, avec son intervalle de confiance) pour le test t ordinaire, la valeur P, la probabilité d'observer une différence aussi grande si les deux populations étaient identiques, la conclusion et, pour un test apparié, l'efficacité de l'appariement.
 
 ### Exemple travaillé
 
@@ -626,7 +630,7 @@ L'onglet « Results » a une colonne par jeu de données :
 Un IC de l'écart qui contient 0 (ou un IC du rapport qui contient 1) correspond à un P
 bilatéral ≥ 1 − C. Pour Wilcoxon, Variance n'indique pas ici si le P est exact.
 
-Le dernier onglet, « Narrative results », énonce le test de chaque colonne en phrases : l'écart entre la moyenne (la médiane pour Wilcoxon, la moyenne géométrique pour le test sur les logarithmes) et la valeur théorique, avec son intervalle de confiance, la valeur P, la probabilité d'un écart aussi grand si la population avait cette valeur, et la conclusion.
+Le dernier onglet, « Résumé des résultats », énonce le test de chaque colonne en phrases : l'écart entre la moyenne (la médiane pour Wilcoxon, la moyenne géométrique pour le test sur les logarithmes) et la valeur théorique, avec son intervalle de confiance, la valeur P, la probabilité d'un écart aussi grand si la population avait cette valeur, et la conclusion.
 
 ### Exemple travaillé
 
@@ -664,6 +668,165 @@ t = 2,49, ddl = 11, P = 0,030, bilatéral). »
 - Choisir μ0 après avoir regardé les données.
 - Lire l'IC du test de Wilcoxon comme un IC de l'écart : c'est l'IC de la médiane.
 - Tester plusieurs colonnes sans tenir compte de la multiplicité des tests.
+
+---
+
+## Equivalence and Non-Inferiority Tests
+
+Cette analyse montre qu'un groupe **est équivalent** ou **n'est pas inférieur** à une référence,
+à une marge près fixée d'avance. Le test t habituel ne sait pas le faire : il cherche une
+différence, et un P élevé dit seulement qu'il n'en a pas trouvé. Ici, l'hypothèse à rejeter est
+que l'effet atteint ou dépasse la marge. L'effet est la différence des moyennes ou le rapport
+des moyennes géométriques, comme dans les études de bioéquivalence.
+
+### Quand l'utiliser
+
+- **Équivalence** : montrer qu'une nouvelle méthode, une nouvelle formulation ou un générique
+  donne le même résultat que la référence, ni trop bas ni trop haut.
+- **Non-infériorité** : montrer qu'un traitement plus simple, mieux toléré ou moins cher ne fait
+  pas moins bien que le traitement de référence de plus d'une marge tolérée. Faire mieux n'est
+  pas un problème : une seule marge suffit.
+- **Supériorité d'au moins une marge** : le même test, avec une marge du côté favorable (par
+  exemple une marge basse de +5 quand les valeurs hautes sont les meilleures).
+- Pour chercher une différence, utilisez **Two-Group Comparisons**. Pour comparer deux méthodes
+  de mesure sujet par sujet, voyez Bland-Altman (chapitre « Comparaison de méthodes et courbes
+  ROC »).
+
+### Choisir la marge
+
+La marge est la plus grande différence qui resterait sans importance en pratique. Elle se
+justifie par des arguments cliniques, biologiques ou réglementaires, et se fixe **avant** de voir
+les données. En bioéquivalence, la règle est un rapport compris entre 0,80 et 1,25 pour l'aire
+sous la courbe et la concentration maximale ; ce sont les valeurs par défaut du rapport. Pour
+une différence, il n'y a pas de valeur par défaut raisonnable : Variance demande la marge.
+
+### Hypothèses et vérifications
+
+- Celles du test t correspondant : observations indépendantes, distribution à peu près normale
+  des valeurs (des différences, pour des données appariées), ou de leurs logarithmes pour un
+  rapport. L'onglet « Residuals » aide à en juger.
+- Un rapport demande des valeurs toutes positives.
+- L'étude doit être capable de montrer une différence s'il y en a une. Des mesures imprécises
+  élargissent l'intervalle et empêchent de conclure ; des données de mauvaise qualité (patients
+  qui n'ont pas pris le traitement, erreurs d'attribution) rapprochent les groupes et font
+  conclure à tort à l'équivalence.
+
+### Pas à pas dans Variance
+
+1. Table **One factor**, une colonne par groupe. Pour des données appariées ou croisées, une
+   ligne par sujet. Des moyennes saisies avec leur SD et leur effectif conviennent aussi, pour la
+   différence entre groupes indépendants.
+2. **Analyse › Comparer des groupes › Tests d'équivalence et de non-infériorité**.
+3. Onglet « Experimental Design » : « Independent groups, against a reference group », « Paired
+   or crossover data, against a reference group » ou « Each group against a reference value » ;
+   puis le « Reference group » ou la « Reference value ». Pour des groupes indépendants,
+   « Standard deviations of the groups » : « May differ (Welch) » (par défaut) ou « Assumed
+   equal ».
+4. Onglet « Margins » : « What the test must show » (équivalence, ou non-infériorité selon que
+   les valeurs hautes ou basses sont les meilleures), « Compare » (la différence des moyennes ou
+   le rapport des moyennes géométriques) et les marges, pour **groupe − référence** ou
+   **groupe / référence**. Une perte tolérée de 5 s'écrit −5 comme marge basse.
+5. Onglet « Options » : « Significance level (alpha) », le seuil de **chaque** test unilatéral.
+   0,05 est l'usage en bioéquivalence ; les essais de non-infériorité prennent le plus souvent
+   0,025, soit un intervalle de confiance à 95 %.
+
+Avec plus de deux colonnes, chaque groupe est comparé à la référence, dans sa propre colonne de
+résultats. Les P ne sont pas corrigés pour le nombre de groupes.
+
+### Calculs
+
+Soit D la différence groupe − référence, ES son erreur type et ν ses degrés de liberté : ceux du
+test t non apparié (Welch ou variances égales), apparié ou à un échantillon, décrits dans les
+sections précédentes. Avec les marges Δ₁ (basse) et Δ₂ (haute) :
+
+```
+H0 : D ≤ Δ₁   contre D > Δ₁ :   t₁ = (D − Δ₁) / ES      P₁ = Prob(T > t₁)
+H0 : D ≥ Δ₂   contre D < Δ₂ :   t₂ = (D − Δ₂) / ES      P₂ = Prob(T < t₂)
+
+Équivalence                              P = max(P₁ ; P₂)
+Non-infériorité, valeurs hautes meilleures   P = P₁
+Non-infériorité, valeurs basses meilleures   P = P₂
+IC à 100(1 − 2α) % :  D ± t*(1 − α ; ν) · ES
+```
+
+Les deux tests de l'équivalence (TOST, Schuirmann, 1987) doivent être significatifs l'un et
+l'autre ; c'est pourquoi le plus grand des deux P est celui de l'analyse, sans correction de
+multiplicité. Conclure à partir de P revient à regarder l'intervalle à 100(1 − 2α) % : il y a
+équivalence quand il est tout entier entre les marges, non-infériorité quand il ne franchit pas
+la marge.
+
+**Rapport.** Le calcul porte sur les logarithmes des valeurs et des marges ; l'effet et son
+intervalle sont ensuite ramenés à l'échelle du rapport. La différence des moyennes des
+logarithmes est le logarithme du rapport des moyennes géométriques.
+
+### Lire les résultats
+
+L'onglet « Equivalence results » a une colonne par groupe comparé à la référence :
+
+- les moyennes (géométriques pour un rapport) et les effectifs ;
+- « Size of the effect » : la différence ou le rapport, et son intervalle au niveau 1 − 2α. **À
+  lire en premier**, en le comparant aux marges ;
+- « Equivalence (two one-sided t tests) » ou « Non-inferiority (one-sided t test) » : les marges,
+  les t et les P, puis la décision ;
+- « Usual test of a difference (two-tailed t test) » : le test t habituel, pour situer les deux
+  réponses l'une par rapport à l'autre.
+
+| Test d'équivalence | Test habituel | Lecture |
+|---|---|---|
+| significatif | non significatif | équivalent |
+| significatif | significatif | équivalent : une différence existe, mais trop petite pour compter |
+| non significatif | significatif | différent, sans pouvoir exclure un écart supérieur à la marge |
+| non significatif | non significatif | on ne peut rien conclure : l'étude est trop imprécise |
+
+La table de sortie « Forest plot » représente les effets et leurs intervalles ; ajoutez-y deux
+lignes verticales aux marges. L'onglet « Résumé des résultats » énonce la conclusion de chaque
+comparaison en phrases.
+
+### Exemple travaillé
+
+Exemple intégré « Bioequivalence of two tablets in the same volunteers (equivalence test) »
+(table One factor) : l'aire sous la courbe des concentrations (ng·h/mL) de 14 volontaires qui ont
+pris le comprimé de référence et le nouveau. Choisissez « Paired or crossover data, against a
+reference group » et « The ratio of the geometric means », avec les marges 0,8 et 1,25.
+
+```
+Moyennes géométriques : 2103 (référence) et 1940 (nouveau)      rapport = 0,9223
+Moyenne des ln(nouveau / référence) = −0,08084    s = 0,11139    ES = 0,11139 / √14 = 0,02977
+t*(0,95 ; 13) = 1,7709  →  IC à 90 % = exp(−0,08084 ± 0,05272) = [0,875 ; 0,972]
+t₁ = (−0,08084 − ln 0,8)  / 0,02977 =   4,780      P₁ = 0,0002
+t₂ = (−0,08084 − ln 1,25) / 0,02977 = −10,21       P₂ < 0,0001      P = 0,0002
+```
+
+L'intervalle est tout entier entre 0,80 et 1,25 : les deux comprimés sont bioéquivalents. Le test
+habituel trouve pourtant une différence (t = −2,715, P = 0,018) : l'exposition est bien un peu
+plus basse avec le nouveau comprimé, d'environ 8 %, mais cet écart est sans importance au regard
+des marges.
+
+Analysées à tort comme deux groupes indépendants, les mêmes données donnent un IC à 90 % de 0,771
+à 1,104 : il sort des marges, et on ne pourrait pas conclure. Le plan croisé compare chaque
+volontaire à lui-même et élimine les différences entre personnes.
+
+### Rédiger les résultats
+
+« Le rapport des moyennes géométriques de l'AUC (nouveau comprimé / référence) était de 0,92
+(IC à 90 % 0,87 à 0,97), compris entre les marges de bioéquivalence de 0,80 et 1,25 (deux tests t
+appariés unilatéraux sur les logarithmes, t(13) = 4,78, P = 0,0002). »
+
+Donnez toujours la marge, sa justification, le niveau de l'intervalle et le seuil α.
+
+### Pièges fréquents
+
+- Conclure à l'équivalence parce que le test t habituel donne P > 0,05.
+- Choisir la marge après avoir vu les données, ou la prendre assez large pour conclure.
+- Se tromper de sens : la différence est **groupe − référence**. Vérifiez quel groupe est la
+  référence et si les valeurs hautes ou basses sont les meilleures.
+- Lire l'intervalle à 95 % alors que α = 0,05 : celui qui correspond au test est à 90 %.
+- Passer de la non-infériorité à l'équivalence, ou changer de marge, après coup. En revanche, une
+  fois la non-infériorité montrée, tester ensuite la supériorité sur le même intervalle ne
+  demande pas de correction.
+- Analyser un essai croisé comme deux groupes indépendants. L'analyse appariée ne tient pas
+  compte d'un effet de période ou de séquence, que les dossiers réglementaires demandent
+  d'examiner à part.
 
 ---
 
@@ -859,7 +1022,7 @@ douze méthodes de comparaisons multiples avec affichage compact par lettres.
   comparaisons de Games-Howell ou Dunnett T3. Valeurs positives asymétriques : ANOVA sur les
   logarithmes. Données ordinales ou loin de la normalité : Kruskal-Wallis ou Friedman.
 - Groupes ordonnés (doses croissantes) dont seule la tendance vous intéresse : test de tendance
-  linéaire.
+  linéaire (paramétrique) ou test de Jonckheere-Terpstra (non paramétrique).
 
 ### Hypothèses et vérifications
 
@@ -887,6 +1050,9 @@ douze méthodes de comparaisons multiples avec affichage compact par lettres.
    - « Experimental design » : « No pairing (independent groups) » ou « Paired or repeated measures (one subject per row) » ;
    - « Distribution of the residuals » : « Gaussian: ANOVA », « Lognormal: ANOVA
      on logarithms » ou « Not Gaussian: nonparametric test (Kruskal-Wallis / Friedman) » ;
+   - « Independent nonparametric test » : « Kruskal-Wallis test (any difference) » ou
+     « Jonckheere-Terpstra test (ordered trend across columns) » (avec l'option
+     « Jonckheere-Terpstra alternative » : bilatérale, croissante ou décroissante) ;
    - « Equal SDs assumed » : « Equal SDs: ordinary ANOVA » ou « Unequal SDs: Brown-Forsythe and Welch ANOVA » (ajoute ces deux tests ; groupes indépendants seulement).
 4. Onglet « RM Design » (mesures répétées) :
    - « Repeated measures: analysis method » : « Mixed-effects model when values are missing,
@@ -1001,8 +1167,10 @@ y_ij = μ + τ_j + u_i + e_ij       u_i ~ N(0, σ²_s) (sujet)      e_ij ~ N(0, 
 Les effets fixes sont codés par une constante et k − 1 indicatrices (la première colonne sert
 de référence). Avec λ = σ²_s/σ², σ² est « profilé » et la vraisemblance restreinte (REML) est
 maximisée sur λ ≥ 0 : grille sur ln λ de −12 à 8 par pas de 0,5, prolongée au-delà de 8 tant
-que la vraisemblance augmente (variance résiduelle très petite), affinage par section dorée, et
-comparaison avec λ = 0. Si les valeurs sont exactement additives en sujets et conditions, la
+que la vraisemblance augmente (variance résiduelle très petite), affinage par section dorée, puis
+recherche du point où la pente de la vraisemblance s'annule (méthode de Brent), qui situe le
+maximum à la précision des calculs, et comparaison avec λ = 0, conservé sauf si le maximum
+augmente la vraisemblance de plus de 10⁻¹² en valeur relative. Si les valeurs sont exactement additives en sujets et conditions, la
 variance résiduelle est nulle et la vraisemblance restreinte n'a pas de maximum : le modèle est
 refusé (« no residual variance »). Le test des conditions est un test de Wald :
 
@@ -1045,7 +1213,24 @@ P  = Prob( χ²(k − 1) ≥ Fr )
 
 Ces deux P viennent de l'approximation par la loi du χ² (Variance affiche « Approximate »).
 
-**Test de Dunn** (après Kruskal-Wallis ou Friedman), pour chaque paire :
+**Jonckheere-Terpstra** (groupes indépendants ordonnés selon l'ordre des colonnes, 1 < 2 < … < k) :
+
+```
+J      = Σ_{i < j} U_{ij}      où U_{ij} compte les paires (x dans i, y dans j) avec y > x (+1) ou y = x (+0,5)
+E[J]   = (N² − Σ n_i²) / 4
+Var[J] = [ N(N − 1)(2N + 5) − Σ n_i(n_i − 1)(2n_i + 5) − Σ t_m(t_m − 1)(2t_m + 5) ] / 72
+       + [ Σ n_i(n_i − 1)(n_i − 2) · Σ t_m(t_m − 1)(t_m − 2) ] / [ 36 N(N − 1)(N − 2) ]
+       + [ Σ n_i(n_i − 1) · Σ t_m(t_m − 1) ] / [ 8 N(N − 1) ]
+z      = (J − E[J]) / √Var[J]
+```
+
+Sans ex æquo et pour N ≤ 100, Variance calcule la loi nulle **exacte** par convolution des lois
+exactes de Mann-Whitney (Harding, 1984) ; sinon elle utilise l'approximation normale avec la
+variance corrigée des ex æquo ci-dessus. Par exemple, sur trois groupes ordonnés
+`{1,1 ; 2,3 ; 3,0}`, `{2,8 ; 4,1 ; 5,2}` et `{4,9 ; 6,3 ; 7,5}` (sans ex æquo, N = 9), J = 25
+(sur 27), P exact bilatéral = 0,00952 (tendance croissante exacte P = 0,00476).
+
+**Test de Dunn** (après Kruskal-Wallis, Jonckheere-Terpstra ou Friedman), pour chaque paire :
 
 ```
 Kruskal-Wallis : SE = √{ [ N(N + 1)/12 − Σ(t³ − t) / (12(N − 1)) ] · (1/n_i + 1/n_j) }
@@ -1155,7 +1340,7 @@ lesquelles diffèrent ; ce sont les comparaisons multiples (ou le test de tendan
 répondent à cette question. Inversement, des comparaisons peuvent être significatives avec un
 F global non significatif, ou l'inverse : les deux approches ne testent pas la même hypothèse.
 
-Le dernier onglet, « Narrative results », énonce le test en phrases : la part de la variance due aux différences entre groupes (R²), la valeur P, la probabilité d'observer des différences aussi grandes si tous les groupes avaient la même moyenne (la même distribution pour Kruskal-Wallis et Friedman), la conclusion et, en mesures répétées, l'efficacité de l'appariement.
+Le dernier onglet, « Résumé des résultats », énonce le test en phrases : la part de la variance due aux différences entre groupes (R²), la valeur P, la probabilité d'observer des différences aussi grandes si tous les groupes avaient la même moyenne (la même distribution pour Kruskal-Wallis et Friedman), la conclusion et, en mesures répétées, l'efficacité de l'appariement.
 
 ### Exemple travaillé
 
@@ -1439,7 +1624,7 @@ avec « Mean Diff. », IC, « Significant? », « Summary » et « Adjusted P Va
 vide pour Holm-Šídák et les méthodes FDR). Seules les comparaisons à l'intérieur des lignes
 sont mémorisées pour annoter un graphe.
 
-Le dernier onglet, « Narrative results », reprend en phrases chaque ligne testée de la table d'ANOVA : « Is there an effect of Dose? Dose explains 80.8% of the total variance. P < 0.0001. If Dose has no overall effect, the probability of observing an effect at least this large by chance alone in an experiment of this size would be less than 0.01%. The effect is highly significant (P < 0.001). » Quand l'interaction est significative, il rappelle que les valeurs P des effets principaux sont difficiles à interpréter ; quand le modèle est ajusté sans interaction, il rappelle ce que suppose ce choix ; en mesures répétées, il dit si l'appariement a été efficace.
+Le dernier onglet, « Résumé des résultats », reprend en phrases chaque ligne testée de la table d'ANOVA : « Is there an effect of Dose? Dose explains 80.8% of the total variance. P < 0.0001. If Dose has no overall effect, the probability of observing an effect at least this large by chance alone in an experiment of this size would be less than 0.01%. The effect is highly significant (P < 0.001). » Quand l'interaction est significative, il rappelle que les valeurs P des effets principaux sont difficiles à interpréter ; quand le modèle est ajusté sans interaction, il rappelle ce que suppose ce choix ; en mesures répétées, il dit si l'appariement a été efficace.
 
 ### Exemple travaillé
 
@@ -1628,7 +1813,7 @@ les libellés de ligne), « Mean Diff. », l'intervalle de confiance, « Signifi
 et « Adjusted P Value » ; avec appariement, la ligne « Standard errors from the mixed model »
 le rappelle. Les comparaisons entre cellules d'une même ligne s'ajoutent aux annotations des
 graphes groupés. La table consolidée apparaît sous ⊞ « Combined data », et le dernier
-onglet, « Narrative results », énonce chaque terme en phrases : les interactions, puis les
+onglet, « Résumé des résultats », énonce chaque terme en phrases : les interactions, puis les
 effets principaux, puis l'appariement.
 
 ### Exemple travaillé
@@ -1685,6 +1870,190 @@ montré des effets principaux de A, B et C (P < 0,0001) et une interaction B × 
 - Décocher « Fit the full model (all interactions) » en pensant retirer seulement
   l'interaction d'ordre trois : toutes les interactions sont retirées.
 - Conclure sur un effet principal alors qu'une interaction qui le contient est forte.
+
+---
+
+## Analysis of Covariance (ANCOVA)
+
+L'analyse de covariance compare les moyennes de plusieurs groupes **après ajustement** sur une
+variable quantitative mesurée chez chaque sujet, la **covariable** : la valeur avant traitement,
+l'âge, le poids. Elle ajuste une droite par groupe, avec la même pente pour tous, et compare les
+hauteurs de ces droites parallèles. L'ajustement corrige les écarts de covariable entre les
+groupes et retire de la variabilité résiduelle ce que la covariable explique, ce qui rend le
+test plus puissant. Variance donne les moyennes ajustées, leurs comparaisons multiples et le
+test de l'hypothèse des droites parallèles.
+
+### Quand l'utiliser
+
+- Essai avec une mesure avant et une mesure après traitement : le groupe est comparé sur la
+  valeur finale, ajustée sur la valeur initiale. C'est plus puissant que de comparer les
+  valeurs finales seules ou les différences après − avant (Vickers et Altman, 2001).
+- Expérience où une caractéristique mesurée avant le traitement (poids, âge, taille de la
+  tumeur) influence fortement la réponse.
+- Comparaison de droites quand la question porte sur leur hauteur. Pour comparer seulement les
+  pentes et les ordonnées à l'origine, l'option de comparaison de **Simple Linear Regression**
+  suffit (chapitre 16) : le test des groupes est le même que celui des ordonnées à l'origine.
+
+### Hypothèses et vérifications
+
+- **Droites parallèles** : la covariable a le même effet dans tous les groupes. La section
+  « Parallel lines (equal slopes) » teste cette hypothèse. Si les pentes diffèrent, l'écart entre
+  les groupes dépend de la covariable et une seule différence ajustée ne le résume plus.
+- **Covariable indépendante du traitement** : elle est mesurée avant le traitement, ou ne peut
+  pas en dépendre. Ajuster sur une variable que le traitement modifie efface une partie de son
+  effet.
+- **Relation linéaire** entre la covariable et la réponse dans chaque groupe : regardez le
+  graphe.
+- **Observations indépendantes**, une par sujet ; résidus à peu près normaux et de même
+  variance dans tous les groupes (onglet « Residuals »).
+- **Groupes comparables** : si les groupes ont des covariables qui ne se recouvrent presque
+  pas, les moyennes ajustées sont lues là où certains groupes n'ont pas de données. L'ajustement
+  ne remplace pas la randomisation (Miller et Chapman, 2001).
+
+### Pas à pas dans Variance
+
+1. Table **XY** : la covariable dans la colonne X, un **jeu de données par groupe**, une ligne
+   par sujet. Chaque ligne ne remplit que la colonne de son groupe. L'exemple intégré « Blood
+   pressure before and after three treatments (ANCOVA) » montre cette disposition.
+2. **Analyse › Comparer des groupes › Analyse de covariance (ANCOVA)**.
+3. Onglet « Options » : « Replicates » (« Each replicate as a separate point » par défaut, ou
+   « The mean of the replicates only » quand une ligne répète la mesure d'un même sujet) ;
+   « Adjusted means computed at » : « The mean of the covariate over all the groups » (par
+   défaut) ou « The value of X below » ; niveau de confiance, seuil α, chiffres et style des P.
+4. Onglet « Multiple Comparisons » : « No multiple comparisons », « Every pair of adjusted
+   means » (par défaut) ou « Each adjusted mean against a control group », avec le choix du
+   « Control group » ; « Test » : Tukey (par défaut), Šídák, Bonferroni, Holm-Šídák, Hochberg
+   (step-up), Fisher's LSD ou une méthode FDR ; « Compute compact letter display ».
+5. **OK**. Les droites parallèles s'ajoutent au graphe de la table, chacune sur l'étendue des X
+   de son groupe.
+
+Chaque groupe doit avoir au moins deux points, et la covariable doit varier dans au moins un
+groupe.
+
+### Calculs
+
+Pour les groupes i = 1 à k, avec n_i points et N points en tout, le modèle est
+
+```
+y = a_i + b·x + erreur
+```
+
+soit une hauteur a_i par groupe et une pente commune b. À l'intérieur de chaque groupe :
+
+```
+Sxx_i = Σ (x − x̄_i)²        Sxy_i = Σ (x − x̄_i)(y − ȳ_i)
+Sxx = Σ Sxx_i               b = Σ Sxy_i / Sxx
+SS_résidu     = Σ_i Σ [y − ȳ_i − b(x − x̄_i)]²                 ddl = N − k − 1
+SS_covariable = (Σ Sxy_i)² / Sxx                               ddl = 1
+SS_groupes    = SCR(une seule droite pour tous) − SS_résidu    ddl = k − 1
+F = MS_effet / MS_résidu          Êta² partiel = SS_effet / (SS_effet + SS_résidu)
+```
+
+Chaque effet est ajusté sur l'autre : ce sont les sommes des carrés de type II, égales ici à
+celles de type III puisque le modèle n'a pas d'interaction (`car::Anova` dans R). Leur total ne
+fait donc pas SS_total quand les moyennes de X diffèrent entre les groupes. L'erreur standard de
+la pente vaut √(MS_résidu / Sxx).
+
+**Moyennes ajustées.** Ce sont les hauteurs des droites à une même valeur x0 de la covariable
+(`emmeans` dans R) :
+
+```
+moyenne ajustée_i = ȳ_i − b(x̄_i − x0)      SE = √[MS_résidu · (1/n_i + (x̄_i − x0)² / Sxx)]
+```
+
+Par défaut, x0 est la moyenne de X sur tous les points.
+
+**Comparaisons multiples.** La différence entre deux moyennes ajustées ne dépend pas de x0 :
+
+```
+différence = (ȳ_i − ȳ_j) − b(x̄_i − x̄_j)
+SE = √[MS_résidu · (1/n_i + 1/n_j + (x̄_i − x̄_j)² / Sxx)]        ddl = N − k − 1
+```
+
+Le test choisi s'applique ensuite comme pour l'ANOVA à un facteur. Deux particularités : le test
+de Tukey vaut pour toutes les paires, et contre un témoin Variance le remplace par celui de
+Šídák ; le test de Dunnett n'est pas proposé, car ses tables supposent des moyennes non ajustées.
+Quand les moyennes de X diffèrent, le test de Tukey est une approximation (celle de Tukey-Kramer),
+en général prudente.
+
+**Droites parallèles.** Une pente b_i = Sxy_i / Sxx_i par groupe contre la pente commune, pour
+les k' groupes dont la covariable varie :
+
+```
+F = [Σ Sxx_i (b_i − b)² / (k' − 1)] / [SCR(une droite par groupe) / (N − k − k')]
+```
+
+Cette section indique « Not enough points to compare the slopes » quand il reste moins d'un ddl
+ou que moins de deux groupes ont une pente.
+
+Comme pour l'ANOVA, une somme des carrés au niveau du bruit d'arrondi, (64ε)²·Σy², où ε est la
+précision relative des nombres, vaut 0 ; la même règle s'applique à chaque différence entre deux
+moyennes ajustées.
+
+### Lire les résultats
+
+- Onglet « ANCOVA results », section « Groups, adjusted for the covariate » : la réponse à la
+  question principale (F, P, êta² partiel).
+- Section « Covariate » : la pente commune, son IC et son test. Une covariable sans effet
+  n'apporte rien à l'analyse, mais ne la fausse pas.
+- Section « Parallel lines (equal slopes) » : **à lire en premier**. Un petit P remet en cause
+  les moyennes ajustées.
+- Onglet « ANCOVA table » : la table d'ANOVA. Onglet « Adjusted means » : effectif, moyenne de X
+  et de Y, moyenne ajustée avec son erreur standard et son IC, et la pente de chaque groupe pris
+  seul.
+- Onglets « Multiple comparisons », « Multiple comparisons (details) » (ici « Mean 1 » et
+  « Mean 2 » sont les moyennes ajustées) et « Compact letter display ».
+- Onglets « Residuals » et « Résumé des résultats ». Les tables « Forest plot » se représentent
+  comme les autres tables de sortie.
+
+### Exemple travaillé
+
+Exemple intégré « Blood pressure before and after three treatments (ANCOVA) » (table XY) : la
+pression systolique de 30 patients avant (X) et après (Y) douze semaines de placebo, de
+médicament A ou de médicament B.
+
+| Groupe | n | Moyenne de X | Moyenne de Y | Moyenne ajustée | IC à 95 % |
+|---|---|---|---|---|---|
+| Placebo | 10 | 148,7 | 147,5 | 150,5 | 146,7 à 154,2 |
+| Drug A | 10 | 153,7 | 145,6 | 145,4 | 141,8 à 149,0 |
+| Drug B | 10 | 157,6 | 141,6 | 138,9 | 135,1 à 142,6 |
+
+Par hasard, les patients sous B partaient de 9 mmHg plus haut que ceux sous placebo. Une ANOVA à
+un facteur sur les seules pressions finales ne montre rien : F(2, 27) = 1,52, P = 0,237.
+L'analyse de covariance donne une tout autre lecture :
+
+- droites parallèles : F(2, 24) = 0,45, P = 0,644, rien ne s'oppose à l'ajustement ;
+- pente commune : 0,640 (IC à 95 % 0,387 à 0,893), F(1, 26) = 27,0, P < 0,0001 ;
+- groupes ajustés : F(2, 26) = 9,30, P = 0,0009, êta² partiel = 0,417.
+
+À la main, pour B : 141,6 − 0,640 × (157,6 − 153,33) = 138,9. Comparaisons de Tukey :
+
+| Comparaison | Différence | IC à 95 % | P ajusté |
+|---|---|---|---|
+| Placebo vs. Drug A | 5,10 | −1,22 à 11,4 | 0,131 |
+| Placebo vs. Drug B | 11,6 | 4,89 à 18,3 | 0,0006 |
+| Drug A vs. Drug B | 6,50 | 0,25 à 12,7 | 0,040 |
+
+Le MS résiduel passe de 59,7 (ANOVA) à 30,4 : la pression initiale expliquait la moitié de la
+variabilité entre patients.
+
+### Rédiger les résultats
+
+« Les pressions finales ont été comparées par une analyse de covariance ajustée sur la pression
+initiale, dont l'effet ne différait pas entre les groupes (P = 0,64). Les moyennes ajustées
+différaient (F(2, 26) = 9,30, P = 0,0009) : la pression était plus basse de 11,6 mmHg sous B que
+sous placebo (IC à 95 % 4,9 à 18,3 ; P = 0,0006, test de Tukey). »
+
+### Pièges fréquents
+
+- Interpréter les moyennes ajustées sans regarder le test des droites parallèles ni le graphe.
+- Conclure que les droites sont parallèles parce que P > 0,05 avec très peu de points : ce test a
+  peu de puissance dans les petits groupes.
+- Ajuster sur une variable mesurée après le traitement et que celui-ci modifie.
+- Choisir la covariable après coup, parmi plusieurs, parce qu'elle donne le plus petit P.
+- Mettre chaque groupe sur les mêmes lignes alors que les sujets n'ont pas la même covariable :
+  chaque ligne porte une seule valeur de X.
+- Attendre de l'ajustement qu'il corrige des groupes formés de façon non comparable.
 
 ---
 
@@ -1953,6 +2322,7 @@ Ouvrages :
 - Maxwell SE, Delaney HD. *Designing Experiments and Analyzing Data*, 2e éd. Lawrence
   Erlbaum, 2004.
 - Hsu JC. *Multiple Comparisons: Theory and Methods*. Chapman & Hall, 1996.
+- Huitema BE. *The Analysis of Covariance and Alternatives*, 2e éd. Wiley, 2011.
 - Pinheiro JC, Bates DM. *Mixed-Effects Models in S and S-PLUS*. Springer, 2000.
 - D'Agostino RB, Stephens MA (dir.). *Goodness-of-Fit Techniques*. Marcel Dekker, 1986.
 
@@ -1986,6 +2356,12 @@ Articles :
 - Friedman M. The use of ranks to avoid the assumption of normality implicit in the analysis
   of variance. *Journal of the American Statistical Association* 1937;32:675-701.
 - Dunn OJ. Multiple comparisons using rank sums. *Technometrics* 1964;6:241-252.
+- Jonckheere AR. A distribution-free k-sample test against ordered alternatives. *Biometrika*
+  1954;41:133-145.
+- Terpstra TJ. The asymptotic normality and consistency of Kendall's test against trend, when
+  ties are present in one ranking. *Indagationes Mathematicae* 1952;14:327-333.
+- Harding EF. An efficient, minimal-storage procedure for calculating the Mann-Whitney U,
+  generalized U and similar distributions. *Applied Statistics* 1984;33:1-6.
 - Kramer CY. Extension of multiple range tests to group means with unequal numbers of
   replications. *Biometrics* 1956;12:307-310.
 - Dunnett CW. A multiple comparison procedure for comparing several treatments with a control.
@@ -2020,6 +2396,15 @@ Articles :
 - Cohen J. *Statistical Power Analysis for the Behavioral Sciences*, 2e éd. Lawrence Erlbaum,
   1988.
 - Hedges LV, Olkin I. *Statistical Methods for Meta-Analysis*. Academic Press, 1985.
+- Searle SR, Speed FM, Milliken GA. Population marginal means in the linear model: an
+  alternative to least squares means. *The American Statistician* 1980;34:216-221.
+- Vickers AJ, Altman DG. Analysing controlled trials with baseline and follow up
+  measurements. *BMJ* 2001;323:1123-1124.
+- Miller GA, Chapman JP. Misunderstanding analysis of covariance. *Journal of Abnormal
+  Psychology* 2001;110:40-48.
+- Piaggio G, Elbourne DR, Pocock SJ, Evans SJW, Altman DG. Reporting of noninferiority and
+  equivalence randomized trials: extension of the CONSORT 2010 statement. *JAMA*
+  2012;308:2594-2604.
 - Schuirmann DJ. A comparison of the two one-sided tests procedure and the power approach for
   assessing the equivalence of average bioavailability. *Journal of Pharmacokinetics and
   Biopharmaceutics* 1987;15:657-680.

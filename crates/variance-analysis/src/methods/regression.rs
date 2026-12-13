@@ -91,7 +91,7 @@ impl Writer<'_> {
     }
 
     /// Clause on the replicates fitted: empty when each replicate is a point.
-    fn replicates(&self) -> &'static str {
+    pub(super) fn replicates(&self) -> &'static str {
         if self.str("replicates") == "mean" { ", fitting the means of the replicates" } else { "" }
     }
 
@@ -139,12 +139,20 @@ impl Writer<'_> {
         format!("The two methods were compared with Deming regression, {errors}.")
     }
 
-    /// Multiple linear or Poisson regression.
+    /// Passing-Bablok nonparametric regression.
+    pub(super) fn passing_bablok() -> String {
+        "The two methods were compared with Passing-Bablok nonparametric regression (Passing and \
+         Bablok, 1983), with distribution-free confidence intervals for the slope and intercept \
+         and the cusum test of linearity."
+            .into()
+    }
+
+    /// Multiple linear, Poisson, or negative binomial regression.
     pub(super) fn multiple_linear(&self) -> String {
-        let model = if self.str("method") == "poisson" {
-            "Poisson regression (log link, maximum likelihood)"
-        } else {
-            "multiple linear regression (least squares)"
+        let model = match self.str("method") {
+            "poisson" => "Poisson regression (log link, maximum likelihood)",
+            "negbin" => "negative binomial regression (log link, maximum likelihood)",
+            _ => "multiple linear regression (least squares)",
         };
         let mut terms = Vec::new();
         if self.flag("interactions") {

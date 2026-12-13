@@ -174,6 +174,35 @@ fn every_analysis_runs_on_sample_data() {
         let kind = def.tables.first().copied().unwrap_or(TableKind::XY);
         let table = match def.id {
             "logistic_simple" => xy01(),
+            "cochran_q" => {
+                let mut t =
+                    DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 3, 8);
+                set(&mut t, 0, 0, &[1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0]);
+                set(&mut t, 1, 0, &[1.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0]);
+                set(&mut t, 2, 0, &[0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 1.0]);
+                t
+            }
+            "cmh" => {
+                let mut t =
+                    DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 4, 8);
+                let rows = [
+                    ("A", "Drug", "Yes", 12.0),
+                    ("A", "Drug", "No", 5.0),
+                    ("A", "Ctrl", "Yes", 6.0),
+                    ("A", "Ctrl", "No", 11.0),
+                    ("B", "Drug", "Yes", 10.0),
+                    ("B", "Drug", "No", 8.0),
+                    ("B", "Ctrl", "Yes", 4.0),
+                    ("B", "Ctrl", "No", 12.0),
+                ];
+                for (r, (s, e, o, n)) in rows.iter().enumerate() {
+                    t.set_text(GridCol::Y(0, 0), r, s);
+                    t.set_text(GridCol::Y(1, 0), r, e);
+                    t.set_text(GridCol::Y(2, 0), r, o);
+                    t.set_number(GridCol::Y(3, 0), r, *n);
+                }
+                t
+            }
             "anova3" => {
                 // 2 × 2 × 3 design: four data sets (B1C1, B2C1, B1C2, B2C2).
                 let mut t = grouped_table();
@@ -196,6 +225,14 @@ fn every_analysis_runs_on_sample_data() {
         let mut params = ParamSet::new();
         if def.id == "multiple_logistic" {
             params.set("y", ParamValue::Number(1.0));
+        }
+        if def.id == "roc_compare" {
+            params.set("outcome", ParamValue::Number(1.0));
+        }
+        if def.id == "equivalence" {
+            // The margins have no default: they must be chosen.
+            params.set_f64("lower", -5.0);
+            params.set_f64("upper", 5.0);
         }
         if def.id == "pstack" || def.id == "monte_carlo" {
             continue; // need P values / a project with a simulation: tested separately
@@ -313,6 +350,144 @@ fn survival_and_contingency() {
     let rr =
         ct.tab("Effect size").unwrap().find("Relative risk").unwrap().cells[0].as_f64().unwrap();
     assert!((rr - 2.0).abs() < 1e-12);
+    // R×C Fisher's exact test: exact enumeration for small tables, Monte Carlo for huge ones.
+    let mut rc = DataTable::new(TableKind::Contingency, YFormat::Replicates, 1, 3, 2);
+    set(&mut rc, 0, 0, &[1.0, 7.0]);
+    set(&mut rc, 1, 0, &[5.0, 4.0]);
+    set(&mut rc, 2, 0, &[3.0, 2.0]);
+    let fp = ParamSet::new().with("test", ParamValue::Text("fisher".into()));
+    let rc_book = run_id("contingency", &rc, fp.clone());
+    assert!((value(&rc_book, 0, "P value", 0) - 0.158_176_189_135_939).abs() < 1e-11);
+    assert!(rc_book.tabs[0].find("Calculation").is_some());
+    assert!(rc_book.tabs[0].find("Simulated tables").is_none());
+    let rc_methods = crate::methods_paragraph("contingency", &fp, Some(&rc_book), "0.4.0");
+    assert!(rc_methods.contains("Freeman"), "{rc_methods}");
+    // Large 3×4 table triggers Patefield Monte Carlo fallback with clear warning and seed.
+    let mut big = DataTable::new(TableKind::Contingency, YFormat::Replicates, 1, 4, 3);
+    set(&mut big, 0, 0, &[40.0, 35.0, 30.0]);
+    set(&mut big, 1, 0, &[35.0, 40.0, 30.0]);
+    set(&mut big, 2, 0, &[30.0, 30.0, 45.0]);
+    set(&mut big, 3, 0, &[25.0, 32.0, 38.0]);
+    let big_book = run_id("contingency", &big, fp.clone());
+    assert!(big_book.tabs[0].find("Simulated tables").is_some());
+    assert!(big_book.warnings.iter().any(|w| w.contains("Monte Carlo")));
+    let big_methods = crate::methods_paragraph("contingency", &fp, Some(&big_book), "0.4.0");
+    assert!(big_methods.contains("Patefield"), "{big_methods}");
+}
+
+#[test]
+fn cochran_q_matches_r_and_excludes_incomplete_subjects() {
+    let mut t = DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 4, 11);
+    for (d, title) in ["Placebo", "Drug A", "Drug B", "Combo"].into_iter().enumerate() {
+        t.datasets[d].title = title.into();
+    }
+    let rows = [
+        [1, 1, 0, 0],
+        [1, 0, 0, 0],
+        [1, 1, 1, 0],
+        [0, 0, 0, 0],
+        [1, 0, 1, 0],
+        [1, 1, 0, 1],
+        [0, 1, 0, 0],
+        [1, 1, 1, 1],
+        [1, 1, 0, 0],
+        [1, 0, 0, 0],
+    ];
+    for (r, row) in rows.iter().enumerate() {
+        for (d, &v) in row.iter().enumerate() {
+            t.set_number(GridCol::Y(d, 0), r, f64::from(v));
+        }
+    }
+    // Incomplete subject on row 10: must be excluded and warned.
+    t.set_number(GridCol::Y(0, 0), 10, 1.0);
+    t.set_number(GridCol::Y(1, 0), 10, 0.0);
+    let book = run_id("cochran_q", &t, ParamSet::new());
+    assert!((value(&book, 0, "Cochran's Q", 0) - 91.0 / 9.0).abs() < 1e-12);
+    assert!((value(&book, 0, "P value", 0) - 0.017_644_883_057_473).abs() < 1e-12);
+    assert_eq!(value(&book, 0, "Complete subjects", 0), 10.0);
+    assert_eq!(value(&book, 0, "Incomplete subjects excluded", 0), 1.0);
+    assert!(book.warnings.iter().any(|w| w.contains("1 subject")));
+    assert!(book.tab("Pairwise McNemar").is_some());
+    assert!(book.tab("Narrative results").is_some());
+    let methods = crate::methods_paragraph("cochran_q", &ParamSet::new(), Some(&book), "0.4.0");
+    assert!(methods.contains("Cochran's Q"), "{methods}");
+    assert!(methods.contains("McNemar"), "{methods}");
+}
+
+#[test]
+fn cmh_counts_and_raw_layouts_agree_with_r() {
+    let counts_rows = [
+        ("C1", "Drug", "Yes", 10),
+        ("C1", "Drug", "No", 5),
+        ("C1", "Ctrl", "Yes", 4),
+        ("C1", "Ctrl", "No", 12),
+        ("C2", "Drug", "Yes", 8),
+        ("C2", "Drug", "No", 7),
+        ("C2", "Ctrl", "Yes", 5),
+        ("C2", "Ctrl", "No", 9),
+    ];
+    let mut t_cnt = DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 4, 8);
+    for (r, (s, e, o, n)) in counts_rows.iter().enumerate() {
+        t_cnt.set_text(GridCol::Y(0, 0), r, s);
+        t_cnt.set_text(GridCol::Y(1, 0), r, e);
+        t_cnt.set_text(GridCol::Y(2, 0), r, o);
+        t_cnt.set_number(GridCol::Y(3, 0), r, f64::from(*n));
+    }
+    let total_raw: usize = counts_rows.iter().map(|r| r.3 as usize).sum();
+    let mut t_raw =
+        DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 3, total_raw);
+    let mut row_idx = 0;
+    for &(s, e, o, n) in &counts_rows {
+        for _ in 0..n {
+            t_raw.set_text(GridCol::Y(0, 0), row_idx, s);
+            t_raw.set_text(GridCol::Y(1, 0), row_idx, e);
+            t_raw.set_text(GridCol::Y(2, 0), row_idx, o);
+            row_idx += 1;
+        }
+    }
+    let b_cnt = run_id("cmh", &t_cnt, ParamSet::new());
+    let mut p_raw = ParamSet::new();
+    p_raw.set_str("layout", "raw");
+    let b_raw = run_id("cmh", &t_raw, p_raw);
+    for label in [
+        "CMH chi-square",
+        "P value",
+        "Common odds ratio (Mantel-Haenszel)",
+        "Breslow-Day chi-square",
+    ] {
+        let v1 = value(&b_cnt, 0, label, 0);
+        let v2 = value(&b_raw, 0, label, 0);
+        assert!((v1 - v2).abs() < 1e-12, "{label}: {v1} vs {v2}");
+    }
+    let methods = crate::methods_paragraph("cmh", &ParamSet::new(), Some(&b_cnt), "0.4.0");
+    assert!(
+        methods.contains("Cochran–Mantel–Haenszel") && methods.contains("Breslow–Day"),
+        "{methods}"
+    );
+}
+
+#[test]
+fn jonckheere_terpstra_in_one_way_anova() {
+    let mut t = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 3, 4);
+    for (d, name) in ["Low", "Medium", "High"].into_iter().enumerate() {
+        t.datasets[d].title = name.into();
+    }
+    set(&mut t, 0, 0, &[1.1, 2.3, 3.0]);
+    set(&mut t, 1, 0, &[2.8, 4.1, 5.2]);
+    set(&mut t, 2, 0, &[4.9, 6.3, 7.5]);
+    let params = ParamSet::new()
+        .with("distribution", ParamValue::Text("nonparametric".into()))
+        .with("nonparam", ParamValue::Text("jonckheere".into()))
+        .with("jt_alternative", ParamValue::Text("increasing".into()));
+    let book = run_id("anova1", &t, params.clone());
+    assert!((value(&book, 0, "Jonckheere-Terpstra statistic (J)", 0) - 25.0).abs() < 1e-12);
+    assert!((value(&book, 0, "P value", 0) - 8.0 / 1680.0).abs() < 1e-12);
+    assert_eq!(
+        book.tabs[0].find("P value method").unwrap().cells[0],
+        ResultValue::Text("Exact".into())
+    );
+    let methods = crate::methods_paragraph("anova1", &params, Some(&book), "0.4.0");
+    assert!(methods.contains("Jonckheere") && methods.contains("exact"), "{methods}");
 }
 
 #[test]
@@ -401,6 +576,39 @@ fn nested_variance_components_and_pca_extras() {
         run_id("pca", &mv, ParamSet::new().with("dependent", ParamValue::Text("Height".into())));
     assert!(book.outputs.iter().any(|o| o.name == "Biplot"));
     assert!(book.tabs.iter().any(|t| t.name == "Principal component regression"));
+}
+
+#[test]
+fn nested_unit_means_keep_the_digits_of_values_near_1e9() {
+    // Case nested_t-400-223 of the campaign against R: means of units rounded near 1e9 moved
+    // the fifth digit of their difference. Reference: exact rational arithmetic.
+    let groups: [&[&[f64]]; 2] = [
+        &[
+            &[999_999_998.6, 999_999_999.0, 999_999_999.5, 999_999_998.0],
+            &[1_000_000_001.0, 999_999_999.6, 1_000_000_000.0],
+            &[999_999_999.6, 999_999_998.6, 999_999_998.8, 1_000_000_001.0, 1_000_000_001.0],
+            &[1_000_000_001.0, 1_000_000_001.0, 999_999_999.6],
+            &[999_999_999.2],
+            &[1_000_000_000.0, 999_999_999.8],
+        ],
+        &[
+            &[1_000_000_000.0, 999_999_999.6],
+            &[999_999_999.2, 999_999_998.3, 1_000_000_001.0, 1_000_000_000.0, 1_000_000_001.0],
+            &[999_999_999.6, 999_999_999.4],
+        ],
+    ];
+    let mut t = DataTable::new(TableKind::Nested, YFormat::Replicates, 6, 2, 5);
+    for (d, units) in groups.iter().enumerate() {
+        for (s, values) in units.iter().enumerate() {
+            set(&mut t, d, s, values);
+        }
+    }
+    let params = ParamSet::new().with("zero_variance", ParamValue::Text("nobound".into()));
+    let book = run_id("nested_t", &t, params);
+    let value = |label: &str| book.tabs[0].find(label).unwrap().cells[0].as_f64().unwrap();
+    let (diff, tv) = (value("Difference between means (B - A)"), value("t"));
+    assert!((diff / -0.001_388_892_531_394_958_5 - 1.0).abs() < 1e-11, "{diff}");
+    assert!((tv / -0.003_520_091_868_053_461_5 - 1.0).abs() < 1e-11, "{tv}");
 }
 
 #[test]
@@ -660,6 +868,241 @@ fn splines_use_every_data_set_range_and_survive_a_failed_set() {
 }
 
 #[test]
+fn kappa_of_two_raters_matches_r_and_refuses_a_table_that_is_not_square() {
+    // Rows: first rater; columns: second rater (R: DescTools::CohenKappa, irr::kappa2).
+    let mut t = DataTable::new(TableKind::Contingency, YFormat::Replicates, 1, 3, 3);
+    set(&mut t, 0, 0, &[22.0, 4.0, 1.0]);
+    set(&mut t, 1, 0, &[5.0, 17.0, 3.0]);
+    set(&mut t, 2, 0, &[2.0, 6.0, 25.0]);
+    let book = run_id("kappa", &t, ParamSet::new());
+    assert!((value(&book, 0, "Kappa", 0) - 0.628_898_128_898_129).abs() < 1e-12);
+    assert!((value(&book, 0, "z", 0) - 8.214_547_883_178_58).abs() < 1e-10);
+    match book.lookup(0, "95% CI of kappa", 0) {
+        Some(ResultValue::Interval(a, b)) => {
+            assert!((a - 0.492_186_611_014_925).abs() < 1e-12, "{a}");
+            assert!((b - 0.765_609_646_781_333).abs() < 1e-12, "{b}");
+        }
+        other => panic!("{other:?}"),
+    }
+    assert!(book.tabs.iter().any(|t| t.name == "Narrative results"));
+    let mut p = ParamSet::new();
+    p.set_str("weights", "quadratic");
+    let book = run_id("kappa", &t, p);
+    assert!((value(&book, 0, "Kappa", 0) - 0.745_762_711_864_407).abs() < 1e-12);
+    assert!(book.lookup(0, "Maximum kappa allowed by the margins", 0).is_none());
+    let mut wide = DataTable::new(TableKind::Contingency, YFormat::Replicates, 1, 3, 2);
+    set(&mut wide, 0, 0, &[5.0, 3.0]);
+    set(&mut wide, 1, 0, &[2.0, 6.0]);
+    set(&mut wide, 2, 0, &[1.0, 4.0]);
+    let def = find("kappa").unwrap();
+    let e = run(def, &wide, &[], &ParamSet::new(), &Project::new(), "Data 1", None).unwrap_err();
+    assert!(e.to_string().contains("square table"), "{e}");
+}
+
+#[test]
+fn fleiss_kappa_of_several_raters_matches_r_and_leaves_out_incomplete_subjects() {
+    // Fleiss (1971): 30 patients, each diagnosed by 6 psychiatrists (R: irr::kappam.fleiss,
+    // DescTools::KappaM). Counts of the diagnoses of each patient, in the order of `names`.
+    let counts: [[usize; 5]; 30] = [
+        [0, 0, 0, 6, 0],
+        [0, 3, 0, 0, 3],
+        [0, 1, 4, 0, 1],
+        [0, 0, 0, 0, 6],
+        [0, 3, 0, 3, 0],
+        [2, 0, 4, 0, 0],
+        [0, 0, 4, 0, 2],
+        [2, 0, 3, 1, 0],
+        [2, 0, 0, 4, 0],
+        [0, 0, 0, 0, 6],
+        [1, 0, 0, 5, 0],
+        [1, 1, 0, 4, 0],
+        [0, 3, 3, 0, 0],
+        [1, 0, 0, 5, 0],
+        [0, 2, 0, 3, 1],
+        [0, 0, 5, 0, 1],
+        [3, 0, 0, 1, 2],
+        [5, 1, 0, 0, 0],
+        [0, 2, 0, 4, 0],
+        [1, 0, 2, 0, 3],
+        [0, 0, 0, 0, 6],
+        [0, 1, 0, 5, 0],
+        [0, 2, 0, 1, 3],
+        [2, 0, 0, 4, 0],
+        [1, 0, 0, 4, 1],
+        [0, 5, 0, 1, 0],
+        [4, 0, 0, 0, 2],
+        [0, 2, 0, 4, 0],
+        [1, 0, 5, 0, 0],
+        [0, 0, 0, 0, 6],
+    ];
+    let names = ["Depression", "Personality disorder", "Schizophrenia", "Neurosis", "Other"];
+    let mut t = DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 0, 31);
+    // A column of identifiers (type Label) is not a rater.
+    t.push_dataset("Patient");
+    t.datasets[0].var_type = variance_core::table::VariableType::Label;
+    for j in 0..6 {
+        t.push_dataset(&format!("Psychiatrist {}", j + 1));
+    }
+    for (r, row) in counts.iter().enumerate() {
+        t.set_text(GridCol::Y(0, 0), r, &format!("P{}", r + 1));
+        let ratings = row.iter().zip(names).flat_map(|(&c, name)| std::iter::repeat_n(name, c));
+        for (j, name) in ratings.enumerate() {
+            t.set_text(GridCol::Y(j + 1, 0), r, name);
+        }
+    }
+    // A 31st patient seen by five psychiatrists only is left out.
+    t.set_text(GridCol::Y(0, 0), 30, "P31");
+    for j in 0..5 {
+        t.set_text(GridCol::Y(j + 1, 0), 30, "Other");
+    }
+    let book = run_id("fleiss_kappa", &t, ParamSet::new());
+    assert!((value(&book, 0, "Kappa", 0) - 0.430_244_520_060_141).abs() < 1e-12);
+    assert!((value(&book, 0, "z", 0) - 17.651_830_582_991_4).abs() < 1e-10);
+    match book.lookup(0, "95% CI of kappa", 0) {
+        Some(ResultValue::Interval(a, b)) => {
+            assert!((a - 0.382_472_490_983_670).abs() < 1e-12, "{a}");
+            assert!((b - 0.478_016_549_136_611).abs() < 1e-12, "{b}");
+        }
+        other => panic!("{other:?}"),
+    }
+    assert_eq!(value(&book, 0, "Number of subjects", 0), 30.0);
+    assert_eq!(value(&book, 0, "Subjects left out (a rating is missing)", 0), 1.0);
+    assert_eq!(value(&book, 0, "Number of raters", 0), 6.0);
+    assert_eq!(value(&book, 0, "Number of categories", 0), 5.0);
+    assert!((value(&book, 1, "Schizophrenia", 1) - 0.52).abs() < 1e-12);
+    assert!((value(&book, 1, "Neurosis", 0) - 0.305_555_555_555_556).abs() < 1e-12);
+    assert!(book.tabs.iter().any(|t| t.name == "Narrative results"));
+    // Numbers as categories, sorted numerically.
+    let mut g = DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 0, 3);
+    for j in 0..3 {
+        g.push_dataset(&format!("Reader {}", j + 1));
+    }
+    for (r, row) in [[10.0, 10.0, 9.0], [2.0, 2.0, 2.0], [9.0, 10.0, 10.0]].iter().enumerate() {
+        for (j, v) in row.iter().enumerate() {
+            g.set_number(GridCol::Y(j, 0), r, *v);
+        }
+    }
+    let book = run_id("fleiss_kappa", &g, ParamSet::new());
+    let order: Vec<&str> = book.tabs[1].rows.iter().map(|r| r.label.as_str()).collect();
+    assert_eq!(order, ["2", "9", "10"]);
+}
+
+#[test]
+fn icc_matches_r_for_each_model_and_leaves_out_incomplete_subjects() {
+    // Shrout and Fleiss (1979): 6 subjects (rows) rated by 4 judges (data sets); a 7th subject
+    // rated by three judges only is left out. R: irr::icc, DescTools::ICC.
+    let mut t = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 4, 7);
+    set(&mut t, 0, 0, &[9.0, 6.0, 8.0, 7.0, 10.0, 6.0, 5.0]);
+    set(&mut t, 1, 0, &[2.0, 1.0, 4.0, 1.0, 5.0, 2.0, 3.0]);
+    set(&mut t, 2, 0, &[5.0, 3.0, 6.0, 2.0, 6.0, 4.0, 4.0]);
+    set(&mut t, 3, 0, &[8.0, 2.0, 8.0, 6.0, 9.0, 7.0]);
+    let book = run_id("icc", &t, ParamSet::new());
+    assert!((value(&book, 0, "ICC", 0) - 0.289_763_779_527_559).abs() < 1e-12);
+    match book.lookup(0, "95% CI of ICC", 0) {
+        Some(ResultValue::Interval(a, b)) => {
+            assert!((a - 0.018_786_513_374_712).abs() < 1e-10, "{a}");
+            assert!((b - 0.761_084_369_648_953).abs() < 1e-10, "{b}");
+        }
+        other => panic!("{other:?}"),
+    }
+    assert!((value(&book, 0, "F", 0) - 11.027_247_956_403_277).abs() < 1e-10);
+    assert_eq!(value(&book, 0, "Number of subjects", 0), 6.0);
+    assert_eq!(value(&book, 0, "Subjects left out (a value is missing)", 0), 1.0);
+    assert!(book.tabs.iter().any(|t| t.name == "Narrative results"));
+    // The six forms of Shrout and Fleiss.
+    let forms = &book.tabs[1];
+    let icc_of = |prefix: &str| {
+        forms
+            .rows
+            .iter()
+            .find(|r| r.label.starts_with(prefix))
+            .and_then(|r| r.cells[0].as_f64())
+            .unwrap()
+    };
+    for (prefix, expected) in [
+        ("ICC(1,1)", 0.165_741_768_405_475),
+        ("ICC(2,1)", 0.289_763_779_527_559),
+        ("ICC(3,1)", 0.714_840_714_840_715),
+        ("ICC(1,k)", 0.442_797_133_679_269),
+        ("ICC(2,k)", 0.620_050_547_598_989),
+        ("ICC(3,k)", 0.909_315_542_377_069),
+    ] {
+        assert!((icc_of(prefix) - expected).abs() < 1e-12, "{prefix}");
+    }
+    // Consistency of the mean of the raters, tested against r0 = 0.3.
+    let mut p = ParamSet::new();
+    p.set_str("type", "consistency");
+    p.set_str("unit", "average");
+    p.set("r0", ParamValue::Number(0.3));
+    let book = run_id("icc", &t, p);
+    assert!((value(&book, 0, "ICC", 0) - 0.909_315_542_377_069).abs() < 1e-12);
+    assert!((value(&book, 0, "F", 0) - 7.719_073_569_482_294).abs() < 1e-10);
+    assert_eq!(
+        book.lookup(0, "Form (McGraw and Wong, 1996)", 0),
+        Some(&ResultValue::Text("ICC(C,4)".into()))
+    );
+    // The one-way model ignores the type.
+    let mut p = ParamSet::new();
+    p.set_str("model", "oneway");
+    p.set_str("type", "consistency");
+    let book = run_id("icc", &t, p);
+    assert!((value(&book, 0, "ICC", 0) - 0.165_741_768_405_475).abs() < 1e-12);
+    assert_eq!(book.lookup(0, "Type", 0), Some(&ResultValue::Text("Absolute agreement".into())));
+}
+
+#[test]
+fn lin_ccc_matches_r_and_builds_identity_plot() {
+    // Bland and Altman (1986) Wright vs. Mini Wright peak expiratory flow, plus an incomplete
+    // row left out and counted. Reference: R 4.6.2, DescTools::CCC.
+    let mut t = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 2, 18);
+    t.datasets[0].title = "Wright".into();
+    t.datasets[1].title = "Mini Wright".into();
+    set(
+        &mut t,
+        0,
+        0,
+        &[
+            494.0, 395.0, 516.0, 434.0, 476.0, 557.0, 413.0, 442.0, 650.0, 433.0, 417.0, 656.0,
+            267.0, 478.0, 178.0, 423.0, 427.0, 500.0,
+        ],
+    );
+    set(
+        &mut t,
+        1,
+        0,
+        &[
+            512.0, 430.0, 520.0, 428.0, 500.0, 600.0, 364.0, 380.0, 658.0, 445.0, 432.0, 626.0,
+            260.0, 477.0, 259.0, 350.0, 451.0,
+        ],
+    );
+    let book = run_id("ccc", &t, ParamSet::new());
+    assert!(
+        (value(&book, 0, "Concordance correlation (ρc)", 0) - 0.942_742_431_427_484_5).abs()
+            < 1e-12
+    );
+    match book.lookup(0, "95% CI of ρc", 0) {
+        Some(ResultValue::Interval(a, b)) => {
+            assert!((a - 0.850_491_873_168_560_5).abs() < 1e-11, "{a}");
+            assert!((b - 0.978_726_279_170_122_5).abs() < 1e-11, "{b}");
+        }
+        other => panic!("{other:?}"),
+    }
+    assert!((value(&book, 0, "Pearson r (precision)", 0) - 0.943_279_446_890_946_1).abs() < 1e-12);
+    assert!(
+        (value(&book, 0, "Bias correction factor Cb (accuracy)", 0) - 0.999_430_693_136_342_9)
+            .abs()
+            < 1e-12
+    );
+    assert_eq!(value(&book, 0, "Number of pairs", 0), 17.0);
+    assert_eq!(value(&book, 0, "Pairs left out (a value is missing)", 0), 1.0);
+    assert_eq!(book.outputs.len(), 1);
+    assert_eq!(book.outputs[0].name, "B vs. A");
+    assert_eq!(book.curves.len(), 1);
+    assert_eq!(book.curves[0].on_output, Some(0));
+    assert!(book.tabs.iter().any(|t| t.name == "Narrative results"));
+}
+
+#[test]
 fn bland_altman_gives_the_intervals_of_the_bias_and_limits() {
     // Bland and Altman (1986): peak expiratory flow, Wright (A) and Mini Wright (B).
     let wright = [
@@ -773,6 +1216,56 @@ fn survival_times_come_from_start_and_end_dates() {
     t.set_text(GridCol::XError, 0, "2023-12-01");
     let def = find("survival").unwrap();
     assert!(run(def, &t, &[], &ParamSet::new(), &Project::new(), "Data 1", None).is_err());
+}
+
+#[test]
+fn negative_binomial_regression_of_overdispersed_counts_matches_r() {
+    // Counts in two groups of 8 (R: nlminb from MASS::glm.nb, see validation/r/reference.R).
+    let mut t = DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 0, 16);
+    t.push_dataset("Count");
+    t.push_dataset("Group");
+    let counts =
+        [0.0, 2.0, 1.0, 9.0, 0.0, 3.0, 1.0, 4.0, 5.0, 22.0, 3.0, 8.0, 1.0, 14.0, 6.0, 37.0];
+    for (r, count) in counts.into_iter().enumerate() {
+        t.set_number(GridCol::Y(0, 0), r, count);
+        t.set_text(GridCol::Y(1, 0), r, if r < 8 { "A" } else { "B" });
+    }
+    let mut p = ParamSet::new();
+    p.set_str("method", "negbin");
+    let book = run_id("multiple_linear", &t, p.clone());
+    let at = |row: &str, col: usize| value(&book, 0, row, col);
+    // With one factor, the fitted means are those of the groups: 2.5 and 12.
+    assert!((at("Group[B]", 0) - (12.0_f64 / 2.5).ln()).abs() < 1e-9);
+    for (row, col, r) in [
+        ("Group[B]", 1, 0.509_929_173_799_2),
+        ("Dispersion (θ)", 0, 1.252_435_388_01),
+        ("SE of θ", 0, 0.556_145_119_127_8),
+        ("Log likelihood", 0, -44.827_413_873_29),
+        ("AICc", 0, 97.654_827_746_58),
+        ("Likelihood ratio χ² vs intercept only", 0, 7.234_180_474_526),
+        ("Overdispersion test vs Poisson (LR χ²)", 0, 59.033_282_771_84),
+    ] {
+        assert!((at(row, col) / r - 1.0).abs() < 1e-9, "{row}: {}", at(row, col));
+    }
+    assert!(book.tabs.iter().any(|t| t.name == "Rate ratios"));
+    let story = book.tabs.iter().find(|t| t.name == "Narrative results").unwrap();
+    let text = format!("{:?}", story.rows);
+    assert!(text.contains("more than a Poisson distribution allows"), "{text}");
+    assert!(text.contains("better than the intercept alone"), "{text}");
+    // The overall tests are not variables of the model.
+    assert!(text.contains("Group[B]: rate ratio") && !text.contains("coefficient ="), "{text}");
+    // Whole counts only, and a warning when the counts are no more variable than Poisson's.
+    t.set_number(GridCol::Y(0, 0), 0, 1.5);
+    let def = find("multiple_linear").unwrap();
+    let e = run(def, &t, &[], &p, &Project::new(), "Data 1", None).unwrap_err();
+    assert!(e.to_string().contains("whole numbers"), "{e}");
+    for (r, count) in [3.0, 4.0, 4.0, 5.0].into_iter().cycle().take(16).enumerate() {
+        t.set_number(GridCol::Y(0, 0), r, count);
+    }
+    let book = run_id("multiple_linear", &t, p);
+    assert!(
+        matches!(book.lookup(0, "Warning", 0), Some(ResultValue::Text(s)) if s.contains("Poisson"))
+    );
 }
 
 #[test]
@@ -1390,4 +1883,373 @@ fn undefined_correlation_distance_is_refused() {
     p.set_str("scaling", "none");
     let def = find("hclust").unwrap();
     assert!(run(def, &t, &[], &p, &Project::new(), "Data 1", None).is_err());
+}
+
+#[test]
+fn passing_bablok_analysis_matches_mcr_and_writes_residuals() {
+    let xs = [
+        68.0, 74.0, 82.0, 88.0, 95.0, 102.0, 110.0, 118.0, 126.0, 134.0, 145.0, 156.0, 168.0,
+        180.0, 194.0, 208.0, 222.0, 236.0, 250.0, 265.0,
+    ];
+    let ys = [
+        69.0, 73.0, 84.0, 86.0, 94.0, 107.0, 113.0, 124.0, 127.0, 136.0, 152.0, 160.0, 177.0,
+        184.0, 204.0, 213.0, 234.0, 243.0, 298.0, 274.0,
+    ];
+    let mut t = DataTable::new(TableKind::XY, YFormat::Replicates, 1, 1, xs.len());
+    t.x_title = "Reference assay (mg/dL)".into();
+    t.datasets[0].title = "Point-of-care meter (mg/dL)".into();
+    for (r, (&x, &y)) in xs.iter().zip(&ys).enumerate() {
+        t.set_number(GridCol::X, r, x);
+        t.set_number(GridCol::Y(0, 0), r, y);
+    }
+    let book = run_id("passing_bablok", &t, ParamSet::new());
+    let slope = value(&book, 0, "Slope", 0);
+    let intercept = value(&book, 0, "Y-intercept", 0);
+    let h = value(&book, 0, "Cusum statistic H", 0);
+    let p = value(&book, 0, "P value", 0);
+    assert!((slope - 1.060_708_435_708_435_5).abs() < 1e-12);
+    assert!((intercept - (-4.574_221_949_221_929)).abs() < 1e-11);
+    assert!((h - 0.447_213_595_499_958).abs() < 1e-12);
+    assert!((p - 0.988_261_077_643_524).abs() < 1e-11);
+    assert_eq!(book.curves.len(), 1);
+    assert_eq!(book.outputs.len(), 1);
+    assert_eq!(book.outputs[0].name, "Residuals");
+    assert_eq!(book.outputs[0].table.n_rows, xs.len());
+    assert!(book.tabs.iter().any(|tab| tab.name == "Narrative results"));
+
+    let methods =
+        crate::methods_paragraph("passing_bablok", &ParamSet::new(), Some(&book), "0.3.0");
+    assert!(methods.contains("Passing-Bablok nonparametric regression"));
+    assert!(methods.contains("95% level"));
+}
+
+#[test]
+fn ancova_matches_car_and_emmeans_and_draws_the_parallel_lines() {
+    // Weights (lb) of young women before (X) and after (Y) a treatment of anorexia, the first
+    // eight patients of each arm (Hand et al., 1993; MASS::anorexia). R 4.6.2: car::Anova,
+    // emmeans::emmeans, emmeans::contrast(adjust = "tukey" or "sidak").
+    let before = [
+        [80.7, 89.4, 91.8, 74.0, 78.1, 88.3, 87.3, 75.1],
+        [80.5, 84.9, 81.5, 82.6, 79.9, 88.7, 94.9, 76.3],
+        [83.8, 83.3, 86.0, 82.5, 86.7, 79.6, 76.9, 94.2],
+    ];
+    let after = [
+        [80.2, 80.1, 86.4, 86.3, 76.1, 78.1, 75.1, 86.7],
+        [82.2, 85.6, 81.4, 81.9, 76.4, 103.6, 98.4, 93.4],
+        [95.2, 94.3, 91.5, 91.9, 100.3, 76.7, 76.8, 101.6],
+    ];
+    let mut t = DataTable::new(TableKind::XY, YFormat::Replicates, 1, 3, 24);
+    for (d, (name, (x, y))) in
+        ["Control", "CBT", "Family"].iter().zip(before.iter().zip(&after)).enumerate()
+    {
+        t.datasets[d].title = (*name).into();
+        for (i, (a, b)) in x.iter().zip(y).enumerate() {
+            t.set_number(GridCol::X, 8 * d + i, *a);
+            t.set_number(GridCol::Y(d, 0), 8 * d + i, *b);
+        }
+    }
+    let book = run_id("ancova", &t, ParamSet::new());
+    let names: Vec<&str> = book.tabs.iter().map(|t| t.name.as_str()).collect();
+    assert_eq!(
+        names,
+        [
+            "ANCOVA results",
+            "ANCOVA table",
+            "Adjusted means",
+            "Multiple comparisons",
+            "Multiple comparisons (details)",
+            "Compact letter display",
+            "Residuals",
+            "Narrative results",
+        ]
+    );
+    let near = |a: f64, b: f64, tol: f64| assert!((a - b).abs() < tol, "{a} vs {b}");
+    near(value(&book, 0, "F", 0), 3.129_334_097_116_226, 1e-11);
+    near(value(&book, 0, "Common slope", 0), 0.606_959_426_018_610_3, 1e-12);
+    near(value(&book, 1, "Covariate", 5), 0.038_657_388_893_273_33, 1e-11);
+    near(value(&book, 2, "Control", 3), 81.451_240_691_485, 1e-10);
+    near(value(&book, 2, "Family", 4), 2.681_098_464_318_368_6, 1e-11);
+    near(value(&book, 3, "Control vs. Family", 0), -9.282_779_595_505_698, 1e-10);
+    near(value(&book, 3, "Control vs. Family", 4), 0.0594, 5e-5);
+    near(value(&book, 4, "Control vs. Family", 0), 81.451_240_691_485, 1e-10);
+    // One line per group, all with the common slope.
+    assert_eq!(book.curves.len(), 3);
+    for c in &book.curves {
+        let ((x0, y0), (x1, y1)) = (c.points[0], c.points[1]);
+        near((y1 - y0) / (x1 - x0), 0.606_959_426_018_610_3, 1e-10);
+    }
+    // The graph is an XY graph: nothing to draw above the groups.
+    assert!(book.comparisons.is_empty() && book.letters.is_empty());
+    let story = book.tabs.last().unwrap();
+    assert!(story.rows.iter().any(|r| r.label.contains("changes with the covariate")));
+
+    // Against a control, Tukey's test gives way to Šídák's; means adjusted to X = 75.
+    let mut p = ParamSet::new();
+    p.set_str("comparisons", "control");
+    p.set_f64("control", 1.0);
+    p.set_str("at", "custom");
+    p.set_f64("at_value", 75.0);
+    let book = run_id("ancova", &t, p.clone());
+    near(value(&book, 2, "Family", 3), 85.498_995_237_580_18, 1e-10);
+    let raw = value(&book, 4, "CBT vs. Control", 6);
+    near(raw, 0.107_405_922_586_459_91, 1e-11);
+    near(value(&book, 3, "CBT vs. Control", 4), 1.0 - (1.0 - raw).powi(2), 1e-12);
+    let methods = crate::methods_paragraph("ancova", &p, Some(&book), "0.3.0");
+    assert!(methods.contains("analysis of covariance") && methods.contains("at X = 75"));
+    assert!(methods.contains("Šídák's multiple comparisons test"), "{methods}");
+}
+
+#[test]
+fn ancova_refuses_tables_without_two_groups_or_a_covariate() {
+    let error = |t: &DataTable| {
+        let def = find("ancova").unwrap();
+        run(def, t, &[], &ParamSet::new(), &Project::new(), "Data 1", None).unwrap_err().to_string()
+    };
+    let mut t = DataTable::new(TableKind::XY, YFormat::Replicates, 1, 2, 6);
+    for i in 0..6 {
+        t.set_number(GridCol::X, i, 4.0);
+        t.set_number(GridCol::Y(0, 0), i, i as f64);
+    }
+    assert!(error(&t).contains("at least two data sets"));
+    t.set_number(GridCol::Y(1, 0), 0, 3.0);
+    assert!(error(&t).contains("at least two points"));
+    t.set_number(GridCol::Y(1, 0), 1, 5.0);
+    assert!(error(&t).contains("does not vary"));
+}
+
+/// Two formulations measured on the same subjects (area under the curve), and a third group.
+fn formulations() -> DataTable {
+    let mut t = DataTable::new(TableKind::Column, YFormat::Replicates, 1, 0, 8);
+    let data = [
+        ("Reference", [102.0, 87.5, 95.1, 110.3, 78.9, 99.0, 121.4, 90.2]),
+        ("Test", [98.7, 91.0, 93.8, 104.9, 80.1, 101.2, 115.0, 88.6]),
+        ("Other", [120.1, 131.5, 98.4, 140.2, 109.9, 125.0, 133.3, 111.7]),
+    ];
+    for (d, (title, values)) in data.iter().enumerate() {
+        t.push_dataset(title);
+        for (r, v) in values.iter().enumerate() {
+            t.set_number(GridCol::Y(d, 0), r, *v);
+        }
+    }
+    t
+}
+
+#[test]
+fn equivalence_matches_one_sided_t_tests() {
+    let mut params = ParamSet::new();
+    params.set_f64("lower", -10.0);
+    params.set_f64("upper", 12.0);
+    let book = run_id("equivalence", &formulations(), params.clone());
+    let near = |v: f64, e: f64| assert!((v - e).abs() <= 1e-11 * e.abs(), "{v} vs {e}");
+    // R: t.test(group, reference, mu = -10, alternative = "greater"), then mu = 12, "less".
+    near(value(&book, 0, "t against the lower margin", 0), 1.417_056_671_040_52);
+    near(value(&book, 0, "P value against the lower margin", 0), 0.089_678_865_603_599_4);
+    near(value(&book, 0, "t against the upper margin", 0), -2.202_710_732_488_24);
+    near(value(&book, 0, "P value against the upper margin", 0), 0.022_867_726_121_168_4);
+    near(value(&book, 0, "P value of the test (larger of the two)", 1), 0.938_035_800_025_929);
+    let interval = |book: &ResultBook, row: &str| match book.tabs[0].find(row).unwrap().cells[0] {
+        ResultValue::Interval(a, b) => (a, b),
+        ref other => panic!("{row}: {other:?}"),
+    };
+    let (lo, hi) = interval(&book, "90% CI");
+    near(lo, -12.128_465_860_718);
+    near(hi, 9.353_465_860_718_01);
+    assert_eq!(
+        book.tabs[0].find("Equivalent at α = 0.05").unwrap().cells[1],
+        ResultValue::YesNo(false)
+    );
+    // Paired data, ratio of the geometric means within 0.80 and 1.25.
+    params.set_str("design", "paired");
+    params.set_str("scale", "ratio");
+    let book = run_id("equivalence", &formulations(), params.clone());
+    near(value(&book, 0, "Ratio (group / reference)", 0), 0.988_490_439_534_378);
+    near(value(&book, 0, "t against the lower margin", 0), 17.461_089_179_766_5);
+    near(value(&book, 0, "t against the upper margin", 0), -19.371_923_250_186_8);
+    near(value(&book, 0, "P value against the lower margin", 0), 2.486_386_474_112_99e-7);
+    let (lo, hi) = interval(&book, "90% CI");
+    near(lo, 0.966_057_459_146_922);
+    near(hi, 1.011_444_339_877_78);
+    assert_eq!(
+        book.tabs[0].find("Equivalent at α = 0.05").unwrap().cells[0],
+        ResultValue::YesNo(true)
+    );
+    assert!(book.outputs.iter().any(|o| o.name == "Forest plot: ratio to the reference (90% CI)"));
+    // Each group against a value, lower values being better, at α = 0.025.
+    params.set_str("design", "one_sample");
+    params.set_str("scale", "difference");
+    params.set_str("goal", "lower");
+    params.set_f64("mu", 100.0);
+    params.set_f64("upper", 12.0);
+    params.set_f64("alpha", 0.025);
+    let book = run_id("equivalence", &formulations(), params);
+    near(value(&book, 0, "t against the margin", 1), -4.036_686_556_268_02);
+    near(value(&book, 0, "P value of the test", 1), 0.002_476_811_649_247_48);
+    assert!(book.tabs[0].find("95% CI").is_some());
+}
+
+#[test]
+fn equivalence_refuses_what_it_cannot_test() {
+    let t = formulations();
+    let def = find("equivalence").unwrap();
+    let message = |params: &ParamSet| {
+        run(def, &t, &[], params, &Project::new(), "Data 1", None).unwrap_err().to_string()
+    };
+    let mut params = ParamSet::new();
+    assert!(message(&params).contains("enter the equivalence margins"));
+    params.set_str("goal", "higher");
+    assert!(message(&params).contains("enter the non-inferiority margin"));
+}
+
+#[test]
+fn roc_compare_matches_proc_and_excludes_incomplete_subjects() {
+    let mut t = DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 4, 17);
+    for (d, name) in ["Disease", "Marker A", "Marker B", "Cohort"].iter().enumerate() {
+        t.datasets[d].title = (*name).into();
+    }
+    let y = [0., 0., 0., 0., 0., 0., 0., 0., 1., 1., 1., 1., 1., 1., 1., 1.];
+    let m1 = [1., 2., 3., 4., 2., 3., 5., 4., 4., 6., 7., 8., 5., 9., 8., 10.];
+    let m2 = [2., 3., 2., 5., 4., 3., 4., 6., 3., 5., 6., 5., 7., 6., 7., 8.];
+    for r in 0..16 {
+        t.set_number(GridCol::Y(0, 0), r, y[r]);
+        t.set_number(GridCol::Y(1, 0), r, m1[r]);
+        t.set_number(GridCol::Y(2, 0), r, m2[r]);
+        t.set_text(GridCol::Y(3, 0), r, if r % 2 == 0 { "Center 1" } else { "Center 2" });
+    }
+    // Row 16 has Marker A but is missing Marker B: must be excluded from all curves.
+    t.set_number(GridCol::Y(0, 0), 16, 1.0);
+    t.set_number(GridCol::Y(1, 0), 16, 12.0);
+    t.set_text(GridCol::Y(3, 0), 16, "Center 1");
+
+    let mut params = ParamSet::new();
+    params.set_f64("outcome", 0.0);
+    params.set("markers", ParamValue::Numbers(vec![1.0, 2.0]));
+    let book = run_id("roc_compare", &t, params);
+    let near = |v: f64, e: f64| assert!((v - e).abs() <= 1e-10, "{v} vs {e}");
+    near(value(&book, 0, "Marker A", 0), 0.960_937_5);
+    near(value(&book, 0, "Marker B", 0), 0.859_375);
+    assert_eq!(
+        book.tabs[0].find("Subjects left out (missing values)").unwrap().cells[0],
+        ResultValue::Integer(1)
+    );
+    near(value(&book, 1, "Marker A vs. Marker B", 3), 1.361_701_867_121_298);
+    near(value(&book, 1, "Marker A vs. Marker B", 4), 0.173_291_991_789_622_7);
+    assert_eq!(book.outputs.len(), 1);
+    assert_eq!(book.outputs[0].table.datasets.len(), 2);
+    assert_eq!(book.curves.len(), 1);
+
+    // Unpaired comparison across Cohort on Marker A.
+    let mut up = ParamSet::new();
+    up.set_str("design", "unpaired");
+    up.set_f64("outcome", 0.0);
+    up.set_f64("marker", 1.0);
+    up.set_f64("group", 3.0);
+    let ubook = run_id("roc_compare", &t, up);
+    assert!(ubook.tabs[0].find("Center 1").is_some());
+    assert!(ubook.tabs[0].find("Center 2").is_some());
+    assert!(ubook.tabs[1].find("Center 1 vs. Center 2").is_some());
+}
+
+#[test]
+fn kendall_correlation_xy_and_matrix() {
+    let mut xy = DataTable::new(TableKind::XY, YFormat::Replicates, 1, 1, 8);
+    xy.x_title = "X".into();
+    xy.datasets[0].title = "Y".into();
+    for (r, (&x, &y)) in
+        [1., 2., 2., 3., 4., 5., 5., 6.].iter().zip(&[2., 1., 3., 3., 4., 6., 5., 7.]).enumerate()
+    {
+        xy.set_number(GridCol::X, r, x);
+        xy.set_number(GridCol::Y(0, 0), r, y);
+    }
+    let mut params = ParamSet::new();
+    params.set_str("method", "kendall");
+    let book = run_id("correlation", &xy, params);
+    assert_eq!(book.tabs[0].name, "Kendall's tau-b");
+    assert!((value(&book, 0, "tau-b", 0) - 0.868_079_059_510_856_7).abs() < 1e-12);
+    assert!((value(&book, 0, "P value", 0) - 0.003_596_811_092_890_666_6).abs() < 1e-12);
+    assert_eq!(
+        book.tabs[0].find("P value method").unwrap().cells[0],
+        ResultValue::Text("Normal approximation".into())
+    );
+    assert_eq!(book.tabs[0].find("Concordant pairs").unwrap().cells[0], ResultValue::Integer(24));
+    assert_eq!(book.tabs[0].find("Discordant pairs").unwrap().cells[0], ResultValue::Integer(1));
+
+    // Matrix mode produces Kendall's tau-b, P values, CI of tau-b and heatmap output.
+    let col = column_table();
+    let mut mp = ParamSet::new();
+    mp.set_str("method", "kendall");
+    let mbook = run_id("correlation", &col, mp);
+    assert_eq!(mbook.tabs[0].name, "Kendall's tau-b");
+    assert_eq!(mbook.tabs[2].name, "95% CI of tau-b");
+    assert_eq!(mbook.outputs.len(), 1);
+}
+
+#[test]
+fn partial_correlation_adjusts_and_drops_collinear_controls() {
+    let mut t = DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 4, 10);
+    for (d, name) in ["X", "Y", "Z1", "Z2_dup"].iter().enumerate() {
+        t.datasets[d].title = (*name).into();
+    }
+    let z = [1., 2., 3., 4., 5., 6., 7., 8., 9., 10.];
+    let ex = [0.4, -0.5, 0.2, 0.7, -0.8, 0.1, -0.3, 0.6, -0.2, -0.2];
+    let ey = [-0.3, 0.4, 0.1, -0.6, 0.5, 0.2, -0.1, -0.4, 0.3, -0.1];
+    for r in 0..10 {
+        t.set_number(GridCol::Y(0, 0), r, 2.0 * z[r] + ex[r]);
+        t.set_number(GridCol::Y(1, 0), r, 3.0 * z[r] + ey[r]);
+        t.set_number(GridCol::Y(2, 0), r, z[r]);
+        t.set_number(GridCol::Y(3, 0), r, 2.0 * z[r] - 5.0);
+    }
+    let book = run_id("partial_corr", &t, ParamSet::new());
+    let tab = &book.tabs[0];
+    assert!(value(&book, 0, "r", 1) > 0.98);
+    assert!(value(&book, 0, "r", 0).abs() < 0.9);
+    assert_eq!(
+        tab.find("Independent control variables").unwrap().cells[0],
+        ResultValue::Integer(1)
+    );
+    assert_eq!(
+        tab.find("Collinear or constant controls dropped").unwrap().cells[0],
+        ResultValue::Integer(1)
+    );
+    assert_eq!(book.outputs.len(), 1);
+    assert_eq!(book.outputs[0].name, "Residuals plot");
+    assert_eq!(book.curves.len(), 1);
+}
+
+#[test]
+fn cronbach_analysis_flags_and_reverses_items_and_computes_omega() {
+    let mut t = DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 5, 12);
+    for d in 0..5 {
+        t.datasets[d].title = format!("Q{}", d + 1);
+    }
+    let cols = [
+        [4., 5., 2., 3., 4., 1., 5., 4., 2., 3., 5., 4.],
+        [4., 4., 2., 4., 3., 1., 5., 3., 2., 3., 5., 4.],
+        [5., 5., 1., 3., 4., 2., 4., 4., 2., 4., 5., 3.],
+        [3., 4., 3., 2., 4., 2., 4., 3., 3., 2., 4., 4.],
+        [2., 1., 5., 3., 2., 5., 1., 3., 4., 3., 1., 2.],
+    ];
+    for (d, col) in cols.iter().enumerate() {
+        for (r, &v) in col.iter().enumerate() {
+            t.set_number(GridCol::Y(d, 0), r, v);
+        }
+    }
+    // Without reversal: Q5 is flagged.
+    let raw = run_id("cronbach", &t, ParamSet::new());
+    assert_eq!(
+        raw.tabs[0].find("Items flagged for reversal").unwrap().cells[0],
+        ResultValue::Text("Q5".into())
+    );
+    assert_eq!(
+        raw.tabs[1].find("Q5").unwrap().cells[8],
+        ResultValue::Text("Check reversal".into())
+    );
+
+    // With automatic reversal: matches R psych::alpha and stats::factanal.
+    let mut params = ParamSet::new();
+    params.set_str("reverse", "auto");
+    let rev = run_id("cronbach", &t, params);
+    assert!((value(&rev, 0, "Cronbach's alpha (raw)", 0) - 0.942_622_950_820).abs() < 1e-10);
+    assert!((value(&rev, 0, "McDonald's omega total (raw)", 0) - 0.963_959_523_006).abs() < 1e-6);
+    assert_eq!(rev.outputs.len(), 1);
+    assert_eq!(rev.outputs[0].name, "Item diagnostics");
 }

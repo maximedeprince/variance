@@ -2,10 +2,11 @@
 
 This chapter presents the analyses of the **Analysis › Compare Groups** submenu that compare
 means, medians or distributions between groups: t tests and their nonparametric equivalents,
-the one-sample test, multiple t tests, one-, two- and three-way ANOVA (with repeated measures
-and mixed models), and nested analyses. Contingency tables (chi-square, Fisher's exact test)
-are covered in the next chapter; Bland-Altman and ROC curves in the chapter "Method comparison
-and ROC curves".
+the one-sample test, equivalence and non-inferiority tests, multiple t tests, one-, two- and
+three-way ANOVA (with repeated measures and mixed models), analysis of covariance (ANCOVA), and
+nested analyses. Contingency tables (chi-square, Fisher's exact test) are covered in the next
+chapter. For Bland-Altman and ROC curves, open **Analysis › Agreement and Diagnostics** and see
+chapter 19, "Method comparison and ROC curves".
 
 For each analysis, the tutorial describes exactly what Variance computes. The worked
 examples use the sample data of the Start window; the values quoted were recomputed with
@@ -16,7 +17,7 @@ Variance's code.
 ### Running an analysis
 
 1. Open the data table to analyze (the required table type is given for each analysis:
-   **One factor**, **Two factors** or **Nested**).
+   **One factor**, **Two factors**, **XY** or **Nested**).
 2. Choose the analysis in **Analysis › Compare Groups**, or click the **Analyze** button of
    the ribbon (or **Analysis › Choose an Analysis…**): the "Choose an Analysis" window lists the analyses
    on the left ("Analysis", with a search box and the "Recent" group), and the
@@ -60,10 +61,11 @@ APA and NEJM styles stop at ***).
 
 ### The Residuals tab
 
-The parametric t tests and one-way ANOVA have a "Residuals" tab that helps check the normality
-assumption. A residual is the deviation of a value from what the model predicts: value minus
+The parametric t tests, one-way ANOVA and the analysis of covariance have a "Residuals" tab that
+helps check the normality assumption. A residual is the deviation of a value from what the model predicts: value minus
 the mean of its group (unpaired tests, ordinary ANOVA), difference of a pair minus the mean
-difference (paired tests), value minus the effects of its row and column (repeated measures).
+difference (paired tests), value minus the effects of its row and column (repeated measures),
+value minus the height of the line of its group (analysis of covariance).
 The tab gives:
 
 - three normality tests of the pooled residuals: "D'Agostino-Pearson (K²)" (at least 8
@@ -372,7 +374,9 @@ TOST P = max(P₁, P₂)            equivalence if TOST P < α
 ```
 
 Equivalently, the means are equivalent if the 100(1 − 2α)% confidence interval of D (90% for
-α = 0.05) lies entirely between −Δ and +Δ.
+α = 0.05) lies entirely between −Δ and +Δ. For margins that are not symmetrical, a ratio, a
+non-inferiority or several groups against a reference, use **Equivalence and Non-Inferiority
+Tests** (later in this chapter).
 
 ### Reading the results
 
@@ -662,6 +666,157 @@ P = 0.030, two-tailed)."
 
 ---
 
+## Equivalence and Non-Inferiority Tests
+
+This analysis shows that a group **is equivalent** to a reference, or **is not inferior** to it,
+within a margin fixed in advance. The usual t test cannot do this: it looks for a difference, and
+a large P value only says that it did not find one. Here, the hypothesis to reject is that the
+effect reaches or exceeds the margin. The effect is the difference of the means or the ratio of
+the geometric means, as in bioequivalence studies.
+
+### When to use it
+
+- **Equivalence**: show that a new method, a new formulation or a generic gives the same result
+  as the reference, neither too low nor too high.
+- **Non-inferiority**: show that a simpler, better tolerated or cheaper treatment does not do
+  worse than the reference treatment by more than a tolerated margin. Doing better is not a
+  problem: a single margin is enough.
+- **Superiority by at least a margin**: the same test, with a margin on the favorable side (for
+  example a lower margin of +5 when higher values are better).
+- To look for a difference, use **Two-Group Comparisons**. To compare two measurement methods
+  subject by subject, see Bland-Altman (chapter "Method comparison and ROC curves").
+
+### Choosing the margin
+
+The margin is the largest difference that would not matter in practice. It rests on clinical,
+biological or regulatory arguments, and is set **before** seeing the data. In bioequivalence, the
+rule is a ratio between 0.80 and 1.25 for the area under the curve and the maximum concentration;
+these are the default values for a ratio. For a difference there is no sensible default: Variance
+asks for the margin.
+
+### Assumptions and checks
+
+- Those of the corresponding t test: independent observations, roughly normal distribution of the
+  values (of the differences, for paired data), or of their logarithms for a ratio. The
+  "Residuals" tab helps to judge this.
+- A ratio needs values that are all positive.
+- The study must be able to show a difference if there is one. Imprecise measurements widen the
+  interval and prevent any conclusion; poor data (patients who did not take the treatment, mixed
+  up allocations) bring the groups closer and lead to a wrong claim of equivalence.
+
+### Step by step in Variance
+
+1. **One factor** table, one column per group. For paired or crossover data, one row per subject.
+   Means entered with their SD and sample size also work, for the difference between independent
+   groups.
+2. **Analysis › Compare Groups › Equivalence and Non-Inferiority Tests**.
+3. "Experimental Design" tab: "Independent groups, against a reference group", "Paired or
+   crossover data, against a reference group" or "Each group against a reference value"; then the
+   "Reference group" or the "Reference value". For independent groups, "Standard deviations of the
+   groups": "May differ (Welch)" (default) or "Assumed equal".
+4. "Margins" tab: "What the test must show" (equivalence, or non-inferiority depending on whether
+   higher or lower values are better), "Compare" (the difference of the means or the ratio of the
+   geometric means) and the margins, for **group − reference** or **group / reference**. A
+   tolerated loss of 5 is written −5 as the lower margin.
+5. "Options" tab: "Significance level (alpha)", the level of **each** one-sided test. 0.05 is the
+   convention in bioequivalence; non-inferiority trials most often use 0.025, that is a 95%
+   confidence interval.
+
+With more than two columns, each group is compared with the reference, in its own column of
+results. The P values are not corrected for the number of groups.
+
+### How it is calculated
+
+Let D be the difference group − reference, SE its standard error and ν its degrees of freedom:
+those of the unpaired (Welch or equal variances), paired or one-sample t test described in the
+previous sections. With the margins Δ₁ (lower) and Δ₂ (upper):
+
+```
+H0: D ≤ Δ₁   versus D > Δ₁ :   t₁ = (D − Δ₁) / SE      P₁ = Prob(T > t₁)
+H0: D ≥ Δ₂   versus D < Δ₂ :   t₂ = (D − Δ₂) / SE      P₂ = Prob(T < t₂)
+
+Equivalence                              P = max(P₁, P₂)
+Non-inferiority, higher values better    P = P₁
+Non-inferiority, lower values better     P = P₂
+100(1 − 2α)% CI:  D ± t*(1 − α ; ν) · SE
+```
+
+Both tests of the equivalence (TOST, Schuirmann, 1987) must be significant; this is why the larger
+of the two P values is the P value of the analysis, without any correction for multiplicity.
+Deciding from P amounts to looking at the 100(1 − 2α)% interval: there is equivalence when it lies
+entirely between the margins, non-inferiority when it does not cross the margin.
+
+**Ratio.** The calculation works on the logarithms of the values and of the margins; the effect
+and its interval are then brought back to the scale of the ratio. The difference between the means
+of the logarithms is the logarithm of the ratio of the geometric means.
+
+### Reading the results
+
+The "Equivalence results" tab has one column per group compared with the reference:
+
+- the means (geometric for a ratio) and the sample sizes;
+- "Size of the effect": the difference or the ratio, and its interval at the level 1 − 2α. **Read
+  it first**, against the margins;
+- "Equivalence (two one-sided t tests)" or "Non-inferiority (one-sided t test)": the margins, the
+  t ratios and the P values, then the decision;
+- "Usual test of a difference (two-tailed t test)": the ordinary t test, to set the two answers
+  side by side.
+
+| Equivalence test | Usual test | Reading |
+|---|---|---|
+| significant | not significant | equivalent |
+| significant | significant | equivalent: a difference exists, but it is too small to matter |
+| not significant | significant | different, and a gap larger than the margin cannot be ruled out |
+| not significant | not significant | no conclusion is possible: the study is too imprecise |
+
+The output table "Forest plot" shows the effects with their intervals; add two vertical lines at
+the margins. The "Narrative results" tab states the conclusion of each comparison in sentences.
+
+### Worked example
+
+Built-in sample "Bioequivalence of two tablets in the same volunteers (equivalence test)" (One
+factor table): the area under the concentration curve (ng·h/mL) of 14 volunteers who took the
+reference tablet and the new one. Choose "Paired or crossover data, against a reference group" and
+"The ratio of the geometric means", with the margins 0.8 and 1.25.
+
+```
+Geometric means: 2103 (reference) and 1940 (new)      ratio = 0.9223
+Mean of ln(new / reference) = −0.08084    s = 0.11139    SE = 0.11139 / √14 = 0.02977
+t*(0.95 ; 13) = 1.7709  →  90% CI = exp(−0.08084 ± 0.05272) = [0.875 ; 0.972]
+t₁ = (−0.08084 − ln 0.8)  / 0.02977 =   4.780      P₁ = 0.0002
+t₂ = (−0.08084 − ln 1.25) / 0.02977 = −10.21       P₂ < 0.0001      P = 0.0002
+```
+
+The interval lies entirely between 0.80 and 1.25: the two tablets are bioequivalent. Yet the usual
+test finds a difference (t = −2.715, P = 0.018): exposure is indeed a little lower with the new
+tablet, by about 8%, but this gap does not matter given the margins.
+
+Wrongly analyzed as two independent groups, the same data give a 90% CI of 0.771 to 1.104: it
+leaves the margins, and nothing could be concluded. The crossover design compares each volunteer
+with themselves and removes the differences between people.
+
+### Reporting
+
+"The ratio of the geometric means of the AUC (new tablet / reference) was 0.92 (90% CI 0.87 to
+0.97), within the bioequivalence margins of 0.80 and 1.25 (two one-sided paired t tests on the
+logarithms, t(13) = 4.78, P = 0.0002)."
+
+Always give the margin, its justification, the level of the interval and the significance level.
+
+### Common pitfalls
+
+- Concluding equivalence because the usual t test gives P > 0.05.
+- Choosing the margin after seeing the data, or taking it wide enough to conclude.
+- Getting the direction wrong: the difference is **group − reference**. Check which group is the
+  reference and whether higher or lower values are better.
+- Reading the 95% interval when α = 0.05: the one that matches the test is the 90% interval.
+- Moving from non-inferiority to equivalence, or changing the margin, afterwards. However, once
+  non-inferiority is shown, testing superiority next on the same interval needs no correction.
+- Analyzing a crossover trial as two independent groups. The paired analysis does not account for a
+  period or sequence effect, which regulatory files require to examine separately.
+
+---
+
 ## Row-by-Row t Tests
 
 This analysis performs a two-group comparison **per row** of a **Two factors** table (for example
@@ -849,7 +1004,8 @@ comparison methods with a compact letter display.
 - Very different standard deviations between groups: Welch's or Brown-Forsythe's ANOVA, and
   Games-Howell or Dunnett T3 comparisons. Skewed positive values: ANOVA on logarithms. Ordinal
   data or data far from normal: Kruskal-Wallis or Friedman.
-- Ordered groups (increasing doses) where only the trend matters: test for linear trend.
+- Ordered groups (increasing doses) where only the trend matters: test for linear trend
+  (parametric) or the Jonckheere-Terpstra test (nonparametric).
 
 ### Assumptions and checks
 
@@ -878,6 +1034,9 @@ comparison methods with a compact letter display.
    - "Experimental design": "No pairing (independent groups)" or "Paired or repeated measures (one subject per row)";
    - "Distribution of the residuals": "Gaussian: ANOVA", "Lognormal: ANOVA on
      logarithms" or "Not Gaussian: nonparametric test (Kruskal-Wallis / Friedman)";
+   - "Independent nonparametric test": "Kruskal-Wallis test (any difference)" or
+     "Jonckheere-Terpstra test (ordered trend across columns)" (with "Jonckheere-Terpstra
+     alternative": two-sided, increasing or decreasing trend);
    - "Equal SDs assumed": "Equal SDs: ordinary ANOVA" or "Unequal SDs: Brown-Forsythe and Welch ANOVA" (adds these two tests; independent groups only).
 4. "RM Design" tab (repeated measures):
    - "Repeated measures: analysis method": "Mixed-effects model when values are missing, else
@@ -990,7 +1149,9 @@ The fixed effects are coded with an intercept and k − 1 indicators (the first 
 reference). With λ = σ²_s/σ², σ² is profiled out and the restricted likelihood (REML) is
 maximized over λ ≥ 0: grid over ln λ from −12 to 8 in steps of 0.5, continued beyond 8 while
 the likelihood still rises (very small residual variance), refinement by golden-section search,
-and comparison with λ = 0. When the values are exactly additive in subjects and conditions, the
+then search of the point where the slope of the likelihood is zero (Brent's method), which
+locates the maximum to the precision of the calculations, and comparison with λ = 0, kept unless
+the maximum raises the likelihood by more than 10⁻¹² in relative value. When the values are exactly additive in subjects and conditions, the
 residual variance is zero and the restricted likelihood has no maximum: the model is refused
 ("no residual variance"). The conditions are tested with a Wald test:
 
@@ -1031,7 +1192,24 @@ P  = Prob( χ²(k − 1) ≥ Fr )
 
 Both P values come from the chi-square approximation (Variance displays "Approximate").
 
-**Dunn's test** (after Kruskal-Wallis or Friedman), for each pair:
+**Jonckheere-Terpstra** (ordered independent groups in column order, 1 < 2 < … < k):
+
+```
+J      = Σ_{i < j} U_{ij}      where U_{ij} counts pairs (x in i, y in j) with y > x (+1) or y = x (+0.5)
+E[J]   = (N² − Σ n_i²) / 4
+Var[J] = [ N(N − 1)(2N + 5) − Σ n_i(n_i − 1)(2n_i + 5) − Σ t_m(t_m − 1)(2t_m + 5) ] / 72
+       + [ Σ n_i(n_i − 1)(n_i − 2) · Σ t_m(t_m − 1)(t_m − 2) ] / [ 36 N(N − 1)(N − 2) ]
+       + [ Σ n_i(n_i − 1) · Σ t_m(t_m − 1) ] / [ 8 N(N − 1) ]
+z      = (J − E[J]) / √Var[J]
+```
+
+When there are no ties and N ≤ 100, Variance computes the **exact** null distribution by
+convolving the exact Mann-Whitney U distributions (Harding, 1984); otherwise it uses the normal
+approximation with the tie-corrected variance above. For example, on three ordered groups
+`{1.1, 2.3, 3.0}`, `{2.8, 4.1, 5.2}` and `{4.9, 6.3, 7.5}` (untied, N = 9), J = 25 (out of 27),
+exact two-sided P = 0.00952 (exact increasing P = 0.00476).
+
+**Dunn's test** (after Kruskal-Wallis, Jonckheere-Terpstra or Friedman), for each pair:
 
 ```
 Kruskal-Wallis: SE = √{ [ N(N + 1)/12 − Σ(t³ − t) / (12(N − 1)) ] · (1/n_i + 1/n_j) }
@@ -1652,6 +1830,186 @@ interactions were not significant (P ≥ 0.13)."
 
 ---
 
+## Analysis of Covariance (ANCOVA)
+
+The analysis of covariance compares the means of several groups **after adjusting** for a
+quantitative variable measured on every subject, the **covariate**: the value before treatment,
+age, weight. It fits one line per group, with the same slope for all, and compares the heights of
+these parallel lines. The adjustment corrects for differences in the covariate between the
+groups and removes from the residual variability what the covariate explains, which makes the
+test more powerful. Variance gives the adjusted means, their multiple comparisons and the test
+of the assumption of parallel lines.
+
+### When to use it
+
+- A trial with one measurement before and one after treatment: the groups are compared on the
+  final value, adjusted for the baseline. This is more powerful than comparing the final values
+  alone or the after − before differences (Vickers and Altman, 2001).
+- An experiment where a characteristic measured before treatment (weight, age, tumor size)
+  strongly influences the response.
+- Comparing lines when the question is about their height. To compare only the slopes and the
+  intercepts, the comparison option of **Simple Linear Regression** is enough (chapter 16): the
+  test of the groups is the same as that of the intercepts.
+
+### Assumptions and checks
+
+- **Parallel lines**: the covariate has the same effect in every group. The section "Parallel
+  lines (equal slopes)" tests this assumption. If the slopes differ, the gap between the groups
+  depends on the covariate, and a single adjusted difference no longer sums it up.
+- **Covariate independent of the treatment**: it is measured before the treatment, or cannot
+  depend on it. Adjusting for a variable that the treatment changes removes part of its effect.
+- **Linear relationship** between the covariate and the response within each group: look at the
+  graph.
+- **Independent observations**, one per subject; residuals roughly normal, with the same variance
+  in all groups ("Residuals" tab).
+- **Comparable groups**: when the covariates of the groups hardly overlap, the adjusted means are
+  read where some groups have no data. The adjustment does not replace randomization (Miller and
+  Chapman, 2001).
+
+### Step by step in Variance
+
+1. **XY** table: the covariate in the X column, **one data set per group**, one row per subject.
+   Each row fills only the column of its group. The built-in sample "Blood pressure before and
+   after three treatments (ANCOVA)" shows this layout.
+2. **Analysis › Compare Groups › Analysis of Covariance (ANCOVA)**.
+3. "Options" tab: "Replicates" ("Each replicate as a separate point" by default, or "The mean of
+   the replicates only" when a row repeats the measurement of the same subject); "Adjusted means
+   computed at": "The mean of the covariate over all the groups" (default) or "The value of X
+   below"; confidence level, threshold α, digits and style of the P values.
+4. "Multiple Comparisons" tab: "No multiple comparisons", "Every pair of adjusted means"
+   (default) or "Each adjusted mean against a control group", with the choice of the "Control
+   group"; "Test": Tukey (default), Šídák, Bonferroni, Holm-Šídák, Hochberg (step-up), Fisher's
+   LSD or an FDR method; "Compute compact letter display".
+5. **OK**. The parallel lines are added to the graph of the table, each over the range of X of
+   its group.
+
+Each group needs at least two points, and the covariate must vary within at least one group.
+
+### How it is calculated
+
+For the groups i = 1 to k, with n_i points and N points in all, the model is
+
+```
+y = a_i + b·x + error
+```
+
+that is, one height a_i per group and a common slope b. Within each group:
+
+```
+Sxx_i = Σ (x − x̄_i)²        Sxy_i = Σ (x − x̄_i)(y − ȳ_i)
+Sxx = Σ Sxx_i               b = Σ Sxy_i / Sxx
+SS_residual  = Σ_i Σ [y − ȳ_i − b(x − x̄_i)]²                 df = N − k − 1
+SS_covariate = (Σ Sxy_i)² / Sxx                               df = 1
+SS_groups    = RSS(a single line for all) − SS_residual       df = k − 1
+F = MS_effect / MS_residual       Partial eta squared = SS_effect / (SS_effect + SS_residual)
+```
+
+Each effect is adjusted for the other one: these are the Type II sums of squares, equal here to
+the Type III ones since the model has no interaction (`car::Anova` in R). They therefore do not
+add up to SS_total when the means of X differ between the groups. The standard error of the slope
+is √(MS_residual / Sxx).
+
+**Adjusted means.** These are the heights of the lines at the same value x0 of the covariate
+(`emmeans` in R):
+
+```
+adjusted mean_i = ȳ_i − b(x̄_i − x0)      SE = √[MS_residual · (1/n_i + (x̄_i − x0)² / Sxx)]
+```
+
+By default, x0 is the mean of X over all the points.
+
+**Multiple comparisons.** The difference between two adjusted means does not depend on x0:
+
+```
+difference = (ȳ_i − ȳ_j) − b(x̄_i − x̄_j)
+SE = √[MS_residual · (1/n_i + 1/n_j + (x̄_i − x̄_j)² / Sxx)]        df = N − k − 1
+```
+
+The chosen test then applies as for the one-way ANOVA. Two particular points: Tukey's test is
+meant for all the pairs, and against a control Variance replaces it with Šídák's; Dunnett's test
+is not offered, because its tables assume unadjusted means. When the means of X differ, Tukey's
+test is an approximation (that of Tukey-Kramer), generally a cautious one.
+
+**Parallel lines.** One slope b_i = Sxy_i / Sxx_i per group against the common slope, for the k'
+groups whose covariate varies:
+
+```
+F = [Σ Sxx_i (b_i − b)² / (k' − 1)] / [RSS(one line per group) / (N − k − k')]
+```
+
+This section reads "Not enough points to compare the slopes" when less than one df remains or
+fewer than two groups have a slope.
+
+As in the ANOVA, a sum of squares at the level of the rounding noise, (64ε)²·Σy², where ε is the
+relative precision of the numbers, is 0; the same rule applies to each difference between two
+adjusted means.
+
+### Reading the results
+
+- "ANCOVA results" tab, section "Groups, adjusted for the covariate": the answer to the main
+  question (F, P, partial eta squared).
+- Section "Covariate": the common slope, its CI and its test. A covariate without effect adds
+  nothing to the analysis, but does not bias it.
+- Section "Parallel lines (equal slopes)": **to be read first**. A small P calls the adjusted
+  means into question.
+- "ANCOVA table" tab: the ANOVA table. "Adjusted means" tab: count, mean of X and of Y, adjusted
+  mean with its standard error and CI, and the slope of each group alone.
+- "Multiple comparisons", "Multiple comparisons (details)" (here "Mean 1" and "Mean 2" are the
+  adjusted means) and "Compact letter display" tabs.
+- "Residuals" and "Narrative results" tabs. The "Forest plot" tables can be graphed like the
+  other output tables.
+
+### Worked example
+
+Built-in sample "Blood pressure before and after three treatments (ANCOVA)" (XY table): the
+systolic pressure of 30 patients before (X) and after (Y) twelve weeks of placebo, drug A or
+drug B.
+
+| Group | n | Mean of X | Mean of Y | Adjusted mean | 95% CI |
+|---|---|---|---|---|---|
+| Placebo | 10 | 148.7 | 147.5 | 150.5 | 146.7 to 154.2 |
+| Drug A | 10 | 153.7 | 145.6 | 145.4 | 141.8 to 149.0 |
+| Drug B | 10 | 157.6 | 141.6 | 138.9 | 135.1 to 142.6 |
+
+By chance, the patients under B started 9 mmHg higher than those under placebo. A one-way ANOVA
+of the final pressures alone shows nothing: F(2, 27) = 1.52, P = 0.237. The analysis of
+covariance reads very differently:
+
+- parallel lines: F(2, 24) = 0.45, P = 0.644, nothing stands against the adjustment;
+- common slope: 0.640 (95% CI 0.387 to 0.893), F(1, 26) = 27.0, P < 0.0001;
+- adjusted groups: F(2, 26) = 9.30, P = 0.0009, partial eta squared = 0.417.
+
+By hand, for B: 141.6 − 0.640 × (157.6 − 153.33) = 138.9. Tukey's comparisons:
+
+| Comparison | Difference | 95% CI | Adjusted P |
+|---|---|---|---|
+| Placebo vs. Drug A | 5.10 | −1.22 to 11.4 | 0.131 |
+| Placebo vs. Drug B | 11.6 | 4.89 to 18.3 | 0.0006 |
+| Drug A vs. Drug B | 6.50 | 0.25 to 12.7 | 0.040 |
+
+The residual MS falls from 59.7 (ANOVA) to 30.4: the baseline pressure explained half of the
+variability between patients.
+
+### Reporting
+
+"The final pressures were compared with an analysis of covariance adjusted for the baseline
+pressure, whose effect did not differ between the groups (P = 0.64). The adjusted means differed
+(F(2, 26) = 9.30, P = 0.0009): the pressure was lower by 11.6 mmHg under B than under placebo
+(95% CI 4.9 to 18.3; P = 0.0006, Tukey's test)."
+
+### Common pitfalls
+
+- Interpreting the adjusted means without looking at the test of parallel lines or at the graph.
+- Concluding that the lines are parallel because P > 0.05 with very few points: this test has
+  little power in small groups.
+- Adjusting for a variable measured after the treatment and changed by it.
+- Choosing the covariate afterwards, among several, because it gives the smallest P.
+- Putting the groups on the same rows when the subjects do not have the same covariate: each row
+  holds a single value of X.
+- Expecting the adjustment to correct groups that were not formed in a comparable way.
+
+---
+
 ## Nested t Test
 
 The nested t test compares two groups when each group contains several **experimental units**
@@ -1908,6 +2266,7 @@ Books:
 - Maxwell SE, Delaney HD. *Designing Experiments and Analyzing Data*, 2nd ed. Lawrence
   Erlbaum, 2004.
 - Hsu JC. *Multiple Comparisons: Theory and Methods*. Chapman & Hall, 1996.
+- Huitema BE. *The Analysis of Covariance and Alternatives*, 2nd ed. Wiley, 2011.
 - Pinheiro JC, Bates DM. *Mixed-Effects Models in S and S-PLUS*. Springer, 2000.
 - D'Agostino RB, Stephens MA (eds). *Goodness-of-Fit Techniques*. Marcel Dekker, 1986.
 
@@ -1941,6 +2300,12 @@ Articles:
 - Friedman M. The use of ranks to avoid the assumption of normality implicit in the analysis
   of variance. *Journal of the American Statistical Association* 1937;32:675-701.
 - Dunn OJ. Multiple comparisons using rank sums. *Technometrics* 1964;6:241-252.
+- Jonckheere AR. A distribution-free k-sample test against ordered alternatives. *Biometrika*
+  1954;41:133-145.
+- Terpstra TJ. The asymptotic normality and consistency of Kendall's test against trend, when
+  ties are present in one ranking. *Indagationes Mathematicae* 1952;14:327-333.
+- Harding EF. An efficient, minimal-storage procedure for calculating the Mann-Whitney U,
+  generalized U and similar distributions. *Applied Statistics* 1984;33:1-6.
 - Kramer CY. Extension of multiple range tests to group means with unequal numbers of
   replications. *Biometrics* 1956;12:307-310.
 - Dunnett CW. A multiple comparison procedure for comparing several treatments with a control.
@@ -1975,6 +2340,12 @@ Articles:
 - Cohen J. *Statistical Power Analysis for the Behavioral Sciences*, 2nd ed. Lawrence
   Erlbaum, 1988.
 - Hedges LV, Olkin I. *Statistical Methods for Meta-Analysis*. Academic Press, 1985.
+- Searle SR, Speed FM, Milliken GA. Population marginal means in the linear model: an
+  alternative to least squares means. *The American Statistician* 1980;34:216-221.
+- Vickers AJ, Altman DG. Analysing controlled trials with baseline and follow up
+  measurements. *BMJ* 2001;323:1123-1124.
+- Miller GA, Chapman JP. Misunderstanding analysis of covariance. *Journal of Abnormal
+  Psychology* 2001;110:40-48.
 - Schuirmann DJ. A comparison of the two one-sided tests procedure and the power approach for
   assessing the equivalence of average bioavailability. *Journal of Pharmacokinetics and
   Biopharmaceutics* 1987;15:657-680.

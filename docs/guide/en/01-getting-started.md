@@ -158,7 +158,7 @@ Show the table (or a graph of this table, or a results sheet whose output table 
 
 ### The two halves of the dialog
 
-On the left, **Analysis**: a **Search…** box filters the analyses by name; below, the analyses are grouped by family (**Prepare Data**, **Describe and Explore**, **Curves and Regression**, **Compare Groups**, **Survival**, **Clusters**, **Simulate**), preceded by **Recent** (the last eight analyses run, remembered from one session to the next). A grayed analysis does not apply to this type of table; the tooltip of each analysis describes it. Variance preselects the last analysis used that suits the table.
+On the left, **Analysis**: a **Search…** box filters the analyses by name; below, the analyses are grouped by family (**Prepare Data**, **Describe and Explore**, **Curves and Regression**, **Compare Groups**, **Agreement and Diagnostics**, **Survival**, **Clusters**, **Simulate**), preceded by **Recent** (the last eight analyses run, remembered from one session to the next). A grayed analysis does not apply to this type of table; the tooltip of each analysis describes it. Variance preselects the last analysis used that suits the table.
 
 On the right, **Data sets to analyze**: the **Table:** list chooses the data (any table of the project, or an output table of an analysis, shown as "results name › output table name"); below, one box per data set ("A: Wild type"…); **Select All** and **Deselect All** check or uncheck them all.
 

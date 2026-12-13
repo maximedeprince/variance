@@ -1,6 +1,8 @@
 # Comparaison de méthodes et courbes ROC
 
-Ce chapitre présente deux analyses qui évaluent une méthode de mesure plutôt qu'un effet : **Bland-Altman Agreement**, qui décrit l'accord entre deux méthodes mesurant la même grandeur chez les mêmes sujets, et **ROC Curve**, qui décrit la capacité d'un test quantitatif à distinguer des malades de non-malades. Toutes deux se trouvent dans **Analyse › Comparer des groupes** et utilisent une table **One factor** (chapitre 03). Les notions générales (intervalle de confiance, valeur P, tests multiples) sont exposées au chapitre 10 ; le choix d'une analyse, au chapitre 11. La courbe ROC d'un modèle de régression logistique, construite sur des probabilités prédites, est traitée au chapitre 16.
+L’analyse de Bland-Altman et la concordance de Lin évaluent l’accord entre deux mesures sur les mêmes sujets. La régression de Passing-Bablok estime les biais systématiques. Les courbes ROC mesurent la capacité d’un marqueur à distinguer les malades des témoins, et le test de DeLong compare les aires sous deux courbes ou plus.
+
+Ouvrez **Analyse › Accord et diagnostic** pour Bland-Altman, la concordance de Lin ou une courbe ROC sur une table **One factor**. Dans ce même menu, **Comparer des courbes ROC (DeLong)** utilise une table **Multivariable**. La régression de Passing-Bablok utilise une table **XY** dans **Analyse › Courbes et régression**. Le chapitre 16 traite des courbes ROC construites à partir des probabilités prédites par régression logistique.
 
 ---
 
@@ -38,7 +40,7 @@ De même, une pente de régression ordinaire de B sur A différente de 1 ne prou
 ### Pas à pas dans Variance
 
 1. Créez une table **One factor** : une colonne par méthode, une ligne par sujet. Une ligne où l'une des deux valeurs manque est ignorée.
-2. Choisissez **Analyse › Comparer des groupes › Concordance de Bland-Altman** (ou le bouton **Analyser** du ruban).
+2. Choisissez **Analyse › Accord et diagnostic › Concordance de Bland-Altman** (ou le bouton **Analyser** du ruban).
 3. Onglet **Options** de la fenêtre « Bland-Altman Agreement – settings » :
   - « Method A » et « Method B » : les deux colonnes à comparer (par défaut, les deux premières colonnes cochées dans l'onglet « Data sets ») ;
   - « Calculate » : « A − B against the mean of A and B » (par défaut), « B − A against the mean of A and B », « A / B against the mean of A and B » ou « `100 × (A − B) / mean, against the mean` » ;
@@ -164,6 +166,226 @@ Avec « A / B against the mean of A and B », Variance travaille sur les logarit
 
 ---
 
+## Lin's Concordance Correlation
+
+Le coefficient de corrélation r de Pearson mesure l'alignement des paires de mesures autour de **n'importe quelle** droite, même décalée ou inclinée loin de Y = X. Le **coefficient de corrélation de concordance de Lin (ρc)** mesure l'alignement autour de la **droite d'identité Y = X** (Lin, 1989 ; erratum Lin, 2000). Il s'écrit ρc = r × Cb, séparant la **précision** (le r de Pearson, dispersion autour de la meilleure droite) de l'**exactitude** (le facteur de correction de biais Cb, proximité de cette droite avec la bissectrice à 45°). On a ρc = 1 seulement quand toutes les paires sont identiques (A = B) ; tout décalage constant (décalage de position) ou proportionnel (décalage d'échelle) abaisse Cb — et donc ρc — en dessous de r.
+
+### Quand l'utiliser
+
+- Deux méthodes mesurent la **même grandeur continue, dans la même unité**, chez les mêmes sujets ou échantillons, et l'on souhaite un indice sans dimension de l'accord autour de Y = X accompagné de sa décomposition en précision et exactitude.
+- Complète **Bland-Altman Agreement** (qui exprime les écarts dans l'unité de mesure) et la régression de **Deming** ou de **Passing-Bablok** (qui estiment la pente et l'ordonnée à l'origine).
+- Pour plus de deux évaluateurs ou appareils à la fois, utilisez **Intraclass Correlation (ICC)** (chapitre 22).
+
+### Hypothèses et vérifications
+
+- **Mesures appariées, sujets indépendants** : une paire (Ai, Bi) par sujet. Les paires où l'une des deux valeurs manque sont écartées et comptées.
+- **Variabilité dans les deux méthodes** : si toutes les mesures de la méthode A ou de la méthode B sont identiques, ni r ni ρc ne sont définis.
+- **Normalité bivariée pour l'intervalle de confiance** : l'erreur type asymptotique et l'intervalle par transformation z de Fisher supposent des mesures approximativement normales bivariées et conviennent surtout à partir d'une dizaine ou vingtaine de paires ; vérifiez sur le nuage « B vs. A » l'absence de valeurs aberrantes extrêmes ou de courbure.
+- **Dépendance à l'étendue** : comme le r de Pearson et l'ICC, ρc augmente quand l'étendue des valeurs de l'échantillon s'élargit, même à erreur de mesure inchangée. Associez toujours ρc aux limites d'agrément de Bland-Altman.
+
+### Pas à pas dans Variance
+
+1. Créez une table **One factor** : une colonne par méthode, une ligne par sujet (même disposition que Bland-Altman).
+2. Choisissez **Analyse › Accord et diagnostic › Concordance de Lin**.
+3. Onglet **Options** :
+   - « Method A » et « Method B » : les deux colonnes à comparer (X et Y sur le graphe ; par défaut, les deux premières colonnes cochées) ;
+   - « Confidence level (%) » (95 par défaut) : niveau de l'intervalle de confiance de ρc ;
+   - « Significant digits » et « P value format ».
+4. Onglet **Data sets**, puis **OK**. Avec moins de trois paires complètes ou une variance nulle dans l'une des colonnes, l'analyse s'arrête avec un message.
+5. Variance crée la feuille de résultats et un graphe XY (points) de la table de sortie « B vs. A », avec la **droite d'identité (Y = X)** tracée sur l'étendue des données.
+
+### Calculs
+
+Pour n paires complètes (Ai, Bi), Variance retranche A1 à chaque Ai et chaque Bi (opération exacte pour des valeurs proches, qui préserve les chiffres en cas de grand décalage sans modifier aucun moment) et calcule les variances et la covariance de population (en 1/n), d'après Lin (1989 ; erratum Lin, 2000) :
+
+```
+moyennes               Ā = Σ Ai / n ;   B̄ = Σ Bi / n
+variances & cov.       sA² = Σ (Ai − Ā)² / n ;   sB² = Σ (Bi − B̄)² / n
+                       sAB = Σ (Ai − Ā)(Bi − B̄) / n
+précision              r   = sAB / (sA · sB)
+décalage d'échelle     v   = sB / sA
+décalage de position   u   = (B̄ − Ā) / √(sA · sB)
+exactitude             Cb  = 2 / (v + 1/v + u²)
+concordance            ρc  = 2 sAB / [ sA² + sB² + (B̄ − Ā)² ] = r · Cb
+```
+
+Un décalage d'échelle v = 1 signifie des dispersions égales (v > 1 : B est plus dispersée que A) ; un décalage de position u = 0 signifie des moyennes égales (u > 0 : B donne en moyenne des valeurs plus élevées que A).
+
+**Erreur type asymptotique et intervalle de confiance par transformation z de Fisher** (Lin, 1989 ; corrigé dans Lin, 2000 ; z = quantile d'ordre (1 + C)/2 de la loi normale centrée réduite, 1,96 pour 95 %) :
+
+```
+ES(ρc) = √{ [ (1 − r²) Cb² (1 − ρc²) + 2 Cb ρc² (1 − ρc) u² − 0,5 Cb² ρc² u⁴ ] / (n − 2) }
+Z      = atanh(ρc) = ½ ln[ (1 + ρc) / (1 − ρc) ]
+ES(Z)  = ES(ρc) / (1 − ρc²)
+IC     = [ tanh(Z − z · ES(Z)),  tanh(Z + z · ES(Z)) ]
+```
+
+Écrire ES(ρc) avec Cb = ρc / r évite de diviser par r quand r est proche de 0. Quand toutes les paires sont identiques (ρc = 1), l'intervalle vaut 1 à 1.
+
+### Lire les résultats
+
+- Onglet « Concordance » (colonne « Value ») : « Input table », « Method A (X) », « Method B (Y) » ;
+  - « Concordance correlation » : « Concordance correlation (ρc) », « 95% CI of ρc » et « Standard error (asymptotic) » ;
+  - « Components (ρc = r × Cb) » : « Pearson r (precision) », « Bias correction factor Cb (accuracy) », « Scale shift (SD B / SD A) » et « Location shift » ;
+  - « Sample size » : « Number of pairs » et « Pairs left out (a value is missing) ».
+- Onglet « Résumé des résultats » : ρc avec son intervalle, r, Cb et l'origine principale de l'écart par rapport à l'accord parfait (dispersion aléatoire ou biais systématique / d'échelle).
+- Table de sortie « B vs. A » : X = Method A, Y = Method B, tracée avec la droite d'identité Y = X.
+
+### Exemple travaillé
+
+Sur la table de Bland et Altman (1986) comparant Wright et Mini Wright ci-dessus (n = 17 sujets), avec les options par défaut (Method A = Wright, Method B = Mini Wright), Variance affiche :
+
+```
+Concordance                             Value
+Concordance correlation (ρc)            0.9427
+95% CI of ρc                            0.8505 to 0.9787
+Standard error (asymptotic)             0.02862
+Pearson r (precision)                   0.9433
+Bias correction factor Cb (accuracy)    0.9994
+Scale shift (SD B / SD A)               0.9725
+Location shift                          0.01903
+Number of pairs                         17
+Pairs left out (a value is missing)     0
+```
+
+**À la main :**
+
+```
+Ā = 450,35,  B̄ = 452,47,  sA² = 12 732,82 (sA = 112,84),  sB² = 12 042,37 (sB = 109,74),  sAB = 11 680,42
+r  = 11 680,42 / (112,84 × 109,74) = 0,9433
+v  = 109,74 / 112,84 = 0,9725 ;   u = (452,47 − 450,35) / √(112,84 × 109,74) = 0,01903
+Cb = 2 / (0,9725 + 1/0,9725 + 0,01903²) = 2 / 2,0011 = 0,9994
+ρc = 0,9433 × 0,9994 = 0,9427
+```
+
+**Interprétation.** L'exactitude est presque parfaite (Cb = 0,9994, décalage de position minuscule u = 0,019 et décalage d'échelle v = 0,97) : les deux débitmètres s'accordent en moyenne et ont presque la même dispersion. Presque tout l'écart à ρc = 1 vient de la dispersion aléatoire entre sujets (r = 0,943). Même avec ρc = 0,94, les limites de Bland-Altman ci-dessus (−78 à +74 l/min) montrent que deux mesures individuelles peuvent encore beaucoup différer : ρc résume l'accord relatif, pas la taille absolue des écarts individuels.
+
+### Rédiger les résultats
+
+« Chez 17 sujets, le coefficient de corrélation de concordance de Lin entre le débitmètre de Wright et le mini-débitmètre valait ρc = 0,943 (IC 95 % 0,851 à 0,979), associant une précision r = 0,943 et une exactitude Cb = 0,999 (décalage d'échelle 0,97, décalage de position 0,02). »
+
+### Pièges fréquents
+
+- **Juger l'interchangeabilité clinique sur ρc seul** : un ρc élevé (comme 0,94 ci-dessus) peut coexister avec des écarts individuels inacceptables en pratique ; examinez toujours aussi les limites d'agrément de Bland-Altman.
+- **Comparer ρc entre études d'étendues différentes** : élargir l'étendue des sujets élève ρc sans améliorer la méthode.
+- **Ignorer Cb, v et u** : ρc = 0,70 dû au bruit aléatoire (r = 0,70, Cb = 1,00) n'appelle pas le même remède que ρc = 0,70 dû à un biais d'étalonnage (r = 0,99, Cb = 0,71).
+- **Se fier à l'intervalle asymptotique avec très peu de paires** : pour n < 10, l'intervalle par transformation z n'est qu'approché.
+
+---
+
+## Régression de Passing-Bablok
+
+Quand on compare un nouveau dosage ou appareil (Y) à une méthode de référence (X), les deux mesures comportent une erreur et les données cliniques contiennent souvent des valeurs asymétriques ou quelques valeurs aberrantes. La régression ordinaire par moindres carrés sous-estime la pente dès que X a une erreur de mesure, et les moindres carrés comme la régression de Deming peuvent être fortement tirés par une seule mesure aberrante. La régression de Passing-Bablok (Passing et Bablok, 1983) est une méthode non paramétrique qui estime la droite Y = a + b X par la **médiane des pentes** entre toutes les paires de points, avec des intervalles de confiance sans hypothèse de distribution pour la pente et l'ordonnée à l'origine et un **test cusum de linéarité**.
+
+### Quand l'utiliser
+
+- Deux méthodes de mesure continues sont comparées sur les mêmes échantillons (table XY : X = méthode de référence, Y = nouvelle méthode), toutes deux comportent une erreur de mesure, et l'on souhaite tester un **biais constant** (ordonnée à l'origine ≠ 0) et un **biais proportionnel** (pente ≠ 1) sans supposer la normalité des erreurs ni une variance constante.
+- Particulièrement utile en biologie clinique et en validation de méthodes lorsqu'il peut y avoir quelques valeurs aberrantes ou que la dispersion augmente avec la concentration (hétéroscédasticité).
+- Complète **Bland-Altman Agreement** (ampleur des écarts individuels), **Lin's Concordance Correlation** (concordance globale ρc) et **Deming Regression** (chapitre 16, régression paramétrique avec erreurs sur X et Y quand les écarts-types d'erreur sont connus ou égaux et sans valeurs aberrantes).
+
+### Hypothèses et vérifications
+
+- **Mesures continues et relation linéaire** : la méthode suppose une relation sous-jacente linéaire entre X et Y ; examinez le nuage de points, la table de sortie « Residuals » et le **test cusum de linéarité** avant d'interpréter la pente et l'ordonnée à l'origine.
+- **Aucune hypothèse de loi sur les erreurs** : ni X ni Y n'ont besoin de suivre une loi normale, et la variance d'erreur n'a pas à être constante sur toute l'étendue.
+- **Au moins trois paires, deux variables non constantes** : en dessous d'une dizaine de paires, les intervalles de confiance non paramétriques deviennent très larges (et non bornés si n est trop petit pour le niveau choisi, par exemple n = 3 ou 4 à 95 %).
+- **Symétrie entre X et Y** : échanger X et Y inverse la pente (1/b) et transforme l'ordonnée à l'origine (−a/b) de façon cohérente, contrairement aux moindres carrés ordinaires.
+
+### Pas à pas dans Variance
+
+1. Créez une table **XY** : X = méthode de référence, Y = nouvelle méthode (une ou plusieurs séries ; les réplicats sont traités comme des paires individuelles). Ou choisissez l'exemple intégré **Deux dosages du glucose avec une valeur aberrante (Passing-Bablok)**.
+2. Choisissez **Analyse › Régression et courbes › Régression de Passing-Bablok**.
+3. Onglet **Options** :
+   - « Confidence level (%) » (95 par défaut) : niveau des intervalles de confiance analytiques de la pente et de l'ordonnée à l'origine ;
+   - « Significant digits » et « P value format ».
+4. Onglet **Data sets**, puis **OK**.
+5. Variance crée la feuille de résultats, superpose la droite de Passing-Bablok sur le graphe XY d'entrée et produit une table XY de sortie **Residuals** (`Y − (a + b X)` en fonction de `X`).
+
+### Calculs
+
+Selon Passing et Bablok (1983, formulation tangente, identique à `mcr::mcreg(..., method.reg = "PaBa", method.ci = "analytical", slope.measure = "tangent")` dans R), Variance vérifie d'abord le signe de la corrélation de Kendall entre X et Y. Si la corrélation est strictement négative, Y est remplacé par −Y le temps du calcul, puis la droite et les intervalles sont symétrisés à la fin.
+
+Pour chaque paire de points i < j, en écartant les paires identiques (`xi = xj` et `yi = yj`) :
+
+```
+S_ij = (yj − yi) / (xj − xi)        (S_ij = +∞ si xj = xi et yj ≠ yi)
+```
+
+Les pentes exactement égales à −1 sont écartées (pour préserver la symétrie entre X et Y). Soit N le nombre de pentes restantes, rangées par ordre croissant `S_(1) ≤ … ≤ S_(N)`, et K le nombre de pentes strictement inférieures à −1 (décalage compensant la coupure en −1) :
+
+```
+pente              b = S à la position (N + 1)/2 + K
+ordonnée origine   a = médiane( yi − b · xi )
+abscisse origine     = −a / b
+```
+
+où une position demi-entière `m + 0,5` vaut la moyenne `½ (S_(m) + S_(m+1))`.
+
+**Intervalles de confiance analytiques** (Passing et Bablok, 1983 ; z = quantile d'ordre (1 + C)/2 de la loi normale centrée réduite, 1,96 pour 95 %) :
+
+```
+C     = round( z · √[ n (n − 1) (2n + 5) / 18 ] )
+lo,hi = (N − C + 1)/2 + K ,  (N + C + 1)/2 + K
+IC(b) = [ S en lo,  S en hi ]              (non borné si lo < 1 ou hi > N)
+IC(a) = [ médiane(yi − b_hi · xi),  médiane(yi − b_lo · xi) ]
+```
+
+**Test cusum de linéarité.** Les résidus sont calculés par `ri = (yi − b · xi) − a` (les valeurs à l'intérieur du bruit d'arrondi en virgule flottante, 10⁻¹² de l'échelle des données, sont traitées comme nulles afin qu'un point situé mathématiquement sur la droite ne reçoive pas de signe parasite). Soient `n+` et `n−` les nombres de résidus strictement positifs et strictement négatifs ; chaque point reçoit le score `+√(n− / n+)` si `ri > 0`, `−√(n+ / n−)` si `ri < 0`, et `0` si `ri = 0`. Les points de résidu non nul sont ordonnés selon leur projection sur la droite ajustée `Di = (xi − x1) + b (yi − y1)`. La somme cumulée des scores est évaluée à chaque valeur distincte de `Di` :
+
+```
+H = max |cumsum(scores)| / √(n+ + n−)
+```
+
+ce qui coïncide avec la statistique de Kolmogorov-Smirnov à deux échantillons comparant les projections `Di` des points au-dessus et en dessous de la droite. La valeur P bilatérale est calculée par la loi asymptotique de Kolmogorov `P(K ≥ H)`. Une petite valeur P (P < 0,05) signale une courbure significative : une droite ne décrit pas bien la comparaison.
+
+### Lire les résultats
+
+- Onglet « Main results » (une colonne par série XY) :
+  - « Fitted parameters » : « Slope », « Y-intercept », « X-intercept » ;
+  - « 95% CI » : « Slope » et « Y-intercept ». Si l'intervalle de confiance de la pente exclut 1, il existe un **biais proportionnel** ; si l'intervalle de l'ordonnée à l'origine exclut 0, il existe un **biais constant**. Lorsque l'échantillon est trop petit pour borner l'intervalle, Variance affiche « (Very wide) » ;
+  - « Linearity (cusum test) » : « Cusum statistic H », « P value », « Significance » ;
+  - « Data » : « Number of XY pairs », « Valid pairwise slopes ».
+- Onglet « Résumé des résultats » : résume le biais proportionnel (pente vs 1), le biais constant (ordonnée à l'origine vs 0) et le test cusum de linéarité.
+- Table de sortie « Residuals » : résidus verticaux `y − (a + b x)` en fonction de X, prêts à tracer.
+
+### Exemple travaillé
+
+Jeu d'exemple XY intégré **Deux dosages du glucose avec une valeur aberrante (Passing-Bablok)** : glycémie (mg/dL) mesurée chez 20 patients par une méthode de référence de laboratoire (X, 68 à 265 mg/dL) et un lecteur portable (Y), où le patient 19 (250 vs 298 mg/dL) est nettement aberrant. Avec les options par défaut (IC à 95 %), Variance affiche :
+
+```
+Main results                 Point-of-care meter (mg/dL)
+Fitted parameters
+Slope                        1.061
+Y-intercept                  -4.574
+X-intercept                  4.312
+95% CI
+Slope                        1.041 to 1.09
+Y-intercept                  -7.757 to -1.756
+Linearity (cusum test)
+Cusum statistic H            0.4472
+P value                      0.9883
+Significance                 ns
+Data
+Number of XY pairs           20
+Valid pairwise slopes        190
+```
+
+**Comparaison avec les moindres carrés ordinaires.** Sur les mêmes 20 patients, la régression linéaire simple donne une pente de 1,105 et une ordonnée à l'origine de −9,354 : la seule valeur aberrante en (250, 298) fait nettement basculer la droite des moindres carrés vers le haut. La régression de Passing-Bablok (pente 1,061, ordonnée −4,574) est à peine déplacée, car seules 19 des 190 pentes entre paires font intervenir le patient 19.
+
+**Interprétation.** La linéarité est bien compatible avec les données (cusum H = 0,447, P = 0,99). L'IC à 95 % de la pente (1,041 à 1,090) exclut 1 et celui de l'ordonnée à l'origine (−7,76 à −1,76 mg/dL) exclut 0 : le lecteur portable présente un léger décalage constant négatif (−4,6 mg/dL) associé à un biais proportionnel de +6,1 % sur toute l'étendue des glycémies.
+
+### Rédiger les résultats
+
+« Chez 20 patients (68 à 265 mg/dL), la régression de Passing-Bablok comparant le lecteur portable au dosage de référence du glucose a donné Y = −4,57 + 1,061 X (IC 95 % de la pente : 1,041 à 1,090 ; IC 95 % de l'ordonnée à l'origine : −7,76 à −1,76 mg/dL), indiquant à la fois un faible décalage constant et un biais proportionnel de 6 %, sans écart à la linéarité (test cusum H = 0,45, P = 0,99). »
+
+### Pièges fréquents
+
+- **Négliger un test cusum significatif** : si la relation est courbe (P < 0,05), la pente et l'ordonnée à l'origine d'une droite sont trompeuses ; examinez le nuage de points et la table de sortie Residuals.
+- **Attendre un IC étroit sur un petit échantillon** : avec moins de 10 paires, les intervalles non paramétriques sont très larges (et non bornés pour n = 3 ou 4 à 95 %) ; Passing et Bablok (1984) recommandent au moins 30 à 50 paires pour une comparaison de méthodes de routine.
+- **Confondre Passing-Bablok et Bland-Altman** : Passing-Bablok détecte les biais systématiques constant et proportionnel, tandis que Bland-Altman quantifie jusqu'où deux mesures individuelles peuvent diverger. Utilisez les deux ensemble.
+- **L'appliquer à des variables discrètes ou fortement ex aequo** : lorsque X et Y ne prennent que quelques valeurs discrètes, de nombreuses pentes valent 0, ∞ ou sont indéfinies ; pour des notes ordinales, utilisez le kappa pondéré (chapitre 22).
+
+---
+
 ## ROC Curve
 
 Un test diagnostique quantitatif (dosage d'un marqueur, score) déclare un sujet positif quand sa valeur dépasse un seuil. Chaque seuil a sa sensibilité (proportion des malades déclarés positifs) et sa spécificité (proportion des non-malades déclarés négatifs) ; abaisser le seuil augmente la première et diminue la seconde. La courbe ROC (« receiver operating characteristic ») trace la sensibilité en fonction de 1 − spécificité pour tous les seuils possibles ; son aire résume la capacité du test à séparer les deux populations. Variance calcule la courbe, son aire (avec erreur type, intervalle de confiance et P) et, pour chaque seuil, la sensibilité, la spécificité et le rapport de vraisemblance.
@@ -208,7 +430,7 @@ Quand la maladie est rare, même un bon test donne surtout des faux positifs (vo
 ### Pas à pas dans Variance
 
 1. Créez une table **One factor** à deux colonnes : les valeurs des contrôles (non-malades) et celles des patients (malades). Les colonnes peuvent avoir des longueurs différentes ; les cellules vides sont ignorées.
-2. Choisissez **Analyse › Comparer des groupes › Courbe ROC**.
+2. Choisissez **Analyse › Accord et diagnostic › Courbe ROC**.
 3. Onglet **Options** de la fenêtre « ROC Curve – settings » :
   - « Control values » et « Patient values » : les deux colonnes (par défaut, la première et la deuxième colonne cochées) ;
   - « Patients have » : « Higher values than controls » (par défaut) ou « Lower values than controls » (voir Hypothèses) ;
@@ -268,7 +490,7 @@ Q1 et Q2 sont des approximations de Hanley et McNeil, établies pour des distrib
 
 Hosmer, Lemeshow et Sturdivant (2013) qualifient une aire de 0,7 à 0,8 d'acceptable, de 0,8 à 0,9 d'excellente et de 0,9 ou plus d'exceptionnelle. Ces repères sont conventionnels : l'utilité d'un test se juge dans la zone de la courbe qui compte pour l'usage prévu.
 
-Le dernier onglet, « Narrative results », énonce en phrases l'aire sous la courbe avec son intervalle de confiance (0,5 : aucune discrimination, 1 : discrimination parfaite), la valeur P du test d'une aire de 0,5 et, quand il est calculé, le seuil qui maximise l'indice de Youden.
+Le dernier onglet, « Résumé des résultats », énonce en phrases l'aire sous la courbe avec son intervalle de confiance (0,5 : aucune discrimination, 1 : discrimination parfaite), la valeur P du test d'une aire de 0,5 et, quand il est calculé, le seuil qui maximise l'indice de Youden.
 
 ### Choisir un seuil
 
@@ -353,8 +575,118 @@ Avec 5 % de knock-out parmi les animaux testés, un résultat positif ne serait 
 - **Optimiser le seuil sur les données qui servent à l'évaluer** (voir « Choisir un seuil »).
 - **Aire inférieure à 0,5** : le sens du test est inversé (voir Hypothèses) ; ce n'est pas un test « significatif ».
 - **Se contenter du P de l'aire** : « mieux que le hasard » ne rend pas un test utile ; ce P est en outre trop petit (voir Calculs).
-- **Comparer deux tests par le chevauchement des IC de leurs aires** : il faut un test adapté, apparié si les deux tests portent sur les mêmes sujets (DeLong et al., 1988), que Variance ne propose pas.
+- **Comparer deux tests par le chevauchement des IC de leurs aires** : utilisez **Comparer des courbes ROC (DeLong)** (ci-dessous), qui tient compte de la corrélation quand les marqueurs sont mesurés chez les mêmes sujets.
 - **Juger un test sur sa seule aire** : deux courbes de même aire peuvent différer dans la zone utile (haute sensibilité pour un dépistage, haute spécificité pour une confirmation).
+
+---
+
+## Comparer des courbes ROC (DeLong)
+
+Lorsque deux marqueurs diagnostiques ou plus sont mesurés chez les mêmes patients — ou qu'un marqueur est évalué dans des groupes indépendants —, comparer leurs aires sous la courbe ROC (AUC) en regardant si leurs intervalles de confiance se chevauchent n'est pas valide. Chez les mêmes sujets, les marqueurs sont généralement corrélés : leur différence a une erreur type plus petite que s'ils provenaient de cohortes distinctes. Le **test de DeLong** (DeLong, DeLong et Clarke-Pearson, 1988) estime de manière non paramétrique la matrice de variance-covariance des AUC empiriques, sans hypothèse de distribution sur les marqueurs.
+
+### Quand l'utiliser
+
+- **Courbes ROC corrélées (appariées)** : deux biomarqueurs, scores ou modèles ou plus mesurés chez les **mêmes sujets**, avec une colonne binaire de diagnostic.
+- **Courbes ROC indépendantes (non appariées)** : un même marqueur comparé entre **deux groupes indépendants ou plus** (centres hospitaliers, tranches d'âge, sexes).
+- À partir de trois courbes, Variance ajoute le test global du khi-deux de DeLong (égalité de toutes les AUC) aux comparaisons par paires avec la correction de multiplicité choisie.
+
+### Hypothèses et vérifications
+
+- **Diagnostic binaire** : la colonne de diagnostic contient 0 (témoin) et 1 (malade), ou deux catégories.
+- **Cas complets en plan apparié** : un sujet à qui il manque l'un des marqueurs sélectionnés (ou le diagnostic) est écarté de **toutes** les courbes, afin que chaque AUC porte sur la même cohorte. Le nombre de sujets écartés est affiché.
+- **Au moins deux témoins et deux malades par courbe** : la variance de DeLong divise par `n_témoins − 1` et `n_malades − 1`. Avec un seul témoin ou un seul malade, l'AUC reste calculée, mais l'erreur type, les intervalles et les P ne sont pas définis.
+- **Sens fixé à l'avance** : précisez si les malades ont des valeurs plus élevées ou plus basses. Le réglage « Automatique par courbe » choisit le sens donnant une AUC ≥ 0,5 pour chaque courbe ; sur les mêmes données, ce choix est optimiste et signalé dans les résultats.
+- **Cas limite AUC = 1 ou 0** : lorsque malades et témoins ne se recouvrent pas du tout (AUC = 1), la variance empirique de DeLong vaut 0 et l'intervalle de Wald se réduit à 1 à 1 ; interprétez avec prudence.
+
+### Pas à pas dans Variance
+
+1. Créez une table **Multivariable** : une ligne par sujet, une colonne pour le diagnostic binaire (0/1 ou deux catégories) et soit une colonne numérique par marqueur (plan apparié), soit une colonne marqueur et une colonne de groupe (groupes indépendants). Vous pouvez aussi ouvrir l'exemple intégré **Trois biomarqueurs cardiaques chez les mêmes patients (comparaison de courbes ROC)**.
+2. Choisissez **Analyse › Accord et diagnostic › Comparer des courbes ROC (DeLong)**.
+3. Onglet **Plan expérimental** :
+   - « Plan expérimental » : « Plusieurs marqueurs mesurés chez les mêmes sujets » (par défaut) ou « Un marqueur dans des groupes indépendants » ;
+   - « Variable de diagnostic (0 = témoin, 1 = malade) » ;
+   - Plan apparié : « Marqueurs à comparer » (laissez vide pour inclure toutes les autres variables numériques) ;
+   - Groupes indépendants : « Variable marqueur » et « Variable de groupe ».
+4. Onglet **Options** :
+   - « Les patients ont » : « Des valeurs plus élevées que les témoins » (par défaut), « Des valeurs plus basses que les témoins », ou « Automatique par courbe (optimiste) » ;
+   - « Correction des comparaisons multiples » pour les P par paires : Holm (par défaut), Bonferroni, Holm-Šídák, Benjamini-Hochberg (FDR) ou Aucune ;
+   - « Tracer la sensibilité et la spécificité en pourcentages », « Niveau de confiance (%) », « Seuil de significativité (alpha) ».
+5. Cliquez sur **OK**. Variance crée la feuille de résultats et un graphe XY superposant toutes les courbes ROC avec la diagonale de référence.
+
+### Calculs
+
+Pour chaque courbe comptant `n_P` malades (`x_1, …, x_{nP}`) et `n_C` témoins (`y_1, …, y_{nC}`), Variance calcule les valeurs de placement de DeLong (Sun et Xu, 2014) :
+
+```
+V10(x_i) = (1 / n_C) Σ_j ψ(x_i, y_j)       V01(y_j) = (1 / n_P) Σ_i ψ(x_i, y_j)
+avec ψ(x, y) = 1 si x > y,  0,5 si x = y,  0 si x < y
+AUC = θ = moyenne(V10) = moyenne(V01)
+```
+
+Avec au moins deux témoins et deux malades, la covariance entre les courbes `r` et `s` chez les mêmes sujets vaut :
+
+```
+S10[r, s] = Σ_i (V10_r[i] − θ_r)(V10_s[i] − θ_s) / (n_P − 1)
+S01[r, s] = Σ_j (V01_r[j] − θ_r)(V01_s[j] − θ_s) / (n_C − 1)
+S[r, s]   = S10[r, s] / n_P + S01[r, s] / n_C
+```
+
+L'erreur type de DeLong de la courbe `r` est `ES_r = √S[r, r]`, avec l'intervalle de Wald `θ_r ± z · ES_r` borné à `[0, 1]`.
+
+**Comparaisons par paires (`θ_i − θ_j`) :**
+
+- **Courbes appariées** : `ES(θ_i − θ_j) = √(S[i, i] + S[j, j] − 2 S[i, j])` (calculée directement sur les différences de placements `V10_i − V10_j` et `V01_i − V01_j` afin que deux marqueurs identiques donnent exactement 0), `z = (θ_i − θ_j) / ES`, valeur P normale bilatérale `2 · Φ(−|z|)` et IC de Wald `(θ_i − θ_j) ± z* · ES`.
+- **Courbes indépendantes** : `v_i = S[i, i]`, `v_j = S[j, j]`, `ES = √(v_i + v_j)`, `t = (θ_i − θ_j) / ES`, comparé à une loi de Student aux degrés de liberté de Welch-Satterthwaite `ddl = (v_i + v_j)² / [ v_i² / (N_i − 1) + v_j² / (N_j − 1) ]`, avec `N_i = n_{Ci} + n_{Pi}`, comme `pROC::roc.test(..., method = "delong", paired = FALSE)` dans R.
+
+**Test global (trois courbes ou plus).** Avec la matrice de contrastes `L` de taille `(k − 1) × k` comparant la courbe 1 aux courbes `2, …, k`, `d = L θ` et `C = L S Lᵀ` :
+
+```
+χ² = dᵀ C⁺ d       ddl = rang(C)       P = P(χ²_ddl ≥ χ²)
+```
+
+où `C⁺` est la pseudo-inverse de Moore-Penrose de `C`, afin que deux marqueurs identiques réduisent proprement le rang sans faire échouer le test.
+
+### Lire les résultats
+
+- Onglet « Aires sous les courbes ROC » : AUC, erreur type de DeLong, intervalle de confiance, effectifs témoins et malades, sens retenu, nombre de sujets analysés et écartés, et avertissements éventuels.
+- Onglet « Comparaisons par paires » : différence d'AUC, erreur type, intervalle de confiance, z (ou t et ddl en plan indépendant), P brut, P ajusté et résumé de significativité.
+- Onglet « Test global » (à partir de trois courbes) : statistique χ² de DeLong, ddl et valeur P.
+- Onglet « Matrice de covariance » (plan apparié) : matrice de covariance complète `S`.
+- Table de sortie et graphe « ROC curves » : toutes les courbes superposées avec la diagonale du classifieur aléatoire.
+
+### Exemple travaillé
+
+Exemple Multivariable intégré **Trois biomarqueurs cardiaques chez les mêmes patients (comparaison de courbes ROC)** : 48 patients évalués pour un syndrome coronarien aigu (24 témoins, 24 malades), avec `Troponin`, `Copeptin` et `CRP` dosés chez chacun. Avec les options par défaut (plan apparié, valeurs plus élevées chez les malades, correction de Holm, IC 95 %), Variance affiche :
+
+```
+Marqueur    AUC      Erreur type   IC 95 %              Témoins   Malades
+Troponin    0,9566   0,02677       0,9041 à 1           24        24
+Copeptin    0,8837   0,04908       0,7875 à 0,9799      24        24
+CRP         0,6615   0,07985       0,5050 à 0,8180      24        24
+
+Test global (DeLong) :  χ² = 14,74,  ddl = 2,  P = 0,0006
+
+Comparaisons par paires (Holm)
+Paire                    Diff     ES       IC 95 %              z       P        P adj.
+Troponin vs. Copeptin    0,0729   0,0568   −0,0384 à 0,1842     1,284   0,1991   0,1991  ns
+Troponin vs. CRP         0,2951   0,0793    0,1398 à 0,4505     3,723   0,0002   0,0006  ***
+Copeptin vs. CRP         0,2222   0,0930    0,0399 à 0,4045     2,389   0,0169   0,0338  *
+```
+
+**Vérification depuis la matrice de covariance :** `Var(Troponin) = 0,0007168`, `Var(CRP) = 0,006376`, `Cov(Troponin, CRP) = 0,0004049`, d'où `ES(Troponin − CRP) = √(0,0007168 + 0,006376 − 2 × 0,0004049) = 0,07926` et `z = 0,2951 / 0,07926 = 3,723` (`P = 0,0002`).
+
+**Interprétation.** La performance diagnostique varie nettement entre les trois marqueurs (P = 0,0006). La troponine (AUC 0,957) et la copeptine (AUC 0,884) dépassent toutes deux significativement la CRP (AUC 0,661 ; P ajustés par Holm = 0,0006 et 0,034). Avec 48 patients, l'avantage de la troponine sur la copeptine (+0,073 ; IC 95 % −0,038 à +0,184) n'est pas significatif (P = 0,20).
+
+### Rédiger les résultats
+
+« Chez 48 patients (24 malades, 24 témoins), les aires sous la courbe ROC différaient entre les trois biomarqueurs (test global de DeLong, χ² = 14,74, ddl = 2, P = 0,0006). La troponine (AUC = 0,957 ; IC 95 % 0,904 à 1,000) et la copeptine (0,884 ; 0,787 à 0,980) surpassaient toutes deux la CRP (0,661 ; 0,505 à 0,818 ; tests de DeLong appariés, P ajustés par Holm = 0,0006 et 0,034), tandis que la différence entre troponine et copeptine n'était pas significative (+0,073 ; IC 95 % −0,038 à +0,184 ; P = 0,20). »
+
+### Pièges fréquents
+
+- **Utiliser le test indépendant sur des marqueurs appariés** : négliger la corrélation intra-sujet fait perdre de la puissance et élargit inutilement les intervalles.
+- **Laisser « Automatique par courbe » orienter des marqueurs bruités** : imposer AUC ≥ 0,5 sur les mêmes données biaise les aires vers le haut, surtout sur petits échantillons.
+- **Comparer deux modèles ajustés et évalués sur le même échantillon** : le test de DeLong compare des marqueurs fixés ; comparer des modèles emboîtés ajustés sur les mêmes données relève plutôt de tests de vraisemblance ou d'une validation croisée.
+- **Se fier à l'intervalle de Wald quand AUC = 1** : sans recouvrement entre malades et témoins, la variance de DeLong est identiquement nulle, quelle que soit la taille d'échantillon.
 
 ## Références
 
@@ -372,6 +704,9 @@ Articles :
 - Bland JM, Altman DG. Statistical methods for assessing agreement between two methods of clinical measurement. *Lancet* 1986;1:307-310.
 - Bland JM, Altman DG. Comparing methods of measurement: why plotting difference against standard method is misleading. *Lancet* 1995;346:1085-1087.
 - Bland JM, Altman DG. Measuring agreement in method comparison studies. *Statistical Methods in Medical Research* 1999;8:135-160.
+- Lin LI-K. A concordance correlation coefficient to evaluate reproducibility. *Biometrics* 1989;45:255-268 (correction : *Biometrics* 2000;56:324-325).
+- Passing H, Bablok W. A new biometrical procedure for testing the equality of measurements from two different analytical methods. Application of linear regression procedures for method comparison studies in clinical chemistry, Part I. *Journal of Clinical Chemistry and Clinical Biochemistry* 1983;21:709-720.
+- Passing H, Bablok W. Comparison of several regression procedures for method comparison studies and determination of sample sizes. Application of linear regression procedures for method comparison studies in clinical chemistry, Part II. *Journal of Clinical Chemistry and Clinical Biochemistry* 1984;22:431-445.
 - Altman DG, Bland JM. Diagnostic tests 1: sensitivity and specificity. *BMJ* 1994;308:1552.
 - Altman DG, Bland JM. Diagnostic tests 2: predictive values. *BMJ* 1994;309:102.
 - Altman DG, Bland JM. Diagnostic tests 3: receiver operating characteristic plots. *BMJ* 1994;309:188.

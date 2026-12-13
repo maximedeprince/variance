@@ -33,23 +33,30 @@ multiple comparisons…) are explained in the chapter "Principles of statistics"
 | Check normality | One factor | **Describe and Explore › Normality Tests** |
 | Compare a mean or median with a value | One factor | **Compare Groups › One-Sample Tests** |
 | Compare two groups | One factor | **Compare Groups › Two-Group Comparisons** |
+| Show that a group is equivalent or not inferior to a reference | One factor | **Compare Groups › Equivalence and Non-Inferiority Tests** |
 | Compare three or more groups | One factor | **Compare Groups › One-Way ANOVA** |
 | Two or three factors | Two factors | **Compare Groups › Two-Way ANOVA**, **Three-Way ANOVA** |
+| Compare groups while allowing for a covariate (baseline, age) | XY | **Compare Groups › Analysis of Covariance (ANCOVA)** |
 | Two groups, one variable per row (omics) | Two factors | **Compare Groups › Row-by-Row t Tests** |
 | Nested technical replicates | Nested | **Compare Groups › Nested t Test**, **Nested One-way ANOVA** |
 | Compare proportions | Contingency | **Compare Groups › Contingency Table Tests** |
 | Compare a distribution with an expected one | Proportions, One factor | **Describe and Explore › Observed vs. Expected Frequencies** |
 | Compare survival | Survival | **Survival › Survival Curves (Kaplan-Meier)** |
 | Relate two variables | XY, One factor, Multivariable | **Describe and Explore › Correlation** |
+| Relate two variables adjusted for confounders | Multivariable | **Describe and Explore › Partial Correlation** |
 | Predict Y from X | XY | **Curves and Regression › Simple Linear Regression**, **Simple Logistic Regression** |
 | Predict with several variables | Multivariable | **Curves and Regression › Multiple Linear Regression**, **Multiple Logistic Regression**, **Cox Proportional Hazards Regression** |
 | Fit a curve, a model | XY | **Curves and Regression › Nonlinear Regression**, **Standard Curve Interpolation**, **Smoothing Curve (Spline, LOWESS)** |
-| Agreement between two measurement methods | One factor; XY | **Compare Groups › Bland-Altman Agreement**; **Curves and Regression › Deming Regression** |
-| Performance of a diagnostic test | One factor; Contingency | **Compare Groups › ROC Curve**; Contingency Table Tests with "Diagnostic measures (sensitivity, specificity, predictive values)" |
+| Agreement between two measurement methods | One factor; XY | **Agreement and Diagnostics › Bland-Altman Agreement**, **Lin's Concordance Correlation**; **Curves and Regression › Deming Regression** |
+| Agreement between raters (categories) | Contingency; Multivariable | **Agreement and Diagnostics › Cohen's Kappa (Two Raters)**; **Fleiss' Kappa (Several Raters)** |
+| Reliability of quantitative ratings | One factor | **Agreement and Diagnostics › Intraclass Correlation (ICC)** |
+| Internal consistency of a questionnaire or scale | Multivariable, One factor | **Agreement and Diagnostics › Cronbach's Alpha and McDonald's Omega** |
+| Performance of a diagnostic test | One factor; Contingency | **Agreement and Diagnostics › ROC Curve**; Contingency Table Tests with "Diagnostic measures (sensitivity, specificity, predictive values)" |
+| Compare two or more diagnostic tests (ROC curves) | Multivariable | **Agreement and Diagnostics › Compare ROC Curves (DeLong)** (several markers on the same subjects, or one marker across independent groups) |
 | Reduce the number of variables | Multivariable | **Describe and Explore › Principal Component Analysis (PCA)** |
 | Group individuals | Multivariable | **Clusters › Hierarchical Clustering**, **K-means Clustering** |
 | Analyze a list of P values | One factor | **Describe and Explore › Multiple P Values (FDR)** |
-| Plan (power) | none | **Tools › Calculators…** › "Power and sample size (t test, proportions)" (t test, two proportions); for other designs, **Simulate › Random Groups** then **Monte Carlo Simulation** |
+| Plan (power) | none | **Tools › Calculators…** › "Power and sample size" (t test, two proportions, one-way ANOVA, correlation, log-rank survival); for other designs, **Simulate › Random Groups** then **Monte Carlo Simulation** |
 
 The analyses of the **Prepare Data** family (Transform, Normalize, Outlier Detection,
 Baseline Subtraction and Column Arithmetic…) prepare the data; they do not test anything.
@@ -63,10 +70,12 @@ Baseline Subtraction and Column Arithmetic…) prepare the data; they do not tes
 | One group against a theoretical value | one-sample t test ("One sample t test"; "One sample t test on logarithms (ratio)") | "Wilcoxon signed rank test" |
 | Two independent groups | unpaired t test; Welch's correction if the SDs may differ; t test on logarithms (ratio of geometric means) | Mann-Whitney; Kolmogorov-Smirnov to compare whole distributions |
 | Two paired measurements | paired t test; ratio paired t test ("Lognormal") | Wilcoxon signed-rank test (paired) |
-| Three or more independent groups | one-way ANOVA; Brown-Forsythe and Welch if the SDs differ; then multiple comparisons | Kruskal-Wallis, then Dunn's test |
+| Equivalence or non-inferiority within a margin | equivalence and non-inferiority tests (two groups, paired data or a reference value; difference or ratio) | no equivalent |
+| Three or more independent groups | one-way ANOVA; Brown-Forsythe and Welch if the SDs differ; then multiple comparisons (or linear trend for ordered groups) | Kruskal-Wallis, then Dunn's test; **Jonckheere-Terpstra** for an ordered trend across columns (doses) |
 | Three or more paired or repeated conditions | repeated-measures ANOVA (Geisser-Greenhouse correction); mixed model if values are missing | Friedman, then Dunn's test |
 | Two crossed factors | two-way ANOVA (repeated measures on one or both factors, mixed model) | no nonparametric equivalent in Variance |
 | Three factors | three-way ANOVA | no equivalent |
+| Independent groups and a quantitative covariate | analysis of covariance (ANCOVA) | no equivalent |
 | Two groups, many variables (one per row) | multiple t tests (Welch or common SD), with FDR | Mann-Whitney per row, with FDR |
 | Technical replicates within units | nested t test, nested ANOVA (mixed model) | no equivalent |
 
@@ -105,6 +114,9 @@ sphericity?"); "Multiple Comparisons" tab (which comparisons and which test).
 - **Three groups or more**: do not run a series of t tests; use ANOVA and its multiple
   comparisons (Tukey for all pairs, Dunnett against a control…), or restrict yourself to a
   few corrected planned comparisons.
+- **Measurement before and after treatment in several groups**: compare the final values
+  adjusted for the baseline with an **analysis of covariance**, rather than the final values
+  alone or the differences.
 - **Summary data**: the parametric unpaired t test accepts a table entered as mean, SD and
   n; the paired and nonparametric tests and one-way ANOVA require the individual values.
 
@@ -115,15 +127,18 @@ sphericity?"); "Multiple Comparisons" tab (which comparisons and which test).
 | One proportion compared with a theoretical value (two categories) | **Observed vs. Expected Frequencies**, "Binomial test (two categories)" (exact binomial test); CI: **Tools › Calculators…** › "CI of a proportion" |
 | Distribution in k categories compared with an expected distribution | **Observed vs. Expected Frequencies**, "Chi-square goodness of fit" |
 | Two groups, binary outcome (2 × 2 table) | **Contingency Table Tests**: Fisher's exact test (automatic choice for a 2 × 2), relative risk, odds ratio, NNT |
-| More than two groups or outcomes (r × c table) | **Contingency Table Tests**, "Chi-square" |
+| More than two groups or outcomes (r × c table) | **Contingency Table Tests**, "Chi-square" or "Fisher's exact test" (Freeman–Halton exact / fixed-seed Monte Carlo when expected counts are small) |
 | Ordered groups (increasing doses) and binary outcome | "Chi-square test for trend" (Cochran-Armitage) |
 | Diagnostic test against a reference | 2 × 2 table, "Diagnostic measures (sensitivity, specificity, predictive values)" |
 | Binary outcome explained by one or more variables | **Simple Logistic Regression**, **Multiple Logistic Regression** |
-| Counts of events | **Multiple Linear Regression** with "Poisson (Y is a count)"; nonlinear regression with "Poisson regression" |
+| Counts of events | **Multiple Linear Regression** with "Poisson (Y is a count)", or "Negative binomial (overdispersed count)" when their variance exceeds their mean; nonlinear regression with "Poisson regression" |
 | Paired proportions (same subjects twice) | **Compare Groups › McNemar's Test (Paired Proportions)** (Contingency table of the pairs) |
+| Repeated binary responses (same subjects, three or more conditions) | **Compare Groups › Cochran's Q Test (Repeated Proportions)** (0/1 columns, with pairwise McNemar comparisons) |
+| Stratified 2 × 2 tables (adjusted for center, age, sex) | **Compare Groups › Stratified 2×2 Tables (Cochran-Mantel-Haenszel)** (common odds ratio + Breslow–Day homogeneity test, counts or subject-level rows) |
 
 The chi-square test is an approximation: Variance shows a warning when an expected count is
-below 5; for a 2 × 2 table, Fisher's exact test has no such limit. Contingency tables hold
+below 5; Fisher's exact test has no such limit (exact for 2 × 2 and small r × c tables, fixed-seed
+Monte Carlo for very large r × c tables). Contingency tables hold
 **counts** (integers), never percentages or means.
 
 Example 1 (sample **Contingency** table "Treatment and outcome (2×2)"): 15 diseased out of
@@ -164,9 +179,10 @@ on the prognosis); the hazard ratio and the Cox model assume proportional hazard
 | Question | Analysis |
 |---|---|
 | Two measured variables, no explanatory role, linear relationship | **Correlation**, "Pearson (assume Gaussian distribution)" |
-| Monotonic relationship, ordinal data or extreme values | **Correlation**, "Spearman (nonparametric)" |
+| Monotonic relationship, ordinal data or extreme values | **Correlation**, "Spearman (nonparametric)" or "Kendall's tau-b (nonparametric)" (exact P for small untied samples, many ties handled well) |
+| Association between two variables while controlling for one or more confounders | **Partial Correlation** (Pearson or Spearman, on a Multivariable table) |
 | Predict Y from X (X set or measured without notable error) | **Simple Linear Regression** (slope, intercept, comparison of lines) |
-| X and Y both measured with error (method comparison) | **Deming Regression** |
+| X and Y both measured with error (method comparison) | **Deming Regression** (parametric, known error ratio) or **Passing-Bablok Regression** (nonparametric, outlier-resistant) |
 | Nonlinear relationship described by a model | **Nonlinear Regression** |
 | Smooth curve without a model | **Smoothing Curve (Spline, LOWESS)** |
 | Binary Y (0/1) as a function of X | **Simple Logistic Regression** |
@@ -180,7 +196,7 @@ to a weak relationship when n is large (r² gives the fraction of shared varianc
 **Multivariable** tables (one row per individual, one column per variable) allow:
 
 - **Multiple Linear Regression**: continuous Y ("Least squares") or count ("Poisson (Y is a
-  count)") as a function of several predictors, with optional interactions;
+  count)", "Negative binomial (overdispersed count)") as a function of several predictors, with optional interactions;
 - **Multiple Logistic Regression**: binary 0/1 outcome; odds ratios, ROC curve;
 - **Cox Proportional Hazards Regression**: survival time and event; hazard ratios;
 - **Principal Component Analysis (PCA)** with "Dependent variable (PCR)": principal
@@ -206,9 +222,19 @@ See the chapter "Curve fitting".
 ## Agreement, diagnosis, multivariate data
 
 - **Agreement between two measurement methods**: **Bland-Altman Agreement** (bias
-  and limits of agreement); Deming regression estimates the relationship between methods. A
-  high correlation coefficient does not prove agreement: two methods can be perfectly
+  and limits of agreement) and **Lin's Concordance Correlation** (concordance around the line
+  of identity, separating precision from accuracy; chapter 19); **Deming Regression**
+  (chapter 16) and **Passing-Bablok Regression** (nonparametric, resistant to outliers, with
+  cusum linearity test; chapter 19) estimate the linear relationship between methods. A high
+  Pearson correlation coefficient does not prove agreement: two methods can be perfectly
   correlated and differ systematically (Bland and Altman, 1986).
+- **Agreement between two raters** who classify the same subjects: **Cohen's Kappa (Two
+  Raters)** on a square contingency table (rows = first rater, columns = second rater);
+  weighted kappa for ordered categories (chapter 22). With more raters: **Fleiss' Kappa
+  (Several Raters)** on a Multivariable table, one column per rater (chapter 22).
+- **Reliability of quantitative ratings** given by two or more raters (or repeated
+  measurements): **Intraclass Correlation (ICC)** on a One factor table, one column per rater
+  and one row per subject (chapter 22).
 - **Quantitative diagnostic test**: **ROC Curve** ("Control values" and "Patient values"
   columns); area under the curve, sensitivity and specificity at each threshold.
 - **Binary diagnostic test**: 2 × 2 table (test in rows, reference in columns) analyzed with
@@ -235,6 +261,9 @@ See the chapter "Curve fitting".
 - *Weight of wild-type and knock-out mice (two groups of different animals)*: **Two-Group Comparisons**, "Unpaired", parametric test, Welch's correction if the SDs may
   differ.
 - *Blood pressure of 10 patients before and after treatment*: same analysis, "Paired".
+- *Blood pressure before and after treatment in three arms of a trial*: **Analysis of
+  Covariance (ANCOVA)** on an XY table (baseline pressure in X, one data set per arm), built-in
+  sample "Blood pressure before and after three treatments (ANCOVA)".
 - *Viral load (very skewed) in three groups*: **One-Way ANOVA**, "Lognormal: ANOVA on logarithms", Tukey comparisons; the means and their
   differences are then expressed in log10: 10^difference gives the ratio of geometric
   means.
@@ -257,9 +286,9 @@ See the chapter "Curve fitting".
   differences are due to chance; a test makes no sense (Altman, 1985). Describe the groups
   and discuss important imbalances.
 - **To "prove" the absence of a difference**: a P > 0.05 does not allow it. Set an
-  equivalence margin before the study and run an equivalence test: the "Equivalence margin"
-  of the t test (two one-sided tests, TOST, chapter "Comparing groups"), which amounts to
-  checking that the 90% CI of the difference lies entirely within the margin.
+  equivalence margin before the study and run **Compare Groups › Equivalence and
+  Non-Inferiority Tests** (two one-sided tests, TOST, chapter "Comparing groups"), which amounts
+  to checking that the 90% CI of the effect lies entirely between the margins.
 - **When the observations are not independent and the design is not modeled** (technical
   replicates treated as subjects, repeated measures treated as independent groups): fix the
   structure of the analysis first.

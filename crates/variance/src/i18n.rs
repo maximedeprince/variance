@@ -878,6 +878,7 @@ const STATS_AND_PLOTS_FR: &[(&str, &str)] = &[
     ("Describe and Explore", "Décrire et explorer"),
     ("Curves and Regression", "Courbes et régression"),
     ("Compare Groups", "Comparer des groupes"),
+    ("Agreement and Diagnostics", "Accord et diagnostic"),
     ("Clusters", "Classification"),
     ("Simulate", "Simuler"),
     // Graph types (matching GraphKind::label())
@@ -1237,6 +1238,45 @@ const DIALOG_DETAILS_FR: &[(&str, &str)] = &[
         "Aucune table n’est liée à un fichier. Utilisez « Importer et lier un fichier » pour en créer une : la table est alors réimportée à chaque modification du fichier.",
     ),
     ("No file is attached to this sheet.", "Aucun fichier n’est joint à cette feuille."),
+    ("Open document", "Ouvrir le document"),
+    ("Open attachment", "Ouvrir la pièce jointe"),
+    (
+        "Open this local file with its default application?\n{}",
+        "Ouvrir ce fichier local avec son application par défaut ?\n{}",
+    ),
+    (
+        "Open the attached {} file with its default application?\n{}",
+        "Ouvrir la pièce jointe de type {} avec son application par défaut ?\n{}",
+    ),
+    ("Download the attached {} file?\n{}", "Télécharger la pièce jointe de type {} ?\n{}"),
+    ("Invalid link address.", "Adresse du lien incorrecte."),
+    ("Invalid local file address.", "Adresse de fichier local incorrecte."),
+    ("Invalid document name.", "Nom de document incorrect."),
+    (
+        "The file must be on a recognized local volume.",
+        "Le fichier doit se trouver sur un volume local reconnu.",
+    ),
+    (
+        "Opening files on network shares is blocked.",
+        "L’ouverture des fichiers sur un partage réseau est bloquée.",
+    ),
+    (
+        "Opening file system links from a project is blocked.",
+        "L’ouverture de liens du système de fichiers depuis un projet est bloquée.",
+    ),
+    ("This link type cannot be opened here.", "Ce type de lien ne peut pas être ouvert ici."),
+    (
+        "This file type cannot be opened from a project.",
+        "Ce type de fichier ne peut pas être ouvert depuis un projet.",
+    ),
+    (
+        "Only regular documents can be opened from a project.",
+        "Seuls les fichiers ordinaires peuvent être ouverts depuis un projet.",
+    ),
+    (
+        "Opening executable files from a project is blocked.",
+        "L’ouverture de fichiers exécutables depuis un projet est bloquée.",
+    ),
     ("No script stored in this project", "Aucun script stocké dans ce projet"),
     ("Open / Play", "Ouvrir / lire"),
     ("Print:", "Imprimer :"),
@@ -1862,6 +1902,14 @@ const SHEETS_AND_VIEWS_FR: &[(&str, &str)] = &[
         "Values are parts of a whole: mutually exclusive categories.",
         "Les valeurs sont les parties d’un tout : des catégories mutuellement exclusives.",
     ),
+    (
+        "Each row is an individual, each column a variable (continuous, categorical or label).",
+        "Chaque ligne est un individu, chaque colonne une variable (continue, catégorielle ou étiquette).",
+    ),
+    (
+        "Hierarchical data: technical replicates nested within experimental replicates.",
+        "Données hiérarchiques : des réplicats techniques imbriqués dans des réplicats expérimentaux.",
+    ),
     ("not for this kind of table", "ne s’applique pas à ce type de table"),
     (
         "Click to select · drag to move · handles resize · double-click to edit · right-click for more",
@@ -2016,6 +2064,32 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ("Descriptive Statistics", "Statistiques descriptives"),
     ("Per-Row Summary", "Résumé par ligne"),
     ("Correlation", "Corrélation"),
+    // Titles of generated result tabs in the interactive viewer.
+    ("Areas under the ROC curves", "Aires sous les courbes ROC"),
+    ("Global test", "Test global"),
+    ("Covariance matrix", "Matrice de covariance"),
+    ("Partial correlation", "Corrélation partielle"),
+    ("Reliability", "Fiabilité"),
+    ("Item diagnostics", "Diagnostics des items"),
+    ("Cochran's Q test", "Test Q de Cochran"),
+    ("Pairwise McNemar", "McNemar par paires"),
+    ("Mantel-Haenszel test", "Test de Mantel-Haenszel"),
+    ("Strata", "Strates"),
+    ("Narrative results", "Résumé des résultats"),
+    ("Partial Correlation", "Corrélation partielle"),
+    (
+        "Pearson or Spearman correlation between two variables adjusted for one or more control variables.",
+        "Corrélation de Pearson ou de Spearman entre deux variables ajustée sur une ou plusieurs variables de contrôle.",
+    ),
+    ("First variable (X)", "Première variable (X)"),
+    ("Second variable (Y)", "Seconde variable (Y)"),
+    ("Control variables (Z)", "Variables de contrôle (Z)"),
+    (
+        "Leave empty to adjust for every other numeric variable of the table.",
+        "Laisser vide pour ajuster sur toutes les autres variables numériques de la table.",
+    ),
+    ("Pearson (linear)", "Pearson (linéaire)"),
+    ("Spearman (on ranks)", "Spearman (sur les rangs)"),
     ("Frequency Distribution", "Distribution de fréquences"),
     ("Normality Tests", "Tests de normalité"),
     ("Observed vs. Expected Frequencies", "Fréquences observées et attendues"),
@@ -2029,22 +2103,133 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ("Simple Logistic Regression", "Régression logistique simple"),
     ("Smoothing Curve (Spline, LOWESS)", "Courbe de lissage (spline, LOWESS)"),
     ("Deming Regression", "Régression de Deming"),
+    ("Passing-Bablok Regression", "Régression de Passing-Bablok"),
     ("Multiple Linear Regression", "Régression linéaire multiple"),
     ("Multiple Logistic Regression", "Régression logistique multiple"),
     ("Cox Proportional Hazards Regression", "Régression de Cox à risques proportionnels"),
     ("Function Curve", "Courbe d’une fonction"),
     ("Two-Group Comparisons", "Comparaisons de deux groupes"),
     ("One-Sample Tests", "Tests sur un échantillon"),
+    ("Equivalence and Non-Inferiority Tests", "Tests d’équivalence et de non-infériorité"),
     ("One-Way ANOVA", "ANOVA à un facteur"),
     ("Two-Way ANOVA", "ANOVA à deux facteurs"),
     ("Three-Way ANOVA", "ANOVA à trois facteurs"),
+    ("Analysis of Covariance (ANCOVA)", "Analyse de covariance (ANCOVA)"),
     ("Row-by-Row t Tests", "Tests t ligne par ligne"),
     ("Nested t Test", "Test t emboîté"),
     ("Nested One-way ANOVA", "ANOVA emboîtée à un facteur"),
     ("Contingency Table Tests", "Tests sur une table de contingence"),
     ("McNemar's Test (Paired Proportions)", "Test de McNemar (proportions appariées)"),
+    ("Cochran's Q Test (Repeated Proportions)", "Test Q de Cochran (proportions répétées)"),
+    (
+        "Compare binary (0/1) responses across three or more matched conditions on the same subjects: Cochran's Q test with pairwise McNemar comparisons.",
+        "Comparer des réponses binaires (0/1) mesurées dans trois conditions appariées ou plus chez les mêmes sujets : test Q de Cochran avec comparaisons par paires de McNemar.",
+    ),
+    ("Conditions to compare", "Conditions à comparer"),
+    (
+        "Leave empty to include every selected numeric column of the table (coded 0/1).",
+        "Laisser vide pour inclure toutes les colonnes numériques sélectionnées (codées 0/1).",
+    ),
+    ("Pairwise McNemar comparisons", "Comparaisons par paires de McNemar"),
+    ("Pairwise McNemar P value", "P des comparaisons de McNemar"),
+    (
+        "Exact (binomial test on discordant pairs)",
+        "Exact (test binomial sur les paires discordantes)",
+    ),
+    (
+        "McNemar chi-square (continuity-corrected)",
+        "Khi-deux de McNemar (avec correction de continuité)",
+    ),
+    ("McNemar chi-square (uncorrected)", "Khi-deux de McNemar (sans correction)"),
+    (
+        "Stratified 2×2 Tables (Cochran-Mantel-Haenszel)",
+        "Tables 2×2 stratifiées (Cochran-Mantel-Haenszel)",
+    ),
+    (
+        "Association across stratified 2×2 tables (center, sex, age group): Cochran-Mantel-Haenszel test, common odds ratio (Robins-Breslow-Greenland CI), and Breslow-Day test of homogeneity.",
+        "Association dans des tables 2×2 stratifiées (centre, sexe, tranche d'âge) : test de Cochran-Mantel-Haenszel, rapport des cotes commun (IC de Robins-Breslow-Greenland) et test d'homogénéité de Breslow-Day.",
+    ),
+    ("Data layout", "Disposition des données"),
+    (
+        "Aggregated cell counts (one row per cell, with a count column)",
+        "Effectifs agrégés (une ligne par case, avec une colonne d'effectifs)",
+    ),
+    (
+        "Individual observations (one row per subject)",
+        "Observations individuelles (une ligne par sujet)",
+    ),
+    ("Stratum variable (center, age group…)", "Variable de strate (centre, tranche d'âge…)"),
+    ("Exposure / group variable (2 levels)", "Variable d'exposition / groupe (2 modalités)"),
+    ("Outcome variable (2 levels)", "Variable de résultat (2 modalités)"),
+    ("Count variable (non-negative integers)", "Colonne d'effectifs (entiers positifs ou nuls)"),
+    (
+        "Continuity correction (Mantel–Haenszel χ²)",
+        "Correction de continuité (χ² de Mantel-Haenszel)",
+    ),
+    ("Tarone's adjustment (Breslow–Day test)", "Correction de Tarone (test de Breslow-Day)"),
+    ("Cohen's Kappa (Two Raters)", "Kappa de Cohen (deux évaluateurs)"),
+    ("Fleiss' Kappa (Several Raters)", "Kappa de Fleiss (plusieurs évaluateurs)"),
+    ("Intraclass Correlation (ICC)", "Corrélation intraclasse (ICC)"),
+    ("Lin's Concordance Correlation", "Concordance de Lin"),
+    ("Cronbach's Alpha and McDonald's Omega", "Alpha de Cronbach et oméga de McDonald"),
+    (
+        "Internal consistency of a questionnaire or scale: raw and standardized Cronbach's alpha with exact Feldt CI, McDonald's omega total, item-rest correlations and reverse-item detection.",
+        "Cohérence interne d’un questionnaire ou d’une échelle : alpha de Cronbach brut et standardisé avec IC exact de Feldt, oméga total de McDonald, corrélations item-reste et repérage des questions inversées.",
+    ),
+    ("Items to include", "Questions (items) à inclure"),
+    (
+        "Leave empty to include every selected numeric column of the table.",
+        "Laisser vide pour inclure toutes les colonnes numériques sélectionnées de la table.",
+    ),
+    ("Reverse-scored items", "Questions formulées à l’envers"),
+    (
+        "Automatic reversal flips items negatively correlated with the first principal component of the correlation matrix (min + max − x), matching psych::alpha(check.keys = TRUE).",
+        "L’inversion automatique retourne les questions corrélées négativement avec la première composante principale de la matrice de corrélation (min + max − x), comme psych::alpha(check.keys = TRUE).",
+    ),
+    (
+        "Keep items as entered (flag negatively correlated items)",
+        "Conserver les questions telles que saisies (signaler les corrélations négatives)",
+    ),
+    (
+        "Automatically reverse negatively correlated items",
+        "Inverser automatiquement les questions corrélées négativement",
+    ),
     ("Bland-Altman Agreement", "Concordance de Bland-Altman"),
     ("ROC Curve", "Courbe ROC"),
+    ("Compare ROC Curves (DeLong)", "Comparer des courbes ROC (DeLong)"),
+    (
+        "Compare the areas under two or more ROC curves with DeLong's test: several markers on the same subjects, or one marker in independent groups.",
+        "Comparer les aires sous deux courbes ROC ou plus par le test de DeLong : plusieurs marqueurs chez les mêmes sujets, ou un marqueur dans des groupes indépendants.",
+    ),
+    (
+        "Several markers measured on the same subjects",
+        "Plusieurs marqueurs mesurés chez les mêmes sujets",
+    ),
+    ("One marker in independent groups of subjects", "Un marqueur dans des groupes indépendants"),
+    (
+        "Diagnosis variable (0 = control, 1 = patient)",
+        "Variable de diagnostic (0 = témoin, 1 = malade)",
+    ),
+    ("Markers to compare", "Marqueurs à comparer"),
+    (
+        "Leave empty to compare every other numeric variable of the table.",
+        "Laisser vide pour comparer toutes les autres variables numériques de la table.",
+    ),
+    ("Marker variable", "Variable marqueur"),
+    ("Grouping variable", "Variable de groupe"),
+    ("Automatic per curve (optimistic)", "Automatique par courbe (optimiste)"),
+    (
+        "Automatic direction chooses higher or lower per curve so that AUC >= 0.5; on the same data this is optimistic.",
+        "Le sens automatique choisit le sens donnant une aire >= 0,5 pour chaque courbe ; sur les mêmes données, ce choix est optimiste.",
+    ),
+    ("Multiple comparisons correction", "Correction des comparaisons multiples"),
+    ("Holm", "Holm"),
+    ("Benjamini-Hochberg (FDR)", "Benjamini-Hochberg (FDR)"),
+    ("None (no correction)", "Aucune (sans correction)"),
+    (
+        "Plot sensitivity and specificity as percentages",
+        "Tracer la sensibilité et la spécificité en pourcentages",
+    ),
     ("Survival Curves (Kaplan-Meier)", "Courbes de survie (Kaplan-Meier)"),
     ("Hierarchical Clustering", "Classification hiérarchique"),
     ("K-means Clustering", "Classification par k-moyennes"),
@@ -2350,6 +2535,23 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ("Method A", "Méthode A"),
     ("Method B", "Méthode B"),
     ("Limits of agreement (%)", "Limites d’agrément (%)"),
+    ("Weights", "Pondération"),
+    (
+        "None: only identical ratings count as agreement",
+        "Aucune : seules les notes identiques comptent comme un accord",
+    ),
+    (
+        "Linear: credit decreases with the distance between categories",
+        "Linéaire : le crédit diminue avec l’écart entre les catégories",
+    ),
+    (
+        "Quadratic: credit decreases with the squared distance between categories",
+        "Quadratique : le crédit diminue avec le carré de l’écart entre les catégories",
+    ),
+    (
+        "Weighted kappas give partial credit to near disagreements. They need ordered categories, in the same order in the rows and in the columns.",
+        "Les kappas pondérés accordent un crédit partiel aux désaccords proches. Ils demandent des catégories ordonnées, dans le même ordre en lignes et en colonnes.",
+    ),
     ("Control values", "Valeurs des témoins"),
     ("Patient values", "Valeurs des patients"),
     ("Patients have", "Les patients ont"),
@@ -2464,6 +2666,7 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ),
     ("Pearson (assume Gaussian distribution)", "Pearson (distribution gaussienne supposée)"),
     ("Spearman (nonparametric)", "Spearman (non paramétrique)"),
+    ("Kendall's tau-b (nonparametric)", "Tau-b de Kendall (non paramétrique)"),
     (
         "Use all available pairs for each correlation",
         "Utiliser toutes les paires disponibles pour chaque corrélation",
@@ -2580,6 +2783,7 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ("Enter SD of X and Y errors", "Saisir l’ET des erreurs en X et en Y"),
     ("Least squares", "Moindres carrés"),
     ("Poisson (Y is a count)", "Poisson (Y est un comptage)"),
+    ("Negative binomial (overdispersed count)", "Binomiale négative (comptage surdispersé)"),
     ("Function only", "Fonction seulement"),
     ("Unpaired", "Non apparié"),
     ("Paired", "Apparié"),
@@ -2607,6 +2811,19 @@ const ANALYSES_FR: &[(&str, &str)] = &[
         "Not Gaussian: nonparametric test (Kruskal-Wallis / Friedman)",
         "Non gaussienne : test non paramétrique (Kruskal-Wallis / Friedman)",
     ),
+    ("Independent nonparametric test", "Test non paramétrique indépendant"),
+    ("Kruskal-Wallis test (any difference)", "Test de Kruskal-Wallis (toute différence)"),
+    (
+        "Jonckheere-Terpstra test (ordered trend across columns)",
+        "Test de Jonckheere-Terpstra (tendance ordonnée entre colonnes)",
+    ),
+    ("Jonckheere-Terpstra alternative", "Hypothèse alternative (Jonckheere-Terpstra)"),
+    (
+        "Two-sided (increasing or decreasing trend)",
+        "Bilatérale (tendance croissante ou décroissante)",
+    ),
+    ("Increasing trend across columns", "Tendance croissante entre colonnes"),
+    ("Decreasing trend across columns", "Tendance décroissante entre colonnes"),
     ("Equal SDs: ordinary ANOVA", "ET égaux : ANOVA ordinaire"),
     (
         "Unequal SDs: Brown-Forsythe and Welch ANOVA",
@@ -2685,6 +2902,82 @@ const ANALYSES_FR: &[(&str, &str)] = &[
         "Chaque cellule de la ligne 1 contre la cellule au-dessous",
     ),
     ("Every pair of row means", "Chaque paire de moyennes de lignes"),
+    (
+        "Show that a group is equivalent or not inferior to a reference, within a margin: independent, paired or crossover data, difference or ratio (TOST).",
+        "Montrer qu’un groupe est équivalent ou non inférieur à une référence, à une marge près : données indépendantes, appariées ou croisées, différence ou rapport (TOST).",
+    ),
+    (
+        "Independent groups, against a reference group",
+        "Groupes indépendants, contre un groupe de référence",
+    ),
+    (
+        "Paired or crossover data, against a reference group",
+        "Données appariées ou croisées, contre un groupe de référence",
+    ),
+    ("Each group against a reference value", "Chaque groupe contre une valeur de référence"),
+    ("Reference group", "Groupe de référence"),
+    ("Reference value", "Valeur de référence"),
+    ("Standard deviations of the groups", "Écarts types des groupes"),
+    ("May differ (Welch)", "Peuvent différer (Welch)"),
+    ("Assumed equal", "Supposés égaux"),
+    ("Margins", "Marges"),
+    ("What the test must show", "Ce que le test doit montrer"),
+    (
+        "Equivalence: the effect lies between two margins",
+        "Équivalence : l’effet est compris entre deux marges",
+    ),
+    (
+        "Non-inferiority, higher values being better",
+        "Non-infériorité, les valeurs hautes étant les meilleures",
+    ),
+    (
+        "Non-inferiority, lower values being better",
+        "Non-infériorité, les valeurs basses étant les meilleures",
+    ),
+    (
+        "The ratio is computed on the logarithms, as in bioequivalence studies; the values must be positive.",
+        "Le rapport est calculé sur les logarithmes, comme dans les études de bioéquivalence ; les valeurs doivent être positives.",
+    ),
+    ("The difference of the means", "La différence des moyennes"),
+    ("The ratio of the geometric means", "Le rapport des moyennes géométriques"),
+    (
+        "In the units of the data, for the difference group − reference. Choose it before seeing the data: it is the largest loss that would not matter.",
+        "Dans l’unité des données, pour la différence groupe − référence. Choisissez-la avant de voir les données : c’est la plus grande perte qui resterait sans importance.",
+    ),
+    ("Lower margin of the difference", "Marge basse de la différence"),
+    ("Upper margin of the difference", "Marge haute de la différence"),
+    ("Lower margin of the ratio", "Marge basse du rapport"),
+    ("Upper margin of the ratio", "Marge haute du rapport"),
+    (
+        "Level of each one-sided test. The confidence interval shown has the level 100(1 − 2α)%: 90% for α = 0.05, 95% for α = 0.025.",
+        "Seuil de chaque test unilatéral. L’intervalle de confiance affiché est au niveau 100(1 − 2α) % : 90 % pour α = 0,05, 95 % pour α = 0,025.",
+    ),
+    ("Every pair of adjusted means", "Chaque paire de moyennes ajustées"),
+    (
+        "Each adjusted mean against a control group",
+        "Chaque moyenne ajustée contre un groupe témoin",
+    ),
+    ("Control group", "Groupe témoin"),
+    ("Šídák (recommended against a control)", "Šídák (recommandé contre un témoin)"),
+    ("Adjusted means computed at", "Moyennes ajustées calculées à"),
+    (
+        "The mean of the covariate over all the groups",
+        "La moyenne de la covariable sur tous les groupes",
+    ),
+    ("The value of X below", "La valeur de X ci-dessous"),
+    ("Value of X", "Valeur de X"),
+    (
+        "Tukey's test is meant for all the pairs: against a control group, Šídák's test is used in its place.",
+        "Le test de Tukey vaut pour toutes les paires : contre un groupe témoin, c'est celui de Šídák qui est utilisé à sa place.",
+    ),
+    (
+        "The adjusted means are the heights of the parallel lines at this value of the covariate. The differences between them do not depend on it.",
+        "Les moyennes ajustées sont les hauteurs des droites parallèles à cette valeur de la covariable. Les différences entre elles n'en dépendent pas.",
+    ),
+    (
+        "Compare groups after adjusting for a covariate: X = covariate, one data set per group; adjusted means, multiple comparisons, test of parallel lines.",
+        "Comparer des groupes après ajustement sur une covariable : X = covariable, un jeu de données par groupe ; moyennes ajustées, comparaisons multiples, test des droites parallèles.",
+    ),
     ("Each row mean against a control row", "Chaque moyenne de ligne contre une ligne témoin"),
     ("Dunnett (comparisons with a control)", "Dunnett (comparaisons avec un témoin)"),
     ("Don't create a consolidated table", "Ne pas créer de table regroupée"),
@@ -2727,7 +3020,7 @@ const ANALYSES_FR: &[(&str, &str)] = &[
         "Fisher's exact test for 2×2, chi-square otherwise",
         "Test exact de Fisher pour 2×2, khi-deux sinon",
     ),
-    ("Fisher's exact test (2×2)", "Test exact de Fisher (2×2)"),
+    ("Fisher's exact test", "Test exact de Fisher"),
     (
         "Chi-square with Yates' continuity correction",
         "Khi-deux avec correction de continuité de Yates",
@@ -2989,8 +3282,8 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ),
     ("Mean, SD and N of each row.", "Moyenne, ET et N de chaque ligne."),
     (
-        "Pearson or Spearman correlation (matrix or pairs).",
-        "Corrélation de Pearson ou de Spearman (matrice ou paires).",
+        "Pearson, Spearman or Kendall's tau-b correlation (matrix or pairs).",
+        "Corrélation de Pearson, de Spearman ou tau-b de Kendall (matrice ou paires).",
     ),
     ("Histogram or cumulative distribution.", "Histogramme ou distribution cumulée."),
     (
@@ -3036,8 +3329,8 @@ const ANALYSES_FR: &[(&str, &str)] = &[
         "Ajustement d’une droite quand X et Y ont tous deux des erreurs.",
     ),
     (
-        "Least squares or Poisson regression with several predictors.",
-        "Régression par les moindres carrés ou de Poisson avec plusieurs prédicteurs.",
+        "Least squares, Poisson or negative binomial regression with several predictors.",
+        "Régression par les moindres carrés, de Poisson ou binomiale négative avec plusieurs prédicteurs.",
     ),
     (
         "Binary outcome with several predictors; odds ratios, ROC.",
@@ -3092,6 +3385,65 @@ const ANALYSES_FR: &[(&str, &str)] = &[
         "Table 2×2 appariée (lignes : première condition +/−, colonnes : seconde condition +/−) : compare les deux proportions appariées à partir des paires discordantes.",
     ),
     ("Agreement between two measurement methods.", "Concordance entre deux méthodes de mesure."),
+    (
+        "Agreement between two raters beyond chance: square table, rows = first rater, columns = second rater; weighted kappa for ordered categories.",
+        "Accord entre deux évaluateurs au-delà du hasard : table carrée, lignes = premier évaluateur, colonnes = second évaluateur ; kappa pondéré pour des catégories ordonnées.",
+    ),
+    (
+        "Agreement between several raters beyond chance: one variable per rater, one row per subject, categories as text or numbers; kappa of each category.",
+        "Accord entre plusieurs évaluateurs au-delà du hasard : une variable par évaluateur, une ligne par sujet, catégories en texte ou en nombres ; kappa de chaque catégorie.",
+    ),
+    (
+        "Reliability of quantitative ratings: one data set per rater, one row per subject; the ICC chosen by its model, type and unit, and the six forms of Shrout and Fleiss.",
+        "Fiabilité de notes quantitatives : un jeu de données par évaluateur, une ligne par sujet ; l'ICC choisi par son modèle, son type et son unité, et les six formes de Shrout et Fleiss.",
+    ),
+    (
+        "One-way random: each subject has its own raters",
+        "Aléatoire à un facteur : chaque sujet a ses propres évaluateurs",
+    ),
+    (
+        "Two-way random: the same raters, drawn from many possible ones",
+        "Aléatoire à deux facteurs : les mêmes évaluateurs, tirés parmi beaucoup d'autres possibles",
+    ),
+    (
+        "Two-way mixed: the same raters, the only ones of interest",
+        "Mixte à deux facteurs : les mêmes évaluateurs, les seuls qui comptent",
+    ),
+    (
+        "Absolute agreement: the raters give the same values",
+        "Accord absolu : les évaluateurs donnent les mêmes valeurs",
+    ),
+    (
+        "Consistency: the raters move together, shifts allowed",
+        "Cohérence : les évaluateurs varient ensemble, décalages permis",
+    ),
+    ("Single rater", "Un seul évaluateur"),
+    ("Mean of the raters", "Moyenne des évaluateurs"),
+    ("ICC under the null hypothesis", "ICC sous l'hypothèse nulle"),
+    (
+        "One-way: each subject is rated by different raters. Two-way: the same raters rate every subject; random when they stand for other possible raters, mixed when they are the only raters of interest. Random and mixed give the same numbers but not the same conclusion.",
+        "Un facteur : chaque sujet est noté par des évaluateurs différents. Deux facteurs : les mêmes évaluateurs notent tous les sujets ; aléatoire quand ils représentent d'autres évaluateurs possibles, mixte quand ce sont les seuls qui comptent. Aléatoire et mixte donnent les mêmes nombres, mais pas la même conclusion.",
+    ),
+    (
+        "Absolute agreement counts a rater who scores systematically higher than the others as a disagreement; consistency only asks the raters to rank the subjects alike. The one-way model always measures absolute agreement.",
+        "L'accord absolu compte comme un désaccord un évaluateur qui note systématiquement plus haut que les autres ; la cohérence demande seulement aux évaluateurs de classer les sujets de la même façon. Le modèle à un facteur mesure toujours l'accord absolu.",
+    ),
+    (
+        "Single rater: the reliability of one rating, for a study where each subject will be rated once. Mean of the raters: the reliability of the mean of as many ratings as there are raters here.",
+        "Un seul évaluateur : la fiabilité d'une note, pour une étude où chaque sujet sera noté une fois. Moyenne des évaluateurs : la fiabilité de la moyenne d'autant de notes qu'il y a d'évaluateurs ici.",
+    ),
+    (
+        "The F test compares the ICC with this value: 0 tests whether there is any reliability at all, a higher value whether the reliability exceeds a minimum.",
+        "Le test F compare l'ICC à cette valeur : 0 teste s'il existe une fiabilité quelconque, une valeur plus haute si la fiabilité dépasse un minimum.",
+    ),
+    (
+        "Agreement between two measurement methods around the line of identity: Lin's concordance correlation ρc, precision (Pearson r), accuracy (Cb), scale and location shifts.",
+        "Accord entre deux méthodes de mesure autour de la droite d'identité : corrélation de concordance de Lin ρc, précision (r de Pearson), exactitude (Cb), décalages d'échelle et de position.",
+    ),
+    (
+        "Nonparametric method-comparison line fit, resistant to outliers, with cusum linearity test.",
+        "Droite non paramétrique de comparaison de méthodes, résistante aux valeurs aberrantes, avec test cusum de linéarité.",
+    ),
     (
         "Receiver operating characteristic curve of a diagnostic test.",
         "Courbe ROC (fonction d’efficacité du récepteur) d’un test diagnostique.",
@@ -3870,6 +4222,48 @@ const TEMPLATES_AND_LABELS_FR: &[(&str, &str)] = &[
         "Exact power of the two-tailed t test (noncentral t distribution).",
         "Puissance exacte du test t bilatéral (loi de Student non centrée).",
     ),
+    ("One-way ANOVA", "ANOVA à un facteur"),
+    ("Correlation (r)", "Corrélation (r)"),
+    ("Survival (log-rank)", "Survie (log-rank)"),
+    ("Number of groups (k)", "Nombre de groupes (k)"),
+    ("Effect size (Cohen's f)", "Taille d’effet (f de Cohen)"),
+    ("Correlation to detect (r)", "Corrélation à détecter (r)"),
+    ("Hazard ratio (HR)", "Rapport de risque (HR)"),
+    ("Group 1 share (0.5 = equal)", "Part du groupe 1 (0,5 = égaux)"),
+    ("Expected event probability", "Probabilité attendue d’événement"),
+    ("Number of subjects (n)", "Nombre de sujets (n)"),
+    ("Total events (D)", "Événements totaux (D)"),
+    ("subjects", "sujets"),
+    ("events", "événements"),
+    ("Subjects needed for {} % power: {}", "Sujets nécessaires pour {} % de puissance : {}"),
+    (
+        "Events needed for {} % power: {} (≈ {} total subjects)",
+        "Événements nécessaires pour {} % de puissance : {} (≈ {} sujets au total)",
+    ),
+    (
+        "Sample size: enter an effect size f above 0",
+        "Effectif : saisissez une taille d’effet f supérieure à 0",
+    ),
+    (
+        "Sample size: enter a correlation r different from 0",
+        "Effectif : saisissez une corrélation r différente de 0",
+    ),
+    (
+        "Sample size: enter a hazard ratio different from 1",
+        "Effectif : saisissez un rapport de risque différent de 1",
+    ),
+    (
+        "Exact power of a balanced one-way ANOVA (noncentral F distribution; Cohen's f ≈ 0.10 small, 0.25 medium, 0.40 large).",
+        "Puissance exacte d’une ANOVA à un facteur équilibrée (loi F non centrée ; f de Cohen ≈ 0,10 petit, 0,25 moyen, 0,40 grand).",
+    ),
+    (
+        "Two-tailed test of Pearson correlation ρ = 0 (Fisher arctanh approximation with bias correction).",
+        "Test bilatéral de la corrélation de Pearson ρ = 0 (approximation arctanh de Fisher avec correction de biais).",
+    ),
+    (
+        "Two-tailed log-rank test (Schoenfeld's formula); total subjects = ceil(events / event probability).",
+        "Test du log-rank bilatéral (formule de Schoenfeld) ; sujets totaux = plafond(événements / probabilité d’événement).",
+    ),
     ("t = {}, df = {}", "t = {}, ddl = {}"),
     ("Difference (B − A): {} (95% CI {} to {})", "Différence (B − A) : {} (IC 95 % {} à {})"),
     ("Fisher's exact test, two-tailed P = {}", "Test exact de Fisher, P bilatéral = {}"),
@@ -4023,9 +4417,21 @@ const TEMPLATES_AND_LABELS_FR: &[(&str, &str)] = &[
         "Method comparison with X and Y error (Deming)",
         "Comparaison de méthodes avec erreur sur X et Y (Deming)",
     ),
+    (
+        "Two glucose assays with an outlier (Passing-Bablok)",
+        "Deux dosages du glucose avec une valeur aberrante (Passing-Bablok)",
+    ),
+    (
+        "Blood pressure before and after three treatments (ANCOVA)",
+        "Pression artérielle avant et après trois traitements (ANCOVA)",
+    ),
     ("Three groups (one-way ANOVA)", "Trois groupes (ANOVA à un facteur)"),
     ("Paired data (before/after)", "Données appariées (avant/après)"),
     ("Two groups (t test)", "Deux groupes (test t)"),
+    (
+        "Bioequivalence of two tablets in the same volunteers (equivalence test)",
+        "Bioéquivalence de deux comprimés chez les mêmes volontaires (test d’équivalence)",
+    ),
     ("Repeated measures (4 time points)", "Mesures répétées (4 temps)"),
     ("Method agreement (Bland-Altman)", "Concordance de méthodes (Bland-Altman)"),
     ("Diagnostic biomarker (ROC curve)", "Biomarqueur diagnostique (courbe ROC)"),
@@ -4049,6 +4455,42 @@ const TEMPLATES_AND_LABELS_FR: &[(&str, &str)] = &[
     ("Treatment and outcome (2×2)", "Traitement et issue (2×2)"),
     ("Multi-category association (3×3 chi-square)", "Association multi-catégories (chi-carré 3×3)"),
     ("Matched pairs (McNemar's test)", "Paires appariées (test de McNemar)"),
+    (
+        "Two raters grading the same biopsies (kappa)",
+        "Deux évaluateurs notant les mêmes biopsies (kappa)",
+    ),
+    (
+        "Ticks counted on voles in two habitats (negative binomial regression)",
+        "Tiques comptées sur des campagnols dans deux habitats (régression binomiale négative)",
+    ),
+    (
+        "Three cardiac biomarkers in the same patients (ROC comparison)",
+        "Trois biomarqueurs cardiaques chez les mêmes patients (comparaison de courbes ROC)",
+    ),
+    (
+        "Grip strength, arterial stiffness and age (partial correlation)",
+        "Force de préhension, rigidité artérielle et âge (corrélation partielle)",
+    ),
+    (
+        "Eight-item fatigue questionnaire with one reversed item (Cronbach's alpha)",
+        "Questionnaire de fatigue à huit questions dont une inversée (alpha de Cronbach)",
+    ),
+    (
+        "Symptom relief across four treatments (Cochran's Q)",
+        "Soulagement des symptômes sous quatre traitements (Q de Cochran)",
+    ),
+    (
+        "Multicenter clinical trial across four hospitals (Mantel-Haenszel)",
+        "Essai clinique multicentrique sur quatre hôpitaux (Mantel-Haenszel)",
+    ),
+    (
+        "Four radiologists reading the same chest X-rays (Fleiss' kappa)",
+        "Quatre radiologues lisant les mêmes radiographies thoraciques (kappa de Fleiss)",
+    ),
+    (
+        "Three raters measuring the same knee angles (ICC)",
+        "Trois évaluateurs mesurant les mêmes angles du genou (ICC)",
+    ),
     ("Survival of two groups", "Survie de deux groupes"),
     (
         "Three treatment arms with censoring (log-rank trend)",
@@ -4442,6 +4884,9 @@ mod tests {
             );
         }
         for kind in variance_engine::core::TableKind::ALL {
+            for text in [kind.label(), kind.description()] {
+                assert!(lookup_fr(text).is_some(), "missing French translation for {text:?}");
+            }
             for &name in variance_engine::samples::sample_names(kind) {
                 assert!(
                     lookup_fr(name).is_some(),

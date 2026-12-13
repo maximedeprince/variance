@@ -77,21 +77,49 @@ impl Writer<'_> {
         s
     }
 
-    /// Pearson or Spearman correlation.
+    /// Pearson, Spearman or Kendall's tau-b correlation.
     pub(super) fn correlation(&self) -> Vec<String> {
-        let coefficient = if self.str("method") == "spearman" {
-            "Spearman's rank correlation coefficient (rs)"
-        } else {
-            "Pearson's correlation coefficient (r)"
+        let (coefficient, detail) = match self.str("method") {
+            "spearman" => ("Spearman's rank correlation coefficient (rs)", None),
+            "kendall" => (
+                "Kendall's tau-b rank correlation coefficient",
+                Some(
+                    "P values were computed from the exact null distribution for samples smaller \
+                     than 50 without ties and from the tie-corrected normal approximation \
+                     otherwise, with symmetric Brown–Benedetti asymptotic confidence intervals."
+                        .to_string(),
+                ),
+            ),
+            _ => ("Pearson's correlation coefficient (r)", None),
         };
         let missing = if self.str("missing") == "listwise" {
             "rows with a missing value in any column were excluded"
         } else {
             "missing values were excluded pair by pair"
         };
+        let mut s = vec![format!("Correlations were quantified with {coefficient}; {missing}.")];
+        if let Some(d) = detail {
+            s.push(d);
+        }
+        s.push(self.tails("a positive correlation", "a negative correlation"));
+        s
+    }
+
+    /// Partial correlation adjusted for one or more control variables.
+    pub(super) fn partial_corr(&self) -> Vec<String> {
+        let method = if self.str("method") == "spearman" {
+            "Spearman's partial rank correlation (Pearson partial correlation on midranks)"
+        } else {
+            "Pearson's partial correlation"
+        };
         vec![
-            format!("Correlations were quantified with {coefficient}; {missing}."),
-            self.tails("a positive correlation", "a negative correlation"),
+            format!(
+                "The association between two variables adjusted linearly for the control \
+                 variables was quantified with {method} on complete rows, using Fisher's z \
+                 transformation for confidence intervals and Student's t distribution for P \
+                 values."
+            ),
+            self.tails("a positive partial correlation", "a negative partial correlation"),
         ]
     }
 

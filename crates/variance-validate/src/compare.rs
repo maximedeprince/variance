@@ -83,8 +83,12 @@ pub fn rel_tolerance(case: &Case, key: &str) -> f64 {
     ) {
         return REL_NUMERIC;
     }
+    // One-factor ML factor analysis inside Cronbach's alpha / McDonald's omega.
+    if case.analysis == "cronbach" && matches!(base, "omega_raw" | "omega_std" | "chi2" | "p_fit") {
+        return REL_NUMERIC;
+    }
     if case.analysis == "multiple_linear"
-        && case.params.get("method").and_then(|v| v.as_str()) == Some("poisson")
+        && matches!(case.params.get("method").and_then(|v| v.as_str()), Some("poisson" | "negbin"))
     {
         return REL_NUMERIC;
     }
@@ -249,10 +253,10 @@ pub fn floor_unit<'a>(case: &Case, key: &str, recorded: Option<&'a str>) -> Opti
     let shift_invariant = match base {
         "diff" | "se" | "sd_diff" | "mean_diff" | "median_diff" | "hl" | "hl_ci_lo"
         | "hl_ci_hi" | "tost_ci_lo" | "tost_ci_hi" | "sd" | "sem" | "range" | "mad" | "mc_diff"
-        | "mc_se" | "mc_ci_lo" | "mc_ci_hi" | "trend_slope" | "syx" | "se_intercept"
+        | "mc_se" | "mc_ci_lo" | "mc_ci_hi" | "trend_slope" | "syx" | "se_intercept" | "adj_se"
         | "discrepancy" => true,
         "ci_lo" | "ci_hi" => {
-            matches!(case.analysis.as_str(), "ttest" | "nested_t" | "nested_anova")
+            matches!(case.analysis.as_str(), "ttest" | "nested_t" | "nested_anova" | "equivalence")
                 || (case.analysis == "one_sample" && !wilcoxon_location)
         }
         _ => false,
@@ -550,6 +554,20 @@ fn check_key(
         Some(Num::Value(v)) if v.is_finite() => fl.max(v.abs()),
         _ => fl,
     };
+    let fl = if case.analysis == "contingency"
+        && key == "p"
+        && let Some(Num::Value(b)) = variance.values.get("__mc_sims")
+        && *b > 0.0
+    {
+        let p_ref = match r {
+            Num::Value(v) if v.is_finite() => v.clamp(0.0, 1.0),
+            _ => 0.5,
+        };
+        let mc_tol = 6.0 * (p_ref * (1.0 - p_ref) / *b).sqrt() + 6.0 / (*b + 1.0);
+        fl + mc_tol
+    } else {
+        fl
+    };
     check_value(key, g, r, rel, fl, variance.shown.get(key).copied())
 }
 
@@ -588,7 +606,7 @@ pub fn check_case(case: &Case, variance: &Outcome, reference: &Outcome, oracle: 
         .values
         .keys()
         .chain(variance.above.keys())
-        .filter(|k| !reference.values.contains_key(*k))
+        .filter(|k| !k.starts_with("__") && !reference.values.contains_key(*k))
         .cloned()
         .collect();
     cc.compared = checks.len();

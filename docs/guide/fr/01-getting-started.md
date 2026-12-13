@@ -158,7 +158,7 @@ Affichez la table (ou un graphe de cette table, ou une feuille de résultats don
 
 ### Les deux moitiés de la fenêtre
 
-À gauche, **Analysis** : un champ **Search…** filtre les analyses par leur nom ; dessous, les analyses sont rangées par famille (**Prepare Data**, **Describe and Explore**, **Curves and Regression**, **Compare Groups**, **Survival**, **Clusters**, **Simulate**), précédées de **Recent** (les huit dernières analyses lancées, mémorisées d'une session à l'autre). Une analyse grisée ne s'applique pas à ce type de table ; l'info-bulle de chaque analyse la décrit. Variance présélectionne la dernière analyse utilisée qui convient à la table.
+À gauche, **Analysis** : un champ **Search…** filtre les analyses par leur nom ; dessous, les analyses sont rangées par famille (**Préparer les données**, **Décrire et explorer**, **Courbes et régression**, **Comparer des groupes**, **Accord et diagnostic**, **Survie**, **Classification**, **Simuler**), précédées de **Recent** (les huit dernières analyses lancées, mémorisées d'une session à l'autre). Une analyse grisée ne s'applique pas à ce type de table ; l'info-bulle de chaque analyse la décrit. Variance présélectionne la dernière analyse utilisée qui convient à la table.
 
 À droite, **Data sets to analyze** : la liste **Table:** choisit les données (toute table du projet, ou une table de sortie d'une analyse, notée « nom des résultats › nom de la table de sortie ») ; dessous, une case par jeu de données (« A: Wild type »…) ; **Select All** et **Deselect All** cochent ou décochent tout.
 

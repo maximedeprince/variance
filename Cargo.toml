@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.89"
 publish = false
@@ -110,6 +110,8 @@ strip = true
 [profile.web]
 inherits = "release"
 opt-level = "s"
+# wasm-bindgen reads the target_features section before it strips unused metadata.
+strip = "debuginfo"
 
 [profile.web.package.variance-stats]
 opt-level = 3

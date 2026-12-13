@@ -1,10 +1,18 @@
 //! Generators of the analyses beyond the core suite (`more`), grouped by statistical
 //! domain: group tests, regressions, exploratory/clustering analyses, and data processing.
 
+mod agreement;
+mod cmh;
+mod cochran_q;
+mod covariance;
+mod cronbach;
+mod equivalence;
 mod explore;
 mod groups;
+mod partial_corr;
 mod processing;
 mod regression;
+mod roc_compare;
 mod simulate;
 
 use super::{Built, Draw, Factor, Generator, present};
@@ -64,6 +72,23 @@ pub fn generators() -> Vec<Generator> {
         entry("sim_column", 2.0, simulate::sim_col_factors, simulate::sim_col_build),
         entry("sim_contingency", 2.0, simulate::sim_cont_factors, simulate::sim_cont_build),
         entry("monte_carlo", 1.5, simulate::mc_factors, simulate::mc_build),
+        entry("kappa", 5.0, agreement::kappa_factors, agreement::kappa_build),
+        entry("fleiss_kappa", 5.0, agreement::fleiss_factors, agreement::fleiss_build),
+        entry("icc", 5.0, agreement::icc_factors, agreement::icc_build),
+        entry("ccc", 5.0, agreement::ccc_factors, agreement::ccc_build),
+        entry("passing_bablok", 5.0, agreement::paba_factors, agreement::paba_build),
+        entry("ancova", 6.0, covariance::ancova_factors, covariance::ancova_build),
+        entry("equivalence", 6.0, equivalence::equivalence_factors, equivalence::equivalence_build),
+        entry("roc_compare", 6.0, roc_compare::roc_compare_factors, roc_compare::roc_compare_build),
+        entry(
+            "partial_corr",
+            6.0,
+            partial_corr::partial_corr_factors,
+            partial_corr::partial_corr_build,
+        ),
+        entry("cronbach", 6.0, cronbach::cronbach_factors, cronbach::cronbach_build),
+        entry("cochran_q", 6.0, cochran_q::cochran_q_factors, cochran_q::cochran_q_build),
+        entry("cmh", 6.0, cmh::cmh_factors, cmh::cmh_build),
     ]
 }
 

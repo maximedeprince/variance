@@ -8,13 +8,59 @@ use crate::rcode::rnum;
 use crate::script::Script;
 use crate::{Export, RExportError};
 
+/// Emits R×C Fisher's exact test (Freeman-Halton exact or Patefield Monte Carlo).
+fn emit_fisher_rc<'c>(ctx: &'c Ctx<'_>, s: &mut Script, main: Rows<'_>) -> &'c str {
+    let is_mc = find(main, "Simulated tables").is_some();
+    s.section("Test exact de Fisher (R×C)", "Fisher's exact test (R×C)");
+    if is_mc {
+        s.note(
+            "Table trop grande pour une énumération exacte : Variance estime la P par \
+             simulation de Monte-Carlo (algorithme de Patefield, 20 000 tables, graine \
+             fixe). R utilise son propre générateur aléatoire (B = 50 000), donc les deux \
+             estimations concordent à l'erreur d'échantillonnage près.",
+            "Table too large for exact enumeration: Variance estimates P by Monte Carlo \
+             simulation (Patefield's algorithm, 20,000 tables, fixed seed). R uses its \
+             own random stream (B = 50,000), so the two estimates agree within Monte \
+             Carlo sampling error.",
+        );
+        s.code(
+            r"set.seed(20260400)
+test <- fisher.test(counts, simulate.p.value = TRUE, B = 50000)
+print(test)
+results$p <- test$p.value",
+        );
+        s.check_tol("P value", "results$p", cell(find(main, "P value"), 0), 0.0, 0.03);
+    } else {
+        s.note(
+            "fisher.test() calcule la P exacte bilatérale de Freeman-Halton sur la table \
+             R×C (somme des probabilités des tables au plus aussi probables que la table \
+             observée, à marges fixées).",
+            "fisher.test() computes the exact two-sided Freeman-Halton P value on the R×C \
+             table (sum of probabilities of tables at most as likely as the observed one, \
+             with fixed margins).",
+        );
+        s.code(
+            r"test <- fisher.test(counts, workspace = 2e7)
+print(test)
+results$p <- test$p.value",
+        );
+        s.check("P value", "results$p", cell(find(main, "P value"), 0));
+    }
+    ctx.tr("Table de contingence - test exact de Fisher", "Contingency table - Fisher's exact test")
+}
+
 /// Emits the R code for the selected contingency test (`"fisher"`, `"trend"`, or chi-square)
 /// and returns the localized analysis title.
-fn emit_contingency_test<'c>(ctx: &'c Ctx<'_>, s: &mut Script, test: &str) -> &'c str {
+fn emit_contingency_test<'c>(
+    ctx: &'c Ctx<'_>,
+    s: &mut Script,
+    test: &str,
+    is_2x2: bool,
+) -> &'c str {
     let alt = ctx.alternative();
     let main = ctx.book.rows("Contingency results");
     match test {
-        "fisher" => {
+        "fisher" if is_2x2 => {
             s.section("Test exact de Fisher", "Fisher's exact test");
             s.note(
                 "fisher.test() calcule la P exacte de la table 2×2 (loi hypergéométrique).",
@@ -31,6 +77,7 @@ fn emit_contingency_test<'c>(ctx: &'c Ctx<'_>, s: &mut Script, test: &str) -> &'
                 "Contingency table - Fisher's exact test",
             )
         }
+        "fisher" => emit_fisher_rc(ctx, s, main),
         "trend" => {
             s.section("Test du χ² de tendance", "Chi-square test for trend");
             s.note(
@@ -144,9 +191,6 @@ pub fn export(ctx: &Ctx<'_>) -> Result<Export, RExportError> {
     if test == "auto" {
         test = if is_2x2 { "fisher".into() } else { "chi".into() };
     }
-    if test == "fisher" && !is_2x2 {
-        test = "chi".into();
-    }
     let conf = rnum(ctx.conf());
 
     let mut s = ctx.script();
@@ -161,7 +205,7 @@ pub fn export(ctx: &Ctx<'_>) -> Result<Export, RExportError> {
         ),
     );
     s.code("counts <- as.matrix(data)\nprint(counts)\nresults <- list()");
-    let title = emit_contingency_test(ctx, &mut s, &test);
+    let title = emit_contingency_test(ctx, &mut s, &test, is_2x2);
     if is_2x2 {
         effect_sizes(ctx, &mut s, &conf);
     }

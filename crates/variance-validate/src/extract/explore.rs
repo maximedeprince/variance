@@ -70,23 +70,41 @@ pub fn descriptive(ex: &mut Ex<'_>) -> ExResult<()> {
 ///
 /// Returns an error if the correlation tab, P-value/CI tabs, or required rows are missing.
 pub fn correlation(ex: &mut Ex<'_>) -> ExResult<()> {
-    let name = if ex.book.tabs.iter().any(|t| t.name == "Spearman r") {
-        "Spearman r"
+    let (name, sym, is_kendall) = if ex.book.tabs.iter().any(|t| t.name == "Kendall's tau-b") {
+        ("Kendall's tau-b", "tau-b", true)
+    } else if ex.book.tabs.iter().any(|t| t.name == "Spearman r") {
+        ("Spearman r", "r", false)
     } else {
-        "Pearson r"
+        ("Pearson r", "r", false)
     };
     let tab = ex.tab(name)?;
     let cl = conf_label(ex);
-    if find(&tab.rows, "r").is_some() {
+    if find(&tab.rows, sym).is_some() {
         for (j, ds) in tab.columns.iter().enumerate() {
-            ex.put_row(&format!("r.{ds}"), find(&tab.rows, "r"), j, Unit::None)?;
+            ex.put_row(&format!("r.{ds}"), find(&tab.rows, sym), j, Unit::None)?;
             let (lo, hi) = match find(&tab.rows, &cl).and_then(|r| r.cells.get(j)) {
                 Some(ResultValue::Interval(a, b)) => (*a, *b),
                 _ => (f64::NAN, f64::NAN),
             };
             ex.put(&format!("ci_lo.{ds}"), lo, Unit::None);
             ex.put(&format!("ci_hi.{ds}"), hi, Unit::None);
-            ex.put_row(&format!("r2.{ds}"), find(&tab.rows, "R squared"), j, Unit::None)?;
+            if is_kendall {
+                ex.put_row(&format!("se.{ds}"), find(&tab.rows, "Std. Error"), j, Unit::None)?;
+                ex.put_row(
+                    &format!("concordant.{ds}"),
+                    find(&tab.rows, "Concordant pairs"),
+                    j,
+                    Unit::None,
+                )?;
+                ex.put_row(
+                    &format!("discordant.{ds}"),
+                    find(&tab.rows, "Discordant pairs"),
+                    j,
+                    Unit::None,
+                )?;
+            } else {
+                ex.put_row(&format!("r2.{ds}"), find(&tab.rows, "R squared"), j, Unit::None)?;
+            }
             ex.put_row(&format!("p.{ds}"), find(&tab.rows, "P value"), j, Unit::None)?;
             ex.put_row(&format!("n.{ds}"), find(&tab.rows, "Number of XY pairs"), j, Unit::None)?;
         }
@@ -94,7 +112,7 @@ pub fn correlation(ex: &mut Ex<'_>) -> ExResult<()> {
     }
     let names = tab.columns.clone();
     let pt = ex.tab("P values")?;
-    let ct = ex.tab(&format!("{cl} of r"))?;
+    let ct = ex.tab(&format!("{cl} of {sym}"))?;
     for i in 0..names.len() {
         for j in i + 1..names.len() {
             let k = format!("{}-{}", names[i], names[j]);
@@ -109,6 +127,47 @@ pub fn correlation(ex: &mut Ex<'_>) -> ExResult<()> {
             ex.put(&format!("ci_hi.{k}"), hi, Unit::None);
         }
     }
+    Ok(())
+}
+
+/// Partial correlation: partial and zero-order coefficients, CIs, t/df/P, counts and rank.
+///
+/// # Errors
+///
+/// Returns an error if the `Partial correlation` tab or required rows are missing.
+pub fn partial_corr(ex: &mut Ex<'_>) -> ExResult<()> {
+    let tab = ex.tab("Partial correlation")?;
+    let cl = conf_label(ex);
+    let sym = if find(&tab.rows, "rs").is_some() { "rs" } else { "r" };
+    ex.put_row("r", find(&tab.rows, sym), 0, Unit::None)?;
+    ex.put_row("r2", find(&tab.rows, "R squared"), 0, Unit::None)?;
+    ex.put_row("t", find(&tab.rows, "t"), 0, Unit::None)?;
+    ex.put_row("df", find(&tab.rows, "df"), 0, Unit::None)?;
+    ex.put_row("p", find(&tab.rows, "P value"), 0, Unit::None)?;
+    let (lo, hi) = match find(&tab.rows, &cl).and_then(|r| r.cells.first()) {
+        Some(ResultValue::Interval(a, b)) => (*a, *b),
+        _ => (f64::NAN, f64::NAN),
+    };
+    ex.put("ci_lo", lo, Unit::None);
+    ex.put("ci_hi", hi, Unit::None);
+
+    ex.put_row("r_simple", find(&tab.rows, sym), 1, Unit::None)?;
+    ex.put_row("p_simple", find(&tab.rows, "P value"), 1, Unit::None)?;
+    let (slo, shi) = match find(&tab.rows, &cl).and_then(|r| r.cells.get(1)) {
+        Some(ResultValue::Interval(a, b)) => (*a, *b),
+        _ => (f64::NAN, f64::NAN),
+    };
+    ex.put("ci_simple_lo", slo, Unit::None);
+    ex.put("ci_simple_hi", shi, Unit::None);
+
+    ex.put_row("n", find(&tab.rows, "Complete rows"), 0, Unit::None)?;
+    ex.put_row("rank_z", find(&tab.rows, "Independent control variables"), 0, Unit::None)?;
+    ex.put_row(
+        "dropped_z",
+        find(&tab.rows, "Collinear or constant controls dropped"),
+        0,
+        Unit::None,
+    )?;
     Ok(())
 }
 

@@ -263,6 +263,9 @@ pub(super) fn confirm(ctx: &egui::Context, app: &mut App, st: &mut ConfirmState)
             }
         });
     });
+    if (!open || close) && matches!(st.on_yes.as_slice(), [Cmd::OpenConfirmedAttachment(_)]) {
+        app.ui.dialog = super::Dialog::Attachments;
+    }
     open && !close
 }
 

@@ -542,10 +542,25 @@ pub fn list_command(app: &mut App, ctx: &egui::Context, id: SheetId, cmd: &Cmd) 
 
 /// Opens a detected URL or email address in the user's default browser/handler.
 pub(super) fn open_url(app: &mut App, link: &str) {
+    use crate::dialogs::{ConfirmState, Dialog};
+    use variance_engine::project_files::{NoteLink, note_link};
     let target = markup::link_target(link);
-    match variance_engine::system::open(&target) {
-        Ok(()) => app.status(crate::i18n::tr_args("Opened {}", &[&target])),
-        Err(e) => app.status(crate::i18n::tr_args("Could not open {}: {}", &[&target, &e])),
+    match note_link(&target) {
+        Ok(NoteLink::Document(path)) => {
+            app.ui.dialog = Dialog::Confirm(ConfirmState {
+                title: "Open document".into(),
+                message: crate::i18n::tr_args(
+                    "Open this local file with its default application?\n{}",
+                    &[&path.display()],
+                ),
+                on_yes: vec![Cmd::OpenConfirmedDocument(path)],
+            });
+        }
+        Ok(NoteLink::External(url)) => match variance_engine::system::open(url.as_str()) {
+            Ok(()) => app.status(crate::i18n::tr_args("Opened {}", &[&target])),
+            Err(e) => app.status(crate::i18n::tr_args("Could not open {}: {}", &[&target, &e])),
+        },
+        Err(e) => app.ui.dialog = Dialog::Message("Open document".into(), e.to_string()),
     }
 }
 
@@ -555,6 +570,20 @@ mod tests {
     use egui::text::CCursor;
     use notes::{Families, notes_galley, notes_job};
     use variance_engine::core::info::NotesFormat;
+
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn local_note_document_waits_for_confirmation() {
+        use crate::dialogs::Dialog;
+        let prefs = variance_engine::core::prefs::Preferences::default();
+        let mut app = App::new(&egui::Context::default(), prefs, None);
+        let url =
+            if cfg!(windows) { "file:///C:/My%20results.pdf" } else { "file:///My%20results.pdf" };
+        open_url(&mut app, url);
+        let Dialog::Confirm(state) = app.ui.dialog else { panic!("expected confirmation") };
+        assert!(state.message.contains("My results.pdf"));
+        assert!(matches!(state.on_yes.as_slice(), [Cmd::OpenConfirmedDocument(_)]));
+    }
 
     #[test]
     fn pasted_rows_and_selection_clicks() {

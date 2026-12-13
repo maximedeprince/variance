@@ -210,6 +210,7 @@ static CHAPTERS: &[Chapter] = &[
     chapter!("19-method-comparison-roc"),
     chapter!("20-multivariate"),
     chapter!("21-simulation"),
+    chapter!("22-agreement-reliability"),
 ];
 
 /// Parses the leading numeric prefix of a chapter filename (e.g., `17` from `"17-curve-fitting"`).
@@ -489,7 +490,7 @@ mod tests {
             assert_eq!(contents_summaries(chapters()[0].text(lang)).len(), all.len() - 1);
             assert!(all.iter().skip(1).all(|m| !m.summary.is_empty() && m.number > 0));
             assert_eq!(all.iter().filter(|m| m.part == 1).count(), 7);
-            assert_eq!(all.last().map(|m| m.number), Some(12));
+            assert_eq!(all.last().map(|m| m.number), Some(13));
         }
     }
 

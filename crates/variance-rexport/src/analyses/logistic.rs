@@ -281,7 +281,8 @@ far <- !is.null(more) && any(more$fitted.values < 1e-10 | more$fitted.values > 1
 if (!fit$converged || far || any(mu < 1e-10 | mu > 1 - 1e-10)) {
   results$warning <- 1
 } else {
-  results$warning <- 0; z <- qnorm(0.5 + conf / 2); gam <- fit$coefficients
+  results$warning <- 0; z <- qnorm(0.5 + conf / 2)
+  gam <- if (isTRUE(more$converged) && more$rank == k) more$coefficients else fit$coefficients
   small <- seq_along(gam) > 1L & abs(gam) < 1e-10
   if (any(small)) gam[small] <- 0
   eta <- numeric(n); for (j in seq_len(k)) eta <- eta + Z[, j] * unname(gam[j])

@@ -104,6 +104,11 @@ fn prepare(case: &Case, i: usize, root: &Path) -> Result<Option<Prepared>, Strin
 }
 
 const DRIVER: &str = r#"
+# Windows R may start in the C locale when launched by a shell exporting C.UTF-8.
+# source() must retain the accented labels and mathematical symbols in both languages.
+if (.Platform$OS.type == "windows" && !l10n_info()[["UTF-8"]]) {
+  Sys.setlocale("LC_CTYPE", ".UTF-8")
+}
 dirs <- readLines(commandArgs(trailingOnly = TRUE)[1], encoding = "UTF-8")
 for (d in dirs) {
   env <- new.env()
@@ -225,7 +230,13 @@ fn verify_prepared(
             "-Inf" => Num::NegInf,
             t => t.parse::<f64>().map_or(Num::NaN, Num::of),
         };
-        let (rel, abs) = cross_tolerance(&p.case, key);
+        let (rel, mut abs) = cross_tolerance(&p.case, key);
+        if p.case.analysis == "contingency"
+            && key == "p"
+            && variance.values.contains_key("__mc_sims")
+        {
+            abs = abs.max(0.03);
+        }
         let unit = compare::floor_unit(&p.case, key, variance.units.get(key).map(String::as_str));
         let floor = compare::floor(unit, &scales).max(abs);
         let shown = variance.shown.get(key).copied();
@@ -238,6 +249,36 @@ fn verify_prepared(
             ));
         }
     }
+}
+
+/// Generated cases for the selected analyses, plus their fixed regression cases.
+fn verification_cases(suite: &str, seed: u64, count: usize) -> Vec<Case> {
+    let mut cases: Vec<Case> = generator::generate(suite, seed, count)
+        .into_iter()
+        .filter(|c| !SKIPPED_SHAPES.contains(&c.shape.as_str()))
+        .collect();
+    if suite.split(',').any(|id| id == "ttest") {
+        cases.extend(mann_whitney_cases());
+    }
+    if suite.split(',').any(|id| id == "multiple_logistic") {
+        // The treatment coefficient and its Wald half-width nearly cancel. Solving the
+        // binomial score equations at 60 digits gives a lower bound of 4.82930133612e-6.
+        let case: Case =
+            serde_json::from_str(include_str!("fixtures/logistic-near-zero-wald-bound.json"))
+                .expect("valid logistic regression fixture");
+        if !cases.iter().any(|existing| existing.id == case.id) {
+            cases.push(case);
+        }
+    }
+    if suite.split(',').any(|id| id == "anova3") {
+        // One value per cell and every interaction: no residual degree of freedom. Variance
+        // shows DFd = 0 without F; the script left DFd empty and reported a difference.
+        cases.push(
+            serde_json::from_str(include_str!("fixtures/anova3-one-value-per-cell.json"))
+                .expect("valid three-way ANOVA fixture"),
+        );
+    }
+    cases
 }
 
 #[test]
@@ -258,13 +299,7 @@ fn exported_scripts_reproduce_variance_results_in_r() {
     std::fs::create_dir_all(&root).expect("cannot create target/rexport-test");
 
     let suite = only.as_ref().map_or_else(|| variance_rexport::COVERED.join(","), |o| o.join(","));
-    let mut cases: Vec<Case> = generator::generate(&suite, seed, count)
-        .into_iter()
-        .filter(|c| !SKIPPED_SHAPES.contains(&c.shape.as_str()))
-        .collect();
-    if suite.split(',').any(|id| id == "ttest") {
-        cases.extend(mann_whitney_cases());
-    }
+    let cases = verification_cases(&suite, seed, count);
     assert!(!cases.is_empty(), "no case generated");
     let started = std::time::Instant::now();
     let (has_lme4, has_survival, has_nlme) = packages(&rscript);

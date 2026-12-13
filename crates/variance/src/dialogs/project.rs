@@ -893,12 +893,28 @@ fn attachments_list(ui: &mut egui::Ui, app: &mut App, sheet: SheetId) {
         });
     }
     if let Some((i, play)) = action {
-        let r = if play {
-            app.session.open_attachment(i).map(|_| ())
-        } else {
-            app.session.remove_attachment(i)
-        };
-        if let Err(e) = r {
+        if play {
+            let attachment = &app.session.project.attachments[i];
+            match variance_engine::project_files::attachment_type(attachment) {
+                Ok(ext) => {
+                    app.ui.dialog = super::Dialog::Confirm(super::ConfirmState {
+                        title: "Open attachment".into(),
+                        message: crate::i18n::tr_args(
+                            if cfg!(target_arch = "wasm32") {
+                                "Download the attached {} file?\n{}"
+                            } else {
+                                "Open the attached {} file with its default application?\n{}"
+                            },
+                            &[&ext.to_ascii_uppercase(), &attachment.name],
+                        ),
+                        on_yes: vec![crate::commands::Cmd::OpenConfirmedAttachment(
+                            attachment.clone(),
+                        )],
+                    });
+                }
+                Err(e) => app.status(e.to_string()),
+            }
+        } else if let Err(e) = app.session.remove_attachment(i) {
             app.status(e.to_string());
         }
     }

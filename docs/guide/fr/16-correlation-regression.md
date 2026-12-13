@@ -1,18 +1,18 @@
 # Corrélation et régression
 
-Ce chapitre présente les analyses qui relient deux variables ou plus : la **corrélation** (mesurer l'intensité d'une association), la **régression linéaire simple** (décrire et prédire Y à partir de X par une droite), la **régression de Deming** (comparer deux méthodes de mesure, toutes deux entachées d'erreur), la **régression linéaire multiple** (plusieurs prédicteurs, ou des comptages avec la régression de Poisson) et la **régression logistique** simple et multiple (prédire une issue binaire). L'ajustement de courbes non linéaires fait l'objet du chapitre suivant.
+Ce chapitre présente les analyses qui relient deux variables ou plus : la **corrélation** (Pearson, Spearman et tau-b de Kendall), la **corrélation partielle** (association entre deux variables après ajustement sur un ou plusieurs facteurs de confusion), la **régression linéaire simple** (décrire et prédire Y à partir de X par une droite), la **régression de Deming** (comparer deux méthodes de mesure, toutes deux entachées d'erreur), la **régression linéaire multiple** (plusieurs prédicteurs, ou des comptages avec la régression de Poisson ou binomiale négative) et la **régression logistique** simple et multiple (prédire une issue binaire). L'ajustement de courbes non linéaires fait l'objet du chapitre suivant.
 
 Deux règles valent pour tout le chapitre. Une corrélation ou une pente non nulle n'établit jamais une relation de cause à effet : une troisième variable peut expliquer l'association, et seul un plan expérimental (randomisation) permet de conclure à la causalité. Et un P supérieur à 0,05 n'établit pas l'absence d'association : il signifie seulement que les données ne permettent pas de l'affirmer ; l'intervalle de confiance dit quelles valeurs restent compatibles avec les données.
 
 ## Correlation
 
-La corrélation mesure à quel point deux variables varient ensemble. Le coefficient de **Pearson** r mesure l'intensité d'une relation **linéaire** ; le coefficient de **Spearman** rs mesure l'intensité d'une relation **monotone** (qui monte ou descend toujours, sans être forcément une droite) en travaillant sur les rangs. Les deux vont de −1 (association négative parfaite) à +1 (association positive parfaite) ; 0 signifie l'absence d'association linéaire (Pearson) ou monotone (Spearman). Variance calcule r, son intervalle de confiance, r² et le P du test de l'hypothèse nulle « corrélation nulle dans la population », pour une paire de variables ou pour toutes les paires d'une liste de variables (matrice de corrélation).
+La corrélation mesure à quel point deux variables varient ensemble. Le coefficient de **Pearson** r mesure l'intensité d'une relation **linéaire** ; le coefficient de **Spearman** rs et le **tau-b de Kendall** mesurent l'intensité d'une relation **monotone** (qui monte ou descend toujours, sans être forcément une droite). Tous trois vont de −1 (association négative parfaite) à +1 (association positive parfaite) ; 0 signifie l'absence d'association linéaire (Pearson) ou monotone (Spearman, Kendall). Variance calcule le coefficient, son intervalle de confiance, r² (pour Pearson et Spearman) et le P du test de l'hypothèse nulle « corrélation nulle dans la population », pour une paire de variables ou pour toutes les paires d'une liste de variables (matrice de corrélation).
 
 ### Quand l'utiliser
 
 - Vous avez mesuré deux variables sur chaque sujet (poids et taille, âge et pression artérielle…) et vous voulez quantifier leur association, sans désigner l'une comme cause de l'autre.
 - Les deux variables sont aléatoires : aucune n'est fixée par l'expérimentateur. Si X est contrôlé (doses, temps, concentrations choisies), utilisez la régression : r dépend alors de l'étendue des X choisis et n'a pas d'interprétation propre.
-- Choisissez Pearson quand la relation est à peu près linéaire et que les deux variables suivent à peu près une loi normale conjointe ; choisissez Spearman pour une relation monotone non linéaire, des données ordinales (scores), ou en présence de valeurs extrêmes.
+- Choisissez Pearson quand la relation est à peu près linéaire et que les deux variables suivent à peu près une loi normale conjointe ; choisissez Spearman ou le tau-b de Kendall pour une relation monotone non linéaire, des données ordinales (scores), ou en présence de valeurs extrêmes. Le tau-b de Kendall convient particulièrement aux petits échantillons sans ex aequo (où Variance calcule un P exact) ou aux échelles ordinales comportant de nombreux ex aequo, et possède une interprétation probabiliste directe (écart entre proportions de paires concordantes et discordantes).
 - La matrice de corrélation sert à explorer de nombreuses variables à la fois, par exemple avant une régression multiple.
 - Pour savoir si deux méthodes de mesure **concordent**, la corrélation ne convient pas (deux méthodes très corrélées peuvent donner des valeurs très différentes) : utilisez l'analyse de Bland-Altman ou la régression de Deming.
 
@@ -32,7 +32,7 @@ La corrélation mesure à quel point deux variables varient ensemble. Le coeffic
   - une table **Multivariable** : chaque variable numérique sélectionnée entre dans la matrice ; les variables catégorielles (texte) sont ignorées.
 2. Choisissez **Analyse › Décrire et explorer › Corrélation** (ou le bouton **Analyser** du ruban, puis « Correlation » dans la fenêtre « Choisir une analyse », où vous cochez les jeux de données ou variables à analyser).
 3. La fenêtre « Correlation – settings » s'ouvre. Onglet **Options** :
-  - « Correlation coefficient » : « Pearson (assume Gaussian distribution) » (par défaut) ou « Spearman (nonparametric) » ;
+  - « Correlation coefficient » : « Pearson (assume Gaussian distribution) » (par défaut), « Spearman (nonparametric) » ou « Kendall's tau-b (nonparametric) » ;
   - « Missing values » (matrices seulement) : « Use all available pairs for each correlation » (par défaut : chaque coefficient utilise toutes les lignes où les deux variables sont présentes ; les n peuvent différer d'une paire à l'autre) ou « Delete the entire row if any value is missing » (suppression de toute ligne incomplète : toutes les paires portent sur les mêmes sujets) ;
   - « P value » : « Two-tailed » (bilatéral, par défaut), « One-tailed (second group greater) » ou « One-tailed (second group smaller) ». Ces libellés sont partagés avec les tests t ; pour une corrélation, « greater » teste l'hypothèse alternative d'une corrélation **positive**, « smaller » celle d'une corrélation **négative**. N'utilisez un P unilatéral que si le sens a été fixé avant de voir les données ;
   - « Confidence level (%) » : niveau de l'intervalle de confiance de r (95 par défaut) ;
@@ -78,23 +78,33 @@ L'intervalle n'est calculé que si n ≥ 4 et |r| < 1 ; sinon la cellule affiche
 
 **Spearman.** Les valeurs de chaque variable sont remplacées par leurs rangs (rangs moyens en cas d'ex aequo), puis Variance applique exactement les formules ci-dessus aux rangs : rs est le coefficient de Pearson des rangs, le P vient de la même approximation par la loi de Student à n − 2 ddl (ce n'est pas le P exact de permutation, que la fonction cor.test de R calcule par défaut pour n < 1290 sans ex aequo), et l'intervalle de confiance de la même transformation de Fisher avec SE = 1/√(n − 3). Ces deux approximations sont raisonnables pour n ≥ 10 environ ; pour de très petits échantillons, interprétez le P et l'intervalle avec prudence. La ligne « R squared » vaut alors rs², qui n'est pas une part de variance des données brutes.
 
+**Tau-b de Kendall.** Chaque paire d'observations (i, j) avec i < j est dite **concordante** si (xi − xj)(yi − yj) > 0, **discordante** si (xi − xj)(yi − yj) < 0, ou ex aequo selon X ou Y sinon. Avec C paires concordantes, D paires discordantes, les effectifs de groupes d'ex aequo t_g dans X et u_h dans Y, et dr = n² − Σ t_g², dc = n² − Σ u_h² :
+
+```
+tau-b = 2·(C − D) / √(dr · dc)
+```
+
+Pour les échantillons de taille inférieure à 50 sans ex aequo, Variance calcule le P **exact** à partir de la loi nulle du nombre d'inversions (identique à `cor.test(method = "kendall")` dans R). Sinon, il utilise l'approximation normale avec correction de variance pour ex aequo `z = (C − D) / √Var(S)` (sans correction de continuité, comme `cor.test`). L'erreur type asymptotique et l'intervalle de confiance suivent la formule symétrique de Brown et Benedetti (1977) par méthode delta multinomiale (bornée à `[−1 ; 1]`), ce qui garantit que `tau-b(X, Y)` et son intervalle sont identiques à `tau-b(Y, X)`.
+
 **Matrices.** Chaque cellule est calculée indépendamment pour la paire de variables concernée, avec les lignes complètes de cette paire (option par défaut) ou les lignes complètes de toutes les variables (option « Delete the entire row… »). Aucune correction pour la multiplicité des tests n'est appliquée aux P de la matrice.
 
 ### Lire les résultats
 
-Avec une table XY, l'onglet s'appelle « Pearson r » (ou « Spearman r ») et contient une colonne par jeu de données :
+Avec une table XY, l'onglet s'appelle « Pearson r », « Spearman r » ou « Kendall's tau-b » et contient une colonne par jeu de données :
 
-- **r** : le coefficient. Son signe donne le sens de l'association, sa valeur absolue son intensité. Il n'a pas d'unité et ne change pas si l'on change l'unité de X ou de Y.
-- **95% CI** : les valeurs de la corrélation de la population compatibles avec les données. Un intervalle large (petit n) signifie que r est mal connu, même si le P est petit.
-- **R squared** : pour Pearson, la fraction de la variance de chaque variable « partagée » avec l'autre (r = 0,7 → 49 %).
-- **P value** : probabilité d'observer une corrélation au moins aussi forte si la corrélation de la population était nulle. Un P petit dit que ρ ≠ 0, pas que l'association est forte : avec n = 1000, r = 0,1 est très significatif mais r² = 1 %.
+- **r** (ou **tau-b**) : le coefficient. Son signe donne le sens de l'association, sa valeur absolue son intensité. Il n'a pas d'unité et ne change pas si l'on change l'unité de X ou de Y. À noter que le tau-b de Kendall est généralement plus petit en valeur absolue que r ou rs sur les mêmes données (pour une loi normale bivariée, τ ≈ (2/π)·arcsin(r)).
+- **Std. Error** (tau-b de Kendall) : erreur type asymptotique symétrique de Brown-Benedetti.
+- **95% CI** : les valeurs de la corrélation de la population compatibles avec les données. Un intervalle large (petit n) signifie que le coefficient est mal connu, même si le P est petit.
+- **R squared** (Pearson et Spearman) : pour Pearson, la fraction de la variance de chaque variable « partagée » avec l'autre (r = 0,7 → 49 %). Omis pour le tau-b de Kendall car τ² n'est pas une part de variance.
+- **P value** (et **P value method** pour le tau-b de Kendall : « Exact » ou « Normal approximation ») : probabilité d'observer une corrélation au moins aussi forte si la corrélation de la population était nulle. Un P petit dit que la corrélation est non nulle, pas que l'association est forte : avec n = 1000, r = 0,1 est très significatif mais r² = 1 %.
 - **Significance code** : les étoiles du style de P choisi (style standard : ns si P ≥ 0,05 ; `*` si P < 0,05 ; `**` si P < 0,01 ; `***` si P < 0,001 ; `****` si P < 0,0001).
 - **Significant correlation (alpha=0.05)?** : « Yes » si P < alpha.
+- **Concordant pairs** et **Discordant pairs** (tau-b de Kendall) : nombres C et D de paires concordantes et discordantes.
 - **Number of XY pairs** : nombre de paires réellement utilisées.
 
-Avec une table One factor ou Multivariable, trois onglets donnent les matrices : « Pearson r » (ou « Spearman r ») avec 1 sur la diagonale, « P values » et « 95% CI of r » (diagonale vide). La table de sortie « Correlation matrix » (onglet ⊞) contient les coefficients ; elle est tracée en heat map, ce qui permet de repérer d'un coup d'œil les blocs de variables corrélées.
+Avec une table One factor ou Multivariable, trois onglets donnent les matrices : « Pearson r » (ou « Spearman r » ou « Kendall's tau-b ») avec 1 sur la diagonale, « P values » et « 95% CI of r » (ou « 95% CI of tau-b », diagonale vide). La table de sortie « Correlation matrix » (onglet ⊞) contient les coefficients ; elle est tracée en heat map, ce qui permet de repérer d'un coup d'œil les blocs de variables corrélées.
 
-Pour une table XY, le dernier onglet, « Narrative results », énonce en phrases, pour chaque jeu, le coefficient avec son intervalle de confiance, la part de variance partagée (R², pour Pearson), la valeur P, la probabilité d'une corrélation aussi forte si les deux variables n'étaient pas corrélées, et la conclusion.
+Pour une table XY, le dernier onglet, « Résumé des résultats », énonce en phrases, pour chaque jeu, le coefficient avec son intervalle de confiance, la part de variance partagée (R², pour Pearson), la valeur P, la probabilité d'une corrélation aussi forte si les deux variables n'étaient pas corrélées, et la conclusion.
 
 ### Exemple travaillé
 
@@ -120,7 +130,7 @@ z  = atanh(0,8597) = 1,2923        SE = 1/√37 = 0,16440
 z ± 1,96 × 0,16440 = 0,9701 à 1,6146   → tanh → IC 95 % : 0,7488 à 0,9238
 ```
 
-Ces valeurs sont celles de Variance. Avec Spearman, rs = 0,8697 (P < 0,0001) : les deux coefficients concordent, signe d'une relation linéaire sans point aberrant marquant.
+Ces valeurs sont celles de Variance. Avec Spearman, rs = 0,8697 (P < 0,0001) ; avec le tau-b de Kendall, tau-b = 0,7087 (IC 95 % 0,6197 à 0,7977, P < 0,0001) : les trois coefficients concordent, signe d'une relation linéaire sans point aberrant marquant.
 
 **Un cas limite.** Avec l'exemple XY « Simple linear regression » (temps et deux échantillons), Pearson donne r = 0,9980 (IC 95 % 0,9913 à 0,9995) pour Sample A ; Spearman donne rs = 1 exactement, car Y croît à chaque pas de temps. L'intervalle de confiance de rs ne peut alors pas être calculé (atanh(1) est infini) et la cellule affiche « (Very wide) » : ce n'est pas une imprécision, mais la limite de la méthode. Rappelons aussi qu'ici le temps est fixé par l'expérimentateur : la régression linéaire est l'analyse appropriée.
 
@@ -140,7 +150,73 @@ Pour une matrice : « Les corrélations de Pearson entre les six variables conti
 - **Données non indépendantes** : plusieurs points par sujet gonflent artificiellement n et rendent le P trop petit.
 - **Multiplicité** : une matrice de 10 variables contient 45 tests ; quelques P < 0,05 sont attendus par hasard. Les P de la matrice ne sont pas corrigés ; utilisez au besoin **Analyse › Décrire et explorer › Valeurs P multiples (FDR)** sur les P qui vous intéressent.
 - **Paires différentes selon les cellules** : avec l'option par défaut des valeurs manquantes, chaque coefficient peut porter sur un sous-ensemble différent de sujets.
-- **Spearman avec beaucoup d'ex aequo** (scores à quelques niveaux) : le P approché par la loi de Student devient moins fiable.
+- **Spearman avec beaucoup d'ex aequo** (scores à quelques niveaux) : le P approché par la loi de Student devient moins fiable ; le tau-b de Kendall corrige directement sa variance pour les ex aequo.
+
+---
+
+## Corrélation partielle
+
+La corrélation partielle mesure l'intensité de l'association entre deux variables X et Y **après avoir retiré l'effet linéaire d'une ou plusieurs variables de contrôle Z** (facteurs de confusion tels que l'âge, la corpulence ou le lot). Deux variables qui évoluent toutes deux avec l'âge peuvent paraître fortement corrélées alors qu'elles n'ont aucun lien direct ; la corrélation partielle montre si l'association persiste chez des sujets de même âge. Variance calcule la corrélation partielle de Pearson ou de Spearman, affiche la corrélation simple (d'ordre zéro) sur les mêmes lignes complètes juste à côté pour comparer, et trace le nuage de points des résidus de Y en fonction des résidus de X avec sa droite d'ajustement.
+
+### Quand l'utiliser
+
+- Vous observez une corrélation entre deux variables continues X et Y, et vous soupçonnez qu'une ou plusieurs covariables mesurées Z (âge, IMC, ancienneté de la maladie…) expliquent tout ou partie du lien.
+- Vous souhaitez une mesure symétrique et sans unité de l'association ajustée sur des covariables, sans désigner X comme prédicteur et Y comme réponse (sinon utilisez **Régression linéaire multiple**).
+- Choisissez **Pearson** lorsque les relations avec les variables de contrôle sont approximativement linéaires ; choisissez **Spearman (sur les rangs)** pour ajuster des relations monotones ou limiter l'influence de distributions asymétriques et de valeurs extrêmes.
+
+### Hypothèses et vérifications
+
+- **Observations indépendantes** : une ligne par sujet ; les lignes incomplètes (X, Y ou une variable de contrôle manquante) sont écartées globalement afin que les corrélations partielle et simple portent exactement sur les mêmes sujets.
+- **Ajustement linéaire** : la corrélation partielle retire l'effet *linéaire* de Z sur X et Y (ou sur leurs rangs pour Spearman). Une relation fortement non linéaire avec Z (par exemple un effet de l'âge en U) peut laisser une confusion résiduelle.
+- **Taille d'échantillon** : au moins `q + 3` lignes complètes sont nécessaires pour `q` variables de contrôle linéairement indépendantes (`q + 4` pour un intervalle de confiance).
+- **Variables de contrôle colinéaires ou constantes** : Variance repère et retire automatiquement les covariables redondantes ou constantes par détection de rang QR, et affiche combien de contrôles indépendants ont été conservés et combien ont été écartés. Si X ou Y est entièrement déterminée par les variables de contrôle, aucune variation résiduelle ne subsiste et Variance refuse proprement le calcul.
+
+### Pas à pas dans Variance
+
+1. Saisissez les données dans une table **Multivariable** (une ligne par sujet, une colonne par variable).
+2. Choisissez **Analyse › Décrire et explorer › Corrélation partielle**.
+3. Dans l'onglet **Variables** :
+   - **Première variable (X)** et **Seconde variable (Y)** : les deux variables numériques dont vous mesurez l'association ;
+   - **Variables de contrôle (Z)** : choisissez une ou plusieurs variables numériques d'ajustement, ou laissez vide pour ajuster sur toutes les autres variables numériques de la table.
+4. Dans l'onglet **Options** :
+   - **Coefficient de corrélation** : « Pearson (linéaire) » (par défaut) ou « Spearman (sur les rangs) » ;
+   - **Valeur P** : test bilatéral ou unilatéral ;
+   - **Niveau de confiance (%)** et **Seuil de signification (alpha)**.
+5. Cliquez sur **OK**. Variance crée un onglet « Corrélation partielle », un onglet « Résumé des résultats » et une table de sortie « Residuals plot » (tracée en nuage de points avec la droite de régression des résidus).
+
+### Calculs
+
+Sur les n lignes complètes (en remplaçant X, Y et chaque variable de contrôle par leurs rangs moyens pour Spearman), soient `x_c` et `y_c` les vecteurs X et Y centrés, et `Z_ind` la matrice `n × q` des `q` colonnes de contrôle centrées et linéairement indépendantes (détectées par décomposition QR à tolérance relative `10⁻⁹`). La régression linéaire de `x_c` et `y_c` sur `Z_ind` donne les résidus `e_x` et `e_y`. La corrélation partielle est la corrélation de Pearson de ces résidus :
+
+```
+r_XY·Z = cor(e_x, e_y)
+ddl    = n − 2 − q
+t      = r_XY·Z · √( ddl / (1 − r_XY·Z²) )
+IC     = tanh( atanh(r_XY·Z) ± z* / √(n − 3 − q) )      (si n > q + 3 et |r| < 1)
+```
+
+Pour une seule variable de contrôle Z, cette formule est algébriquement équivalente à `(r_XY − r_XZ·r_YZ) / √((1 − r_XZ²)(1 − r_YZ²))`.
+
+### Exemple travaillé
+
+Données : fenêtre Démarrer, **Multivariable**, exemple intégré **« Force de préhension, rigidité artérielle et âge (corrélation partielle) »** : 40 adultes avec la force de préhension (kg), la rigidité artérielle (vitesse de l'onde de pouls, m/s) et l'âge (années).
+
+Lancez **Corrélation partielle** avec les réglages par défaut (`X = Grip strength (kg)`, `Y = Arterial stiffness (m/s)`, `Control = Age (years)`, Pearson) :
+
+| Quantité | Partielle (ajustée sur l'âge) | Simple (ordre zéro) |
+|---|---:|---:|
+| r | 0,0489 | −0,8210 |
+| IC 95 % | −0,2708 à 0,3589 | −0,9019 à −0,6846 |
+| R² | 0,0024 | 0,6740 |
+| t | 0,2981 | −8,864 |
+| ddl | 37 | 38 |
+| Valeur P | 0,7673 (ns) | < 0,0001 (`****`) |
+
+Sans ajustement, la force de préhension et la rigidité artérielle semblent fortement corrélées négativement (`r = −0,8210`, `P < 0,0001`). Une fois l'âge pris en compte, la corrélation partielle s'effondre à `r = 0,0489` (IC 95 % `−0,2708 à 0,3589`, `P = 0,7673`) : le graphique des résidus forme un nuage plat autour de zéro, montrant que le lien brut tenait entièrement à l'âge. En passant à **Spearman (sur les rangs)**, la conclusion est la même (corrélation simple `rs = −0,8154`, `P < 0,0001` ; partielle `rs = 0,1366`, `P = 0,4070`).
+
+### Rédiger les résultats
+
+« Bien que la force de préhension et la rigidité artérielle aient présenté une forte corrélation négative brute (r de Pearson = −0,82 ; IC à 95 % −0,90 à −0,68 ; P < 0,0001 ; n = 40), aucune association ne persistait après ajustement sur l'âge (r partiel = 0,05 ; IC à 95 % −0,27 à 0,36 ; ddl = 37 ; P = 0,77). »
 
 ---
 
@@ -281,7 +357,7 @@ Onglet « Interpolated X values » (option d'interpolation) : colonnes « Y », 
 
 Table de sortie « Residuals » (option « Table of residuals ») : une table XY dont la colonne X reprend les X des points et dont chaque jeu de données, nommé d'après le jeu analysé (« Sample A residuals », par exemple), contient les résidus yi − Ŷ(xi) ; les jeux sont placés les uns sous les autres. Tracez-la (**Plot These Results**) pour obtenir le graphe des résidus.
 
-Le dernier onglet, « Narrative results », énonce en phrases, pour chaque jeu, la pente avec son intervalle de confiance, la part de la variation de Y expliquée par la droite (R²) et le test d'une pente nulle, puis la comparaison des pentes et, si elles ne diffèrent pas, celle des ordonnées à l'origine (avec la pente commune).
+Le dernier onglet, « Résumé des résultats », énonce en phrases, pour chaque jeu, la pente avec son intervalle de confiance, la part de la variation de Y expliquée par la droite (R²) et le test d'une pente nulle, puis la comparaison des pentes et, si elles ne diffèrent pas, celle des ordonnées à l'origine (avec la pente commune).
 
 ### Exemple travaillé
 
@@ -502,7 +578,7 @@ La régression linéaire multiple explique une variable continue Y par plusieurs
 - Plusieurs facteurs influencent Y et vous voulez l'effet de chacun ajusté sur les autres (prise en compte de facteurs de confusion mesurés), ou une équation de prédiction.
 - Vous mélangez variables continues et catégorielles, par exemple pour comparer des groupes en ajustant sur une covariable (analyse de covariance).
 - Vous voulez savoir si l'effet d'une variable dépend d'une autre (interaction).
-- Y est un comptage (nombre de cellules, de colonies, d'événements) : option « Poisson (Y is a count) ».
+- Y est un comptage (nombre de cellules, de colonies, d'événements) : option « Poisson (Y is a count) » ou, si les comptages sont surdispersés (variance supérieure à la moyenne), « Negative binomial (overdispersed count) ».
 - Y binaire : régression logistique multiple ; temps de survie avec censure : modèle de Cox ; un seul X continu : régression linéaire simple (mêmes résultats).
 
 ### Hypothèses et vérifications
@@ -514,6 +590,7 @@ La régression linéaire multiple explique une variable continue Y par plusieurs
 - **Effectif suffisant** : on recommande souvent au moins 10 à 20 observations par coefficient estimé.
 - **Variables explicatives mesurées sans erreur importante.**
 - **Régression de Poisson** : comptages indépendants, logarithme de la moyenne linéaire dans les variables explicatives, variance égale à la moyenne (pas de surdispersion).
+- **Régression binomiale négative** : mêmes hypothèses, sauf que la variance peut dépasser la moyenne et croît avec elle (μ + μ²/θ) ; les comptages doivent être des nombres entiers.
 
 ### Pas à pas dans Variance
 
@@ -524,7 +601,7 @@ La régression linéaire multiple explique une variable continue Y par plusieurs
   - « Independent variables » : les variables explicatives (cases à cocher). Si aucune n'est cochée, Variance prend toutes les autres variables cochées dans l'onglet « Data sets », sauf celles de type Label ;
   - « Include two-way interactions » (décochée) : ajoute le produit de chaque paire de variables ;
   - « Include an intercept » (cochée) : terme constant β0 ;
-  - « Regression type » : « Least squares » (par défaut) ou « Poisson (Y is a count) » ;
+  - « Regression type » : « Least squares » (par défaut), « Poisson (Y is a count) » ou « Negative binomial (overdispersed count) » ;
   - « Model terms » (vide par défaut) : les termes du modèle, un par ligne ou séparés par des virgules : une variable (`Age`), une interaction (`Age*Sex`, `Age*Sex*Dose`) ou une puissance (`Age^2`, `Age^3`) ; les noms s'écrivent comme dans la table, sans tenir compte des majuscules, une espace pouvant s'écrire `_`. Vide : les variables cochées ci-dessus (et leurs interactions deux à deux si la case est cochée) ; avec des termes, ces cases sont ignorées .
 4. Onglet **Compare** : « Compare with the same model without » (vide par défaut) : les termes à retirer pour obtenir un modèle plus simple, emboîté dans le premier, séparés par des virgules (par exemple `Age*Sex, Age^2`). Les deux modèles sont ajustés sur les mêmes lignes et comparés (voir Calculs).
 5. Onglet **Options** : « Confidence level (%) », « Significant digits » et « P value format ».
@@ -579,6 +656,28 @@ AICc = −2·LL + 2p + 2p(p + 1) / (n − p − 1)
 
 Sans constante, le modèle de référence du test du rapport de vraisemblance est celui où tous les coefficients sont nuls (η = 0, soit μi = 1), le seul qui soit emboîté dans un modèle sans constante ; le test a alors p degrés de liberté.
 
+**Régression binomiale négative.** Les comptages biologiques (parasites par hôte, colonies par boîte, cellules par champ) varient souvent plus que ne le permet une loi de Poisson : les sujets diffèrent par bien plus que les variables du modèle. Le modèle binomial négatif (forme dite NB2) garde log μi = xi'β et ajoute un paramètre de dispersion θ > 0 : plus θ est petit, plus la surdispersion est forte ; quand θ est très grand, on retrouve le modèle de Poisson. Les coefficients et θ maximisent ensemble la vraisemblance :
+
+```
+Var(Yi) = μi + μi²/θ = μi + α·μi²                    α = 1/θ
+LL = Σ [ ln Γ(yi + θ) − ln Γ(θ) − ln(yi!) + yi·ln(μi/(μi + θ)) − θ·ln(1 + μi/θ) ]
+
+départ : régression de Poisson, puis θ par maximum de vraisemblance
+alternance : β par IRLS avec W = diag[θμ/(θ + μ)], puis θ par Newton-Raphson
+fin : Newton-Raphson sur β et ln θ ensemble, jusqu'à une variation inférieure à 10⁻⁹
+
+SE(β̂j) = √[ (X'WX)⁻¹ ]jj                            z, P, IC et rapports de taux : comme Poisson
+SE(θ̂) = 1 / √(−∂²LL/∂θ²)
+Deviance = 2·Σ [ yi·ln(yi/μi) − (yi + θ)·ln((yi + θ)/(μi + θ)) ]
+χ² = 2·(LL − LL0), ddl = p − 1                       LL0 : modèle constant, avec son propre θ
+AICc = −2·LL + 2K + 2K(K + 1) / (n − K − 1)          K = p + 1 (θ est estimé)
+surdispersion : χ² = 2·(LL − LL_Poisson)             P = moitié de P(χ² à 1 ddl ≥ χ²)
+```
+
+Le P du test de surdispersion est divisé par deux parce que θ ne peut s'écarter du modèle de Poisson que dans un sens (α ne peut pas être négatif ; Self et Liang, 1987). Quand les comptages ne sont pas plus variables que des comptages de Poisson, la vraisemblance augmente sans fin avec θ : Variance s'arrête à θ = 10⁶ et le signale par une ligne « Warning ».
+
+*Comparaison avec R.* `MASS::glm.nb` ajuste le même modèle, mais s'arrête dès que θ varie de moins de 10⁻⁴ : son erreur type de θ peut différer de celle de Variance à partir du quatrième chiffre. De plus, il ne raccourcit pas les pas trop grands ; avec quelques très grands comptages parmi des zéros, il peut osciller sans atteindre le maximum de vraisemblance. Le script de **Check in R** part de ses estimations et termine l'ajustement avec `nlminb`.
+
 **Termes du modèle.** Une interaction est le produit de ses facteurs : pour deux variables continues, une colonne A·B ; avec une variable catégorielle, une colonne par colonne indicatrice (« Age:Sex[F] ») ; `Age*Sex*Dose` donne les produits des trois. Une puissance `Age^2` ajoute la colonne Age² (variables continues seulement ; `Age*Age` équivaut à `Age^2`). Un terme écrit deux fois ne compte qu'une fois. Respectez la hiérarchie des termes : un modèle qui contient `Age*Sex` doit en général contenir aussi `Age` et `Sex`, et un modèle qui contient `Age^2` aussi `Age`.
 
 **Comparaison de modèles emboîtés.** Avec « Compare with the same model without », Variance ajuste aussi le modèle privé des termes indiqués, sur les mêmes lignes, et compare les deux :
@@ -588,6 +687,7 @@ moindres carrés : F = [(SS_simple − SS_complet) / (ddl_simple − ddl_complet
                   SS_simple − SS_complet = Σ(ŷ_complet − ŷ_simple)²
                   P selon la loi F à (ddl_simple − ddl_complet ; ddl_complet) ddl
 Poisson :         χ² = déviance_simple − déviance_complet, à autant de ddl que de coefficients retirés
+bin. négative :   χ² = 2·(LL_complet − LL_simple), chaque modèle avec son propre θ, mêmes ddl
 probabilité que le modèle complet soit le meilleur = 1 / (1 + exp[(AICc_complet − AICc_simple) / 2])
 ```
 
@@ -605,11 +705,13 @@ Viennent ensuite, dans le même onglet, « Goodness of fit » : « Degrees of fr
 
 **Poisson.** Même onglet « Parameter estimates » (la colonne « |t| or |z| » contient |z|, la colonne « VIF » reste vide), puis « Goodness of fit » : « Deviance », « Log likelihood », « AICc » et « Likelihood ratio χ² vs intercept only » (« Likelihood ratio χ² vs all coefficients zero » sans constante ; statistique dans la première colonne, P dans la colonne « P value »). Une ligne « Warning » précède ces lignes si l'ajustement n'a pas convergé en 100 itérations. L'onglet « Rate ratios » (colonnes « Rate ratio » et « 95% CI », sans la constante) donne le facteur multiplicatif du comptage attendu quand la variable augmente d'une unité.
 
+**Binomiale négative.** Mêmes onglets que pour Poisson. « Goodness of fit » commence par « Dispersion (θ) », « SE of θ » et « Overdispersion (α = 1/θ) », et se termine par « Overdispersion test vs Poisson (LR χ²) » : un P petit indique que les comptages varient plus que ne le permet une loi de Poisson ; la régression de Poisson donnerait alors des intervalles trop étroits et des P trop petits. Une ligne « Warning » signale soit que les comptages ne sont pas plus variables que des comptages de Poisson (utilisez la régression de Poisson), soit que l'ajustement n'a pas convergé, en général parce qu'un groupe ne contient que des zéros.
+
 **Table de sortie « Actual vs predicted ».** X = « Predicted » (ŷ), jeux « Actual » (y) et « Residual » (y − ŷ) ; c'est elle que montre le graphe créé automatiquement.
 
-- Onglet « Comparison of models » (onglet Compare rempli) : « Simpler model » (« without » suivi des termes retirés), « Test », puis « F », « DFn » et « DFd » (moindres carrés) ou « Chi-square » et « df » (Poisson), « P value », « Preferred model (alpha = 0.05) » (le modèle complet si P < 0,05, sinon le modèle simple), « R squared (simpler model) » et « R squared (full model) » (moindres carrés), « AICc (simpler model) », « AICc (full model) » et « Probability the full model is better (%) ».
+- Onglet « Comparison of models » (onglet Compare rempli) : « Simpler model » (« without » suivi des termes retirés), « Test », puis « F », « DFn » et « DFd » (moindres carrés) ou « Chi-square » et « df » (Poisson et binomiale négative), « P value », « Preferred model (alpha = 0.05) » (le modèle complet si P < 0,05, sinon le modèle simple), « R squared (simpler model) » et « R squared (full model) » (moindres carrés), « AICc (simpler model) », « AICc (full model) » et « Probability the full model is better (%) ».
 
-Le dernier onglet, « Narrative results », énonce en phrases le test global (le modèle fait-il mieux qu'une droite horizontale ?, avec R² et R² ajusté), puis, pour chaque variable, son coefficient (son rapport de taux avec la régression de Poisson) avec son intervalle de confiance et sa valeur P, les autres variables restant constantes, et enfin la comparaison avec le modèle emboîté, si elle est demandée.
+Le dernier onglet, « Résumé des résultats », énonce en phrases le test global (le modèle fait-il mieux qu'une droite horizontale ?, avec R² et R² ajusté ; pour des comptages, le modèle les prédit-il mieux que la constante seule ?, et, avec la régression binomiale négative, varient-ils plus que ne le permet une loi de Poisson ?), puis, pour chaque variable, son coefficient (son rapport de taux pour des comptages) avec son intervalle de confiance et sa valeur P, les autres variables restant constantes, et enfin la comparaison avec le modèle emboîté, si elle est demandée.
 
 ### Exemple travaillé
 
@@ -655,9 +757,37 @@ Les VIF de Height et de Sex (environ 3,2) traduisent la corrélation entre taill
 
 Avec « Include two-way interactions », le modèle compte 7 coefficients (dont « Age:Height », « Age:Sex[F] » et « Height:Sex[F] ») : R² = 0,794, R² ajusté = 0,7566, mais AICc = 98,03, plus élevé que 94,38 (le modèle avec interactions n'est pas meilleur), et des VIF allant jusqu'à 2 140, parce que les produits sont formés sur des variables non centrées.
 
+#### Comptages : Poisson ou binomiale négative ?
+
+Données d'exemple « Ticks counted on voles in two habitats (negative binomial regression) » : 40 campagnols, avec le nombre de tiques trouvées sur chacun. « Dependent variable (Y) » : Ticks ; « Independent variables » : Habitat et Weight. En forêt, la moyenne est de 3,55 tiques par campagnol mais la variance de 12,3 : bien plus que ne le permet une loi de Poisson. Les deux régressions donnent :
+
+```
+                                        Poisson                  Negative binomial
+Habitat[Forest]: rate ratio             2.577                    2.587
+                 95% CI                 1.642 to 4.043           1.437 to 4.660
+                 P value                <0.0001                  0.0015
+Weight: rate ratio                      1.016                    1.010
+Dispersion (θ)                                                   2.797
+Deviance                                76.04                    39.98
+Log likelihood                          -83.75                   -76.84
+AICc                                    174.2                    162.8
+Overdispersion test vs Poisson (LR χ²)                           13.81 (P = 0.0001)
+```
+
+Vérification à la main (n = 40, p = 3, K = 4) :
+
+```
+χ² de surdispersion = 2 × (−76,8433 + 83,7488) = 13,811    P = 0,000202 / 2 = 0,000101
+AICc = 2 × 76,8433 + 2 × 4 + 2 × 4 × 5 / 35 = 162,83
+```
+
+La déviance de Poisson (76,0) vaut deux fois ses degrés de liberté (37), le test de surdispersion rejette le modèle de Poisson et l'AICc est plus petit de 11 unités avec la binomiale négative : c'est ce modèle qu'il faut rapporter. L'estimation change à peine, mais son intervalle est plus large et plus honnête : à poids égal, un campagnol de forêt porte 2,6 fois plus de tiques qu'un campagnol de prairie (IC 95 % 1,4 à 4,7).
+
 ### Rédiger les résultats
 
 « Dans une régression linéaire multiple (moindres carrés ; n = 40), le poids était associé à la taille à âge et sexe égaux (+0,52 kg par cm ; IC 95 % 0,29 à 0,74 ; P < 0,0001), mais ni à l'âge (+0,04 kg par an ; IC 95 % −0,05 à 0,13 ; P = 0,36) ni significativement au sexe (femmes −3,0 kg ; IC 95 % −6,4 à 0,4 ; P = 0,08). Le modèle expliquait 77 % de la variance du poids (R² ajusté 0,75 ; F(3, 36) = 39,1 ; P < 0,0001). »
+
+« Les nombres de tiques ont été analysés par une régression binomiale négative (lien log ; n = 40 campagnols), car ils étaient surdispersés (test du rapport de vraisemblance contre Poisson : χ² = 13,8 ; P = 0,0001 ; θ = 2,8). À poids égal, les campagnols de forêt portaient 2,6 fois plus de tiques que ceux de prairie (rapport de taux 2,59 ; IC 95 % 1,44 à 4,66 ; P = 0,0015). »
 
 Donnez la liste complète des variables du modèle, le codage des variables catégorielles (niveau de référence) et le nombre d'observations utilisées.
 
@@ -673,7 +803,9 @@ Donnez la liste complète des variables du modèle, le codage des variables cat�
 - **R² augmente toujours** quand on ajoute une variable : comparez les modèles avec le R² ajusté ou l'AICc (le plus petit est préférable).
 - **Modèle sans constante** : R² et F sont alors calculés par rapport à Y = 0, pas à ȳ. Pour Weight en fonction de Height seule, R² vaut 0,9968 sans constante contre 0,739 avec : ces valeurs ne sont pas comparables. Les VIF, eux, sont toujours calculés avec une constante dans les régressions auxiliaires.
 - **Sélection pas à pas** des variables d'après leur P : Variance ne la propose pas, et les P obtenus après une sélection sont trop optimistes.
-- **Poisson et surdispersion** : si la déviance est nettement supérieure à ses degrés de liberté n − p, la variance dépasse la moyenne, les erreurs types sont sous-estimées et les P trop petits. Variance ne propose ni modèle quasi-Poisson, ni binomial négatif, ni terme d'exposition (offset) : les comptages doivent correspondre à des durées ou volumes d'observation égaux.
+- **Poisson et surdispersion** : si la déviance est nettement supérieure à ses degrés de liberté n − p, la variance dépasse la moyenne, les erreurs types sont sous-estimées et les P trop petits. Choisissez « Negative binomial (overdispersed count) » et lisez « Overdispersion test vs Poisson (LR χ²) ».
+- **Pas de terme d'exposition** : Variance ne propose pas d'offset pour les comptages ; ils doivent correspondre à des durées, des surfaces ou des volumes d'observation égaux.
+- **Un groupe qui ne contient que des zéros** n'a pas de rapport de taux fini, avec Poisson comme avec la binomiale négative : Variance affiche une ligne « Warning », et les estimations ne doivent pas être rapportées.
 
 ---
 
@@ -915,7 +1047,7 @@ P :  z = (A − 0,5) / SE0      P = 2·[1 − Φ(|z|)]
 
 - Onglet « Comparison of models » (onglet Compare rempli) : « Simpler model » (« without » suivi des termes retirés), « Test », puis « Chi-square » et « df », « P value », « Preferred model (alpha = 0.05) » (le modèle complet si P < 0,05, sinon le modèle simple), « AICc (simpler model) », « AICc (full model) » et « Probability the full model is better (%) ».
 
-Le dernier onglet, « Narrative results », énonce en phrases le test du rapport de vraisemblance du modèle (prédit-il mieux que la seule constante ?), l'aire sous la courbe ROC des probabilités prédites, puis le rapport de cotes de chaque variable avec son intervalle de confiance et sa valeur P, et la comparaison avec le modèle emboîté, si elle est demandée.
+Le dernier onglet, « Résumé des résultats », énonce en phrases le test du rapport de vraisemblance du modèle (prédit-il mieux que la seule constante ?), l'aire sous la courbe ROC des probabilités prédites, puis le rapport de cotes de chaque variable avec son intervalle de confiance et sa valeur P, et la comparaison avec le modèle emboîté, si elle est demandée.
 
 ### Exemple travaillé
 
@@ -998,6 +1130,7 @@ Ouvrages :
 - Draper NR, Smith H. *Applied Regression Analysis*, 3e éd. Wiley, 1998.
 - Deming WE. *Statistical Adjustment of Data*. Wiley, 1943.
 - McCullagh P, Nelder JA. *Generalized Linear Models*, 2e éd. Chapman & Hall, 1989.
+- Venables WN, Ripley BD. *Modern Applied Statistics with S*, 4e éd. Springer, 2002.
 - Cox DR, Snell EJ. *Analysis of Binary Data*, 2e éd. Chapman & Hall, 1989.
 - Agresti A. *Categorical Data Analysis*, 3e éd. Wiley, 2013.
 - Hosmer DW, Lemeshow S, Sturdivant RX. *Applied Logistic Regression*, 3e éd. Wiley, 2013.
@@ -1011,6 +1144,8 @@ Articles :
 - Linnet K. Evaluation of regression procedures for methods comparison studies. *Clinical Chemistry* 1993;39:424-432.
 - Bland JM, Altman DG. Statistical methods for assessing agreement between two methods of clinical measurement. *Lancet* 1986;1:307-310.
 - Nelder JA, Wedderburn RWM. Generalized linear models. *Journal of the Royal Statistical Society A* 1972;135:370-384.
+- Lawless JF. Negative binomial and mixed Poisson regression. *Canadian Journal of Statistics* 1987;15:209-225.
+- Self SG, Liang KY. Asymptotic properties of maximum likelihood estimators and likelihood ratio tests under nonstandard conditions. *Journal of the American Statistical Association* 1987;82:605-610.
 - Hurvich CM, Tsai CL. Regression and time series model selection in small samples. *Biometrika* 1989;76:297-307.
 - Hauck WW, Donner A. Wald's test as applied to hypotheses in logit analysis. *Journal of the American Statistical Association* 1977;72:851-853.
 - Hosmer DW, Lemeshow S. Goodness of fit tests for the multiple logistic regression model. *Communications in Statistics – Theory and Methods* 1980;9:1043-1069.

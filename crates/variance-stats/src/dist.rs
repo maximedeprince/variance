@@ -6,7 +6,7 @@
 
 use crate::roots::bisect;
 use crate::special::{
-    inv_reg_inc_beta, ln_choose, ln_gamma, norm_cdf, norm_pdf, norm_quantile, norm_sf,
+    inv_reg_inc_beta_xy, ln_choose, ln_gamma, norm_cdf, norm_pdf, norm_quantile, norm_sf,
     reg_inc_beta, reg_inc_gamma_p, reg_inc_gamma_q,
 };
 
@@ -127,8 +127,8 @@ impl Continuous for StudentT {
         }
         // sf(t) = 0.5·I_x(v/2, 1/2) with x = v/(v+t²)
         let q = 1.0 - p;
-        let x = inv_reg_inc_beta(v / 2.0, 0.5, 2.0 * q);
-        (v * (1.0 - x) / x).sqrt()
+        let (x, one_minus_x) = inv_reg_inc_beta_xy(v / 2.0, 0.5, 2.0 * q);
+        (v * one_minus_x / x).sqrt()
     }
 }
 
@@ -229,6 +229,9 @@ impl Continuous for FisherF {
     }
     fn quantile(&self, p: f64) -> f64 {
         let (a, b) = (self.d1, self.d2);
+        if p.is_nan() || a.is_nan() || b.is_nan() || a <= 0.0 || b <= 0.0 {
+            return f64::NAN;
+        }
         if p <= 0.0 {
             return 0.0;
         }
@@ -238,8 +241,8 @@ impl Continuous for FisherF {
         if b.is_infinite() {
             return ChiSquared::new(a).quantile(p) / a;
         }
-        let v = inv_reg_inc_beta(b / 2.0, a / 2.0, 1.0 - p);
-        b * (1.0 - v) / (a * v)
+        let (v, one_minus_v) = inv_reg_inc_beta_xy(b / 2.0, a / 2.0, 1.0 - p);
+        (one_minus_v / v) * (b / a)
     }
 }
 
@@ -380,6 +383,10 @@ mod tests {
         assert!(close(chi2_sf(3.841_458_820_694_124, 1.0), 0.05, 1e-9));
         assert!(close(FisherF::new(2.0, 10.0).quantile(0.95), 4.102_821_015_130_4, 1e-8));
         assert!(close(f_sf(4.102_821_015_130_4, 2.0, 10.0), 0.05, 1e-8));
+        // Very small denominator df: accurate in the far upper tail and overflows cleanly to Inf.
+        assert!(close(FisherF::new(1.0, 0.02).quantile(0.95), 6.441_850_443_845_666_5e127, 1e-11));
+        assert!(close(FisherF::new(1.0, 0.01).quantile(0.95), 4.050_281_161_777_117_4e257, 1e-10));
+        assert!(FisherF::new(1.0, 0.007_271_270_402_089_709).quantile(0.95).is_infinite());
     }
 
     #[test]

@@ -7,7 +7,7 @@
 use crate::Interval;
 use crate::dist::{Continuous, FisherF, StudentT, f_sf};
 use crate::error::{StatsError, StatsResult, not_enough};
-use crate::linalg::Matrix;
+use crate::linalg::{Matrix, qr_solve};
 use serde::{Deserialize, Serialize};
 
 /// A model `y = f(x; θ)`.
@@ -307,6 +307,31 @@ fn jacobian<R: Fn(&[f64], &mut Vec<f64>) -> bool>(
     jac
 }
 
+/// The step −J⁺·r of Gauss and Newton, by a QR decomposition of J with its columns brought to
+/// length 1. `None` when a parameter has no effect or the columns are dependent.
+fn gauss_newton_step(jac: &Matrix, r: &[f64]) -> Option<Vec<f64>> {
+    let (n, p) = (jac.rows(), jac.cols());
+    if p == 0 || n < p {
+        return None;
+    }
+    let mut scaled = jac.clone();
+    let mut lengths = Vec::with_capacity(p);
+    for j in 0..p {
+        let length = jac.col(j).iter().map(|v| v * v).sum::<f64>().sqrt();
+        if !(length.is_finite() && length > 0.0) {
+            return None;
+        }
+        for i in 0..n {
+            scaled[(i, j)] /= length;
+        }
+        lengths.push(length);
+    }
+    let minus_r: Vec<f64> = r.iter().map(|v| -v).collect();
+    let (coef, _) = qr_solve(&scaled, &minus_r).ok()?;
+    let step: Vec<f64> = coef.iter().zip(&lengths).map(|(c, l)| c / l).collect();
+    step.iter().all(|s| s.is_finite()).then_some(step)
+}
+
 /// Core Levenberg-Marquardt loop on an arbitrary residual function.
 fn lm<R: Fn(&[f64], &mut Vec<f64>) -> bool>(
     res: &R,
@@ -381,13 +406,35 @@ fn lm<R: Fn(&[f64], &mut Vec<f64>) -> bool>(
             }
             lambda *= 10.0;
         }
-        if !improved || small_steps >= 2 {
-            converged = true;
-        } else {
-            jac = jacobian(res, &theta, n, bounds);
+        jac = jacobian(res, &theta, n, bounds);
+        if improved && small_steps < 2 {
+            continue;
+        }
+        // The steps above solve the normal equations, which square the condition of J: when the
+        // effects of two parameters nearly cancel (Y0 and the plateau of an exponential that
+        // multiplies their difference by 1e10), the direction they leave free is lost and the
+        // run stops short of the minimum. A last step solved on J itself tells; the run goes
+        // on from there only if it really lowers the sum of squares. It refines the point
+        // reached: a step that would multiply a parameter (a plateau sent to 1e10 while the
+        // rate goes to 0) leads to another valley, where the curve is lost to rounding.
+        converged = true;
+        let refines =
+            |step: &Vec<f64>| step.iter().zip(&theta).all(|(s, t)| s.abs() <= 10.0 * t.abs());
+        if let Some(step) = gauss_newton_step(&jac, &r).filter(refines) {
+            let mut cand: Vec<f64> = theta.iter().zip(&step).map(|(t, s)| t + s).collect();
+            clamp_bounds(&mut cand, bounds);
+            if res(&cand, &mut trial) {
+                let ss_new: f64 = trial.iter().map(|v| v * v).sum();
+                if ss_new < ss * (1.0 - opts.tolerance.max(1e-10)) {
+                    theta = cand;
+                    std::mem::swap(&mut r, &mut trial);
+                    ss = ss_new;
+                    jac = jacobian(res, &theta, n, bounds);
+                    (converged, small_steps, lambda) = (false, 0, 1e-3);
+                }
+            }
         }
     }
-    let jac = jacobian(res, &theta, n, bounds);
     Ok(LmOutput { theta, ss, jac, iterations, converged })
 }
 
@@ -923,6 +970,35 @@ mod tests {
         assert_eq!(r.status, FitStatus::Converged);
         assert!((r.params[0] / 3e15 - 1.0).abs() < 1e-3, "A = {}", r.params[0]);
         assert!(r.iterations < 20, "{} iterations", r.iterations);
+    }
+
+    #[test]
+    fn profile_reaches_the_bound_when_two_parameters_nearly_cancel() {
+        // Case nonlin-1009-1230 of the weekly campaign: Y = (Y0 − P)·exp(−K·X) + P, 99%
+        // profile interval of K. At its lower bound (K = −2.6997) the curve is flat but for
+        // the last point, Y0 − P is about 1e-11 and the columns of Y0 and P in J are opposite
+        // to 11 digits. At a given K the model is linear, which gives the bound exactly.
+        let model = |x: f64, p: &[f64]| (p[0] - p[2]) * (-p[1] * x).exp() + p[2];
+        let problem = Problem {
+            model: &model,
+            sets: vec![FitSet {
+                x: vec![
+                    0.0, 1.4285714, 2.8571429, 4.2857143, 5.7142857, 7.1428571, 8.5714286, 10.0,
+                ],
+                y: vec![
+                    105.79589, 50.558535, 28.922675, 64.473235, 7.2697291, 11.577942, 10.320524,
+                    13.448282,
+                ],
+                sd: None,
+            }],
+            mapping: vec![vec![ParamRef::Free(0), ParamRef::Free(1), ParamRef::Free(2)]],
+            initial: vec![112.4, 0.5872, 9.1],
+            bounds: vec![(f64::NEG_INFINITY, f64::INFINITY); 3],
+        };
+        let r = fit(&problem, &FitOptions::default()).unwrap();
+        let (lo, hi) = profile_ci(&problem, &FitOptions::default(), &r, 1, 0.99);
+        assert!((lo.unwrap() + 2.699_664_9).abs() < 1e-5, "{lo:?}");
+        assert_eq!(hi, None);
     }
 
     #[test]

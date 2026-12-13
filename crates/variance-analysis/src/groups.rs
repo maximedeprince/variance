@@ -1,5 +1,7 @@
-//! Group comparisons: t tests, one-sample tests, one-, two- and three-way ANOVA,
-//! multiple t tests, nested designs, contingency tables, Bland-Altman and ROC curves.
+//! Group comparisons: t tests, one-sample tests, equivalence tests, one-, two- and three-way ANOVA, analysis of
+//! covariance, multiple t tests, nested designs, contingency tables, agreement between raters and between
+//! methods (Cohen's and Fleiss' kappas, intraclass correlation, Lin's concordance,
+//! Bland-Altman) and ROC curves.
 
 use crate::build::{int, num, p, stars, txt, xy_table};
 use crate::input::Group;
@@ -10,28 +12,48 @@ use variance_core::results::{OutputTable, ResultBook, ResultTab, ResultValue};
 use variance_core::table::TableKind;
 use variance_stats::descriptive::{mean, median, sd};
 
+mod ancova;
 mod anova1;
 mod anova2;
 mod anova3;
 mod bland_altman;
+mod ccc;
+mod cmh;
+mod cochran_q;
 mod comparisons;
 mod contingency;
+mod cronbach;
+mod equivalence;
+mod fleiss;
+mod icc;
+mod kappa;
 mod multiple_t;
 mod nested;
 mod one_sample;
 mod roc;
+mod roc_compare;
 mod two_groups;
 
+use ancova::{ancova_params, run_ancova};
 use anova1::{anova1_params, run_anova1};
 use anova2::{anova2_params, run_anova2};
 use anova3::{anova3_params, run_anova3};
 use bland_altman::{bland_params, run_bland_altman};
+use ccc::{ccc_params, run_ccc};
+use cmh::{cmh_params, run_cmh};
+use cochran_q::{cochran_q_params, run_cochran_q};
 use comparisons::{mc_params, mc_tab, mc_test, padjust_of};
 use contingency::{contingency_params, mcnemar_params, run_contingency, run_mcnemar};
+use cronbach::{cronbach_params, run_cronbach};
+use equivalence::{equivalence_params, run_equivalence};
+use fleiss::{fleiss_params, run_fleiss};
+use icc::{icc_params, run_icc};
+use kappa::{kappa_params, run_kappa};
 use multiple_t::{multiple_t_params, run_multiple_t};
 use nested::{nested_params, run_nested};
 use one_sample::{one_sample_params, run_one_sample};
 use roc::{roc_params, run_roc};
+use roc_compare::{roc_compare_params, run_roc_compare};
 use two_groups::{run_ttest, ttest_params};
 
 /// The definitions of the analyses of this module, for the [`registry`](crate::registry).
@@ -56,6 +78,16 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
             description: "Compare each column with a hypothetical value.",
             params: one_sample_params,
             run: run_one_sample,
+            graph: GraphHint::None,
+        },
+        AnalysisDef {
+            id: "equivalence",
+            name: "Equivalence and Non-Inferiority Tests",
+            family: Family::GroupComparison,
+            tables: &[TableKind::Column],
+            description: "Show that a group is equivalent or not inferior to a reference, within a margin: independent, paired or crossover data, difference or ratio (TOST).",
+            params: equivalence_params,
+            run: run_equivalence,
             graph: GraphHint::None,
         },
         AnalysisDef {
@@ -87,6 +119,16 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
             params: anova3_params,
             run: run_anova3,
             graph: GraphHint::None,
+        },
+        AnalysisDef {
+            id: "ancova",
+            name: "Analysis of Covariance (ANCOVA)",
+            family: Family::GroupComparison,
+            tables: &[TableKind::XY],
+            description: "Compare groups after adjusting for a covariate: X = covariate, one data set per group; adjusted means, multiple comparisons, test of parallel lines.",
+            params: ancova_params,
+            run: run_ancova,
+            graph: GraphHint::CurvesOnInput,
         },
         AnalysisDef {
             id: "multiple_t",
@@ -139,9 +181,79 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
             graph: GraphHint::None,
         },
         AnalysisDef {
+            id: "cochran_q",
+            name: "Cochran's Q Test (Repeated Proportions)",
+            family: Family::GroupComparison,
+            tables: &[TableKind::MultipleVariables, TableKind::Column],
+            description: "Compare binary (0/1) responses across three or more matched conditions on the same subjects: Cochran's Q test with pairwise McNemar comparisons.",
+            params: cochran_q_params,
+            run: run_cochran_q,
+            graph: GraphHint::Output(0, GraphKind::GroupedInterleaved),
+        },
+        AnalysisDef {
+            id: "cmh",
+            name: "Stratified 2×2 Tables (Cochran-Mantel-Haenszel)",
+            family: Family::GroupComparison,
+            tables: &[TableKind::MultipleVariables],
+            description: "Association across stratified 2×2 tables (center, sex, age group): Cochran-Mantel-Haenszel test, common odds ratio (Robins-Breslow-Greenland CI), and Breslow-Day test of homogeneity.",
+            params: cmh_params,
+            run: run_cmh,
+            graph: GraphHint::Output(0, GraphKind::Forest),
+        },
+        AnalysisDef {
+            id: "kappa",
+            name: "Cohen's Kappa (Two Raters)",
+            family: Family::AgreementDiagnostics,
+            tables: &[TableKind::Contingency],
+            description: "Agreement between two raters beyond chance: square table, rows = first rater, columns = second rater; weighted kappa for ordered categories.",
+            params: kappa_params,
+            run: run_kappa,
+            graph: GraphHint::None,
+        },
+        AnalysisDef {
+            id: "fleiss_kappa",
+            name: "Fleiss' Kappa (Several Raters)",
+            family: Family::AgreementDiagnostics,
+            tables: &[TableKind::MultipleVariables],
+            description: "Agreement between several raters beyond chance: one variable per rater, one row per subject, categories as text or numbers; kappa of each category.",
+            params: fleiss_params,
+            run: run_fleiss,
+            graph: GraphHint::None,
+        },
+        AnalysisDef {
+            id: "icc",
+            name: "Intraclass Correlation (ICC)",
+            family: Family::AgreementDiagnostics,
+            tables: &[TableKind::Column],
+            description: "Reliability of quantitative ratings: one data set per rater, one row per subject; the ICC chosen by its model, type and unit, and the six forms of Shrout and Fleiss.",
+            params: icc_params,
+            run: run_icc,
+            graph: GraphHint::None,
+        },
+        AnalysisDef {
+            id: "ccc",
+            name: "Lin's Concordance Correlation",
+            family: Family::AgreementDiagnostics,
+            tables: &[TableKind::Column],
+            description: "Agreement between two measurement methods around the line of identity: Lin's concordance correlation ρc, precision (Pearson r), accuracy (Cb), scale and location shifts.",
+            params: ccc_params,
+            run: run_ccc,
+            graph: GraphHint::Output(0, GraphKind::XyPoints),
+        },
+        AnalysisDef {
+            id: "cronbach",
+            name: "Cronbach's Alpha and McDonald's Omega",
+            family: Family::AgreementDiagnostics,
+            tables: &[TableKind::MultipleVariables, TableKind::Column],
+            description: "Internal consistency of a questionnaire or scale: raw and standardized Cronbach's alpha with exact Feldt CI, McDonald's omega total, item-rest correlations and reverse-item detection.",
+            params: cronbach_params,
+            run: run_cronbach,
+            graph: GraphHint::Output(0, GraphKind::GroupedInterleaved),
+        },
+        AnalysisDef {
             id: "bland_altman",
             name: "Bland-Altman Agreement",
-            family: Family::GroupComparison,
+            family: Family::AgreementDiagnostics,
             tables: &[TableKind::Column],
             description: "Agreement between two measurement methods.",
             params: bland_params,
@@ -151,11 +263,21 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
         AnalysisDef {
             id: "roc",
             name: "ROC Curve",
-            family: Family::GroupComparison,
+            family: Family::AgreementDiagnostics,
             tables: &[TableKind::Column],
             description: "Receiver operating characteristic curve of a diagnostic test.",
             params: roc_params,
             run: run_roc,
+            graph: GraphHint::Output(0, GraphKind::XyLines),
+        },
+        AnalysisDef {
+            id: "roc_compare",
+            name: "Compare ROC Curves (DeLong)",
+            family: Family::AgreementDiagnostics,
+            tables: &[TableKind::MultipleVariables],
+            description: "Compare the areas under two or more ROC curves with DeLong's test: several markers on the same subjects, or one marker in independent groups.",
+            params: roc_compare_params,
+            run: run_roc_compare,
             graph: GraphHint::Output(0, GraphKind::XyLines),
         },
     ]

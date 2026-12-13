@@ -1,17 +1,23 @@
 //! One module per analysis: the data file, the R code and the quantities compared.
 
+mod agreement;
+mod ancova;
 mod anova1;
 mod anova2;
 mod anova2_rm;
 mod anova3;
 mod cluster;
+mod cmh;
+mod cochran_q;
 mod contingency;
 mod correlation;
 mod cox;
+mod cronbach;
 mod curves;
 mod deming;
 mod descriptive;
 mod diagnostic;
+mod equivalence;
 mod explore_more;
 mod linear;
 mod logistic;
@@ -22,9 +28,11 @@ mod nested;
 mod nonlin;
 mod normality;
 mod one_sample;
+mod partial_corr;
 mod pca;
 mod processing;
 mod processing_reshape;
+mod roc_compare;
 mod simulate;
 mod survival;
 mod ttest;
@@ -141,6 +149,9 @@ pub const CH_MULTIVARIATE: (u32, &str, &str) =
     (20, "Analyses multivariées", "Multivariate analyses");
 /// Guide chapter for simulation.
 pub const CH_SIMULATE: (u32, &str, &str) = (21, "Simulation", "Simulation");
+/// Guide chapter for agreement between raters and reliability.
+pub const CH_AGREEMENT: (u32, &str, &str) =
+    (22, "Accord entre évaluateurs et fiabilité", "Agreement between raters and reliability");
 
 /// Builds the export of an analysis.
 pub fn export(analysis: &str, ctx: &Ctx<'_>) -> Result<Export, RExportError> {
@@ -166,15 +177,19 @@ pub fn export(analysis: &str, ctx: &Ctx<'_>) -> Result<Export, RExportError> {
         "pstack" => explore_more::export_pstack(ctx),
         "ttest" => ttest::export(ctx),
         "one_sample" => one_sample::export(ctx),
+        "equivalence" => equivalence::export(ctx),
         "anova1" => anova1::export(ctx),
         "anova2" => anova2::export(ctx),
         "anova3" => anova3::export(ctx),
+        "ancova" => Ok(ancova::export(ctx)),
         "nested_t" => nested::export(ctx, false),
         "nested_anova" => nested::export(ctx, true),
         "multiple_t" => multiple_t::export(ctx),
         "correlation" => correlation::export(ctx),
+        "partial_corr" => partial_corr::export(ctx),
         "linear" => linear::export(ctx),
         "deming" => deming::export(ctx),
+        "passing_bablok" => agreement::export_passing_bablok(ctx),
         "multiple_linear" => multireg::export(ctx),
         "logistic_simple" => logistic::export_simple(ctx),
         "multiple_logistic" => Ok(logistic::export_multiple(ctx)),
@@ -185,8 +200,16 @@ pub fn export(analysis: &str, ctx: &Ctx<'_>) -> Result<Export, RExportError> {
         "plot_function" => curves::export_plot_function(ctx),
         "contingency" => contingency::export(ctx),
         "mcnemar" => diagnostic::export_mcnemar(ctx),
+        "cochran_q" => cochran_q::export(ctx),
+        "cmh" => cmh::export(ctx),
+        "kappa" => agreement::export_kappa(ctx),
+        "fleiss_kappa" => agreement::export_fleiss_kappa(ctx),
+        "icc" => agreement::export_icc(ctx),
+        "ccc" => agreement::export_ccc(ctx),
+        "cronbach" => cronbach::export(ctx),
         "bland_altman" => diagnostic::export_bland_altman(ctx),
         "roc" => diagnostic::export_roc(ctx),
+        "roc_compare" => roc_compare::export(ctx),
         "survival" => survival::export(ctx),
         "hclust" => cluster::export_hclust(ctx),
         "kmeans" => cluster::export_kmeans(ctx),

@@ -361,6 +361,22 @@ fn compare_method_body(s: &mut Script, test: &str) -> &'static str {
     }
 }
 
+/// The R lines of [`compare_method_body`], the studentized range being integrated
+/// numerically when some degrees of freedom are below 2 (`small_df`).
+fn method_lines(s: &mut Script, test: &str, small_df: bool) -> String {
+    let lines = compare_method_body(s, test);
+    if !small_df {
+        return lines.to_string();
+    }
+    lines
+        .replace("ptukey(stat, k, df, lower.tail = FALSE)", "mapply(tukey_upper, stat, k, df)")
+        .replace("qtukey(conf, k, df) / sqrt(2)", "mapply(tukey_quantile, conf, k, df) / sqrt(2)")
+        .replace(
+            "ptukey(stat, pmax(steps, 2), df, lower.tail = FALSE)",
+            "mapply(tukey_upper, stat, pmax(steps, 2), df)",
+        )
+}
+
 /// Defines `compare_pairs(groups, pairs, mse, df_err, conf)`, specialized for `test`: one
 /// line per pair (i, j) of groups with the difference of the means i − j, its interval, the
 /// adjusted P value, the standard error, the statistic, the degrees of freedom and the
@@ -397,21 +413,7 @@ pub fn compare_pairs_function(s: &mut Script, test: &str, small_df: bool) {
              mean square of the ANOVA, with its degrees of freedom.",
         );
     }
-    let specific = compare_method_body(s, test);
-    let specific = if small_df {
-        specific
-            .replace("ptukey(stat, k, df, lower.tail = FALSE)", "mapply(tukey_upper, stat, k, df)")
-            .replace(
-                "qtukey(conf, k, df) / sqrt(2)",
-                "mapply(tukey_quantile, conf, k, df) / sqrt(2)",
-            )
-            .replace(
-                "ptukey(stat, pmax(steps, 2), df, lower.tail = FALSE)",
-                "mapply(tukey_upper, stat, pmax(steps, 2), df)",
-            )
-    } else {
-        specific.to_string()
-    };
+    let specific = method_lines(s, test, small_df);
     let se_df = if welch {
         r"  vars <- sapply(groups, var)
   qa <- vars[i] / ns[i]; qb <- vars[j] / ns[j]
@@ -434,6 +436,40 @@ pub fn compare_pairs_function(s: &mut Script, test: &str, small_df: bool) {
   out <- data.frame(diff = diff, lo = lo, hi = hi, p_adj = unname(p_adj), se = se,
                     stat = unname(stat), df = df, p_raw = p_raw)
   rownames(out) <- paste(names(groups)[i], "vs.", names(groups)[j])
+  out
+}}"#
+    ));
+}
+
+/// Defines `compare_contrasts(groups, pairs, diff, se, df_err, conf)` for `test`: the same
+/// table as [`compare_pairs_function`], for differences between estimates of a model (adjusted
+/// means) given with their standard errors. `groups` are the names of the groups.
+pub fn compare_contrasts_function(s: &mut Script, test: &str, small_df: bool) {
+    let name = test_name(test);
+    let small_df = small_df && uses_range(test);
+    if small_df {
+        small_df_range_functions(s);
+    }
+    s.note(
+        &format!(
+            "compare_contrasts() compare les paires de groupes (i, j) à partir des différences \
+             estimées et de leurs erreurs standard, avec la méthode {name}."
+        ),
+        &format!(
+            "compare_contrasts() compares the pairs of groups (i, j) from the estimated \
+             differences and their standard errors, with the {name} method."
+        ),
+    );
+    let specific = method_lines(s, test, small_df);
+    s.code(&format!(
+        r#"compare_contrasts <- function(groups, pairs, diff, se, df_err, conf) {{
+  df <- rep(df_err, length(diff))
+  t <- diff / se
+  p_raw <- 2 * pt(-abs(t), df)
+{specific}
+  out <- data.frame(diff = diff, lo = lo, hi = hi, p_adj = p_adj, se = se, stat = stat,
+                    df = df, p_raw = p_raw)
+  rownames(out) <- paste(groups[pairs[, 1]], "vs.", groups[pairs[, 2]])
   out
 }}"#
     ));

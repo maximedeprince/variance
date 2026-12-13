@@ -8,6 +8,7 @@
 //! the number of significant digits shown ([`Ex::put_shown`]), so that the comparator allows
 //! for that rounding and nothing more.
 
+mod agreement;
 mod cluster;
 mod explore;
 mod groups;
@@ -261,20 +262,32 @@ pub fn extract(case: &Case, book: &ResultBook) -> ExResult<Outcome> {
     match case.analysis.as_str() {
         "descriptive" => explore::descriptive(&mut ex)?,
         "correlation" => explore::correlation(&mut ex)?,
+        "partial_corr" => explore::partial_corr(&mut ex)?,
         "normality" => explore::normality(&mut ex)?,
         "pca" => explore::pca(&mut ex)?,
         "ttest" => groups::ttest(&mut ex)?,
         "one_sample" => groups::one_sample(&mut ex)?,
+        "equivalence" => groups::equivalence(&mut ex)?,
         "anova1" => groups::anova1(&mut ex)?,
         "anova2" => groups::anova2(&mut ex)?,
         "anova3" => groups::anova3(&mut ex)?,
         "multiple_t" => groups::multiple_t(&mut ex)?,
         "contingency" => groups::contingency(&mut ex)?,
         "mcnemar" => groups::mcnemar(&mut ex)?,
+        "cochran_q" => groups::cochran_q(&mut ex)?,
+        "cmh" => groups::cmh(&mut ex)?,
+        "kappa" => agreement::kappa(&mut ex)?,
+        "fleiss_kappa" => agreement::fleiss_kappa(&mut ex)?,
+        "icc" => agreement::icc(&mut ex)?,
+        "ccc" => agreement::ccc(&mut ex)?,
+        "cronbach" => agreement::cronbach(&mut ex)?,
         "bland_altman" => groups::bland_altman(&mut ex)?,
         "roc" => groups::roc(&mut ex)?,
+        "roc_compare" => groups::roc_compare(&mut ex)?,
         "linear" => regression::linear(&mut ex)?,
+        "ancova" => groups::ancova(&mut ex)?,
         "deming" => regression::deming(&mut ex)?,
+        "passing_bablok" => agreement::passing_bablok(&mut ex)?,
         "nested_t" | "nested_anova" => groups::nested(&mut ex)?,
         "fraction_total" => processing::fraction_total(&mut ex)?,
         "row_stats" => processing::row_stats(&mut ex)?,

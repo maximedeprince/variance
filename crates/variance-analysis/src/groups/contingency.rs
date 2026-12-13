@@ -10,7 +10,10 @@ use crate::{AnalysisInput, AnalysisResult, input_err};
 use variance_core::params::ParamSet;
 use variance_core::results::{OutputTable, ResultBook, ResultTab, ResultValue};
 use variance_core::table::TableKind;
-use variance_stats::contingency::{chi_square, chi_square_trend, fisher_exact, two_by_two};
+use variance_stats::contingency::{
+    FISHER_RC_MC_REPLICATES, FISHER_RC_MC_SEED, FISHER_RC_WORK_LIMIT, chi_square, chi_square_trend,
+    fisher_exact, fisher_exact_rc, two_by_two,
+};
 use variance_stats::proportion::ProportionCi;
 use variance_stats::{Interval, Tail};
 
@@ -26,7 +29,7 @@ pub(super) fn contingency_params() -> Vec<ParamSpec> {
                 default: "auto",
                 options: &[
                     ("auto", "Fisher's exact test for 2×2, chi-square otherwise"),
-                    ("fisher", "Fisher's exact test (2×2)"),
+                    ("fisher", "Fisher's exact test"),
                     ("chi_yates", "Chi-square with Yates' continuity correction"),
                     ("chi", "Chi-square"),
                     ("trend", "Chi-square test for trend"),
@@ -197,25 +200,57 @@ pub(super) fn run_contingency(input: &AnalysisInput<'_>) -> AnalysisResult<Resul
     if test == "auto" {
         test = if is_2x2 { "fisher".into() } else { "chi".into() };
     }
-    if test == "fisher" && !is_2x2 {
-        test = "chi".into();
-    }
     let mut tab = ResultTab::new("Contingency results", vec!["Value".into()]);
     tab.row("Input table", vec![txt(input.input_name)]);
     let mut book = ResultBook::default();
     match test.as_str() {
         "fisher" => {
             let tail = read_tail(input.params);
-            let (a, b, c, d) =
-                (table[0][0] as u64, table[0][1] as u64, table[1][0] as u64, table[1][1] as u64);
-            let pv = fisher_exact(a, b, c, d, tail);
             tab.header("Fisher's exact test");
-            tab.row("P value", vec![p(pv)]);
-            tab.row("Significance code", vec![stars(pv)]);
-            tab.row(
-                "Sides of the test",
-                vec![txt(if tail == Tail::Two { "Two-sided" } else { "One-sided" })],
-            );
+            let pv = if is_2x2 {
+                let (a, b, c, d) = (
+                    table[0][0] as u64,
+                    table[0][1] as u64,
+                    table[1][0] as u64,
+                    table[1][1] as u64,
+                );
+                let pv = fisher_exact(a, b, c, d, tail);
+                tab.row("P value", vec![p(pv)]);
+                tab.row("Significance code", vec![stars(pv)]);
+                tab.row(
+                    "Sides of the test",
+                    vec![txt(if tail == Tail::Two { "Two-sided" } else { "One-sided" })],
+                );
+                pv
+            } else {
+                let u64_table: Vec<Vec<u64>> =
+                    table.iter().map(|row| row.iter().map(|&v| v as u64).collect()).collect();
+                let res = fisher_exact_rc(
+                    &u64_table,
+                    FISHER_RC_WORK_LIMIT,
+                    FISHER_RC_MC_REPLICATES,
+                    FISHER_RC_MC_SEED,
+                )?;
+                tab.row("P value", vec![p(res.p)]);
+                tab.row("Significance code", vec![stars(res.p)]);
+                tab.row("Sides of the test", vec![txt("Two-sided")]);
+                tab.row("Calculation", vec![txt(if res.exact { "Exact" } else { "Monte Carlo" })]);
+                if !res.exact {
+                    tab.row("Simulated tables", vec![int(res.simulations)]);
+                    tab.row("Random seed", vec![int(res.seed as usize)]);
+                    book.warnings.push(
+                        "Exact R×C enumeration exceeded the work limit: the P value was estimated \
+                         by fixed-seed Monte Carlo simulation (Patefield's algorithm)."
+                            .into(),
+                    );
+                }
+                if tail != Tail::Two {
+                    book.warnings.push(
+                        "Fisher's exact test on tables larger than 2×2 is always two-sided.".into(),
+                    );
+                }
+                res.p
+            };
             tab.row(format!("Significant at α = {alpha}"), vec![significant(pv, alpha)]);
         }
         "trend" => {
@@ -243,7 +278,7 @@ pub(super) fn run_contingency(input: &AnalysisInput<'_>) -> AnalysisResult<Resul
 
 /// The counts of the data sets selected, row by row, with the labels of the rows; rows with
 /// a missing count are left out.
-fn counts(input: &AnalysisInput<'_>) -> AnalysisResult<(Vec<Vec<f64>>, Vec<String>)> {
+pub(super) fn counts(input: &AnalysisInput<'_>) -> AnalysisResult<(Vec<Vec<f64>>, Vec<String>)> {
     let t = input.table;
     let mut table: Vec<Vec<f64>> = Vec::new();
     let mut row_names = Vec::new();
@@ -392,6 +427,13 @@ fn contingency_story(book: &ResultBook, params: &ParamSet, conf: f64) -> Option<
                     "an association at least this strong",
                     "The association is",
                 );
+                if main.rows.iter().any(|r| r.label == "Simulated tables") {
+                    n.say(
+                        "Because exact enumeration of the R×C table exceeded the work limit, \
+                         this P value was estimated by fixed-seed Monte Carlo simulation \
+                         (Patefield's algorithm, 20,000 simulated tables).",
+                    );
+                }
             }
         }
     }

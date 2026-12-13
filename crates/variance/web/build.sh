@@ -10,12 +10,15 @@ set -eu
 
 root=$(cd "$(dirname "$0")/../../.." && pwd)
 out="$root/target/web"
+# Cargo stores host build scripts under <target-dir>/web for this profile. Keep those
+# incremental build inputs outside the static directory that is refreshed below.
+build_dir="$root/target/browser-build"
 
 cargo build --manifest-path "$root/Cargo.toml" --locked --profile web \
-  --target wasm32-unknown-unknown -p variance
+  --target-dir "$build_dir" --target wasm32-unknown-unknown -p variance
 rm -rf "$out"
-wasm-bindgen --target web --no-typescript --out-dir "$out" \
-  "$root/target/wasm32-unknown-unknown/web/variance.wasm"
+wasm-bindgen --target web --no-typescript --remove-name-section --out-dir "$out" \
+  "$build_dir/wasm32-unknown-unknown/web/variance.wasm"
 cp "$root/crates/variance/assets/variance.png" "$out/"
 
 # The page needs the size of the code (progress of the download) and a number that changes with

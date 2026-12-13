@@ -119,6 +119,17 @@ struct Pl {
     info: Matrix,
 }
 
+impl Pl {
+    /// False when a coefficient is too large for the sums of `exp(β·x)`: the likelihood can
+    /// still be finite while the information has overflowed, and says nothing any more.
+    fn is_finite(&self) -> bool {
+        let p = self.grad.len();
+        self.ll.is_finite()
+            && self.grad.iter().all(|g| g.is_finite())
+            && (0..p).all(|a| (0..p).all(|b| self.info[(a, b)].is_finite()))
+    }
+}
+
 /// Partial likelihood, gradient and information at `beta`. Data sorted by time ascending.
 fn partial_likelihood(time: &[f64], event: &[bool], x: &Matrix, beta: &[f64], ties: Ties) -> Pl {
     let n = time.len();
@@ -370,7 +381,7 @@ fn maximize_partial_likelihood(
         for _ in 0..20 {
             let cand: Vec<f64> = beta.iter().zip(&step).map(|(b, s)| b + factor * s).collect();
             let next = partial_likelihood(time, event, x, &cand, ties);
-            if next.ll.is_finite() && next.ll >= cur.ll - 1e-12 {
+            if next.is_finite() && next.ll >= cur.ll - 1e-12 {
                 let gain = next.ll - cur.ll;
                 // Converged when the gain is below 1e-10 and the coefficients (scaled
                 // covariates) move by less than 1e-8: with a monotone likelihood the gain
@@ -524,6 +535,25 @@ mod tests {
         assert!(cox(&times, &events, &constant, Ties::Efron, 0.95).is_err());
         let collinear = rows(&|i| vec![age[i], dose[i], 2.0 * age[i] - dose[i]]);
         assert!(cox(&times, &events, &collinear, Ties::Efron, 0.95).is_err());
+    }
+
+    #[test]
+    fn overflowing_information_is_never_a_standard_error_of_zero() {
+        // Seven subjects and four covariates that order the events perfectly: the coefficients
+        // grew until the information matrix overflowed, and every SE was shown as 0.
+        let t = [6.01661, 0.488546, 5.94146, 0.251649, 16.842, 3.15218, 9.49103];
+        let e = [true, true, true, true, false, false, true];
+        let x = Matrix::from_rows(&[
+            vec![52.5088, 1.0, 0.0, 0.0],
+            vec![54.5487, 1.0, 0.0, 1.0],
+            vec![42.0935, 0.0, 1.0, 0.0],
+            vec![74.9746, 0.0, 1.0, 0.0],
+            vec![49.0609, 0.0, 0.0, 1.0],
+            vec![34.4399, 1.0, 0.0, 1.0],
+            vec![51.2444, 1.0, 0.0, 0.0],
+        ]);
+        let r = cox(&t, &e, &x, Ties::Efron, 0.95).unwrap();
+        assert!(r.se.iter().all(|&s| s > 100.0), "SE {:?}", r.se);
     }
 
     #[test]

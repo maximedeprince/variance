@@ -40,7 +40,7 @@ Chaque ligne est un point défini par une valeur de X et, pour chaque jeu de don
 
 Usages : relations dose-réponse, cinétiques, courbes d'étalonnage, régressions et corrélations entre deux variables continues, aire sous la courbe.
 
-Analyses proposées : **Transform**, **Rescale X (Concentrations)**, **Normalize**, **Thin Out Rows**, **Baseline Subtraction and Column Arithmetic**, **Transpose Table** ; **Descriptive Statistics**, **Per-Row Summary**, **Correlation**, **Frequency Distribution**, **Curve Smoothing, Derivative and Integral**, **Area Under Curve** ; **Nonlinear Regression**, **Standard Curve Interpolation**, **Simple Linear Regression**, **Simple Logistic Regression**, **Smoothing Curve (Spline, LOWESS)**, **Deming Regression**, **Function Curve**.
+Analyses proposées : **Transform**, **Rescale X (Concentrations)**, **Normalize**, **Thin Out Rows**, **Baseline Subtraction and Column Arithmetic**, **Transpose Table** ; **Descriptive Statistics**, **Per-Row Summary**, **Correlation**, **Frequency Distribution**, **Curve Smoothing, Derivative and Integral**, **Area Under Curve** ; **Nonlinear Regression**, **Standard Curve Interpolation**, **Simple Linear Regression**, **Simple Logistic Regression**, **Smoothing Curve (Spline, LOWESS)**, **Deming Regression**, **Passing-Bablok Regression**, **Function Curve**.
 
 Graphes : **Points joined by a line** (par défaut), **Points only**, **Individual replicates**, **Repeated measures, each replicate connected**, **Individual replicates, means or medians connected**, **Line only**, **Spikes**, **XY bars**, **Area fill**, **Staircase**.
 
@@ -50,7 +50,7 @@ Chaque colonne est un groupe (une seule variable de regroupement : traitement, g
 
 Usages : comparer deux groupes ou plus, mesures avant-après, comparer une moyenne à une valeur théorique, comparaison de deux méthodes de mesure, courbes ROC d'un test diagnostique, recherche de valeurs aberrantes, tests de normalité.
 
-Analyses proposées : **Two-Group Comparisons**, **One-Sample Tests**, **One-Way ANOVA**, **Bland-Altman Agreement**, **ROC Curve** ; **Descriptive Statistics**, **Per-Row Summary**, **Correlation**, **Frequency Distribution**, **Normality Tests**, **Observed vs. Expected Frequencies**, **Multiple P Values (FDR)** ; **Transform**, **Normalize**, **Baseline Subtraction and Column Arithmetic**, **Transpose Table**, **Share of Total**, **Outlier Detection**.
+Analyses proposées : **Two-Group Comparisons**, **One-Sample Tests**, **One-Way ANOVA**, **Intraclass Correlation (ICC)**, **Lin's Concordance Correlation**, **Bland-Altman Agreement**, **ROC Curve** ; **Descriptive Statistics**, **Per-Row Summary**, **Correlation**, **Frequency Distribution**, **Normality Tests**, **Observed vs. Expected Frequencies**, **Multiple P Values (FDR)** ; **Transform**, **Normalize**, **Baseline Subtraction and Column Arithmetic**, **Transpose Table**, **Share of Total**, **Outlier Detection**.
 
 Graphes : **Dot plot** (par défaut), **Bar graph**, **Dot plot with bar**, **Box and whiskers**, **Violin plot**, **Box and violin**, **Before-after**, **Mean with error, connected**, **Range bars (min-max)**, **High-low**, **Estimation plot**.
 
@@ -70,7 +70,7 @@ Chaque ligne est un groupe, un traitement ou une exposition (nommé dans la colo
 
 Usages : association entre deux variables qualitatives, comparaison de proportions, risque relatif, odds ratio, sensibilité et spécificité d'un test.
 
-Analyses proposées : **Contingency Table Tests** ; **Share of Total**, **Transform**, **Normalize**, **Baseline Subtraction and Column Arithmetic**, **Transpose Table**.
+Analyses proposées : **Contingency Table Tests**, **McNemar's Test (Paired Proportions)**, **Cohen's Kappa (Two Raters)** ; **Share of Total**, **Transform**, **Normalize**, **Baseline Subtraction and Column Arithmetic**, **Transpose Table**.
 
 Graphes : **Side-by-side bars** (par défaut), **Stacked bars**, **Bars in separate blocks**, **Heat map** ; les graphes en parts d'un tout conviennent aussi.
 
@@ -111,7 +111,7 @@ Le type se choisit par un clic droit sur l'en-tête de la colonne (menu **Auto**
 
 Usages : régressions multiples, régression logistique, modèle de Cox, analyse en composantes principales, classification, matrices de corrélation.
 
-Analyses proposées : **Multiple Linear Regression**, **Multiple Logistic Regression**, **Cox Proportional Hazards Regression** ; **Principal Component Analysis (PCA)**, **Hierarchical Clustering**, **K-means Clustering** ; **Descriptive Statistics**, **Correlation** ; **Reshape Table**, **Filter Rows and Compute Variables**, **Transpose Table**.
+Analyses proposées : **Multiple Linear Regression**, **Multiple Logistic Regression**, **Cox Proportional Hazards Regression** ; **Fleiss' Kappa (Several Raters)** ; **Principal Component Analysis (PCA)**, **Hierarchical Clustering**, **K-means Clustering** ; **Descriptive Statistics**, **Correlation** ; **Reshape Table**, **Filter Rows and Compute Variables**, **Transpose Table**.
 
 Graphes : **Bubble plot** (par défaut), **Heat map of variables**, **Dendrogram**.
 

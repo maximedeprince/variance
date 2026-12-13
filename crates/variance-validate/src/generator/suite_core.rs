@@ -280,6 +280,8 @@ fn anova1_factors() -> Vec<Factor> {
         f_str("shape", SHAPES),
         f_str("design", &["unpaired", "paired"]),
         f_str("distribution", &["normal", "lognormal", "nonparametric"]),
+        f_str("nonparam", &["kruskal", "jonckheere"]),
+        f_str("jt_alternative", &["two", "increasing", "decreasing"]),
         f_str("sd", &["equal", "unequal"]),
         f_str("rm_method", &["auto", "glm", "mixed"]),
         f_str("sphericity", &["assume", "gg"]),
@@ -342,6 +344,9 @@ fn anova1_build(rng: &mut Rng, d: &Draw) -> Built {
     let comparisons = d.s("comparisons");
     let method = match (d.s("distribution"), paired) {
         ("nonparametric", true) => "Friedman".to_string(),
+        ("nonparametric", false) if d.s("nonparam") == "jonckheere" => {
+            format!("Jonckheere-Terpstra ({})", d.s("jt_alternative"))
+        }
         ("nonparametric", false) => "Kruskal-Wallis".to_string(),
         (_, true) => {
             if d.s("rm_method") == "mixed" || (d.s("rm_method") == "auto" && partial) {
@@ -368,6 +373,8 @@ fn anova1_build(rng: &mut Rng, d: &Draw) -> Built {
         params: params(vec![
             ("design", d.s("design").into()),
             ("distribution", d.s("distribution").into()),
+            ("nonparam", d.s("nonparam").into()),
+            ("jt_alternative", d.s("jt_alternative").into()),
             ("sd", d.s("sd").into()),
             ("rm_method", d.s("rm_method").into()),
             ("sphericity", d.s("sphericity").into()),
@@ -526,7 +533,7 @@ fn anova2_rm_build(rng: &mut Rng, d: &Draw) -> Built {
 fn corr_factors() -> Vec<Factor> {
     vec![
         f_str("shape", SHAPES),
-        f_str("method", &["pearson", "spearman"]),
+        f_str("method", &["pearson", "spearman", "kendall"]),
         f_str("tail", &["two", "greater", "less"]),
         f_num("confidence", &[95.0, 90.0, 99.0]),
         f_str("layout", &["xy", "matrix"]),
@@ -598,7 +605,11 @@ fn corr_build(rng: &mut Rng, d: &Draw) -> Built {
         ]),
         variant: format!(
             "{} ({layout})",
-            if d.s("method") == "spearman" { "Spearman" } else { "Pearson" }
+            match d.s("method") {
+                "spearman" => "Spearman",
+                "kendall" => "Kendall",
+                _ => "Pearson",
+            }
         ),
     }
 }

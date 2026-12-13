@@ -1,0 +1,62 @@
+{
+  "id": "anova3-one-value-per-cell",
+  "analysis": "anova3",
+  "variant": "2×2×2, full model",
+  "shape": "tiny",
+  "seed": 0,
+  "source": "regression",
+  "table": {
+    "kind": "grouped",
+    "cells": [
+      [
+        [
+          51.3
+        ],
+        [
+          53.8
+        ],
+        [
+          51.6
+        ],
+        [
+          53.7
+        ]
+      ],
+      [
+        [
+          47.9
+        ],
+        [
+          53.1
+        ],
+        [
+          57.3
+        ],
+        [
+          55.6
+        ]
+      ]
+    ],
+    "titles": [
+      "B1C1",
+      "B2C1",
+      "B1C2",
+      "B2C2"
+    ]
+  },
+  "params": {
+    "a_name": "Factor A",
+    "alpha": 0.05,
+    "b_levels": 2.0,
+    "b_name": "Factor B",
+    "c_name": "Factor C",
+    "comparisons": "none",
+    "confidence": 95.0,
+    "consolidate": "none",
+    "interaction": true,
+    "rm_a": false,
+    "rm_b": false,
+    "rm_c": false,
+    "subject_name": "Subject"
+  }
+}

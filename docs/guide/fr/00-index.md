@@ -74,18 +74,20 @@ SEM = SD / √n
    aberrantes.
 4. **Décrire et explorer** : statistiques descriptives, tests de normalité, distributions
    de fréquences, aire sous la courbe.
-5. **Comparer des groupes** : tests t et non paramétriques, ANOVA à un, deux et trois
-   facteurs, comparaisons multiples, données emboîtées.
-6. **Tables de contingence** : khi-deux, test exact de Fisher, risque relatif, odds ratio.
-7. **Corrélation et régression** : corrélation, régression linéaire simple, de Deming,
-   multiple et logistique.
+5. **Comparer des groupes** : tests t et non paramétriques, équivalence et
+   non-infériorité, ANOVA à un, deux et trois facteurs, analyse de covariance (ANCOVA),
+   comparaisons multiples, données emboîtées.
+6. **Tables de contingence** : khi-deux, test exact de Fisher (2×2 et r × c), risque relatif, odds ratio, test de McNemar, Q de Cochran, Cochran-Mantel-Haenszel et Breslow-Day.
+7. **Corrélation et régression** : corrélation (Pearson, Spearman, tau-b de Kendall),
+   corrélation partielle, régression linéaire simple, de Deming, multiple et logistique.
 8. **Ajustement de courbes** : régression non linéaire, modèles, comparaison de modèles et
    de jeux de données, courbes d'étalonnage.
 9. **Survie** : Kaplan-Meier, comparaison des courbes, modèle de Cox.
-10. **Comparaison de méthodes et courbes ROC** : Bland-Altman, courbes ROC.
+10. **Comparaison de méthodes et courbes ROC** : Bland-Altman, concordance de Lin, régression de Passing-Bablok, courbes ROC, comparaison de courbes ROC (DeLong).
 11. **Analyses multivariées** : analyse en composantes principales, classification
     hiérarchique, k-means.
 12. **Simulate** : simuler des données, Monte Carlo, puissance.
+13. **Accord entre évaluateurs et fiabilité** : kappa de Cohen, kappa de Fleiss, corrélation intraclasse (ICC), alpha de Cronbach et oméga de McDonald.
 
 ## Citer Variance
 

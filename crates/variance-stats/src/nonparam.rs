@@ -447,6 +447,221 @@ pub struct DunnComparison {
     pub p: f64,
 }
 
+/// Result of the Jonckheere-Terpstra test for a monotone trend across ordered independent groups.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct JonckheereTerpstra {
+    /// Jonckheere-Terpstra statistic `J = Σ_{i<j} U_{ij}`.
+    pub statistic: f64,
+    /// Null expectation `(N² − Σ n_i²) / 4`.
+    pub mean: f64,
+    /// Null standard deviation (exact tie-corrected formula).
+    pub sd: f64,
+    /// Standardized statistic `(J − mean) / sd`.
+    pub z: f64,
+    /// P value (exact Harding convolution when untied and `N ≤ 100`, normal approximation otherwise).
+    pub p: f64,
+    /// Whether the P value was computed from the exact null distribution.
+    pub exact: bool,
+    /// Mean overall rank of each group.
+    pub mean_ranks: Vec<f64>,
+    /// Group sizes.
+    pub n: Vec<usize>,
+    /// Tied-rank variance factor for Dunn's post-hoc comparisons.
+    pub dunn_variance: f64,
+}
+
+/// Exact null distribution of the Jonckheere-Terpstra statistic `J` when there are no ties,
+/// computed by convolving the exact Mann-Whitney U distributions of sizes `(N_1, n_2)`,
+/// `(N_1 + n_2, n_3)`, ..., `(N - n_k, n_k)` (Harding, 1984).
+fn jt_exact_pmf(sizes: &[usize]) -> Vec<f64> {
+    let mut pmf = vec![1.0_f64];
+    let mut acc = sizes[0];
+    for &nj in &sizes[1..] {
+        if nj == 0 {
+            continue;
+        }
+        let step = mw_exact_pmf_compact(acc, nj);
+        let mut next = vec![0.0_f64; pmf.len() + step.len() - 1];
+        for (i, &p) in pmf.iter().enumerate() {
+            if p == 0.0 {
+                continue;
+            }
+            for (j, &q) in step.iter().enumerate() {
+                next[i + j] += p * q;
+            }
+        }
+        pmf = next;
+        acc += nj;
+    }
+    pmf
+}
+
+/// Compact non-negative DP for the exact Mann-Whitney U probability mass function of `(a, b)`.
+/// Bounds the inner `u` loop to `i * j`, avoiding subtraction and preserving full relative
+/// precision in extreme tails.
+fn mw_exact_pmf_compact(a: usize, b: usize) -> Vec<f64> {
+    let (s, t) = if a <= b { (a, b) } else { (b, a) };
+    let max_u = s * t;
+    let mut prev: Vec<Vec<f64>> = vec![vec![1.0]; s + 1];
+    for i in 1..=t {
+        let mut cur: Vec<Vec<f64>> = Vec::with_capacity(s + 1);
+        cur.push(vec![1.0]);
+        for j in 1..=s {
+            let lim = i * j;
+            let mut row = vec![0.0_f64; lim + 1];
+            let left = &cur[j - 1];
+            for (u, &v) in left.iter().enumerate() {
+                row[u] += v;
+            }
+            let up = &prev[j];
+            for (u, &v) in up.iter().enumerate() {
+                row[u + j] += v;
+            }
+            cur.push(row);
+        }
+        prev = cur;
+    }
+    let counts = &prev[s];
+    debug_assert_eq!(counts.len(), max_u + 1);
+    let total: f64 = counts.iter().sum();
+    counts.iter().map(|&c| c / total).collect()
+}
+
+/// Counts `2 * U(a < b)` on two already-sorted slices: `+2` for every pair with `a[i] < b[j]`
+/// and `+1` for every tie `a[i] == b[j]`.
+fn two_u_sorted(a: &[f64], b: &[f64]) -> u64 {
+    let nb = b.len();
+    let mut lo = 0_usize;
+    let mut hi = 0_usize;
+    let mut acc = 0_u64;
+    for &x in a {
+        while lo < nb && b[lo] < x {
+            lo += 1;
+        }
+        if hi < lo {
+            hi = lo;
+        }
+        while hi < nb && b[hi] == x {
+            hi += 1;
+        }
+        let ties = (hi - lo) as u64;
+        let greater = (nb - hi) as u64;
+        acc += 2 * greater + ties;
+    }
+    acc
+}
+
+/// Jonckheere-Terpstra test for an ordered monotone trend across `k >= 2` independent groups
+/// (in the order supplied).
+///
+/// Uses the exact null distribution (Harding 1984 convolution) when there are no ties and the
+/// total sample size is at most 100; otherwise uses the normal approximation with the exact
+/// tie-corrected variance (Kendall 1975; Hollander, Wolfe & Chicken 2014).
+///
+/// `Tail::Greater` tests an increasing trend across groups (larger `J`), `Tail::Less` tests a
+/// decreasing trend (smaller `J`), and `Tail::Two` tests a trend in either direction.
+///
+/// # Errors
+///
+/// Returns `NotEnoughData` with fewer than two non-empty groups or fewer than three total values,
+/// and `InvalidArgument` when all observations are identical.
+pub fn jonckheere_terpstra(groups: &[Vec<f64>], tail: Tail) -> StatsResult<JonckheereTerpstra> {
+    let k = groups.len();
+    if k < 2 || groups.iter().filter(|g| !g.is_empty()).count() < 2 {
+        return Err(not_enough("at least two non-empty groups are needed"));
+    }
+    let all: Vec<f64> = groups.iter().flat_map(|g| g.iter().copied()).collect();
+    let n_total = all.len();
+    if n_total < 3 {
+        return Err(not_enough("too few values"));
+    }
+    let sorted_groups: Vec<Vec<f64>> = groups.iter().map(|g| sorted(g)).collect();
+    let mut two_j = 0_u64;
+    for i in 0..k {
+        for j in (i + 1)..k {
+            two_j += two_u_sorted(&sorted_groups[i], &sorted_groups[j]);
+        }
+    }
+    let j_stat = (two_j as f64) * 0.5;
+
+    let nf = n_total as f64;
+    let ns: Vec<f64> = groups.iter().map(|g| g.len() as f64).collect();
+    let mean_j = (nf * nf - ns.iter().map(|&ni| ni * ni).sum::<f64>()) / 4.0;
+
+    let r = rank(&all);
+    let mut offset = 0;
+    let mut mean_ranks = Vec::with_capacity(k);
+    for g in groups {
+        let s: f64 = r.ranks[offset..offset + g.len()].iter().sum();
+        mean_ranks.push(if g.is_empty() { f64::NAN } else { s / g.len() as f64 });
+        offset += g.len();
+    }
+    let dunn_variance = nf * (nf + 1.0) / 12.0 - r.tie_sum_cubed() / (12.0 * (nf - 1.0));
+
+    // Exact tie-corrected null variance of J.
+    let mut all_sorted = all;
+    all_sorted.sort_by(f64::total_cmp);
+    let mut tie_sizes: Vec<f64> = Vec::new();
+    let mut idx = 0;
+    while idx < n_total {
+        let mut end = idx + 1;
+        while end < n_total && all_sorted[end] == all_sorted[idx] {
+            end += 1;
+        }
+        tie_sizes.push((end - idx) as f64);
+        idx = end;
+    }
+    let n_t1: f64 = ns.iter().map(|&m| m * (m - 1.0) * (2.0 * m + 5.0)).sum();
+    let n_t2: f64 = ns.iter().map(|&m| m * (m - 1.0) * (m - 2.0)).sum();
+    let n_t3: f64 = ns.iter().map(|&m| m * (m - 1.0)).sum();
+    let t_t1: f64 = tie_sizes.iter().map(|&m| m * (m - 1.0) * (2.0 * m + 5.0)).sum();
+    let t_t2: f64 = tie_sizes.iter().map(|&m| m * (m - 1.0) * (m - 2.0)).sum();
+    let t_t3: f64 = tie_sizes.iter().map(|&m| m * (m - 1.0)).sum();
+
+    let var_j = (nf * (nf - 1.0) * (2.0 * nf + 5.0) - n_t1 - t_t1) / 72.0
+        + (n_t2 * t_t2) / (36.0 * nf * (nf - 1.0) * (nf - 2.0))
+        + (n_t3 * t_t3) / (8.0 * nf * (nf - 1.0));
+    if !var_j.is_finite() || var_j <= 0.0 {
+        return Err(invalid("all values are identical"));
+    }
+    let sd_j = var_j.sqrt();
+    let z = (j_stat - mean_j) / sd_j;
+
+    let sizes: Vec<usize> = groups.iter().map(Vec::len).filter(|&s| s > 0).collect();
+    let (p, exact) = if !r.has_ties() && n_total <= 100 {
+        let pmf = jt_exact_pmf(&sizes);
+        let k_idx = (two_j / 2) as usize;
+        let p_inc = if k_idx == 0 { 1.0 } else { pmf[k_idx..].iter().sum::<f64>().min(1.0) };
+        let p_dec =
+            if k_idx + 1 >= pmf.len() { 1.0 } else { pmf[..=k_idx].iter().sum::<f64>().min(1.0) };
+        let pv = match tail {
+            Tail::Two => crate::p_min1(2.0 * crate::nan_min(p_inc, p_dec)),
+            Tail::Greater => p_inc,
+            Tail::Less => p_dec,
+        };
+        (pv, true)
+    } else {
+        let pv = match tail {
+            Tail::Two => crate::p_min1(2.0 * norm_sf(z.abs())),
+            Tail::Greater => norm_sf(z),
+            Tail::Less => norm_cdf(z),
+        };
+        (pv, false)
+    };
+
+    Ok(JonckheereTerpstra {
+        statistic: j_stat,
+        mean: mean_j,
+        sd: sd_j,
+        z,
+        p,
+        exact,
+        mean_ranks,
+        n: groups.iter().map(Vec::len).collect(),
+        dunn_variance,
+    })
+}
+
 /// Dunn's comparisons for the given pairs, after a Kruskal-Wallis or Friedman test.
 pub fn dunn(
     test: &KSampleRankTest,
@@ -542,5 +757,30 @@ mod tests {
         ];
         let fr = friedman(&rows).unwrap();
         assert!((fr.statistic - 4.5).abs() < 1e-12);
+    }
+
+    #[test]
+    fn jonckheere_terpstra_exact_and_tied() {
+        // Untied 3×3: J = 25, exact P(J >= 25) = 8/1680 = 0.004761904761904762,
+        // two-sided exact = 16/1680 = 0.009523809523809525.
+        let g = vec![vec![1.1, 2.3, 3.0], vec![2.8, 4.1, 5.2], vec![4.9, 6.3, 7.5]];
+        let two = jonckheere_terpstra(&g, Tail::Two).unwrap();
+        assert!(two.exact);
+        assert_eq!(two.statistic, 25.0);
+        assert!((two.p - 16.0 / 1680.0).abs() < 1e-12);
+        let inc = jonckheere_terpstra(&g, Tail::Greater).unwrap();
+        assert!((inc.p - 8.0 / 1680.0).abs() < 1e-12);
+        let dec = jonckheere_terpstra(&g, Tail::Less).unwrap();
+        assert!((dec.p - 1677.0 / 1680.0).abs() < 1e-12);
+
+        // Tied 3×4: J = 44.5, tie-corrected normal P = 0.001820204711141.
+        let gt = vec![vec![1.0, 2.0, 2.0, 2.0], vec![2.0, 3.0, 4.0, 4.0], vec![4.0, 4.0, 5.0, 6.0]];
+        let tied = jonckheere_terpstra(&gt, Tail::Two).unwrap();
+        assert!(!tied.exact);
+        assert_eq!(tied.statistic, 44.5);
+        assert!((tied.p - 0.001_820_204_711_141).abs() < 1e-12);
+
+        // All identical values are cleanly refused.
+        assert!(jonckheere_terpstra(&[vec![5.0, 5.0], vec![5.0, 5.0]], Tail::Two).is_err());
     }
 }

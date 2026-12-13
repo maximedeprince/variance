@@ -29,7 +29,7 @@ pub fn methods_paragraph(
     let software = format!(
         "Analyses were performed with Variance v{variance_version} \
          ({}, https://github.com/maximedeprince/variance), open-source biostatistics software \
-         validated against R and NIST reference datasets.",
+         whose calculations are checked against R and NIST reference datasets.",
         variance_core::CONCEPT_DOI_URL
     );
     let Some(def) = find(analysis_id) else {
@@ -165,19 +165,30 @@ impl<'a> Writer<'a> {
         match self.def.id {
             "ttest" => self.two_groups(),
             "one_sample" => self.one_sample(),
+            "equivalence" => self.equivalence(),
             "anova1" => self.one_way(),
             "anova2" => self.two_way(),
             "anova3" => self.three_way(),
+            "ancova" => self.covariance_analysis(),
             "multiple_t" => self.row_by_row(),
             "nested_t" | "nested_anova" => self.nested(),
             "contingency" => self.contingency(),
             "mcnemar" => vec![self.mcnemar()],
+            "cochran_q" => self.cochran_q(),
+            "cmh" => self.cmh(),
+            "kappa" => vec![self.kappa()],
+            "fleiss_kappa" => vec![Self::fleiss_kappa()],
+            "icc" => vec![self.icc()],
+            "ccc" => vec![Self::ccc()],
+            "cronbach" => vec![self.cronbach()],
             "bland_altman" => vec![self.bland_altman()],
             "roc" => vec![self.roc()],
+            "roc_compare" => self.roc_compare(),
             "survival" => self.survival(),
             "descriptive" => self.descriptive(),
             "normality" => self.normality(),
             "correlation" => self.correlation(),
+            "partial_corr" => self.partial_corr(),
             "compare_expected" => vec![self.observed_expected()],
             "frequency" => vec![self.frequency()],
             "pca" => vec![self.pca()],
@@ -188,6 +199,7 @@ impl<'a> Writer<'a> {
             "nonlin" | "interpolate" => self.nonlinear(),
             "linear" => self.linear(),
             "deming" => vec![self.deming()],
+            "passing_bablok" => vec![Self::passing_bablok()],
             "multiple_linear" => vec![self.multiple_linear()],
             "logistic_simple" | "multiple_logistic" => vec![self.logistic()],
             "cox" => vec![self.cox()],
@@ -441,6 +453,15 @@ mod tests {
         assert!(control.contains("Dunnett's"), "{control}");
         let ranks = methods("anova1", &[("distribution", "nonparametric"), ("mc_test", "tukey")]);
         assert!(ranks.contains("Kruskal–Wallis") && ranks.contains("Bonferroni"), "{ranks}");
+        let jt = methods(
+            "anova1",
+            &[
+                ("distribution", "nonparametric"),
+                ("nonparam", "jonckheere"),
+                ("jt_alternative", "increasing"),
+            ],
+        );
+        assert!(jt.contains("Jonckheere–Terpstra") && jt.contains("increasing trend"), "{jt}");
         let fdr = methods("anova1", &[("mc_test", "fdr_bh")]);
         assert!(fdr.contains("false discovery rate") && fdr.contains("Hochberg"), "{fdr}");
         let welch = methods("anova1", &[("sd", "unequal")]);
@@ -482,6 +503,8 @@ mod tests {
         assert!(fit.contains("Cauchy") && fit.contains("ROUT") && fit.contains("Agonist"), "{fit}");
         assert!(methods("one_sample", &[("test", "wilcoxon")]).contains("Wilcoxon signed-rank"));
         assert!(methods("multiple_linear", &[("method", "poisson")]).contains("Poisson"));
+        let counts = methods("multiple_linear", &[("method", "negbin")]);
+        assert!(counts.contains("negative binomial regression"), "{counts}");
         assert!(methods("multiple_logistic", &[]).contains("multiple logistic regression"));
         assert!(methods("nested_t", &[]).contains("nested t test"));
         assert!(methods("correlation", &[("method", "spearman")]).contains("Spearman"));

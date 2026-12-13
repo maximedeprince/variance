@@ -789,6 +789,17 @@ pub fn run_r_script(
     let _ = std::fs::remove_file(&tsv_path);
 
     let mut cmd = Command::new(rscript);
+    // On Windows, POSIX shells may supply C.UTF-8. R's Windows runtime rejects that
+    // spelling and falls back to ASCII, so source() cannot open non-ASCII project names.
+    // Use the Windows UTF-8 spelling only for those aliases, in this child process.
+    #[cfg(windows)]
+    for key in ["LC_ALL", "LC_CTYPE", "LC_COLLATE", "LC_MONETARY", "LC_TIME", "LANG"] {
+        if std::env::var(key).is_ok_and(|value| {
+            value.eq_ignore_ascii_case("C.UTF-8") || value.eq_ignore_ascii_case("C.utf8")
+        }) {
+            cmd.env(key, ".UTF-8");
+        }
+    }
     cmd.args(["--no-init-file", "--no-restore", "-e", R_CHECK_DRIVER])
         .arg(script_path)
         .arg(&tsv_path)

@@ -12,6 +12,7 @@ mod descriptive;
 mod expected;
 mod frequency;
 mod normality;
+mod partial_corr;
 mod pca;
 mod pstack;
 mod row_stats;
@@ -23,6 +24,7 @@ use descriptive::{descriptive_params, run_descriptive};
 use expected::{expected_params, run_expected};
 use frequency::{frequency_params, run_frequency};
 use normality::{normality_params, run_normality};
+use partial_corr::{partial_corr_params, run_partial_corr};
 use pca::{pca_params, run_pca};
 use pstack::{pstack_params, run_pstack};
 use row_stats::{row_stats_params, run_row_stats};
@@ -63,10 +65,20 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
             name: "Correlation",
             family: Family::Exploration,
             tables: &[TableKind::XY, TableKind::Column, TableKind::MultipleVariables],
-            description: "Pearson or Spearman correlation (matrix or pairs).",
+            description: "Pearson, Spearman or Kendall's tau-b correlation (matrix or pairs).",
             params: correlation_params,
             run: run_correlation,
             graph: GraphHint::Output(0, GraphKind::GroupedHeatmap),
+        },
+        AnalysisDef {
+            id: "partial_corr",
+            name: "Partial Correlation",
+            family: Family::Exploration,
+            tables: &[TableKind::MultipleVariables],
+            description: "Pearson or Spearman correlation between two variables adjusted for one or more control variables.",
+            params: partial_corr_params,
+            run: run_partial_corr,
+            graph: GraphHint::Output(0, GraphKind::XyPoints),
         },
         AnalysisDef {
             id: "frequency",

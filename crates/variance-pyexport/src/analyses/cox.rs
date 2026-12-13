@@ -51,6 +51,8 @@ def partial_lik(time, event, X, beta, ties):
             for l_idx in range(d):
                 frac = 0.0 if ties == 'breslow' else (l_idx / d)
                 a0 = s0 - frac * d0
+                if not a0 > 0.0:  # coefficient too large for the exponential: step refused
+                    return float('nan'), grad, info
                 ll -= math.log(a0)
                 m = (s1 - frac * d1) / a0
                 grad -= m
@@ -100,7 +102,9 @@ def cox_fit(times, events, X_raw, ties):
         for _ in range(20):
             cand = beta + factor * step
             ll_n, g_n, i_n = partial_lik(t, e, Xs, cand, ties)
-            if math.isfinite(ll_n) and ll_n >= ll - 1e-12:
+            # A coefficient too large for the sums of exp(b.x): the information overflows first.
+            usable = math.isfinite(ll_n) and np.all(np.isfinite(g_n)) and np.all(np.isfinite(i_n))
+            if usable and ll_n >= ll - 1e-12:
                 gain = ll_n - ll
                 moved = float(np.max(np.abs(factor * step)))
                 beta, ll, grad, info = cand, ll_n, g_n, i_n

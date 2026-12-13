@@ -7,8 +7,10 @@
 //! `σ²(I + λJ)`, whose inverse and determinant are explicit; σ² is profiled out and the
 //! REML likelihood is maximized over λ ≥ 0.
 
+use crate::descriptive::mean;
 use crate::error::{StatsResult, invalid, not_enough};
-use crate::linalg::Matrix;
+use crate::linalg::{Matrix, dot};
+use crate::roots::brent;
 
 pub use crate::mixed_cov::{CovarianceStructure, StructuredMixedModel, fit_mixed_structured};
 
@@ -35,11 +37,25 @@ pub struct MixedModel {
     pub p: usize,
 }
 
-struct Prepared<'a> {
-    y: &'a [f64],
-    x: &'a [Vec<f64>],
-    groups: Vec<Vec<usize>>,
+/// The data as the criterion uses them: the mean of each subject, and the deviations of its
+/// values from that mean, on which λ has no effect. Keeping the two apart avoids subtracting
+/// nearly equal sums of squares when λ is large.
+struct Prepared {
+    subjects: Vec<SubjectMean>,
+    /// Deviations from the subject's mean: values and design rows.
+    y_within: Vec<f64>,
+    x_within: Vec<Vec<f64>>,
+    /// Cross products of these deviations.
+    xx_within: Matrix,
+    xy_within: Vec<f64>,
     p: usize,
+}
+
+/// Number of values of a subject, with the means of its values and of its design rows.
+struct SubjectMean {
+    n: f64,
+    y: f64,
+    x: Vec<f64>,
 }
 
 /// Value of the profiled REML criterion at λ, with the estimates it implies.
@@ -50,61 +66,107 @@ struct Eval {
     r: f64,
 }
 
-impl Prepared<'_> {
-    /// Profiled restricted log-likelihood at the variance ratio `lambda`, with the estimates it
-    /// implies.
-    fn eval(&self, lambda: f64) -> StatsResult<Eval> {
-        let p = self.p;
-        let mut w = Matrix::zeros(p, p);
-        let mut u = vec![0.0; p];
-        let mut log_det_v = 0.0;
-        for g in &self.groups {
-            let ni = g.len() as f64;
-            let c = lambda / (1.0 + lambda * ni);
-            log_det_v += (1.0 + lambda * ni).ln();
-            let mut sx = vec![0.0; p];
-            let mut sy = 0.0;
+impl Prepared {
+    fn new(y: &[f64], x: &[Vec<f64>], groups: &[Vec<usize>], p: usize) -> Self {
+        let mut prep = Prepared {
+            subjects: Vec::with_capacity(groups.len()),
+            y_within: Vec::with_capacity(y.len()),
+            x_within: Vec::with_capacity(y.len()),
+            xx_within: Matrix::zeros(p, p),
+            xy_within: vec![0.0; p],
+            p,
+        };
+        for g in groups {
+            let of = |f: &dyn Fn(usize) -> f64| mean(&g.iter().map(|&k| f(k)).collect::<Vec<_>>());
+            let my = of(&|k| y[k]);
+            let mx: Vec<f64> = (0..p).map(|a| of(&|k| x[k][a])).collect();
             for &k in g {
-                let xk = &self.x[k];
+                let dy = y[k] - my;
+                let dx: Vec<f64> = x[k].iter().zip(&mx).map(|(v, m)| v - m).collect();
                 for a in 0..p {
-                    sx[a] += xk[a];
-                    u[a] += xk[a] * self.y[k];
+                    prep.xy_within[a] += dx[a] * dy;
                     for b in 0..p {
-                        w[(a, b)] += xk[a] * xk[b];
+                        prep.xx_within[(a, b)] += dx[a] * dx[b];
                     }
                 }
-                sy += self.y[k];
+                prep.y_within.push(dy);
+                prep.x_within.push(dx);
             }
+            prep.subjects.push(SubjectMean { n: g.len() as f64, y: my, x: mx });
+        }
+        prep
+    }
+
+    /// Profiled restricted log-likelihood at the variance ratio `lambda`, with the estimates it
+    /// implies. The mean of a subject with n values counts with the weight n / (1 + λn).
+    fn eval(&self, lambda: f64) -> StatsResult<Eval> {
+        let p = self.p;
+        let mut w = self.xx_within.clone();
+        let mut u = self.xy_within.clone();
+        let mut log_det_v = 0.0;
+        for s in &self.subjects {
+            let k = s.n / (1.0 + lambda * s.n);
+            log_det_v += (lambda * s.n).ln_1p();
             for a in 0..p {
-                u[a] -= c * sx[a] * sy;
+                u[a] += k * s.x[a] * s.y;
                 for b in 0..p {
-                    w[(a, b)] -= c * sx[a] * sx[b];
+                    w[(a, b)] += k * s.x[a] * s.x[b];
                 }
             }
         }
         let beta = w.solve_spd(&u)?;
         let l = w.cholesky()?;
         let log_det_w: f64 = 2.0 * l.diag().iter().map(|d| d.ln()).sum::<f64>();
-        let mut r = 0.0;
-        for g in &self.groups {
-            let ni = g.len() as f64;
-            let c = lambda / (1.0 + lambda * ni);
-            let mut sum = 0.0;
-            for &k in g {
-                let fit: f64 = self.x[k].iter().zip(&beta).map(|(a, b)| a * b).sum();
-                let e = self.y[k] - fit;
-                r += e * e;
-                sum += e;
-            }
-            r -= c * sum * sum;
-        }
-        let dof = (self.y.len() - p) as f64;
+        let within: f64 = self
+            .y_within
+            .iter()
+            .zip(&self.x_within)
+            .map(|(y, x)| (y - dot(x, &beta)).powi(2))
+            .sum();
+        let between: f64 = self
+            .subjects
+            .iter()
+            .map(|s| s.n / (1.0 + lambda * s.n) * (s.y - dot(&s.x, &beta)).powi(2))
+            .sum();
+        let r = within + between;
+        let dof = (self.y_within.len() - p) as f64;
         let s2 = (r / dof).max(1e-300);
         // Full restricted log-likelihood, constant included (−(n − p)/2 · ln 2π), as given
         // by other software (lme4, SAS PROC MIXED); the likelihood ratio test is unchanged.
         let log_lik =
             -0.5 * (dof * (std::f64::consts::TAU * s2).ln() + log_det_v + log_det_w + dof);
         Ok(Eval { log_lik, beta, w, r })
+    }
+
+    /// Derivative of the profiled restricted log-likelihood with respect to λ (NaN where the
+    /// fit cannot be solved). β being the best at each λ, only the weights k = n / (1 + λn) of
+    /// the subjects' means vary, with dk/dλ = −k².
+    fn slope(&self, lambda: f64) -> f64 {
+        let Ok((e, w_inv)) = self.eval(lambda).and_then(|e| e.w.inverse().map(|wi| (e, wi))) else {
+            return f64::NAN;
+        };
+        let dof = (self.y_within.len() - self.p) as f64;
+        let (mut d_r, mut d_log_det) = (0.0, 0.0);
+        for s in &self.subjects {
+            let k = s.n / (1.0 + lambda * s.n);
+            let leverage: f64 = (0..self.p).map(|a| s.x[a] * dot(w_inv.row(a), &s.x)).sum();
+            d_r -= (k * (s.y - dot(&s.x, &e.beta))).powi(2);
+            d_log_det += k - k * k * leverage;
+        }
+        -0.5 * (dof * d_r / e.r + d_log_det)
+    }
+
+    /// The maximum of the criterion near `theta` (= ln λ), where its slope is zero. Around the
+    /// maximum the likelihood itself varies by less than rounding over about 1e-7, and
+    /// comparing its values cannot locate λ better; its slope changes sign there.
+    fn refine(&self, theta: f64) -> f64 {
+        let slope = |t: f64| self.slope(t.exp());
+        [1e-4, 1e-3, 1e-2, 1e-1, 0.5]
+            .into_iter()
+            .map(|h| (theta - h, theta + h))
+            .find(|&(a, b)| slope(a) > 0.0 && slope(b) < 0.0)
+            .and_then(|(a, b)| brent(slope, a, b, 1e-15, 100))
+            .unwrap_or(theta)
     }
 }
 
@@ -149,16 +211,16 @@ pub fn fit_random_intercept(
     let shifted_y: Vec<f64> = y.iter().map(|v| v - shift).collect();
     let y = &shifted_y[..];
     check_residual_variance(y, x, &groups)?;
-    let prep = Prepared { y, x, groups, p };
+    let prep = Prepared::new(y, x, &groups, p);
     let at = |theta: f64| prep.eval(theta.exp()).map(|e| e.log_lik).unwrap_or(f64::NEG_INFINITY);
-    let theta_opt = maximize_profile(&at);
-    // The better of the profile maximum and λ = 0 (no random effect).
+    let theta_opt = prep.refine(maximize_profile(&at));
+    // λ = 0 (no random effect) unless the profile maximum raises the likelihood by more than
+    // rounding: with a single subject per group, for example, λ has no effect on it and any
+    // value would come out.
     let null = prep.eval(0.0).map(|e| e.log_lik).unwrap_or(f64::NEG_INFINITY);
-    let candidates = [(theta_opt.exp(), at(theta_opt)), (0.0, null)];
-    let (mut lambda, _) = candidates
-        .iter()
-        .copied()
-        .fold((0.0, f64::NEG_INFINITY), |acc, c| if c.1 > acc.1 { c } else { acc });
+    let best = at(theta_opt);
+    let raised = !null.is_finite() || best > null + 1e-12 * null.abs();
+    let mut lambda = if best.is_finite() && raised { theta_opt.exp() } else { 0.0 };
     // Without residual variance (data exactly additive in subjects and conditions) the
     // likelihood rises up to the edge of the search, where X'V⁻¹X becomes singular: λ is
     // brought back to the largest value whose fit can be solved.
@@ -191,7 +253,7 @@ pub fn fit_random_intercept(
         reml_log_lik: e.log_lik,
         reml_log_lik_null: null,
         n,
-        subjects: prep.groups.len(),
+        subjects: groups.len(),
         p,
     })
 }
@@ -351,10 +413,10 @@ mod tests {
         let m = fit_random_intercept(&y, &x, &s).unwrap();
         let (f, df1) = m.wald_f(&[1, 2]).unwrap();
         // With complete balanced data the REML Wald F equals the RM ANOVA F.
-        assert!((f - rm.treatment.f).abs() / rm.treatment.f < 1e-4, "{f} vs {}", rm.treatment.f);
+        assert!((f - rm.treatment.f).abs() / rm.treatment.f < 1e-11, "{f} vs {}", rm.treatment.f);
         assert_eq!(df1, 2.0);
         assert!(m.sigma2_subject > 0.0);
-        assert!((m.sigma2 - rm.residual.ms).abs() / rm.residual.ms < 1e-4);
+        assert!((m.sigma2 - rm.residual.ms).abs() / rm.residual.ms < 1e-11);
         // Restricted log-likelihood of lme4 (R 4.6.2, lme4 2.1-0) for these data; the
         // constant −(n − p)/2 · ln 2π used to be left out.
         assert!((m.reml_log_lik - (-29.983_852_008_565)).abs() < 1e-6, "{}", m.reml_log_lik);
@@ -382,9 +444,55 @@ mod tests {
             }
         }
         let m = fit_random_intercept(&y, &x, &s).unwrap();
-        // The REML profile is very flat in λ here: the maximum is located to about 1e-5.
-        assert!((m.sigma2 - 2.4e-6).abs() / 2.4e-6 < 1e-4, "{}", m.sigma2);
-        assert!((m.sigma2_subject - 8.199_999_2).abs() / 8.2 < 1e-4, "{}", m.sigma2_subject);
+        assert!((m.sigma2 - 2.4e-6).abs() / 2.4e-6 < 1e-8, "{}", m.sigma2);
+        assert!((m.sigma2_subject - 8.199_999_2).abs() / 8.2 < 1e-8, "{}", m.sigma2_subject);
+    }
+
+    #[test]
+    fn the_maximum_is_located_to_machine_precision() {
+        // Case nested_t-1009-1796 of the weekly campaign: two nearly equal groups of units.
+        // Reference values: golden-section search of the criterion in 60-digit arithmetic.
+        // Comparing likelihoods in double precision located λ to about 1e-7 only, hence a
+        // difference off in its fifth digit.
+        let units: [(usize, &[f64]); 7] = [
+            (0, &[35.757_216_32, 39.713_218_64, 39.183_389_17, 26.324_986_52, 44.805_187_11]),
+            (0, &[16.316_010_24]),
+            (0, &[21.351_047_22, 31.949_221_52, 28.094_457_12]),
+            (1, &[38.105_612_43, 30.849_609_6, 20.648_343_76, 21.828_911_38]),
+            (1, &[36.319_804_84, 43.171_595_42, 24.983_095_78]),
+            (1, &[25.273_232_6, 41.681_123_2, 26.074_419_25]),
+            (1, &[39.783_256_46, 29.835_216_15, 27.256_847_25]),
+        ];
+        let last: (usize, &[f64]) =
+            (1, &[37.487_688_94, 23.554_990_99, 32.630_391_97, 19.176_621_64]);
+        let (mut y, mut x, mut s) = (Vec::new(), Vec::new(), Vec::new());
+        for (i, (group, values)) in units.into_iter().chain([last]).enumerate() {
+            for v in values {
+                y.push(*v);
+                x.push(design(2, group));
+                s.push(i);
+            }
+        }
+        let m = fit_random_intercept(&y, &x, &s).unwrap();
+        let (diff, se) = (-0.008_969_442_363_916_494, 3.914_454_028_618_996_6);
+        assert!((m.beta[1] - diff).abs() < 1e-12, "{}", m.beta[1]);
+        assert!((m.cov_beta[(1, 1)].sqrt() - se).abs() < 1e-11, "{}", m.cov_beta[(1, 1)].sqrt());
+        let lambda = m.sigma2_subject / m.sigma2;
+        assert!((lambda - 0.119_549_019_160_972_82).abs() < 1e-11, "{lambda}");
+    }
+
+    #[test]
+    fn a_single_subject_per_group_leaves_no_variance_between_subjects() {
+        // Case nested_t-1009-1273: the likelihood does not depend on λ, which must not be
+        // chosen by the rounding of the calculations.
+        let y = [91.000_485_12, 80.219_198_52, 95.118_074_52];
+        let z = [115.983_218_4, 113.247_568_6, 106.404_792, 127.780_933];
+        let values: Vec<f64> = y.iter().chain(&z).copied().collect();
+        let x: Vec<Vec<f64>> = (0..7).map(|i| design(2, usize::from(i >= 3))).collect();
+        let s: Vec<usize> = (0..7).map(|i| usize::from(i >= 3)).collect();
+        let m = fit_random_intercept(&values, &x, &s).unwrap();
+        assert_eq!(m.sigma2_subject, 0.0);
+        assert_eq!(m.subject_lrt().0, 0.0);
     }
 
     #[test]

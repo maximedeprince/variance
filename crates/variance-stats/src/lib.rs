@@ -14,6 +14,8 @@
 //! Every procedure takes plain slices and returns plain result structures; there is no
 //! knowledge of data tables or user interface here, which keeps the engine easy to test.
 
+pub mod agreement;
+pub mod ancova;
 pub mod anova;
 pub mod cluster;
 pub mod contingency;
@@ -31,6 +33,7 @@ pub mod mixed;
 mod mixed_cov;
 pub mod multcomp;
 pub mod multireg;
+pub mod negbin;
 pub mod nonlin;
 pub mod nonparam;
 pub mod normality;
@@ -43,6 +46,7 @@ pub mod quad;
 pub mod random;
 pub mod range;
 pub mod rank;
+pub mod reliability;
 pub mod roc;
 pub mod roots;
 pub mod smooth;

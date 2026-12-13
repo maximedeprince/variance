@@ -32,6 +32,10 @@ pub enum Cmd {
     Open,
     /// Opens a specific project file path.
     OpenPath(PathBuf),
+    /// Opens a local document after confirming its path.
+    OpenConfirmedDocument(PathBuf),
+    /// Opens the exact attachment that was shown in the confirmation dialog.
+    OpenConfirmedAttachment(variance_engine::core::project::Attachment),
     /// Saves the current project (or prompts for a path when unnamed).
     Save,
     /// Prompts for a new path and saves the project.

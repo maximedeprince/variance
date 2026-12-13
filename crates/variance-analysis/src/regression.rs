@@ -1,6 +1,6 @@
 //! Regression and curves: nonlinear and linear regression, logistic regression, splines
-//! and LOWESS, Deming regression, multiple linear/logistic regression, Cox regression
-//! and "Function Curve".
+//! and LOWESS, Deming and Passing-Bablok regression, multiple linear/logistic regression, Cox
+//! regression and "Function Curve".
 
 use crate::nonlin::{params as nonlin_params, run_nonlin};
 use crate::{AnalysisDef, Family, GraphHint};
@@ -15,6 +15,7 @@ mod logistic;
 mod model;
 mod multiple_linear;
 mod multiple_logistic;
+mod passing_bablok;
 mod spline;
 
 use cox::{cox_params, run_cox};
@@ -26,6 +27,7 @@ use model::{Design, comparison_tab, lr_rows, model_designs, predictors_of};
 pub(crate) use model::{forest_table, resolved_terms};
 use multiple_linear::{multi_params, run_multiple_linear};
 use multiple_logistic::{multi_logistic_params, run_multiple_logistic};
+use passing_bablok::{passing_bablok_params, run_passing_bablok};
 use spline::{run_spline, spline_params};
 
 /// The definitions of the analyses of this module, for the [`registry`](crate::registry).
@@ -93,11 +95,21 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
             graph: GraphHint::CurvesOnInput,
         },
         AnalysisDef {
+            id: "passing_bablok",
+            name: "Passing-Bablok Regression",
+            family: Family::Regression,
+            tables: &[TableKind::XY],
+            description: "Nonparametric method-comparison line fit, resistant to outliers, with cusum linearity test.",
+            params: passing_bablok_params,
+            run: run_passing_bablok,
+            graph: GraphHint::CurvesOnInput,
+        },
+        AnalysisDef {
             id: "multiple_linear",
             name: "Multiple Linear Regression",
             family: Family::Regression,
             tables: &[TableKind::MultipleVariables],
-            description: "Least squares or Poisson regression with several predictors.",
+            description: "Least squares, Poisson or negative binomial regression with several predictors.",
             params: multi_params,
             run: run_multiple_linear,
             graph: GraphHint::Output(0, GraphKind::XyPoints),

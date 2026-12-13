@@ -54,12 +54,13 @@ fn palette_menu(ui: &mut egui::Ui, app: &mut App) {
 }
 
 /// Icon representing an analysis [`Family`] in the Analysis menu.
-fn family_icon(fam: Family) -> Icon {
+pub(crate) fn family_icon(fam: Family) -> Icon {
     match fam {
         Family::DataProcessing => Icon::Sort,
         Family::Exploration => Icon::BoxPlot,
         Family::Regression => Icon::FitCurve,
         Family::GroupComparison => Icon::Anova,
+        Family::AgreementDiagnostics => Icon::LinearFit,
         Family::Survival => Icon::Survival,
         Family::Clustering => Icon::Points,
         Family::Simulation => Icon::Dice,

@@ -32,7 +32,7 @@ impl Csv {
             .map(|f| match f {
                 Field::Num(Some(v)) => csv_num(*v, self.decimal_comma),
                 Field::Num(None) => String::new(),
-                Field::Text(s) => csv_text(s, self.sep),
+                Field::Text(s) => csv_text(&variance_core::format::encode_csv_text(s), self.sep),
             })
             .collect();
         self.lines.push(parts.join(&sep));
@@ -234,6 +234,24 @@ pub fn read_block(
     row_names: bool,
     what: (&str, &str),
 ) {
+    read_block_as(s, file, decimal_comma, row_names, what, "");
+}
+
+/// Like [`read_block`], every column being read as text (ratings given as categories, which
+/// must keep their exact spelling even when they look like numbers).
+pub fn read_block_text(s: &mut Script, file: &str, decimal_comma: bool, what: (&str, &str)) {
+    read_block_as(s, file, decimal_comma, false, what, ", colClasses = \"character\"");
+}
+
+/// Writes the data-reading section; `extra` is appended to the arguments of `read.csv`.
+pub(crate) fn read_block_as(
+    s: &mut Script,
+    file: &str,
+    decimal_comma: bool,
+    row_names: bool,
+    what: (&str, &str),
+    extra: &str,
+) {
     s.section("Lecture des données", "Reading the data");
     s.note(
         "Le fichier de données est cherché dans le dossier de ce script, puis dans le dossier \
@@ -269,8 +287,19 @@ if (!file.exists(data_file)) stop(@missing@, data_file)"#,
     let rn = if row_names { ", row.names = 1" } else { "" };
     s.code(&format!(
         "data <- {reader}(data_file, check.names = FALSE, na.strings = \"\", \
-         fileEncoding = \"UTF-8-BOM\"{rn})"
+         fileEncoding = \"UTF-8-BOM\"{rn}{extra})"
     ));
+    // Text that could be interpreted as a spreadsheet formula, and literal leading
+    // apostrophes, carry one extra apostrophe in the companion file.
+    s.code(
+        r#"decode_text <- function(x) sub("^'", "", x)
+names(data) <- decode_text(names(data))
+text_columns <- vapply(data, is.character, logical(1))
+data[text_columns] <- lapply(data[text_columns], decode_text)"#,
+    );
+    if row_names {
+        s.code("rownames(data) <- decode_text(rownames(data))");
+    }
 }
 
 #[cfg(test)]
@@ -287,6 +316,14 @@ mod tests {
         assert_eq!(csv, "\u{feff}A,\"B, C\"\r\n1.5,2\r\n,3.25\r\n");
         let csv = wide(&["A".into()], &[vec![Some(1.5)]], true);
         assert_eq!(csv, "\u{feff}A\r\n1,5\r\n");
+    }
+
+    #[test]
+    fn companion_csv_protects_text_and_preserves_numbers() {
+        let mut csv = Csv::new(true);
+        csv.header(&["=Dose".into(), "'=Dose".into()]);
+        csv.line(&[Field::Text("@Group;B"), Field::Num(Some(-1.25))]);
+        assert_eq!(csv.finish(), "\u{feff}'=Dose;''=Dose\r\n\"'@Group;B\";-1,25\r\n");
     }
 
     #[test]

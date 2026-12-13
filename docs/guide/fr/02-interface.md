@@ -123,20 +123,21 @@ Un layout qui montre des graphes de plusieurs tables est lié à chacune d'elles
 
 - **Choisir une analyse…** : la fenêtre de choix de l'analyse et des données (voir « Premiers pas »).
 - **Récents** : les analyses lancées récemment (huit au plus), grisées si elles ne s'appliquent pas à la table active.
-- Un sous-menu par famille, qui liste ses analyses : **Préparer les données**, **Décrire et explorer**, **Courbes et régression**, **Comparer des groupes**, **Survie**, **Classification**, **Simuler**. Choisir une analyse ouvre directement ses réglages pour la table active (la table affichée, celle du graphe affiché, ou la première table de sortie des résultats affichés). Les analyses qui ne conviennent pas au type de la table sont grisées.
+- Un sous-menu par famille, qui liste ses analyses : **Préparer les données**, **Décrire et explorer**, **Courbes et régression**, **Comparer des groupes**, **Accord et diagnostic**, **Survie**, **Classification**, **Simuler**. Choisir une analyse ouvre directement ses réglages pour la table active (la table affichée, celle du graphe affiché, ou la première table de sortie des résultats affichés). Les analyses qui ne conviennent pas au type de la table sont grisées.
 - **Paramètres d’analyse…** (Ctrl+Maj+A) : rouvre les réglages de l'analyse affichée, ou de l'analyse dont le graphe affiché montre la courbe ou les résultats.
 - **Tout recalculer** (F9) : recalcule toutes les analyses du projet.
 - **Relancer la simulation** (Maj+F9) : tire de nouveaux nombres aléatoires pour une analyse de la famille Simuler.
 - **Équations personnalisées…** : les équations que vous avez écrites pour la régression non linéaire.
 
-Les 49 analyses, famille par famille :
+Les 61 analyses, famille par famille :
 
 | Famille | Analyses |
 |---|---|
 | Préparer les données | Transformation ; Remise à l’échelle de X (concentrations) ; Normalisation ; Sous-échantillonnage des lignes ; Soustraction d’une ligne de base et calculs entre colonnes ; Transposition de la table ; Part du total ; Détection des valeurs aberrantes ; Restructuration de la table ; Filtrage des lignes et calcul de variables |
-| Décrire et explorer | Statistiques descriptives ; Résumé par ligne ; Corrélation ; Distribution de fréquences ; Tests de normalité ; Fréquences observées et attendues ; Lissage, dérivée et intégrale d’une courbe ; Aire sous la courbe ; Analyse en composantes principales (ACP) ; Valeurs P multiples (FDR) |
-| Courbes et régression | Régression non linéaire ; Interpolation sur une courbe d’étalonnage ; Régression linéaire simple ; Régression logistique simple ; Courbe de lissage (spline, LOWESS) ; Régression de Deming ; Régression linéaire multiple ; Régression logistique multiple ; Régression de Cox à risques proportionnels ; Courbe d’une fonction |
-| Comparer des groupes | Comparaisons de deux groupes ; Tests sur un échantillon ; ANOVA à un facteur ; ANOVA à deux facteurs ; ANOVA à trois facteurs ; Tests t ligne par ligne ; Test t emboîté ; ANOVA emboîtée à un facteur ; Tests sur une table de contingence ; Test de McNemar (proportions appariées) ; Concordance de Bland-Altman ; Courbe ROC |
+| Décrire et explorer | Statistiques descriptives ; Résumé par ligne ; Corrélation ; Corrélation partielle ; Distribution de fréquences ; Tests de normalité ; Fréquences observées et attendues ; Lissage, dérivée et intégrale d’une courbe ; Aire sous la courbe ; Analyse en composantes principales (ACP) ; Valeurs P multiples (FDR) |
+| Courbes et régression | Régression non linéaire ; Interpolation sur une courbe d’étalonnage ; Régression linéaire simple ; Régression logistique simple ; Courbe de lissage (spline, LOWESS) ; Régression de Deming ; Régression de Passing-Bablok ; Régression linéaire multiple ; Régression logistique multiple ; Régression de Cox à risques proportionnels ; Courbe d’une fonction |
+| Comparer des groupes | Comparaisons de deux groupes ; Tests sur un échantillon ; Tests d’équivalence et de non-infériorité ; ANOVA à un facteur ; ANOVA à deux facteurs ; ANOVA à trois facteurs ; Analyse de covariance (ANCOVA) ; Tests t ligne par ligne ; Test t emboîté ; ANOVA emboîtée à un facteur ; Tests sur une table de contingence ; Test de McNemar (proportions appariées) ; Test Q de Cochran (proportions répétées) ; Tables 2×2 stratifiées (Cochran-Mantel-Haenszel) |
+| Accord et diagnostic | Kappa de Cohen (deux évaluateurs) ; Kappa de Fleiss (plusieurs évaluateurs) ; Corrélation intraclasse (ICC) ; Concordance de Lin ; Concordance de Bland-Altman ; Alpha de Cronbach et oméga de McDonald ; Courbe ROC ; Comparer des courbes ROC (DeLong) |
 | Survie | Courbes de survie (Kaplan-Meier) |
 | Classification | Classification hiérarchique ; Classification par k-moyennes |
 | Simuler | Données XY aléatoires ; Groupes aléatoires ; Table 2×2 aléatoire ; Simulation de Monte-Carlo |
@@ -183,7 +184,7 @@ Ce menu place des objets sur un graphe ou un layout et les arrange (textes, form
 ### Outils
 
 - **Palette de commandes…** (Ctrl+K / Cmd+K) : recherche floue et exécution au clavier de toute feuille, commande, analyse statistique, thème ou langue ;
-- **Calculateurs…** : calculs rapides sans table (**Valeur P d’une statistique**, **Valeurs critiques**, **Statistiques descriptives**, **IC d’une moyenne**, **IC d’une proportion**, **Test t depuis moyenne, ET, n**, **Tableau 2×2 (Fisher, RR, OR)**, **Puissance et effectif (test t, proportions)**) ;
+- **Calculateurs…** : calculs rapides sans table (**Valeur P d’une statistique**, **Valeurs critiques**, **Statistiques descriptives**, **IC d’une moyenne**, **IC d’une proportion**, **Test t depuis moyenne, ET, n**, **Tableau 2×2 (Fisher, RR, OR)**, **Puissance et taille d’échantillon** pour tests t, deux proportions, ANOVA à un facteur, corrélation et survie log-rank) ;
 - **Scripts** : **Éditeur de scripts…** et **Exécuter un fichier script…** (voir « Import, export, impression ») ;
 - **Vérifier l’export XML…** : liste ce qui serait perdu à l'export vers le format d'échange XML ;
 - **Associer les fichiers .var** : associe les fichiers .var et .vart à Variance ;

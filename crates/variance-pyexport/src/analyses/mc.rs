@@ -254,6 +254,36 @@ pub(super) fn compare_pairs_function(s: &mut PyScript, test: &str) {
     ));
 }
 
+/// Defines `compare_contrasts(names, pairs, diff, se, df_err, conf)` for `test`: the same
+/// dictionary as [`compare_pairs_function`], for differences between estimates of a model
+/// (adjusted means) given with their standard errors.
+pub(super) fn compare_contrasts_function(s: &mut PyScript, test: &str) {
+    let name = test_name(test);
+    s.note(
+        &format!(
+            "compare_contrasts() compare les paires de groupes (i, j) à partir des différences \
+             estimées et de leurs erreurs standard, avec la méthode {name}."
+        ),
+        &format!(
+            "compare_contrasts() compares the pairs of groups (i, j) from the estimated \
+             differences and their standard errors, with the {name} method."
+        ),
+    );
+    let body = method_body(s, test);
+    s.code(&format!(
+        "TEST = {test}\n\ndef compare_contrasts(names, pairs, diff, se, df_err, conf):\n\
+         \x20   df = np.full(len(diff), float(df_err))\n\
+         \x20   with np.errstate(divide='ignore', invalid='ignore'):\n\
+         \x20       t = diff / se\n\
+         \x20   p_raw = 2 * stats.t.sf(np.abs(t), df)\n\
+         {body}\n\
+         \x20   return {{f'{{names[a]}} vs. {{names[b]}}': dict(\n\
+         \x20       diff=diff[r], lo=lo[r], hi=hi[r], p_adj=p_adj[r], se=se[r], stat=stat[r],\n\
+         \x20       df=df[r], p_raw=p_raw[r]) for r, (a, b) in enumerate(pairs)}}\n",
+        test = pystr(test)
+    ));
+}
+
 /// Compares the pairs of a table of multiple comparisons of Variance with the Python
 /// dictionary `frame` (keys "A vs. B"); `details` are the rows of the details tab.
 pub(super) fn check_pairs(

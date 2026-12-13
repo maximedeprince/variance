@@ -13,9 +13,9 @@ Start window; the values quoted were recomputed with Variance's code.
 
 This analysis tests the association between the rows and the columns of a **Contingency** table
 (does the proportion of events differ between groups?) and, for a 2×2 table, measures the size
-of this association. It offers Fisher's exact test (2×2), Pearson's chi-square test (any table
-size), its variant with Yates' continuity correction (2×2) and the Cochran-Armitage chi-square
-test for trend (ordered groups).
+of this association. It offers Fisher's exact test (2×2 and general r × c tables), Pearson's
+chi-square test (any table size), its variant with Yates' continuity correction (2×2) and the
+Cochran-Armitage chi-square test for trend (ordered groups).
 
 ### When to use it
 
@@ -25,8 +25,10 @@ test for trend (ordered groups).
 - **2×2 table**: Fisher's exact test is Variance's default choice; it remains valid with
   small counts. The chi-square test is an approximation that is suitable when the expected
   counts are large enough.
-- **Larger table** (r × c): chi-square test (Variance computes Fisher's exact test only for
-  2×2 tables).
+- **Larger table** (r × c): chi-square test by default when expected counts are large enough, or
+  Fisher's exact test (Freeman-Halton extension) when expected counts are small. For very large
+  tables where exact enumeration exceeds the work limit, Variance automatically switches to
+  fixed-seed Monte Carlo simulation (Patefield's algorithm) and announces it clearly.
 - **Ordered groups** (increasing doses, age classes) and a binary outcome: the test for trend,
   more powerful than the overall chi-square when the proportion changes steadily.
 - Not suitable for **paired proportions** (same subject before and after, matched pairs):
@@ -67,10 +69,11 @@ test for trend (ordered groups).
 3. **Analysis › Compare Groups › Contingency Table Tests**.
 4. "Main calculations" tab:
    - "Test": "Fisher's exact test for 2×2, chi-square otherwise" (default), "Fisher's exact
-     test (2×2)", "Chi-square with Yates' continuity correction", "Chi-square" or "Chi-square
+     test", "Chi-square with Yates' continuity correction", "Chi-square" or "Chi-square
      test for trend";
    - "P value": "Two-tailed" (default), "One-tailed" or "One-tailed (other direction)"; this
-     option only concerns Fisher's exact test;
+     option only concerns Fisher's exact test on 2×2 tables (r × c Fisher's test is always
+     two-sided);
    - "Effect size (2×2)": "Relative risk, difference between proportions, NNT" (default),
      "Odds ratio" or "Diagnostic measures (sensitivity, specificity, predictive values)".
 5. "Options" tab: "Method for proportions" ("Wilson score (recommended)", "Clopper-Pearson
@@ -79,10 +82,12 @@ test for trend (ordered groups).
 6. "Data sets" tab: the columns (outcomes) analyzed. **OK**.
 
 Rules applied: with the default choice, a 2×2 table gets Fisher's test and a larger table the
-uncorrected chi-square; "Fisher's exact test (2×2)" on a larger table also gives the
-uncorrected chi-square; Yates' correction is applied only to 2×2 tables (on a larger table, the
-title "Chi-square with Yates' correction" is shown but the chi-square is not corrected); the
-test for trend requires at least three rows and exactly two columns.
+uncorrected chi-square; choosing "Fisher's exact test" explicitly runs Fisher's exact test on
+any table size (exact Freeman-Halton enumeration up to 250,000 search nodes, then fixed-seed
+Patefield Monte Carlo simulation with 20,000 tables); Yates' correction is applied only to 2×2
+tables (on a larger table, the title "Chi-square with Yates' correction" is shown but the
+chi-square is not corrected); the test for trend requires at least three rows and exactly two
+columns.
 
 ### How it is calculated
 
@@ -134,6 +139,22 @@ probabilities of all tables as likely as or less likely than the observed table 
 small probabilities", the relative tolerance of 10⁻⁷ avoiding excluding a table of equal
 probability through a rounding error); it is not twice the one-tailed P value, and programs that
 double the one-tailed P value give a different result.
+
+**Fisher's exact test (r × c table, Freeman-Halton).** Rows and columns whose total is zero are
+removed first (if fewer than two rows or two columns remain, P = 1). Under independence with
+fixed row totals R_i and column totals C_j, the probability of a table O is:
+
+```
+Prob(O) = ( ∏_i R_i! · ∏_j C_j! ) / ( N! · ∏_i ∏_j O_ij! )
+P       = Σ Prob(T) over all tables T with the same margins such that Prob(T) ≤ Prob(O) × (1 + 10⁻⁷)
+```
+
+Variance enumerates all valid tables with exact row-level probability pruning up to a budget of
+250,000 search nodes (matching R's `fisher.test()`). When a table exceeds this budget, Variance
+estimates P with 20,000 tables drawn at random with the same margins using Patefield's (1981)
+algorithm and a fixed seed (`20260400`), reporting `P = (1 + hits) / (B + 1)` together with the
+simulation count, the seed and a warning. For example, on the 2×3 table `[[1, 5, 3], [7, 4, 2]]`
+(several expected counts below 5), exact enumeration gives **P = 0.1582**.
 
 **Chi-square test for trend (Cochran-Armitage).** Rows receive the scores s_i = 1, 2, …, r in
 table order; x_i is the count in column 1 (events) of row i and n_i the row total:
@@ -207,7 +228,8 @@ small samples and proportions close to 0 or 1.
 
 - "Input table";
 - Fisher's test: "P value", "Significance code", "Sides of the test" ("Two-sided" or
-  "One-sided") and "Statistically significant (P < α)?";
+  "One-sided"), "Calculation" ("Exact" or "Monte Carlo", for tables larger than 2×2; plus
+  "Simulated tables" and "Random seed" when Monte Carlo is used) and "Significant at α = …";
 - chi-square: "Chi-square", "df", "P value", "Significance code" and "Statistically significant
   (P < α)?";
 - trend: "Chi-square", "df" (1), "P value", "Significance code" and "Is there a significant
@@ -435,6 +457,163 @@ versus 2 discordant pairs, P = 0.039)."
 
 ---
 
+## Cochran's Q Test (Repeated Proportions)
+
+Cochran's Q test generalizes McNemar's test to **three or more** matched binary (0/1)
+conditions measured on the same subjects: for example, symptom relief evaluated under several
+treatments in a crossover study, or pass/fail outcomes across several diagnostic rules on the
+same patients.
+
+### When to use it
+
+- The same subjects are evaluated under k ≥ 3 conditions (or time points) with a binary
+  outcome (0 = absent/failure, 1 = present/success).
+- **Two conditions only**: McNemar's test (above) also reports the paired odds ratio and risk
+  difference; Cochran's Q on two columns equals McNemar's uncorrected chi-square.
+- **Continuous or ordinal repeated measurements**: use repeated-measures ANOVA or the Friedman
+  test (chapter 14).
+- **Independent groups**: use a contingency table (chi-square or Fisher's exact test).
+
+### Step by step in Variance
+
+1. Open a **Multiple variables** or **Column** table with one row per subject and one column
+   per condition, coded `0` and `1` (sample: "Symptom relief across four treatments
+   (Cochran's Q)"). Subjects with a missing response in any selected condition are excluded
+   from all conditions and reported in a warning.
+2. **Analysis › Compare Groups › Cochran's Q Test (Repeated Proportions)**.
+3. Options: choose specific columns ("Conditions to compare", or leave empty to use every
+   selected numeric column), toggle "Pairwise McNemar comparisons", pick the pairwise P value
+   ("Exact (binomial test on discordant pairs)", continuity-corrected or uncorrected McNemar
+   chi-square) and multiplicity adjustment (Holm, Bonferroni, Holm-Šídák, Benjamini-Hochberg
+   or none), plus confidence level and α.
+
+### How it is calculated
+
+With n complete subjects and k conditions, let C_j be the number of positive responses in
+condition j, R_i the number of positive responses for subject i, and T = Σ C_j:
+
+```
+Q  = k · (k − 1) · Σ_j (C_j − T / k)² / Σ_i R_i · (k − R_i)
+df = k − 1          P = Prob( χ²(k − 1) ≥ Q )
+```
+
+Concordant subjects (R_i = 0 or R_i = k) contribute 0 to the denominator; if every subject is
+concordant, the test is undefined and Variance reports an error. Each condition receives a
+Wilson score confidence interval. Pairwise comparisons run McNemar's test on each pair of
+conditions and adjust the resulting P values across all k(k − 1)/2 pairs.
+
+### Worked example
+
+Sample "Symptom relief across four treatments (Cochran's Q)": 24 patients (19 discordant)
+evaluated under Placebo (4/24, 16.7%), Drug A (12/24, 50.0%), Drug B (18/24, 75.0%) and
+Combination (21/24, 87.5%).
+
+```
+Q = 31.15      df = 3      P = 7.89 × 10⁻⁷
+Pairwise exact McNemar (Holm-adjusted):
+  Placebo vs. Combination : b = 0, c = 17, raw P = 0.0000153, adjusted P = 0.0000916
+  Placebo vs. Drug B      : b = 0, c = 14, raw P = 0.000122,  adjusted P = 0.000610
+  Drug A  vs. Combination : b = 0, c = 9,  raw P = 0.00391,   adjusted P = 0.0156
+  Placebo vs. Drug A      : b = 1, c = 9,  raw P = 0.0215,    adjusted P = 0.0645
+```
+
+Both Drug B and the Combination significantly outperform Placebo, and the Combination improves
+significantly over Drug A; the unadjusted Placebo vs. Drug A difference no longer reaches 0.05
+after Holm adjustment.
+
+---
+
+## Stratified 2×2 tables: Cochran–Mantel–Haenszel and Breslow–Day
+
+When subjects come from distinct **strata** — study centers, age brackets, sex, or clinical
+severity tiers — pooling everyone into a single 2 × 2 table can mask or even reverse the true
+association (**Simpson's paradox**). **Analysis › Compare Groups › Stratified 2×2 Tables
+(Cochran-Mantel-Haenszel)** tests conditional independence across `K ≥ 2` strata, estimates the
+common odds ratio, and checks whether the stratum-specific odds ratios are homogeneous.
+
+### Running the analysis
+
+1. Prepare a **Multivariable** table in either layout:
+   - **Aggregated cell counts** (default): four columns — stratum, exposure (2 categories),
+     outcome (2 categories), and non-negative integer count.
+   - **Individual observations**: three columns — one row per subject (stratum, exposure, outcome).
+2. Choose **Analysis › Compare Groups › Stratified 2×2 Tables (Cochran-Mantel-Haenszel)**.
+3. Select the **Data layout** and assign the stratum, exposure, outcome, and (for counts) count
+   columns.
+4. Under **Options**, choose whether to apply the 0.5 **continuity correction** to the
+   Mantel–Haenszel χ² statistic (on by default, matching R's `mantelhaen.test()`) and **Tarone's
+   adjustment** to the Breslow–Day homogeneity test (on by default).
+
+### Formulas
+
+For stratum `k ∈ {1, …, K}` with counts `[[a_k, b_k], [c_k, d_k]]`, row totals `r_{1k}, r_{2k}`,
+column totals `c_{1k}, c_{2k}` and stratum size `n_k = a_k + b_k + c_k + d_k`:
+
+- **Cochran–Mantel–Haenszel test** (Mantel & Haenszel, 1959), `df = 1`:
+
+```
+E_k = r_{1k} c_{1k} / n_k        V_k = r_{1k} r_{2k} c_{1k} c_{2k} / (n_k² (n_k − 1))
+
+χ²_CMH = max(0, |Σ a_k − Σ E_k| − δ)² / Σ V_k       (δ = 0.5 with continuity correction, 0 otherwise)
+```
+
+When `|Σ a_k − Σ E_k| < 0.5` with continuity correction enabled, the numerator is clamped to `0`
+so `χ²_CMH = 0` (`P = 1`), keeping the statistic monotone (whereas R's `mantelhaen.test()` drops
+the correction below 0.5).
+
+- **Mantel–Haenszel common odds ratio** and **Robins–Breslow–Greenland (1986)** confidence
+  interval:
+
+```
+R_k = a_k d_k / n_k       S_k = b_k c_k / n_k       OR_MH = (Σ R_k) / (Σ S_k)
+P_k = (a_k + d_k) / n_k   Q_k = (b_k + c_k) / n_k
+
+Var(ln OR_MH) = Σ(P_k R_k) / (2 (Σ R_k)²)
+              + Σ(P_k S_k + Q_k R_k) / (2 (Σ R_k)(Σ S_k))
+              + Σ(Q_k S_k) / (2 (Σ S_k)²)
+```
+
+- **Breslow–Day test of homogeneity** (Breslow & Day, 1980) with **Tarone's (1985)** adjustment:
+  within each informative stratum (all four margins > 0), the expected cell count `ã_k` is the
+  unique root matching the observed margins and `OR_MH`, with asymptotic variance
+  `v_k = (1/ã_k + 1/b̃_k + 1/c̃_k + 1/d̃_k)⁻¹`. Across `K_inf ≥ 2` informative strata
+  (`df = K_inf − 1`):
+
+```
+χ²_BD = Σ (a_k − ã_k)² / v_k
+χ²_BDT = χ²_BD − (Σ (a_k − ã_k))² / (Σ v_k)      (Tarone's adjustment)
+```
+
+A significant Breslow–Day test warns that the odds ratio differs meaningfully across strata
+(effect modification); report the stratum-specific odds ratios (shown in the **Strata** tab and
+the **Forest plot**) rather than summarizing them with one common value.
+
+### Worked example (Simpson's paradox)
+
+Open the built-in **Multivariable** sample *"Multicenter clinical trial across four hospitals
+(Mantel-Haenszel)"* (360 patients across four hospitals comparing a new drug against standard
+care; severe referral centers enrolled more patients on the new drug).
+
+```
+Crude (pooled) table: New drug 85/185 (45.9%) vs. Standard 86/175 (49.1%) -> Crude OR = 0.880
+
+Within each hospital:
+  Hospital A : 22/25 (88.0%) vs. 48/65 (73.8%),  OR = 2.60
+  Hospital B : 25/35 (71.4%) vs. 30/60 (50.0%),  OR = 2.50
+  Hospital C : 24/60 (40.0%) vs.  6/30 (20.0%),  OR = 2.67
+  Hospital D : 14/65 (21.5%) vs.  2/20 (10.0%),  OR = 2.47
+
+CMH χ² (continuity-corrected) = 10.20,  df = 1,  P = 0.00141
+Common Mantel-Haenszel OR     = 2.56  (95% CI 1.46 to 4.50)
+Breslow-Day (Tarone-adjusted) = 0.0111, df = 3,  P = 0.9997
+```
+
+Naively pooling the four centers reverses the direction of the effect (`crude OR = 0.88`), whereas
+stratifying by hospital reveals a consistent 2.56-fold higher odds of recovery across all four
+hospitals with no evidence of heterogeneity (`P = 0.9997`).
+
+---
+
 ## References
 
 Books:
@@ -477,3 +656,11 @@ Articles:
   percentages. *Psychometrika* 1947;12:153-157.
 - Edwards AL. Note on the "correction for continuity" in testing the significance of the
   difference between correlated proportions. *Psychometrika* 1948;13:185-187.
+- Cochran WG. The comparison of percentages in matched samples. *Biometrika* 1950;37:256-266.
+- Mantel N, Haenszel W. Statistical aspects of the analysis of data from retrospective studies of
+  disease. *Journal of the National Cancer Institute* 1959;22:719-748.
+- Breslow NE, Day NE. *Statistical Methods in Cancer Research, Vol. 1: The Analysis of
+  Case-Control Studies*. IARC Scientific Publications No. 32, 1980.
+- Tarone RE. On heterogeneity tests based on efficient scores. *Biometrika* 1985;72:91-95.
+- Robins J, Breslow N, Greenland S. Estimators of the Mantel-Haenszel variance consistent in both
+  sparse data and large-strata limiting models. *Biometrics* 1986;42:311-323.

@@ -7,13 +7,19 @@
 //! option the script cannot reproduce faithfully is refused with
 //! [`PyExportError::OptionNotCovered`], which points to Check in R.
 
+mod agreement;
+mod ancova;
 mod anova;
 mod anova3;
 mod cluster;
+mod cmh;
+mod cochran_q;
 mod cox;
+mod cronbach;
 mod curves;
 mod describe;
 mod diagnostic;
+mod equivalence;
 mod explore;
 mod explore_more;
 mod groups;
@@ -22,9 +28,11 @@ mod mc;
 mod multireg;
 mod nested;
 mod nonlin;
+mod partial_corr;
 mod processing;
 mod processing_reshape;
 mod regression;
+mod roc_compare;
 mod simulate;
 mod survival;
 mod tables;
@@ -102,27 +110,39 @@ pub(crate) fn dispatch(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
         "normality" => describe::export_normality(ctx),
         "ttest" => groups::export_ttest(ctx),
         "one_sample" => groups::export_one_sample(ctx),
+        "equivalence" => equivalence::export_equivalence(ctx),
         "multiple_t" => groups::export_multiple_t(ctx),
         "anova1" => anova::export_anova1(ctx),
         "anova2" => anova::export_anova2(ctx),
         "anova3" => anova3::export_anova3(ctx),
+        "ancova" => Ok(ancova::export_ancova(ctx)),
         "nested_t" | "nested_anova" => nested::export_nested(ctx),
         "pstack" => explore_more::export_pstack(ctx),
         "contingency" => tables::export_contingency(ctx),
         "mcnemar" => tables::export_mcnemar(ctx),
+        "cochran_q" => cochran_q::export(ctx),
+        "cmh" => cmh::export(ctx),
+        "kappa" => agreement::export_kappa(ctx),
+        "fleiss_kappa" => agreement::export_fleiss_kappa(ctx),
+        "icc" => agreement::export_icc(ctx),
+        "ccc" => agreement::export_ccc(ctx),
+        "cronbach" => cronbach::export_cronbach(ctx),
         "survival" => survival::export_survival(ctx),
         "correlation" => regression::export_correlation(ctx),
+        "partial_corr" => partial_corr::export_partial_corr(ctx),
         "linear" => Ok(regression::export_linear(ctx)),
         "multiple_linear" => multireg::export_multiple_linear(ctx),
         "nonlin" => nonlin::export_nonlin(ctx, false),
         "interpolate" => nonlin::export_nonlin(ctx, true),
         "deming" => curves::export_deming(ctx),
+        "passing_bablok" => agreement::export_passing_bablok(ctx),
         "logistic_simple" => logistic::export_simple(ctx),
         "multiple_logistic" => logistic::export_multiple(ctx),
         "cox" => cox::export_cox(ctx),
         "spline" => curves::export_spline(ctx),
         "plot_function" => curves::export_plot_function(ctx),
         "roc" => diagnostic::export_roc(ctx),
+        "roc_compare" => roc_compare::export_roc_compare(ctx),
         "bland_altman" => diagnostic::export_bland_altman(ctx),
         "pca" => explore::export_pca(ctx),
         "hclust" => cluster::export_hclust(ctx),
@@ -389,6 +409,11 @@ pub(crate) fn p_adjust_function(s: &mut PyScript) {
     s.code(
         r"def p_adjust(p, method):
     p = np.asarray(p, dtype=float)
+    ok = np.isfinite(p)
+    if not ok.all():  # undefined P values are left out of the family
+        out = np.full(len(p), np.nan)
+        out[ok] = p_adjust(p[ok], method)
+        return out
     m = len(p)
     if m == 0 or method == 'none':
         return p.copy()
@@ -397,6 +422,8 @@ pub(crate) fn p_adjust_function(s: &mut PyScript) {
     i = np.arange(1, m + 1)
     if method == 'bonferroni':
         adj = np.minimum(1.0, ps * m)
+    elif method == 'holm':
+        adj = np.minimum(1.0, np.maximum.accumulate((m - i + 1) * ps))
     elif method == 'sidak':
         adj = 1.0 - (1.0 - ps) ** m
     elif method == 'holm_sidak':

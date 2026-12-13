@@ -10,25 +10,118 @@ use crate::script::{PyScript, find, interval, num, pynum, pystr, pystr_list, uni
 use crate::{Export, PyExportError};
 use variance_core::TableKind;
 
-/// Exports a Pearson or Spearman correlation to CSV + Python.
-pub(crate) fn export_correlation(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
-    let spearman = ctx.s("method", "pearson") == "spearman";
-    let (fr, en) = if spearman {
-        ("Corrélation de Spearman", "Spearman correlation")
-    } else {
-        ("Corrélation de Pearson", "Pearson correlation")
-    };
-    if ctx.table().kind == TableKind::XY {
-        Ok(correlation_xy(ctx, spearman, fr, en))
-    } else {
-        correlation_matrix(ctx, spearman, fr, en)
+/// Correlation method requested in `method`.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum CorrMethod {
+    Pearson,
+    Spearman,
+    Kendall,
+}
+
+impl CorrMethod {
+    fn read(ctx: &Ctx<'_>) -> Self {
+        match ctx.s("method", "pearson") {
+            "spearman" => Self::Spearman,
+            "kendall" => Self::Kendall,
+            _ => Self::Pearson,
+        }
+    }
+
+    fn tab_name(self) -> &'static str {
+        match self {
+            Self::Pearson => "Pearson r",
+            Self::Spearman => "Spearman r",
+            Self::Kendall => "Kendall's tau-b",
+        }
+    }
+
+    fn symbol(self) -> &'static str {
+        match self {
+            Self::Kendall => "tau-b",
+            Self::Pearson | Self::Spearman => "r",
+        }
+    }
+
+    fn titles(self) -> (&'static str, &'static str) {
+        match self {
+            Self::Pearson => ("Corrélation de Pearson", "Pearson correlation"),
+            Self::Spearman => ("Corrélation de Spearman", "Spearman correlation"),
+            Self::Kendall => ("Corrélation tau-b de Kendall", "Kendall's tau-b correlation"),
+        }
     }
 }
 
+/// Exports a Pearson, Spearman or Kendall correlation to CSV + Python.
+pub(crate) fn export_correlation(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
+    let method = CorrMethod::read(ctx);
+    let (fr, en) = method.titles();
+    if ctx.table().kind == TableKind::XY {
+        Ok(correlation_xy(ctx, method, fr, en))
+    } else {
+        correlation_matrix(ctx, method, fr, en)
+    }
+}
+
+/// Emits the Python Kendall's tau-b helper (exact P for `n < 50` untied, symmetric
+/// Brown-Benedetti SE and CI).
+fn kendall_function_py(ctx: &Ctx<'_>, s: &mut PyScript) {
+    s.note(
+        "Tau-b de Kendall (scipy.stats.kendalltau) : P exacte si n < 50 sans ex aequo, \
+         approximation normale avec correction des ex aequo sinon, et erreur type / \
+         intervalle de confiance symétriques de Brown et Benedetti (1977).",
+        "Kendall's tau-b (scipy.stats.kendalltau): exact P value when n < 50 without \
+         ties, tie-corrected normal approximation otherwise, and symmetric \
+         Brown-Benedetti (1977) asymptotic standard error and confidence interval.",
+    );
+    s.code(&format!(
+        r"ALTERNATIVE = {alt}
+CONF = {conf}
+
+def correlate(x, y):
+    ok = np.isfinite(x) & np.isfinite(y)
+    x, y = x[ok], y[ok]
+    n = len(x)
+    nan = float('nan')
+    if n < 3 or np.ptp(x) == 0 or np.ptp(y) == 0:
+        return dict(r=nan, se=nan, ci_lo=nan, ci_hi=nan, p=nan, concordant=nan, discordant=nan, n=nan)
+    exact = (n < 50) and (len(np.unique(x)) == n) and (len(np.unique(y)) == n)
+    test = stats.kendalltau(x, y, alternative=ALTERNATIVE, method=('exact' if exact else 'asymptotic'))
+    c_i = np.empty(n, dtype=float)
+    d_i = np.empty(n, dtype=float)
+    rk = np.empty(n, dtype=float)
+    ck = np.empty(n, dtype=float)
+    for i in range(n):
+        sx = np.sign(x[i] - x)
+        sy = np.sign(y[i] - y)
+        pr = sx * sy
+        c_i[i] = np.sum(pr > 0)
+        d_i[i] = np.sum(pr < 0)
+        rk[i] = np.sum(sx == 0)
+        ck[i] = np.sum(sy == 0)
+    dr = n * n - float(np.sum(rk))
+    dc = n * n - float(np.sum(ck))
+    denom = math.sqrt(dr * dc)
+    tau = max(-1.0, min(1.0, float(np.sum(c_i) - np.sum(d_i)) / denom))
+    g = 2.0 * (c_i - d_i) / denom - tau * ((n - rk) / dr + (n - ck) / dc)
+    se = math.sqrt(max(0.0, float(np.sum(g * g))))
+    zc = float(stats.norm.ppf(0.5 + CONF / 2))
+    ci_lo = max(-1.0, min(1.0, tau - zc * se))
+    ci_hi = max(-1.0, min(1.0, tau + zc * se))
+    return dict(r=tau, se=se, ci_lo=ci_lo, ci_hi=ci_hi, p=float(test.pvalue),
+                concordant=float(np.sum(c_i)) / 2.0, discordant=float(np.sum(d_i)) / 2.0, n=float(n))",
+        alt = pystr(ctx.alt()),
+        conf = pynum(ctx.conf()),
+    ));
+}
+
 /// Python function `correlate(x, y)`: coefficient, interval, P value and number of pairs.
-fn correlate_function(ctx: &Ctx<'_>, s: &mut PyScript, spearman: bool) {
+fn correlate_function(ctx: &Ctx<'_>, s: &mut PyScript, method: CorrMethod) {
     s.section("Fonction de corrélation", "Correlation function");
-    if spearman {
+    if method == CorrMethod::Kendall {
+        kendall_function_py(ctx, s);
+        return;
+    }
+    if method == CorrMethod::Spearman {
         s.note(
             "Corrélation de Spearman (corrélation des rangs moyens), P de l'approximation de \
              Student t = r·√((n − 2)/(1 − r²)) comme le précise le guide \
@@ -68,6 +161,8 @@ def correlate(x, y):
         return dict(r=nan, ci_lo=nan, ci_hi=nan, r2=nan, p=nan, n=nan)
     test = stats.{test}(x, y, alternative=ALTERNATIVE)
     r = max(-1.0, min(1.0, float(test[0])))
+    if abs(abs(r) - 1.0) < 1e-13:
+        r = math.copysign(1.0, r)
     ci_lo = ci_hi = nan
     if n > 3 and abs(r) < 1:
         half = stats.norm.ppf(0.5 + CONF / 2) / math.sqrt(n - 3)
@@ -75,13 +170,14 @@ def correlate(x, y):
     return dict(r=r, ci_lo=ci_lo, ci_hi=ci_hi, r2=r * r, p=float(test[1]), n=n)",
         alt = pystr(ctx.alt()),
         conf = pynum(ctx.conf()),
-        test = if spearman { "spearmanr" } else { "pearsonr" }
+        test = if method == CorrMethod::Spearman { "spearmanr" } else { "pearsonr" }
     ));
 }
 
 /// Correlation of X with each data set of an XY table.
-fn correlation_xy(ctx: &Ctx<'_>, spearman: bool, fr: &str, en: &str) -> Export {
-    let tab_name = if spearman { "Spearman r" } else { "Pearson r" };
+fn correlation_xy(ctx: &Ctx<'_>, method: CorrMethod, fr: &str, en: &str) -> Export {
+    let tab_name = method.tab_name();
+    let sym = method.symbol();
     let (data, sets) =
         xy_wide_csv(ctx.table(), &ctx.input.datasets, ctx.opts.decimal_comma, false, false);
     let mut s = ctx.script(fr, en);
@@ -94,7 +190,7 @@ fn correlation_xy(ctx: &Ctx<'_>, spearman: bool, fr: &str, en: &str) -> Export {
     );
     s.code(ROW_MEANS_PY);
     s.code("x = col_nums('X')");
-    correlate_function(ctx, &mut s, spearman);
+    correlate_function(ctx, &mut s, method);
     s.section("Corrélation de X avec chaque série", "Correlation of X with each data set");
     s.note(
         "Comme dans Variance, Y est la moyenne des réplicats de chaque ligne.",
@@ -116,15 +212,29 @@ fn correlation_xy(ctx: &Ctx<'_>, spearman: bool, fr: &str, en: &str) -> Export {
         let Some(j) = columns.iter().position(|c| *c == set.title) else { continue };
         let at = |q: &str| format!("cors[{}]['{q}']", pystr(&set.title));
         let lab = |q: &str| format!("{q} ({})", set.title);
-        let r = num(find(rows, "r"), j);
+        let r = num(find(rows, sym), j);
         if r.is_none() {
-            s.check_empty(lab("r (not computable)"), at("r"));
+            s.check_empty(lab(&format!("{sym} (not computable)")), at("r"));
         }
-        s.check(lab("r"), at("r"), r);
+        s.check(lab(sym), at("r"), r);
         let (lo, hi) = interval(find(rows, &label), j);
-        s.check(lab(&format!("{label} of r, lower limit")), at("ci_lo"), lo);
-        s.check(lab(&format!("{label} of r, upper limit")), at("ci_hi"), hi);
-        s.check(lab("R squared"), at("r2"), num(find(rows, "R squared"), j));
+        s.check(lab(&format!("{label} of {sym}, lower limit")), at("ci_lo"), lo);
+        s.check(lab(&format!("{label} of {sym}, upper limit")), at("ci_hi"), hi);
+        if method == CorrMethod::Kendall {
+            s.check(lab("Std. Error"), at("se"), num(find(rows, "Std. Error"), j));
+            s.check(
+                lab("Concordant pairs"),
+                at("concordant"),
+                num(find(rows, "Concordant pairs"), j),
+            );
+            s.check(
+                lab("Discordant pairs"),
+                at("discordant"),
+                num(find(rows, "Discordant pairs"), j),
+            );
+        } else {
+            s.check(lab("R squared"), at("r2"), num(find(rows, "R squared"), j));
+        }
         s.check(lab("P value"), at("p"), num(find(rows, "P value"), j));
         s.check(lab("Number of XY pairs"), at("n"), num(find(rows, "Number of XY pairs"), j));
     }
@@ -134,11 +244,12 @@ fn correlation_xy(ctx: &Ctx<'_>, spearman: bool, fr: &str, en: &str) -> Export {
 /// Matrix of the correlations between the columns of a column or multiple-variables table.
 fn correlation_matrix(
     ctx: &Ctx<'_>,
-    spearman: bool,
+    method: CorrMethod,
     fr: &str,
     en: &str,
 ) -> Result<Export, PyExportError> {
-    let tab_name = if spearman { "Spearman r" } else { "Pearson r" };
+    let tab_name = method.tab_name();
+    let sym = method.symbol();
     let t = ctx.table();
     let (titles, mut cols): (Vec<String>, Vec<Vec<Option<f64>>>) = if t.kind
         == TableKind::MultipleVariables
@@ -172,7 +283,7 @@ fn correlation_matrix(
         "columns = {}\ndata = {{c: col_nums(c) for c in columns}}",
         pystr_list(&names)
     ));
-    correlate_function(ctx, &mut s, spearman);
+    correlate_function(ctx, &mut s, method);
     s.section("Matrice des corrélations", "Correlation matrix");
     if ctx.s("missing", "pairwise") == "listwise" {
         s.note(
@@ -196,7 +307,7 @@ fn correlation_matrix(
     );
     let rr = ctx.book().rows(tab_name);
     let pr = ctx.book().rows("P values");
-    let cr = ctx.book().rows(&format!("{} of r", ctx.ci_label()));
+    let cr = ctx.book().rows(&format!("{} of {sym}", ctx.ci_label()));
     let var_names = ctx.book().tab(tab_name).map(|t| t.columns.clone()).unwrap_or_default();
     for i in 0..names.len() {
         for j in i + 1..names.len() {
@@ -211,26 +322,21 @@ fn correlation_matrix(
             let lab = |q: &str| format!("{q} ({} / {})", titles[i], titles[j]);
             let r = num(rr.get(gi), gj);
             if r.is_none() {
-                s.check_empty(lab("r (not computable)"), at("r"));
+                s.check_empty(lab(&format!("{sym} (not computable)")), at("r"));
             }
-            s.check(lab("r"), at("r"), r);
+            s.check(lab(sym), at("r"), r);
             s.check(lab("P value"), at("p"), num(pr.get(gi), gj));
             let (lo, hi) = interval(cr.get(gi), gj);
-            s.check(lab("CI of r, lower limit"), at("ci_lo"), lo);
-            s.check(lab("CI of r, upper limit"), at("ci_hi"), hi);
+            s.check(lab(&format!("CI of {sym}, lower limit")), at("ci_lo"), lo);
+            s.check(lab(&format!("CI of {sym}, upper limit")), at("ci_hi"), hi);
         }
     }
     Ok(Export { script: s.finish(), data })
 }
 
-/// Exports a simple linear regression to CSV + Python.
-pub(crate) fn export_linear(ctx: &Ctx<'_>) -> Export {
-    let forced = ctx.s("force", "none") == "point";
-    let means = ctx.s("replicates", "each") == "mean";
-    let runs = ctx.b("runs_test", false);
-    let (data, sets) =
-        xy_wide_csv(ctx.table(), &ctx.input.datasets, ctx.opts.decimal_comma, false, false);
-    let mut s = ctx.script("Régression linéaire simple", "Simple linear regression");
+/// Emits the Python code that extracts the `(x, y)` points of each XY data set (dictionary
+/// `point_sets`), leaving out those with fewer than `needed` points.
+pub(super) fn emit_points(s: &mut PyScript, sets: &[XyColumns], means: bool, needed: usize) {
     s.section("Les points de chaque série", "The points of each data set");
     s.note(
         "Colonne X, puis les Y de chaque série (une colonne par réplicat) ; une case vide est \
@@ -265,7 +371,6 @@ pub(crate) fn export_linear(ctx: &Ctx<'_>) -> Export {
              \x20   return x[keep], y[keep]",
         );
     }
-    let needed = if forced { 2 } else { 3 };
     let items: Vec<String> = sets
         .iter()
         .map(|set| format!("    {}: points({})", pystr(&set.title), pystr_list(&set.columns)))
@@ -274,6 +379,17 @@ pub(crate) fn export_linear(ctx: &Ctx<'_>) -> Export {
         "point_sets = {{\n{}\n}}\npoint_sets = {{k: v for k, v in point_sets.items() if len(v[0]) >= {needed}}}",
         items.join(",\n")
     ));
+}
+
+/// Exports a simple linear regression to CSV + Python.
+pub(crate) fn export_linear(ctx: &Ctx<'_>) -> Export {
+    let forced = ctx.s("force", "none") == "point";
+    let means = ctx.s("replicates", "each") == "mean";
+    let runs = ctx.b("runs_test", false);
+    let (data, sets) =
+        xy_wide_csv(ctx.table(), &ctx.input.datasets, ctx.opts.decimal_comma, false, false);
+    let mut s = ctx.script("Régression linéaire simple", "Simple linear regression");
+    emit_points(&mut s, &sets, means, if forced { 2 } else { 3 });
     fit_line(ctx, &mut s, forced, runs);
     check_lines(ctx, &mut s, &sets, runs);
     line_comparison(ctx, &mut s);

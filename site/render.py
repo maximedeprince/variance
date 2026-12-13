@@ -460,6 +460,7 @@ def render_home(lang: str, meta: ProjectMeta, base_url: str) -> str:
     )
     val_summary = vs["validation_summary"].format(
         r_version=meta.r_version,
+        r_seed=meta.r_seed,
         r_comparisons=fmt_num(meta.r_comparisons, lang),
         r_quantities=fmt_num(meta.r_quantities, lang),
         py_scripts=fmt_num(meta.py_scripts, lang),
@@ -490,7 +491,7 @@ def render_home(lang: str, meta: ProjectMeta, base_url: str) -> str:
     try_href = app_href(rel_dir, lang)
     web_items = "".join(f"<li>{ICON_CHECK}<span>{esc(item)}</span></li>" for item in t["web_items"])
     desk_items = "".join(f"<li>{ICON_PLUS}<span>{esc(item)}</span></li>" for item in t["desk_items"])
-    guide_btn = "Lire le guide (19 chapitres)" if lang == "fr" else "Read the 19-chapter guide"
+    guide_btn = "Lire le guide (20 chapitres)" if lang == "fr" else "Read the 20-chapter guide"
     zoom_note = "Cliquer sur une capture pour l'agrandir" if lang == "fr" else "Click any screenshot to view full size"
 
     body = f"""
@@ -875,6 +876,7 @@ def render_validation(lang: str, meta: ProjectMeta, base_url: str) -> str:
         f'<td class="num-col">{esc(row["cases"])}</td>'
         f'<td class="num-col">{esc(row["agree"])}</td>'
         f'<td class="num-col">{esc(row["both_refuse"])}</td>'
+        f'<td class="num-col">{esc(row["not_covered"])}</td>'
         f'<td class="num-col">{esc(row["differ"])}</td>'
         f'<td class="num-col"><span class="ok-pill">{esc(row["agreement"])}</span></td>'
         f'<td class="mono" style="font-size:12px;color:var(--ink-2);">{esc(row["worst"])}</td>'
@@ -902,22 +904,22 @@ def render_validation(lang: str, meta: ProjectMeta, base_url: str) -> str:
     )
 
     if lang == "fr":
-        r_cols = ("Analyse (référence)", "Cas", "Accord", "Refus mutuel", "Écarts", "Accord", "Pire écart (× tol.)")
+        r_cols = ("Analyse (référence)", "Cas", "Accords", "Refus mutuels", "Hors couverture", "Écarts", "Taux d’accord", "Pire écart (× tol.)")
         py_cols = ("ID", "Analyse", "Scripts", "Valeurs", "Check in R", "Écarts", "Accord")
         stats_strip = [
-            (fmt_num(meta.r_comparisons, lang), "Comparaisons R & NIST", f"R {meta.r_version}, {fmt_num(meta.r_quantities, lang)} valeurs"),
-            ("0", "Écart", "100,000 % d'accord"),
-            (fmt_num(meta.py_scripts, lang), "Scripts Python", meta.py_stack),
-            ("12\u202f644", "Cas gelés en CI", "Exécutés dans cargo test"),
+            (fmt_num(meta.r_comparisons, lang), "Comparaisons R & NIST", f"Graine {meta.r_seed} · {fmt_num(meta.r_cases, lang)} cas · {fmt_num(meta.r_quantities, lang)} valeurs"),
+            (meta.r_discrepancies, "Écarts R et NIST", meta.r_agreement.replace(".", ",").replace("%", " %") + " d’accord"),
+            (fmt_num(meta.py_scripts, lang), "Scripts Python", f"{fmt_num(meta.py_quantities, lang)} valeurs · {meta.py_stack}"),
+            (fmt_num(meta.frozen_cases, lang), "Cas figés en CI", "Exécutés dans cargo test"),
         ]
     else:
-        r_cols = ("Analysis (reference)", "Cases", "Agree", "Both refuse", "Differ", "Agreement", "Worst dev. (× tol.)")
+        r_cols = ("Analysis (reference)", "Cases", "Agree", "Both refuse", "Not covered", "Differ", "Agreement", "Worst dev. (× tol.)")
         py_cols = ("ID", "Analysis", "Scripts", "Values", "Check in R", "Differ", "Agreement")
         stats_strip = [
-            (meta.r_comparisons, "R & NIST comparisons", f"R {meta.r_version}, {meta.r_quantities} values"),
-            ("0", "Discrepancies", "100.000% agreement"),
-            (meta.py_scripts, "Python scripts", meta.py_stack),
-            ("12,644", "Frozen CI cases", "Checked inside cargo test"),
+            (fmt_num(meta.r_comparisons, lang), "R & NIST comparisons", f"Seed {meta.r_seed} · {fmt_num(meta.r_cases, lang)} cases · {fmt_num(meta.r_quantities, lang)} values"),
+            (meta.r_discrepancies, "R & NIST discrepancies", f"{meta.r_agreement} agreement"),
+            (fmt_num(meta.py_scripts, lang), "Python scripts", f"{fmt_num(meta.py_quantities, lang)} values · {meta.py_stack}"),
+            (meta.frozen_cases, "Frozen CI cases", "Checked inside cargo test"),
         ]
 
     strip_html = "".join(

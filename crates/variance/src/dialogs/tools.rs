@@ -9,7 +9,9 @@ use variance_engine::stats::Tail;
 use variance_engine::stats::descriptive::{SummaryData, describe};
 use variance_engine::stats::dist::{ChiSquared, Continuous, FisherF, StudentT};
 use variance_engine::stats::power::{
-    PowerDesign, proportions_power, proportions_sample_size, t_test_power, t_test_sample_size,
+    PowerDesign, anova_power, anova_sample_size, correlation_power, correlation_sample_size,
+    proportions_power, proportions_sample_size, survival_events_needed, survival_power,
+    t_test_power, t_test_sample_size,
 };
 use variance_engine::stats::proportion::{ProportionCi, proportion_ci};
 
@@ -58,7 +60,7 @@ impl Calc {
             Calc::ProportionCi => "CI of a proportion",
             Calc::TTest => "t test from mean, SD, n",
             Calc::Contingency => "2×2 table (Fisher, RR, OR)",
-            Calc::Power => "Power and sample size (t test, proportions)",
+            Calc::Power => "Power and sample size",
         }
     }
 }
@@ -101,12 +103,25 @@ pub struct Calculators {
     effect: f64,
     /// Desired statistical power in percent (e.g., `80.0`).
     power: f64,
-    /// 0: two independent groups (t test), 1: paired data (t test), 2: two proportions.
+    /// 0: two groups (t), 1: paired (t), 2: two proportions, 3: one-way ANOVA, 4: correlation,
+    /// 5: survival (log-rank).
     power_design: u8,
     /// First group proportion for two-proportion power calculation.
     p1: f64,
     /// Second group proportion for two-proportion power calculation.
     p2: f64,
+    /// Number of groups for one-way ANOVA power calculation.
+    anova_groups: usize,
+    /// Cohen's f effect size for one-way ANOVA power calculation.
+    anova_f: f64,
+    /// Target correlation r for correlation power calculation.
+    corr_r: f64,
+    /// Target hazard ratio for log-rank survival power calculation.
+    surv_hr: f64,
+    /// Expected proportion of subjects with an event (to convert events to total sample size).
+    surv_event_rate: f64,
+    /// Allocation fraction in group 1 for log-rank survival power (0.5 = equal groups).
+    surv_alloc: f64,
 }
 
 impl Default for Calculators {
@@ -133,6 +148,12 @@ impl Default for Calculators {
             power_design: 0,
             p1: 0.15,
             p2: 0.32,
+            anova_groups: 3,
+            anova_f: 0.25,
+            corr_r: 0.30,
+            surv_hr: 0.70,
+            surv_event_rate: 0.60,
+            surv_alloc: 0.50,
         }
     }
 }
@@ -344,84 +365,154 @@ fn calc_proportion_ci(ui: &mut egui::Ui, st: &mut Calculators) {
     }
 }
 
-/// Power and sample-size calculator for unpaired t, paired t, and two proportions.
+/// Power and sample-size calculator (t tests, two proportions, one-way ANOVA, correlation,
+/// and log-rank survival).
 fn calc_power(ui: &mut egui::Ui, st: &mut Calculators) {
-    ui.horizontal(|ui| {
-        ui.radio_value(&mut st.power_design, 0, tr("Two independent groups (t)"));
-        ui.radio_value(&mut st.power_design, 1, tr("Paired data (t)"));
-        ui.radio_value(&mut st.power_design, 2, tr("Two proportions"));
-    });
-    let (paired, props) = (st.power_design == 1, st.power_design == 2);
-    egui::Grid::new("qc_power").num_columns(2).show(ui, |ui| {
-        if props {
-            ui.label(tr("Proportion in group 1"));
-            ui.add(egui::DragValue::new(&mut st.p1).speed(0.005).range(0.0..=1.0));
-            ui.end_row();
-            ui.label(tr("Proportion in group 2"));
-            ui.add(egui::DragValue::new(&mut st.p2).speed(0.005).range(0.0..=1.0));
-            ui.end_row();
-        } else {
-            ui.label(tr("Difference to detect (Δ)"));
-            ui.add(egui::DragValue::new(&mut st.effect).speed(0.1));
-            ui.end_row();
-            ui.label(tr(if paired { "SD of the differences" } else { "SD in each group" }));
-            ui.add(egui::DragValue::new(&mut st.sd).speed(0.1).range(1e-9..=1e300));
-            ui.end_row();
+    ui.horizontal_wrapped(|ui| {
+        for (idx, label) in [
+            (0, "Two independent groups (t)"),
+            (1, "Paired data (t)"),
+            (2, "Two proportions"),
+            (3, "One-way ANOVA"),
+            (4, "Correlation (r)"),
+            (5, "Survival (log-rank)"),
+        ] {
+            ui.radio_value(&mut st.power_design, idx, tr(label));
         }
-        ui.label(tr("Alpha (two-tailed)"));
-        ui.add(egui::DragValue::new(&mut st.alpha).speed(0.001).range(0.0001..=0.5));
-        ui.end_row();
-        ui.label(tr(if paired { "Number of pairs" } else { "n per group" }));
-        ui.add(egui::DragValue::new(&mut st.n).speed(1.0).range(2.0..=1e7));
-        ui.end_row();
-        ui.label(tr("Target power (%)"));
-        ui.add(egui::DragValue::new(&mut st.power).speed(0.5).range(1.0..=99.9));
-        ui.end_row();
     });
+    calc_power_inputs(ui, st);
     ui.separator();
-    let n = st.n.round();
-    let target = st.power / 100.0;
-    let (pw, needed) = if props {
-        (
+    calc_power_results(ui, st);
+}
+
+/// Parameter grid for the power and sample-size calculator.
+fn calc_power_inputs(ui: &mut egui::Ui, st: &mut Calculators) {
+    let row = |ui: &mut egui::Ui,
+               label: &str,
+               v: &mut f64,
+               spd: f64,
+               r: std::ops::RangeInclusive<f64>| {
+        ui.label(tr(label));
+        ui.add(egui::DragValue::new(v).speed(spd).range(r));
+        ui.end_row();
+    };
+    egui::Grid::new("qc_power").num_columns(2).show(ui, |ui| {
+        match st.power_design {
+            2 => {
+                row(ui, "Proportion in group 1", &mut st.p1, 0.005, 0.0..=1.0);
+                row(ui, "Proportion in group 2", &mut st.p2, 0.005, 0.0..=1.0);
+            }
+            3 => {
+                ui.label(tr("Number of groups (k)"));
+                ui.add(egui::DragValue::new(&mut st.anova_groups).speed(1).range(2..=100));
+                ui.end_row();
+                row(ui, "Effect size (Cohen's f)", &mut st.anova_f, 0.01, 0.0..=10.0);
+            }
+            4 => row(ui, "Correlation to detect (r)", &mut st.corr_r, 0.01, -0.999..=0.999),
+            5 => {
+                row(ui, "Hazard ratio (HR)", &mut st.surv_hr, 0.01, 0.01..=100.0);
+                row(ui, "Group 1 share (0.5 = equal)", &mut st.surv_alloc, 0.01, 0.05..=0.95);
+                row(ui, "Expected event probability", &mut st.surv_event_rate, 0.01, 0.01..=1.0);
+            }
+            _ => {
+                ui.label(tr("Difference to detect (Δ)"));
+                ui.add(egui::DragValue::new(&mut st.effect).speed(0.1));
+                ui.end_row();
+                let sd_lbl =
+                    if st.power_design == 1 { "SD of the differences" } else { "SD in each group" };
+                row(ui, sd_lbl, &mut st.sd, 0.1, 1e-9..=1e300);
+            }
+        }
+        row(ui, "Alpha (two-tailed)", &mut st.alpha, 0.001, 0.0001..=0.5);
+        let (n_label, min_n) = match st.power_design {
+            1 => ("Number of pairs", 2.0),
+            4 => ("Number of subjects (n)", 4.0),
+            5 => ("Total events (D)", 1.0),
+            _ => ("n per group", 2.0),
+        };
+        row(ui, n_label, &mut st.n, 1.0, min_n..=1e7);
+        row(ui, "Target power (%)", &mut st.power, 0.5, 1.0..=99.9);
+    });
+}
+
+/// Output summary for the power and sample-size calculator.
+fn calc_power_results(ui: &mut egui::Ui, st: &Calculators) {
+    let (n, target) = (st.n.round(), st.power / 100.0);
+    let (pw, needed, unit, total_mult, note) = match st.power_design {
+        2 => (
             proportions_power(st.p1, st.p2, n, st.alpha),
             proportions_sample_size(st.p1, st.p2, st.alpha, target),
-        )
-    } else {
-        let design = if paired { PowerDesign::Paired } else { PowerDesign::Unpaired };
-        ui.label(tr_args("Effect size d = Δ / SD = {}", &[&fmt(st.effect / st.sd)]));
-        (
-            t_test_power(design, st.effect, st.sd, n, st.alpha),
-            t_test_sample_size(design, st.effect, st.sd, st.alpha, target),
-        )
+            "per group",
+            2_u64,
+            "Two-tailed comparison of two proportions (chi-square or z test), normal approximation without continuity correction (Fleiss).",
+        ),
+        3 => (
+            anova_power(st.anova_groups, st.anova_f, n, st.alpha),
+            anova_sample_size(st.anova_groups, st.anova_f, st.alpha, target),
+            "per group",
+            st.anova_groups as u64,
+            "Exact power of a balanced one-way ANOVA (noncentral F distribution; Cohen's f ≈ 0.10 small, 0.25 medium, 0.40 large).",
+        ),
+        4 => (
+            correlation_power(st.corr_r, n, st.alpha),
+            correlation_sample_size(st.corr_r, st.alpha, target),
+            "subjects",
+            1_u64,
+            "Two-tailed test of Pearson correlation ρ = 0 (Fisher arctanh approximation with bias correction).",
+        ),
+        5 => (
+            survival_power(st.surv_hr, n, st.surv_alloc, st.alpha),
+            survival_events_needed(st.surv_hr, st.surv_alloc, st.alpha, target),
+            "events",
+            1_u64,
+            "Two-tailed log-rank test (Schoenfeld's formula); total subjects = ceil(events / event probability).",
+        ),
+        d => {
+            let design = if d == 1 { PowerDesign::Paired } else { PowerDesign::Unpaired };
+            ui.label(tr_args("Effect size d = Δ / SD = {}", &[&fmt(st.effect / st.sd)]));
+            (
+                t_test_power(design, st.effect, st.sd, n, st.alpha),
+                t_test_sample_size(design, st.effect, st.sd, st.alpha, target),
+                if d == 1 { "pairs" } else { "per group" },
+                if d == 1 { 1 } else { 2 },
+                "Exact power of the two-tailed t test (noncentral t distribution).",
+            )
+        }
     };
-    let unit = tr(if paired { "pairs" } else { "per group" });
-    ui.label(tr_args("Power with {} {}: {} %", &[&n, &unit, &fmt(100.0 * pw)]));
+    let unit_tr = tr(unit);
+    ui.label(tr_args("Power with {} {}: {} %", &[&n, &unit_tr, &fmt(100.0 * pw)]));
     match needed {
-        Some(k) if paired => {
+        Some(k) if st.power_design == 1 => {
             ui.label(tr_args("Pairs needed for {} % power: {}", &[&fmt(st.power), &k]));
+        }
+        Some(k) if st.power_design == 4 => {
+            ui.label(tr_args("Subjects needed for {} % power: {}", &[&fmt(st.power), &k]));
+        }
+        Some(k) if st.power_design == 5 => {
+            let subj = (k as f64 / st.surv_event_rate).ceil() as u64;
+            ui.label(tr_args(
+                "Events needed for {} % power: {} (≈ {} total subjects)",
+                &[&fmt(st.power), &k, &subj],
+            ));
         }
         Some(k) => {
             ui.label(tr_args(
                 "n per group for {} % power: {} (total {})",
-                &[&fmt(st.power), &k, &(2 * k)],
+                &[&fmt(st.power), &k, &(total_mult * k)],
             ));
         }
         None => {
-            ui.label(tr(if props {
-                "Sample size: enter two different proportions"
-            } else {
-                "Sample size: enter a difference and an SD above 0"
-            }));
+            let msg = match st.power_design {
+                2 => "Sample size: enter two different proportions",
+                3 => "Sample size: enter an effect size f above 0",
+                4 => "Sample size: enter a correlation r different from 0",
+                5 => "Sample size: enter a hazard ratio different from 1",
+                _ => "Sample size: enter a difference and an SD above 0",
+            };
+            ui.label(tr(msg));
         }
     }
-    ui.label(
-        egui::RichText::new(tr(if props {
-            "Two-tailed comparison of two proportions (chi-square or z test), normal approximation without continuity correction (Fleiss)."
-        } else {
-            "Exact power of the two-tailed t test (noncentral t distribution)."
-        }))
-        .weak(),
-    );
+    ui.label(egui::RichText::new(tr(note)).weak());
 }
 
 /// Unpaired (or Welch) t-test calculator from two-group summary statistics.

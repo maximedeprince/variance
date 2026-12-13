@@ -213,6 +213,26 @@ pub fn parse_date(s: &str, day_first: bool) -> Option<f64> {
     Some((era * 146_097 + doe - 719_468) as f64)
 }
 
+/// Encodes a text field for the companion CSV. The generated verification scripts
+/// strip one leading apostrophe when reading it, including from literal apostrophes.
+/// Signed numbers and single signs (common biological labels) remain readable.
+#[must_use]
+pub fn encode_csv_text(text: &str) -> std::borrow::Cow<'_, str> {
+    let trimmed = text.trim_start();
+    let prefix = match trimmed.as_bytes().first() {
+        Some(b'=' | b'@') => true,
+        Some(b'+' | b'-') if trimmed.len() > 1 => {
+            !trimmed.trim_end().replace(',', ".").parse::<f64>().is_ok_and(f64::is_finite)
+        }
+        _ => false,
+    };
+    if prefix || text.starts_with(['\'', '\t', '\r', '\n']) {
+        format!("'{text}").into()
+    } else {
+        text.into()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -250,5 +270,27 @@ mod tests {
         let d = parse_date("2030-01-02", false).unwrap();
         assert_eq!(format_date(d), "2030-01-02");
         assert_eq!(parse_date("1/2/2030", true), parse_date("2030-02-01", false));
+    }
+
+    #[test]
+    fn csv_formula_neutralization() {
+        assert_eq!(encode_csv_text("=SUM(A1:A5)"), "'=SUM(A1:A5)");
+        assert_eq!(encode_csv_text("=cmd|' /C calc'!A0"), "'=cmd|' /C calc'!A0");
+        assert_eq!(encode_csv_text("+SUM(1,2)"), "'+SUM(1,2)");
+        assert_eq!(encode_csv_text("-1+1"), "'-1+1");
+        assert_eq!(encode_csv_text("@SUM(A1)"), "'@SUM(A1)");
+        assert_eq!(encode_csv_text("\t=1+1"), "'\t=1+1");
+        assert_eq!(encode_csv_text("\r=1+1"), "'\r=1+1");
+        // A literal apostrophe survives decoding, even next to a protected label.
+        assert_eq!(encode_csv_text("'=SUM(A1:A5)"), "''=SUM(A1:A5)");
+        assert_eq!(encode_csv_text("  =1+1"), "'  =1+1");
+        // Plain signed numbers and bare biological control signs stay unchanged.
+        assert_eq!(encode_csv_text("-3.5"), "-3.5");
+        assert_eq!(encode_csv_text("-3,5"), "-3,5");
+        assert_eq!(encode_csv_text("+1.2e-4"), "+1.2e-4");
+        assert_eq!(encode_csv_text("-"), "-");
+        assert_eq!(encode_csv_text("+"), "+");
+        assert_eq!(encode_csv_text("Control"), "Control");
+        assert_eq!(encode_csv_text(""), "");
     }
 }

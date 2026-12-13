@@ -232,6 +232,8 @@ et essaie θ + δ (ramené dans les bornes s'il en sort). Si la somme des carré
 
 **Critères de convergence.** Un pas accepté est jugé « petit » si la diminution relative de la somme des carrés, (SSavant − SSaprès)/SSavant, est inférieure à la tolérance (« Quick » : 10⁻⁴ ; « Medium », par défaut : 10⁻¹² ; « Strict » : 10⁻¹⁵) ou si aucun paramètre ne change de plus de 10⁻¹² en valeur relative. L'ajustement a convergé après deux petits pas consécutifs, ou quand plus aucun pas ne peut être accepté (λ dépasse 10¹⁶). Au-delà de 1000 itérations, il est déclaré non convergé. La somme des carrés varie comme le carré de l'écart au minimum : une tolérance de 10⁻¹² laisse les paramètres à environ 10⁻⁶ × √ddl erreur type de leur meilleure valeur (10⁻² × √ddl avec « Quick »), ce qui garantit tous les chiffres affichés. La mise à l'échelle par diag(JᵀJ) elle-même rend le pas indépendant des unités des paramètres, même pour un paramètre dont l'effet par unité est minuscule (un Y0 qui doit atteindre 10¹⁵ pour multiplier exp(−35)).
 
+**Dernier pas.** Former JᵀJ fait perdre de la précision quand les effets de deux paramètres se compensent presque (Y0 et le plateau d'une exponentielle qui multiplie leur différence par 10¹⁰) : les itérations peuvent alors s'arrêter avant le minimum. Avant de déclarer que l'ajustement a convergé, Variance calcule donc un pas de Gauss-Newton de plus, directement à partir de J (décomposition QR, chaque colonne de J étant ramenée à la longueur 1). Si ce pas ne change aucun paramètre de plus de 10 fois sa valeur et diminue la somme des carrés de plus de 10⁻¹⁰ en valeur relative (de plus que la tolérance avec « Quick »), il est accepté et les itérations reprennent de là, avec λ = 10⁻³.
+
 **Statut.** La ligne « Status » vaut « Not converged » (1000 itérations atteintes), « Perfect fit » (somme des carrés ≤ 10⁻²⁰ fois la somme des carrés totale de Y : la courbe passe exactement par les points), « At a bound » (un paramètre s'est arrêté sur une de ses bornes), « Ambiguous » (un paramètre a une dépendance supérieure à 0,9999 ou la matrice JᵀJ n'est pas inversible : les données ne déterminent pas tous les paramètres), sinon « Converged ».
 
 **Pondération.** Les poids wi valent :
@@ -386,7 +388,7 @@ Table de sortie « Residuals » (option « Table of residuals », cochée par d�
 
 Sur le graphe des données, chaque jeu reçoit sa courbe (« Control fit », par exemple) et, si demandé, ses bandes.
 
-Le dernier onglet, « Narrative results », énonce en phrases, pour chaque jeu, la part de la variance suivie par la courbe (R²) et le statut de l'ajustement, puis, selon l'onglet Compare, le modèle préféré (avec la valeur P du test F ou la probabilité de l'AICc) ou la comparaison des jeux de données (une courbe pour tous, ou un paramètre partagé).
+Le dernier onglet, « Résumé des résultats », énonce en phrases, pour chaque jeu, la part de la variance suivie par la courbe (R²) et le statut de l'ajustement, puis, selon l'onglet Compare, le modèle préféré (avec la valeur P du test F ou la probabilité de l'AICc) ou la comparaison des jeux de données (une courbe pour tous, ou un paramètre partagé).
 
 ### Exemple travaillé
 

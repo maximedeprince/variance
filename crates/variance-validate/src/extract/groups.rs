@@ -298,6 +298,53 @@ pub fn one_sample(ex: &mut Ex<'_>) -> ExResult<()> {
     Ok(())
 }
 
+/// Equivalence and non-inferiority tests: one column per group compared with the reference.
+///
+/// # Errors
+///
+/// Returns an error if the results tab or a required statistic row is missing.
+pub fn equivalence(ex: &mut Ex<'_>) -> ExResult<()> {
+    let tab = ex.tab("Equivalence results")?;
+    let rows = &tab.rows[..];
+    let alpha = ex.case.params.get("alpha").and_then(serde_json::Value::as_f64).unwrap_or(0.05);
+    let level = ci_label(1.0 - 2.0 * alpha);
+    let ratio = param(ex, "scale", "difference") == "ratio";
+    let unit = if ratio { Unit::None } else { Unit::Data };
+    let usual = section(tab, "Usual test of a difference (two-tailed t test)").unwrap_or(&[]);
+    for (j, name) in tab.columns.iter().enumerate() {
+        let k = |q: &str| format!("{q}.{name}");
+        // The rows shown depend on the design, the scale and the goal.
+        for (key, label, unit) in [
+            ("center", "Mean of the group", Unit::Data),
+            ("center", "Geometric mean of the group", Unit::Data),
+            ("ref_center", "Mean of the reference", Unit::Data),
+            ("ref_center", "Geometric mean of the reference", Unit::Data),
+            ("n", "Number of values of the group", Unit::None),
+            ("ref_n", "Number of values of the reference", Unit::None),
+            ("n", "Number of pairs", Unit::None),
+            ("diff", "Difference (group - reference)", Unit::Data),
+            ("ratio", "Ratio (group / reference)", Unit::None),
+            ("se", "Standard error of the difference", Unit::Data),
+            ("t_lower", "t against the lower margin", Unit::None),
+            ("p_lower", "P value against the lower margin", Unit::None),
+            ("t_upper", "t against the upper margin", Unit::None),
+            ("p_upper", "P value against the upper margin", Unit::None),
+            ("p_test", "P value of the test (larger of the two)", Unit::None),
+            ("t_margin", "t against the margin", Unit::None),
+            ("p_test", "P value of the test", Unit::None),
+        ] {
+            if find(rows, label).is_some() {
+                ex.put_row(&k(key), find(rows, label), j, unit)?;
+            }
+        }
+        ex.put_row(&k("df"), find(rows, "df"), j, Unit::None)?;
+        ex.put_interval_as(&k("ci_lo"), &k("ci_hi"), find(rows, &level), j, unit);
+        ex.put_row(&k("t"), find(usual, "t"), j, Unit::None)?;
+        ex.put_row(&k("p"), find(usual, "P value"), j, Unit::None)?;
+    }
+    Ok(())
+}
+
 /// Rows of an F test in a section: the statistic (row `stat`), `DFn` and `DFd`.
 fn f_dfs(ex: &mut Ex<'_>, prefix: &str, rows: &[ResultRow], stat: &str) -> ExResult<()> {
     ex.put_row(&format!("{prefix}_f"), find(rows, stat), 0, Unit::None)?;
@@ -347,6 +394,66 @@ fn mc_tabs(ex: &mut Ex<'_>) {
     }
 }
 
+/// Analysis of covariance: the tests of the groups, of the covariate and of the parallel
+/// lines, the ANOVA table, the adjusted means and their comparisons.
+///
+/// # Errors
+///
+/// Returns an error if a tab or a required row is missing.
+pub fn ancova(ex: &mut Ex<'_>) -> ExResult<()> {
+    let cl = conf_label(ex);
+    let tab = ex.tab("ANCOVA results")?;
+    let part = |h: &str| section(tab, h).ok_or_else(|| extract_err(format!("missing '{h}'")));
+    let group = part("Groups, adjusted for the covariate")?;
+    let cov = part("Covariate")?;
+    for (prefix, rows) in [("group", group), ("cov", cov)] {
+        f_dfs(ex, prefix, rows, "F")?;
+        ex.put_row(&format!("{prefix}_p"), find(rows, "P value"), 0, Unit::None)?;
+        ex.put_row(&format!("{prefix}_eta2"), find(rows, "Partial eta squared"), 0, Unit::None)?;
+    }
+    ex.put_row("slope", find(cov, "Common slope"), 0, Unit::Slope)?;
+    ex.put_row("se_slope", find(cov, "Standard error of the slope"), 0, Unit::Slope)?;
+    let ci = find(cov, &format!("{cl} of the slope"));
+    ex.put_interval_as("ci_slope_lo", "ci_slope_hi", ci, 0, Unit::Slope);
+    let parallel = part("Parallel lines (equal slopes)")?;
+    if find(parallel, "F").is_some() {
+        f_dfs(ex, "slopes", parallel, "F")?;
+        ex.put_row("slopes_p", find(parallel, "P value"), 0, Unit::None)?;
+    }
+    let gof = part("Goodness of Fit")?;
+    ex.put_row("r2", find(gof, "R squared"), 0, Unit::None)?;
+    ex.put_row("syx", find(gof, "SD of the residuals"), 0, Unit::Data)?;
+    let data = part("Data summary")?;
+    ex.put_row("groups", find(data, "Number of groups"), 0, Unit::None)?;
+    ex.put_row("n", find(data, "Number of points"), 0, Unit::None)?;
+    ex.put_row("at", find(data, "Adjusted means computed at X ="), 0, Unit::X)?;
+    let table = ex.tab("ANCOVA table")?;
+    for (tag, label) in [
+        ("group", "Groups"),
+        ("covariate", "Covariate"),
+        ("residual", "Residual"),
+        ("total", "Total"),
+    ] {
+        ss_df_ms(ex, tag, find(&table.rows, label))?;
+    }
+    for r in &ex.tab("Adjusted means")?.rows {
+        let k = |q: &str| format!("{q}.{}", r.label);
+        for (key, col, unit) in [
+            ("n", 0, Unit::None),
+            ("mean_x", 1, Unit::X),
+            ("mean_y", 2, Unit::Data),
+            ("adj", 3, Unit::Data),
+            ("adj_se", 4, Unit::Data),
+            ("slope_alone", 6, Unit::Slope),
+        ] {
+            ex.put_cell(&k(key), r.cells.get(col), unit);
+        }
+        ex.put_interval_as(&k("adj_lo"), &k("adj_hi"), Some(r), 5, Unit::Data);
+    }
+    mc_tabs(ex);
+    Ok(())
+}
+
 /// One-way ANOVA (ordinary, Welch/Brown-Forsythe, repeated measures, mixed model) and the
 /// Kruskal-Wallis and Friedman tests.
 ///
@@ -361,8 +468,18 @@ pub fn anova1(ex: &mut Ex<'_>) -> ExResult<()> {
     if dist == "nonparametric" {
         let rows = &res.rows[..];
         ex.put_row("p", find(rows, "P value"), 0, Unit::None)?;
-        let label = if paired { "Friedman statistic" } else { "Kruskal-Wallis statistic" };
-        ex.put_row("stat", find(rows, label), 0, Unit::None)?;
+        let jt = !paired && param(ex, "nonparam", "kruskal") == "jonckheere";
+        if jt {
+            ex.put_row("stat", find(rows, "Jonckheere-Terpstra statistic (J)"), 0, Unit::None)?;
+            ex.put_row("z", find(rows, "Standardized J (z)"), 0, Unit::None)?;
+            if let Some(m) = find(rows, "P value method") {
+                let exact = matches!(m.cells.first(), Some(ResultValue::Text(s)) if s == "Exact");
+                ex.put("exact", if exact { 1.0 } else { 0.0 }, Unit::None);
+            }
+        } else {
+            let label = if paired { "Friedman statistic" } else { "Kruskal-Wallis statistic" };
+            ex.put_row("stat", find(rows, label), 0, Unit::None)?;
+        }
         for r in rows {
             if let Some(g) = r.label.strip_prefix("Mean rank of ") {
                 ex.put_cell(&format!("mean_rank.{g}"), r.cells.first(), Unit::None);
@@ -640,6 +757,9 @@ pub fn contingency(ex: &mut Ex<'_>) -> ExResult<()> {
     let tab = ex.tab("Contingency results")?;
     let rows = &tab.rows[..];
     ex.put_row("p", find(rows, "P value"), 0, Unit::None)?;
+    if let Some(sim) = find(rows, "Simulated tables") {
+        ex.put_cell("__mc_sims", sim.cells.first(), Unit::None);
+    }
     if let Some(r) = find(rows, "Chi-square") {
         ex.put_cell("chi2", r.cells.first(), Unit::None);
         if let Some(d) = find(rows, "df") {
@@ -674,6 +794,96 @@ pub fn contingency(ex: &mut Ex<'_>) -> ExResult<()> {
                 ex.put(&format!("{key}_ci_lo"), *a, Unit::None);
                 ex.put(&format!("{key}_ci_hi"), *b, Unit::None);
             }
+        }
+    }
+    Ok(())
+}
+
+/// Cochran's Q test: Q, df, P, subject counts, per-condition proportions/CIs, and pairwise
+/// McNemar raw and adjusted P values.
+///
+/// # Errors
+///
+/// Returns an error if the `Cochran's Q test` or `Conditions` tab is missing.
+pub fn cochran_q(ex: &mut Ex<'_>) -> ExResult<()> {
+    let tab = ex.tab("Cochran's Q test")?;
+    let rows = &tab.rows[..];
+    ex.put_row("q", find(rows, "Cochran's Q"), 0, Unit::None)?;
+    ex.put_row("df", find(rows, "df"), 0, Unit::None)?;
+    ex.put_row("p", find(rows, "P value"), 0, Unit::None)?;
+    ex.put_row("n", find(rows, "Complete subjects"), 0, Unit::None)?;
+    ex.put_row("n_disc", find(rows, "Discordant subjects"), 0, Unit::None)?;
+
+    let conds = ex.tab("Conditions")?;
+    for r in &conds.rows {
+        if r.cells.len() < 4 {
+            continue;
+        }
+        ex.put_cell(&format!("prop.{}", r.label), r.cells.get(2), Unit::None);
+        if let Some(ResultValue::Interval(lo, hi)) = r.cells.get(3) {
+            ex.put(&format!("prop_lo.{}", r.label), *lo, Unit::None);
+            ex.put(&format!("prop_hi.{}", r.label), *hi, Unit::None);
+        }
+    }
+    if let Some(pw) = ex.tab_opt("Pairwise McNemar") {
+        for r in &pw.rows {
+            if r.cells.len() < 5 {
+                continue;
+            }
+            ex.put_cell(&format!("pw_p.{}", r.label), r.cells.get(3), Unit::None);
+            ex.put_cell(&format!("pw_padj.{}", r.label), r.cells.get(4), Unit::None);
+        }
+    }
+    Ok(())
+}
+
+/// Cochran–Mantel–Haenszel test on stratified 2×2 tables, common & crude ORs, Breslow–Day
+/// homogeneity test, and per-stratum odds ratios.
+///
+/// # Errors
+///
+/// Returns an error if the `Mantel-Haenszel test` or `Strata` tab is missing.
+pub fn cmh(ex: &mut Ex<'_>) -> ExResult<()> {
+    let tab = ex.tab("Mantel-Haenszel test")?;
+    let rows = &tab.rows[..];
+    let cmh_sec = section(tab, "Cochran-Mantel-Haenszel test").unwrap_or(rows);
+    let or_sec = section(tab, "Odds ratio").unwrap_or(rows);
+    let bd_sec = section(tab, "Breslow-Day test of homogeneity").unwrap_or(&[]);
+    let n_sec = section(tab, "Sample size").unwrap_or(rows);
+
+    ex.put_row("cmh_chi2", find(cmh_sec, "CMH chi-square"), 0, Unit::None)?;
+    ex.put_row("cmh_p", find(cmh_sec, "P value"), 0, Unit::None)?;
+    ex.put_row("common_or", find(or_sec, "Common odds ratio (Mantel-Haenszel)"), 0, Unit::None)?;
+    let ci_lbl = conf_label(ex);
+    if let Some(r) =
+        find(or_sec, &format!("{ci_lbl} of common odds ratio (Robins-Breslow-Greenland)"))
+    {
+        ex.put_interval("common_or_ci", Some(r), 0, Unit::None)?;
+    }
+    ex.put_row("crude_or", find(or_sec, "Crude (pooled) odds ratio"), 0, Unit::None)?;
+    if let Some(r) = find(or_sec, &format!("{ci_lbl} of crude odds ratio (Woolf)")) {
+        ex.put_interval("crude_or_ci", Some(r), 0, Unit::None)?;
+    }
+    if let Some(r) = find(bd_sec, "Breslow-Day chi-square")
+        && matches!(r.cells.first(), Some(ResultValue::Number(_)))
+    {
+        ex.put_cell("bd_chi2", r.cells.first(), Unit::None);
+        ex.put_row("bd_df", find(bd_sec, "df"), 0, Unit::None)?;
+        ex.put_row("bd_p", find(bd_sec, "P value"), 0, Unit::None)?;
+    }
+    ex.put_row("n_total", find(n_sec, "Total observations"), 0, Unit::None)?;
+    ex.put_row("n_strata", find(n_sec, "Strata"), 0, Unit::None)?;
+    ex.put_row("n_inf", find(n_sec, "Informative strata"), 0, Unit::None)?;
+
+    let st_tab = ex.tab("Strata")?;
+    for r in &st_tab.rows {
+        if r.label == "Pooled (crude)" || r.cells.len() < 7 {
+            continue;
+        }
+        ex.put_cell(&format!("or.{}", r.label), r.cells.get(5), Unit::None);
+        if let Some(ResultValue::Interval(lo, hi)) = r.cells.get(6) {
+            ex.put(&format!("or_lo.{}", r.label), *lo, Unit::None);
+            ex.put(&format!("or_hi.{}", r.label), *hi, Unit::None);
         }
     }
     Ok(())
@@ -770,4 +980,72 @@ pub fn mcnemar(ex: &mut Ex<'_>) -> ExResult<()> {
     ex.put_row("diff", find(rows, "Difference (first − second)"), 0, Unit::None)?;
     ex.put_interval("diff_ci", find_suffix(rows, "of the difference (Wald)"), 0, Unit::None)?;
     ex.put_row("n", find(rows, "Number of pairs"), 0, Unit::None)
+}
+
+/// DeLong ROC curve comparison: per-curve AUC/SE/CI, pairwise diff/SE/CI/stat/[df]/P/adj P,
+/// and global omnibus chi-square test when three or more curves are compared.
+///
+/// # Errors
+///
+/// Returns an error if the areas or pairwise comparison tabs are missing.
+pub fn roc_compare(ex: &mut Ex<'_>) -> ExResult<()> {
+    let paired = param(ex, "design", "paired") != "unpaired";
+    let areas = ex.tab("Areas under the ROC curves")?;
+    let mut curve_rows = Vec::new();
+    for r in &areas.rows {
+        if r.style == RowStyle::Header {
+            break;
+        }
+        if r.style == RowStyle::Normal {
+            curve_rows.push(r);
+        }
+    }
+    for (i, r) in curve_rows.iter().enumerate() {
+        let k = i + 1;
+        ex.put_cell(&format!("auc.{k}"), r.cells.first(), Unit::None);
+        ex.put_cell(&format!("se.{k}"), r.cells.get(1), Unit::None);
+        ex.put_interval_as(
+            &format!("auc_ci_lo.{k}"),
+            &format!("auc_ci_hi.{k}"),
+            Some(r),
+            2,
+            Unit::None,
+        );
+        ex.put_cell(&format!("nc.{k}"), r.cells.get(3), Unit::None);
+        ex.put_cell(&format!("np.{k}"), r.cells.get(4), Unit::None);
+    }
+    let pairs = ex.tab("Pairwise comparisons")?;
+    let pair_rows: Vec<&ResultRow> = pairs
+        .rows
+        .iter()
+        .filter(|r| r.style == RowStyle::Normal && r.label.contains(" vs. "))
+        .collect();
+    for (idx, r) in pair_rows.iter().enumerate() {
+        let k = idx + 1;
+        ex.put_cell(&format!("diff.{k}"), r.cells.first(), Unit::None);
+        ex.put_cell(&format!("pse.{k}"), r.cells.get(1), Unit::None);
+        ex.put_interval_as(
+            &format!("diff_ci_lo.{k}"),
+            &format!("diff_ci_hi.{k}"),
+            Some(r),
+            2,
+            Unit::None,
+        );
+        ex.put_cell(&format!("stat.{k}"), r.cells.get(3), Unit::None);
+        if paired {
+            ex.put_cell(&format!("p.{k}"), r.cells.get(4), Unit::None);
+            ex.put_cell(&format!("p_adj.{k}"), r.cells.get(5), Unit::None);
+        } else {
+            ex.put_cell(&format!("df.{k}"), r.cells.get(4), Unit::None);
+            ex.put_cell(&format!("p.{k}"), r.cells.get(5), Unit::None);
+            ex.put_cell(&format!("p_adj.{k}"), r.cells.get(6), Unit::None);
+        }
+    }
+    if let Some(gtab) = ex.tab_opt("Global test") {
+        let grows = &gtab.rows[..];
+        ex.put_row("global_chi2", find(grows, "Chi-square"), 0, Unit::None)?;
+        ex.put_row("global_df", find(grows, "df"), 0, Unit::None)?;
+        ex.put_row("global_p", find(grows, "P value"), 0, Unit::None)?;
+    }
+    Ok(())
 }

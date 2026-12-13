@@ -7,7 +7,7 @@ use crate::commands::Cmd;
 use crate::dialogs::Guide;
 use crate::icons::{self, Icon};
 use eframe::egui;
-use variance_engine::analysis::{Family, registry};
+use variance_engine::analysis::registry;
 use variance_engine::core::SheetKind;
 use variance_engine::core::prefs::{Language, Theme};
 
@@ -358,7 +358,7 @@ fn append_sheets_and_analyses(app: &App, items: &mut Vec<PaletteItem>) {
     if let Some(tk) = active_table_kind {
         for def in registry().iter().filter(|d| d.accepts(tk)) {
             items.push(PaletteItem {
-                icon: family_icon(def.family),
+                icon: crate::menus::family_icon(def.family),
                 title: def.name.into(),
                 translate_title: true,
                 subtitle: format!("Analyze · {}", def.family.label()),
@@ -367,19 +367,6 @@ fn append_sheets_and_analyses(app: &App, items: &mut Vec<PaletteItem>) {
                 priority: 2,
             });
         }
-    }
-}
-
-/// Returns the vector icon matching an analysis [`Family`].
-fn family_icon(fam: Family) -> Icon {
-    match fam {
-        Family::DataProcessing => Icon::Sort,
-        Family::Exploration => Icon::BoxPlot,
-        Family::Regression => Icon::FitCurve,
-        Family::GroupComparison => Icon::Anova,
-        Family::Survival => Icon::Survival,
-        Family::Clustering => Icon::Points,
-        Family::Simulation => Icon::Dice,
     }
 }
 

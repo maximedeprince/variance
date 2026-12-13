@@ -1,0 +1,17 @@
+{
+  "id": "multiple_logistic-731204-1507",
+  "analysis": "multiple_logistic",
+  "variant": "effect 1",
+  "shape": "normal",
+  "seed": 10720358728147667703,
+  "source": "generated",
+  "table": {
+    "kind": "mv",
+    "vars": [
+      {"name": "Outcome", "labels": ["Yes", "Yes", "Yes", "Yes", "No", "No", "No", "Yes", "No", "No", "Yes", "Yes", "Yes", "Yes", "No", "No", "Yes", "Yes", "No", "No", "Yes", "Yes", "Yes", "No", "Yes", "No", "Yes", "Yes", "Yes", "Yes", "Yes", "No", "Yes", "No", "Yes"], "levels": ["No", "Yes"]},
+      {"name": "Age", "values": [55.8329, 57.1755, 28.6691, 44.1773, 44.5923, 46.8454, 50.6937, 73.0806, 45.8579, 52.2815, 52.0438, 42.0886, 43.1735, 51.6616, 30.407, 37.4039, 44.5203, 46.9297, 49.0651, 45.0021, 69.172, 47.745, 43.3291, 33.6558, 58.6802, 63.8741, 65.4232, 43.0112, 64.9524, 68.3422, 61.1299, 45.2869, 54.5335, 46.367, 58.1245]},
+      {"name": "Treated", "values": [0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 1.0]}
+    ]
+  },
+  "params": {"alpha": 0.05, "compare_without": "", "confidence": 90.0, "cutoff": 0.5, "interactions": false, "predictors": [1.0, 2.0], "terms": "", "y": 0.0}
+}

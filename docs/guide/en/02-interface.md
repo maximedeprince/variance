@@ -123,20 +123,21 @@ A layout showing graphs of several tables is linked to each of them, but does no
 
 - **Choose an Analysis…**: the dialog for choosing the analysis and the data (see "Getting started").
 - **Recent**: the analyses run recently (eight at most), grayed if they do not apply to the active table.
-- One submenu per family, listing its analyses: **Prepare Data**, **Describe and Explore**, **Curves and Regression**, **Compare Groups**, **Survival**, **Clusters**, **Simulate**. Choosing an analysis opens its settings directly for the active table (the table shown, that of the graph shown, or the first output table of the results shown). Analyses that do not suit the type of the table are grayed out.
+- One submenu per family, listing its analyses: **Prepare Data**, **Describe and Explore**, **Curves and Regression**, **Compare Groups**, **Agreement and Diagnostics**, **Survival**, **Clusters**, **Simulate**. Choosing an analysis opens its settings directly for the active table (the table shown, that of the graph shown, or the first output table of the results shown). Analyses that do not suit the type of the table are grayed out.
 - **Analysis Settings…** (Ctrl+Shift+A): opens again the settings of the analysis shown, or of the analysis whose curve or results the graph shown displays.
 - **Recalculate All** (F9): recalculates every analysis of the project.
 - **Run Simulation Again** (Shift+F9): draws new random numbers for an analysis of the Simulate family.
 - **Custom Equations…**: the equations you wrote for nonlinear regression.
 
-The 49 analyses, family by family:
+The 61 analyses, family by family:
 
 | Family | Analyses |
 |---|---|
 | Prepare Data | Transform; Rescale X (Concentrations); Normalize; Thin Out Rows; Baseline Subtraction and Column Arithmetic; Transpose Table; Share of Total; Outlier Detection; Reshape Table; Filter Rows and Compute Variables |
-| Describe and Explore | Descriptive Statistics; Per-Row Summary; Correlation; Frequency Distribution; Normality Tests; Observed vs. Expected Frequencies; Curve Smoothing, Derivative and Integral; Area Under Curve; Principal Component Analysis (PCA); Multiple P Values (FDR) |
-| Curves and Regression | Nonlinear Regression; Standard Curve Interpolation; Simple Linear Regression; Simple Logistic Regression; Smoothing Curve (Spline, LOWESS); Deming Regression; Multiple Linear Regression; Multiple Logistic Regression; Cox Proportional Hazards Regression; Function Curve |
-| Compare Groups | Two-Group Comparisons; One-Sample Tests; One-Way ANOVA; Two-Way ANOVA; Three-Way ANOVA; Row-by-Row t Tests; Nested t Test; Nested One-way ANOVA; Contingency Table Tests; McNemar's Test (Paired Proportions); Bland-Altman Agreement; ROC Curve |
+| Describe and Explore | Descriptive Statistics; Per-Row Summary; Correlation; Partial Correlation; Frequency Distribution; Normality Tests; Observed vs. Expected Frequencies; Curve Smoothing, Derivative and Integral; Area Under Curve; Principal Component Analysis (PCA); Multiple P Values (FDR) |
+| Curves and Regression | Nonlinear Regression; Standard Curve Interpolation; Simple Linear Regression; Simple Logistic Regression; Smoothing Curve (Spline, LOWESS); Deming Regression; Passing-Bablok Regression; Multiple Linear Regression; Multiple Logistic Regression; Cox Proportional Hazards Regression; Function Curve |
+| Compare Groups | Two-Group Comparisons; One-Sample Tests; Equivalence and Non-Inferiority Tests; One-Way ANOVA; Two-Way ANOVA; Three-Way ANOVA; Analysis of Covariance (ANCOVA); Row-by-Row t Tests; Nested t Test; Nested One-way ANOVA; Contingency Table Tests; McNemar's Test (Paired Proportions); Cochran's Q Test (Repeated Proportions); Stratified 2×2 Tables (Cochran-Mantel-Haenszel) |
+| Agreement and Diagnostics | Cohen's Kappa (Two Raters); Fleiss' Kappa (Several Raters); Intraclass Correlation (ICC); Lin's Concordance Correlation; Bland-Altman Agreement; Cronbach's Alpha and McDonald's Omega; ROC Curve; Compare ROC Curves (DeLong) |
 | Survival | Survival Curves (Kaplan-Meier) |
 | Clusters | Hierarchical Clustering; K-means Clustering |
 | Simulate | Random XY Data; Random Groups; Random 2×2 Table; Monte Carlo Simulation |
@@ -183,7 +184,7 @@ This menu places objects on a graph or layout and arranges them (texts, shapes, 
 ### Tools
 
 - **Command Palette…** (Ctrl+K / Cmd+K): fuzzy-search and run any sheet, command, or statistical analysis from the keyboard;
-- **Calculators…**: quick calculations without a table (**P value from a statistic**, **Critical values**, **Descriptive statistics**, **CI of a mean**, **CI of a proportion**, **t test from mean, SD, n**, **2×2 table (Fisher, RR, OR)**, **Power and sample size (t test, proportions)**);
+- **Calculators…**: quick calculations without a table (**P value from a statistic**, **Critical values**, **Descriptive statistics**, **CI of a mean**, **CI of a proportion**, **t test from mean, SD, n**, **2×2 table (Fisher, RR, OR)**, **Power and sample size** for t tests, two proportions, one-way ANOVA, correlation, and log-rank survival);
 - **Scripts**: **Script Editor…** and **Run a Script File…** (see "Import, export, print");
 - **Check the XML Export…**: lists what would be lost when exporting to the XML exchange format;
 - **Associate .var Files**: associates .var and .vart files with Variance;

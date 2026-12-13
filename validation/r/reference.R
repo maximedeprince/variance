@@ -20,9 +20,14 @@ local({
 })
 
 PACKAGES <- c("jsonlite", "car", "lme4", "mvtnorm", "e1071", "DescTools", "survival", "MASS", "nortest",
-              "minpack.lm")
+              "minpack.lm", "irr", "mcr", "emmeans", "pROC", "psych")
 
 load_packages <- function() {
+  # Windows R falls back to ASCII when a shell supplies the Unix locale name C.UTF-8.
+  # Use the system language with the UTF-8 code page when reading/writing JSONL.
+  if (.Platform$OS.type == "windows" && !l10n_info()[["UTF-8"]]) {
+    Sys.setlocale("LC_CTYPE", ".UTF-8")
+  }
   for (p in PACKAGES) suppressPackageStartupMessages(requireNamespace(p, quietly = TRUE))
   invisible(TRUE)
 }
@@ -395,6 +400,73 @@ ref_ttest <- function(case) {
   v
 }
 
+# ------------------------------------------------------------------------------- equivalence
+# Two one-sided t tests (or one, for non-inferiority) by t.test(mu = margin), on the
+# differences or on the logarithms of the ratios (base 10, relative to a common value).
+ref_equivalence <- function(case) {
+  p <- case$params; alpha <- as.numeric(p$alpha %||% 0.05)
+  cols <- columns_of(case); k <- length(cols); tt <- titles_of(case$table$titles, k)
+  one <- identical(p$design, "one_sample"); paired <- identical(p$design, "paired")
+  ratio <- identical(p$scale, "ratio"); goal <- p$goal %||% "equivalence"
+  mu <- as.numeric(p$mu %||% 0)
+  if (ratio) { lower <- log10(p$ratio_lower); upper <- log10(p$ratio_upper) }
+  else { lower <- as.numeric(p$lower); upper <- as.numeric(p$upper) }
+  ref <- as.integer(p$reference %||% 0) + 1L
+  groups <- if (one) seq_len(k) else setdiff(seq_len(k), ref)
+  scaled <- function(x, s) if (ratio) log10_rel(x, s) else x - s
+  shown <- function(x) if (ratio) 10^x else x
+  centre <- function(x) if (ratio) x[1] * 10^mean(log10_rel(x, x[1])) else mean(x)
+  v <- list()
+  compare <- function(j) {
+    x <- cols[[j]]; r <- list()
+    if (!one) {
+      y <- cols[[ref]]
+      if (paired) { keep <- !is.na(x) & !is.na(y); x <- x[keep]; y <- y[keep] } else y <- y[!is.na(y)]
+    }
+    x <- x[!is.na(x)]
+    if (ratio && (any(x <= 0) || (one && mu <= 0) || (!one && any(y <= 0)))) stop("positive values needed")
+    if (length(x) < 2 || (!one && length(y) < 2)) stop("not enough values")
+    if (one || paired) {
+      d <- if (one) scaled(x, mu) else scaled(x, y[1]) - scaled(y, y[1])
+      if (sd(d) == 0) stop("all the differences are identical")
+      tfun <- function(...) t.test(d, ...)
+      effect <- mean(d)
+    } else {
+      g <- scaled(x, y[1]); h <- scaled(y, y[1])
+      if (var(g) + var(h) == 0) stop("zero variance in both groups")
+      tfun <- function(...) t.test(g, h, var.equal = identical(p$variances, "equal"), ...)
+      effect <- mean(g) - mean(h)
+      r$ref_n <- length(y)
+    }
+    r$center <- centre(x); if (!one) r$ref_center <- centre(y)
+    r$n <- length(x)
+    two <- tfun(conf.level = 1 - 2 * alpha)
+    if (ratio) r$ratio <- 10^effect else { r$diff <- effect; r$se <- two$stderr }
+    r$df <- unname(two$parameter)
+    r$ci_lo <- shown(two$conf.int[1]); r$ci_hi <- shown(two$conf.int[2])
+    r$t <- unname(two$statistic); r$p <- two$p.value
+    low <- tfun(mu = lower, alternative = "greater"); up <- tfun(mu = upper, alternative = "less")
+    if (goal == "equivalence") {
+      r$t_lower <- unname(low$statistic); r$p_lower <- low$p.value
+      r$t_upper <- unname(up$statistic); r$p_upper <- up$p.value
+      r$p_test <- max(low$p.value, up$p.value)
+    } else {
+      side <- if (goal == "higher") low else up
+      r$t_margin <- unname(side$statistic); r$p_test <- side$p.value
+    }
+    r
+  }
+  keys <- c("center", if (!one) "ref_center", "n", if (!one && !paired) "ref_n",
+            if (ratio) "ratio" else c("diff", "se"), "df", "ci_lo", "ci_hi", "t", "p",
+            if (goal == "equivalence") c("t_lower", "p_lower", "t_upper", "p_upper", "p_test")
+            else c("t_margin", "p_test"))
+  done <- lapply(groups, function(j) tryCatch(compare(j), error = function(e) NULL))
+  if (all(vapply(done, is.null, TRUE))) stop("no group can be compared")
+  for (i in seq_along(groups)) for (kk in keys)
+    v[[paste0(kk, ".", tt[groups[i]])]] <- if (is.null(done[[i]])) NaN else done[[i]][[kk]]
+  v
+}
+
 # ------------------------------------------------------------------------------- one sample
 
 ref_one_sample <- function(case) {
@@ -632,6 +704,42 @@ ref_anova1 <- function(case) {
       v$stat <- unname(ft$statistic); v$p <- ft$p.value
       rk <- t(apply(complete, 1, rank)); mr <- colMeans(rk)
       se <- sqrt(k * (k + 1) / (6 * nrow(complete)))
+    } else if (identical(p$nonparam, "jonckheere")) {
+      y <- unlist(vals); g <- factor(rep(seq_len(k), ns))
+      N <- length(y)
+      if (N < 3L) stop("too few values")
+      if (length(unique(y)) == 1L) stop("all values are identical")
+      jt_alt <- p$jt_alternative %||% "two"
+      J <- unname(DescTools::JonckheereTerpstraTest(y, ordered(g), exact = FALSE)$statistic)
+      ts <- as.numeric(table(y))
+      mu_j <- (N^2 - sum(ns^2)) / 4
+      var_j <- (N * (N - 1) * (2 * N + 5) - sum(ns * (ns - 1) * (2 * ns + 5)) - sum(ts * (ts - 1) * (2 * ts + 5))) / 72 +
+        sum(ns * (ns - 1) * (ns - 2)) * sum(ts * (ts - 1) * (ts - 2)) / (36 * N * (N - 1) * (N - 2)) +
+        sum(ns * (ns - 1)) * sum(ts * (ts - 1)) / (8 * N * (N - 1))
+      if (!is.finite(var_j) || var_j <= 0) stop("all values are identical")
+      z_j <- (J - mu_j) / sqrt(var_j)
+      exact_jt <- (length(ts) == N) && (N <= 100L)
+      if (exact_jt) {
+        pmf <- 1; acc <- ns[1]
+        for (nj in ns[-1]) {
+          step <- dwilcox(0:(acc * nj), acc, nj)
+          nxt <- numeric(length(pmf) + length(step) - 1L)
+          for (u in seq_along(step)) nxt[u:(u + length(pmf) - 1L)] <- nxt[u:(u + length(pmf) - 1L)] + pmf * step[u]
+          pmf <- nxt; acc <- acc + nj
+        }
+        idx <- as.integer(round(J))
+        p_inc <- if (idx == 0L) 1 else min(1, sum(pmf[(idx + 1L):length(pmf)]))
+        p_dec <- if (idx + 1L >= length(pmf)) 1 else min(1, sum(pmf[1L:(idx + 1L)]))
+        p_jt <- switch(jt_alt, increasing = p_inc, decreasing = p_dec, min(1, 2 * min(p_inc, p_dec)))
+      } else {
+        p_jt <- switch(jt_alt,
+          increasing = pnorm(z_j, lower.tail = FALSE),
+          decreasing = pnorm(z_j),
+          min(1, 2 * pnorm(-abs(z_j))))
+      }
+      v$stat <- J; v$z <- z_j; v$p <- p_jt; v$exact <- as.numeric(exact_jt)
+      rk <- rank(y); mr <- tapply(rk, g, mean)
+      se <- NULL
     } else {
       y <- unlist(vals); g <- factor(rep(seq_len(k), ns))
       if (length(unique(y)) == 1) stop("all values are identical")
@@ -1071,11 +1179,31 @@ ref_anova2 <- function(case) {
 
 ref_correlation <- function(case) {
   p <- case$params; conf <- conf_of(p); alt <- alt_of(p$tail)
-  spear <- identical(p$method, "spearman")
+  method <- p$method %||% "pearson"
+  spear <- identical(method, "spearman")
+  kend <- identical(method, "kendall")
   one <- function(x, y) {
     ok <- is.finite(x) & is.finite(y); x <- x[ok]; y <- y[ok]; n <- length(x)
     if (n < 3) return(NULL)
     if (sd(x) == 0 || sd(y) == 0) return(NULL)
+    if (kend) {
+      exact <- (n < 50L) && !anyDuplicated(x) && !anyDuplicated(y)
+      ct <- suppressWarnings(cor.test(x, y, method = "kendall", exact = exact, alternative = alt))
+      counts <- vapply(seq_len(n), function(i) {
+        sx <- sign(x[i] - x); sy <- sign(y[i] - y); pr <- sx * sy
+        c(sum(pr > 0), sum(pr < 0), sum(sx == 0), sum(sy == 0))
+      }, numeric(4))
+      c_i <- counts[1, ]; d_i <- counts[2, ]; rk <- counts[3, ]; ck <- counts[4, ]
+      dr <- n * n - sum(rk); dc <- n * n - sum(ck)
+      denom <- sqrt(dr * dc)
+      tau <- max(-1, min(1, (sum(c_i) - sum(d_i)) / denom))
+      g <- 2 * (c_i - d_i) / denom - tau * ((n - rk) / dr + (n - ck) / dc)
+      se <- sqrt(max(0, sum(g^2)))
+      zc <- qnorm(0.5 + conf / 2)
+      ci <- pmax(-1, pmin(1, tau + c(-1, 1) * zc * se))
+      return(list(r = tau, se = se, p = ct$p.value, lo = ci[1], hi = ci[2],
+                  concordant = sum(c_i) / 2, discordant = sum(d_i) / 2, n = n))
+    }
     ct <- if (spear) suppressWarnings(cor.test(x, y, method = "spearman", exact = FALSE, alternative = alt))
           else cor.test(x, y, alternative = alt)
     r <- max(-1, min(1, unname(ct$estimate)))
@@ -1102,7 +1230,14 @@ ref_correlation <- function(case) {
       res <- one(x, y); nm <- tt[d]
       if (is.null(res)) next
       v[[paste0("r.", nm)]] <- res$r; v[[paste0("ci_lo.", nm)]] <- res$lo; v[[paste0("ci_hi.", nm)]] <- res$hi
-      v[[paste0("r2.", nm)]] <- res$r^2; v[[paste0("p.", nm)]] <- res$p; v[[paste0("n.", nm)]] <- res$n
+      if (kend) {
+        v[[paste0("se.", nm)]] <- res$se
+        v[[paste0("concordant.", nm)]] <- res$concordant
+        v[[paste0("discordant.", nm)]] <- res$discordant
+      } else {
+        v[[paste0("r2.", nm)]] <- res$r^2
+      }
+      v[[paste0("p.", nm)]] <- res$p; v[[paste0("n.", nm)]] <- res$n
     }
     return(v)
   }
@@ -1119,6 +1254,90 @@ ref_correlation <- function(case) {
     v[[paste0("ci_lo.", key)]] <- res$lo; v[[paste0("ci_hi.", key)]] <- res$hi
   }
   v
+}
+
+# ------------------------------------------------------------------------------- partial correlation
+
+ref_partial_corr <- function(case) {
+  p <- case$params; conf <- conf_of(p); alt <- alt_of(p$tail)
+  use_spearman <- identical(p$method, "spearman")
+  vars <- case$table$vars
+  xi <- as.integer(p$x %||% 0) + 1L
+  yi <- as.integer(p$y %||% 1) + 1L
+  ctrl_raw <- p$controls
+  if (is.null(ctrl_raw) || length(ctrl_raw) == 0L) {
+    zi <- setdiff(seq_along(vars), c(xi, yi))
+  } else {
+    zi <- unique(as.integer(unlist(ctrl_raw)) + 1L)
+  }
+  if (length(zi) < 1L) stop("partial correlation needs at least one control variable")
+  x_all <- col_values(vars[[xi]]$values)
+  y_all <- col_values(vars[[yi]]$values)
+  Z_list <- lapply(zi, function(j) col_values(vars[[j]]$values))
+  M <- do.call(cbind, c(list(x_all, y_all), Z_list))
+  ok <- stats::complete.cases(M)
+  M <- M[ok, , drop = FALSE]
+  n <- nrow(M)
+  if (n < 4L) stop("at least 4 complete rows are needed for a partial correlation")
+  x <- M[, 1]; y <- M[, 2]; Z <- M[, -(1:2), drop = FALSE]
+  if (sd(x) == 0 || sd(y) == 0) stop("one variable has zero variance")
+
+  ct_s <- if (use_spearman) suppressWarnings(cor.test(x, y, method = "spearman", exact = FALSE, alternative = alt))
+          else cor.test(x, y, alternative = alt)
+  r_simple <- max(-1, min(1, unname(ct_s$estimate)))
+  if (abs(abs(r_simple) - 1) < 1e-13) r_simple <- sign(r_simple)
+  ci_s <- c(NaN, NaN)
+  if (n > 3L && abs(r_simple) < 1) {
+    half_s <- qnorm(0.5 + conf / 2) / sqrt(n - 3)
+    ci_s <- tanh(atanh(r_simple) + c(-1, 1) * half_s)
+  }
+
+  if (use_spearman) {
+    x <- rank(x, ties.method = "average")
+    y <- rank(y, ties.method = "average")
+    Z <- apply(Z, 2, rank, ties.method = "average")
+  }
+  xc <- x - mean(x); yc <- y - mean(y)
+  norm_x <- sqrt(sum(xc^2)); norm_y <- sqrt(sum(yc^2))
+  Zc <- sweep(Z, 2, colMeans(Z), "-")
+  norms <- sqrt(colSums(Zc^2))
+  keep_nz <- norms > 0
+  if (!any(keep_nz)) stop("control variables have zero variance")
+  Zc <- sweep(Zc[, keep_nz, drop = FALSE], 2, norms[keep_nz], "/")
+  qf <- qr(Zc, tol = 1e-9)
+  q <- qf$rank
+  if (q < 1L) stop("control variables have zero variance")
+  if (n <= q + 2L) stop("not enough complete rows for independent control variables")
+  Z_ind <- Zc[, qf$pivot[seq_len(q)], drop = FALSE]
+  rx <- stats::lm(xc ~ Z_ind + 0)$residuals
+  rx <- stats::lm(rx ~ Z_ind + 0)$residuals
+  ry <- stats::lm(yc ~ Z_ind + 0)$residuals
+  ry <- stats::lm(ry ~ Z_ind + 0)$residuals
+  tol <- 1e-9
+  if (sqrt(sum(rx^2)) <= tol * norm_x || sqrt(sum(ry^2)) <= tol * norm_y) {
+    stop("X or Y is completely explained by the control variables")
+  }
+
+  r_part <- max(-1, min(1, cor(rx, ry)))
+  if (abs(abs(r_part) - 1) < 1e-13) r_part <- sign(r_part)
+  df <- n - 2 - q
+  t_part <- if (abs(r_part) >= 1) sign(r_part) * Inf else r_part * sqrt(df / (1 - r_part^2))
+  p_part <- switch(alt,
+    greater = stats::pt(t_part, df, lower.tail = FALSE),
+    less = stats::pt(t_part, df, lower.tail = TRUE),
+    2 * stats::pt(-abs(t_part), df)
+  )
+  ci_p <- c(NaN, NaN)
+  if (n > q + 3L && abs(r_part) < 1) {
+    half_p <- qnorm(0.5 + conf / 2) / sqrt(n - 3 - q)
+    ci_p <- tanh(atanh(r_part) + c(-1, 1) * half_p)
+  }
+  list(
+    r = r_part, r2 = r_part^2, ci_lo = ci_p[1], ci_hi = ci_p[2],
+    t = t_part, df = df, p = p_part,
+    r_simple = r_simple, ci_simple_lo = ci_s[1], ci_simple_hi = ci_s[2],
+    p_simple = ct_s$p.value, n = n, rank_z = q, dropped_z = length(zi) - q
+  )
 }
 
 # ------------------------------------------------------------------------------- linear regression
@@ -1228,6 +1447,128 @@ ref_linear <- function(case) {
   v
 }
 
+# ------------------------------------------------------------------------------- ANCOVA
+# One data set per group, the covariate in X. The effects are tested by anova() with the
+# effect entered last (Type II = Type III sums of squares, the model having no interaction),
+# the adjusted means and their contrasts come from emmeans. Everything is fitted on values
+# centered on their means (same tests, better conditioned).
+ref_ancova <- function(case) {
+  p <- case$params; conf <- conf_of(p)
+  x <- col_values(case$table$x); ys <- case$table$y
+  tt <- titles_of(case$table$titles, length(ys))
+  means <- identical(p$replicates, "mean")
+  sets <- list()
+  for (d in seq_along(ys)) {
+    xx <- c(); yy <- c(); rows <- ys[[d]]
+    for (i in seq_along(x)) {
+      if (is.na(x[i]) || i > length(rows)) next
+      vv <- col_values(rows[[i]]); vv <- vv[!is.na(vv)]
+      if (!length(vv)) next
+      if (means) vv <- mean(vv)
+      xx <- c(xx, rep(x[i], length(vv))); yy <- c(yy, vv)
+    }
+    if (length(xx)) sets[[tt[d]]] <- list(x = xx, y = yy, d = d)
+  }
+  k <- length(sets)
+  if (k < 2) stop("at least two groups are needed")
+  ns <- vapply(sets, function(s) length(s$x), 0L); N <- sum(ns)
+  if (any(ns < 2)) stop("each group needs two points")
+  if (N - k - 1 < 1) stop("no residual degree of freedom")
+  if (all(vapply(sets, function(s) length(unique(s$x)) == 1, TRUE))) stop("constant covariate")
+  X <- unlist(lapply(sets, `[[`, "x"), use.names = FALSE)
+  Y <- unlist(lapply(sets, `[[`, "y"), use.names = FALSE)
+  G <- factor(rep(names(sets), ns), levels = names(sets))
+  # Documented rule: sums of squares at the level of the rounding noise are zero.
+  noise <- (64 * .Machine$double.eps)^2 * sum(Y^2)
+  clean <- function(s) if (s <= noise) 0 else s
+  xm <- mean(X); ym <- mean(Y); Xc <- X - xm; Yc <- Y - ym
+  common <- lm(Yc ~ Xc + G)
+  # One step of iterative refinement: the residuals, recomputed from the coefficients, are
+  # fitted again, which gives back to the slope and to the residual sum of squares the digits
+  # that lm() loses when the lines fit closely (checked against exact rational arithmetic).
+  left <- as.vector(Yc - model.matrix(common) %*% coef(common)); again <- lm(left ~ Xc + G)
+  df_res <- N - k - 1
+  ss_res <- clean(deviance(again))
+  f_of <- function(ss, df1, den, df2) (clean(ss) / df1) / (den / df2)
+  p_of <- function(f, df1, df2) if (is.nan(f)) NaN else pf(f, df1, df2, lower.tail = FALSE)
+  v <- list()
+  # The covariate is tested on the deviations from the group means, which lm() would otherwise
+  # form itself, with a loss of digits when the groups are far apart.
+  Yw <- Yc - ave(Yc, G)
+  ss <- c(group = anova(common)["G", "Sum Sq"],
+          covariate = anova(lm(Yw ~ G + Xc))["Xc", "Sum Sq"])
+  dfs <- c(group = k - 1, covariate = 1)
+  for (e in names(ss)) {
+    key <- if (e == "group") "group" else "cov"
+    f <- f_of(ss[[e]], dfs[[e]], ss_res, df_res)
+    v[[paste0(key, "_f")]] <- f
+    v[[paste0(key, "_df1")]] <- dfs[[e]]; v[[paste0(key, "_df2")]] <- df_res
+    v[[paste0(key, "_p")]] <- p_of(f, dfs[[e]], df_res)
+    v[[paste0(key, "_eta2")]] <- clean(ss[[e]]) / (clean(ss[[e]]) + ss_res)
+    v[[paste0("ss.", e)]] <- clean(ss[[e]]); v[[paste0("df.", e)]] <- dfs[[e]]
+    v[[paste0("ms.", e)]] <- clean(ss[[e]]) / dfs[[e]]
+  }
+  ss_tot <- clean(sum((Y - mean(Y))^2))
+  v$ss.residual <- ss_res; v$df.residual <- df_res; v$ms.residual <- ss_res / df_res
+  v$ss.total <- ss_tot; v$df.total <- N - 1
+  b <- if (clean(ss[["covariate"]]) == 0) 0 else unname(coef(common)["Xc"] + coef(again)["Xc"])
+  se_b <- if (ss_res == 0) 0 else summary(common)$coefficients["Xc", 2]
+  tc <- qt(0.5 + conf / 2, df_res)
+  v$slope <- b; v$se_slope <- se_b
+  v$ci_slope_lo <- b - tc * se_b; v$ci_slope_hi <- b + tc * se_b
+  # One line per group: the slope of a group whose covariate is constant is not estimated.
+  separate <- lm(left ~ Xc * G); s <- anova(separate)
+  if ("Xc:G" %in% rownames(s) && s["Xc:G", "Df"] >= 1 && df.residual(separate) >= 1) {
+    df1 <- s["Xc:G", "Df"]; df2 <- df.residual(separate)
+    f <- f_of(s["Xc:G", "Sum Sq"], df1, clean(deviance(separate)), df2)
+    v$slopes_f <- f; v$slopes_df1 <- df1; v$slopes_df2 <- df2; v$slopes_p <- p_of(f, df1, df2)
+  }
+  v$r2 <- if (ss_tot > 0) 1 - ss_res / ss_tot else NaN
+  v$syx <- sqrt(ss_res / df_res); v$groups <- k; v$n <- N
+  at <- if (identical(p$at, "custom")) as.numeric(p$at_value) else xm
+  v$at <- at
+  emm <- emmeans::emmeans(common, "G", at = list(Xc = at - xm))
+  e <- as.data.frame(summary(emm, level = conf))
+  for (i in seq_len(k)) {
+    put <- function(key, val) v[[paste0(key, ".", names(sets)[i])]] <<- val
+    xx <- sets[[i]]$x; yy <- sets[[i]]$y
+    se <- if (ss_res == 0) 0 else e$SE[i]
+    put("n", ns[[i]]); put("mean_x", mean(xx)); put("mean_y", mean(yy))
+    put("adj", ym + e$emmean[i]); put("adj_se", se)
+    put("adj_lo", ym + e$emmean[i] - tc * se); put("adj_hi", ym + e$emmean[i] + tc * se)
+    put("slope_alone", if (length(unique(xx)) == 1) NaN
+                       else unname(coef(lm(I(yy - mean(yy)) ~ I(xx - mean(xx))))[2]))
+  }
+  comparisons <- p$comparisons %||% "all"
+  if (comparisons != "none") {
+    test <- p$mc_test %||% "tukey"
+    if (comparisons == "control") {
+      origin <- vapply(sets, function(s) s$d, 0L)
+      ctl <- match(as.integer(p$control %||% 0) + 1L, origin); if (is.na(ctl)) ctl <- 1L
+      pr <- cbind(ctl, setdiff(seq_len(k), ctl))
+      if (test == "tukey") test <- "sidak"
+    } else pr <- t(combn(k, 2))
+    weights <- lapply(seq_len(nrow(pr)), function(r) {
+      w <- numeric(k); w[pr[r, 1]] <- 1; w[pr[r, 2]] <- -1; w
+    })
+    ct <- as.data.frame(summary(emmeans::contrast(emm, weights, adjust = "none")))
+    se <- if (ss_res == 0) rep(0, nrow(pr)) else ct$SE
+    # The rule of the noise applies to the sum of squares of each difference, d^2 / l'(X'X)^-1 l.
+    L <- cbind(0, 0, diag(k)[, -1, drop = FALSE]); L[, 1] <- 1
+    l <- L[pr[, 1], , drop = FALSE] - L[pr[, 2], , drop = FALSE]
+    unscaled <- rowSums((l %*% summary(common)$cov.unscaled) * l)
+    d <- vapply(seq_len(nrow(pr)), function(i) {
+      if (clean(ct$estimate[i]^2 / unscaled[i]) == 0) 0 else ct$estimate[i]
+    }, 0)
+    fam <- mc_contrasts(d, se, rep(df_res, nrow(pr)), k, test, conf)
+    t_ratio <- d / se
+    fam$se <- se; fam$df <- rep(df_res, nrow(pr)); fam$p_raw <- 2 * pt(-abs(t_ratio), df_res)
+    fam$stat <- if (test == "tukey") abs(t_ratio) * sqrt(2) else t_ratio
+    v <- put_family(v, fam, paste0(names(sets)[pr[, 1]], "-", names(sets)[pr[, 2]]))
+  }
+  v
+}
+
 # ------------------------------------------------------------------------------- contingency
 
 prop_ci <- function(x, n, conf, method) {
@@ -1248,10 +1589,34 @@ ref_contingency <- function(case) {
   is22 <- nrow(m) == 2 && ncol(m) == 2
   test <- p$test %||% "auto"
   if (test == "auto") test <- if (is22) "fisher" else "chi"
-  if (test == "fisher" && !is22) test <- "chi"
   v <- list()
   if (test == "fisher") {
-    v$p <- fisher.test(m, alternative = alt)$p.value
+    if (is22) {
+      v$p <- fisher.test(m, alternative = alt)$p.value
+    } else {
+      if (sum(m) <= 0) stop("table is empty")
+      keep_r <- rowSums(m) > 0; keep_c <- colSums(m) > 0
+      if (sum(keep_r) < 2 || sum(keep_c) < 2) {
+        v$p <- 1.0
+      } else {
+        sub <- m[keep_r, keep_c, drop = FALSE]
+        if (nrow(sub) == 2 && ncol(sub) == 2) {
+          v$p <- fisher.test(sub, alternative = "two.sided")$p.value
+        } else {
+          exact_p <- if (sum(sub) <= 150 && length(sub) <= 12) {
+            tryCatch(fisher.test(sub, workspace = 2e6)$p.value, error = function(e) NULL)
+          } else NULL
+          if (!is.null(exact_p)) {
+            v$p <- exact_p
+          } else {
+            set.seed(20260400)
+            pv <- fisher.test(sub, simulate.p.value = TRUE, B = 50000)$p.value
+            v$p <- pv
+            v[["__abs_tol.p"]] <- 6 * sqrt(max(pv * (1 - pv), 0) / 50000) + 6 / 50001
+          }
+        }
+      }
+    }
   } else if (test == "trend") {
     # As documented: at least three ordered rows and exactly two columns.
     if (nrow(m) < 3 || ncol(m) != 2) stop("trend test needs at least 3 ordered rows and 2 columns")
@@ -1551,6 +1916,181 @@ ref_bland_altman <- function(case) {
        loa_hi_ci_lo = back(hi - tq * se_lim), loa_hi_ci_hi = back(hi + tq * se_lim), n = n)
 }
 
+# ------------------------------------------------------------------------------- Cohen's kappa
+
+ref_kappa <- function(case) {
+  p <- case$params; conf <- conf_of(p)
+  x <- do.call(rbind, lapply(case$table$counts, as.numeric))
+  k <- nrow(x); n <- sum(x)
+  if (k < 2 || ncol(x) != k) stop("kappa needs a square table")
+  wt <- p$weights %||% "none"
+  dist <- abs(outer(1:k, 1:k, "-")) / (k - 1)
+  W <- switch(wt, linear = 1 - dist, quadratic = 1 - dist^2, diag(k))
+  pr <- rowSums(x) / n; pc <- colSums(x) / n
+  po <- sum(W * x) / n; pe <- sum(W * outer(pr, pc))
+  if (1 - pe <= 1e-12) stop("the agreement expected by chance is 1: kappa is not defined")
+  # Independent exact check on the occupied margins, before using the package SEs.
+  # If every 2x2 contrast is zero, all tables with these margins have po = pe.
+  # Integer scores avoid the cancellation in DescTools' difference of second moments.
+  distances <- abs(outer(seq_len(k), seq_len(k), "-"))
+  scores <- switch(wt, linear = distances, quadratic = distances^2, diag(k))
+  scores <- scores[pr > 0, pc > 0, drop = FALSE]
+  row_diffs <- sweep(scores, 1, scores[, 1], "-")
+  if (all(sweep(row_diffs, 2, row_diffs[1, ], "-") == 0)) {
+    v <- list(po = po, pe = pe, kappa = 0, ci_lo = 0, ci_hi = 0, se = 0, n = n,
+              se0 = 0, z = NaN, p = NaN)
+    if (wt == "none") v$kmax <- 0
+    return(v)
+  }
+  # Kappa and its interval with the standard error of Fleiss, Cohen and Everitt (1969).
+  d <- DescTools::CohenKappa(x, weights = switch(wt, linear = "Equal-Spacing", quadratic = "Fleiss-Cohen", "Unweighted"),
+                             conf.level = conf)
+  zc <- qnorm(0.5 + conf / 2)
+  v <- list(po = po, pe = pe, kappa = d[["kappa"]], ci_lo = d[["lwr.ci"]], ci_hi = d[["upr.ci"]],
+            se = (d[["upr.ci"]] - d[["lwr.ci"]]) / (2 * zc), n = n)
+  # Standard error under kappa = 0 (same paper) and z test: irr::kappa2 on the ratings when
+  # every category is used (irr builds its categories from the ratings), else the formula.
+  wr <- as.vector(W %*% pc); wc <- as.vector(t(W) %*% pr)
+  s0 <- sum(outer(pr, pc) * (W - outer(wr, wc, "+"))^2) - pe^2
+  v$se0 <- sqrt(max(0, s0 / (n * (1 - pe)^2)))
+  if (all(rowSums(x) + colSums(x) > 0)) {
+    idx <- which(x > 0, arr.ind = TRUE)
+    rat <- idx[rep(seq_len(nrow(idx)), x[idx]), , drop = FALSE]
+    z <- irr::kappa2(rat, weight = switch(wt, linear = "equal", quadratic = "squared", "unweighted"))$statistic
+  } else {
+    z <- v$kappa / v$se0
+  }
+  v$z <- z; v$p <- 2 * pnorm(-abs(z))
+  if (wt == "none") v$kmax <- (sum(pmin(pr, pc)) - pe) / (1 - pe)
+  v
+}
+
+# Fleiss' kappa of the subjects rated by every rater (one variable per rater, each distinct
+# rating a category): kappa and z from irr::kappam.fleiss, interval and standard error from
+# DescTools::KappaM (standard error under kappa = 0, as in Variance). The kappa of a category
+# is Fleiss' kappa of the ratings reduced to "this category" / "another one" (irr again).
+ref_fleiss_kappa <- function(case) {
+  p <- case$params; conf <- conf_of(p); zc <- qnorm(0.5 + conf / 2)
+  x <- do.call(cbind, lapply(case$table$vars, function(v) {
+    if (length(v$labels)) as.character(unlist(lapply(v$labels, function(l) if (is.null(l)) NA else l)))
+    else as.character(col_values(v$values))
+  }))
+  m <- ncol(x)
+  if (m < 2) stop("Fleiss' kappa needs at least two raters")
+  rated <- rowSums(!is.na(x))
+  complete <- x[rated == m, , drop = FALSE]
+  if (nrow(complete) == 0) stop("no subject is rated by every rater")
+  lev <- sort(unique(as.vector(complete)))
+  if (length(lev) < 2) stop("every rating falls in the same category: kappa is not defined")
+  counts <- matrix(sapply(lev, function(l) rowSums(complete == l)), ncol = length(lev))
+  N <- nrow(complete); pj <- colSums(counts) / (N * m)
+  k <- irr::kappam.fleiss(complete)
+  d <- DescTools::KappaM(complete, method = "Fleiss", conf.level = conf)
+  z <- unname(k$statistic)
+  v <- list(po = mean((rowSums(counts^2) - m) / (m * (m - 1))), pe = sum(pj^2),
+            kappa = k$value, ci_lo = d[["lwr.ci"]], ci_hi = d[["upr.ci"]],
+            se0 = (d[["upr.ci"]] - d[["lwr.ci"]]) / (2 * zc), z = z, p = 2 * pnorm(-abs(z)),
+            n = N, left_out = sum(rated > 0 & rated < m), raters = m, k = length(lev))
+  for (j in seq_along(lev)) {
+    kj <- irr::kappam.fleiss(ifelse(complete == lev[j], "yes", "no"))
+    zj <- unname(kj$statistic)
+    v[[paste0("pj.", lev[j])]] <- pj[j]
+    v[[paste0("kj.", lev[j])]] <- kj$value
+    v[[paste0("sej.", lev[j])]] <- sqrt(2 / (N * m * (m - 1)))
+    v[[paste0("zj.", lev[j])]] <- zj
+    v[[paste0("p.", lev[j])]] <- 2 * pnorm(-abs(zj))
+  }
+  v
+}
+
+# ------------------------------------------------------------------------------- intraclass correlation
+
+# irr::icc gives each coefficient with its F test and interval (McGraw and Wong, 1996), except
+# the interval of ICC(A,k): irr builds it from the Satterthwaite degrees of freedom of the
+# average coefficient, where the interval of the mean of k raters is the Spearman-Brown
+# transform of the interval of one rater (Shrout and Fleiss, 1979), as DescTools::ICC and
+# psych::ICC compute it. The mean squares come from aov().
+ref_icc <- function(case) {
+  p <- case$params; conf <- conf_of(p)
+  x <- do.call(cbind, columns_of(case)); k <- ncol(x)
+  given <- rowSums(!is.na(x))
+  ratings <- x[given == k, , drop = FALSE]; n <- nrow(ratings)
+  if (k < 2 || n < 2) stop("the intraclass correlation needs two subjects rated by every rater")
+  # Subtract the first value (exact for close values, leaves every mean square and ICC
+  # unchanged) so irr::icc and aov() keep their digits on offset data.
+  ratings <- ratings - ratings[1, 1]
+  long <- data.frame(y = as.vector(ratings), subject = factor(rep(seq_len(n), k)),
+                     rater = factor(rep(seq_len(k), each = n)))
+  ms <- function(fit) {
+    s <- summary(fit)[[1]]
+    setNames(s[["Mean Sq"]], trimws(rownames(s)))
+  }
+  two <- ms(aov(y ~ subject + rater, data = long)); one <- ms(aov(y ~ subject, data = long))
+  dt <- DescTools::ICC(ratings, conf.level = conf)$results
+  form <- function(model, type, unit, r0) {
+    oneway <- model == "oneway"
+    r <- irr::icc(ratings, model = if (oneway) "oneway" else "twoway",
+                  type = if (oneway) "agreement" else type, unit = unit, r0 = r0, conf.level = conf)
+    v <- list(icc = r$value, ci_lo = r$lbound, ci_hi = r$ubound, f = r$Fvalue, df1 = r$df1,
+              df2 = r$df2, p = pf(r$Fvalue, r$df1, r$df2, lower.tail = FALSE))
+    if (!oneway && type == "agreement" && unit == "average") {
+      v$ci_lo <- dt$lwr.ci[dt$type == "ICC2k"]; v$ci_hi <- dt$upr.ci[dt$type == "ICC2k"]
+    }
+    v
+  }
+  model <- p$model %||% "twoway_random"
+  v <- form(model, p$type %||% "agreement", p$unit %||% "single",
+            min(max(as.numeric(p$r0 %||% 0), 0), 0.99))
+  v$msr <- two[["subject"]]
+  if (model == "oneway") {
+    v$msw <- one[["Residuals"]]
+  } else {
+    v$msc <- two[["rater"]]; v$mse <- two[["Residuals"]]
+  }
+  v$n <- n; v$left_out <- sum(given > 0 & given < k); v$raters <- k
+  forms <- list("1_1" = c("oneway", "agreement", "single"), "2_1" = c("twoway", "agreement", "single"),
+                "3_1" = c("twoway", "consistency", "single"), "1_k" = c("oneway", "agreement", "average"),
+                "2_k" = c("twoway", "agreement", "average"), "3_k" = c("twoway", "consistency", "average"))
+  for (key in names(forms)) {
+    a <- forms[[key]]; f <- form(a[1], a[2], a[3], 0)
+    v[[paste0("form.", key)]] <- f$icc
+    v[[paste0("form_lo.", key)]] <- f$ci_lo
+    v[[paste0("form_hi.", key)]] <- f$ci_hi
+    v[[paste0("form_f.", key)]] <- f$f
+    v[[paste0("form_df1.", key)]] <- f$df1
+    v[[paste0("form_df2.", key)]] <- f$df2
+    v[[paste0("form_p.", key)]] <- f$p
+  }
+  v
+}
+
+# ------------------------------------------------------------------------------- Lin's concordance correlation
+
+# DescTools::CCC gives rho_c, its Fisher z-transformation CI (Lin 1989; erratum 2000),
+# bias correction factor Cb, scale shift (SD B / SD A) and location shift.
+ref_ccc <- function(case) {
+  p <- case$params; conf <- conf_of(p)
+  cols <- columns_of(case)
+  a0 <- cols[[as.integer(p$a %||% 0) + 1]]; b0 <- cols[[as.integer(p$b %||% 1) + 1]]
+  len <- max(length(a0), length(b0))
+  length(a0) <- len; length(b0) <- len
+  keep <- !is.na(a0) & !is.na(b0); a <- a0[keep]; b <- b0[keep]
+  left_out <- sum(xor(!is.na(a0), !is.na(b0)))
+  if (length(a) < 3) stop("Lin's concordance correlation needs at least three pairs")
+  if (all(a == a[1]) || all(b == b[1])) stop("both methods must vary")
+  # Common shift keeps full precision on offset data without changing any CCC quantity.
+  sh <- a[1]; a <- a - sh; b <- b - sh
+  res <- DescTools::CCC(a, b, ci = "z-transform", conf.level = conf)
+  est <- res$rho.c$est; lo <- res$rho.c$lwr.ci; hi <- res$rho.c$upr.ci
+  if (abs(est) >= 1 && (is.nan(lo) || is.nan(hi))) { lo <- sign(est); hi <- sign(est) }
+  r <- cor(a, b); cb <- res$C.b; u <- res$l.shift; n <- length(a)
+  if (!is.finite(cb)) cb <- 2 / (res$s.shift + 1 / res$s.shift + u^2)
+  se <- sqrt(max(0, ((1 - r^2) * cb^2 * (1 - est^2) + 2 * cb * est^2 * (1 - est) * u^2 -
+                     0.5 * cb^2 * est^2 * u^4) / (n - 2)))
+  list(rho_c = est, ci_lo = lo, ci_hi = hi, se = se, r = r, cb = cb,
+       scale_shift = res$s.shift, location_shift = u, n = n, left_out = left_out)
+}
+
 # ------------------------------------------------------------------------------- Deming regression
 
 # Documented slope b = [d + sqrt(d^2 + 4 lambda sxy^2)] / (2 sxy), d = syy - lambda sxx, in
@@ -1590,6 +2130,80 @@ ref_deming <- function(case) {
     put("ci_intercept_lo", f[2] - tq * se[2]); put("ci_intercept_hi", f[2] + tq * se[2])
     put("n", n)
   }
+  v
+}
+
+# ------------------------------------------------------------------------------- Passing-Bablok regression
+
+ref_passing_bablok <- function(case) {
+  if (!requireNamespace("mcr", quietly = TRUE)) stop("mcr package is required")
+  p <- case$params; conf <- conf_of(p)
+  x <- col_values(case$table$x); ys <- case$table$y; k <- length(ys)
+  tt <- titles_of(case$table$titles, k)
+  v <- list()
+  fitted <- 0L
+  for (dd in seq_len(k)) {
+    xx <- c(); yy <- c(); rows <- ys[[dd]]
+    for (i in seq_along(x)) {
+      if (is.na(x[i]) || i > length(rows)) next
+      vv <- col_values(rows[[i]]); vv <- vv[!is.na(vv)]
+      if (length(vv)) { xx <- c(xx, rep(x[i], length(vv))); yy <- c(yy, vv) }
+    }
+    nm <- tt[dd]; n <- length(xx)
+    put <- function(key, val) v[[paste0(key, ".", nm)]] <<- val
+    if (n < 3 || length(unique(xx)) < 2 || length(unique(yy)) < 2) next
+    fit <- mcr::mcreg(xx, yy, method.reg = "PaBa", method.ci = "analytical",
+                      slope.measure = "tangent", alpha = 1 - conf)
+    para <- fit@para
+    b <- unname(para["Slope", "EST"]); a <- unname(para["Intercept", "EST"])
+    b_lo <- unname(para["Slope", "LCI"]); b_hi <- unname(para["Slope", "UCI"])
+    a_lo <- unname(para["Intercept", "LCI"]); a_hi <- unname(para["Intercept", "UCI"])
+    ii <- rep(seq_len(n - 1L), (n - 1L):1L)
+    jj <- sequence((n - 1L):1L, from = 2L:n)
+    pr <- (xx[jj] - xx[ii]) * (yy[jj] - yy[ii])
+    pos_cor <- sum(pr > 0) >= sum(pr < 0)
+    yw <- if (pos_cor) yy else -yy
+    dx <- xx[jj] - xx[ii]; dy <- yw[jj] - yw[ii]
+    keep <- !(dx == 0 & dy == 0)
+    sl <- ifelse(dx[keep] == 0, Inf, dy[keep] / dx[keep])
+    sl <- sl[sl != -1]
+    N_sl <- length(sl)
+    K_sl <- sum(sl < -1)
+    c_int <- floor(qnorm(0.5 + conf / 2) * sqrt(n * (n - 1) * (2 * n + 5) / 18) + 0.5)
+    lo_p <- (N_sl - c_int + 1) / 2 + K_sl; hi_p <- (N_sl + c_int + 1) / 2 + K_sl
+    if (floor(lo_p) < 1 || ceiling(hi_p) > N_sl) {
+      b_lo <- -Inf; b_hi <- Inf; a_lo <- -Inf; a_hi <- Inf
+    }
+    res <- (yy - b * xx) - a
+    tol <- 1e-12 * max(abs(yy) + abs(b * xx), abs(a))
+    n_pos <- sum(res > tol); n_neg <- sum(res < -tol)
+    if (n_pos == 0L || n_neg == 0L) {
+      H <- 0; p_cusum <- 1
+    } else {
+      D <- (xx - xx[1]) + b * (yy - yy[1])
+      ks <- suppressWarnings(stats::ks.test(D[res > tol], D[res < -tol], exact = FALSE))
+      H <- sqrt(n_pos * n_neg / (n_pos + n_neg)) * unname(ks$statistic)
+      # stats::ks.test(..., exact = FALSE) calls C_pkolmogorov_two_limit with tol = 1e-6
+      # (truncating P at ~1e-8); evaluate the exact asymptotic Kolmogorov survival function
+      # to full double precision (matching scipy.stats.kstwobign.sf).
+      p_cusum <- if (H <= 0) 1 else if (H < 1) {
+        kk <- 1:20
+        1 - sqrt(2 * pi) / H * sum(exp(-(2 * kk - 1)^2 * pi^2 / (8 * H^2)))
+      } else {
+        kk <- 1:50
+        2 * sum((-1)^(kk - 1) * exp(-2 * kk^2 * H^2))
+      }
+      p_cusum <- min(1, max(0, p_cusum))
+    }
+    put("slope", b); put("intercept", a)
+    put("x_intercept", if (b == 0) NaN else -a / b)
+    put("ci_slope_lo", b_lo); put("ci_slope_hi", b_hi)
+    put("ci_intercept_lo", a_lo); put("ci_intercept_hi", a_hi)
+    put("cusum_h", H); put("cusum_p", p_cusum)
+    put("n", n); put("n_slopes", N_sl)
+    fitted <- fitted + 1L
+  }
+  if (fitted == 0L) stop("no data set could be fitted")
   v
 }
 
@@ -1926,7 +2540,9 @@ ref_multiple_logistic <- function(case) {
   far <- !is.null(more) && any(more$fitted.values < 1e-10 | more$fitted.values > 1 - 1e-10)
   if (!fit$converged || far || any(mu < 1e-10 | mu > 1 - 1e-10)) { v$warning <- 1; return(v) }
   v$warning <- 0
-  gam <- fit$coefficients
+  # A small change in deviance alone does not ensure accurate coefficients: a Wald endpoint
+  # near zero subtracts two almost equal numbers. Use the refined fit when it converged.
+  gam <- if (isTRUE(more$converged) && more$rank == k) more$coefficients else fit$coefficients
   # Documented: a coefficient at the level of rounding noise (scaled column) is zero.
   small <- seq_along(gam) > 1 & abs(gam) < 1e-10
   if (any(small)) gam[small] <- 0
@@ -2408,10 +3024,29 @@ ref_nested <- function(case) {
                              check.nobs.vs.nlev = "ignore", check.nobs.vs.nRE = "ignore",
                              calc.derivs = FALSE)
     fit <- suppressMessages(lme4::lmer(ys ~ grp + (1 | unit), REML = TRUE, control = ctl))
-    vc <- as.data.frame(lme4::VarCorr(fit)); s2u <- vc$vcov[vc$grp == "unit"]; s2 <- stats::sigma(fit)^2
-    dev <- lme4::lmer(ys ~ grp + (1 | unit), REML = TRUE, devFunOnly = TRUE,
-                      control = lme4::lmerControl(check.nobs.vs.nlev = "ignore", check.nobs.vs.nRE = "ignore"))
+    lf <- lme4::lFormula(ys ~ grp + (1 | unit), REML = TRUE,
+                         control = lme4::lmerControl(check.nobs.vs.nlev = "ignore", check.nobs.vs.nRE = "ignore"))
+    dev <- do.call(lme4::mkLmerDevfun, lf)
     th <- unname(lme4::getME(fit, "theta"))
+    # bobyqa compares deviances, which locates the optimum to about 1e-6 of theta only (1e-5 of
+    # the variances). It is refined where the slope of lme4's own deviance is zero, by central
+    # differences of order 4, and the model is rebuilt there by lme4.
+    if (th > 1e-8) {
+      slope <- function(u) { h <- 1e-3
+        8 * (dev(exp(u + h)) - dev(exp(u - h))) - (dev(exp(u + 2 * h)) - dev(exp(u - 2 * h))) }
+      for (w in c(1e-4, 1e-3, 1e-2)) {
+        a <- slope(log(th) - w); b <- slope(log(th) + w)
+        if (is.finite(a) && is.finite(b) && a < 0 && b > 0) {
+          th <- exp(stats::uniroot(slope, log(th) + c(-w, w), tol = 1e-14)$root)
+          # A function of its own: the model keeps the state of the last evaluation.
+          at_th <- do.call(lme4::mkLmerDevfun, lf); d_th <- at_th(th)
+          fit <- lme4::mkMerMod(environment(at_th), list(par = th, fval = d_th, conv = 0, message = NULL),
+                                lf$reTrms, fr = lf$fr)
+          break
+        }
+      }
+    }
+    vc <- as.data.frame(lme4::VarCorr(fit)); s2u <- vc$vcov[vc$grp == "unit"]; s2 <- stats::sigma(fit)^2
     # REML maximum on the boundary (Variance examines lambda = 0): lme4 can stop at an
     # interior point whose deviance is no lower than at theta = 0 (a variance between units of
     # 32 with a likelihood ratio of 0). The fit at the boundary is ordinary least squares.
@@ -2874,6 +3509,7 @@ ref_multiple_linear <- function(case) {
   } else NULL
   v <- list()
   if (identical(p$method, "poisson")) return(ref_mlin_poisson(X, y, design, simpler, intercept, conf))
+  if (identical(p$method, "negbin")) return(ref_mlin_negbin(X, y, design, simpler, intercept, conf))
   f <- ls_doc(X, y, intercept)
   dfr <- n - f$rank; s2 <- f$rss / dfr; tq <- qt(0.5 + conf / 2, dfr)
   for (j in seq_len(k)) {
@@ -2922,6 +3558,30 @@ ref_multiple_linear <- function(case) {
 
 # Poisson regression by maximum likelihood (documented IRLS), on the columns centered (with an
 # intercept) and scaled, moved back afterwards; covariance (X'WX)^-1 at the estimates by QR.
+# Whether the maximum likelihood estimates of a Poisson (or negative binomial) regression of
+# the counts y on Z are infinite: fitted counts go to 0, and without their rows the design
+# loses its rank (the coefficients can move without changing the other fitted counts). A tiny
+# fitted count alone is not enough: finite estimates can predict one. Weighted least squares
+# with halved steps: glm.fit, which does not shorten its steps, can diverge.
+no_finite_estimate <- function(Z, y, b) {
+  minus_ll <- function(b) { eta <- pmin(as.vector(Z %*% b), 700); sum(exp(eta) - y * eta) }
+  value <- minus_ll(b)
+  for (i in 1:60) {
+    eta <- as.vector(Z %*% b); mu <- pmax(exp(pmin(eta, 700)), 1e-300)
+    step <- lm.fit(Z * sqrt(mu), (y - mu) / sqrt(mu), tol = 1e-14)$coefficients
+    if (any(!is.finite(step))) break
+    for (h in 1:40) {
+      new <- minus_ll(b + step)
+      if (is.finite(new) && new <= value + 1e-12 * (abs(value) + 1)) break
+      step <- step / 2
+    }
+    b <- b + step; value <- minus_ll(b)
+    if (max(abs(step) / (abs(b) + 1)) < 1e-9) break
+  }
+  kept <- exp(as.vector(Z %*% b)) >= 1e-10
+  any(!kept) && (sum(kept) < ncol(Z) || qr(Z[kept, , drop = FALSE], tol = 1e-9)$rank < ncol(Z))
+}
+
 poisson_doc <- function(X, y, intercept) {
   n <- nrow(X); k <- ncol(X)
   shift <- function(u) u[1] + mean(u - u[1])
@@ -2936,10 +3596,8 @@ poisson_doc <- function(X, y, intercept) {
   fit <- tryCatch(suppressWarnings(glm.fit(Z, y, family = poisson(), control = glm.control(epsilon = 1e-10, maxit = 100))),
                   error = function(e) NULL)
   if (is.null(fit) || any(is.na(fit$coefficients))) stop("the model cannot be fitted")
-  more <- tryCatch(suppressWarnings(glm.fit(Z, y, family = poisson(), start = fit$coefficients,
-                                            control = glm.control(epsilon = 1e-14, maxit = 200))),
-                   error = function(e) NULL)
-  warn <- !fit$converged || (!is.null(more) && any(more$fitted.values < 1e-10))
+  start <- c(if (intercept) log(max(mean(y), 1e-10)), rep(0, k - intercept))
+  warn <- !fit$converged || no_finite_estimate(Z, y, start)
   gam <- fit$coefficients
   small <- seq_along(gam) > (if (intercept) 1 else 0) & abs(gam) < 1e-10
   if (any(small)) gam[small] <- 0
@@ -2979,6 +3637,138 @@ ref_mlin_poisson <- function(X, y, design, simpler, intercept, conf) {
     v$cmp_chi2 <- chi; v$cmp_df <- dfc; v$cmp_p <- pchisq(max(chi, 0), dfc, lower.tail = FALSE)
     a_s <- aicc(g$ll, ncol(Xs)); a_f <- v$aicc
     v$cmp_aicc_simple <- a_s; v$cmp_aicc_full <- a_f; v$cmp_prob <- 100 / (1 + exp(0.5 * (a_f - a_s)))
+  }
+  v
+}
+
+nb_ll_ref <- function(y, mu, th) {
+  mu <- pmax(mu, 1e-300)
+  sum(lgamma(y + th) - lgamma(th) - lgamma(y + 1) +
+      ifelse(y > 0, y * log(mu / (mu + th)), 0) - th * log1p(mu / th))
+}
+
+# Score and observed information of theta for counts y of means mu. The differences of digamma
+# and trigamma functions are sums over 0..y-1: exact, also for a large theta.
+nb_theta_score <- function(y, mu, th) {
+  d1 <- vapply(y, function(v) sum(1 / (th + seq_len(v) - 1)), 0)
+  d2 <- vapply(y, function(v) sum(1 / (th + seq_len(v) - 1)^2), 0)
+  c(sum(d1 - log1p(mu / th) + (mu - y) / (mu + th)),
+    sum(d2 - 1 / th + 2 / (mu + th) - (y + th) / (mu + th)^2))
+}
+
+# Maximum likelihood theta at fixed means mu, Inf when the likelihood still increases at 1e6.
+nb_theta <- function(y, mu, th = length(y) / sum((y / mu - 1)^2)) {
+  if (nb_theta_score(y, mu, 1e6)[1] > 0) return(Inf)
+  for (i in 1:200) {
+    u <- nb_theta_score(y, mu, th)
+    step <- max(if (u[2] > 0) u[1] / u[2] else sign(u[1]) * th / 2, -th / 2)
+    th <- th + step
+    if (abs(step) < 1e-13 * th || th > 1e6) break
+  }
+  if (th > 1e6) Inf else th
+}
+
+# Negative binomial regression: the maximum of the likelihood over (coefficients, ln theta) by
+# nlminb from the estimates of MASS::glm.nb, then Newton steps to full precision. glm.nb alone
+# is not enough: theta.ml stops at a change of 1e-4 and takes the standard error of theta one
+# iteration earlier; glm.nb gives up on its alternation limit for a likelihood flat in theta;
+# and glm.fit, which does not shorten its steps, can oscillate between two points that are not
+# the maximum (gradient not zero, lower likelihood).
+negbin_doc <- function(X, y, intercept) {
+  n <- nrow(X); k <- ncol(X)
+  shift <- function(u) u[1] + mean(u - u[1])
+  m <- rep(0, k); s <- rep(1, k)
+  for (j in seq_len(k)) {
+    if (intercept && j == 1) next
+    if (intercept) m[j] <- shift(X[, j])
+    rms <- sqrt(mean((X[, j] - m[j])^2)); if (rms > 0) s[j] <- rms
+  }
+  Z <- sweep(sweep(X, 2, m), 2, s, "/"); if (intercept) Z[, 1] <- 1
+  if (qr(Z, tol = 1e-10)$rank < k) stop("design matrix is singular (collinear predictors?)")
+  none <- list(warn = TRUE, k = k)
+  # The estimates are finite for the same designs and zero counts as in Poisson regression.
+  pois <- tryCatch(suppressWarnings(glm.fit(Z, y, family = poisson(), control = glm.control(epsilon = 1e-14, maxit = 200))),
+                   error = function(e) NULL)
+  if (is.null(pois) || any(is.na(pois$coefficients))) return(none)
+  if (no_finite_estimate(Z, y, c(if (intercept) log(max(mean(y), 1e-10)), rep(0, k - intercept)))) return(none)
+  # No more variable than a Poisson distribution: the likelihood increases up to theta = Inf.
+  th <- nb_theta(y, pois$fitted.values)
+  if (!is.finite(th)) return(none)
+  v <- c(pois$coefficients, log(th))
+  fit <- tryCatch(suppressWarnings(MASS::glm.nb(y ~ Z - 1, control = glm.control(epsilon = 1e-12, maxit = 100))),
+                  error = function(e) NULL)
+  if (!is.null(fit) && is.finite(fit$theta) && fit$theta > 0 && fit$theta < 1e6) v <- c(fit$coefficients, log(fit$theta))
+  means <- function(v) as.vector(exp(pmin(Z %*% v[seq_len(k)], 700)))
+  minus_ll <- function(v) -nb_ll_ref(y, means(v), exp(v[k + 1]))
+  gradient <- function(v) {
+    mu <- means(v); th <- exp(v[k + 1])
+    -c(crossprod(Z, th * (y - mu) / (th + mu)), th * nb_theta_score(y, mu, th)[1])
+  }
+  hessian <- function(v) {
+    mu <- means(v); th <- exp(v[k + 1]); u <- nb_theta_score(y, mu, th)
+    cross <- -crossprod(Z, th * (y - mu) * mu / (th + mu)^2)
+    rbind(cbind(crossprod(Z, Z * (th * mu * (y + th) / (th + mu)^2)), cross), c(cross, th^2 * u[2] - th * u[1]))
+  }
+  o <- nlminb(v, minus_ll, gradient, hessian, upper = c(rep(Inf, k), log(1e6)),
+              control = list(eval.max = 2000, iter.max = 2000, rel.tol = 1e-14))
+  v <- as.vector(o$par); settled <- FALSE
+  for (i in 1:30) {
+    step <- tryCatch(as.vector(solve(hessian(v), -gradient(v), tol = 0)), error = function(e) NULL)
+    if (is.null(step) || any(!is.finite(step))) return(none)
+    v <- v + step
+    if (max(abs(step) / (abs(v) + 1)) < 1e-10) { settled <- TRUE; break }
+  }
+  # Far from the Poisson limit, rounding noise only lets a flat likelihood settle to 1e-7.
+  if (!settled && max(abs(step) / (abs(v) + 1)) > 1e-7) return(none)
+  gam <- v[seq_len(k)]; th <- exp(v[k + 1]); mu <- means(v)
+  if (th > 1e6) return(none)
+  w <- th * mu / (th + mu)
+  Vz <- chol2inv(qr.R(qr(Z * sqrt(w), tol = 0)))
+  Tm <- diag(1 / s, k); if (intercept && k > 1) Tm[1, -1] <- -m[-1] / s[-1]
+  b <- as.vector(Tm %*% gam); V <- Tm %*% Vz %*% t(Tm)
+  ll <- nb_ll_ref(y, mu, th)
+  dev <- 2 * sum(ifelse(y > 0, y * log(y / mu), 0) - (y + th) * log1p((y - mu) / (mu + th)))
+  list(b = b, V = V, th = th, se_th = 1 / sqrt(nb_theta_score(y, mu, th)[2]), ll = ll, dev = dev,
+       mu = mu, warn = FALSE, k = k)
+}
+
+ref_mlin_negbin <- function(X, y, design, simpler, intercept, conf) {
+  n <- nrow(X); z <- qnorm(0.5 + conf / 2)
+  if (any(y < 0 | y != round(y))) stop("counts are needed")
+  f <- negbin_doc(X, y, intercept)
+  v <- list(warning = as.numeric(f$warn))
+  if (f$warn) return(v)
+  k <- f$k
+  for (j in seq_len(k)) {
+    b <- f$b[j]; se <- sqrt(f$V[j, j]); lo <- b - z * se; hi <- b + z * se
+    v[[paste0("b.", j)]] <- b; v[[paste0("se.", j)]] <- se
+    v[[paste0("ci_lo.", j)]] <- lo; v[[paste0("ci_hi.", j)]] <- hi
+    v[[paste0("t.", j)]] <- abs(b / se); v[[paste0("p.", j)]] <- 2 * pnorm(-abs(b / se))
+    if (!(intercept && j == 1)) {
+      v[[paste0("rr.", j)]] <- exp(b); v[[paste0("rr_ci_lo.", j)]] <- exp(lo); v[[paste0("rr_ci_hi.", j)]] <- exp(hi)
+    }
+  }
+  aicc_nb <- function(ll, kk) { kp <- kk + 1; if (n > kp + 1) -2 * ll + 2 * kp + 2 * kp * (kp + 1) / (n - kp - 1) else NaN }
+  v$theta <- f$th; v$se_theta <- f$se_th; v$alpha <- 1 / f$th
+  v$deviance <- f$dev; v$loglik <- f$ll; v$aicc <- aicc_nb(f$ll, k)
+  mu0 <- if (intercept) rep(mean(y), n) else rep(1, n)
+  th0 <- nb_theta(y, mu0)
+  ll0 <- if (is.finite(th0)) nb_ll_ref(y, mu0, th0) else sum(y * log(pmax(mu0, 1e-300)) - mu0 - lgamma(y + 1))
+  dfl <- if (intercept) k - 1 else k
+  v$lr_chi2 <- max(2 * (f$ll - ll0), 0)
+  v$lr_p <- if (dfl > 0) pchisq(v$lr_chi2, dfl, lower.tail = FALSE) else NaN
+  fp <- poisson_doc(X, y, intercept)
+  v$lr_pois_chi2 <- max(2 * (f$ll - fp$ll), 0)
+  v$lr_pois_p <- if (v$lr_pois_chi2 > 0) 0.5 * pchisq(v$lr_pois_chi2, 1, lower.tail = FALSE) else 1
+  if (!is.null(simpler)) {
+    Xs <- design(simpler)
+    g <- negbin_doc(Xs, y, intercept)
+    if (!g$warn) {
+      chi <- 2 * (f$ll - g$ll); dfc <- k - ncol(Xs)
+      v$cmp_chi2 <- chi; v$cmp_df <- dfc; v$cmp_p <- pchisq(max(chi, 0), dfc, lower.tail = FALSE)
+      a_s <- aicc_nb(g$ll, ncol(Xs)); a_f <- v$aicc
+      v$cmp_aicc_simple <- a_s; v$cmp_aicc_full <- a_f; v$cmp_prob <- 100 / (1 + exp(0.5 * (a_f - a_s)))
+    }
   }
   v
 }
@@ -4209,11 +4999,517 @@ ref_monte_carlo <- function(case) {
   v
 }
 
-REF <- list(descriptive = ref_descriptive, ttest = ref_ttest, one_sample = ref_one_sample,
-            anova1 = ref_anova1, anova2 = ref_anova2, correlation = ref_correlation,
+ref_roc_compare <- function(case) {
+  p <- case$params
+  paired <- (p$design %||% "paired") != "unpaired"
+  dir_opt <- p$direction %||% "higher"
+  corr <- p$correction %||% "holm"
+  conf <- conf_of(p)
+  vars <- case$table$vars
+  outcome_idx <- as.integer(p$outcome %||% 0L) + 1L
+  y_raw <- col_values(vars[[outcome_idx]]$values)
+
+  make_roc <- function(yv, xv) {
+    # Always pass direction = "<" (negating xv when lower values indicate patients),
+    # because pROC::roc.test() refuses DeLong and silently falls back to bootstrap
+    # when two curves carry opposite direction flags.
+    if (dir_opt == "lower") {
+      pROC::roc(yv, -xv, levels = c(0, 1), direction = "<", quiet = TRUE)
+    } else if (dir_opt == "auto") {
+      r_hi <- pROC::roc(yv, xv, levels = c(0, 1), direction = "<", quiet = TRUE)
+      if (as.numeric(pROC::auc(r_hi)) < 0.5 - 1e-12) {
+        pROC::roc(yv, -xv, levels = c(0, 1), direction = "<", quiet = TRUE)
+      } else {
+        r_hi
+      }
+    } else {
+      pROC::roc(yv, xv, levels = c(0, 1), direction = "<", quiet = TRUE)
+    }
+  }
+
+  adjust_vec <- function(pv, method) {
+    ok <- is.finite(pv)
+    out <- rep(NaN, length(pv))
+    if (!any(ok)) return(out)
+    pv_ok <- pv[ok]; m <- length(pv_ok)
+    if (method == "none") { out[ok] <- pv_ok; return(out) }
+    if (method == "holm_sidak") {
+      ord <- order(pv_ok); ps <- pv_ok[ord]
+      adj <- cummax(1 - (1 - ps)^(m - seq_len(m) + 1))
+      tmp <- numeric(m); tmp[ord] <- pmin(1, adj); out[ok] <- tmp
+      return(out)
+    }
+    rmethod <- switch(method, bonferroni = "bonferroni", fdr_bh = "BH", "holm")
+    out[ok] <- stats::p.adjust(pv_ok, method = rmethod)
+    out
+  }
+
+  rocs <- list()
+  if (paired) {
+    m_idxs <- if (!is.null(p$markers) && length(p$markers) > 0L) {
+      as.integer(unlist(p$markers)) + 1L
+    } else {
+      setdiff(seq_along(vars), outcome_idx)
+    }
+    xs <- lapply(m_idxs, function(idx) col_values(vars[[idx]]$values))
+    ok <- !is.na(y_raw)
+    for (xv in xs) ok <- ok & is.finite(xv)
+    yv <- y_raw[ok]
+    if (sum(yv == 0) == 0L || sum(yv == 1) == 0L) stop("both controls and patients are needed")
+    rocs <- lapply(xs, function(xv) make_roc(yv, xv[ok]))
+  } else {
+    m_idx <- as.integer(p$marker %||% 1L) + 1L
+    g_idx <- as.integer(p$group %||% 2L) + 1L
+    x_raw <- col_values(vars[[m_idx]]$values)
+    g_raw <- vapply(vars[[g_idx]]$labels, function(v) if (is.null(v)) NA_character_ else as.character(v), "")
+    lvls <- unlist(vars[[g_idx]]$levels)
+    ok <- !is.na(y_raw) & is.finite(x_raw) & !is.na(g_raw) & nzchar(g_raw)
+    yv <- y_raw[ok]; xv <- x_raw[ok]; gv <- g_raw[ok]
+    lvls <- lvls[lvls %in% gv]
+    if (length(lvls) < 2L) stop("at least two groups are needed")
+    for (lv in lvls) {
+      sel <- gv == lv
+      if (sum(yv[sel] == 0) == 0L || sum(yv[sel] == 1) == 0L) stop("each group needs both controls and patients")
+      rocs[[length(rocs) + 1L]] <- make_roc(yv[sel], xv[sel])
+    }
+  }
+
+  k <- length(rocs)
+  v <- list()
+  aucs <- numeric(k); vars_roc <- numeric(k)
+  for (i in seq_len(k)) {
+    r <- rocs[[i]]
+    a <- as.numeric(pROC::auc(r))
+    nc <- length(r$controls); np <- length(r$cases)
+    vr <- if (nc >= 2L && np >= 2L) max(0, as.numeric(pROC::var(r))) else NaN
+    se <- sqrt(vr)
+    ci <- if (nc >= 2L && np >= 2L) as.numeric(pROC::ci.auc(r, conf.level = conf, method = "delong")) else c(NaN, a, NaN)
+    aucs[i] <- a; vars_roc[i] <- vr
+    v[[sprintf("auc.%d", i)]] <- a
+    v[[sprintf("se.%d", i)]] <- se
+    v[[sprintf("auc_ci_lo.%d", i)]] <- ci[1]
+    v[[sprintf("auc_ci_hi.%d", i)]] <- ci[3]
+    v[[sprintf("nc.%d", i)]] <- nc
+    v[[sprintf("np.%d", i)]] <- np
+  }
+
+  raw_p <- numeric(0); pidx <- 0L
+  for (i in seq_len(k - 1L)) {
+    for (j in (i + 1L):k) {
+      pidx <- pidx + 1L
+      ri <- rocs[[i]]; rj <- rocs[[j]]
+      diff <- aucs[i] - aucs[j]
+      if (paired) {
+        nc <- length(ri$controls); np <- length(ri$cases)
+        if (nc < 2L || np < 2L) {
+          se <- NaN; stat <- NaN; pv <- NaN; lo <- NaN; hi <- NaN
+        } else {
+          tt <- pROC::roc.test(ri, rj, method = "delong", paired = TRUE, conf.level = conf)
+          cov_ij <- as.numeric(pROC::cov(ri, rj))
+          var_d <- max(0, vars_roc[i] + vars_roc[j] - 2 * cov_ij)
+          # Exact 0 when markers have identical placements (avoid 1e-17 cancellation).
+          if (abs(diff) == 0 && var_d <= 1e-15 * max(vars_roc[i], vars_roc[j], 1e-30)) var_d <- 0
+          se <- sqrt(var_d)
+          stat <- as.numeric(tt$statistic)
+          pv <- as.numeric(tt$p.value)
+          if (se == 0) {
+            if (diff == 0) { stat <- 0; pv <- 1; lo <- 0; hi <- 0 }
+            else { stat <- sign(diff) * Inf; pv <- 0; lo <- diff; hi <- diff }
+          } else {
+            lo <- as.numeric(tt$conf.int[1]); hi <- as.numeric(tt$conf.int[2])
+          }
+        }
+        v[[sprintf("diff.%d", pidx)]] <- diff
+        v[[sprintf("pse.%d", pidx)]] <- se
+        v[[sprintf("diff_ci_lo.%d", pidx)]] <- lo
+        v[[sprintf("diff_ci_hi.%d", pidx)]] <- hi
+        v[[sprintf("stat.%d", pidx)]] <- stat
+        v[[sprintf("p.%d", pidx)]] <- pv
+        raw_p <- c(raw_p, pv)
+      } else {
+        vi <- vars_roc[i]; vj <- vars_roc[j]
+        if (!is.finite(vi) || !is.finite(vj)) {
+          se <- NaN; stat <- NaN; df_w <- NaN; pv <- NaN; lo <- NaN; hi <- NaN
+        } else if (vi + vj == 0) {
+          se <- 0; stat <- if (diff == 0) NaN else sign(diff) * Inf
+          df_w <- NaN; pv <- NaN; lo <- NaN; hi <- NaN
+        } else {
+          tt <- pROC::roc.test(ri, rj, method = "delong", paired = FALSE, conf.level = conf)
+          se <- sqrt(vi + vj)
+          stat <- as.numeric(tt$statistic)
+          df_w <- as.numeric(tt$parameter)
+          pv <- as.numeric(tt$p.value)
+          tc <- stats::qt(0.5 + conf / 2, df_w)
+          lo <- diff - tc * se; hi <- diff + tc * se
+        }
+        v[[sprintf("diff.%d", pidx)]] <- diff
+        v[[sprintf("pse.%d", pidx)]] <- se
+        v[[sprintf("diff_ci_lo.%d", pidx)]] <- lo
+        v[[sprintf("diff_ci_hi.%d", pidx)]] <- hi
+        v[[sprintf("stat.%d", pidx)]] <- stat
+        v[[sprintf("df.%d", pidx)]] <- df_w
+        v[[sprintf("p.%d", pidx)]] <- pv
+        raw_p <- c(raw_p, pv)
+      }
+    }
+  }
+  adj_p <- adjust_vec(raw_p, corr)
+  for (idx in seq_along(adj_p)) v[[sprintf("p_adj.%d", idx)]] <- adj_p[idx]
+
+  if (k >= 3L) {
+    q <- k - 1L
+    diffs <- vapply(2:k, function(r) aucs[1] - aucs[r], numeric(1))
+    S <- matrix(0, k, k)
+    if (paired) {
+      for (a in seq_len(k)) for (b in a:k) {
+        val <- if (length(rocs[[1]]$controls) >= 2L && length(rocs[[1]]$cases) >= 2L) {
+          if (a == b) vars_roc[a] else as.numeric(pROC::cov(rocs[[a]], rocs[[b]]))
+        } else NaN
+        S[a, b] <- val; S[b, a] <- val
+      }
+    } else {
+      diag(S) <- vars_roc
+    }
+    L <- cbind(rep(1, q), -diag(1, q))
+    C <- L %*% S %*% t(L)
+    if (any(!is.finite(C)) || any(!is.finite(diffs))) {
+      v$global_chi2 <- NaN; v$global_df <- q; v$global_p <- NaN
+    } else {
+      eig <- eigen(0.5 * (C + t(C)), symmetric = TRUE)
+      tol <- 1e-12 * max(max(eig$values), 1e-30)
+      proj <- as.vector(crossprod(eig$vectors, diffs))
+      keep <- eig$values > tol
+      if (any(!keep & abs(proj) > 1e-12)) {
+        v$global_chi2 <- Inf; v$global_df <- q; v$global_p <- 0
+      } else if (sum(keep) == 0L) {
+        v$global_chi2 <- 0; v$global_df <- 0L; v$global_p <- 1
+      } else {
+        chi2 <- sum(proj[keep]^2 / eig$values[keep])
+        df_g <- sum(keep)
+        v$global_chi2 <- chi2; v$global_df <- df_g
+        v$global_p <- stats::pchisq(chi2, df_g, lower.tail = FALSE)
+      }
+    }
+  }
+  v
+}
+
+# ------------------------------------------------------------------------------- Cronbach's alpha & McDonald's omega
+
+ref_cronbach <- function(case) {
+  p <- case$params; conf <- conf_of(p)
+  auto_rev <- identical(p$reverse, "auto")
+  vars <- case$table$vars
+  k <- length(vars)
+  if (k < 2L) stop("reliability analysis needs at least 2 items")
+  names_v <- vapply(vars, function(v) v$name, "")
+  M <- do.call(cbind, lapply(vars, function(v) col_values(v$values)))
+  colnames(M) <- names_v
+  ok <- stats::complete.cases(M)
+  X <- M[ok, , drop = FALSE]
+  n <- nrow(X)
+  if (n < 3L) stop("at least 3 complete respondents are needed")
+  # Shift each column by its first row before computing variance/correlation (guards 1e9 offsets).
+  Xshift <- sweep(X, 2, X[1, ], "-")
+  sds0 <- apply(Xshift, 2, sd)
+  if (any(!is.finite(sds0) | sds0 == 0)) stop("every item must vary (zero-variance item found)")
+
+  if (auto_rev) {
+    R0 <- cor(Xshift)
+    v1 <- eigen(R0, symmetric = TRUE)$vectors[, 1]
+    s1 <- sum(v1)
+    if (s1 < 0 || (s1 == 0 && v1[which(v1 != 0)[1]] < 0)) v1 <- -v1
+    for (j in seq_len(k)) {
+      if (v1[j] < 0) Xshift[, j] <- -Xshift[, j]
+    }
+  }
+
+  tot <- rowSums(Xshift)
+  if (sd(tot) == 0) stop("the total score has zero variance")
+  # Independent external reference: psych::alpha + DescTools::CronbachAlpha.
+  pa <- suppressMessages(suppressWarnings(psych::alpha(Xshift, check.keys = FALSE, warnings = FALSE)))
+  alpha_raw <- as.numeric(pa$total$raw_alpha)
+  alpha_std <- as.numeric(pa$total$std.alpha)
+  # Exact Feldt CI via psych::alpha's feldt formula at requested confidence level.
+  df1 <- n - 1; df2 <- (n - 1) * (k - 1); tp <- (1 - conf) / 2
+  ci <- if (alpha_raw < 1) {
+    c(1 - (1 - alpha_raw) * stats::qf(1 - tp, df1, df2),
+      1 - (1 - alpha_raw) * stats::qf(tp, df1, df2))
+  } else c(1, 1)
+
+  v <- list(
+    alpha_raw = alpha_raw,
+    alpha_std = alpha_std,
+    ci_lo = ci[1],
+    ci_hi = ci[2],
+    mean_r = as.numeric(pa$total$average_r),
+    n = n,
+    k = k
+  )
+
+  # McDonald's omega total via base R stats::factanal(factors = 1, lower = 0.005).
+  R <- cor(Xshift); sds <- apply(Xshift, 2, sd)
+  omega_raw <- NaN; omega_std <- NaN; fa_chi2 <- NaN; fa_p <- NaN
+  if (k >= 3L) {
+    ev <- eigen(R, symmetric = TRUE, only.values = TRUE)$values
+    if (min(ev) > 1e-10 * max(ev)) {
+      best_fa <- NULL
+      try_fa <- function(st) {
+        call_fa <- function(ctrl) {
+          tryCatch(
+            if (is.null(st)) stats::factanal(covmat = R, factors = 1, n.obs = n, lower = 0.005, control = ctrl)
+            else stats::factanal(covmat = R, factors = 1, n.obs = n, lower = 0.005, start = matrix(st, k, 1), control = ctrl),
+            error = function(e) NULL
+          )
+        }
+        fa <- call_fa(list(opt = list(factr = 1e2)))
+        if (is.null(fa)) fa <- call_fa(list())
+        if (!is.null(fa) && (is.null(best_fa) || fa$criteria[1] < best_fa$criteria[1])) {
+          best_fa <<- fa
+        }
+      }
+      starts <- c(list(NULL, rep(0.5, k), rep(0.2, k)),
+                  lapply(seq_len(k), function(j) { st <- rep(0.8, k); st[j] <- 0.05; st }))
+      for (st in starts) try_fa(st)
+      if (!is.null(best_fa)) {
+        L <- as.numeric(best_fa$loadings)
+        U <- as.numeric(best_fa$uniquenesses)
+        if (sum(L * sds) < 0) L <- -L
+        omega_std <- sum(L)^2 / (sum(L)^2 + sum(U))
+        omega_raw <- sum(L * sds)^2 / (sum(L * sds)^2 + sum(U * sds^2))
+        if (k >= 4L && n > k && !is.null(best_fa$STATISTIC)) {
+          fa_chi2 <- as.numeric(best_fa$STATISTIC)
+          fa_p <- as.numeric(best_fa$PVAL)
+        }
+      }
+    }
+  }
+  v$omega_raw <- omega_raw; v$omega_std <- omega_std
+  if (is.finite(fa_chi2)) { v$chi2 <- fa_chi2; v$p_fit <- fa_p }
+
+  for (j in seq_len(k)) {
+    nm <- names_v[j]
+    v[[paste0("item_rest.", nm)]] <- as.numeric(pa$item.stats$r.drop[j])
+    if (k > 2L) {
+      v[[paste0("drop_raw.", nm)]] <- as.numeric(pa$alpha.drop$raw_alpha[j])
+      v[[paste0("drop_std.", nm)]] <- as.numeric(pa$alpha.drop$std.alpha[j])
+    } else {
+      v[[paste0("drop_raw.", nm)]] <- NaN
+      v[[paste0("drop_std.", nm)]] <- NaN
+    }
+  }
+  v
+}
+
+# ------------------------------------------------------------------------------- Cochran's Q
+
+ref_cochran_q <- function(case) {
+  p <- case$params; conf <- conf_of(p)
+  vars <- case$table$vars
+  num_idx <- which(vapply(vars, function(vr) (vr$kind %||% "num") != "cat", logical(1)))
+  if (length(num_idx) < 2L) stop("at least two binary columns required")
+  names_v <- vapply(vars[num_idx], function(vr) vr$name, character(1))
+  raw <- do.call(cbind, lapply(vars[num_idx], function(vr) {
+    vapply(vr$values, function(x) if (is.null(x)) NA_real_ else as.numeric(x), numeric(1))
+  }))
+  ok <- apply(raw, 1, function(r) all(is.finite(r)))
+  X <- raw[ok, , drop = FALSE]
+  n <- nrow(X); k <- ncol(X)
+  if (n < 2L) stop("at least two complete subjects required")
+  if (any(X != 0 & X != 1)) stop("binary 0/1 values required")
+  R <- rowSums(X)
+  if (sum(R * (k - R)) <= 0) stop("all subjects have identical responses across all conditions")
+  cq <- DescTools::CochranQTest(X)
+  v <- list(
+    q = as.numeric(cq$statistic),
+    df = as.numeric(cq$parameter),
+    p = as.numeric(cq$p.value),
+    n = n,
+    n_disc = sum(R > 0 & R < k)
+  )
+  C <- colSums(X)
+  for (j in seq_len(k)) {
+    nm <- names_v[j]
+    pr <- prop_ci(C[j], n, conf, "wilson")
+    v[[paste0("prop.", nm)]] <- pr[1]
+    v[[paste0("prop_lo.", nm)]] <- pr[2]
+    v[[paste0("prop_hi.", nm)]] <- pr[3]
+  }
+  if (isTRUE(p$pairwise %||% TRUE)) {
+    pw_test <- p$pairwise_test %||% "exact"
+    corr <- p$correction %||% "holm"
+    pairs <- combn(seq_len(k), 2, simplify = FALSE)
+    raw_p <- numeric(length(pairs))
+    labels <- character(length(pairs))
+    for (idx in seq_along(pairs)) {
+      i <- pairs[[idx]][1]; j <- pairs[[idx]][2]
+      b <- sum(X[, i] == 1 & X[, j] == 0)
+      c_cnt <- sum(X[, i] == 0 & X[, j] == 1)
+      disc <- b + c_cnt
+      raw_p[idx] <- if (disc == 0) {
+        1.0
+      } else if (pw_test == "exact") {
+        binom.test(b, disc, p = 0.5)$p.value
+      } else if (pw_test == "chi_cc") {
+        pchisq(max(0, abs(b - c_cnt) - 1)^2 / disc, 1, lower.tail = FALSE)
+      } else {
+        pchisq((b - c_cnt)^2 / disc, 1, lower.tail = FALSE)
+      }
+      labels[idx] <- paste0(names_v[i], " vs. ", names_v[j])
+    }
+    adj_p <- if (corr == "holm_sidak") {
+      ord <- order(raw_p); m <- length(raw_p); out <- numeric(m); prev <- 0
+      for (r in seq_len(m)) {
+        val <- 1 - (1 - raw_p[ord[r]])^(m - r + 1)
+        prev <- max(prev, min(1, val))
+        out[ord[r]] <- prev
+      }
+      out
+    } else {
+      rm <- switch(corr, bonferroni = "bonferroni", fdr_bh = "BH", none = "none", "holm")
+      p.adjust(raw_p, method = rm)
+    }
+    for (idx in seq_along(pairs)) {
+      v[[paste0("pw_p.", labels[idx])]] <- raw_p[idx]
+      v[[paste0("pw_padj.", labels[idx])]] <- adj_p[idx]
+    }
+  }
+  v
+}
+
+# ------------------------------------------------------------------------------- Cochran-Mantel-Haenszel
+
+ref_cmh <- function(case) {
+  p <- case$params; conf <- conf_of(p)
+  vars <- case$table$vars
+  counts_mode <- !identical(p$layout %||% "counts", "raw")
+  need <- if (counts_mode) 4L else 3L
+  if (length(vars) < need) stop("not enough variables for CMH")
+  si <- as.integer(p$stratum %||% 0L) + 1L
+  ei <- as.integer(p$exposure %||% 1L) + 1L
+  oi <- as.integer(p$outcome %||% 2L) + 1L
+  ci <- if (counts_mode) as.integer(p$count %||% 3L) + 1L else NA_integer_
+
+  read_cat <- function(vr) {
+    if (length(vr$labels) > 0L) {
+      vals <- vapply(vr$labels, function(x) if (is.null(x)) NA_character_ else as.character(x), character(1))
+      lvls <- if (length(vr$levels) > 0L) as.character(vr$levels) else character(0)
+      list(vals = vals, lvls = lvls, is_num = FALSE)
+    } else {
+      vals <- vapply(vr$values, function(x) if (is.null(x)) NA_character_ else as.character(x), character(1))
+      list(vals = vals, lvls = character(0), is_num = TRUE)
+    }
+  }
+  s_info <- read_cat(vars[[si]])
+  e_info <- read_cat(vars[[ei]])
+  o_info <- read_cat(vars[[oi]])
+  n_rows <- max(length(s_info$vals), length(e_info$vals), length(o_info$vals))
+  w_vals <- if (counts_mode) {
+    vapply(vars[[ci]]$values, function(x) if (is.null(x)) NA_real_ else as.numeric(x), numeric(1))
+  } else {
+    rep(1, n_rows)
+  }
+  ok <- !is.na(s_info$vals) & nzchar(s_info$vals) &
+        !is.na(e_info$vals) & nzchar(e_info$vals) &
+        !is.na(o_info$vals) & nzchar(o_info$vals) & is.finite(w_vals)
+  s_v <- s_info$vals[ok]; e_v <- e_info$vals[ok]; o_v <- o_info$vals[ok]; w_v <- w_vals[ok]
+  if (length(w_v) == 0L) stop("no complete rows")
+  if (any(w_v < 0 | w_v != floor(w_v))) stop("counts must be non-negative integers")
+
+  ord_lvls <- function(info, obs) {
+    lv <- unique(c(info$lvls[info$lvls %in% obs], obs))
+    if (info$is_num) {
+      nv <- suppressWarnings(as.numeric(lv))
+      if (all(is.finite(nv))) lv <- lv[order(nv)]
+    }
+    lv
+  }
+  s_lvls <- ord_lvls(s_info, s_v)
+  e_lvls <- ord_lvls(e_info, e_v)
+  o_lvls <- ord_lvls(o_info, o_v)
+  if (length(s_lvls) < 2L) stop("at least two strata required")
+  if (length(e_lvls) != 2L || length(o_lvls) != 2L) stop("exposure and outcome must have 2 levels")
+
+  K <- length(s_lvls)
+  arr <- array(0, dim = c(2L, 2L, K), dimnames = list(e_lvls, o_lvls, s_lvls))
+  for (idx in seq_along(w_v)) {
+    a_i <- match(e_v[idx], e_lvls); b_i <- match(o_v[idx], o_lvls); c_i <- match(s_v[idx], s_lvls)
+    arr[a_i, b_i, c_i] <- arr[a_i, b_i, c_i] + w_v[idx]
+  }
+  # Positive variance check matches Variance and mantelhaen.test.
+  vars_k <- vapply(seq_len(K), function(k) {
+    m <- arr[, , k]; n <- sum(m)
+    if (n <= 1) return(0)
+    (m[1, 1] + m[1, 2]) * (m[2, 1] + m[2, 2]) * (m[1, 1] + m[2, 1]) * (m[1, 2] + m[2, 2]) / (n^2 * (n - 1))
+  }, numeric(1))
+  if (sum(vars_k) <= 0) stop("no stratum has positive variance")
+
+  use_cc <- isTRUE(p$continuity %||% TRUE)
+  use_tarone <- isTRUE(p$tarone %||% TRUE)
+  mh <- stats::mantelhaen.test(arr, correct = use_cc, conf.level = conf)
+  # R's mantelhaen.test drops Yates' correction when |sum(a - E)| < 0.5 (creating a jump
+  # discontinuity); Variance clamps max(0, |sum(a - E)| - 0.5) so chi-square stays monotone.
+  delta_mh <- sum(vapply(seq_len(K), function(k) {
+    m <- arr[, , k]; n <- sum(m)
+    if (n <= 0) 0 else m[1, 1] - (m[1, 1] + m[1, 2]) * (m[1, 1] + m[2, 1]) / n
+  }, numeric(1)))
+  cmh_chi2 <- if (use_cc && abs(delta_mh) < 0.5) 0 else unname(mh$statistic)
+  cmh_p <- if (use_cc && abs(delta_mh) < 0.5) 1 else mh$p.value
+
+  z_crit <- stats::qnorm(0.5 + conf / 2)
+  woolf <- function(m) {
+    a <- m[1, 1]; b <- m[1, 2]; c <- m[2, 1]; d <- m[2, 2]
+    if (a + b <= 0 || c + d <= 0 || a + c <= 0 || b + d <= 0) return(c(NaN, NaN, NaN))
+    raw <- (a * d) / (b * c)
+    if (a * b * c * d == 0) { a <- a + 0.5; b <- b + 0.5; c <- c + 0.5; d <- d + 0.5 }
+    adj <- (a * d) / (b * c)
+    se <- sqrt(1 / a + 1 / b + 1 / c + 1 / d)
+    c(raw, exp(log(adj) - z_crit * se), exp(log(adj) + z_crit * se))
+  }
+  pooled <- apply(arr, c(1, 2), sum)
+  cr <- woolf(pooled)
+  common_or <- unname(mh$estimate)
+
+  inf_idx <- which(vapply(seq_len(K), function(k) {
+    m <- arr[, , k]
+    (m[1, 1] + m[1, 2] > 0) && (m[2, 1] + m[2, 2] > 0) &&
+      (m[1, 1] + m[2, 1] > 0) && (m[1, 2] + m[2, 2] > 0)
+  }, logical(1)))
+
+  v <- list(
+    cmh_chi2 = cmh_chi2,
+    cmh_p = cmh_p,
+    common_or = common_or,
+    common_or_ci_lo = mh$conf.int[1],
+    common_or_ci_hi = mh$conf.int[2],
+    crude_or = cr[1],
+    crude_or_ci_lo = cr[2],
+    crude_or_ci_hi = cr[3],
+    n_total = sum(arr),
+    n_strata = K,
+    n_inf = length(inf_idx)
+  )
+  if (length(inf_idx) >= 2L && is.finite(common_or) && common_or > 0) {
+    bd <- DescTools::BreslowDayTest(arr[, , inf_idx, drop = FALSE], correct = use_tarone)
+    v$bd_chi2 <- unname(bd$statistic)
+    v$bd_df <- unname(bd$parameter)
+    v$bd_p <- bd$p.value
+  }
+  for (k in seq_len(K)) {
+    w <- woolf(arr[, , k])
+    nm <- s_lvls[k]
+    v[[paste0("or.", nm)]] <- w[1]
+    v[[paste0("or_lo.", nm)]] <- w[2]
+    v[[paste0("or_hi.", nm)]] <- w[3]
+  }
+  v
+}
+
+REF <- list(descriptive = ref_descriptive, ttest = ref_ttest, one_sample = ref_one_sample, equivalence = ref_equivalence,
+            anova1 = ref_anova1, anova2 = ref_anova2, correlation = ref_correlation, partial_corr = ref_partial_corr,
             linear = ref_linear, contingency = ref_contingency, survival = ref_survival,
-            normality = ref_normality, mcnemar = ref_mcnemar, bland_altman = ref_bland_altman,
-            deming = ref_deming, roc = ref_roc, logistic_simple = ref_logistic_simple,
+            normality = ref_normality, mcnemar = ref_mcnemar, cochran_q = ref_cochran_q, cmh = ref_cmh, kappa = ref_kappa, fleiss_kappa = ref_fleiss_kappa, icc = ref_icc, ccc = ref_ccc, cronbach = ref_cronbach, bland_altman = ref_bland_altman,
+            ancova = ref_ancova, deming = ref_deming, passing_bablok = ref_passing_bablok, roc = ref_roc, roc_compare = ref_roc_compare, logistic_simple = ref_logistic_simple,
             cox = ref_cox, multiple_logistic = ref_multiple_logistic,
             pca = ref_pca, nonlin = ref_nonlin, nested_t = ref_nested, nested_anova = ref_nested,
             fraction_total = ref_fraction_total, row_stats = ref_row_stats, outliers = ref_outliers,
