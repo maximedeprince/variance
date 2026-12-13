@@ -820,18 +820,7 @@ impl Session {
     /// writing or opening the temporary file fails.
     pub fn open_attachment(&self, index: usize) -> EngineResult<PathBuf> {
         let a = self.project.attachments.get(index).ok_or_else(|| other("no such attachment"))?;
-        // The browser opens nothing itself: the file is handed over as a download.
-        if cfg!(target_arch = "wasm32") {
-            let path = PathBuf::from(safe_file_name(&a.name));
-            variance_io::fs::write(&path, &a.data)?;
-            return Ok(path);
-        }
-        let dir = crate::system::temp_folder("Variance")?;
-        std::fs::create_dir_all(&dir)?;
-        let path = dir.join(safe_file_name(&a.name));
-        variance_io::fs::write(&path, &a.data)?;
-        crate::system::open_path(&path)?;
-        Ok(path)
+        Ok(crate::project_files::open_attachment(a)?)
     }
 
     /// Removes an attached file.

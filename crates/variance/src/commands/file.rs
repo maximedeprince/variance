@@ -101,6 +101,17 @@ impl App {
                 }
             }
             Cmd::OpenPath(p) => self.open_project_path(p),
+            Cmd::OpenConfirmedDocument(path) => {
+                if let Err(e) = variance_engine::project_files::open_document(&path) {
+                    self.ui.dialog = Dialog::Message("Open document".into(), e.to_string());
+                }
+            }
+            Cmd::OpenConfirmedAttachment(attachment) => {
+                self.ui.dialog = Dialog::Attachments;
+                if let Err(e) = variance_engine::project_files::open_attachment(&attachment) {
+                    self.status(e.to_string());
+                }
+            }
             Cmd::AllowProjectScripts => {
                 self.ui.scripts_allowed = true;
                 let log = self.session.run_automatic_scripts(variance_engine::ScriptTrigger::Open);

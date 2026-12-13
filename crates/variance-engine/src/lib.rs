@@ -6,6 +6,7 @@
 //! undo/redo and followed by the recalculation of dependent analyses.
 
 mod ops;
+pub mod project_files;
 pub mod samples;
 mod script_host;
 mod session;

@@ -29,7 +29,7 @@ pub fn methods_paragraph(
     let software = format!(
         "Analyses were performed with Variance v{variance_version} \
          ({}, https://github.com/maximedeprince/variance), open-source biostatistics software \
-         validated against R and NIST reference datasets.",
+         whose calculations are checked against R and NIST reference datasets.",
         variance_core::CONCEPT_DOI_URL
     );
     let Some(def) = find(analysis_id) else {
