@@ -70,6 +70,12 @@ All notable changes to Variance are listed here. The format follows
   to fixed-seed Patefield Monte Carlo simulation (20,000 tables, announced clearly with simulation
   count, seed and warning) on very large tables, with **Copy Methods**, **Narrative results**,
   **Check in R…**, **Check in Python…** and differential R validation.
+- **Cochran's Q Test (Repeated Proportions)** (`cochran_q`): compare binary (0/1) outcomes across
+  three or more matched conditions on the same subjects, reporting Cochran's Q, Wilson score
+  confidence intervals per condition, pairwise McNemar post-hoc comparisons (exact binomial or
+  chi-square, with Holm, Bonferroni, Holm–Šídák or Benjamini–Hochberg adjustment), positive-rate
+  bar chart, **Copy Methods**, **Narrative results**, **Check in R…**, **Check in Python…**, 400
+  frozen R golden cases and a built-in four-treatment crossover sample.
 - **Negative binomial regression** for overdispersed counts, a new type of **Multiple Linear
   Regression**: rate ratios, dispersion θ with its standard error, likelihood ratio test of
   overdispersion against Poisson, comparison of nested models, **Copy Methods**, **Check in R…**

@@ -30,7 +30,9 @@ pub fn proportion_ci(x: f64, n: f64, confidence: f64, method: ProportionCi) -> I
             let z2 = z * z;
             let center = (p + z2 / (2.0 * n)) / (1.0 + z2 / n);
             let half = z / (1.0 + z2 / n) * (p * (1.0 - p) / n + z2 / (4.0 * n * n)).sqrt();
-            Interval::new((center - half).max(0.0), (center + half).min(1.0))
+            let lower = if x <= 0.0 { 0.0 } else { (center - half).max(0.0) };
+            let upper = if x >= n { 1.0 } else { (center + half).min(1.0) };
+            Interval::new(lower, upper)
         }
         ProportionCi::ClopperPearson => {
             let a = 1.0 - confidence;

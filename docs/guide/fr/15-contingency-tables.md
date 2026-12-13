@@ -472,6 +472,72 @@ large : douze paires discordantes ne renseignent que peu sur l'ampleur de l'éca
 
 ---
 
+## Test Q de Cochran (proportions répétées)
+
+Le test Q de Cochran généralise le test de McNemar à **trois conditions ou plus** à issue
+binaire (0/1) mesurées chez les mêmes sujets : par exemple le soulagement d'un symptôme sous
+plusieurs traitements en plan croisé, ou la positivité de plusieurs règles diagnostiques chez
+les mêmes patients.
+
+### Quand l'utiliser
+
+- Les mêmes sujets sont évalués dans k ≥ 3 conditions (ou temps) avec une réponse binaire
+  (0 = absent/échec, 1 = présent/succès).
+- **Deux conditions seulement** : le test de McNemar (ci-dessus) fournit aussi l'odds ratio et
+  la différence de proportions ; le Q de Cochran sur deux colonnes coïncide avec le khi-deux de
+  McNemar sans correction.
+- **Mesures répétées continues ou ordinales** : ANOVA à mesures répétées ou test de Friedman
+  (chapitre 14).
+- **Groupes indépendants** : table de contingence (khi-deux ou test exact de Fisher).
+
+### Pas à pas dans Variance
+
+1. Ouvrez une table **Variables multiples** ou **Colonnes** avec une ligne par sujet et une
+   colonne par condition, codées `0` et `1` (exemple : « Soulagement des symptômes sous quatre
+   traitements (Q de Cochran) »). Les sujets ayant une réponse manquante dans l'une des
+   conditions sont écartés de toutes les conditions et signalés par un avertissement.
+2. **Analyse › Comparer des groupes › Test Q de Cochran (proportions répétées)**.
+3. Options : choisir des colonnes précises (« Conditions à comparer », ou laisser vide pour
+   prendre toutes les colonnes numériques sélectionnées), activer les comparaisons par paires
+   de McNemar, choisir le calcul de leur P (binomial exact, khi-deux de McNemar corrigé ou non)
+   et la correction de multiplicité (Holm, Bonferroni, Holm-Šídák, Benjamini-Hochberg ou
+   aucune), ainsi que le niveau de confiance et α.
+
+### Calculs
+
+Pour n sujets complets et k conditions, en notant C_j le nombre de réponses positives dans la
+condition j, R_i celui du sujet i et T = Σ C_j :
+
+```
+Q   = k · (k − 1) · Σ_j (C_j − T / k)² / Σ_i R_i · (k − R_i)
+ddl = k − 1          P = Prob( χ²(k − 1) ≥ Q )
+```
+
+Les sujets concordants (R_i = 0 ou R_i = k) contribuent pour 0 au dénominateur ; si tous les
+sujets sont concordants, le test n'est pas défini et Variance le signale. Chaque condition
+reçoit un intervalle de confiance de Wilson. Les comparaisons par paires appliquent le test de
+McNemar à chaque couple de conditions puis ajustent les P sur les k(k − 1)/2 paires.
+
+### Exemple travaillé
+
+Exemple « Soulagement des symptômes sous quatre traitements (Q de Cochran) » : 24 patients
+(19 discordants) évalués sous Placebo (4/24 ; 16,7 %), Drug A (12/24 ; 50,0 %), Drug B (18/24 ;
+75,0 %) et Combination (21/24 ; 87,5 %).
+
+```
+Q = 31,15      ddl = 3      P = 7,89 × 10⁻⁷
+McNemar exact par paires (correction de Holm) :
+  Placebo vs. Combination : b = 0, c = 17, P brut = 0,0000153, P ajusté = 0,0000916
+  Placebo vs. Drug B      : b = 0, c = 14, P brut = 0,000122,  P ajusté = 0,000610
+  Drug A  vs. Combination : b = 0, c = 9,  P brut = 0,00391,   P ajusté = 0,0156
+  Placebo vs. Drug A      : b = 1, c = 9,  P brut = 0,0215,    P ajusté = 0,0645
+```
+
+Drug B et Combination dépassent nettement le placebo, et Combination améliore significativement
+Drug A ; l'écart brut entre Placebo et Drug A ne franchit plus 0,05 après ajustement de Holm.
+
+---
+
 ## Références
 
 Ouvrages :
@@ -514,3 +580,4 @@ Articles :
   percentages. *Psychometrika* 1947;12:153-157.
 - Edwards AL. Note on the "correction for continuity" in testing the significance of the
   difference between correlated proportions. *Psychometrika* 1948;13:185-187.
+- Cochran WG. The comparison of percentages in matched samples. *Biometrika* 1950;37:256-266.

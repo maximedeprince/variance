@@ -2,6 +2,7 @@
 //! domain: group tests, regressions, exploratory/clustering analyses, and data processing.
 
 mod agreement;
+mod cochran_q;
 mod covariance;
 mod cronbach;
 mod equivalence;
@@ -85,6 +86,7 @@ pub fn generators() -> Vec<Generator> {
             partial_corr::partial_corr_build,
         ),
         entry("cronbach", 6.0, cronbach::cronbach_factors, cronbach::cronbach_build),
+        entry("cochran_q", 6.0, cochran_q::cochran_q_factors, cochran_q::cochran_q_build),
     ]
 }
 

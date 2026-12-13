@@ -5226,10 +5226,86 @@ ref_cronbach <- function(case) {
   v
 }
 
+# ------------------------------------------------------------------------------- Cochran's Q
+
+ref_cochran_q <- function(case) {
+  p <- case$params; conf <- conf_of(p)
+  vars <- case$table$vars
+  num_idx <- which(vapply(vars, function(vr) (vr$kind %||% "num") != "cat", logical(1)))
+  if (length(num_idx) < 2L) stop("at least two binary columns required")
+  names_v <- vapply(vars[num_idx], function(vr) vr$name, character(1))
+  raw <- do.call(cbind, lapply(vars[num_idx], function(vr) {
+    vapply(vr$values, function(x) if (is.null(x)) NA_real_ else as.numeric(x), numeric(1))
+  }))
+  ok <- apply(raw, 1, function(r) all(is.finite(r)))
+  X <- raw[ok, , drop = FALSE]
+  n <- nrow(X); k <- ncol(X)
+  if (n < 2L) stop("at least two complete subjects required")
+  if (any(X != 0 & X != 1)) stop("binary 0/1 values required")
+  R <- rowSums(X)
+  if (sum(R * (k - R)) <= 0) stop("all subjects have identical responses across all conditions")
+  cq <- DescTools::CochranQTest(X)
+  v <- list(
+    q = as.numeric(cq$statistic),
+    df = as.numeric(cq$parameter),
+    p = as.numeric(cq$p.value),
+    n = n,
+    n_disc = sum(R > 0 & R < k)
+  )
+  C <- colSums(X)
+  for (j in seq_len(k)) {
+    nm <- names_v[j]
+    pr <- prop_ci(C[j], n, conf, "wilson")
+    v[[paste0("prop.", nm)]] <- pr[1]
+    v[[paste0("prop_lo.", nm)]] <- pr[2]
+    v[[paste0("prop_hi.", nm)]] <- pr[3]
+  }
+  if (isTRUE(p$pairwise %||% TRUE)) {
+    pw_test <- p$pairwise_test %||% "exact"
+    corr <- p$correction %||% "holm"
+    pairs <- combn(seq_len(k), 2, simplify = FALSE)
+    raw_p <- numeric(length(pairs))
+    labels <- character(length(pairs))
+    for (idx in seq_along(pairs)) {
+      i <- pairs[[idx]][1]; j <- pairs[[idx]][2]
+      b <- sum(X[, i] == 1 & X[, j] == 0)
+      c_cnt <- sum(X[, i] == 0 & X[, j] == 1)
+      disc <- b + c_cnt
+      raw_p[idx] <- if (disc == 0) {
+        1.0
+      } else if (pw_test == "exact") {
+        binom.test(b, disc, p = 0.5)$p.value
+      } else if (pw_test == "chi_cc") {
+        pchisq(max(0, abs(b - c_cnt) - 1)^2 / disc, 1, lower.tail = FALSE)
+      } else {
+        pchisq((b - c_cnt)^2 / disc, 1, lower.tail = FALSE)
+      }
+      labels[idx] <- paste0(names_v[i], " vs. ", names_v[j])
+    }
+    adj_p <- if (corr == "holm_sidak") {
+      ord <- order(raw_p); m <- length(raw_p); out <- numeric(m); prev <- 0
+      for (r in seq_len(m)) {
+        val <- 1 - (1 - raw_p[ord[r]])^(m - r + 1)
+        prev <- max(prev, min(1, val))
+        out[ord[r]] <- prev
+      }
+      out
+    } else {
+      rm <- switch(corr, bonferroni = "bonferroni", fdr_bh = "BH", none = "none", "holm")
+      p.adjust(raw_p, method = rm)
+    }
+    for (idx in seq_along(pairs)) {
+      v[[paste0("pw_p.", labels[idx])]] <- raw_p[idx]
+      v[[paste0("pw_padj.", labels[idx])]] <- adj_p[idx]
+    }
+  }
+  v
+}
+
 REF <- list(descriptive = ref_descriptive, ttest = ref_ttest, one_sample = ref_one_sample, equivalence = ref_equivalence,
             anova1 = ref_anova1, anova2 = ref_anova2, correlation = ref_correlation, partial_corr = ref_partial_corr,
             linear = ref_linear, contingency = ref_contingency, survival = ref_survival,
-            normality = ref_normality, mcnemar = ref_mcnemar, kappa = ref_kappa, fleiss_kappa = ref_fleiss_kappa, icc = ref_icc, ccc = ref_ccc, cronbach = ref_cronbach, bland_altman = ref_bland_altman,
+            normality = ref_normality, mcnemar = ref_mcnemar, cochran_q = ref_cochran_q, kappa = ref_kappa, fleiss_kappa = ref_fleiss_kappa, icc = ref_icc, ccc = ref_ccc, cronbach = ref_cronbach, bland_altman = ref_bland_altman,
             ancova = ref_ancova, deming = ref_deming, passing_bablok = ref_passing_bablok, roc = ref_roc, roc_compare = ref_roc_compare, logistic_simple = ref_logistic_simple,
             cox = ref_cox, multiple_logistic = ref_multiple_logistic,
             pca = ref_pca, nonlin = ref_nonlin, nested_t = ref_nested, nested_anova = ref_nested,

@@ -274,6 +274,7 @@ pub fn extract(case: &Case, book: &ResultBook) -> ExResult<Outcome> {
         "multiple_t" => groups::multiple_t(&mut ex)?,
         "contingency" => groups::contingency(&mut ex)?,
         "mcnemar" => groups::mcnemar(&mut ex)?,
+        "cochran_q" => groups::cochran_q(&mut ex)?,
         "kappa" => agreement::kappa(&mut ex)?,
         "fleiss_kappa" => agreement::fleiss_kappa(&mut ex)?,
         "icc" => agreement::icc(&mut ex)?,

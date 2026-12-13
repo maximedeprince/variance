@@ -136,6 +136,7 @@ method », « Repeated measures: assume sphericity? ») ; onglet « Multiple Com
 | Issue binaire expliquée par une ou plusieurs variables | **Simple Logistic Regression**, **Multiple Logistic Regression** |
 | Comptages d'événements | **Multiple Linear Regression** avec « Poisson (Y is a count) », ou « Negative binomial (overdispersed count) » quand la variance des comptages dépasse leur moyenne ; régression non linéaire avec « Poisson regression » |
 | Proportions appariées (mêmes sujets deux fois) | **Comparer des groupes › Test de McNemar (proportions appariées)** (table Contingency des paires) |
+| Réponses binaires répétées (mêmes sujets, trois conditions ou plus) | **Comparer des groupes › Test Q de Cochran (proportions répétées)** (colonnes 0/1, avec comparaisons de McNemar par paires) |
 
 Le khi-deux est une approximation : Variance affiche un avertissement quand un effectif
 attendu est inférieur à 5 ; le test exact de Fisher n'a pas cette limite (exact pour les tables

@@ -4,7 +4,8 @@
 
 use crate::dist::{chi2_sf, hypergeom_pmf};
 use crate::error::{StatsResult, invalid, not_enough};
-use crate::proportion::{ProportionCi, proportion_ci};
+use crate::padjust::{PAdjust, adjust};
+use crate::proportion::{ProportionCi, binomial_test, proportion_ci};
 use crate::random::Rng;
 use crate::special::{ln_gamma, norm_quantile};
 use crate::{Interval, Tail};
@@ -596,6 +597,183 @@ pub fn two_by_two(a: f64, b: f64, c: f64, d: f64, confidence: f64, ci: Proportio
     }
 }
 
+/// Pairwise post-hoc McNemar test variant used after Cochran's Q test.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum PairwiseMcNemar {
+    /// Two-sided exact binomial test on the discordant pairs `(b, c)`.
+    Exact,
+    /// McNemar chi-square with Edwards' continuity correction.
+    ChiSquareContinuity,
+    /// Uncorrected McNemar chi-square.
+    ChiSquare,
+}
+
+/// Summary for one binary condition in Cochran's Q test.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CochranCondition {
+    /// Number of positive (`1`) responses.
+    pub positives: usize,
+    /// Total complete subjects.
+    pub total: usize,
+    /// Proportion of positive responses (`positives / total`).
+    pub proportion: f64,
+    /// Wilson score confidence interval for `proportion`.
+    pub ci: Interval,
+}
+
+/// One pairwise McNemar comparison following Cochran's Q test.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CochranPair {
+    /// First condition index.
+    pub i: usize,
+    /// Second condition index.
+    pub j: usize,
+    /// Discordant pairs positive in `i` and negative in `j`.
+    pub b: usize,
+    /// Discordant pairs negative in `i` and positive in `j`.
+    pub c: usize,
+    /// Difference between proportions (`p_i - p_j`).
+    pub diff: f64,
+    /// Chi-square statistic (`NaN` for the exact binomial variant).
+    pub statistic: f64,
+    /// Unadjusted two-sided P value.
+    pub p_raw: f64,
+    /// Multiplicity-adjusted P value.
+    pub p_adj: f64,
+}
+
+/// Result of Cochran's Q test for matched binary responses across `k` conditions.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CochranQ {
+    /// Cochran's Q statistic.
+    pub q: f64,
+    /// Degrees of freedom (`k - 1`).
+    pub df: f64,
+    /// Asymptotic chi-square P value.
+    pub p: f64,
+    /// Number of complete subjects.
+    pub subjects: usize,
+    /// Number of subjects with non-constant responses across conditions (`0 < R_i < k`).
+    pub discordant_subjects: usize,
+    /// Per-condition positive counts, proportions and Wilson CIs.
+    pub conditions: Vec<CochranCondition>,
+    /// All pairwise McNemar comparisons.
+    pub pairs: Vec<CochranPair>,
+}
+
+/// Cochran's Q test for repeated binary outcomes across `k >= 2` matched conditions on the
+/// same `n >= 2` subjects, with pairwise McNemar comparisons and multiplicity adjustment.
+///
+/// `rows[i][j]` is the binary response of subject `i` under condition `j`.
+///
+/// # Errors
+///
+/// Returns `NotEnoughData` when fewer than 2 subjects or 2 conditions are provided, and
+/// `InvalidArgument` when rows differ in length or when every subject has identical responses
+/// across all conditions (zero denominator).
+pub fn cochran_q(
+    rows: &[Vec<bool>],
+    pairwise: PairwiseMcNemar,
+    method: PAdjust,
+    confidence: f64,
+) -> StatsResult<CochranQ> {
+    let n = rows.len();
+    if n < 2 {
+        return Err(not_enough("Cochran's Q test needs at least two complete subjects"));
+    }
+    let k = rows[0].len();
+    if k < 2 || rows.iter().any(|r| r.len() != k) {
+        return Err(invalid("Cochran's Q test needs at least two conditions of equal length"));
+    }
+    let mut col_sums = vec![0_usize; k];
+    let mut discordant_subjects = 0_usize;
+    let mut den = 0.0_f64;
+    for row in rows {
+        let mut r_sum = 0_usize;
+        for (j, &v) in row.iter().enumerate() {
+            if v {
+                col_sums[j] += 1;
+                r_sum += 1;
+            }
+        }
+        if r_sum > 0 && r_sum < k {
+            discordant_subjects += 1;
+            den += (r_sum * (k - r_sum)) as f64;
+        }
+    }
+    if den <= 0.0 {
+        return Err(invalid("all subjects have identical responses across all conditions"));
+    }
+    let kf = k as f64;
+    let total: usize = col_sums.iter().sum();
+    let mean_c = total as f64 / kf;
+    let ss_c: f64 = col_sums.iter().map(|&c| (c as f64 - mean_c).powi(2)).sum();
+    let q = kf * (kf - 1.0) * ss_c / den;
+    let df = kf - 1.0;
+    let p = chi2_sf(q, df);
+
+    let conditions: Vec<CochranCondition> = col_sums
+        .iter()
+        .map(|&c| {
+            let prop = c as f64 / n as f64;
+            let ci = proportion_ci(c as f64, n as f64, confidence, ProportionCi::WilsonBrown);
+            CochranCondition { positives: c, total: n, proportion: prop, ci }
+        })
+        .collect();
+
+    let mut pairs = Vec::with_capacity(k * (k - 1) / 2);
+    let mut raw_ps = Vec::with_capacity(k * (k - 1) / 2);
+    for i in 0..k {
+        for j in (i + 1)..k {
+            let mut b = 0_usize;
+            let mut c = 0_usize;
+            for row in rows {
+                match (row[i], row[j]) {
+                    (true, false) => b += 1,
+                    (false, true) => c += 1,
+                    _ => {}
+                }
+            }
+            let disc = b + c;
+            let diff = (col_sums[i] as f64 - col_sums[j] as f64) / n as f64;
+            let (stat, p_raw) = match pairwise {
+                PairwiseMcNemar::Exact => {
+                    let pv = if disc > 0 {
+                        binomial_test(b as u64, disc as u64, 0.5, Tail::Two)
+                    } else {
+                        1.0
+                    };
+                    (f64::NAN, pv)
+                }
+                PairwiseMcNemar::ChiSquareContinuity => {
+                    if disc > 0 {
+                        let s = ((b as f64 - c as f64).abs() - 1.0).max(0.0).powi(2) / disc as f64;
+                        (s, chi2_sf(s, 1.0))
+                    } else {
+                        (0.0, 1.0)
+                    }
+                }
+                PairwiseMcNemar::ChiSquare => {
+                    if disc > 0 {
+                        let s = (b as f64 - c as f64).powi(2) / disc as f64;
+                        (s, chi2_sf(s, 1.0))
+                    } else {
+                        (0.0, 1.0)
+                    }
+                }
+            };
+            raw_ps.push(p_raw);
+            pairs.push(CochranPair { i, j, b, c, diff, statistic: stat, p_raw, p_adj: p_raw });
+        }
+    }
+    let adj = adjust(&raw_ps, method);
+    for (pair, pa) in pairs.iter_mut().zip(adj) {
+        pair.p_adj = pa;
+    }
+
+    Ok(CochranQ { q, df, p, subjects: n, discordant_subjects, conditions, pairs })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -701,5 +879,38 @@ mod tests {
         let big = vec![vec![40, 35, 30], vec![35, 40, 30], vec![30, 30, 45]];
         let mc_big = fisher_exact_rc(&big, 0, 10_000, FISHER_RC_MC_SEED).unwrap();
         assert!(mc_big.p > 0.0 && mc_big.p <= 1.0);
+    }
+
+    #[test]
+    fn cochran_q_matches_r_desctools() {
+        // Verified against DescTools::CochranQTest (Q = 10.111111111111111, df = 3, P = 0.017644883057473).
+        let raw = [
+            [1, 1, 0, 0],
+            [1, 0, 0, 0],
+            [1, 1, 1, 0],
+            [0, 0, 0, 0],
+            [1, 0, 1, 0],
+            [1, 1, 0, 1],
+            [0, 1, 0, 0],
+            [1, 1, 1, 1],
+            [1, 1, 0, 0],
+            [1, 0, 0, 0],
+        ];
+        let rows: Vec<Vec<bool>> =
+            raw.iter().map(|r| r.iter().map(|&v| v != 0).collect()).collect();
+        let res = cochran_q(&rows, PairwiseMcNemar::Exact, PAdjust::Holm, 0.95).unwrap();
+        assert!((res.q - 91.0 / 9.0).abs() < 1e-12);
+        assert_eq!(res.df, 3.0);
+        assert!((res.p - 0.017_644_883_057_473).abs() < 1e-12);
+        assert_eq!(res.subjects, 10);
+        assert_eq!(res.discordant_subjects, 8);
+        assert_eq!(res.pairs.len(), 6);
+        // Pair (0, 3): b = 6, c = 0, exact two-sided binomial P = 2 / 64 = 0.03125
+        let p03 = res.pairs.iter().find(|p| p.i == 0 && p.j == 3).unwrap();
+        assert_eq!((p03.b, p03.c), (6, 0));
+        assert!((p03.p_raw - 0.03125).abs() < 1e-12);
+        // All-concordant subjects are cleanly refused.
+        let same = vec![vec![true, true, true], vec![false, false, false]];
+        assert!(cochran_q(&same, PairwiseMcNemar::Exact, PAdjust::Holm, 0.95).is_err());
     }
 }

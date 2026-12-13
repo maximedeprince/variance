@@ -12,6 +12,7 @@ mod ancova;
 mod anova;
 mod anova3;
 mod cluster;
+mod cochran_q;
 mod cox;
 mod cronbach;
 mod curves;
@@ -118,6 +119,7 @@ pub(crate) fn dispatch(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
         "pstack" => explore_more::export_pstack(ctx),
         "contingency" => tables::export_contingency(ctx),
         "mcnemar" => tables::export_mcnemar(ctx),
+        "cochran_q" => cochran_q::export(ctx),
         "kappa" => agreement::export_kappa(ctx),
         "fleiss_kappa" => agreement::export_fleiss_kappa(ctx),
         "icc" => agreement::export_icc(ctx),

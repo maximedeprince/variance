@@ -7,6 +7,7 @@ mod anova2;
 mod anova2_rm;
 mod anova3;
 mod cluster;
+mod cochran_q;
 mod contingency;
 mod correlation;
 mod cox;
@@ -198,6 +199,7 @@ pub fn export(analysis: &str, ctx: &Ctx<'_>) -> Result<Export, RExportError> {
         "plot_function" => curves::export_plot_function(ctx),
         "contingency" => contingency::export(ctx),
         "mcnemar" => diagnostic::export_mcnemar(ctx),
+        "cochran_q" => cochran_q::export(ctx),
         "kappa" => agreement::export_kappa(ctx),
         "fleiss_kappa" => agreement::export_fleiss_kappa(ctx),
         "icc" => agreement::export_icc(ctx),

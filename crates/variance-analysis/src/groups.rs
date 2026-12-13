@@ -18,6 +18,7 @@ mod anova2;
 mod anova3;
 mod bland_altman;
 mod ccc;
+mod cochran_q;
 mod comparisons;
 mod contingency;
 mod cronbach;
@@ -38,6 +39,7 @@ use anova2::{anova2_params, run_anova2};
 use anova3::{anova3_params, run_anova3};
 use bland_altman::{bland_params, run_bland_altman};
 use ccc::{ccc_params, run_ccc};
+use cochran_q::{cochran_q_params, run_cochran_q};
 use comparisons::{mc_params, mc_tab, mc_test, padjust_of};
 use contingency::{contingency_params, mcnemar_params, run_contingency, run_mcnemar};
 use cronbach::{cronbach_params, run_cronbach};
@@ -175,6 +177,16 @@ pub(crate) fn defs() -> Vec<AnalysisDef> {
             params: mcnemar_params,
             run: run_mcnemar,
             graph: GraphHint::None,
+        },
+        AnalysisDef {
+            id: "cochran_q",
+            name: "Cochran's Q Test (Repeated Proportions)",
+            family: Family::GroupComparison,
+            tables: &[TableKind::MultipleVariables, TableKind::Column],
+            description: "Compare binary (0/1) responses across three or more matched conditions on the same subjects: Cochran's Q test with pairwise McNemar comparisons.",
+            params: cochran_q_params,
+            run: run_cochran_q,
+            graph: GraphHint::Output(0, GraphKind::GroupedInterleaved),
         },
         AnalysisDef {
             id: "kappa",

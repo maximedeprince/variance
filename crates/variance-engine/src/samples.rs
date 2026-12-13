@@ -56,6 +56,7 @@ pub fn sample_names(kind: TableKind) -> &'static [&'static str] {
             "Three cardiac biomarkers in the same patients (ROC comparison)",
             "Grip strength, arterial stiffness and age (partial correlation)",
             "Eight-item fatigue questionnaire with one reversed item (Cronbach's alpha)",
+            "Symptom relief across four treatments (Cochran's Q)",
         ],
         TableKind::Nested => &[
             "Nested design (2 treatments × 3 animals × 4 measurements)",
@@ -746,6 +747,7 @@ fn sample_multivariate(index: usize, nz: &mut Noise) -> Option<DataTable> {
         6 => mv_cardiac_roc(nz),
         7 => mv_partial_age(nz),
         8 => mv_fatigue_questionnaire(nz),
+        9 => mv_cochran_relief(),
         _ => return None,
     })
 }
@@ -1038,6 +1040,38 @@ fn mv_fatigue_questionnaire(nz: &mut Noise) -> DataTable {
     t
 }
 
+/// Crossover study of symptom relief (0 = no relief, 1 = relief) across four treatments
+/// evaluated in the same 24 patients (Cochran's Q test and pairwise McNemar comparisons).
+fn mv_cochran_relief() -> DataTable {
+    let names = ["Placebo", "Drug A", "Drug B", "Combination"];
+    #[rustfmt::skip]
+    let rows: [[u8; 4]; 24] = [
+        [0, 0, 1, 1], [0, 1, 1, 1], [0, 0, 0, 1], [1, 1, 1, 1],
+        [0, 1, 0, 1], [0, 0, 1, 1], [0, 0, 0, 0], [1, 1, 1, 1],
+        [0, 1, 1, 1], [0, 0, 1, 0], [0, 1, 1, 1], [0, 0, 1, 1],
+        [1, 0, 1, 1], [0, 1, 1, 1], [0, 0, 0, 1], [0, 1, 1, 1],
+        [0, 0, 1, 1], [1, 1, 1, 1], [0, 0, 1, 1], [0, 1, 0, 1],
+        [0, 0, 0, 0], [0, 1, 1, 1], [0, 1, 1, 1], [0, 0, 1, 1],
+    ];
+    let mut t = DataTable::new(
+        TableKind::MultipleVariables,
+        YFormat::Replicates,
+        1,
+        names.len(),
+        rows.len(),
+    );
+    for (d, n) in names.iter().enumerate() {
+        t.datasets[d].title = (*n).into();
+    }
+    for (r, row) in rows.iter().enumerate() {
+        t.row_titles[r] = format!("P{:02}", r + 1);
+        for (d, &v) in row.iter().enumerate() {
+            t.set_number(GridCol::Y(d, 0), r, f64::from(v));
+        }
+    }
+    t
+}
+
 /// Builds an unrounded Nested sample table for `index`.
 fn sample_nested(index: usize, nz: &mut Noise) -> Option<DataTable> {
     Some(match index {
@@ -1101,7 +1135,27 @@ mod tests {
             }
             assert!(sample(kind, sample_names(kind).len()).is_none());
         }
-        assert_eq!(total, 42);
+        assert_eq!(total, 43);
+    }
+
+    #[test]
+    fn cochran_relief_sample_separates_treatments() {
+        let t = sample(TableKind::MultipleVariables, 9).unwrap();
+        let def = variance_analysis::find("cochran_q").unwrap();
+        let book = variance_analysis::run(
+            def,
+            &t,
+            &[],
+            &variance_core::ParamSet::new(),
+            &variance_core::Project::new(),
+            "Relief",
+            None,
+        )
+        .unwrap();
+        let q = book.tabs[0].find("Cochran's Q").unwrap().cells[0].as_f64().unwrap();
+        let pv = book.tabs[0].find("P value").unwrap().cells[0].as_f64().unwrap();
+        assert!(q > 20.0, "expected strong treatment effect: Q = {q}");
+        assert!(pv < 1e-4, "expected P < 1e-4: P = {pv}");
     }
 
     #[test]

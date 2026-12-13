@@ -174,6 +174,14 @@ fn every_analysis_runs_on_sample_data() {
         let kind = def.tables.first().copied().unwrap_or(TableKind::XY);
         let table = match def.id {
             "logistic_simple" => xy01(),
+            "cochran_q" => {
+                let mut t =
+                    DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 3, 8);
+                set(&mut t, 0, 0, &[1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0]);
+                set(&mut t, 1, 0, &[1.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0]);
+                set(&mut t, 2, 0, &[0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 1.0]);
+                t
+            }
             "anova3" => {
                 // 2 × 2 × 3 design: four data sets (B1C1, B2C1, B1C2, B2C2).
                 let mut t = grouped_table();
@@ -344,6 +352,45 @@ fn survival_and_contingency() {
     assert!(big_book.warnings.iter().any(|w| w.contains("Monte Carlo")));
     let big_methods = crate::methods_paragraph("contingency", &fp, Some(&big_book), "0.4.0");
     assert!(big_methods.contains("Patefield"), "{big_methods}");
+}
+
+#[test]
+fn cochran_q_matches_r_and_excludes_incomplete_subjects() {
+    let mut t = DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 4, 11);
+    for (d, title) in ["Placebo", "Drug A", "Drug B", "Combo"].into_iter().enumerate() {
+        t.datasets[d].title = title.into();
+    }
+    let rows = [
+        [1, 1, 0, 0],
+        [1, 0, 0, 0],
+        [1, 1, 1, 0],
+        [0, 0, 0, 0],
+        [1, 0, 1, 0],
+        [1, 1, 0, 1],
+        [0, 1, 0, 0],
+        [1, 1, 1, 1],
+        [1, 1, 0, 0],
+        [1, 0, 0, 0],
+    ];
+    for (r, row) in rows.iter().enumerate() {
+        for (d, &v) in row.iter().enumerate() {
+            t.set_number(GridCol::Y(d, 0), r, f64::from(v));
+        }
+    }
+    // Incomplete subject on row 10: must be excluded and warned.
+    t.set_number(GridCol::Y(0, 0), 10, 1.0);
+    t.set_number(GridCol::Y(1, 0), 10, 0.0);
+    let book = run_id("cochran_q", &t, ParamSet::new());
+    assert!((value(&book, 0, "Cochran's Q", 0) - 91.0 / 9.0).abs() < 1e-12);
+    assert!((value(&book, 0, "P value", 0) - 0.017_644_883_057_473).abs() < 1e-12);
+    assert_eq!(value(&book, 0, "Complete subjects", 0), 10.0);
+    assert_eq!(value(&book, 0, "Incomplete subjects excluded", 0), 1.0);
+    assert!(book.warnings.iter().any(|w| w.contains("1 subject")));
+    assert!(book.tab("Pairwise McNemar").is_some());
+    assert!(book.tab("Narrative results").is_some());
+    let methods = crate::methods_paragraph("cochran_q", &ParamSet::new(), Some(&book), "0.4.0");
+    assert!(methods.contains("Cochran's Q"), "{methods}");
+    assert!(methods.contains("McNemar"), "{methods}");
 }
 
 #[test]

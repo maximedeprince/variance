@@ -174,6 +174,7 @@ impl<'a> Writer<'a> {
             "nested_t" | "nested_anova" => self.nested(),
             "contingency" => self.contingency(),
             "mcnemar" => vec![self.mcnemar()],
+            "cochran_q" => self.cochran_q(),
             "kappa" => vec![self.kappa()],
             "fleiss_kappa" => vec![Self::fleiss_kappa()],
             "icc" => vec![self.icc()],

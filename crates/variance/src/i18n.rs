@@ -2068,6 +2068,27 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ("Nested One-way ANOVA", "ANOVA emboîtée à un facteur"),
     ("Contingency Table Tests", "Tests sur une table de contingence"),
     ("McNemar's Test (Paired Proportions)", "Test de McNemar (proportions appariées)"),
+    ("Cochran's Q Test (Repeated Proportions)", "Test Q de Cochran (proportions répétées)"),
+    (
+        "Compare binary (0/1) responses across three or more matched conditions on the same subjects: Cochran's Q test with pairwise McNemar comparisons.",
+        "Comparer des réponses binaires (0/1) mesurées dans trois conditions appariées ou plus chez les mêmes sujets : test Q de Cochran avec comparaisons par paires de McNemar.",
+    ),
+    ("Conditions to compare", "Conditions à comparer"),
+    (
+        "Leave empty to include every selected numeric column of the table (coded 0/1).",
+        "Laisser vide pour inclure toutes les colonnes numériques sélectionnées (codées 0/1).",
+    ),
+    ("Pairwise McNemar comparisons", "Comparaisons par paires de McNemar"),
+    ("Pairwise McNemar P value", "P des comparaisons de McNemar"),
+    (
+        "Exact (binomial test on discordant pairs)",
+        "Exact (test binomial sur les paires discordantes)",
+    ),
+    (
+        "McNemar chi-square (continuity-corrected)",
+        "Khi-deux de McNemar (avec correction de continuité)",
+    ),
+    ("McNemar chi-square (uncorrected)", "Khi-deux de McNemar (sans correction)"),
     ("Cohen's Kappa (Two Raters)", "Kappa de Cohen (deux évaluateurs)"),
     ("Fleiss' Kappa (Several Raters)", "Kappa de Fleiss (plusieurs évaluateurs)"),
     ("Intraclass Correlation (ICC)", "Corrélation intraclasse (ICC)"),
@@ -4362,6 +4383,10 @@ const TEMPLATES_AND_LABELS_FR: &[(&str, &str)] = &[
     (
         "Eight-item fatigue questionnaire with one reversed item (Cronbach's alpha)",
         "Questionnaire de fatigue à huit questions dont une inversée (alpha de Cronbach)",
+    ),
+    (
+        "Symptom relief across four treatments (Cochran's Q)",
+        "Soulagement des symptômes sous quatre traitements (Q de Cochran)",
     ),
     (
         "Four radiologists reading the same chest X-rays (Fleiss' kappa)",

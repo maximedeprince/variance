@@ -789,6 +789,44 @@ pub fn contingency(ex: &mut Ex<'_>) -> ExResult<()> {
     Ok(())
 }
 
+/// Cochran's Q test: Q, df, P, subject counts, per-condition proportions/CIs, and pairwise
+/// McNemar raw and adjusted P values.
+///
+/// # Errors
+///
+/// Returns an error if the `Cochran's Q test` or `Conditions` tab is missing.
+pub fn cochran_q(ex: &mut Ex<'_>) -> ExResult<()> {
+    let tab = ex.tab("Cochran's Q test")?;
+    let rows = &tab.rows[..];
+    ex.put_row("q", find(rows, "Cochran's Q"), 0, Unit::None)?;
+    ex.put_row("df", find(rows, "df"), 0, Unit::None)?;
+    ex.put_row("p", find(rows, "P value"), 0, Unit::None)?;
+    ex.put_row("n", find(rows, "Complete subjects"), 0, Unit::None)?;
+    ex.put_row("n_disc", find(rows, "Discordant subjects"), 0, Unit::None)?;
+
+    let conds = ex.tab("Conditions")?;
+    for r in &conds.rows {
+        if r.cells.len() < 4 {
+            continue;
+        }
+        ex.put_cell(&format!("prop.{}", r.label), r.cells.get(2), Unit::None);
+        if let Some(ResultValue::Interval(lo, hi)) = r.cells.get(3) {
+            ex.put(&format!("prop_lo.{}", r.label), *lo, Unit::None);
+            ex.put(&format!("prop_hi.{}", r.label), *hi, Unit::None);
+        }
+    }
+    if let Some(pw) = ex.tab_opt("Pairwise McNemar") {
+        for r in &pw.rows {
+            if r.cells.len() < 5 {
+                continue;
+            }
+            ex.put_cell(&format!("pw_p.{}", r.label), r.cells.get(3), Unit::None);
+            ex.put_cell(&format!("pw_padj.{}", r.label), r.cells.get(4), Unit::None);
+        }
+    }
+    Ok(())
+}
+
 /// Bland-Altman analysis: bias and its SD and CI, limits of agreement and their CIs. A
 /// difference is in data units; a ratio (geometric) or a percentage has no unit.
 ///

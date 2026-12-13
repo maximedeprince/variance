@@ -619,6 +619,32 @@ impl Writer<'_> {
         format!("The paired proportions were compared with {test}.")
     }
 
+    /// Cochran's Q test of repeated binary responses across matched conditions.
+    pub(super) fn cochran_q(&self) -> Vec<String> {
+        let mut s = vec![
+            "Repeated binary responses across matched conditions were compared with Cochran's Q \
+             test (asymptotic chi-square distribution), reporting per-condition Wilson score \
+             confidence intervals."
+                .into(),
+        ];
+        if self.flag("pairwise") {
+            let pw = match self.str("pairwise_test") {
+                "chi_cc" => "McNemar's continuity-corrected chi-square test",
+                "chi" => "McNemar's uncorrected chi-square test",
+                _ => "the exact two-sided binomial McNemar test on the discordant pairs",
+            };
+            let adj = match self.str("correction") {
+                "bonferroni" => ", adjusted with the Bonferroni correction",
+                "holm_sidak" => ", adjusted with the Holm–Šídák correction",
+                "fdr_bh" => ", adjusted for the false discovery rate (Benjamini–Hochberg)",
+                "none" => " without adjustment for multiple comparisons",
+                _ => ", adjusted with the Holm–Bonferroni correction",
+            };
+            s.push(format!("Pairwise differences between conditions were tested with {pw}{adj}."));
+        }
+        s
+    }
+
     /// Cohen's kappa.
     pub(super) fn kappa(&self) -> String {
         let which = match self.str("weights") {
