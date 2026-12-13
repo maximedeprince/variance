@@ -70,19 +70,24 @@ pub fn chi_square(table: &[Vec<f64>], yates: bool) -> StatsResult<ChiSquare> {
 
 /// Fisher's exact test for a 2×2 table `[[a, b], [c, d]]`.
 pub fn fisher_exact(a: u64, b: u64, c: u64, d: u64, tail: Tail) -> f64 {
-    let n = a + b + c + d;
+    let Some(n) = [a, b, c, d].into_iter().try_fold(0_u64, u64::checked_add) else {
+        return f64::NAN;
+    };
     let row1 = a + b;
     let col1 = a + c;
     let lo = col1.saturating_sub(c + d);
     let hi = row1.min(col1);
     let p_obs = hypergeom_pmf(a, n, col1, row1);
-    let probs: Vec<(u64, f64)> = (lo..=hi).map(|k| (k, hypergeom_pmf(k, n, col1, row1))).collect();
-    let p = match tail {
-        Tail::Two => probs.iter().filter(|(_, p)| *p <= p_obs * (1.0 + 1e-7)).map(|(_, p)| p).sum(),
-        Tail::Greater => probs.iter().filter(|(k, _)| *k >= a).map(|(_, p)| p).sum(),
-        Tail::Less => probs.iter().filter(|(k, _)| *k <= a).map(|(_, p)| p).sum(),
+    let support = match tail {
+        Tail::Two => lo..=hi,
+        Tail::Greater => a..=hi,
+        Tail::Less => lo..=a,
     };
-    f64::min(p, 1.0)
+    support
+        .map(|k| hypergeom_pmf(k, n, col1, row1))
+        .filter(|&p| tail != Tail::Two || p <= p_obs * (1.0 + 1e-7))
+        .sum::<f64>()
+        .min(1.0)
 }
 
 /// Default enumeration budget (DFS nodes) for exact R×C Fisher's test before switching to
@@ -116,7 +121,7 @@ struct LogFact {
 
 impl LogFact {
     fn new(max_n: u64) -> Self {
-        let cap = (max_n as usize).min(100_000);
+        let cap = max_n.min(100_000) as usize;
         let mut cache = Vec::with_capacity(cap + 1);
         cache.push(0.0);
         let mut acc = 0.0;
@@ -129,7 +134,7 @@ impl LogFact {
 
     #[inline]
     fn get(&self, k: u64) -> f64 {
-        if let Some(&v) = self.cache.get(k as usize) { v } else { ln_gamma(k as f64 + 1.0) }
+        if k < self.cache.len() as u64 { self.cache[k as usize] } else { ln_gamma(k as f64 + 1.0) }
     }
 }
 
@@ -156,9 +161,15 @@ pub fn fisher_exact_rc(
     if r0 < 2 || c0 < 2 || table.iter().any(|row| row.len() != c0) {
         return Err(not_enough("table must be at least 2×2"));
     }
+    // Checking the grand total first also bounds every row and column sum.
+    let n = table
+        .iter()
+        .flatten()
+        .copied()
+        .try_fold(0_u64, u64::checked_add)
+        .ok_or_else(|| invalid("contingency table total exceeds the supported count range"))?;
     let row_sum0: Vec<u64> = table.iter().map(|row| row.iter().sum()).collect();
     let col_sum0: Vec<u64> = (0..c0).map(|j| table.iter().map(|row| row[j]).sum()).collect();
-    let n: u64 = row_sum0.iter().sum();
     if n == 0 {
         if r0 == 2 && c0 == 2 {
             return Ok(FisherRc { p: 1.0, exact: true, simulations: 0, seed: 0 });
@@ -362,6 +373,11 @@ fn fisher_rc_exact_dfs(
     threshold: f64,
     work_limit: usize,
 ) -> Option<f64> {
+    // One recursive frame per cell before reaching the final row. A wide, sparse
+    // table can exhaust the browser stack well before it consumes the node budget.
+    if (row_tot.len() - 1).saturating_mul(col_tot.len()) > 256 {
+        return None;
+    }
     let mut dfs = FisherDfs::new(row_tot, lf, log_const, threshold, work_limit);
     let mut rem_c = col_tot.to_vec();
     dfs.visit(0, 0, row_tot[0], &mut rem_c, 0.0);
@@ -371,14 +387,14 @@ fn fisher_rc_exact_dfs(
 /// Draws a single `Hypergeometric(N = n_tot, K = k_col, n = n_row)` variate by walking
 /// outward from the mode (Patefield 1981 AS 159 exact ratio search).
 fn sample_hypergeom(rng: &mut Rng, n_tot: u64, k_col: u64, n_row: u64, lf: &LogFact) -> u64 {
-    let lo = (n_row + k_col).saturating_sub(n_tot);
+    let lo = n_row.saturating_sub(n_tot - k_col);
     let hi = n_row.min(k_col);
     if lo == hi {
         return lo;
     }
     let m = (((n_row as u128 + 1) * (k_col as u128 + 1)) / (n_tot as u128 + 2)) as u64;
     let mode = m.clamp(lo, hi);
-    let rem_cell = (n_tot + mode) - k_col - n_row;
+    let rem_cell = (n_tot - k_col) - (n_row - mode);
     let p_mode = (lf.get(k_col) + lf.get(n_tot - k_col) + lf.get(n_row) + lf.get(n_tot - n_row)
         - lf.get(n_tot)
         - lf.get(mode)
@@ -1059,6 +1075,16 @@ mod tests {
             let m = two_by_two(a, 10.0, c, 9.0, 0.95, ProportionCi::WilsonBrown);
             assert!(m.relative_risk.1.lower.is_nan() && m.relative_risk.1.upper.is_nan());
         }
+    }
+
+    #[test]
+    fn fisher_rc_wide_and_overflowing_tables() {
+        let wide = vec![vec![1; 400]; 2];
+        let result = fisher_exact_rc(&wide, FISHER_RC_WORK_LIMIT, 20, 42).unwrap();
+        assert!(!result.exact);
+        assert_eq!(result.p, 1.0);
+        let overflow = vec![vec![u64::MAX, 1, 0], vec![0, 0, 1]];
+        assert!(fisher_exact_rc(&overflow, FISHER_RC_WORK_LIMIT, 20, 42).is_err());
     }
 
     #[test]
