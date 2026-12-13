@@ -74,20 +74,27 @@ pub fn export_kappa(ctx: &Ctx<'_>) -> Result<Export, RExportError> {
     );
     s.code(&format!(
         r#"m <- as.matrix(data); k <- nrow(m); weights <- {weights}; conf <- {conf}
-d <- abs(outer(1:k, 1:k, "-")) / (k - 1)
+distance <- abs(outer(1:k, 1:k, "-"))
+d <- distance / (k - 1)
 W <- switch(weights, linear = 1 - d, quadratic = 1 - d^2, diag(k))
 n <- sum(m); p <- m / n; pr <- rowSums(p); pc <- colSums(p)
 po <- sum(W * p); pe <- sum(W * outer(pr, pc))
-kappa <- (po - pe) / (1 - pe)
+scores <- switch(weights, linear = distance, quadratic = distance^2, diag(k))
+scores <- scores[pr > 0, pc > 0, drop = FALSE]
+diffs <- sweep(scores, 1, scores[, 1], "-")
+fixed <- all(sweep(diffs, 2, diffs[1, ], "-") == 0)
+kappa <- if (fixed) 0 else (po - pe) / (1 - pe)
 wr <- as.vector(W %*% pc); wc <- as.vector(t(W) %*% pr); wrc <- outer(wr, wc, "+")
-s1 <- sum(p * (W - wrc * (1 - kappa))^2) - (kappa - pe * (1 - kappa))^2
-s0 <- sum(outer(pr, pc) * (W - wrc)^2) - pe^2
-se <- sqrt(max(0, s1 / (n * (1 - pe)^2))); se0 <- sqrt(max(0, s0 / (n * (1 - pe)^2)))
+center <- kappa - pe * (1 - kappa)
+s1 <- sum(p * (W - wrc * (1 - kappa) - center)^2)
+s0 <- sum(outer(pr, pc) * (W - wrc + pe)^2)
+se <- if (fixed) 0 else sqrt(s1 / (n * (1 - pe)^2))
+se0 <- if (fixed) 0 else sqrt(s0 / (n * (1 - pe)^2))
 zc <- qnorm(0.5 + conf / 2); z <- kappa / se0
 results <- list(po = po, pe = pe, kappa = kappa, se = se,
   ci_lo = kappa - zc * se, ci_hi = kappa + zc * se,
   se0 = se0, z = z, p = 2 * pnorm(-abs(z)), n = n, k = k)
-if (weights == "none") results$kmax <- (sum(pmin(pr, pc)) - pe) / (1 - pe)"#,
+if (weights == "none") results$kmax <- if (fixed) 0 else (sum(pmin(pr, pc)) - pe) / (1 - pe)"#,
         weights = rstr(&weights),
         conf = rnum(ctx.conf()),
     ));

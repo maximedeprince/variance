@@ -21,6 +21,26 @@ pub enum KappaWeights {
 }
 
 impl KappaWeights {
+    /// Whether the observed agreement is determined entirely by the two margins.
+    /// On that support the weights are a sum of row and column effects.
+    fn fixed_by_margins(self, rows: &[f64], cols: &[f64]) -> bool {
+        let extent = |m: &[f64]| {
+            let mut used = m.iter().enumerate().filter(|(_, p)| **p > 0.0).map(|(i, _)| i);
+            let first = used.next().expect("nonempty table");
+            (first, used.next_back().unwrap_or(first))
+        };
+        let (r1, r2) = extent(rows);
+        let (c1, c2) = extent(cols);
+        r1 == r2
+            || c1 == c2
+            || match self {
+                Self::None => rows.iter().zip(cols).all(|(&r, &c)| r == 0.0 || c == 0.0),
+                // |i - j| is linear on either side of the diagonal.
+                Self::Linear => r2 <= c1 || c2 <= r1,
+                Self::Quadratic => false,
+            }
+    }
+
     /// Agreement weight of cell (`i`, `j`) of a `k` × `k` table: 1 on the diagonal.
     pub fn weight(self, i: usize, j: usize, k: usize) -> f64 {
         if i == j {
@@ -88,6 +108,9 @@ pub fn cohen_kappa(
         return Err(invalid("the table must contain counts (non-negative numbers)"));
     }
     let n: f64 = table.iter().flatten().sum();
+    if !n.is_finite() {
+        return Err(invalid("the total count is too large"));
+    }
     if n <= 0.0 {
         return Err(invalid("table is empty"));
     }
@@ -108,27 +131,31 @@ pub fn cohen_kappa(
             "the agreement expected by chance is 1 (a single category is used): kappa is not defined",
         ));
     }
-    let kappa = (observed - expected) / (1.0 - expected);
+    let fixed = weights.fixed_by_margins(&rows, &cols);
+    let kappa = if fixed { 0.0 } else { (observed - expected) / (1.0 - expected) };
     // Mean weights of row category i (over the column margins) and of column category j
     // (over the row margins).
     let wr: Vec<f64> = (0..k).map(|i| (0..k).map(|j| cols[j] * w(i, j)).sum()).collect();
     let wc: Vec<f64> = (0..k).map(|j| (0..k).map(|i| rows[i] * w(i, j)).sum()).collect();
     let mut s1 = 0.0;
     let mut s0 = 0.0;
+    // Sum centered squared influences directly. Subtracting two second moments
+    // loses all precision when the sampling variance approaches zero.
+    let center = kappa - expected * (1.0 - kappa);
     for i in 0..k {
         for j in 0..k {
-            s1 += p(i, j) * (w(i, j) - (wr[i] + wc[j]) * (1.0 - kappa)).powi(2);
-            s0 += rows[i] * cols[j] * (w(i, j) - (wr[i] + wc[j])).powi(2);
+            s1 += p(i, j) * (w(i, j) - (wr[i] + wc[j]) * (1.0 - kappa) - center).powi(2);
+            s0 += rows[i] * cols[j] * (w(i, j) - wr[i] - wc[j] + expected).powi(2);
         }
     }
     let denom = n * (1.0 - expected).powi(2);
-    let se = ((s1 - (kappa - expected * (1.0 - kappa)).powi(2)) / denom).max(0.0).sqrt();
-    let se0 = ((s0 - expected * expected) / denom).max(0.0).sqrt();
+    let se = if fixed { 0.0 } else { (s1 / denom).sqrt() };
+    let se0 = if fixed { 0.0 } else { (s0 / denom).sqrt() };
     let zc = norm_quantile(0.5 + conf / 2.0);
     let z = if se0 > 0.0 { kappa / se0 } else { f64::NAN };
     let max_kappa = (weights == KappaWeights::None).then(|| {
         let most: f64 = (0..k).map(|i| rows[i].min(cols[i])).sum();
-        (most - expected) / (1.0 - expected)
+        if fixed { 0.0 } else { (most - expected) / (1.0 - expected) }
     });
     Ok(CohenKappa {
         n,
@@ -910,6 +937,28 @@ mod tests {
         close(r.expected, 0.5, 1e-15);
         close(r.max_kappa.unwrap(), 0.8, 1e-14);
         assert!(cohen_kappa(&t, KappaWeights::Linear, 0.95).unwrap().max_kappa.is_none());
+    }
+
+    #[test]
+    fn kappa_determined_by_margins_has_zero_variance() {
+        let cases = [
+            (KappaWeights::Quadratic, vec![vec![0.0, 4.0], vec![0.0, 6.0]]),
+            (KappaWeights::None, vec![vec![0.0; 3], vec![0.0, 4.0, 3.0], vec![0.0; 3]]),
+            (
+                KappaWeights::Linear,
+                vec![
+                    vec![0.0; 4],
+                    vec![1.0, 1.0, 0.0, 0.0],
+                    vec![0.0, 1.0, 0.0, 0.0],
+                    vec![0.0; 4],
+                ],
+            ),
+        ];
+        for (weight, table) in cases {
+            let r = cohen_kappa(&table, weight, 0.99).unwrap();
+            assert_eq!((r.kappa, r.se, r.se0, r.ci.lower, r.ci.upper), (0.0, 0.0, 0.0, 0.0, 0.0));
+            assert!(r.z.is_nan() && r.p.is_nan());
+        }
     }
 
     /// Fleiss (1971): 30 patients, each diagnosed by 6 psychiatrists among 5 categories

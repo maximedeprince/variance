@@ -251,6 +251,28 @@ fn verify_prepared(
     }
 }
 
+/// Generated cases for the selected analyses, plus their fixed regression cases.
+fn verification_cases(suite: &str, seed: u64, count: usize) -> Vec<Case> {
+    let mut cases: Vec<Case> = generator::generate(suite, seed, count)
+        .into_iter()
+        .filter(|c| !SKIPPED_SHAPES.contains(&c.shape.as_str()))
+        .collect();
+    if suite.split(',').any(|id| id == "ttest") {
+        cases.extend(mann_whitney_cases());
+    }
+    if suite.split(',').any(|id| id == "multiple_logistic") {
+        // The treatment coefficient and its Wald half-width nearly cancel. Solving the
+        // binomial score equations at 60 digits gives a lower bound of 4.82930133612e-6.
+        let case: Case =
+            serde_json::from_str(include_str!("fixtures/logistic-near-zero-wald-bound.json"))
+                .expect("valid logistic regression fixture");
+        if !cases.iter().any(|existing| existing.id == case.id) {
+            cases.push(case);
+        }
+    }
+    cases
+}
+
 #[test]
 fn exported_scripts_reproduce_variance_results_in_r() {
     let Ok(rscript) = rbridge::rscript() else {
@@ -269,13 +291,7 @@ fn exported_scripts_reproduce_variance_results_in_r() {
     std::fs::create_dir_all(&root).expect("cannot create target/rexport-test");
 
     let suite = only.as_ref().map_or_else(|| variance_rexport::COVERED.join(","), |o| o.join(","));
-    let mut cases: Vec<Case> = generator::generate(&suite, seed, count)
-        .into_iter()
-        .filter(|c| !SKIPPED_SHAPES.contains(&c.shape.as_str()))
-        .collect();
-    if suite.split(',').any(|id| id == "ttest") {
-        cases.extend(mann_whitney_cases());
-    }
+    let cases = verification_cases(&suite, seed, count);
     assert!(!cases.is_empty(), "no case generated");
     let started = std::time::Instant::now();
     let (has_lme4, has_survival, has_nlme) = packages(&rscript);

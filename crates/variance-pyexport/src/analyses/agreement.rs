@@ -13,27 +13,33 @@ use variance_analysis::input::rater_variables;
 /// Python implementation of Cohen's kappa, its standard errors (Fleiss, Cohen and Everitt,
 /// 1969), interval, z test and maximum kappa.
 const KAPPA_PY: &str = r"k = counts.shape[0]
-dist = np.abs(np.subtract.outer(np.arange(k), np.arange(k))) / (k - 1)
+distance = np.abs(np.subtract.outer(np.arange(k), np.arange(k)))
+dist = distance / (k - 1)
 W = {'linear': 1 - dist, 'quadratic': 1 - dist ** 2}.get(WEIGHTS, np.eye(k))
 n = counts.sum()
 p = counts / n
 pr, pc = p.sum(axis=1), p.sum(axis=0)
 po = float(np.sum(W * p))
 pe = float(np.sum(W * np.outer(pr, pc)))
-kappa = (po - pe) / (1 - pe)
+scores = {'linear': distance, 'quadratic': distance ** 2}.get(WEIGHTS, np.eye(k))
+scores = scores[np.ix_(pr > 0, pc > 0)]
+contrasts = scores - scores[:, :1] - scores[:1, :] + scores[0, 0]
+fixed = not np.any(contrasts)
+kappa = 0.0 if fixed else (po - pe) / (1 - pe)
 wr, wc = W @ pc, W.T @ pr
 wrc = np.add.outer(wr, wc)
-s1 = np.sum(p * (W - wrc * (1 - kappa)) ** 2) - (kappa - pe * (1 - kappa)) ** 2
-s0 = np.sum(np.outer(pr, pc) * (W - wrc) ** 2) - pe ** 2
-se = math.sqrt(max(0.0, s1 / (n * (1 - pe) ** 2)))
-se0 = math.sqrt(max(0.0, s0 / (n * (1 - pe) ** 2)))
+center = kappa - pe * (1 - kappa)
+s1 = np.sum(p * (W - wrc * (1 - kappa) - center) ** 2)
+s0 = np.sum(np.outer(pr, pc) * (W - wrc + pe) ** 2)
+se = 0.0 if fixed else math.sqrt(s1 / (n * (1 - pe) ** 2))
+se0 = 0.0 if fixed else math.sqrt(s0 / (n * (1 - pe) ** 2))
 zc = float(stats.norm.ppf(0.5 + CONF / 2))
 z = kappa / se0 if se0 > 0 else float('nan')
 results.update(po=po, pe=pe, kappa=kappa, se=se, ci_lo=kappa - zc * se,
                ci_hi=kappa + zc * se, se0=se0, z=z, p=float(2 * stats.norm.sf(abs(z))),
                n=float(n), k=float(k))
 if WEIGHTS == 'none':
-    results['kmax'] = (float(np.minimum(pr, pc).sum()) - pe) / (1 - pe)
+    results['kmax'] = 0.0 if fixed else (float(np.minimum(pr, pc).sum()) - pe) / (1 - pe)
 print(results)";
 
 /// Exports Cohen's kappa (unweighted or weighted) to CSV + Python.

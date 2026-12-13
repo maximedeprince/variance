@@ -46,6 +46,8 @@ All notable changes to Variance are listed here. The format follows
 
 ### Fixed
 
+- Cohen’s kappa now reports zero standard error when the marginal totals fix agreement
+  exactly, including sparse rating tables. The z test is omitted when its denominator is zero.
 - Reopening a 0.3.0 project preserves text-valued analysis parameters, including identifiers
   with leading zeros.
 - Extreme-tail accuracy of the inverse regularized incomplete beta function (`inv_reg_inc_beta`)

@@ -1929,6 +1929,19 @@ ref_kappa <- function(case) {
   pr <- rowSums(x) / n; pc <- colSums(x) / n
   po <- sum(W * x) / n; pe <- sum(W * outer(pr, pc))
   if (1 - pe <= 1e-12) stop("the agreement expected by chance is 1: kappa is not defined")
+  # Independent exact check on the occupied margins, before using the package SEs.
+  # If every 2x2 contrast is zero, all tables with these margins have po = pe.
+  # Integer scores avoid the cancellation in DescTools' difference of second moments.
+  distances <- abs(outer(seq_len(k), seq_len(k), "-"))
+  scores <- switch(wt, linear = distances, quadratic = distances^2, diag(k))
+  scores <- scores[pr > 0, pc > 0, drop = FALSE]
+  row_diffs <- sweep(scores, 1, scores[, 1], "-")
+  if (all(sweep(row_diffs, 2, row_diffs[1, ], "-") == 0)) {
+    v <- list(po = po, pe = pe, kappa = 0, ci_lo = 0, ci_hi = 0, se = 0, n = n,
+              se0 = 0, z = NaN, p = NaN)
+    if (wt == "none") v$kmax <- 0
+    return(v)
+  }
   # Kappa and its interval with the standard error of Fleiss, Cohen and Everitt (1969).
   d <- DescTools::CohenKappa(x, weights = switch(wt, linear = "Equal-Spacing", quadratic = "Fleiss-Cohen", "Unweighted"),
                              conf.level = conf)
@@ -2527,7 +2540,9 @@ ref_multiple_logistic <- function(case) {
   far <- !is.null(more) && any(more$fitted.values < 1e-10 | more$fitted.values > 1 - 1e-10)
   if (!fit$converged || far || any(mu < 1e-10 | mu > 1 - 1e-10)) { v$warning <- 1; return(v) }
   v$warning <- 0
-  gam <- fit$coefficients
+  # A small change in deviance alone does not ensure accurate coefficients: a Wald endpoint
+  # near zero subtracts two almost equal numbers. Use the refined fit when it converged.
+  gam <- if (isTRUE(more$converged) && more$rank == k) more$coefficients else fit$coefficients
   # Documented: a coefficient at the level of rounding noise (scaled column) is zero.
   small <- seq_along(gam) > 1 & abs(gam) < 1e-10
   if (any(small)) gam[small] <- 0
