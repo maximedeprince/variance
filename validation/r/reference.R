@@ -1823,7 +1823,16 @@ ref_normality <- function(case) {
       a <- nortest::ad.test(y)
       c(unname(a$statistic) * (1 + 0.75 / n + 2.25 / n^2), a$p.value)  # A²* shown, as documented
     })
-    res("sw", n >= 3 && n <= 5000, function() { s <- shapiro.test(y); c(unname(s$statistic), s$p.value) })
+    res("sw", n >= 3 && n <= 5000, function() {
+      s <- shapiro.test(y); p <- s$p.value
+      if (n == 3) {
+        # Same P written with the gaps between the values: the arcsine of sqrt(W) used by
+        # shapiro.test loses half of its digits when W is close to 1.
+        d <- diff(sort(y)); exact <- 6 / pi * asin(sqrt(3) * min(d) / (2 * sqrt(sum(d^2) + prod(d))))
+        if (abs(exact - p) < 1e-7) p <- exact
+      }
+      c(unname(s$statistic), p)
+    })
     res("ks", n >= 5, function() {
       d <- unname(nortest::lillie.test(y)$statistic)
       # P of Dallal and Wilkinson (1986), as documented; Variance only gives a bound above
