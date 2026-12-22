@@ -181,7 +181,27 @@ fn cross_tolerance(case: &Case, key: &str) -> (f64, f64) {
     if matches!(base, "omega_raw" | "omega_std") {
         return (1e-5, 1e-8);
     }
+    if matches!(case.analysis.as_str(), "nonlin" | "interpolate") {
+        return (compare::REL_FIT, 0.0);
+    }
     (1e-6, 0.0)
+}
+
+/// Scale of a result of a nonlinear fit, which stops near the minimum and not on it: the standard
+/// error of a parameter, the half-width of the interval of an interpolated X. Zero for the other
+/// results.
+fn fit_scale(key: &str, results: &BTreeMap<&str, f64>) -> f64 {
+    let (base, rest) = key.split_once('.').unwrap_or((key, ""));
+    let of = |name: &str| results.get(format!("{name}.{rest}").as_str()).copied();
+    let name = ["b_", "ci_lo_", "ci_hi_"].iter().find_map(|p| base.strip_prefix(p));
+    let scale = match (base, name) {
+        ("ix" | "ix_lo" | "ix_hi", _) => {
+            of("ix_hi").zip(of("ix_lo")).map(|(hi, lo)| 0.5 * (hi - lo).abs())
+        }
+        (_, Some(name)) => of(&format!("se_{name}")),
+        _ => None,
+    };
+    scale.filter(|v| v.is_finite()).unwrap_or(0.0)
 }
 
 /// Verifies one executed R case: script comparison table and extractor cross-check.
@@ -224,6 +244,12 @@ fn verify_prepared(
         return;
     };
     let scales = p.case.table.scales();
+    let fit = matches!(p.case.analysis.as_str(), "nonlin" | "interpolate");
+    let results: BTreeMap<&str, f64> = res
+        .lines()
+        .filter_map(|l| l.split_once('\t'))
+        .filter_map(|(key, v)| Some((key, v.trim().parse().ok()?)))
+        .collect();
     for line in res.lines() {
         let Some((key, v)) = line.split_once('\t') else { continue };
         let Some(g) = variance.values.get(key) else { continue };
@@ -234,6 +260,9 @@ fn verify_prepared(
             t => t.parse::<f64>().map_or(Num::NaN, Num::of),
         };
         let (rel, mut abs) = cross_tolerance(&p.case, key);
+        if fit {
+            abs = rel * fit_scale(key, &results);
+        }
         if p.case.analysis == "contingency"
             && key == "p"
             && variance.values.contains_key("__mc_sims")

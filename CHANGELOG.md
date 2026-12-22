@@ -52,6 +52,10 @@ All notable changes to Variance are listed here. The format follows
   rounding: difference of two equal means (three-way ANOVA with matched values, for example),
   coefficient of a multiple regression, Hosmer-Lemeshow statistic. Nor does it on a *q* value that
   cannot be computed.
+- **Check in R…** of a nonlinear regression looks for the limits of the intervals as Variance does,
+  and no longer expects interpolated values from a fit that did not converge. Like **Check in
+  Python…**, it no longer reports a difference on a parameter close to zero compared with its
+  standard error.
 - In a narrow window, a long message of the status bar no longer covers the zoom: it is cut, and
   shown whole when the pointer is over it.
 - Guide: in the `Import` command of the scripts, the X values are column 1, not column 0.

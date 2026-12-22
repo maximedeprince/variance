@@ -364,6 +364,18 @@ fn emit_group_call(
     ));
 }
 
+/// Absolute tolerance of a value that the fit knows to a fraction of its standard error `se`, at
+/// least `least`: the fit stops near the minimum, not on it, so a value close to zero has few
+/// correct digits.
+fn fit_tolerance(se: Option<f64>, least: f64) -> f64 {
+    se.filter(|v| v.is_finite()).map_or(least, |v| least.max(1e-5 * v.abs()))
+}
+
+/// Half-width of an interval, when both limits are finite.
+fn half_width(lo: Option<f64>, hi: Option<f64>) -> Option<f64> {
+    Some(0.5 * (hi? - lo?)).filter(|v| v.is_finite())
+}
+
 /// Checks fitted nonlinear parameters, SEs, CIs, GOF, and optional interpolated unknowns.
 fn check_nonlin(ctx: &Ctx<'_>, s: &mut PyScript, info: &NonlinInfo) {
     let book = ctx.book();
@@ -395,12 +407,13 @@ fn check_nonlin(ctx: &Ctx<'_>, s: &mut PyScript, info: &NonlinInfo) {
             if !matches!(find(best, n).and_then(|r| r.cells.get(j)), Some(ResultValue::Number(_))) {
                 continue;
             }
+            let se = num(find(se_sec, n), j);
             s.check_tol(
                 format!("{set}: {n}"),
                 key(&format!("b_{n}")),
                 num(find(best, n), j),
                 tol,
-                1e-8,
+                fit_tolerance(se, 1e-8),
             );
             s.check_tol(
                 format!("{set}: SE({n})"),
@@ -416,7 +429,7 @@ fn check_nonlin(ctx: &Ctx<'_>, s: &mut PyScript, info: &NonlinInfo) {
                     key(&format!("ci_lo_{n}")),
                     lo,
                     1e-3,
-                    1e-6,
+                    fit_tolerance(se, 1e-6),
                 );
             }
             if hi.is_some_and(f64::is_finite) {
@@ -425,7 +438,7 @@ fn check_nonlin(ctx: &Ctx<'_>, s: &mut PyScript, info: &NonlinInfo) {
                     key(&format!("ci_hi_{n}")),
                     hi,
                     1e-3,
-                    1e-6,
+                    fit_tolerance(se, 1e-6),
                 );
             }
         }
@@ -459,16 +472,18 @@ fn check_interpolated(ctx: &Ctx<'_>, s: &mut PyScript, converged_sets: &[&str]) 
         }
         let k = |q: &str| format!("results[{}]", pystr(&format!("{q}.{cur_set}.{}", r.label)));
         s.check(format!("{cur_set} ({}): Y", r.label), k("iy"), num(Some(r), 0));
+        let (lo, hi) = interval(Some(r), 2);
+        let half = half_width(lo, hi);
         s.check_tol(
             format!("{cur_set} ({}): interpolated X", r.label),
             k("ix"),
             num(Some(r), 1),
             1e-3,
-            1e-6,
+            fit_tolerance(half, 1e-6),
         );
-        let (lo, hi) = interval(Some(r), 2);
-        s.check_tol(format!("{cur_set} ({}): CI X lower", r.label), k("ix_lo"), lo, 1e-2, 1e-5);
-        s.check_tol(format!("{cur_set} ({}): CI X upper", r.label), k("ix_hi"), hi, 1e-2, 1e-5);
+        let near = fit_tolerance(half, 1e-5);
+        s.check_tol(format!("{cur_set} ({}): CI X lower", r.label), k("ix_lo"), lo, 1e-2, near);
+        s.check_tol(format!("{cur_set} ({}): CI X upper", r.label), k("ix_hi"), hi, 1e-2, near);
     }
 }
 
