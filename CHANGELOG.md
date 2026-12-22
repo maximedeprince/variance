@@ -41,6 +41,9 @@ All notable changes to Variance are listed here. The format follows
   rounding could misplace the pairwise slopes equal to −1. The slope and its interval were then a
   little off, most often by about 1% of the width of the interval, sometimes more with few samples.
   The result of the cusum test could also change with the order of the rows.
+- Nonlinear regression: with weights 1/Y² and profile-likelihood intervals, a limit could be too far
+  from the estimate, or shown as unknown, when a refit strayed to huge values (corrected in
+  7 of 989 simulated fits with these settings, all of them exponential decays).
 - McDonald's omega is computed to full precision. It had about seven correct digits, fewer when it
   was close to 0.
 - **Check in R…** and **Check in Python…** of a smoothing spline leave aside the data sets with too

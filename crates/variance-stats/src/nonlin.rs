@@ -212,17 +212,18 @@ impl FitResult {
     }
 }
 
-/// Weight of a point under the weighting scheme `w`.
-fn weight(w: Weighting, x: f64, fit: f64, sd: Option<f64>) -> f64 {
+/// Square root of the weight of a point under the weighting scheme `w`: the factor of its residual.
+///
+/// The curve is never squared: beyond 1e154 its square overflows, the weight would be 0 and the
+/// point would no longer count, a false minimum for a run that strays that far.
+fn root_weight(w: Weighting, x: f64, fit: f64, sd: Option<f64>) -> f64 {
     match w {
         Weighting::None => 1.0,
-        Weighting::RelativeY2 => 1.0 / (fit * fit).max(1e-300),
-        Weighting::PowerY(k) => 1.0 / fit.abs().powf(k).max(1e-300),
-        Weighting::InvX => 1.0 / x.abs().max(1e-300),
-        Weighting::InvX2 => 1.0 / (x * x).max(1e-300),
-        Weighting::InvSd2 => {
-            sd.filter(|s| s.is_finite() && *s > 0.0).map_or(1.0, |s| 1.0 / (s * s))
-        }
+        Weighting::RelativeY2 => 1.0 / fit.abs().max(1e-150),
+        Weighting::PowerY(k) => 1.0 / fit.abs().powf(k / 2.0).max(1e-150),
+        Weighting::InvX => 1.0 / x.abs().max(1e-300).sqrt(),
+        Weighting::InvX2 => 1.0 / x.abs().max(1e-150),
+        Weighting::InvSd2 => sd.filter(|s| s.is_finite() && *s > 0.0).map_or(1.0, |s| 1.0 / s),
     }
 }
 
@@ -250,8 +251,8 @@ fn residuals(
                 let dev = if y > 0.0 { 2.0 * (y * (y / mu).ln() - (y - mu)) } else { 2.0 * mu };
                 (y - mu).signum() * dev.max(0.0).sqrt()
             } else {
-                let w = weight(opts.weighting, set.x[i], f, set.sd.as_ref().map(|v| v[i]));
-                (w * robust[s][i]).sqrt() * (y - f)
+                let sd = set.sd.as_ref().map(|v| v[i]);
+                root_weight(opts.weighting, set.x[i], f, sd) * robust[s][i].sqrt() * (y - f)
             };
             out.push(r);
         }
@@ -999,6 +1000,43 @@ mod tests {
         let (lo, hi) = profile_ci(&problem, &FitOptions::default(), &r, 1, 0.99);
         assert!((lo.unwrap() + 2.699_664_9).abs() < 1e-5, "{lo:?}");
         assert_eq!(hi, None);
+    }
+
+    /// Regression test (nonlin-2049-302): with weights 1/Y², a refit that strays beyond 1e154 squared
+    /// the curve into infinity. The weight was 0, the points no longer counted, and the false
+    /// minimum pushed the bounds outward: 43.957 instead of 53.852 for Y0 of the second data set.
+    /// Reference values: global search on the same criterion.
+    #[test]
+    fn profile_ignores_curves_whose_square_overflows() {
+        let model = |x: f64, p: &[f64]| (p[0] - p[1]) * (-p[2] * x).exp() + p[1];
+        let set = |x: &[f64], y: &[f64]| FitSet { x: x.to_vec(), y: y.to_vec(), sd: None };
+        let free = ParamRef::Free;
+        let problem = Problem {
+            model: &model,
+            sets: vec![
+                set(
+                    &[1.4285714, 2.8571429, 4.2857143, 5.7142857, 10.0],
+                    &[49.891087, 37.958238, 18.040011, 18.945729, 13.115924],
+                ),
+                set(
+                    &[1.4285714, 2.8571429, 4.2857143, 5.7142857, 7.1428571, 8.5714286, 10.0],
+                    &[62.772858, 39.141201, 15.626579, 18.942924, 24.960855, 19.298672, 14.616419],
+                ),
+            ],
+            mapping: vec![vec![free(0), free(1), free(2)], vec![free(3), free(4), free(2)]],
+            initial: vec![88.82, 13.48, 0.4674, 97.37, 14.65],
+            bounds: vec![(f64::NEG_INFINITY, f64::INFINITY); 5],
+        };
+        let opts = FitOptions { weighting: Weighting::RelativeY2, ..Default::default() };
+        let r = fit(&problem, &opts).unwrap();
+        for (index, exact) in [(0, 46.350_90), (1, -5.616_78), (3, 53.852_37)] {
+            let (lo, _) = profile_ci(&problem, &opts, &r, index, 0.95);
+            assert!((lo.unwrap() - exact).abs() < 1e-4, "{index}: {lo:?} instead of {exact}");
+        }
+        // A point far below a huge curve counts for 1, as in exact arithmetic.
+        for w in [Weighting::RelativeY2, Weighting::PowerY(2.0)] {
+            assert!((root_weight(w, 1.0, -1e200, None) * 1e200 - 1.0).abs() < 1e-12);
+        }
     }
 
     #[test]
