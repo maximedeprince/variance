@@ -2512,6 +2512,14 @@ hosmer_lemeshow_doc <- function(y, prob, groups = 10) {
   c(stat, pchisq(stat, df, lower.tail = FALSE))
 }
 
+# Documented: predicted probabilities equal up to rounding (1e-12) are ties. The equations of
+# the fit can give exactly the same probability to subjects whose predictors differ.
+tied_probabilities <- function(prob) {
+  o <- order(prob); g <- cumsum(c(TRUE, diff(prob[o]) > 1e-12))
+  prob[o] <- prob[o][match(g, g)]
+  prob
+}
+
 ref_multiple_logistic <- function(case) {
   p <- case$params; conf <- conf_of(p); z <- qnorm(0.5 + conf / 2)
   vars <- case$table$vars
@@ -2573,8 +2581,9 @@ ref_multiple_logistic <- function(case) {
   g2 <- 2 * (ll - ll0); v$g2 <- g2; v$g2_p <- pchisq(g2, k - 1, lower.tail = FALSE)
   hl <- hosmer_lemeshow_doc(y, mu); if (!is.null(hl)) { v$hl <- hl[1]; v$hl_p <- hl[2] }
   v$aicc <- -2 * ll + 2 * k + 2 * k * (k + 1) / (n - k - 1)
-  if (any(y == 0) && any(y == 1)) { r <- roc_area(mu[y == 0], mu[y == 1], conf); v$auc <- r$auc; v$auc_p <- r$p }
-  cut <- as.numeric(p$cutoff %||% 0.5); pr1 <- mu >= cut
+  pr <- tied_probabilities(mu)
+  if (any(y == 0) && any(y == 1)) { r <- roc_area(pr[y == 0], pr[y == 1], conf); v$auc <- r$auc; v$auc_p <- r$p }
+  cut <- as.numeric(p$cutoff %||% 0.5); pr1 <- pr >= cut - 1e-12
   a <- sum(y == 0 & !pr1); bb <- sum(y == 0 & pr1); cc <- sum(y == 1 & !pr1); dd <- sum(y == 1 & pr1)
   v$obs0_pred0 <- a; v$obs0_pred1 <- bb; v$obs0_pct <- 100 * a / max(a + bb, 1)
   v$obs1_pred0 <- cc; v$obs1_pred1 <- dd; v$obs1_pct <- 100 * dd / max(cc + dd, 1)

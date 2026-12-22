@@ -7,7 +7,9 @@ use crate::input::{is_categorical, mv_category};
 use crate::spec::{ParamKind, ParamSpec, confidence_param, read_confidence};
 use crate::{AnalysisInput, AnalysisResult, input_err};
 use variance_core::results::{OutputTable, ResultBook, ResultTab};
-use variance_stats::logistic::{Family as GlmFamily, fit_glm, hosmer_lemeshow};
+use variance_stats::logistic::{
+    Family as GlmFamily, fit_glm, hosmer_lemeshow, reaches_cutoff, tied_probabilities,
+};
 use variance_stats::proportion::ProportionCi;
 use variance_stats::roc::roc;
 
@@ -95,8 +97,9 @@ pub(super) fn run_multiple_logistic(input: &AnalysisInput<'_>) -> AnalysisResult
         gof.row("Hosmer-Lemeshow statistic", vec![num(h), p(ph)]);
     }
     gof.row("AICc", vec![num(g.aicc)]);
-    let neg: Vec<f64> = (0..y.len()).filter(|&i| y[i] == 0.0).map(|i| g.fitted[i]).collect();
-    let pos: Vec<f64> = (0..y.len()).filter(|&i| y[i] == 1.0).map(|i| g.fitted[i]).collect();
+    let prob = tied_probabilities(&g.fitted);
+    let neg: Vec<f64> = (0..y.len()).filter(|&i| y[i] == 0.0).map(|i| prob[i]).collect();
+    let pos: Vec<f64> = (0..y.len()).filter(|&i| y[i] == 1.0).map(|i| prob[i]).collect();
     let rocr = roc(&neg, &pos, conf, ProportionCi::default()).ok();
     if let Some(r) = &rocr {
         gof.row("Area under the ROC curve", vec![num(r.auc), p(r.p)]);
@@ -107,7 +110,7 @@ pub(super) fn run_multiple_logistic(input: &AnalysisInput<'_>) -> AnalysisResult
         vec!["Predicted 0".into(), "Predicted 1".into(), "% correct".into()],
     );
     let count = |obs: f64, pred1: bool| {
-        (0..y.len()).filter(|&i| y[i] == obs && (g.fitted[i] >= cut) == pred1).count()
+        (0..y.len()).filter(|&i| y[i] == obs && reaches_cutoff(prob[i], cut) == pred1).count()
     };
     let (a, b) = (count(0.0, false), count(0.0, true));
     let (c, dd) = (count(1.0, false), count(1.0, true));

@@ -319,8 +319,10 @@ if (!fit$converged || far || any(mu < 1e-10 | mu > 1 - 1e-10)) {
     }
   }
   results$aicc <- -2 * ll + 2 * k + 2 * k * (k + 1) / (n - k - 1)
-  if (any(y == 0) && any(y == 1)) { r <- roc_area(mu[y == 0], mu[y == 1], conf); results$auc <- r$auc; results$auc_p <- r$p }
-  pr1 <- mu >= cutoff
+  # Probabilities equal up to rounding are ties, and reach the cutoff that they equal.
+  o <- order(mu); g <- cumsum(c(TRUE, diff(mu[o]) > 1e-12)); pr <- mu; pr[o] <- mu[o][match(g, g)]
+  if (any(y == 0) && any(y == 1)) { r <- roc_area(pr[y == 0], pr[y == 1], conf); results$auc <- r$auc; results$auc_p <- r$p }
+  pr1 <- pr >= cutoff - 1e-12
   a <- sum(y == 0 & !pr1); bb <- sum(y == 0 & pr1); cc <- sum(y == 1 & !pr1); dd <- sum(y == 1 & pr1)
   results$obs0_pred0 <- a; results$obs0_pred1 <- bb; results$obs0_pct <- 100 * a / max(a + bb, 1)
   results$obs1_pred0 <- cc; results$obs1_pred1 <- dd; results$obs1_pct <- 100 * dd / max(cc + dd, 1)
