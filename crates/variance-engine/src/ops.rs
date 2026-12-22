@@ -278,29 +278,31 @@ impl Session {
     }
 
     /// What the XML exchange format cannot hold: the elements that would be
-    /// lost when exporting this project for another program.
-    pub fn compatibility_report(&self) -> Vec<String> {
+    /// lost when exporting this project for another program. Each is a message
+    /// template with the counts that fill its `{}`, in order.
+    pub fn compatibility_report(&self) -> Vec<(&'static str, Vec<usize>)> {
         let count = |k: SheetKind| self.sheets(k).len();
         let mut lost = Vec::new();
         let (results, graphs, layouts) =
             (count(SheetKind::Results), count(SheetKind::Graph), count(SheetKind::Layout));
         if results > 0 {
-            lost.push(format!(
-                "{results} analysis sheet(s): parameters and results are specific to Variance"
+            lost.push((
+                "{} analysis sheet(s): parameters and results are specific to Variance",
+                vec![results],
             ));
         }
         if graphs + layouts > 0 {
-            lost.push(format!("{graphs} graph(s) and {layouts} layout(s)"));
+            lost.push(("{} graph(s) and {} layout(s)", vec![graphs, layouts]));
         }
         let notes: usize = self.project.sheets.iter().map(|s| s.notes.len()).sum();
         if notes > 0 {
-            lost.push(format!("{notes} sticky note(s)"));
+            lost.push(("{} sticky note(s)", vec![notes]));
         }
         if !self.project.attachments.is_empty() {
-            lost.push(format!("{} attached file(s)", self.project.attachments.len()));
+            lost.push(("{} attached file(s)", vec![self.project.attachments.len()]));
         }
         if !self.project.equations.is_empty() {
-            lost.push(format!("{} custom equation(s)", self.project.equations.len()));
+            lost.push(("{} custom equation(s)", vec![self.project.equations.len()]));
         }
         let linked = self
             .project
@@ -309,7 +311,7 @@ impl Session {
             .filter(|s| s.as_table().is_some_and(|t| t.link.is_some()))
             .count();
         if linked > 0 {
-            lost.push(format!("{linked} link(s) between data tables and files"));
+            lost.push(("{} link(s) between data tables and files", vec![linked]));
         }
         lost
     }

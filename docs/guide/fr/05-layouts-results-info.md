@@ -351,14 +351,14 @@ Dans l'éditeur, les balises restent visibles, en teinte atténuée ; à l'impre
 
 Deux fenêtres règlent la présentation de **toutes** les notes de la feuille ; leurs réglages s'enregistrent avec la feuille.
 
-**Format › Police du texte…** (ou le bouton **Police…**, ou **Police…** du menu contextuel des notes) ouvre la fenêtre **Text Font** :
+**Format › Police du texte…** (ou le bouton **Police…**, ou **Police…** du menu contextuel des notes) ouvre la fenêtre **Police du texte** :
 
 - **Font:** « Arial (proportional) » ou « Courier New (fixed width) » ;
 - **Size:** de 4 à 96 points (11 par défaut) ;
 - **Color:** la couleur du texte ;
 - **Style:** les cases **Bold** et **Italic**, qui mettent toutes les notes en gras ou en italique.
 
-**Format › Format du texte…** (ou le bouton **Formater…**) ouvre la fenêtre **Text Format**, dont les distances sont en pouces :
+**Format › Format du texte…** (ou le bouton **Formater…**) ouvre la fenêtre **Format du texte**, dont les distances sont en pouces :
 
 - **Left:** le retrait de gauche de toutes les lignes ;
 - **Paragraph:** le retrait supplémentaire de la première ligne de chaque paragraphe ;
@@ -463,7 +463,7 @@ La recherche s'arrête à 500 résultats. Elle ne cherche pas dans les layouts, 
 Une feuille peut garder des fichiers : un enregistrement sonore (les remarques dictées pendant l'expérience), la photographie d'un gel, un document PDF de protocole, un fichier brut de l'appareil. Ils sont **enregistrés dans le projet** et le suivent quand on le déplace.
 
 1. Affichez la feuille.
-2. **Objets › Pièces jointes et mémos vocaux…**, ou la même commande du menu contextuel de la feuille dans le navigateur, ou le bouton de pièce jointe du groupe Feuilles du ruban (« Attachments and voice memos of the sheet »), ou **Voice Memo…** du menu contextuel de la page d'un graphe ou d'un layout. Ces commandes ouvrent la même fenêtre.
+2. **Objets › Pièces jointes et mémos vocaux…**, ou la même commande du menu contextuel de la feuille dans le navigateur, ou le bouton de pièce jointe du groupe Feuilles du ruban (« Attachments and voice memos of the sheet »), ou **Mémo vocal…** du menu contextuel de la page d'un graphe ou d'un layout. Ces commandes ouvrent la même fenêtre.
 3. La fenêtre **Pièces jointes et mémos vocaux** liste les fichiers attachés à **cette** feuille et leur taille. **Ouvrir / lire** affiche le nom du fichier et son type pour confirmation. Sur ordinateur, l’application associée ouvre le document. Dans le navigateur, le fichier est téléchargé. **Retirer** supprime la pièce jointe du projet. Les programmes, les scripts et les types de fichiers inconnus ne peuvent pas être ouverts de cette manière.
 4. Pour enregistrer une note, cliquez **Record a voice memo** : Variance enregistre le son du micro (le périphérique d'entrée par défaut du système) et affiche « ● Recording », la durée et un indicateur de niveau. **Stop and attach** arrête l'enregistrement et le joint à la feuille sous le nom « Audio note 1.wav » (puis 2, 3…), au format WAV (mono, 16 bits, à la fréquence du périphérique) ; **Cancel**, ou la fermeture de la fenêtre, l'abandonne. Sans micro, un message l'indique dans la barre d'état.
 5. Pour joindre un fichier existant, cliquez **Attach a file (voice memo, document…)** et choisissez-le. La liste des types proposée par défaut est « Audio » (wav, mp3, m4a, ogg, flac) ; « All files » donne accès à tous les types.

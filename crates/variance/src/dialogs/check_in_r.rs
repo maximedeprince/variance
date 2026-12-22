@@ -388,7 +388,7 @@ fn open_in_external_app(app: &mut App, st: &mut CheckInRState) {
 /// Prompts the user for a destination path and writes the `.R` script and `.csv` data file.
 fn save_script_and_data(app: &mut App, st: &mut CheckInRState) {
     if let Some(p) = crate::app::file_dialog(&app.session.prefs.export_folder)
-        .add_filter("R script", &["R"])
+        .add_filter(tr("R script"), &["R"])
         .set_file_name(&st.script_file)
         .save_file()
     {

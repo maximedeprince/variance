@@ -107,6 +107,10 @@ pub enum ScriptTrigger {
     Close,
 }
 
+/// The name of an automatic script, with its report or its error.
+pub type ScriptOutcome =
+    (String, Result<variance_script::ScriptReport, variance_script::ScriptError>);
+
 /// An open project with its editing state.
 pub struct Session {
     /// The project.
@@ -340,8 +344,9 @@ impl Session {
     }
 
     /// Runs, in order, the project's scripts flagged for `trigger`, from the project's
-    /// folder; returns their combined log (a failing script does not stop the next one).
-    pub fn run_automatic_scripts(&mut self, trigger: ScriptTrigger) -> Vec<String> {
+    /// folder; returns the name and the outcome of each (a failing script does not stop the
+    /// next one).
+    pub fn run_automatic_scripts(&mut self, trigger: ScriptTrigger) -> Vec<ScriptOutcome> {
         let folder = self
             .path
             .as_ref()
@@ -357,17 +362,12 @@ impl Session {
             })
             .cloned()
             .collect();
-        let mut log = Vec::new();
+        let mut outcomes = Vec::new();
         for script in scripts {
-            match crate::script_host::run_script(self, &script.source, &folder) {
-                Ok(report) => {
-                    log.extend(report.log);
-                    log.push(format!("{}: {} command(s)", script.name, report.commands));
-                }
-                Err(e) => log.push(format!("{}: error: {e}", script.name)),
-            }
+            let outcome = crate::script_host::run_script(self, &script.source, &folder);
+            outcomes.push((script.name, outcome));
         }
-        log
+        outcomes
     }
 }
 

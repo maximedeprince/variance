@@ -236,7 +236,7 @@ Selon le fichier :
 
 Si le projet contient des scripts qui s'exécutent automatiquement à l'ouverture ou à la fermeture, Variance demande d'abord votre accord (fenêtre **Scripts du projet** : « This project contains scripts that run automatically when it is opened or closed. A script can modify the project and write files. Allow these scripts to run? »). **Yes** les exécute, **Cancel** ouvre le projet sans les exécuter.
 
-Pour n'ajouter que certaines feuilles d’un autre fichier au projet ouvert, utilisez **Fichier › Ajouter des feuilles d’un fichier…** ou **Fichier › Importer des données…**. Les deux acceptent les fichiers `.var`, `.vart`, `.pzfx`, `.xml`, `.prism` et `.prismt` et ouvrent le sélecteur **Import Sheets** dès que le fichier contient plusieurs feuilles. Les noms et les liens entre les feuilles prises en charge sont conservés, avec un ajustement des noms si nécessaire.
+Pour n'ajouter que certaines feuilles d’un autre fichier au projet ouvert, utilisez **Fichier › Ajouter des feuilles d’un fichier…** ou **Fichier › Importer des données…**. Les deux acceptent les fichiers `.var`, `.vart`, `.pzfx`, `.xml`, `.prism` et `.prismt` et ouvrent le sélecteur **Importer des feuilles** dès que le fichier contient plusieurs feuilles. Les noms et les liens entre les feuilles prises en charge sont conservés, avec un ajustement des noms si nécessaire.
 
 > **Conseil** : **Outils › Associer les fichiers .var** associe les fichiers .var et .vart à Variance ; un double-clic sur un projet dans l'explorateur de fichiers l'ouvre alors directement.
 

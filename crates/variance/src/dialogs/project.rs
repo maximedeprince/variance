@@ -659,7 +659,7 @@ fn store_project_script(app: &mut App, st: &mut ScriptState, target: Option<&str
         }
         Ok(())
     });
-    st.log.push(format!("Script stored in the project as \"{stored_name}\""));
+    st.log.push(crate::i18n::tr_args("Script stored in the project as \"{}\"", &[&stored_name]));
     st.stored = Some(stored_name);
 }
 
@@ -688,7 +688,7 @@ fn script_toolbar(ui: &mut egui::Ui, app: &mut App, st: &mut ScriptState) {
         }
         if (ui.button(tr("Open…")).clicked() || crate::app::file_arrived())
             && let Some(p) = crate::app::file_dialog(&app.session.prefs.script_folder)
-                .add_filter("Variance script", &["vrs", "txt"])
+                .add_filter(tr("Variance script"), &["vrs", "txt"])
                 .pick_file()
         {
             st.source = variance_engine::io::fs::read_to_string(&p).unwrap_or_default();
@@ -696,7 +696,7 @@ fn script_toolbar(ui: &mut egui::Ui, app: &mut App, st: &mut ScriptState) {
         }
         if ui.button(tr("Save…")).clicked()
             && let Some(p) = crate::app::file_dialog(&app.session.prefs.script_folder)
-                .add_filter("Variance script", &["vrs"])
+                .add_filter(tr("Variance script"), &["vrs"])
                 .set_file_name("script.vrs")
                 .save_file()
         {
@@ -816,7 +816,7 @@ pub(super) fn links(ctx: &egui::Context, app: &mut App) -> bool {
                 && let (Some(t), Some(p)) = (
                     table,
                     crate::app::file_dialog(&app.session.prefs.project_folder)
-                        .add_filter("Data files", &["csv", "txt", "tsv", "xlsx", "xls"])
+                        .add_filter(tr("Data files"), &["csv", "txt", "tsv", "xlsx", "xls"])
                         .pick_file(),
                 )
             {
@@ -848,7 +848,7 @@ pub(super) fn attachments(ctx: &egui::Context, app: &mut App) -> bool {
             if (clicked || crate::app::file_arrived())
                 && let Some(p) = crate::app::file_dialog(&app.session.prefs.project_folder)
                     .add_filter("Audio", &["wav", "mp3", "m4a", "ogg", "flac"])
-                    .add_filter("All files", &["*"])
+                    .add_filter(tr("All files"), &["*"])
                     .pick_file()
                 && let Err(e) = app.session.attach_file(sheet, &p)
             {

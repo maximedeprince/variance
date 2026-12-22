@@ -50,9 +50,17 @@ pub fn start() {
             }
             Err(e) => {
                 if let Some(status) = document.get_element_by_id("loading-status") {
-                    status.set_text_content(Some(&format!(
-                        "Variance could not start in this browser: {e:?}"
-                    )));
+                    // The page has set its language; the interface has not.
+                    let french = document
+                        .document_element()
+                        .and_then(|e| e.get_attribute("lang"))
+                        .is_some_and(|lang| lang == "fr");
+                    let failed = if french {
+                        "Variance n’a pas pu démarrer dans ce navigateur : "
+                    } else {
+                        "Variance could not start in this browser: "
+                    };
+                    status.set_text_content(Some(&format!("{failed}{e:?}")));
                 }
             }
         }

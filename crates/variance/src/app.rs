@@ -418,14 +418,23 @@ impl App {
     /// its scripts when it was opened, and deletes its automatic backup.
     pub fn before_close(&mut self) {
         if std::mem::take(&mut self.ui.scripts_allowed) {
-            let log = self.session.run_automatic_scripts(variance_engine::ScriptTrigger::Close);
-            if let Some(last) = log.last() {
-                self.status(crate::i18n::tr_args("Project scripts: {}", &[&last]));
-            }
+            self.run_project_scripts(variance_engine::ScriptTrigger::Close);
         }
         self.discard_backup();
         self.ui.graph.reset();
         self.ui.gallery = None;
+    }
+
+    /// Runs the automatic scripts of the project and shows the outcome of the last one.
+    pub fn run_project_scripts(&mut self, trigger: variance_engine::ScriptTrigger) {
+        let Some((name, outcome)) = self.session.run_automatic_scripts(trigger).pop() else {
+            return;
+        };
+        let outcome = match outcome {
+            Ok(report) => crate::i18n::tr_args("{}: {} command(s)", &[&name, &report.commands]),
+            Err(e) => crate::i18n::tr_args("{}: error: {}", &[&name, &e]),
+        };
+        self.status(crate::i18n::tr_args("Project scripts: {}", &[&outcome]));
     }
 
     /// Returns whether at least one canvas annotation is currently selected on a graph or layout.

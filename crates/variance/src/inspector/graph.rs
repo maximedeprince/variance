@@ -68,8 +68,10 @@ fn axis_editor(ui: &mut egui::Ui, a: &mut Axis, key: &str, numeric: bool) {
                 });
             }
             if let Some(g) = a.gap.as_mut() {
-                ui.add(egui::DragValue::new(&mut g.from).speed(0.1).prefix("from "));
-                ui.add(egui::DragValue::new(&mut g.to).speed(0.1).prefix("to "));
+                ui.add(
+                    egui::DragValue::new(&mut g.from).speed(0.1).prefix(format!("{} ", tr("from"))),
+                );
+                ui.add(egui::DragValue::new(&mut g.to).speed(0.1).prefix(format!("{} ", tr("to"))));
             }
         });
         ui.horizontal(|ui| {

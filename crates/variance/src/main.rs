@@ -301,4 +301,6 @@ fn main() -> eframe::Result {
 }
 
 #[cfg(test)]
+mod i18n_coverage;
+#[cfg(test)]
 mod ui_tests;

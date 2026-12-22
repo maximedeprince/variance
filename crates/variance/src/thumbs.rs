@@ -228,7 +228,7 @@ impl TablePreview<'_> {
                 self.painter.text(
                     center(1),
                     egui::Align2::CENTER_CENTER,
-                    title,
+                    crate::i18n::tr(title),
                     self.small.clone(),
                     self.palette.text,
                 );
@@ -244,7 +244,7 @@ impl TablePreview<'_> {
                 self.painter.text(
                     center(2),
                     egui::Align2::CENTER_CENTER,
-                    "Err-X",
+                    crate::i18n::tr("Err-X"),
                     self.tiny.clone(),
                     self.palette.text_weak,
                 );
@@ -264,7 +264,7 @@ impl TablePreview<'_> {
         self.painter.text(
             egui::pos2(x + w / 2.0, self.row_y(1)),
             egui::Align2::CENTER_CENTER,
-            self.kind.label(),
+            crate::i18n::tr(self.kind.label()),
             self.small.clone(),
             self.palette.accent,
         );
@@ -274,7 +274,7 @@ impl TablePreview<'_> {
             self.painter.text(
                 egui::pos2(x + 16.0, y),
                 egui::Align2::LEFT_CENTER,
-                label,
+                crate::i18n::tr(label),
                 self.small.clone(),
                 self.palette.text,
             );
@@ -308,7 +308,7 @@ impl TablePreview<'_> {
             self.painter.text(
                 egui::pos2(span.center().x, self.row_y(1) + self.cell.y / 2.0),
                 egui::Align2::CENTER_CENTER,
-                &ds.title,
+                crate::i18n::tr(&ds.title),
                 self.small.clone(),
                 self.palette.text,
             );

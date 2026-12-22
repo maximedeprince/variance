@@ -63,13 +63,13 @@ pub fn annotation_editor(ui: &mut egui::Ui, a: &mut Annotation) {
                 ui.horizontal(|ui| {
                     ui.add(
                         egui::DragValue::new(start)
-                            .prefix("start ")
+                            .prefix(format!("{} ", tr("start")))
                             .suffix("°")
                             .range(-360.0..=360.0),
                     );
                     ui.add(
                         egui::DragValue::new(sweep)
-                            .prefix("sweep ")
+                            .prefix(format!("{} ", tr("sweep")))
                             .suffix("°")
                             .range(-360.0..=360.0),
                     );
@@ -268,7 +268,7 @@ fn edit_image(ui: &mut egui::Ui, a: &mut Annotation) {
                     egui::DragValue::new(&mut pct)
                         .range(0.0..=45.0)
                         .speed(0.5)
-                        .prefix(format!("{side} "))
+                        .prefix(format!("{} ", tr(side)))
                         .suffix("%"),
                 )
                 .changed()

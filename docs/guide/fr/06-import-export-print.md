@@ -415,7 +415,7 @@ Les documents sont des paquets Office Open XML standard, lisibles par Microsoft 
 
 ## Envoyer par e-mail
 
-**Fichier › Courriel** propose **Projet**, **Feuilles liées** et **Feuille active** ; le groupe **Sortie** du ruban a un bouton e-mail avec **Send the Sheet (PDF) by E-mail…** et **Send the Project by E-mail…** ; le menu **Feuilles liées** a **Courriel**.
+**Fichier › Courriel** propose **Projet**, **Feuilles liées** et **Feuille active** ; le groupe **Sortie** du ruban a un bouton e-mail avec **Envoyer la feuille (PDF) par e-mail…** et **Envoyer le projet par e-mail…** ; le menu **Feuilles liées** a **Courriel**.
 
 - **Feuille active** : la feuille affichée (graphe, layout, table, résultats, feuille de notes), en **PDF** (mise en page comme à l'impression : voir « Imprimer et créer un PDF ») ;
 - **Feuilles liées** : un projet réduit aux feuilles liées à la feuille active, au format **.var** ;

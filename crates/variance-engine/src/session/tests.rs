@@ -469,8 +469,9 @@ fn automatic_scripts_run_only_for_their_trigger() {
     ];
     assert!(s.has_automatic_scripts());
     assert!(s.run_automatic_scripts(ScriptTrigger::Close).is_empty());
-    let log = s.run_automatic_scripts(ScriptTrigger::Open);
-    assert!(log.iter().any(|l| l.starts_with("On open")), "{log:?}");
+    let outcomes = s.run_automatic_scripts(ScriptTrigger::Open);
+    let [(name, Ok(report))] = outcomes.as_slice() else { panic!("one script runs") };
+    assert_eq!((name.as_str(), report.commands), ("On open", 2));
     assert_eq!(s.project.sheets[0].name, "Opened");
 }
 

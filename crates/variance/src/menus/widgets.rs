@@ -305,16 +305,30 @@ pub(crate) fn submenu(
     }
 }
 
-/// Formats a keyboard shortcut label for the active OS (`⌘`/`⇧`/`⌥` on macOS).
+/// Names of the keys on a French keyboard, as in the list of the keyboard shortcuts.
+const FRENCH_KEYS: [(&str, &str); 6] = [
+    ("Shift", "Maj"),
+    ("Space", "Espace"),
+    ("Del", "Suppr"),
+    ("Esc", "Échap"),
+    ("PgUp", "Page préc."),
+    ("PgDn", "Page suiv."),
+];
+
+/// Formats a keyboard shortcut label for the active OS (`⌘`/`⇧`/`⌥` on macOS) and language.
 pub(crate) fn platform_shortcut(shortcut: &str) -> String {
-    #[cfg(target_os = "macos")]
-    {
-        shortcut.replace("Ctrl+", "⌘").replace("Shift+", "⇧").replace("Alt+", "⌥")
+    let mut shown = shortcut.to_string();
+    if cfg!(target_os = "macos") {
+        for (key, symbol) in [("Ctrl+", "⌘"), ("Shift+", "⇧"), ("Alt+", "⌥")] {
+            shown = shown.replace(key, symbol);
+        }
     }
-    #[cfg(not(target_os = "macos"))]
-    {
-        shortcut.to_string()
+    if crate::i18n::is_french() {
+        for (key, french) in FRENCH_KEYS {
+            shown = shown.replace(key, french);
+        }
     }
+    shown
 }
 
 /// Paints a single full-width interactive menu row and returns its [`egui::Response`].

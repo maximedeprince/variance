@@ -326,7 +326,7 @@ On déplace par glisser-déposer :
 
 On ne déplace pas les jeux de données, les axes ni la zone de tracé. Pour le décalage fin des points d'un jeu de données, voir « L'onglet Plotted Data Sets ».
 
-Les **touches fléchées** déplacent la sélection d'un point ; avec **Maj**, de dix points. Les déplacements de la légende, du titre et des titres d'axes sont mémorisés comme des décalages par rapport à leur place automatique : les commandes **Restore Legend Position** et **Restore Title Position** du menu contextuel les ramènent à leur place. Changer la position de la légende dans **Formater le graphe** remet aussi son décalage à zéro.
+Les **touches fléchées** déplacent la sélection d'un point ; avec **Maj**, de dix points. Les déplacements de la légende, du titre et des titres d'axes sont mémorisés comme des décalages par rapport à leur place automatique : les commandes **Rétablir la position de la légende** et **Rétablir la position du titre** du menu contextuel les ramènent à leur place. Changer la position de la légende dans **Formater le graphe** remet aussi son décalage à zéro.
 
 La touche **Suppr** supprime les objets sélectionnés ; sur la légende ou le titre, elle les masque (réafficher : **Formater le graphe › Paramètres du graphe › Afficher la légende**, ou **Formater les axes › Texte › Afficher le titre du graphe**) ; sur un titre d'axe, elle l'efface.
 
@@ -359,24 +359,24 @@ Un **clic droit** sélectionne l'élément sous le pointeur (s'il ne l'est pas d
 
 **Sur un jeu de données ou une entrée de légende** :
 
-- **Format This Data Set…** et **Style of All Data Sets…** : ouvrent **Formater le graphe** ; le second pour régler tous les jeux d'un coup, avec la case **Global** ;
-- **Hide This Legend Entry** (sur une entrée de légende) : retire l'entrée de la légende sans toucher au jeu de données ;
-- des sous-menus de mise en forme rapide, appliqués aussitôt (et annulables) : **Symbol Color**, **Symbol Shape**, **Symbol Size** (de 2 à 16 pt, ou **Hidden**), **Fill Color**, **Fill Pattern**, **Border Thickness**, **Error Bars** (**Couleur**, **Style**, **Direction**, **Thickness**) et **Ligne** (**Couleur**, **Thickness**, **Pattern**). Les couleurs se choisissent dans une palette de 16 teintes, ou **Automatic** (la couleur donnée par le palette) ;
-- **Send Back** et **Bring Forward** : font passer le jeu sous le précédent ou sur le suivant (chaque jeu garde sa couleur) ;
-- **Apply This Format to All Data Sets** : donne à tous les jeux les symboles, remplissages, bordures, barres d'erreur et lignes de celui-ci, chacun gardant ses couleurs ;
-- **Remove This Data Set** : retire le jeu de données du graphe (pas de la table) ;
-- **Show Only This Data Set** : ne garde que celui-là ;
-- **Plot on Second Y Axis** / **Plot on Y Axis** : envoie le jeu sur l'autre axe Y (graphes à axes numériques) ;
+- **Formater ce jeu de données…** et **Style de tous les jeux de données…** : ouvrent **Formater le graphe** ; le second pour régler tous les jeux d'un coup, avec la case **Global** ;
+- **Masquer cette entrée de la légende** (sur une entrée de légende) : retire l'entrée de la légende sans toucher au jeu de données ;
+- des sous-menus de mise en forme rapide, appliqués aussitôt (et annulables) : **Couleur des symboles**, **Forme des symboles**, **Taille des symboles** (de 2 à 16 pt, ou **Masqués**), **Couleur de remplissage**, **Motif de remplissage**, **Épaisseur de bordure**, **Barres d’erreur** (**Couleur**, **Style**, **Direction**, **Épaisseur**) et **Ligne** (**Couleur**, **Épaisseur**, **Motif**). Les couleurs se choisissent dans une palette de 16 teintes, ou **Automatique** (la couleur donnée par la palette) ;
+- **Reculer d’un plan** et **Avancer d’un plan** : font passer le jeu sous le précédent ou sur le suivant (chaque jeu garde sa couleur) ;
+- **Appliquer ce format à tous les jeux de données** : donne à tous les jeux les symboles, remplissages, bordures, barres d'erreur et lignes de celui-ci, chacun gardant ses couleurs ;
+- **Retirer ce jeu de données** : retire le jeu de données du graphe (pas de la table) ;
+- **Afficher seulement ce jeu de données** : ne garde que celui-là ;
+- **Tracer sur le second axe Y** / **Tracer sur l’axe Y** : envoie le jeu sur l'autre axe Y (graphes à axes numériques) ;
 - **Inverser les jeux de données** ;
 - puis, comme dans tous ces menus, **Formater le graphe…**.
 
-**Sur une courbe ajustée** : **Format This Curve…**, **Hide This Curve**, **Remove This Curve**.
+**Sur une courbe ajustée** : **Formater cette courbe…**, **Masquer cette courbe**, **Retirer cette courbe**.
 
-**Sur la légende** : **Format Legend…**, les sous-menus de texte **Font Size** (de 6 à 24 pt), **Gras**, **Italique** et **Text Color**, puis **Inverser la légende**, **Restore Legend Position**, **Hide Legend**. **Sur le titre** : **Edit Title**, **Format Title…**, les mêmes sous-menus de texte, **Restore Title Position**, **Hide Title**. **Sur un axe** : **Format Axis…**, **Edit Axis Title**, **Scale** (axes numériques), **Ticks** (**Extérieur**, **Intérieur**, **Croisement**, **Aucun**), **Grid Lines** (axes numériques), **Numbering Font Size** et **Axis Thickness** (de 0,25 pt à 3 pt). **Sur un titre d'axe** : **Format Axis…**, **Edit Axis Title**, **Restore Title Position**, les sous-menus de texte et **Axis Thickness**.
+**Sur la légende** : **Formater la légende…**, les sous-menus de texte **Taille de police** (de 6 à 24 pt), **Gras**, **Italique** et **Couleur du texte**, puis **Inverser la légende**, **Rétablir la position de la légende**, **Masquer la légende**. **Sur le titre** : **Modifier le titre**, **Formater le titre…**, les mêmes sous-menus de texte, **Rétablir la position du titre**, **Masquer le titre**. **Sur un axe** : **Formater l’axe…**, **Modifier le titre de l’axe**, **Échelle** (axes numériques), **Graduations** (**Extérieur**, **Intérieur**, **Croisement**, **Aucun**), **Quadrillage** (axes numériques), **Taille de la numérotation** et **Épaisseur des axes** (de 0,25 pt à 3 pt). **Sur un titre d'axe** : **Formater l’axe…**, **Modifier le titre de l’axe**, **Rétablir la position du titre**, les sous-menus de texte et **Épaisseur des axes**.
 
-**Sur le fond de la feuille** : **Copy Graph**, **Coller**, **Tout sélectionner**, **Formater le graphe…**, **Format Axes…**, **Type de graphe…**, **Modifier les palettes…**, **Couleur de fond…**, **Couleur de la zone de tracé…**, un sous-menu **Rotate Graph**, un sous-menu **Taille du graphe** (**Plus petit**, **Plus grand**, **Taille exacte…**), **Add Significance Brackets**, **Add Compact Letter Display**, **Add Number-at-Risk Table**, **Insert a Value from Notes or Results…**, **Insert Text**, **Add Text Box**, **Insert Embedded Table…**, **Image…**, **Voice Memo…**, **Exporter…**, **Show Rulers**, **Show Grid** et **Zoom**. Le sous-menu **Rotate Graph** regroupe des opérations d'orientation et d'ordre : **Inverser les jeux de données**, **Inverser la légende**, **Inverser les lignes**, **Permuter lignes et colonnes**, **Barres horizontales / verticales**.
+**Sur le fond de la feuille** : **Copier le graphe**, **Coller**, **Tout sélectionner**, **Formater le graphe…**, **Formater les axes…**, **Type de graphe…**, **Modifier les palettes…**, **Couleur de fond…**, **Couleur de la zone de tracé…**, un sous-menu **Inverser ou pivoter**, un sous-menu **Taille du graphe** (**Plus petit**, **Plus grand**, **Taille exacte…**), **Ajouter des barres de significativité**, **Ajouter des lettres de groupes**, **Ajouter le tableau des sujets à risque**, **Insérer une valeur de notes ou résultats…**, **Insérer un texte**, **Ajouter une zone de texte**, **Insérer une table incorporée…**, **Image…**, **Mémo vocal…**, **Exporter…**, **Afficher les règles**, **Afficher la grille** et **Zoom**. Le sous-menu **Inverser ou pivoter** regroupe des opérations d'orientation et d'ordre : **Inverser les jeux de données**, **Inverser la légende**, **Inverser les lignes**, **Permuter lignes et colonnes**, **Barres horizontales / verticales**.
 
-**Sur un objet dessiné** : **Couper**, **Copier**, **Coller**, **Dupliquer**, **Supprimer**, **Mettre au premier plan**, **Mettre à l’arrière-plan**, **Aligner**, **Répartir** (trois objets au moins), **Grouper**, **Dégrouper**, **Verrouiller / déverrouiller**, **Position et taille…**, **Line Width**, **Font Size** (**Plus grand** Ctrl+Maj+. et **Plus petit** Ctrl+Maj+,), **Format Object…**.
+**Sur un objet dessiné** : **Couper**, **Copier**, **Coller**, **Dupliquer**, **Supprimer**, **Mettre au premier plan**, **Mettre à l’arrière-plan**, **Aligner**, **Répartir** (trois objets au moins), **Grouper**, **Dégrouper**, **Verrouiller / déverrouiller**, **Position et taille…**, **Épaisseur du trait**, **Taille de police** (**Plus grand** Ctrl+Maj+. et **Plus petit** Ctrl+Maj+,), **Formater l’objet…**.
 
 > **Conseil** : pour donner à des points particuliers une couleur, un symbole ou une taille propres, sélectionnez les valeurs dans la table de données (ou dans la table de sortie d'une analyse) puis utilisez **Style des points** (voir le chapitre « Les tables de données ») : le graphe reprend ces formats.
 
@@ -440,7 +440,7 @@ Un texte peut enfin contenir des **crochets de liaison** qui sont remplacés par
 
 ## La fenêtre Formater le graphe
 
-**Formater le graphe** règle la présentation des jeux de données et du graphe dans son ensemble. Ouvrez-la par le bouton **Format the graph** du groupe **Format** du ruban, par **Format › Style des jeux de données…** (qui ouvre l'onglet **Apparence**), par un double-clic sur un jeu de données, la légende ou le fond, ou par le menu contextuel (**Formater le graphe…**, **Format This Data Set…**, **Format Legend…**). Le titre de la fenêtre porte le nom du graphe : « Formater le graphe - Graph 1 », par exemple.
+**Formater le graphe** règle la présentation des jeux de données et du graphe dans son ensemble. Ouvrez-la par le bouton **Format the graph** du groupe **Format** du ruban, par **Format › Style des jeux de données…** (qui ouvre l'onglet **Apparence**), par un double-clic sur un jeu de données, la légende ou le fond, ou par le menu contextuel (**Formater le graphe…**, **Formater ce jeu de données…**, **Formater la légende…**). Le titre de la fenêtre porte le nom du graphe : « Formater le graphe - Graph 1 », par exemple.
 
 La fenêtre travaille sur une copie du graphe : rien ne change tant que vous n'avez pas cliqué sur **Apply** (applique et laisse la fenêtre ouverte) ou **OK** (applique et ferme). Chaque application est une opération d'annulation (« Formater le graphe »). **Cancel** abandonne les modifications non appliquées. L'aperçu se voit directement sur la feuille derrière la fenêtre, après **Apply**. Le bouton **Type de graphe…**, en bas à gauche, applique d'abord vos modifications puis ouvre la fenêtre de changement de type.
 
@@ -550,7 +550,7 @@ Ces trois éléments viennent d'analyses déjà faites sur les mêmes données. 
 Les accolades de significativité relient les groupes comparés, avec des astérisques ou la valeur de P.
 
 1. Lancez d'abord une analyse qui produit des comparaisons deux à deux sur les données du graphe (un test t ou une ANOVA avec comparaisons multiples).
-2. Activez le graphe, puis choisissez **Objets › Barres de significativité…** (ou le bouton **Significance brackets, compact letters, number at risk** du ruban). S'il n'existe aucune analyse adaptée, Variance répond « No analysis of these data provides comparisons: run a t test or an ANOVA with multiple comparisons first ».
+2. Activez le graphe, puis choisissez **Objets › Barres de significativité…** (ou le bouton **Barres de significativité, lettres de groupes, sujets à risque** du ruban). S'il n'existe aucune analyse adaptée, Variance répond « No analysis of these data provides comparisons: run a t test or an ANOVA with multiple comparisons first ».
 3. Dans la fenêtre **Barres de significativité**, choisissez l'analyse (**Comparisons from:**), cochez les comparaisons à tracer dans **Comparisons to plot:** (chaque ligne donne les deux groupes et leur P), puis réglez : **Show** (**Asterisks** ou **P values**), **Prefix of P values** (« P = » par défaut), **Comparisons shown** (**Only when P ≤** un seuil, 0,05 par défaut), **Font size**, **Brackets** (épaisseur et couleur : par défaut celle des axes).
 4. Cliquez sur **OK**. La commande est annulable. Pour modifier ou retirer les comparaisons, relancez la commande : la fenêtre se rouvre avec le bouton **Remove the comparisons**.
 
@@ -568,7 +568,7 @@ Pour retirer l'un de ces éléments, utilisez **Remove** à droite de sa ligne, 
 
 ## La fenêtre Formater les axes
 
-**Formater les axes** règle le cadre du graphe, sa taille, chaque axe et les titres. Ouvrez-la par **Format › Axes › Cadre et croisement…**, **Axe X…**, **Axe Y…**, **Second axe Y…** ou **Titres des axes…** (chaque commande ouvre l'onglet correspondant), par un double-clic sur un axe ou sur la zone de tracé, ou par le menu contextuel (**Format Axes…**, **Format Axis…**). Comme **Formater le graphe**, elle travaille sur une copie et possède **OK**, **Apply** (opération « Format axes ») et **Cancel**. Le titre de la fenêtre est « Formater les axes - » suivi du nom du graphe. Cinq onglets : **Cadre et croisement**, **Axe X**, **Axe Y**, **Second axe Y** et **Texte**.
+**Formater les axes** règle le cadre du graphe, sa taille, chaque axe et les titres. Ouvrez-la par **Format › Axes › Cadre et croisement…**, **Axe X…**, **Axe Y…**, **Second axe Y…** ou **Titres des axes…** (chaque commande ouvre l'onglet correspondant), par un double-clic sur un axe ou sur la zone de tracé, ou par le menu contextuel (**Formater les axes…**, **Formater l’axe…**). Comme **Formater le graphe**, elle travaille sur une copie et possède **OK**, **Apply** (opération « Format axes ») et **Cancel**. Le titre de la fenêtre est « Formater les axes - » suivi du nom du graphe. Cinq onglets : **Cadre et croisement**, **Axe X**, **Axe Y**, **Second axe Y** et **Texte**.
 
 Les longueurs s'expriment en centimètres ou en pouces selon les unités des préférences (**Outils › Préférences…**).
 
@@ -634,7 +634,7 @@ Les trois onglets ont les mêmes sections. Les options d'un axe de catégories (
 
 **Dates and times** : quand les X de la table sont des dates ou des temps écoulés, l'onglet **Axe X** commence par une liste qui fixe le format : **Dates (2026-01-31) or times (h:mm)**, **Day and month (31 Jan)**, **Month and year (Jan 2026)** ou **Numbers (days since the first date, hours)**.
 
-**Second Y axis** : l'onglet n'est utile que si un jeu de données est tracé sur l'axe de droite (**Tracer les données sur › Second axe Y** dans **Formater le graphe**, ou **Plot on Second Y Axis** dans le menu contextuel du jeu de données). Sinon il affiche « No data set is plotted on the right Y axis ». Quand il est utilisé, la case **Show the right Y axis** l'affiche ou le masque. Deux axes Y se justifient pour deux grandeurs d'unités différentes mesurées sur les mêmes sujets ; faites en sorte que les couleurs des courbes et celles des titres d'axes permettent de savoir quel axe lit quelle courbe.
+**Second Y axis** : l'onglet n'est utile que si un jeu de données est tracé sur l'axe de droite (**Tracer les données sur › Second axe Y** dans **Formater le graphe**, ou **Tracer sur le second axe Y** dans le menu contextuel du jeu de données). Sinon il affiche « No data set is plotted on the right Y axis ». Quand il est utilisé, la case **Show the right Y axis** l'affiche ou le masque. Deux axes Y se justifient pour deux grandeurs d'unités différentes mesurées sur les mêmes sujets ; faites en sorte que les couleurs des courbes et celles des titres d'axes permettent de savoir quel axe lit quelle courbe.
 
 ### L'onglet Titles & Fonts
 
@@ -654,10 +654,10 @@ La fenêtre **Police** qui s'ouvre avec **Font…** propose : **Font** (**Arial*
 
 La légende liste les jeux de données du graphe, chacun avec son symbole, sa ligne ou sa couleur, et le titre du jeu de données (son entrée de légende).
 
-- **L'afficher ou la masquer** : **Formater le graphe › Paramètres du graphe › Légende › Afficher la légende** (ou la case **Show the legend** de l'onglet **Apparence**), **Hide Legend** dans son menu contextuel, ou la touche Suppr quand elle est sélectionnée.
-- **La placer** : **Formater le graphe › Paramètres du graphe › Légende › Position** : **Right** (à droite de la zone de tracé), **Inside, top right**, **Inside, top left** (dans la zone de tracé) ou **Below** (sous le graphe). Vous pouvez ensuite la déplacer à la souris ou aux flèches ; **Restore Legend Position** la ramène à la position choisie.
-- **Son cadre et son ordre** : **Border** ajoute un cadre ; **Reverse order** (ou **Reverse Legend**) inverse la liste.
-- **Le texte d'une entrée** : **Formater le graphe › Apparence**, champ **Legend text** du jeu de données (vide : le titre du jeu de données de la table). **Show this data set in the legend** masque l'entrée sans masquer le jeu ; **Hide This Legend Entry** (menu contextuel d'une entrée) fait la même chose.
+- **L'afficher ou la masquer** : **Formater le graphe › Paramètres du graphe › Légende › Afficher la légende** (ou la case **Show the legend** de l'onglet **Apparence**), **Masquer la légende** dans son menu contextuel, ou la touche Suppr quand elle est sélectionnée.
+- **La placer** : **Formater le graphe › Paramètres du graphe › Légende › Position** : **Right** (à droite de la zone de tracé), **Inside, top right**, **Inside, top left** (dans la zone de tracé) ou **Below** (sous le graphe). Vous pouvez ensuite la déplacer à la souris ou aux flèches ; **Rétablir la position de la légende** la ramène à la position choisie.
+- **Son cadre et son ordre** : **Border** ajoute un cadre ; **Reverse order** (ou **Inverser la légende**) inverse la liste.
+- **Le texte d'une entrée** : **Formater le graphe › Apparence**, champ **Legend text** du jeu de données (vide : le titre du jeu de données de la table). **Show this data set in the legend** masque l'entrée sans masquer le jeu ; **Masquer cette entrée de la légende** (menu contextuel d'une entrée) fait la même chose.
 - **Sa police** : **Formater les axes › Texte › Étiquettes des graduations › Légende › Police…**.
 
 Les graphes à bulles ont des légendes supplémentaires (dégradé de couleur d'une variable continue, tailles de bulle), que l'on peut inverser dans les réglages du graphe à bulles de l'**Inspecteur**.

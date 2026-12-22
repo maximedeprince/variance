@@ -343,7 +343,7 @@ impl App {
             _ => {
                 if let Some(p) = crate::app::file_dialog(&self.session.prefs.project_folder)
                     .add_filter(
-                        "Pictures",
+                        crate::i18n::tr("Pictures"),
                         &[
                             "svg", "emf", "wmf", "png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff",
                             "tga", "ico", "pcx",
@@ -415,8 +415,8 @@ impl App {
         match cmd {
             Cmd::ImportNotes => {
                 if let Some(p) = crate::app::file_dialog(&self.session.prefs.project_folder)
-                    .add_filter("Text files", &["txt", "csv", "dat", "prn", "tsv"])
-                    .add_filter("All files", &["*"])
+                    .add_filter(crate::i18n::tr("Text files"), &["txt", "csv", "dat", "prn", "tsv"])
+                    .add_filter(crate::i18n::tr("All files"), &["*"])
                     .pick_file()
                 {
                     let r = self.session.import_info(id, &p);

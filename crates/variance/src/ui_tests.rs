@@ -1875,6 +1875,14 @@ fn french_interface_switches_live_and_renders_cleanly() {
     assert!(!app.session.prefs.guide_english);
     assert_eq!(crate::i18n::tr("File"), "Fichier");
     assert_eq!(crate::i18n::section_name(SheetKind::Layout), "Planches");
+    // The menus name the keys as they are on a French keyboard.
+    let shortcut = crate::menus::widgets::platform_shortcut;
+    if cfg!(target_os = "macos") {
+        assert_eq!(shortcut("Ctrl+Shift+S"), "⌘⇧S");
+    } else {
+        assert_eq!(shortcut("Ctrl+Shift+S"), "Ctrl+Maj+S");
+        assert_eq!(shortcut("Ctrl+PgDn"), "Ctrl+Page suiv.");
+    }
 
     // Drive every major view and dialog in French (Start, Preferences, Palette, Results, Graph, Layout, Inspector).
     app.ui.show_inspector = true;
