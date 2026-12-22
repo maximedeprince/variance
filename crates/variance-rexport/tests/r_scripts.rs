@@ -162,7 +162,7 @@ fn packages(rscript: &Path) -> (bool, bool, bool) {
 
 /// Relative tolerance of the cross-check of one key: R's `ptukey` and `qtukey` are
 /// documented as accurate to about 4 decimal places, the multivariate integrations of the
-/// script to about 1e-6.
+/// script to about 1e-6; `factanal` stops when the likelihood no longer changes.
 fn cross_tolerance(case: &Case, key: &str) -> (f64, f64) {
     let base = key.split('.').next().unwrap_or(key);
     let mc = case.params.get("mc_test").and_then(|v| v.as_str()).unwrap_or("");
@@ -177,6 +177,9 @@ fn cross_tolerance(case: &Case, key: &str) -> (f64, f64) {
     }
     if case.analysis == "anova1" && case.variant.starts_with("mixed model") {
         return (1e-5, 0.0);
+    }
+    if matches!(base, "omega_raw" | "omega_std") {
+        return (1e-5, 1e-8);
     }
     (1e-6, 0.0)
 }

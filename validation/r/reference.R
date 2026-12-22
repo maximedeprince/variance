@@ -5257,6 +5257,34 @@ ref_roc_compare <- function(case) {
 
 # ------------------------------------------------------------------------------- Cronbach's alpha & McDonald's omega
 
+# One-factor model: loadings and gradient of the discrepancy for given uniquenesses.
+one_factor <- function(R, psi) {
+  e <- eigen(R / sqrt(outer(psi, psi)), symmetric = TRUE)
+  lambda <- sqrt(max(e$values[1] - 1, 0)) * sqrt(psi) * e$vectors[, 1]
+  list(lambda = lambda, grad = (psi + lambda^2 - 1) / psi^2)
+}
+
+# factanal stops when the likelihood no longer changes, which leaves errors of about 1e-7 on the
+# uniquenesses, and more on an omega close to 0. Newton steps on the gradient give the last digits.
+finish_one_factor <- function(R, psi, lower = 0.005) {
+  free_of <- function(u, g) which(!(u <= lower + 1e-9 & g > 0) & !(u >= 1 - 1e-9 & g < 0))
+  size <- function(u) { g <- one_factor(R, u)$grad; max(0, abs(g[free_of(u, g)])) }
+  for (it in 1:10) {
+    g <- one_factor(R, psi)$grad; free <- free_of(psi, g)
+    if (length(free) == 0L || max(abs(g[free])) < 1e-13) break
+    H <- sapply(free, function(j) {
+      up <- psi; up[j] <- up[j] + 1e-5; down <- psi; down[j] <- down[j] - 1e-5
+      (one_factor(R, up)$grad[free] - one_factor(R, down)$grad[free]) / 2e-5
+    })
+    step <- tryCatch(solve(matrix(H, length(free)), g[free]), error = function(e) NULL)
+    if (is.null(step)) break
+    cand <- psi; cand[free] <- psi[free] - step
+    if (any(cand < lower | cand > 1) || size(cand) >= size(psi)) break
+    psi <- cand
+  }
+  psi
+}
+
 ref_cronbach <- function(case) {
   p <- case$params; conf <- conf_of(p)
   auto_rev <- identical(p$reverse, "auto")
@@ -5333,8 +5361,8 @@ ref_cronbach <- function(case) {
                   lapply(seq_len(k), function(j) { st <- rep(0.8, k); st[j] <- 0.05; st }))
       for (st in starts) try_fa(st)
       if (!is.null(best_fa)) {
-        L <- as.numeric(best_fa$loadings)
-        U <- as.numeric(best_fa$uniquenesses)
+        U <- finish_one_factor(R, as.numeric(best_fa$uniquenesses))
+        L <- one_factor(R, U)$lambda
         if (sum(L * sds) < 0) L <- -L
         omega_std <- sum(L)^2 / (sum(L)^2 + sum(U))
         omega_raw <- sum(L * sds)^2 / (sum(L * sds)^2 + sum(U * sds^2))
