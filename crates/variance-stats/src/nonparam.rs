@@ -621,7 +621,8 @@ pub fn jonckheere_terpstra(groups: &[Vec<f64>], tail: Tail) -> StatsResult<Jonck
     let var_j = (nf * (nf - 1.0) * (2.0 * nf + 5.0) - n_t1 - t_t1) / 72.0
         + (n_t2 * t_t2) / (36.0 * nf * (nf - 1.0) * (nf - 2.0))
         + (n_t3 * t_t3) / (8.0 * nf * (nf - 1.0));
-    if !var_j.is_finite() || var_j <= 0.0 {
+    // With a single value, rounding can leave this variance slightly above zero.
+    if tie_sizes.len() == 1 || !var_j.is_finite() || var_j <= 0.0 {
         return Err(invalid("all values are identical"));
     }
     let sd_j = var_j.sqrt();
@@ -779,8 +780,15 @@ mod tests {
         assert!(!tied.exact);
         assert_eq!(tied.statistic, 44.5);
         assert!((tied.p - 0.001_820_204_711_141).abs() < 1e-12);
+    }
 
-        // All identical values are cleanly refused.
-        assert!(jonckheere_terpstra(&[vec![5.0, 5.0], vec![5.0, 5.0]], Tail::Two).is_err());
+    #[test]
+    fn jonckheere_terpstra_all_tied() {
+        // The variance of J is zero, but its rounded value depends on the group sizes: 5.7e-14
+        // with 15 and 25 values (this used to give z = 0 and P = 1).
+        for (n, m) in (2..=40).flat_map(|n| (2..=40).map(move |m| (n, m))) {
+            let groups = [vec![45.0; n], vec![45.0; m]];
+            assert!(jonckheere_terpstra(&groups, Tail::Two).is_err(), "{n} and {m} values");
+        }
     }
 }
