@@ -546,7 +546,7 @@ Arguments in square brackets are optional.
 
 | Command | Effect |
 |---|---|
-| `Import [file] [row] [column]` | imports a text file or a workbook into the active data table, at the given row and column (1 and 1 by default; column 0 is the X or row-labels column). Without a file name, uses the file of the `ForEach pattern` loop. Uses the program's **default** import options (separator, titles and first column detected, missing values NA, N/A, ., NaN and -, asterisks = excluded), not those you saved with **Save these settings as the default**. The targeted cells are overwritten |
+| `Import [file] [row] [column]` | imports a text file or a workbook into the active data table, at the given row and column (1 and 1 by default; column 0 is the row-labels column, and column 1 the X column in a table that has one). Without a file name, uses the file of the `ForEach pattern` loop. Uses the program's **default** import options (separator, titles and first column detected, missing values NA, N/A, ., NaN and -, asterisks = excluded), not those you saved with **Save these settings as the default**. The targeted cells are overwritten |
 | `InsertData [row] [column]` followed by a `<data>` … `</data>` block | inserts the rows of the block (values separated by tabs or commas) into the active table |
 | `ClearTable [row, column, subcolumn]` | with no argument, clears the whole table (values and row labels); with arguments, clears a single cell (column = data set number, subcolumn = replicate number) |
 | `SetYReplicates n` | sets the number of subcolumns (replicates) of the active table |
