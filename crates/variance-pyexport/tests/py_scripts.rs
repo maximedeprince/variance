@@ -422,7 +422,7 @@ fn verification_cases(suite: &str, seed: u64, count: usize) -> Vec<Case> {
     // Cases that once made a script stop or report a false difference, one per line: no residual
     // degree of freedom (anova3), perfectly symmetric or identical values (normality), factor
     // model at its limit (cronbach), components of zero variance (pca), a curve without event
-    // (survival), infinite coefficients (cox).
+    // (survival), infinite coefficients (cox), a data set left aside (spline).
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
     let fixed: Vec<Case> =
         read_jsonl(&fixtures.join("regression-cases.jsonl")).expect("valid regression cases");

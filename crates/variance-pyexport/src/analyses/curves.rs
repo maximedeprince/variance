@@ -205,8 +205,11 @@ const LOWESS_PY: &str = r"def eval_curve(x, y, grid):
         robust = np.where(u < 1.0, (1.0 - u * u) ** 2, 0.0)
     return np.array([linear_interp(x, fitted, float(v)) for v in grid], dtype=float)";
 
-/// Truncated-power smoothing spline using QR column selection (collinearity threshold 1e-9).
-const SMOOTHING_SPLINE_PY: &str = r"def quantile_type6(xs, p):
+/// Least-squares cubic spline on the B-splines of `SciPy`, with fewer knots when the X values are
+/// few.
+const SMOOTHING_SPLINE_PY: &str = r"from scipy import interpolate
+
+def quantile_type6(xs, p):
     m = len(xs)
     pos = p * (m + 1) - 1.0
     if pos <= 0.0:
@@ -218,33 +221,37 @@ const SMOOTHING_SPLINE_PY: &str = r"def quantile_type6(xs, p):
     return float(xs[lo] * (1.0 - frac) + xs[lo + 1] * frac)
 
 def eval_curve(x, y, grid):
-    xs = np.sort(x)
-    kn = [quantile_type6(xs, k / (KNOTS + 1.0)) for k in range(1, KNOTS + 1)]
-    def basis(v):
-        cols = [np.ones_like(v), v, v ** 2, v ** 3]
-        for k in kn:
-            cols.append(np.maximum(v - k, 0.0) ** 3)
-        return np.column_stack(cols)
-    X = basis(x)
-    keep = []
-    for j in range(X.shape[1]):
-        v = X[:, j]
-        n0 = math.sqrt(float(np.sum(v * v)))
-        if not (n0 > 0.0):
-            continue
-        if keep:
-            Q, _ = np.linalg.qr(X[:, keep])
-            rv = v - Q @ (Q.T @ v)
-        else:
-            rv = v
-        if math.sqrt(float(np.sum(rv * rv))) > 1e-9 * n0:
-            keep.append(j)
-    cf = np.zeros(X.shape[1], dtype=float)
-    if keep:
-        b = np.linalg.lstsq(X[:, keep], y, rcond=None)[0]
-        b[~np.isfinite(b)] = 0.0
-        cf[keep] = b
-    return basis(grid) @ cf";
+    if len(x) < KNOTS + 4:
+        raise ValueError('too few points for this number of knots')
+    a, w = float(np.min(x)), float(np.max(x) - np.min(x)) or 1.0
+    # X brought to 0-1: sorted values, distinct values and degree of the pieces.
+    u = np.sort((x - a) / w)
+    distinct = u[np.concatenate([[True], np.diff(u) > 1e-9])].tolist()
+    p = min(3, len(distinct) - 1)
+    inner = []
+    for k in range(1, KNOTS + 1):
+        q = quantile_type6(u, k / (KNOTS + 1.0))
+        if p == 3 and q - (inner[-1] if inner else 0.0) > 1e-9 and 1.0 - q > 1e-9:
+            inner.append(q)
+    def with_ends():
+        return [0.0] * (p + 1) + inner + [1.0] * (p + 1)
+    def determined(t):
+        # Schoenberg-Whitney: each B-spline needs an X value of its own where it is not zero.
+        last, values = len(t) - p - 2, iter(distinct)
+        for j in range(last + 1):
+            v = next((v for v in values if j == 0 or v > t[j] + 1e-9), None)
+            if v is None or (j < last and v >= t[j + p + 1] - 1e-9):
+                return False
+        return True
+    # Otherwise the outermost knots are left out: the largest, then the smallest, and so on.
+    side = -1
+    while not determined(with_ends()):
+        inner.pop(side)
+        side = -1 - side
+    t = np.array(with_ends())
+    design = interpolate.BSpline(t, np.eye(len(t) - p - 1), p)
+    cf = np.linalg.lstsq(design((x - a) / w), y, rcond=None)[0]
+    return design(np.minimum((grid - a) / w, 1.0)) @ cf";
 
 /// Shared spline driver loop evaluating all datasets onto a common X grid.
 const SPLINE_RUN_PY: &str = r"x_all = col_nums('X')

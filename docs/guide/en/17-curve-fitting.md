@@ -617,13 +617,15 @@ ti = ( |m(i+1) − mi| · m(i−1) + |m(i−1) − m(i−2)| · mi ) / ( |m(i+1)
 
 (simple average of m(i−1) and mi if the denominator is zero; at the ends, two additional slopes are extrapolated linearly). It oscillates much less than the cubic spline between irregular points. With fewer than three points, Variance joins the points with segments.
 
-**Regression spline** ("Smoothing spline (regression spline)"). A cubic spline fitted by least squares on the truncated power basis, with K interior knots placed at the k/(K + 1) quantiles of X (k = 1 … K):
+**Regression spline** ("Smoothing spline (regression spline)"). A cubic spline fitted by least squares, with K interior knots placed at the k/(K + 1) quantiles of X (k = 1 … K):
 
 ```
 S(x) = b0 + b1·x + b2·x² + b3·x³ + Σk ck · max(x − knotk, 0)³
 ```
 
-At least K + 4 points are needed in each data set a data set that has fewer is left aside, and a warning at the top of the results names it ("… : not enough data: too few points for this number of knots"); the analysis stops only if no data set can be processed. This is not a penalized smoothing spline: the smoothing is set by the number of knots (fewer knots, smoother curve).
+The calculation uses the B-splines that describe the same curve, on X brought to 0–1: the result depends neither on the origin nor on the unit of X. Knots that coincide count as one, and a knot at an end of the X range is not used. When there are too few distinct X values to determine the curve with the others (each B-spline needs an X value of its own where it is not zero: the Schoenberg-Whitney conditions), the outermost knots are left out: the largest, then the smallest, and so on. With three distinct X values, the curve is a parabola; with two, a straight line. A warning at the top of the results then gives the number of knots used.
+
+At least K + 4 points are needed in each data set: a data set that has fewer is left aside, and a warning at the top of the results names it ("… : not enough data: too few points for this number of knots"); the analysis stops only if no data set can be processed. This is not a penalized smoothing spline: the smoothing is set by the number of knots (fewer knots, smoother curve).
 
 **LOWESS** (Cleveland, 1979). At each point xi, a weighted linear regression is fitted on the r nearest points, r = ⌈f · n⌉ (between 2 and n, f = chosen fraction), with the tricube weights wj = (1 − (dj/h)³)³ for dj < h (0 beyond), dj = |xj − xi|, h = distance to the r-th neighbor; the smoothed value is the local line evaluated at xi. Then three robust iterations: with ej the residuals and s their median absolute value, each point receives the bisquare weight (1 − (ej/(6s))²)² (0 if |ej| ≥ 6s), which multiplies the tricube weights. Between the points, the curve joins the smoothed values with segments.
 
@@ -631,7 +633,7 @@ At least K + 4 points are needed in each data set a data set that has fewer is l
 
 ### Reading the results
 
-- "Summary" tab: one row per data set, with the columns "Method" (the name of the method, as in the "Method" list) and "Points" (number of points used: the replicate means for the interpolating splines and the broken line, all the replicates for the regression spline and LOWESS).
+- "Summary" tab: one row per data set, with the columns "Method" (the name of the method, as in the "Method" list) and "Points" (number of points used: the replicate means for the interpolating splines and the broken line, all the replicates for the regression spline and LOWESS). For the regression spline, the "Knots" column gives the number of knots used.
 - "Curve" output table ("Create a table of the curve" option): the X column spans the X range of all the data sets ("Points defining the curve" evenly spaced values), and each data set has a column of values of its curve, empty outside its X range. It can be plotted, analyzed (for example **Area Under Curve**) or consulted to read Y at a given X.
 - On the graph, each data set receives its curve, named after the data set and the method code ("Concentration cubic", for example).
 - There is no parameter, no standard error and no R².

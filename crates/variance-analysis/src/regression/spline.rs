@@ -59,7 +59,11 @@ pub(super) fn run_spline(input: &AnalysisInput<'_>) -> AnalysisResult<ResultBook
     let sets = xy_sets(input.table, &input.datasets, !smoothing);
     let n = input.params.usize("points", 200).clamp(10, 5000);
     let mut book = ResultBook::default();
+    let asked = input.params.usize("knots", 4);
     let mut tab = ResultTab::new("Summary", vec!["Method".into(), "Points".into()]);
+    if method == "smoothing" {
+        tab.columns.push("Knots".into());
+    }
     let label = match method.as_str() {
         "akima" => "Akima spline",
         "smoothing" => "Smoothing spline (regression spline)",
@@ -79,7 +83,7 @@ pub(super) fn run_spline(input: &AnalysisInput<'_>) -> AnalysisResult<ResultBook
         let grid: Vec<f64> = (0..n).map(|i| lo + (hi - lo) * i as f64 / (n - 1) as f64).collect();
         // A data set that cannot be fitted (too few points for the knots…) is reported; the
         // others are kept.
-        let values = match curve_values(input, &method, (&xs, &ys), &grid) {
+        let (values, knots) = match curve_values(input, &method, (&xs, &ys), &grid) {
             Ok(v) => v,
             Err(e) => {
                 book.warnings.push(format!("{}: {e}", s.name));
@@ -87,7 +91,15 @@ pub(super) fn run_spline(input: &AnalysisInput<'_>) -> AnalysisResult<ResultBook
                 continue;
             }
         };
-        tab.row(s.name.clone(), vec![txt(label), int(xs.len())]);
+        if let Some(used) = knots.filter(|&used| used < asked) {
+            book.warnings.push(format!(
+                "{}: too few distinct X values for {asked} knots; knots used: {used}",
+                s.name
+            ));
+        }
+        let mut cells = vec![txt(label), int(xs.len())];
+        cells.extend(knots.map(int));
+        tab.row(s.name.clone(), cells);
         book.curves.push(Curve {
             name: format!("{} {method}", s.name),
             dataset: Some(s.dataset),
@@ -138,24 +150,32 @@ fn sorted_points(s: &XySet, smoothing: bool) -> (Vec<f64>, Vec<f64>) {
     (ux, uy)
 }
 
-/// The curve of the `method` through the points `(xs, ys)`, at the X values of `grid`.
+/// The curve of the `method` through the points `(xs, ys)`, at the X values of `grid`, with the
+/// number of knots used by a regression spline.
 fn curve_values(
     input: &AnalysisInput<'_>,
     method: &str,
     (xs, ys): (&[f64], &[f64]),
     grid: &[f64],
-) -> variance_stats::StatsResult<Vec<f64>> {
-    match method {
-        "akima" => akima(xs, ys, grid),
-        "smoothing" => RegressionSpline::fit(xs, ys, input.params.usize("knots", 4))
-            .map(|rs| grid.iter().map(|&x| rs.eval(x)).collect()),
+) -> variance_stats::StatsResult<(Vec<f64>, Option<usize>)> {
+    let on_grid = |curve: &dyn Fn(f64) -> f64| grid.iter().map(|&x| curve(x)).collect();
+    let values = match method {
+        "akima" => akima(xs, ys, grid)?,
+        "smoothing" => {
+            let spline = RegressionSpline::fit(xs, ys, input.params.usize("knots", 4))?;
+            return Ok((on_grid(&|x| spline.eval(x)), Some(spline.knot_count())));
+        }
         "lowess" => {
             let sm = lowess(xs, ys, input.params.f64("smoothing", 0.33), 3);
-            Ok(grid.iter().map(|&x| linear_interp(xs, &sm, x)).collect())
+            on_grid(&|x| linear_interp(xs, &sm, x))
         }
-        "segments" => Ok(grid.iter().map(|&x| linear_interp(xs, ys, x)).collect()),
-        _ => CubicSpline::natural(xs, ys).map(|sp| grid.iter().map(|&x| sp.eval(x)).collect()),
-    }
+        "segments" => on_grid(&|x| linear_interp(xs, ys, x)),
+        _ => {
+            let spline = CubicSpline::natural(xs, ys)?;
+            on_grid(&|x| spline.eval(x))
+        }
+    };
+    Ok((values, None))
 }
 
 /// The curves in one table: one X grid of `n` values over the X range of every data set,

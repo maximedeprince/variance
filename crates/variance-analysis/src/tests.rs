@@ -849,11 +849,18 @@ fn splines_use_every_data_set_range_and_survive_a_failed_set() {
     }
     let mut p = ParamSet::new();
     p.set_str("method", "smoothing");
-    let book = run_id("spline", &t, p);
+    let book = run_id("spline", &t, p.clone());
     // A is fitted on its 20 replicates, B is reported and skipped.
     assert_eq!(value(&book, 0, "Series A", 1), 20.0);
     assert_eq!(book.warnings.len(), 1);
     assert_eq!(book.curves.len(), 1);
+    // Fewer knots than asked for: the ten X values of A support six of them.
+    p.set_f64("knots", 9.0);
+    let book = run_id("spline", &t, p.clone());
+    assert_eq!(value(&book, 0, "Series A", 2), 6.0);
+    assert!(book.warnings[0].contains("too few distinct X values for 9 knots; knots used: 6"));
+    let methods = crate::methods::methods_paragraph("spline", &p, Some(&book), "0.0.0");
+    assert!(methods.contains("spline with 6 knots was fitted"), "{methods}");
     // LOWESS also uses the replicates; the curve table spans the X of every data set.
     let mut p = ParamSet::new();
     p.set_str("method", "lowess");

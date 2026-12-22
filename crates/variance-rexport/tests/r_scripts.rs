@@ -270,6 +270,15 @@ fn verification_cases(suite: &str, seed: u64, count: usize) -> Vec<Case> {
             cases.push(case);
         }
     }
+    if suite.split(',').any(|id| id == "spline") {
+        // Four knots: Variance leaves the first data set aside (five points), and the script
+        // drew a curve for it, compared with that of the second. The third data set has too
+        // few distinct X values for the four knots.
+        cases.push(
+            serde_json::from_str(include_str!("fixtures/spline-too-few-points.json"))
+                .expect("valid spline fixture"),
+        );
+    }
     if suite.split(',').any(|id| id == "anova3") {
         // One value per cell and every interaction: no residual degree of freedom. Variance
         // shows DFd = 0 without F; the script left DFd empty and reported a difference.

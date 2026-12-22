@@ -4745,24 +4745,40 @@ lowess_doc <- function(x, y, frac, iterations = 3L) {
   fitted
 }
 
+# Documented: least-squares cubic spline, knots at the quantiles of X. On X brought to 0-1, a
+# knot closer than 1e-9 to another or to an end does not count. When the X values do not
+# determine the curve (Schoenberg-Whitney conditions: an X value of its own where each B-spline
+# is not zero), the outermost knots are left out: the largest, then the smallest, and so on.
 reg_spline_doc <- function(x, y, knots, grid) {
   n <- length(x); if (n < knots + 4L) stop("too few points for this number of knots")
-  xs <- sort(x)
-  kn <- vapply(seq_len(knots), function(k) as.numeric(stats::quantile(xs, k / (knots + 1), type = 6)), 0)
-  basis <- function(v) {
-    M <- cbind(1, v, v^2, v^3)
-    for (k in kn) M <- cbind(M, pmax(v - k, 0)^3)
-    M
+  a <- min(x); w <- max(x) - a; if (!(w > 0)) w <- 1
+  u <- sort((x - a) / w); d <- u[c(TRUE, diff(u) > 1e-9)]; p <- min(3L, length(d) - 1L)
+  inner <- numeric(0)
+  if (p == 3L) for (k in seq_len(knots)) {
+    q <- as.numeric(stats::quantile(u, k / (knots + 1), type = 6))
+    if (q - max(0, inner) > 1e-9 && 1 - q > 1e-9) inner <- c(inner, q)
   }
-  X <- basis(x)
-  keep <- kept_columns(X)
-  coef <- rep(0, ncol(X))
-  if (length(keep)) {
-    b <- qr.coef(qr(X[, keep, drop = FALSE], tol = 0), y)
-    b[!is.finite(b)] <- 0
-    coef[keep] <- b
+  with_ends <- function(inner) c(rep(0, p + 1L), inner, rep(1, p + 1L))
+  determined <- function(t) {
+    m <- length(t) - p - 1L; v <- -1
+    for (j in seq_len(m)) {
+      free <- d[d > v & (j == 1L | d > t[j] + 1e-9)]
+      if (!length(free)) return(FALSE)
+      v <- free[1L]
+      if (j < m && v >= t[j + p + 1L] - 1e-9) return(FALSE)
+    }
+    TRUE
   }
-  as.numeric(basis(grid) %*% coef)
+  largest <- TRUE
+  while (!determined(with_ends(inner))) {
+    inner <- if (largest) inner[-length(inner)] else inner[-1L]
+    largest <- !largest
+  }
+  design <- function(v) {
+    if (p == 0L) return(matrix(1, length(v), 1L))
+    splines::splineDesign(with_ends(inner), pmin((v - a) / w, 1), ord = p + 1L)
+  }
+  as.numeric(design(grid) %*% qr.coef(qr(design(x), tol = 0), y))
 }
 
 ref_spline <- function(case) {

@@ -617,11 +617,13 @@ ti = ( |m(i+1) − mi| · m(i−1) + |m(i−1) − m(i−2)| · mi ) / ( |m(i+1)
 
 (moyenne simple de m(i−1) et mi si le dénominateur est nul ; aux extrémités, deux pentes supplémentaires sont extrapolées linéairement). Elle oscille beaucoup moins que la spline cubique entre des points irréguliers. Avec moins de trois points, Variance relie les points par des segments.
 
-**Spline de régression** (« Smoothing spline (regression spline) »). Une spline cubique ajustée par moindres carrés sur la base des puissances tronquées, avec K nœuds intérieurs placés aux quantiles k/(K + 1) des X (k = 1 … K) :
+**Spline de régression** (« Smoothing spline (regression spline) »). Une spline cubique ajustée par moindres carrés, avec K nœuds intérieurs placés aux quantiles k/(K + 1) des X (k = 1 … K) :
 
 ```
 S(x) = b0 + b1·x + b2·x² + b3·x³ + Σk ck · max(x − nœudk, 0)³
 ```
+
+Le calcul utilise les B-splines qui décrivent la même courbe, sur X ramené entre 0 et 1 : le résultat ne dépend ni de l'origine ni de l'unité des X. Des nœuds confondus comptent pour un seul, et un nœud situé à une extrémité des X ne sert pas. Quand il y a trop peu de valeurs de X distinctes pour déterminer la courbe avec les autres (il faut à chaque B-spline une valeur de X qui lui soit propre, là où elle n'est pas nulle : conditions de Schoenberg-Whitney), les nœuds les plus excentrés sont écartés : le plus grand, puis le plus petit, et ainsi de suite. Avec trois valeurs de X distinctes, la courbe est une parabole ; avec deux, une droite. Un avertissement en haut des résultats donne alors le nombre de nœuds utilisés.
 
 Il faut au moins K + 4 points dans chaque jeu : un jeu qui en a moins est laissé de côté, et un avertissement en haut des résultats le nomme (« … : not enough data: too few points for this number of knots ») ; l'analyse ne s'arrête que si aucun jeu ne peut être traité. Ce n'est pas une spline de lissage pénalisée : le lissage est réglé par le nombre de nœuds (moins de nœuds, courbe plus lisse).
 
@@ -631,7 +633,7 @@ Il faut au moins K + 4 points dans chaque jeu : un jeu qui en a moins est laiss�
 
 ### Lire les résultats
 
-- Onglet « Summary » : une ligne par jeu de données, avec les colonnes « Method » (le nom de la méthode, comme dans la liste « Method ») et « Points » (nombre de points utilisés : les moyennes des réplicats pour les splines d'interpolation et la ligne brisée, tous les réplicats pour la spline de régression et LOWESS).
+- Onglet « Summary » : une ligne par jeu de données, avec les colonnes « Method » (le nom de la méthode, comme dans la liste « Method ») et « Points » (nombre de points utilisés : les moyennes des réplicats pour les splines d'interpolation et la ligne brisée, tous les réplicats pour la spline de régression et LOWESS). Pour la spline de régression, la colonne « Knots » donne le nombre de nœuds utilisés.
 - Table de sortie « Curve » (option « Create a table of the curve ») : la colonne X couvre l'étendue des X de tous les jeux (« Points defining the curve » valeurs régulièrement espacées), et chaque jeu a une colonne de valeurs de sa courbe, vide hors de son étendue de X. Elle peut être tracée, analysée (par exemple **Area Under Curve**) ou consultée pour lire Y en un X donné.
 - Sur le graphe, chaque jeu reçoit sa courbe, nommée d'après le jeu et le code de la méthode (« Concentration cubic », par exemple).
 - Il n'y a ni paramètre, ni erreur type, ni R².
