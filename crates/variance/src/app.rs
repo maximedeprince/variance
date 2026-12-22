@@ -654,17 +654,21 @@ impl App {
     /// Status bar: sheet navigation, position in the sheet, state badges, messages, zoom.
     fn status_bar(&mut self, ui: &mut egui::Ui) {
         let p = theme::ui_palette(ui);
-        ui.horizontal(|ui| {
+        // The zoom takes its place on the right first: a long message is cut before it (and
+        // shown whole in a tooltip).
+        let row = egui::vec2(ui.available_width(), ui.spacing().interact_size.y);
+        ui.allocate_ui_with_layout(row, egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 6.0;
-            self.status_navigation(ui, p);
-            self.status_sheet_summary(ui, p);
-            if !self.ui.status.is_empty() {
-                ui.label(egui::RichText::new("│").size(11.5).color(p.border_strong));
-                ui.label(
-                    egui::RichText::new(tr(&self.ui.status).as_ref()).size(11.5).color(p.text_weak),
-                );
-            }
             self.status_zoom(ui, p);
+            ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                self.status_navigation(ui, p);
+                self.status_sheet_summary(ui, p);
+                if !self.ui.status.is_empty() {
+                    ui.label(egui::RichText::new("│").size(11.5).color(p.border_strong));
+                    let message = egui::RichText::new(tr(&self.ui.status).as_ref());
+                    ui.add(egui::Label::new(message.size(11.5).color(p.text_weak)).truncate());
+                }
+            });
         });
     }
 
@@ -847,37 +851,30 @@ impl App {
         }
     }
 
-    /// Right-aligned zoom percentage, slider, and +/- buttons for graph and layout views.
+    /// Zoom percentage, slider, and +/- buttons for graph and layout views, from right to left.
     fn status_zoom(&mut self, ui: &mut egui::Ui, p: &'static theme::Palette) {
         let canvas = matches!(self.current(), Some((_, SheetKind::Graph | SheetKind::Layout)));
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            ui.add_enabled_ui(canvas, |ui| {
-                ui.label(
-                    egui::RichText::new(format!("{:.0} %", self.ui.zoom * 100.0))
-                        .size(11.5)
-                        .color(p.text_weak),
-                );
-                if Self::status_icon_button(ui, p, Icon::ZoomIn, tr("Zoom in (Ctrl+=)").as_ref()) {
-                    self.cmd(Cmd::ZoomIn);
-                }
-                let mut pct = self.ui.zoom * 100.0;
-                ui.spacing_mut().slider_width = 110.0;
-                if ui
-                    .add(
-                        egui::Slider::new(&mut pct, 10.0..=400.0)
-                            .logarithmic(true)
-                            .show_value(false),
-                    )
-                    .on_hover_text("Zoom")
-                    .changed()
-                {
-                    self.ui.zoom = pct / 100.0;
-                }
-                if Self::status_icon_button(ui, p, Icon::ZoomOut, tr("Zoom out (Ctrl+-)").as_ref())
-                {
-                    self.cmd(Cmd::ZoomOut);
-                }
-            });
+        ui.add_enabled_ui(canvas, |ui| {
+            ui.label(
+                egui::RichText::new(format!("{:.0} %", self.ui.zoom * 100.0))
+                    .size(11.5)
+                    .color(p.text_weak),
+            );
+            if Self::status_icon_button(ui, p, Icon::ZoomIn, tr("Zoom in (Ctrl+=)").as_ref()) {
+                self.cmd(Cmd::ZoomIn);
+            }
+            let mut pct = self.ui.zoom * 100.0;
+            ui.spacing_mut().slider_width = 110.0;
+            if ui
+                .add(egui::Slider::new(&mut pct, 10.0..=400.0).logarithmic(true).show_value(false))
+                .on_hover_text("Zoom")
+                .changed()
+            {
+                self.ui.zoom = pct / 100.0;
+            }
+            if Self::status_icon_button(ui, p, Icon::ZoomOut, tr("Zoom out (Ctrl+-)").as_ref()) {
+                self.cmd(Cmd::ZoomOut);
+            }
         });
     }
 
