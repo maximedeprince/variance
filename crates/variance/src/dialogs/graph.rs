@@ -298,10 +298,10 @@ fn pairwise_source_and_list(
                 for c in b.comparisons.iter().filter(|c| c.row.is_none()) {
                     let mut shown = !st.spec.hidden.contains(&(c.a, c.b));
                     let label = format!(
-                        "{} vs. {}   (P = {})",
+                        "{} vs. {}   ({})",
                         name(c.a),
                         name(c.b),
-                        variance_engine::core::format::format_p(c.p, b.p_style)
+                        variance_engine::core::format::format_p_after("P = ", c.p, b.p_style)
                     );
                     if ui.checkbox(&mut shown, label).changed() {
                         if shown {

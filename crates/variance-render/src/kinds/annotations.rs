@@ -77,7 +77,7 @@ fn column_marks(dl: &mut DisplayList, ctx: &Ctx<'_>, p: &Plane<'_>, area: Area) 
                     variance_core::format::significance(pv, book.p_style).to_string()
                 }
                 PairwiseLabel::PValues => {
-                    format!("{}{}", pw.prefix, variance_core::format::format_p(pv, book.p_style))
+                    variance_core::format::format_p_after(&pw.prefix, pv, book.p_style)
                 }
             };
             dl.text(

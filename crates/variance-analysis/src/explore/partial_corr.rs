@@ -236,9 +236,9 @@ fn partial_story(
         format_sig(res.df, digits),
     ));
     n.say(format!(
-        "Without adjustment on the same {} complete rows, simple {sym} = {simp} (P = {}).",
+        "Without adjustment on the same {} complete rows, simple {sym} = {simp} ({}).",
         res.n,
-        variance_core::format::format_p(res.simple.p, p_style)
+        variance_core::format::format_p_after("P = ", res.simple.p, p_style)
     ));
     if res.dropped_controls > 0 {
         n.say(format!(

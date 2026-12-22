@@ -4547,11 +4547,8 @@ const TEMPLATES_AND_LABELS_FR: &[(&str, &str)] = &[
     ),
     ("t = {}, df = {}", "t = {}, ddl = {}"),
     ("Difference (B − A): {} (95% CI {} to {})", "Différence (B − A) : {} (IC 95 % {} à {})"),
-    ("Fisher's exact test, two-tailed P = {}", "Test exact de Fisher, P bilatéral = {}"),
-    (
-        "Chi-square with Yates' correction = {}, P = {}",
-        "Chi-carré avec correction de Yates = {}, P = {}",
-    ),
+    ("Fisher's exact test, two-tailed: {}", "Test exact de Fisher, bilatéral : {}"),
+    ("Chi-square with Yates' correction = {}, {}", "Chi-carré avec correction de Yates = {}, {}"),
     ("Relative risk: {} (95% CI {} to {})", "Risque relatif : {} (IC 95 % {} à {})"),
     ("Odds ratio: {} (95% CI {} to {})", "Rapport des cotes (OR) : {} (IC 95 % {} à {})"),
     ("Risk difference: {}, NNT: {}", "Différence de risque : {}, NNT : {}"),

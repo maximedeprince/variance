@@ -168,6 +168,12 @@ fn fmt_p(p: f64) -> String {
     variance_engine::core::format::format_p(p, variance_engine::core::format::PValueStyle::Detailed)
 }
 
+/// "P = 0.0123" or "P < 0.000001", in the same style.
+fn p_equals(p: f64) -> String {
+    use variance_engine::core::format::{PValueStyle, format_p_after};
+    format_p_after("P = ", p, PValueStyle::Detailed)
+}
+
 /// Adds a labeled floating-point input row to a two-column grid.
 fn num(ui: &mut egui::Ui, label: &str, v: &mut f64) {
     ui.label(tr(label));
@@ -583,13 +589,13 @@ fn calc_contingency(ui: &mut egui::Ui, st: &mut Calculators) {
         d as u64,
         Tail::Two,
     );
-    ui.label(tr_args("Fisher's exact test, two-tailed P = {}", &[&fmt_p(p)]));
+    ui.label(tr_args("Fisher's exact test, two-tailed: {}", &[&p_equals(p)]));
     if let Ok(chi) =
         variance_engine::stats::contingency::chi_square(&[vec![a, b], vec![c, d]], true)
     {
         ui.label(tr_args(
-            "Chi-square with Yates' correction = {}, P = {}",
-            &[&fmt(chi.statistic), &fmt_p(chi.p)],
+            "Chi-square with Yates' correction = {}, {}",
+            &[&fmt(chi.statistic), &p_equals(chi.p)],
         ));
     }
     let t = variance_engine::stats::contingency::two_by_two(
