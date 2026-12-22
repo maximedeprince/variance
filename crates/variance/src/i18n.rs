@@ -142,7 +142,7 @@ const TABLES: &[&[(&str, &str)]] = &[
 /// Looks up an exact French translation across all UI string tables.
 ///
 /// The tables are indexed once into a hash map: `tr` runs for every visible label on every
-/// frame, so the lookup must not scan the ~1,200 entries each time.
+/// frame, so the lookup must not scan the thousands of entries each time.
 fn lookup_fr(en: &str) -> Option<&'static str> {
     static INDEX: OnceLock<HashMap<&'static str, &'static str>> = OnceLock::new();
     INDEX

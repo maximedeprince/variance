@@ -4,6 +4,55 @@ All notable changes to Variance are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.1] - 2026-12-22
+
+### Changed
+
+- French interface: the right-click menus of graphs, layouts and tables, the quick format
+  menus, the pictures of the table formats, the file types and the messages that were still in
+  English are translated. The shortcuts shown in the menus name the keys of a French keyboard
+  (Maj, Suppr, Échap). The tables of results and their summaries stay in English.
+- The demonstration project opens on a figure instead of a table of numbers.
+
+### Fixed
+
+- Linux: graphs exported as PNG, JPEG, TIFF, BMP or PCX had no text at all when Arial, Times
+  New Roman and Courier New were missing, as they usually are. The equivalent fonts of the
+  system are now used, and DejaVu Sans, embedded in Variance, comes last.
+- In the browser, some thirty signs (x̄, xₙ, arrows, separators…) appeared as empty squares in
+  the guide, the menus and the character palette.
+- Very small P values are written “P < 0.0001” instead of “P = <0.0001” on significance
+  brackets, in their dialog, in the calculators and in the summary of partial correlation.
+- One-way ANOVA: with all values identical, the Jonckheere-Terpstra test could show P = 1 for
+  some group sizes instead of refusing the data.
+- Shapiro-Wilk test on three values: *P* could be off by up to 3 × 10⁻⁸ when the values are
+  nearly equidistant.
+- Smoothing spline: with X values far from zero compared with their range, such as the dates of an
+  imported workbook (numbers near 46,000) over a few months, the curve was off, most often by a few
+  percent of the range of Y and sometimes by much more. It no longer depends on the origin or the
+  unit of X. An X column in the **Dates** format starts at zero and was not affected.
+- Smoothing spline: with few distinct X values and many knots, the curve could oscillate far
+  outside the data. Fewer knots are then used; the results give their number and a warning.
+- Multiple logistic regression: with groups as the only predictors, a group with exactly one half
+  of events could be classified below a cutoff of 0.5. The *P* value of the area under the ROC
+  curve could also change with the order of the rows when two subjects have the same predicted
+  probability.
+- Passing-Bablok regression: with decimal measurements (in steps of 0.1 or 0.01, for example),
+  rounding could misplace the pairwise slopes equal to −1. The slope and its interval were then a
+  little off, most often by about 1% of the width of the interval, sometimes more with few samples.
+  The result of the cusum test could also change with the order of the rows.
+- McDonald's omega is computed to full precision. It had about seven correct digits, fewer when it
+  was close to 0.
+- **Check in R…** and **Check in Python…** of a smoothing spline leave aside the data sets with too
+  few points, as Variance does, instead of comparing the wrong curves.
+- **Check in R…** no longer reports a difference between two values that are both zero up to
+  rounding: difference of two equal means (three-way ANOVA with matched values, for example),
+  coefficient of a multiple regression, Hosmer-Lemeshow statistic. Nor does it on a *q* value that
+  cannot be computed.
+- In a narrow window, a long message of the status bar no longer covers the zoom: it is cut, and
+  shown whole when the pointer is over it.
+- Guide: in the `Import` command of the scripts, the X values are column 1, not column 0.
+
 ## [0.4.0] - 2026-12-13
 
 ### Added
@@ -169,6 +218,7 @@ All notable changes to Variance are listed here. The format follows
 
 First public release.
 
+[0.4.1]: https://github.com/maximedeprince/variance/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/maximedeprince/variance/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/maximedeprince/variance/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/maximedeprince/variance/compare/v0.1.1...v0.2.0
