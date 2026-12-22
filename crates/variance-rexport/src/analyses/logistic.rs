@@ -1,7 +1,7 @@
 //! Simple and multiple binary logistic regression (binomial GLM with logit link, odds ratios,
 //! pseudo-R², Hosmer-Lemeshow goodness of fit, ROC AUC, and classification table).
 
-use super::{CH_REGRESSION, Ctx};
+use super::{CH_REGRESSION, Ctx, check_coefficient};
 use crate::book::{cell, find, interval};
 use crate::data::{mv_wide, read_block, xy_wide};
 use crate::rcode::{rnum, rstr, rstr_vec};
@@ -208,14 +208,8 @@ fn check_multiple(ctx: &Ctx<'_>, s: &mut Script) {
         return;
     }
     for (i, r) in est.iter().filter(|r| r.style == RowStyle::Normal).enumerate() {
-        let k = i + 1;
-        s.check(format!("{}: estimate", r.label), format!("results[['b.{k}']]"), cell(Some(r), 0));
-        s.check(format!("{}: SE", r.label), format!("results[['se.{k}']]"), cell(Some(r), 1));
-        let (lo, hi) = interval(Some(r), 2);
-        s.check(format!("{}: CI lower", r.label), format!("results[['ci_lo.{k}']]"), lo);
-        s.check(format!("{}: CI upper", r.label), format!("results[['ci_hi.{k}']]"), hi);
-        s.check(format!("{}: |z|", r.label), format!("results[['z.{k}']]"), cell(Some(r), 3));
-        s.check(format!("{}: P value", r.label), format!("results[['p.{k}']]"), cell(Some(r), 4));
+        // The intercept is zero when one half of the reference group has the event.
+        check_coefficient(s, r, i + 1, ("|z|", "z"));
     }
     for (i, r) in
         ctx.book.rows("Odds ratios").iter().filter(|r| r.style == RowStyle::Normal).enumerate()
@@ -238,7 +232,8 @@ fn check_multiple(ctx: &Ctx<'_>, s: &mut Script) {
         ("Area under the ROC curve", "auc", true),
     ] {
         if let Some(r) = find(gof, label) {
-            s.check(label, format!("results${key}"), cell(Some(r), 0));
+            // Zero for Hosmer-Lemeshow when the model gives each group its own proportion.
+            s.check_or_zero(label, format!("results${key}"), cell(Some(r), 0), None);
             if with_p {
                 s.check(format!("{label}: P value"), format!("results${key}_p"), cell(Some(r), 1));
             }

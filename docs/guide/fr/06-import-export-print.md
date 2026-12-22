@@ -318,6 +318,7 @@ Deux valeurs concordent quand :
 
 - leur écart relatif est inférieur à un millionième ;
 - pour une valeur P, l'écart absolu est inférieur à 1e-14 (Variance n'affiche pas les chiffres de P aussi petites) ;
+- pour une grandeur nulle (la différence de deux moyennes égales, par exemple), l'écart est inférieur à 1e-12 erreur type, la trace que laissent les arrondis ;
 - une case vide dans Variance (valeur non calculable) correspond à NA, NaN ou une valeur infinie dans R.
 
 Quelques résultats ont une tolérance plus large, indiquée dans le script, parce que la fonction de R est moins précise que le calcul de Variance : `ptukey()` et `qtukey()`, que R documente comme précises à environ 4 décimales (tests de Tukey, de Newman-Keuls et de Games-Howell : 1e-4 sur les P, un dix-millième de la demi-largeur sur les bornes des intervalles) ; le modèle mixte, dont lme4 optimise numériquement la vraisemblance (écart relatif de 1e-4) ; les lois de Dunnett intégrées numériquement (1e-5).

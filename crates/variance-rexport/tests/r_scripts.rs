@@ -269,6 +269,14 @@ fn verification_cases(suite: &str, seed: u64, count: usize) -> Vec<Case> {
         if !cases.iter().any(|existing| existing.id == case.id) {
             cases.push(case);
         }
+        // One half of the reference group has the event: the intercept and the Hosmer-Lemeshow
+        // statistic are zero, and rounding leaves a different trace of about 1e-16 in R.
+        let case: Case =
+            serde_json::from_str(include_str!("fixtures/logistic-zero-intercept.json"))
+                .expect("valid logistic regression fixture");
+        if !cases.iter().any(|existing| existing.id == case.id) {
+            cases.push(case);
+        }
     }
     if suite.split(',').any(|id| id == "spline") {
         // Four knots: Variance leaves the first data set aside (five points), and the script

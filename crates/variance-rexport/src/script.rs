@@ -32,7 +32,8 @@ struct Check {
     expr: String,
     expected: Expected,
     rel: Option<f64>,
-    abs: Option<f64>,
+    /// Absolute tolerance (R expression).
+    abs: Option<String>,
 }
 
 /// Information shown in the header of the script.
@@ -69,6 +70,9 @@ const WIDTH: usize = 80;
 
 /// Absolute tolerance of the P values.
 const P_FLOOR: f64 = 1e-14;
+
+/// Largest trace that rounding leaves in the place of a zero, in standard errors.
+pub const ROUNDING: f64 = 1e-12;
 
 /// Whether a label names a P value.
 fn is_p_label(label: &str) -> bool {
@@ -131,8 +135,32 @@ impl Script {
         let label = label.into();
         // P values: Variance does not show P values below 0.0001 with their digits, and
         // some of its computations keep only 1e-16 in absolute terms far in the tails.
-        let abs = is_p_label(&label).then_some(P_FLOOR);
+        let abs = is_p_label(&label).then(|| rnum(P_FLOOR));
         self.checks.push(Check { label, expr: expr.into(), expected, rel: None, abs });
+    }
+
+    /// Like [`Script::check`], for a quantity that can be zero in exact arithmetic: rounding
+    /// leaves a trace that differs in R. `se` is the R expression of the standard error, `None`
+    /// for the statistic of a test.
+    pub fn check_or_zero(
+        &mut self,
+        label: impl Into<String>,
+        expr: impl Into<String>,
+        expected: Expected,
+        se: Option<&str>,
+    ) {
+        if expected == Expected::Missing {
+            return;
+        }
+        let rounding = rnum(ROUNDING);
+        let abs = se.map_or_else(|| rounding.clone(), |se| format!("{rounding} * {se}"));
+        self.checks.push(Check {
+            label: label.into(),
+            expr: expr.into(),
+            expected,
+            rel: None,
+            abs: Some(abs),
+        });
     }
 
     /// Like [`Script::check`], with a relative tolerance and an absolute one (results of R
@@ -155,7 +183,7 @@ impl Script {
             expr: expr.into(),
             expected,
             rel: Some(rel),
-            abs: Some(abs),
+            abs: (abs > 0.0).then(|| rnum(abs)),
         });
     }
 
@@ -324,14 +352,18 @@ impl Script {
                  relatif est inférieur à un millionième. Une case vide dans Variance (valeur non calculable) correspond \
                  à NA, NaN ou une valeur infinie dans R. Pour une valeur P, un écart absolu \
                  inférieur à 1e-14 est aussi accepté : Variance n'affiche pas les chiffres \
-                 de P aussi petites (« < 0,0001 »).",
+                 de P aussi petites (« < 0,0001 »). Une grandeur nulle (la différence de deux \
+                 moyennes égales, par exemple) garde une trace des arrondis : un écart \
+                 inférieur à 1e-12 erreur type est aussi accepté.",
                 "check() puts a value computed by R next to the one Variance showed when the \
                  script was exported (copied below). They agree when their relative difference \
                  is below one millionth. An empty cell in \
                  Variance (value not computable) corresponds to NA, NaN or an infinite \
                  value in R. For a P value, an absolute difference below 1e-14 is also \
                  accepted: Variance does not show the digits of such small P values \
-                 (\"< 0.0001\").",
+                 (\"< 0.0001\"). A quantity equal to zero (the difference of two equal \
+                 means, for example) keeps a trace of the rounding: a difference below \
+                 1e-12 standard errors is also accepted.",
             )
             .to_string();
         out.extend(wrap_comment(&explain));
@@ -356,7 +388,7 @@ impl Script {
   r <- suppressWarnings(as.numeric(r))
   r <- if (length(r) == 0) NA_real_ else r[1]
   if (is.finite(r) && is.finite(variance)) {
-    margin <- tolerance * max(abs(r), abs(variance)) + absolute
+    margin <- tolerance * max(abs(r), abs(variance)) + max(0, absolute[is.finite(absolute)])
     if (!is.na(digits) && variance != 0) {
       margin <- margin + 0.5 * 10^(floor(log10(abs(variance))) - digits + 1)
     }
@@ -405,10 +437,8 @@ impl Script {
             if let Some(r) = c.rel {
                 args.push(format!("tolerance = {}", rnum(r)));
             }
-            if let Some(a) = c.abs
-                && a > 0.0
-            {
-                args.push(format!("absolute = {}", rnum(a)));
+            if let Some(a) = &c.abs {
+                args.push(format!("absolute = {a}"));
             }
             let sep = if i + 1 < n { "," } else { "" };
             out.push(format!("  check({}){sep}", args.join(", ")));

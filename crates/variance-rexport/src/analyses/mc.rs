@@ -3,7 +3,7 @@
 
 use crate::book::{cell, interval};
 use crate::rcode::rstr;
-use crate::script::Script;
+use crate::script::{ROUNDING, Script};
 use variance_core::results::{ResultRow, ResultValue};
 
 /// Whether the test uses the studentized range (R's `ptukey`/`qtukey`, documented as
@@ -51,6 +51,8 @@ pub fn adjust_functions(s: &mut Script, method: &str) {
             );
             s.code(
                 r"holm_sidak <- function(p) {
+  ok <- !is.na(p)  # undefined P values are left out of the family
+  if (!all(ok)) { if (any(ok)) p[ok] <- holm_sidak(p[ok]); return(p) }
   m <- length(p); o <- order(p); out <- numeric(m); running <- 0
   for (r in seq_len(m)) {
     running <- max(running, 1 - (1 - p[o[r]])^(m - r + 1))
@@ -73,6 +75,8 @@ pub fn adjust_functions(s: &mut Script, method: &str) {
             );
             s.code(
                 r"fdr_bky <- function(p) {
+  ok <- !is.na(p)  # undefined P values are left out of the family
+  if (!all(ok)) { if (any(ok)) p[ok] <- fdr_bky(p[ok]); return(p) }
   m <- length(p)
   o <- order(p); s <- p[o]
   smin <- rev(cummin(rev(s / seq_len(m))))
@@ -506,7 +510,7 @@ pub fn check_pairs(s: &mut Script, p: &PairsCheck<'_>) {
         }
         let at = |col: &str| format!("{}[{}, {}]", p.frame, rstr(&r.label), rstr(col));
         let label = |q: &str| format!("{}{} - {q}", p.prefix, r.label);
-        s.check(label("mean diff."), at("diff"), cell(Some(r), 0));
+        s.check_or_zero(label("mean diff."), at("diff"), cell(Some(r), 0), Some(&at("se")));
         if p.ci {
             let (lo, hi) = interval(Some(r), 1);
             if range {
@@ -534,7 +538,7 @@ pub fn check_pairs(s: &mut Script, p: &PairsCheck<'_>) {
         }
         if let Some(d) = p.details.iter().find(|d| d.label == r.label) {
             s.check(label("SE of difference"), at("se"), cell(Some(d), 3));
-            s.check(label("t or q"), at("stat"), cell(Some(d), 4));
+            s.check_or_zero(label("t or q"), at("stat"), cell(Some(d), 4), None);
             s.check(label("DF"), at("df"), cell(Some(d), 5));
             s.check(label("unadjusted P"), at("p_raw"), cell(Some(d), 6));
         }
@@ -561,7 +565,7 @@ fn check_pairs_mixed(s: &mut Script, p: &PairsCheck<'_>) {
         }
         let at = |col: &str| format!("{}[{}, {}]", p.frame, rstr(&r.label), rstr(col));
         let label = |q: &str| format!("{}{} - {q}", p.prefix, r.label);
-        s.check(label("mean diff."), at("diff"), cell(Some(r), 0));
+        s.check_or_zero(label("mean diff."), at("diff"), cell(Some(r), 0), Some(&at("se")));
         if p.ci {
             let (lo, hi) = interval(Some(r), 1);
             // A limit close to 0 is compared at the scale of its interval.
@@ -577,7 +581,7 @@ fn check_pairs_mixed(s: &mut Script, p: &PairsCheck<'_>) {
         s.check_tol(label("adjusted P"), at("p_adj"), cell(Some(r), 4), tol, p_abs);
         if let Some(d) = p.details.iter().find(|d| d.label == r.label) {
             s.check_tol(label("SE of difference"), at("se"), cell(Some(d), 3), tol, 0.0);
-            s.check_tol(label("t or q"), at("stat"), cell(Some(d), 4), tol, 0.0);
+            s.check_tol(label("t or q"), at("stat"), cell(Some(d), 4), tol, ROUNDING);
             s.check(label("DF"), at("df"), cell(Some(d), 5));
             s.check_tol(label("unadjusted P"), at("p_raw"), cell(Some(d), 6), tol, 0.0);
         }

@@ -2,7 +2,7 @@
 //! terms (interactions, powers, categorical variables), VIF, rate ratios, and nested model
 //! comparisons.
 
-use super::{CH_REGRESSION, Ctx};
+use super::{CH_REGRESSION, Ctx, check_coefficient};
 use crate::book::{cell, find, interval};
 use crate::data::{MvColumn, mv_wide, read_block};
 use crate::rcode::{rnum, rstr, rstr_vec};
@@ -416,13 +416,7 @@ fn check_multireg(ctx: &Ctx<'_>, s: &mut Script, is_count: bool) {
     {
         k += 1;
         index.insert(r.label.clone(), k);
-        s.check(format!("{}: estimate", r.label), format!("results[['b.{k}']]"), cell(Some(r), 0));
-        s.check(format!("{}: SE", r.label), format!("results[['se.{k}']]"), cell(Some(r), 1));
-        let (lo, hi) = interval(Some(r), 2);
-        s.check(format!("{}: CI lower", r.label), format!("results[['ci_lo.{k}']]"), lo);
-        s.check(format!("{}: CI upper", r.label), format!("results[['ci_hi.{k}']]"), hi);
-        s.check(format!("{}: |t| / |z|", r.label), format!("results[['t.{k}']]"), cell(Some(r), 3));
-        s.check(format!("{}: P value", r.label), format!("results[['p.{k}']]"), cell(Some(r), 4));
+        check_coefficient(s, r, k, ("|t| / |z|", "t"));
         if !is_count {
             s.check(format!("{}: VIF", r.label), format!("results[['vif.{k}']]"), cell(Some(r), 5));
         }

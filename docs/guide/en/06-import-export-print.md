@@ -318,6 +318,7 @@ Two values agree when:
 
 - their relative difference is below one millionth;
 - for a P value, the absolute difference is below 1e-14 (Variance does not show the digits of such small P values);
+- for a quantity equal to zero (the difference of two equal means, for example), the difference is below 1e-12 standard errors, the trace that rounding leaves;
 - an empty cell in Variance (value not computable) corresponds to NA, NaN or an infinite value in R.
 
 A few results have a wider tolerance, stated in the script, because R's function is less precise than Variance's computation: `ptukey()` and `qtukey()`, which R documents as accurate to about 4 decimal places (Tukey, Newman-Keuls and Games-Howell tests: 1e-4 on the P values, a ten-thousandth of the half-width on the limits of the intervals); the mixed-effects model, whose likelihood lme4 optimizes numerically (relative difference of 1e-4); Dunnett's distributions integrated numerically (1e-5).

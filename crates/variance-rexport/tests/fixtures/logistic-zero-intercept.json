@@ -1,0 +1,17 @@
+{
+  "id": "multiple_logistic-502-122",
+  "analysis": "multiple_logistic",
+  "variant": "effect 0.5 + group, interactions",
+  "shape": "groups",
+  "seed": 13707932742144139984,
+  "source": "regression",
+  "table": {
+    "kind": "mv",
+    "vars": [
+      {"name": "Outcome", "labels": ["Yes", "Yes", "Yes", "Yes", "Yes", "No", "Yes", "No", "No", "Yes", "No", "Yes", "No", "Yes", "Yes", "Yes", "Yes", "No", "Yes", "Yes", "No", "No", "Yes", "No", "No", "Yes", "No", "No", "Yes", "No", "Yes", "Yes", "No", "Yes", "No", "No", "Yes", "Yes", "No", "No", "No", "No", "Yes", "No", "No", "Yes", "No", "Yes", "No", "Yes", "Yes", "No", "Yes", "No", "Yes", "Yes", "Yes", "No", "No", "Yes", "No", "Yes", "No", "No", "Yes", "Yes", "Yes", "Yes", "No", "Yes", "Yes", "Yes", "No", "No", "Yes", "Yes", "No", "No", "No", "Yes", "No", "No", "Yes", "No", "Yes", "No", "No", "Yes", "No", "Yes", "No", "No", "No", "Yes", "No", "Yes", "Yes", "Yes", "No", "No", "Yes", "Yes", "Yes", "Yes", "No", "Yes", "Yes", "Yes", "Yes"], "levels": ["No", "Yes"]},
+      {"name": "Treated", "values": [0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0]},
+      {"name": "Group", "labels": ["C", "C", "A", "B", "B", "C", "A", "B", "B", "C", "A", "A", "C", "B", "A", "A", "C", "C", "B", "B", "C", "C", "A", "B", "B", "C", "A", "C", "C", "B", "B", "C", "B", "A", "B", "B", "B", "C", "C", "C", "A", "C", "B", "A", "C", "C", "A", "A", "C", "A", "B", "C", "A", "C", "A", "A", "B", "C", "A", "A", "C", "C", "C", "A", "C", "C", "B", "A", "B", "C", "C", "B", "C", "A", "B", "B", "B", "A", "A", "C", "A", "B", "B", "A", "B", "C", "A", "B", "A", "B", "A", "B", "B", "C", "A", "B", "C", "C", "B", "A", "C", "C", "C", "A", "A", "A", "C", "A", "A"], "levels": ["A", "B", "C"]}
+    ]
+  },
+  "params": {"alpha": 0.05, "compare_without": "", "confidence": 90.0, "cutoff": 0.3, "interactions": true, "predictors": [1.0, 2.0], "terms": "", "y": 0.0}
+}
