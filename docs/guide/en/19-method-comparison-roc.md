@@ -310,7 +310,7 @@ For every pair of points i < j, excluding identical pairs (`xi = xj` and `yi = y
 S_ij = (yj − yi) / (xj − xi)        (S_ij = +∞ when xj = xi and yj ≠ yi)
 ```
 
-Exact slopes `S_ij = −1` are excluded (so the procedure remains symmetric between X and Y). Let N be the number of remaining pairwise slopes, sorted ascending `S_(1) ≤ … ≤ S_(N)`, and let K be the number of slopes strictly less than −1 (the shift compensating for the cut at −1):
+Slopes `S_ij = −1` are excluded (so the procedure remains symmetric between X and Y). Let N be the number of remaining pairwise slopes, sorted ascending `S_(1) ≤ … ≤ S_(N)`, and let K be the number of slopes strictly less than −1 (the shift compensating for the cut at −1):
 
 ```
 slope        b = S at position (N + 1)/2 + K
@@ -319,6 +319,8 @@ X-intercept    = −a / b
 ```
 
 where a half-integer position `m + 0.5` is the average `½ (S_(m) + S_(m+1))`.
+
+A decimal such as 36.6 is not exact in the binary numbers of a computer: 36.9 − 36.6 and 37.1 − 36.8 differ in their last digits. With measurements in steps of 0.1 or 0.01, the slopes equal to −1 would then fall at random on either side of −1, and shift the slope and its interval a little. Variance therefore computes the slopes on whole numbers (36.6 and 37.15 become 3660 and 3715). When the values have too many digits for that (means of three replicates, for example), two values closer than 10⁻¹² of their size count as equal, and a slope counts as −1 when `(xj − xi) + (yj − yi)` is zero to the same precision. `mcr` has no such safeguard: with decimals, its results can differ slightly from Variance's. Multiply both columns by 10, 100, etc. to give it whole numbers, and the slopes agree.
 
 **Analytical confidence intervals** (Passing and Bablok, 1983; z = quantile of order (1 + C)/2 of the standard normal distribution, 1.96 for 95%):
 
@@ -329,7 +331,7 @@ CI(b) = [ S at lo,  S at hi ]              (unbounded if lo < 1 or hi > N)
 CI(a) = [ median(yi − b_hi · xi),  median(yi − b_lo · xi) ]
 ```
 
-**Cusum test of linearity.** Residuals are computed as `ri = (yi − b · xi) − a` (values within floating-point rounding noise, 10⁻¹² of the data scale, are treated as zero so points lying mathematically on the fitted line are not given spurious signs). Let `n+` and `n−` be the counts of strictly positive and strictly negative residuals; each point receives score `+√(n− / n+)` if `ri > 0`, `−√(n+ / n−)` if `ri < 0`, and `0` if `ri = 0`. Points with nonzero residuals are ordered by their projection along the fitted line `Di = (xi − x1) + b (yi − y1)`. The cumulative sum of scores is evaluated across distinct values of `Di`:
+**Cusum test of linearity.** Residuals are computed as `ri = (yi − b · xi) − a` (values within floating-point rounding noise, 10⁻¹² of the data scale, are treated as zero so points lying mathematically on the fitted line are not given spurious signs). Let `n+` and `n−` be the counts of strictly positive and strictly negative residuals; each point receives score `+√(n− / n+)` if `ri > 0`, `−√(n+ / n−)` if `ri < 0`, and `0` if `ri = 0`. Points with nonzero residuals are ordered by their projection along the fitted line `Di = (xi − x1) + b (yi − y1)`. The cumulative sum of scores is evaluated across distinct values of `Di` (values closer than 10⁻¹² of the data scale count as equal, so the result does not depend on the order of the rows):
 
 ```
 H = max |cumsum(scores)| / √(n+ + n−)

@@ -512,14 +512,32 @@ fn check_paba_set(ctx: &Ctx<'_>, s: &mut Script, j: usize, nm: &str) {
     let data_rows = ctx.book.section("Main results", "Data");
     let key = |q: &str| format!("results[[{}]]", rstr(&format!("{q}.{nm}")));
     s.check(format!("{nm}: Slope"), key("slope"), cell(find(best, "Slope"), j));
-    s.check(format!("{nm}: Y-intercept"), key("intercept"), cell(find(best, "Y-intercept"), j));
-    s.check(format!("{nm}: X-intercept"), key("x_intercept"), cell(find(best, "X-intercept"), j));
+    // An intercept can be exactly zero.
+    let scale = key("scale");
+    s.check_or_zero(
+        format!("{nm}: Y-intercept"),
+        key("intercept"),
+        cell(find(best, "Y-intercept"), j),
+        Some(&scale),
+    );
+    s.check_or_zero(
+        format!("{nm}: X-intercept"),
+        key("x_intercept"),
+        cell(find(best, "X-intercept"), j),
+        Some(&format!("{scale} / abs({})", key("slope"))),
+    );
     let (slo, shi) = interval(find(ci_rows, "Slope"), j);
     s.check(format!("{nm}: CI slope lower"), key("ci_slope_lo"), slo);
     s.check(format!("{nm}: CI slope upper"), key("ci_slope_hi"), shi);
     let (ilo, ihi) = interval(find(ci_rows, "Y-intercept"), j);
-    s.check(format!("{nm}: CI Y-intercept lower"), key("ci_intercept_lo"), ilo);
-    s.check(format!("{nm}: CI Y-intercept upper"), key("ci_intercept_hi"), ihi);
+    for (side, name, limit) in [("lower", "lo", ilo), ("upper", "hi", ihi)] {
+        s.check_or_zero(
+            format!("{nm}: CI Y-intercept {side}"),
+            key(&format!("ci_intercept_{name}")),
+            limit,
+            Some(&scale),
+        );
+    }
     s.check(
         format!("{nm}: Cusum statistic H"),
         key("cusum_h"),
@@ -543,14 +561,16 @@ const PABA_R: &str = r"paba_fit <- function(x, y, conf) {
   n <- length(x)
   i <- rep(seq_len(n - 1L), (n - 1L):1L)
   j <- sequence((n - 1L):1L, from = 2L:n)
-  prod_xy <- (x[j] - x[i]) * (y[j] - y[i])
-  pos_cor <- sum(prod_xy > 0) >= sum(prod_xy < 0)
+  gap <- function(u, v) ifelse(abs(u - v) < 1e-12 * (abs(u) + abs(v)) / 2, 0, u - v)
+  dx <- gap(x[j], x[i]); dy <- gap(y[j], y[i])
+  pos_cor <- sum(dx * dy > 0) >= sum(dx * dy < 0)
   yw <- if (pos_cor) y else -y
-  dx <- x[j] - x[i]; dy <- yw[j] - yw[i]
-  keep <- !(dx == 0 & dy == 0)
+  if (!pos_cor) dy <- -dy
+  size <- pmax(abs(x[i]), abs(x[j]), abs(y[i]), abs(y[j]))
+  minus_one <- dx != 0 & dy != 0 & abs(dx + dy) <= 1e-12 * size
+  keep <- !(dx == 0 & dy == 0) & !minus_one
   dx <- dx[keep]; dy <- dy[keep]
-  sl <- ifelse(dx == 0, Inf, dy / dx)
-  sl <- sort(sl[sl != -1])
+  sl <- sort(ifelse(dx == 0, Inf, dy / dx))
   N <- length(sl)
   if (N == 0L) return(NULL)
   K <- sum(sl < -1)
@@ -574,12 +594,15 @@ const PABA_R: &str = r"paba_fit <- function(x, y, conf) {
     a <- -a; tmp <- a_lo; a_lo <- -a_hi; a_hi <- -tmp
   }
   res <- (y - b * x) - a
-  tol <- 1e-12 * max(abs(y) + abs(b * x), abs(a))
+  scale <- max(abs(y) + abs(b * x), abs(a))
+  tol <- 1e-12 * scale
   n_pos <- sum(res > tol); n_neg <- sum(res < -tol)
   if (n_pos == 0L || n_neg == 0L) {
     H <- 0; p_cusum <- 1
   } else {
     D <- (x - x[1]) + b * (y - y[1])
+    o <- order(D)
+    D[o] <- cumsum(c(TRUE, diff(D[o]) > 1e-12 * max(abs(x) + abs(b * y))))
     ks <- suppressWarnings(ks.test(D[res > tol], D[res < -tol], exact = FALSE))
     H <- sqrt(n_pos * n_neg / (n_pos + n_neg)) * unname(ks$statistic)
     p_cusum <- if (H <= 0) 1 else if (H < 1) {
@@ -594,7 +617,7 @@ const PABA_R: &str = r"paba_fit <- function(x, y, conf) {
   list(slope = b, intercept = a, x_intercept = if (b == 0) NA_real_ else -a / b,
        ci_slope_lo = b_lo, ci_slope_hi = b_hi,
        ci_intercept_lo = a_lo, ci_intercept_hi = a_hi,
-       cusum_h = H, cusum_p = p_cusum, n = n, n_slopes = N)
+       cusum_h = H, cusum_p = p_cusum, n = n, n_slopes = N, scale = scale)
 }";
 
 /// Exports a Passing-Bablok regression results sheet to CSV and base R.
@@ -619,11 +642,14 @@ pub fn export_passing_bablok(ctx: &Ctx<'_>) -> Result<Export, RExportError> {
     s.section("Régression de Passing-Bablok", "Passing-Bablok regression");
     s.note(
         "Régression non paramétrique de Passing-Bablok (1983) : médiane décalée des pentes entre \
-         paires (pente exacte −1 exclue), ordonnée à l'origine médiane, intervalles analytiques \
-         sans hypothèse de distribution et test cusum de linéarité (Kolmogorov-Smirnov asymptotique).",
-        "Nonparametric Passing-Bablok (1983) regression: shifted median of pairwise slopes (exact \
-         slope −1 excluded), median intercept, distribution-free analytical confidence intervals \
-         and cusum linearity test (asymptotic Kolmogorov-Smirnov).",
+         paires (pentes égales à −1 exclues), ordonnée à l'origine médiane, intervalles analytiques \
+         sans hypothèse de distribution et test cusum de linéarité (Kolmogorov-Smirnov \
+         asymptotique). Un nombre décimal n'est pas exact en binaire : les écarts inférieurs à \
+         1e-12 des valeurs sont donc tenus pour nuls.",
+        "Nonparametric Passing-Bablok (1983) regression: shifted median of pairwise slopes (slopes \
+         equal to −1 excluded), median intercept, distribution-free analytical confidence \
+         intervals and cusum linearity test (asymptotic Kolmogorov-Smirnov). A decimal is not \
+         exact in binary, so gaps below 1e-12 of the values are taken as zero.",
     );
     s.code(&format!("conf <- {}\n{PABA_R}\nresults <- list()", rnum(ctx.conf())));
     let tab_cols = ctx.book.columns("Main results");

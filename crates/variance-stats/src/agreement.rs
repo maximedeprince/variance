@@ -628,13 +628,33 @@ pub fn lin_ccc(a: &[f64], b: &[f64], conf: f64) -> StatsResult<Concordance> {
 
 // ------------------------------------------------------------------ Passing-Bablok regression
 
+/// Relative size under which a gap between two numbers is only rounding. Decimals are not exact
+/// in binary: `36.9 - 36.6` and `37.1 - 36.8` differ by their last digits.
+const ROUNDING: f64 = 1e-12;
+
+/// `a - b`, or 0 when the two values are equal up to rounding.
+fn gap(a: f64, b: f64) -> f64 {
+    let d = a - b;
+    if d.abs() < ROUNDING * f64::midpoint(a.abs(), b.abs()) { 0.0 } else { d }
+}
+
+/// Power of ten that turns all the values into whole numbers, which are exact in binary, or 1 when
+/// some have too many digits.
+fn whole_number_unit(x: &[f64], y: &[f64]) -> f64 {
+    let whole = |v: f64| {
+        v.abs() <= 1.0 / f64::EPSILON && (v - v.round()).abs() <= 4.0 * f64::EPSILON * v.abs()
+    };
+    let suits = |unit: &f64| x.iter().chain(y).all(|v| whole(v * unit));
+    (0..=15).map(|k| 10f64.powi(k)).find(suits).unwrap_or(1.0)
+}
+
 /// Result of a Passing-Bablok (1983) nonparametric method-comparison regression.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PassingBablok {
     /// Number of paired observations.
     pub n: usize,
-    /// Number of valid pairwise slopes `S_ij` (excluding ties `dx = dy = 0` and exact `-1`, or
-    /// `+1` when the Kendall correlation is negative).
+    /// Number of valid pairwise slopes `S_ij` (excluding ties `dx = dy = 0` and slopes equal to
+    /// `-1`, or `+1` when the Kendall correlation is negative).
     pub n_slopes: usize,
     /// Estimated slope (shifted median of valid pairwise slopes).
     pub slope: f64,
@@ -688,10 +708,15 @@ pub fn passing_bablok(x: &[f64], y: &[f64], confidence: f64) -> StatsResult<Pass
     if x.iter().all(|&v| v == x[0]) || y.iter().all(|&v| v == y[0]) {
         return Err(invalid("both X and Y must vary"));
     }
+    // The slopes are those of whole numbers: exact where those of decimals are not.
+    let unit = whole_number_unit(x, y);
+    let whole = |v: &f64| if unit > 1.0 { (v * unit).round() } else { *v };
+    let xw: Vec<f64> = x.iter().map(whole).collect();
+    let mut yw: Vec<f64> = y.iter().map(whole).collect();
     let (mut conc, mut disc) = (0usize, 0usize);
     for i in 0..n {
         for j in (i + 1)..n {
-            let prod = (x[j] - x[i]) * (y[j] - y[i]);
+            let prod = gap(xw[j], xw[i]) * gap(yw[j], yw[i]);
             if prod > 0.0 {
                 conc += 1;
             } else if prod < 0.0 {
@@ -700,10 +725,15 @@ pub fn passing_bablok(x: &[f64], y: &[f64], confidence: f64) -> StatsResult<Pass
         }
     }
     let pos_cor = conc >= disc;
-    let y_neg: Vec<f64> = if pos_cor { Vec::new() } else { y.iter().map(|&v| -v).collect() };
-    let yw = if pos_cor { y } else { &y_neg };
+    if !pos_cor {
+        for v in &mut yw {
+            *v = -*v;
+        }
+    }
     let (n_slopes, mut slope, mut ci_slope, mut intercept, mut ci_intercept) =
-        passing_bablok_positive(x, yw, confidence)?;
+        passing_bablok_positive(&xw, &yw, confidence)?;
+    intercept /= unit;
+    ci_intercept = Interval::new(ci_intercept.lower / unit, ci_intercept.upper / unit);
     if !pos_cor {
         slope = -slope;
         ci_slope = Interval::new(-ci_slope.upper, -ci_slope.lower);
@@ -733,6 +763,9 @@ pub fn passing_bablok(x: &[f64], y: &[f64], confidence: f64) -> StatsResult<Pass
 
 /// Core Passing-Bablok slope, intercept and analytical CIs assuming non-negative Kendall
 /// correlation (cut point at slope `-1`, vertical ties at `+∞`).
+///
+/// A slope is `-1` when `dx + dy = 0` up to rounding. Computed as `dy / dx` from decimals, such a
+/// slope falls at random just below or just above `-1`, which would shift the median.
 fn passing_bablok_positive(
     x: &[f64],
     y: &[f64],
@@ -742,18 +775,16 @@ fn passing_bablok_positive(
     let mut slopes = Vec::with_capacity(n * (n - 1) / 2);
     for i in 0..n {
         for j in (i + 1)..n {
-            let dx = x[j] - x[i];
-            let dy = y[j] - y[i];
-            if dx == 0.0 && dy == 0.0 {
+            let (dx, dy) = (gap(x[j], x[i]), gap(y[j], y[i]));
+            if dx == 0.0 {
+                if dy != 0.0 {
+                    slopes.push(f64::INFINITY);
+                }
                 continue;
             }
-            if dx == 0.0 {
-                slopes.push(f64::INFINITY);
-            } else {
-                let s = dy / dx;
-                if s != -1.0 {
-                    slopes.push(s);
-                }
+            let size = x[i].abs().max(x[j].abs()).max(y[i].abs()).max(y[j].abs());
+            if dy == 0.0 || (dx + dy).abs() > ROUNDING * size {
+                slopes.push(dy / dx);
             }
         }
     }
@@ -808,8 +839,9 @@ fn passing_bablok_positive(
 /// of an odd-sample median slope) are not assigned spurious signs. Observations with nonzero
 /// residuals are ordered by their projection along the fitted line
 /// `D_i = (x_i - x_0) + b * (y_i - y_0)`. Evaluating the cumulative score at the end of each
-/// block of tied `D_i` makes `H` invariant to row order and equal to the two-sample
-/// Kolmogorov-Smirnov statistic `sqrt(n_pos * n_neg / (n_pos + n_neg)) * D_KS`.
+/// block of tied `D_i` (equal up to the same rounding noise) makes `H` invariant to row order and
+/// equal to the two-sample Kolmogorov-Smirnov statistic
+/// `sqrt(n_pos * n_neg / (n_pos + n_neg)) * D_KS`.
 fn passing_bablok_cusum(
     x: &[f64],
     y: &[f64],
@@ -822,7 +854,7 @@ fn passing_bablok_cusum(
         .zip(y)
         .map(|(&xi, &yi)| yi.abs() + (slope * xi).abs())
         .fold(intercept.abs(), f64::max);
-    let tol = 1e-12 * scale;
+    let tol = ROUNDING * scale;
     let n_pos = residuals.iter().filter(|&&r| r > tol).count();
     let n_neg = residuals.iter().filter(|&&r| r < -tol).count();
     if n_pos == 0 || n_neg == 0 {
@@ -846,16 +878,15 @@ fn passing_bablok_cusum(
         })
         .collect();
     ranked.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let same = ROUNDING
+        * x.iter().zip(y).map(|(&xi, &yi)| xi.abs() + (slope * yi).abs()).fold(0.0, f64::max);
     let mut sum = 0.0;
     let mut max_abs = 0.0_f64;
-    let mut i = 0;
-    while i < ranked.len() {
-        let d = ranked[i].0;
-        while i < ranked.len() && ranked[i].0 == d {
-            sum += ranked[i].1;
-            i += 1;
+    for (k, &(d, score)) in ranked.iter().enumerate() {
+        sum += score;
+        if ranked.get(k + 1).is_none_or(|next| next.0 - d > same) {
+            max_abs = max_abs.max(sum.abs());
         }
-        max_abs = max_abs.max(sum.abs());
     }
     let h = max_abs / ((n_pos + n_neg) as f64).sqrt();
     (h, ks_sf(h), n_pos, n_neg)
@@ -1333,6 +1364,46 @@ mod tests {
         close(rn.intercept, 22.058_333_333_333_33, 1e-12);
         close(rn.ci_intercept.lower, 21.6, 1e-12);
         close(rn.ci_intercept.upper, 22.1, 1e-12);
+    }
+
+    /// Regression test: with decimals, rounding put the slopes equal to -1 on either side of -1
+    /// (slope 1 instead of 1.25 here) and split the ties of the cusum test, whose result then
+    /// depended on the order of the rows. Reference values: exact rational arithmetic; the
+    /// multiples of 0.1 are the whole numbers divided by 10.
+    #[test]
+    fn passing_bablok_of_decimals_is_that_of_whole_numbers() {
+        let x = [44.0, 46.0, 47.0, 49.0, 51.0, 53.0, 64.0];
+        let y = [47.0, 53.0, 52.0, 61.0, 58.0, 54.0, 65.0];
+        for unit in [1.0, 10.0, 100.0, 1000.0] {
+            let of = |v: &[f64]| v.iter().map(|a| a / unit).collect::<Vec<f64>>();
+            let r = passing_bablok(&of(&x), &of(&y), 0.95).unwrap();
+            assert_eq!(r.n_slopes, 20, "unit {unit}");
+            close(r.slope, 1.25, 1e-12);
+            close(r.ci_slope.lower, 7.0 / 13.0, 1e-12);
+            close(r.ci_slope.upper, 4.5, 1e-12);
+            close(r.intercept * unit, -6.75, 1e-10);
+            assert_eq!((r.cusum_pos, r.cusum_neg), (3, 3));
+            close(r.cusum_h, 1.0 / 6f64.sqrt(), 1e-12);
+        }
+        // Thirds have no whole number in base 10: equality up to rounding.
+        let thirds = |v: &[f64]| v.iter().map(|a| a / 3.0).collect::<Vec<f64>>();
+        let r = passing_bablok(&thirds(&x), &thirds(&y), 0.95).unwrap();
+        assert_eq!(r.n_slopes, 20);
+        close(r.slope, 1.25, 1e-12);
+        // Values far from zero keep every digit (passing_bablok-16-572).
+        assert_eq!(whole_number_unit(&[500_000.17, 3.0], &[508_642.98]), 100.0);
+        assert_eq!(whole_number_unit(&[0.1], &[1.0 / 3.0]), 1.0);
+        let x = [5.8, 3.8, 5.5, 3.0, 3.2, 4.7, 3.2];
+        let y = [6.1, 4.1, 5.9, 3.6, 3.4, 5.3, 3.6];
+        let r = passing_bablok(&x, &y, 0.95).unwrap();
+        close(r.slope, 1.0, 1e-12);
+        close(r.cusum_h, (2.0_f64 / 15.0).sqrt(), 1e-12);
+        for k in 1..x.len() {
+            let (mut a, mut b) = (x, y);
+            a.rotate_left(k);
+            b.rotate_left(k);
+            close(passing_bablok(&a, &b, 0.95).unwrap().cusum_h, r.cusum_h, 1e-12);
+        }
     }
 
     #[test]

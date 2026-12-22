@@ -360,6 +360,7 @@ pub(super) fn paba_factors() -> Vec<Factor> {
                 "bias",
                 "outlier",
                 "ties",
+                "decimals",
                 "curved",
                 "negative",
                 "missing",
@@ -377,9 +378,10 @@ pub(super) fn paba_factors() -> Vec<Factor> {
 
 /// Builds an XY method-comparison case for Passing-Bablok regression. Values are kept positive
 /// so R's `mcr::mcreg` reference accepts every case directly; shapes cover close agreement,
-/// proportional/constant bias, gross outliers, ties (including vertical `dx = 0` ties),
-/// curvature for the cusum test, negative slope, missing cells, tiny (`n = 3..6`), large
-/// (`n = 120..260`), large common offset, replicate Y columns, and constant variables (refused).
+/// proportional/constant bias, gross outliers, ties (including vertical `dx = 0` ties), the same
+/// ties in steps of 0.1 (inexact in binary), curvature for the cusum test, negative slope,
+/// missing cells, tiny (`n = 3..6`), large (`n = 120..260`), large common offset, replicate Y
+/// columns, and constant variables (refused).
 pub(super) fn paba_build(rng: &mut Rng, d: &Draw) -> Built {
     let shape = d.shape.as_str();
     let n = match shape {
@@ -393,11 +395,16 @@ pub(super) fn paba_build(rng: &mut Rng, d: &Draw) -> Built {
     let (loc, span) = match shape {
         "offset" => (rng.range(1, 5) as f64 * 1e5, round_dec(40.0 + rng.uniform() * 60.0, 1)),
         "ties" => (20.0, 40.0),
+        "decimals" => (rng.range(2, 40) as f64, 4.0),
         _ => {
             (round_dec(30.0 + rng.uniform() * 70.0, 1), round_dec(40.0 + rng.uniform() * 160.0, 1))
         }
     };
-    let round_v = |v: f64| if shape == "ties" { round_dec(v, 0) } else { round_sig(v, 8) };
+    let round_v = |v: f64| match shape {
+        "ties" => round_dec(v, 0),
+        "decimals" => round_dec(v, 1),
+        _ => round_sig(v, 8),
+    };
     let mut xs: Vec<f64> = (0..n)
         .map(|i| {
             let t = (i as f64 + 0.3 * rng.uniform()) / n.max(1) as f64;

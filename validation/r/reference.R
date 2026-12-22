@@ -2144,6 +2144,16 @@ ref_deming <- function(case) {
 
 # ------------------------------------------------------------------------------- Passing-Bablok regression
 
+# Power of ten that turns all the values into whole numbers, or 1 when there is none.
+power_to_whole <- function(v) {
+  for (u in 10^(0:15)) {
+    w <- v * u
+    if (max(abs(w)) > 2^53) break
+    if (all(abs(w - round(w)) <= 4 * .Machine$double.eps * abs(w))) return(u)
+  }
+  1
+}
+
 ref_passing_bablok <- function(case) {
   if (!requireNamespace("mcr", quietly = TRUE)) stop("mcr package is required")
   p <- case$params; conf <- conf_of(p)
@@ -2161,18 +2171,22 @@ ref_passing_bablok <- function(case) {
     nm <- tt[dd]; n <- length(xx)
     put <- function(key, val) v[[paste0(key, ".", nm)]] <<- val
     if (n < 3 || length(unique(xx)) < 2 || length(unique(yy)) < 2) next
-    fit <- mcr::mcreg(xx, yy, method.reg = "PaBa", method.ci = "analytical",
+    # Whole numbers proportional to the data: 36.9 - 36.6 and 37.1 - 36.8 differ by their last
+    # digits, which puts the slopes equal to -1 on either side of -1, in mcr as well.
+    u <- power_to_whole(c(xx, yy))
+    xw <- if (u > 1) round(xx * u) else xx; yw <- if (u > 1) round(yy * u) else yy
+    fit <- mcr::mcreg(xw, yw, method.reg = "PaBa", method.ci = "analytical",
                       slope.measure = "tangent", alpha = 1 - conf)
     para <- fit@para
-    b <- unname(para["Slope", "EST"]); a <- unname(para["Intercept", "EST"])
+    b <- unname(para["Slope", "EST"]); a <- unname(para["Intercept", "EST"]) / u
     b_lo <- unname(para["Slope", "LCI"]); b_hi <- unname(para["Slope", "UCI"])
-    a_lo <- unname(para["Intercept", "LCI"]); a_hi <- unname(para["Intercept", "UCI"])
+    a_lo <- unname(para["Intercept", "LCI"]) / u; a_hi <- unname(para["Intercept", "UCI"]) / u
     ii <- rep(seq_len(n - 1L), (n - 1L):1L)
     jj <- sequence((n - 1L):1L, from = 2L:n)
-    pr <- (xx[jj] - xx[ii]) * (yy[jj] - yy[ii])
+    pr <- (xw[jj] - xw[ii]) * (yw[jj] - yw[ii])
     pos_cor <- sum(pr > 0) >= sum(pr < 0)
-    yw <- if (pos_cor) yy else -yy
-    dx <- xx[jj] - xx[ii]; dy <- yw[jj] - yw[ii]
+    if (!pos_cor) yw <- -yw
+    dx <- xw[jj] - xw[ii]; dy <- yw[jj] - yw[ii]
     keep <- !(dx == 0 & dy == 0)
     sl <- ifelse(dx[keep] == 0, Inf, dy[keep] / dx[keep])
     sl <- sl[sl != -1]
@@ -2182,6 +2196,17 @@ ref_passing_bablok <- function(case) {
     lo_p <- (N_sl - c_int + 1) / 2 + K_sl; hi_p <- (N_sl + c_int + 1) / 2 + K_sl
     if (floor(lo_p) < 1 || ceiling(hi_p) > N_sl) {
       b_lo <- -Inf; b_hi <- Inf; a_lo <- -Inf; a_hi <- Inf
+    } else if (is.infinite(b_lo) || is.infinite(b_hi) || max(abs(c(b_lo, b_hi))) > 1e15) {
+      # mcr returns tan(pi/2) for a vertical slope, and sometimes no interval at all on small
+      # samples with slopes of -1: read the limits at the published positions.
+      sl <- sort(sl)
+      at <- function(p) (sl[floor(p)] + sl[ceiling(p)]) / 2
+      lim <- c(at(lo_p), at(hi_p))
+      cut_y <- function(s) if (is.finite(s)) median(yw - s * xw) / u else -Inf
+      b_lo <- lim[1]; b_hi <- lim[2]; a_lo <- cut_y(b_hi); a_hi <- cut_y(b_lo)
+      if (!pos_cor) {
+        b_lo <- -lim[2]; b_hi <- -lim[1]; swap <- a_lo; a_lo <- -a_hi; a_hi <- -swap
+      }
     }
     res <- (yy - b * xx) - a
     tol <- 1e-12 * max(abs(yy) + abs(b * xx), abs(a))
@@ -2189,7 +2214,10 @@ ref_passing_bablok <- function(case) {
     if (n_pos == 0L || n_neg == 0L) {
       H <- 0; p_cusum <- 1
     } else {
+      # Rank of each projection, those equal up to rounding sharing the same one.
       D <- (xx - xx[1]) + b * (yy - yy[1])
+      o <- order(D)
+      D[o] <- cumsum(c(TRUE, diff(D[o]) > 1e-12 * max(abs(xx) + abs(b * yy))))
       ks <- suppressWarnings(stats::ks.test(D[res > tol], D[res < -tol], exact = FALSE))
       H <- sqrt(n_pos * n_neg / (n_pos + n_neg)) * unname(ks$statistic)
       # stats::ks.test(..., exact = FALSE) calls C_pkolmogorov_two_limit with tol = 1e-6

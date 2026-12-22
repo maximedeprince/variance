@@ -508,14 +508,17 @@ pub(crate) fn export_ccc(ctx: &Ctx<'_>) -> Result<Export, PyExportError> {
 const PABA_PY: &str = r"def paba_fit(x, y):
     n = len(x)
     i, j = np.triu_indices(n, k=1)
-    prod = (x[j] - x[i]) * (y[j] - y[i])
-    pos_cor = int(np.sum(prod > 0)) >= int(np.sum(prod < 0))
+    def gap(u, v):
+        return np.where(np.abs(u - v) < 1e-12 * (np.abs(u) + np.abs(v)) / 2, 0.0, u - v)
+    dx, dy = gap(x[j], x[i]), gap(y[j], y[i])
+    pos_cor = int(np.sum(dx * dy > 0)) >= int(np.sum(dx * dy < 0))
     yw = y if pos_cor else -y
-    dx, dy = x[j] - x[i], yw[j] - yw[i]
-    keep = (dx != 0) | (dy != 0)
+    dy = dy if pos_cor else -dy
+    size = np.max(np.abs([x[i], x[j], y[i], y[j]]), axis=0)
+    minus_one = (dx != 0) & (dy != 0) & (np.abs(dx + dy) <= 1e-12 * size)
+    keep = ((dx != 0) | (dy != 0)) & ~minus_one
     dx, dy = dx[keep], dy[keep]
-    sl = np.divide(dy, dx, out=np.full_like(dx, np.inf, dtype=float), where=dx != 0)
-    sl = np.sort(sl[sl != -1.0])
+    sl = np.sort(np.divide(dy, dx, out=np.full_like(dx, np.inf, dtype=float), where=dx != 0))
     N = len(sl)
     if N == 0:
         return None
@@ -548,6 +551,9 @@ const PABA_PY: &str = r"def paba_fit(x, y):
         cusum_h, cusum_p = 0.0, 1.0
     else:
         d = (x - x[0]) + b * (y - y[0])
+        o = np.argsort(d)
+        apart = np.diff(d[o]) > 1e-12 * float(np.max(np.abs(x) + np.abs(b * y)))
+        d[o] = np.concatenate(([0], np.cumsum(apart)))
         d_ks = float(stats.ks_2samp(d[res > tol], d[res < -tol]).statistic)
         cusum_h = math.sqrt(n_pos * n_neg / (n_pos + n_neg)) * d_ks
         cusum_p = float(stats.kstwobign.sf(cusum_h)) if cusum_h > 0.0 else 1.0
@@ -623,11 +629,14 @@ pub(crate) fn export_passing_bablok(ctx: &Ctx<'_>) -> Result<Export, PyExportErr
     s.section("Régression de Passing-Bablok", "Passing-Bablok regression");
     s.note(
         "Régression non paramétrique de Passing-Bablok (1983) : médiane décalée des pentes entre \
-         paires (pente exacte −1 exclue), ordonnée à l'origine médiane, intervalles analytiques \
-         sans hypothèse de distribution et test cusum de linéarité (Kolmogorov-Smirnov asymptotique).",
-        "Nonparametric Passing-Bablok (1983) regression: shifted median of pairwise slopes (exact \
-         slope −1 excluded), median intercept, distribution-free analytical confidence intervals \
-         and cusum linearity test (asymptotic Kolmogorov-Smirnov).",
+         paires (pentes égales à −1 exclues), ordonnée à l'origine médiane, intervalles analytiques \
+         sans hypothèse de distribution et test cusum de linéarité (Kolmogorov-Smirnov \
+         asymptotique). Un nombre décimal n'est pas exact en binaire : les écarts inférieurs à \
+         1e-12 des valeurs sont donc tenus pour nuls.",
+        "Nonparametric Passing-Bablok (1983) regression: shifted median of pairwise slopes (slopes \
+         equal to −1 excluded), median intercept, distribution-free analytical confidence \
+         intervals and cusum linearity test (asymptotic Kolmogorov-Smirnov). A decimal is not \
+         exact in binary, so gaps below 1e-12 of the values are taken as zero.",
     );
     s.code(&format!("CONF = {}\n{PABA_PY}", pynum(ctx.conf())));
     let tab_cols = ctx.book().columns("Main results");
