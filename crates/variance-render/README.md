@@ -15,6 +15,7 @@ exactly what is exported.
 | `scale`, `series`, `metrics`, `richtext` | Axis scales and ticks; the summaries plotted (means, errors, quartiles); text measurement with the metrics of the standard fonts; superscripts, subscripts and Greek letters |
 | `page`, `notes`, `print`, `picture` | Page layouts; notes sheets; printed tables over several pages; embedded pictures |
 | `svg`, `pdf`, `eps`, `emf`, `wmf`, `raster` | The file formats: vector formats written directly, raster formats (PNG, JPEG, TIFF, BMP, PCX) through SVG and `resvg` |
+| `fonts` | The DejaVu Sans font embedded in the programs, for the signs that the other fonts lack |
 
 ## Design choices
 
@@ -22,6 +23,9 @@ exactly what is exported.
   display list, and an export is a pure function of the display list. Text is measured with
   fixed metrics (those of the standard PDF fonts), never with the fonts of the system, so a
   graph is laid out the same way on every machine.
+- The raster formats draw the text with the fonts of the system, or with a font of the same
+  family when it is missing (Liberation Sans for Arial, for example). DejaVu Sans is embedded
+  and comes last: a text is always drawn, even on a system without any of these fonts.
 - The vector writers share the anchoring of texts (`metrics::baseline_offsets`); each one
   keeps the conventions of its format (Y axis pointing up in PDF and PostScript, logical
   units and object tables in metafiles).

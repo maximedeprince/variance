@@ -638,6 +638,17 @@ pub enum CharSet {
 }
 
 impl CharSet {
+    /// Characters offered (none for [`CharSet::Unicode`], which takes a code).
+    pub fn chars(self) -> &'static str {
+        match self {
+            CharSet::Greek => GREEK,
+            CharSet::Math => MATH,
+            CharSet::European => EUROPEAN,
+            CharSet::Symbols => SYMBOLS,
+            CharSet::Unicode => "",
+        }
+    }
+
     /// Menu label.
     pub fn label(self) -> &'static str {
         match self {
@@ -727,13 +738,6 @@ pub(super) fn charmap(ctx: &egui::Context, app: &mut App, st: &mut CharMap) -> b
                 .weak(),
         );
         ui.separator();
-        let chars: &str = match st.set {
-            CharSet::Greek => GREEK,
-            CharSet::Math => MATH,
-            CharSet::European => EUROPEAN,
-            CharSet::Symbols => SYMBOLS,
-            CharSet::Unicode => "",
-        };
         if st.set == CharSet::Unicode {
             ui.horizontal(|ui| {
                 ui.label(tr("Hexadecimal code U+"));
@@ -752,7 +756,7 @@ pub(super) fn charmap(ctx: &egui::Context, app: &mut App, st: &mut CharMap) -> b
             });
         } else {
             ui.horizontal_wrapped(|ui| {
-                for c in chars.chars() {
+                for c in st.set.chars().chars() {
                     if ui
                         .add(
                             egui::Button::new(egui::RichText::new(c.to_string()).size(18.0))

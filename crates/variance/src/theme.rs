@@ -268,6 +268,8 @@ pub const COURIER: &str = "Courier";
 pub const COURIER_BOLD: &str = "CourierBold";
 /// Semibold interface font, for headings.
 pub const UI_SEMIBOLD: &str = "UiSemibold";
+/// Font built into the program (DejaVu Sans), the last one of every family.
+const BUILT_IN: &str = "built-in";
 
 /// Candidate font file paths per logical font name, ordered from Windows to macOS and Linux.
 const SYSTEM_FONTS: [(&str, &[&str]); 7] = [
@@ -363,11 +365,18 @@ fn font_chain(first: &[Option<&String>], fallback: &[String]) -> Vec<String> {
 /// graphs and notes use Arial and Courier New. Every family is defined even when its font
 /// file is missing (it then falls back on the default fonts), so text never fails to draw.
 pub fn install_fonts(ctx: &egui::Context) {
+    ctx.set_fonts(font_definitions(system_font));
+}
+
+/// Font families of the program, where `system` reads the first font file found among the
+/// given paths. Each family ends with the font built into the program, which has the signs
+/// that the others lack: a browser gives no access to the fonts of the system.
+fn font_definitions(system: fn(&[&str]) -> Option<FontData>) -> FontDefinitions {
     let mut fonts = FontDefinitions::default();
     let proportional = fonts.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
     let monospace = fonts.families.get(&FontFamily::Monospace).cloned().unwrap_or_default();
     let loaded: [Option<String>; 7] = SYSTEM_FONTS.map(|(name, candidates)| {
-        let data = system_font(candidates)?;
+        let data = system(candidates)?;
         fonts.font_data.insert(name.into(), Arc::new(data));
         Some(name.to_string())
     });
@@ -397,8 +406,14 @@ pub fn install_fonts(ctx: &egui::Context) {
         FontFamily::Name(UI_SEMIBOLD.into()),
         font_chain(&[ui_semibold.as_ref(), arial_bold.as_ref(), ui.as_ref()], &proportional),
     );
-    install_extra_graph_fonts(&mut fonts, &graph, &monospace, symbols.as_ref());
-    ctx.set_fonts(fonts);
+    let extra = ExtraFonts { graph: &graph, monospace: &monospace, symbols: symbols.as_ref() };
+    install_extra_graph_fonts(&mut fonts, system, &extra);
+    let built_in = FontData::from_static(variance_engine::render::fonts::DEJAVU_SANS);
+    fonts.font_data.insert(BUILT_IN.into(), Arc::new(built_in));
+    for chain in fonts.families.values_mut() {
+        chain.push(BUILT_IN.into());
+    }
+    fonts
 }
 
 /// Serif family of graphs (Times New Roman / Liberation Serif).
@@ -529,21 +544,30 @@ const EXTRA_GRAPH_FONTS: &[(&str, &str, bool, &[&str])] = &[
     ),
 ];
 
+/// Fonts completing the extra families of graphs.
+struct ExtraFonts<'a> {
+    /// Fallback of the proportional families.
+    graph: &'a [String],
+    /// Fallback of the fixed-width families.
+    monospace: &'a [String],
+    /// Symbol font of the system, when found.
+    symbols: Option<&'a String>,
+}
+
 /// Registers optional extra graph font families (serif, additional sans, Consolas) when found.
 fn install_extra_graph_fonts(
     fonts: &mut FontDefinitions,
-    graph_fallback: &[String],
-    mono_fallback: &[String],
-    symbols: Option<&String>,
+    system: fn(&[&str]) -> Option<FontData>,
+    fallback: &ExtraFonts<'_>,
 ) {
     for &(family_name, data_key, is_mono, candidates) in EXTRA_GRAPH_FONTS {
-        let base = if is_mono { mono_fallback } else { graph_fallback };
-        let loaded = system_font(candidates).map(|data| {
+        let base = if is_mono { fallback.monospace } else { fallback.graph };
+        let loaded = system(candidates).map(|data| {
             fonts.font_data.insert(data_key.into(), Arc::new(data));
             data_key.to_string()
         });
         let mut chain = font_chain(&[loaded.as_ref()], base);
-        chain.extend(symbols.cloned());
+        chain.extend(fallback.symbols.cloned());
         fonts.families.insert(FontFamily::Name(family_name.into()), chain);
     }
 }
@@ -614,6 +638,32 @@ mod tests {
             assert!(contrast(p.accent, p.surface) >= 4.0, "accent");
             assert!(contrast(Color32::WHITE, p.accent_solid) >= 4.5, "primary button text");
             assert!(contrast(p.text, p.selection) >= 7.0, "selected text");
+        }
+    }
+
+    /// In a browser the program has no other fonts than its own: the guide, the interface and
+    /// the character palette must not show empty squares.
+    #[test]
+    fn every_sign_is_drawn_without_the_fonts_of_the_system() {
+        use crate::dialogs::CharSet;
+        use std::collections::BTreeSet;
+        let ctx = egui::Context::default();
+        ctx.set_fonts(font_definitions(|_| None));
+        let _ = ctx.run(egui::RawInput::default(), |_| {});
+        let guide = crate::guide::chapters().iter().flat_map(|c| [c.fr, c.en]);
+        let palette = [CharSet::Greek, CharSet::Math, CharSet::European, CharSet::Symbols]
+            .map(CharSet::chars);
+        let signs: BTreeSet<char> = guide
+            .chain(crate::i18n::texts())
+            .chain(palette)
+            .flat_map(str::chars)
+            .filter(|c| !c.is_control())
+            .collect();
+        for family in font_definitions(|_| None).families.into_keys() {
+            let font = FontId::new(13.0, family);
+            let missing: Vec<&char> =
+                signs.iter().filter(|&&c| !ctx.fonts(|f| f.has_glyph(&font, c))).collect();
+            assert!(missing.is_empty(), "{:?} lacks {missing:?}", font.family);
         }
     }
 }

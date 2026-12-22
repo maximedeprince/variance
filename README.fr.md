@@ -654,8 +654,9 @@ ses versions dérivées restent libres et gratuits.
 Sauf mention contraire, toute contribution proposée pour être incluse dans le projet est
 placée sous licence GPL-3.0-or-later, sans condition supplémentaire.
 
-Les composants open source utilisés par Variance gardent leur propre licence ; leur liste
-et leurs textes sont joints aux exécutables publiés (`THIRD-PARTY-LICENSES.html`).
+Les composants open source utilisés par Variance, et la police DejaVu Sans intégrée aux
+programmes, gardent leur propre licence ; leur liste et leurs textes sont joints aux
+exécutables publiés (`THIRD-PARTY-LICENSES.html`).
 
 GraphPad Prism est une marque déposée de GraphPad Software, LLC. Variance est un projet open
 source indépendant, sans affiliation avec GraphPad Software.

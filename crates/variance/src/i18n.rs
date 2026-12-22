@@ -4798,6 +4798,12 @@ const SHORTCUTS_AND_GUIDES_FR: &[(&str, &str)] = &[
     ),
 ];
 
+/// Every text of the dictionary, in both languages.
+#[cfg(test)]
+pub fn texts() -> impl Iterator<Item = &'static str> {
+    TABLES.iter().flat_map(|table| table.iter().flat_map(|&(en, fr)| [en, fr]))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

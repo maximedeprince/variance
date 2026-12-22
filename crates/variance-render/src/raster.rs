@@ -9,42 +9,59 @@ use resvg::usvg::{self, fontdb};
 use std::io::Cursor;
 use std::sync::{Arc, OnceLock};
 
-/// System font database, loaded once.
+/// Fonts of the text of the pictures, loaded once.
 pub(crate) fn font_database() -> Arc<fontdb::Database> {
     static DB: OnceLock<Arc<fontdb::Database>> = OnceLock::new();
     DB.get_or_init(|| {
         let mut db = fontdb::Database::new();
         #[cfg(not(target_arch = "wasm32"))]
-        {
-            db.load_system_fonts();
-            db.set_sans_serif_family("Arial");
-            db.set_serif_family("Times New Roman");
-            db.set_monospace_family("Courier New");
-        }
+        db.load_system_fonts();
+        // A browser gives no access to the fonts of the system: the pictures use those of the
+        // interface.
         #[cfg(target_arch = "wasm32")]
-        load_embedded_fonts(&mut db);
+        load_font(&mut db, epaint_default_fonts::UBUNTU_LIGHT);
+        complete_fonts(&mut db);
         Arc::new(db)
     })
     .clone()
 }
 
-/// Loads the fonts of the interface, for every family: the browser gives no access to the
-/// fonts of the system, and text without a font would be missing from the picture.
-#[cfg(target_arch = "wasm32")]
-fn load_embedded_fonts(db: &mut fontdb::Database) {
-    let mut load = |font: &[u8]| {
-        db.load_font_data(font.to_vec());
-        db.faces().last().and_then(|f| f.families.first()).map(|(name, _)| name.clone())
+/// Adds a font built into the program.
+fn load_font(db: &mut fontdb::Database, font: &'static [u8]) {
+    db.load_font_source(fontdb::Source::Binary(Arc::new(font)));
+}
+
+/// Completes the fonts found in `db` with those built into the program, then gives each
+/// generic family the first font present: Arial, Times New Roman and Courier New, or the
+/// closest ones. A family without a font would leave its text out of the pictures.
+fn complete_fonts(db: &mut fontdb::Database) {
+    load_font(db, crate::fonts::DEJAVU_SANS);
+    #[cfg(target_arch = "wasm32")]
+    load_font(db, epaint_default_fonts::HACK_REGULAR);
+    let first = |names: &[&str]| {
+        let present = |name: &str| db.faces().any(|f| f.families.iter().any(|(n, _)| n == name));
+        names.iter().find(|n| present(n)).map_or("DejaVu Sans", |n| *n).to_string()
     };
-    let sans = load(epaint_default_fonts::UBUNTU_LIGHT);
-    let mono = load(epaint_default_fonts::HACK_REGULAR);
-    if let Some(name) = sans {
-        db.set_sans_serif_family(name.clone());
-        db.set_serif_family(name);
-    }
-    if let Some(name) = mono {
-        db.set_monospace_family(name);
-    }
+    let sans = first(&["Arial", "Liberation Sans", "Arimo", "Nimbus Sans", "Helvetica", "Ubuntu"]);
+    let serif = first(&[
+        "Times New Roman",
+        "Liberation Serif",
+        "Tinos",
+        "Nimbus Roman",
+        "DejaVu Serif",
+        "Ubuntu",
+    ]);
+    let monospace = first(&[
+        "Courier New",
+        "Liberation Mono",
+        "Cousine",
+        "Nimbus Mono PS",
+        "DejaVu Sans Mono",
+        "Hack",
+    ]);
+    db.set_sans_serif_family(sans);
+    db.set_serif_family(serif);
+    db.set_monospace_family(monospace);
 }
 
 /// An encoding error with the message of `e`.
@@ -59,8 +76,13 @@ fn encode_err(e: impl std::fmt::Display) -> ExportError {
 /// [`ExportError::Encode`] when the drawing cannot be rasterized or the image would be
 /// too large.
 pub fn to_pixmap(dl: &DisplayList, dpi: f32) -> Result<Pixmap, ExportError> {
+    draw(dl, dpi, font_database())
+}
+
+/// Renders a display list with the given fonts.
+fn draw(dl: &DisplayList, dpi: f32, fontdb: Arc<fontdb::Database>) -> Result<Pixmap, ExportError> {
     let svg = crate::svg::to_svg(dl);
-    let opt = usvg::Options { fontdb: font_database(), ..Default::default() };
+    let opt = usvg::Options { fontdb, ..Default::default() };
     let tree = usvg::Tree::from_str(&svg, &opt).map_err(encode_err)?;
     let w = ((dl.width * dpi / 72.0).ceil() as u32).clamp(1, 30_000);
     let h = ((dl.height * dpi / 72.0).ceil() as u32).clamp(1, 30_000);
@@ -307,6 +329,36 @@ pub fn to_raster(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::display::{Font, HAlign, Prim, Tag, VAlign};
+
+    /// Number of pixels drawn by `text` in the font family `family`.
+    fn ink(text: &str, family: &str, db: &Arc<fontdb::Database>) -> usize {
+        let mut dl = DisplayList::new(200.0, 40.0, None);
+        let font = Font::new(family, 14.0);
+        let color = variance_core::style::Color::BLACK;
+        let (halign, valign) = (HAlign::Left, VAlign::Middle);
+        let text = text.to_string();
+        dl.push(
+            Prim::Text { x: 5.0, y: 20.0, text, font, color, halign, valign, angle: 0.0 },
+            Tag::None,
+        );
+        let pixmap = draw(&dl, 72.0, db.clone()).unwrap();
+        pixmap.pixels().iter().filter(|p| p.alpha() > 0).count()
+    }
+
+    #[test]
+    fn text_is_drawn_with_or_without_the_fonts_of_the_system() {
+        let mut embedded = fontdb::Database::new();
+        complete_fonts(&mut embedded);
+        for (fonts, db) in [("embedded", Arc::new(embedded)), ("system", font_database())] {
+            for family in ["Arial", "Times New Roman", "Courier New", "Georgia", "Unknown"] {
+                assert!(ink("Dose", family, &db) > 50, "{family}, {fonts} fonts");
+            }
+            for sign in ["\u{207B}", "\u{2099}", "\u{2191}", "\u{2208}", "\u{2713}", "\u{3B1}"] {
+                assert!(ink(sign, "Arial", &db) > 3, "{sign}, {fonts} fonts");
+            }
+        }
+    }
 
     #[test]
     fn png_resolution_chunk() {
