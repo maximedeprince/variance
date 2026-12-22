@@ -4898,11 +4898,24 @@ sim_dist_targets <- function(err, mu, sd_p, df_p, n) {
     return(list(mean = lam, sd = s, tol_mean = 6 * s / sqrt(n), tol_sd = 6 * s * sqrt(kurt / (4 * n))))
   }
   if (err == "t") {
-    s <- sd_p * sqrt(df_p / (df_p - 2))
-    kurt <- if (df_p > 4) 3 + 6 / (df_p - 4) else 30
-    return(list(mean = mu, sd = s, tol_mean = 6 * s / sqrt(n), tol_sd = 6 * s * sqrt(kurt / (4 * n))))
+    # A single extreme draw can move the SD of the sample by more than 6 SE (its law is far
+    # from normal): the spread is compared through the interquartile range and the share of
+    # values farther than 3 scales from the center, whose laws are close to normal.
+    s <- sd_p * sqrt(df_p / (df_p - 2)); q <- qt(0.75, df_p); far <- 2 * pt(-3, df_p)
+    return(list(mean = mu, iqr = 2 * q * sd_p, far = far,
+                tol_mean = 6 * s / sqrt(n), tol_iqr = 6 * sd_p / (2 * dt(q, df_p) * sqrt(n)),
+                tol_far = 6 * sqrt(far * (1 - far) / n)))
   }
   stop(paste("unknown error distribution:", err))
+}
+
+# Expected values of a simulated sample and their tolerances, with the names of the results.
+put_dist_targets <- function(v, tg, prefix, idx) {
+  for (nm in grep("^tol_", names(tg), value = TRUE, invert = TRUE)) {
+    key <- sprintf("%s%s.%d", prefix, nm, idx)
+    v[[key]] <- tg[[nm]]; v[[paste0("__abs_tol.", key)]] <- tg[[paste0("tol_", nm)]]
+  }
+  v
 }
 
 ref_sim_xy <- function(case) {
@@ -4923,14 +4936,7 @@ ref_sim_xy <- function(case) {
     idx <- i - 1L
     v[[sprintf("x.%d", idx)]] <- xs[i]
     v[[sprintf("row_n.%d", idx)]] <- reps
-    tg <- sim_dist_targets(err, ys[i], sd_p, df_p, reps)
-    if (err == "cauchy") {
-      v[[sprintf("row_med.%d", idx)]] <- tg$med; v[[sprintf("__abs_tol.row_med.%d", idx)]] <- tg$tol_med
-      v[[sprintf("row_iqr.%d", idx)]] <- tg$iqr; v[[sprintf("__abs_tol.row_iqr.%d", idx)]] <- tg$tol_iqr
-    } else {
-      v[[sprintf("row_mean.%d", idx)]] <- tg$mean; v[[sprintf("__abs_tol.row_mean.%d", idx)]] <- tg$tol_mean
-      v[[sprintf("row_sd.%d", idx)]] <- tg$sd; v[[sprintf("__abs_tol.row_sd.%d", idx)]] <- tg$tol_sd
-    }
+    v <- put_dist_targets(v, sim_dist_targets(err, ys[i], sd_p, df_p, reps), "row_", idx)
   }
   v
 }
@@ -4949,14 +4955,7 @@ ref_sim_column <- function(case) {
   for (d in seq_len(k)) {
     idx <- d - 1L; mu <- means[(d - 1L) %% length(means) + 1L]
     v[[sprintf("n.%d", idx)]] <- n
-    tg <- sim_dist_targets(err, mu, sd_p, df_p, n)
-    if (err == "cauchy") {
-      v[[sprintf("med.%d", idx)]] <- tg$med; v[[sprintf("__abs_tol.med.%d", idx)]] <- tg$tol_med
-      v[[sprintf("iqr.%d", idx)]] <- tg$iqr; v[[sprintf("__abs_tol.iqr.%d", idx)]] <- tg$tol_iqr
-    } else {
-      v[[sprintf("mean.%d", idx)]] <- tg$mean; v[[sprintf("__abs_tol.mean.%d", idx)]] <- tg$tol_mean
-      v[[sprintf("sd.%d", idx)]] <- tg$sd; v[[sprintf("__abs_tol.sd.%d", idx)]] <- tg$tol_sd
-    }
+    v <- put_dist_targets(v, sim_dist_targets(err, mu, sd_p, df_p, n), "", idx)
   }
   v
 }

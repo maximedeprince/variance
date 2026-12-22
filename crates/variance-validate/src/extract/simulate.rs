@@ -62,6 +62,27 @@ fn empirical_moments(vals: &[f64]) -> (f64, f64, f64, f64) {
     (mean, sd, med, iqr)
 }
 
+/// Puts what describes a simulated sample whose error follows the distribution `error`: the
+/// mean and the SD, or, with heavy tails, quantities whose sampling error stays predictable
+/// (a single extreme draw can move the SD of a Student sample by any amount).
+fn put_sample(ex: &mut Ex<'_>, error: &str, prefix: &str, index: usize, vals: &[f64]) {
+    let (mean, sd, med, iqr) = empirical_moments(vals);
+    let described: &[(&str, f64, Unit)] = match error {
+        "cauchy" => &[("med", med, Unit::Data), ("iqr", iqr, Unit::Data)],
+        "t" => {
+            // Share of the values farther than 3 scales from the center.
+            let scale = ex.case.params.get("sd").and_then(serde_json::Value::as_f64).unwrap_or(1.0);
+            let far = vals.iter().filter(|v| (**v - med).abs() > 3.0 * scale).count();
+            let far = far as f64 / vals.len() as f64;
+            &[("mean", mean, Unit::Data), ("iqr", iqr, Unit::Data), ("far", far, Unit::None)]
+        }
+        _ => &[("mean", mean, Unit::Data), ("sd", sd, Unit::Data)],
+    };
+    for &(name, value, unit) in described {
+        ex.put(&format!("{prefix}{name}.{index}"), value, unit);
+    }
+}
+
 /// Random XY data (`sim_xy`): exact output cells when `error == "none"`, or per-row empirical
 /// moments across replicates for stochastic error distributions.
 ///
@@ -92,14 +113,7 @@ pub fn sim_xy(ex: &mut Ex<'_>) -> ExResult<()> {
             })
             .unwrap_or_default();
         ex.put(&format!("row_n.{r}"), vals.len() as f64, Unit::None);
-        let (mean, sd, med, iqr) = empirical_moments(&vals);
-        if err == "cauchy" {
-            ex.put(&format!("row_med.{r}"), med, Unit::Data);
-            ex.put(&format!("row_iqr.{r}"), iqr, Unit::Data);
-        } else {
-            ex.put(&format!("row_mean.{r}"), mean, Unit::Data);
-            ex.put(&format!("row_sd.{r}"), sd, Unit::Data);
-        }
+        put_sample(ex, &err, "row_", r, &vals);
     }
     Ok(())
 }
@@ -124,14 +138,7 @@ pub fn sim_column(ex: &mut Ex<'_>) -> ExResult<()> {
         let vals: Vec<f64> =
             ds.subcolumns.iter().flatten().filter_map(variance_core::Cell::num).collect();
         ex.put(&format!("n.{d}"), vals.len() as f64, Unit::None);
-        let (mean, sd, med, iqr) = empirical_moments(&vals);
-        if err == "cauchy" {
-            ex.put(&format!("med.{d}"), med, Unit::Data);
-            ex.put(&format!("iqr.{d}"), iqr, Unit::Data);
-        } else {
-            ex.put(&format!("mean.{d}"), mean, Unit::Data);
-            ex.put(&format!("sd.{d}"), sd, Unit::Data);
-        }
+        put_sample(ex, &err, "", d, &vals);
     }
     Ok(())
 }
