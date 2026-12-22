@@ -186,7 +186,7 @@ impl Session {
         self.add_demo_xy_and_column()?;
         self.add_demo_other_tables()?;
         self.add_demo_layout_and_notes()?;
-        self.current = self.sheets(SheetKind::Data).first().copied();
+        self.current = self.sheets(SheetKind::Graph).first().copied();
         Ok(())
     }
 }
