@@ -22,6 +22,8 @@ All notable changes to Variance are listed here. The format follows
 - French interface: the **Residuals** results tab is named **Résidus**, and the French guide calls it so.
 - French interface: the calculator writes **ESM** for the standard error of the mean, as the rest of the
   app does.
+- French guide and README: a Layout sheet is called a **planche** throughout, as the app calls it,
+  instead of « layout » or « mise en page ».
 
 ## [0.4.1] - 2026-12-23
 

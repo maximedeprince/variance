@@ -60,7 +60,7 @@ SEM = SD / √n
    comme dans un tableur, le format des tables.
 4. **Les graphes** : créer un graphe, changer son type, le modifier à la souris, les fenêtres
    Formater le graphe et Formater les axes, légendes, annotations, couleurs.
-5. **Layouts, résultats et feuilles de notes** : mise en page, feuilles de résultats, feuilles de notes, feuilles liées.
+5. **Planches, résultats et feuilles de notes** : planches, feuilles de résultats, feuilles de notes, feuilles liées.
 6. **Importer, exporter, imprimer** : import de fichiers, export des graphes et des tables,
    copier, Word et PowerPoint, impression, scripts.
 7. **Vous venez de GraphPad Prism ?** Transférer ses données, retrouver ses commandes et vérifier une analyse recréée.

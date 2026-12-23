@@ -1,8 +1,8 @@
 # Importer, exporter, imprimer
 
-Ce chapitre traite de tout ce qui fait entrer des données dans Variance et de tout ce qui en fait sortir un résultat : l'**import** de fichiers texte et de classeurs (avec la mise à jour automatique des fichiers liés), l'**export** des graphes et des mises en page (PDF, SVG, PNG, TIFF…), l'export des tables et des résultats, la **vérification d'un résultat dans R ou Python**, la **copie** vers un autre logiciel, l'envoi vers **Word** et **PowerPoint**, l'envoi par **e-mail**, l'**impression**, puis l'automatisation : les **scripts** et l'outil en ligne de commande `variance-cli`.
+Ce chapitre traite de tout ce qui fait entrer des données dans Variance et de tout ce qui en fait sortir un résultat : l'**import** de fichiers texte et de classeurs (avec la mise à jour automatique des fichiers liés), l'**export** des graphes et des planches (PDF, SVG, PNG, TIFF…), l'export des tables et des résultats, la **vérification d'un résultat dans R ou Python**, la **copie** vers un autre logiciel, l'envoi vers **Word** et **PowerPoint**, l'envoi par **e-mail**, l'**impression**, puis l'automatisation : les **scripts** et l'outil en ligne de commande `variance-cli`.
 
-Les menus, le ruban et le navigateur sont décrits au chapitre « L'interface » ; la saisie et le collage dans les tables, au chapitre « Les tables de données » ; les layouts, les résultats et les feuilles de notes, au chapitre « Layouts, résultats et feuilles de notes ». L'enregistrement des projets et des modèles est au chapitre « Premiers pas ».
+Les menus, le ruban et le navigateur sont décrits au chapitre « L'interface » ; la saisie et le collage dans les tables, au chapitre « Les tables de données » ; les planches, les résultats et les feuilles de notes, au chapitre « Planches, résultats et feuilles de notes ». L'enregistrement des projets et des modèles est au chapitre « Premiers pas ».
 
 ## Importer des données
 
@@ -18,7 +18,7 @@ Variance dispose de cinq façons d'amener des données dans une table :
 | **Fichier › Ouvrir…** ou **Fichier › Ajouter des feuilles d’un fichier…** | ouvrir un projet `.var`, un fichier d'échange `.pzfx`/`.xml` ou un fichier `.prism`/`.prismt` (ou choisir les feuilles à ajouter au projet ouvert ; voir « Ouvrir un projet » au chapitre « Premiers pas ») |
 | Un script (commandes `Import`, `InsertData`) | automatiser l'import de nombreux fichiers (voir « Les scripts » plus bas) |
 
-Pour les images, **Objets › Image…** place un fichier image sur un graphe ou un layout (voir « Images » au chapitre « Les graphes ») ; pour les notes d'une feuille de notes, **Importer du texte…** (voir « Importer des notes » au chapitre « Layouts, résultats et feuilles de notes »).
+Pour les images, **Objets › Image…** place un fichier image sur un graphe ou une planche (voir « Images » au chapitre « Les graphes ») ; pour les notes d'une feuille de notes, **Importer du texte…** (voir « Importer des notes » au chapitre « Planches, résultats et feuilles de notes »).
 
 ### Importer un fichier texte ou un classeur
 
@@ -73,7 +73,7 @@ Elle règle **où** et **sous quelle forme** les données arrivent.
 
 ### La page « Notes »
 
-Beaucoup d'instruments et de feuilles de calcul écrivent, en tête du fichier, des constantes (opérateur, date, lot) et des notes. Cette page indique ce qu'on en fait. Elle s'adresse aux feuilles de notes (voir « Les feuilles de notes (feuilles de notes) » au chapitre « Layouts, résultats et feuilles de notes »).
+Beaucoup d'instruments et de feuilles de calcul écrivent, en tête du fichier, des constantes (opérateur, date, lot) et des notes. Cette page indique ce qu'on en fait. Elle s'adresse aux feuilles de notes (voir « Les feuilles de notes » au chapitre « Planches, résultats et feuilles de notes »).
 
 Pour chacune des deux rubriques, **Constantes** et **Notes**, trois choix :
 
@@ -137,11 +137,11 @@ Un **lien** est une table qui se souvient du fichier d'où viennent ses données
 
 ---
 
-## Exporter un graphe ou un layout
+## Exporter un graphe ou une planche
 
 ### Quel format pour quel usage
 
-**Fichier › Exporter › Cette feuille…** (Ctrl+Maj+E, bouton **Exporter** du ruban, bouton **Exporter…** au-dessus d'un graphe ou d'un layout, ou **Exporter…** du menu contextuel) exporte la feuille affichée. Pour un graphe ou un layout, la fenêtre **Exporter** s'ouvre ; pour une table ou des résultats, c'est la fenêtre **Exporter la table** (voir « Exporter des tables et des résultats » plus bas).
+**Fichier › Exporter › Cette feuille…** (Ctrl+Maj+E, bouton **Exporter** du ruban, bouton **Exporter…** au-dessus d'un graphe ou d'une planche, ou **Exporter…** du menu contextuel) exporte la feuille affichée. Pour un graphe ou une planche, la fenêtre **Exporter** s'ouvre ; pour une table ou des résultats, c'est la fenêtre **Exporter la table** (voir « Exporter des tables et des résultats » plus bas).
 
 La fenêtre propose dix formats, dont cinq vectoriels et cinq matriciels. Un format **vectoriel** décrit le dessin par des traits, des formes et du texte : on peut l'agrandir sans perte et le retoucher dans un logiciel de dessin. Un format **matriciel** (« raster ») est une grille de pixels, figée à une résolution.
 
@@ -164,7 +164,7 @@ La fenêtre propose dix formats, dont cinq vectoriels et cinq matriciels. Un for
 
 ### Pas à pas : exporter une figure
 
-1. Affichez le graphe ou le layout (un layout assemble plusieurs graphes sur une page : voir le chapitre « Layouts, résultats et feuilles de notes »).
+1. Affichez le graphe ou la planche (une planche assemble plusieurs graphes sur une page : voir le chapitre « Planches, résultats et feuilles de notes »).
 2. **Fichier › Exporter › Cette feuille…** (Ctrl+Maj+E). La fenêtre **Exporter** s'ouvre, réglée sur **PDF**, **Couleur (RVB)**, 300 dpi.
 3. Choisissez le **Format**, puis les options qui s'affichent (voir ci-dessous).
 4. Cliquez **Exporter…**. Un sélecteur de fichier s'ouvre dans le dossier d'export des préférences (**Préférences › Dossiers**, dossier **Exports**), avec le nom de la feuille comme nom de fichier proposé (les caractères interdits dans un nom de fichier sont remplacés) et l'extension du format.
@@ -178,7 +178,7 @@ La fenêtre propose dix formats, dont cinq vectoriels et cinq matriciels. Un for
 
 **Résolution (dpi)** : apparaît seulement pour les formats matriciels. Cinq boutons rapides (**72**, **150**, **300**, **600**, **1200**) et un champ numérique (de 36 à 2 400) pour une valeur quelconque. Le défaut est 300.
 
-La résolution fixe le nombre de pixels. Une feuille mesure un certain nombre de points (1 point = 1/72 de pouce) ; le nombre de pixels vaut largeur en points × dpi ÷ 72, arrondi par excès. Un layout A4 en paysage (842 × 595 points) donne, à 300 dpi, environ 3 509 × 2 480 pixels ; à 600 dpi, le double dans chaque direction, soit quatre fois plus de pixels et un fichier nettement plus lourd. Variance borne l'image à 30 000 pixels dans chaque direction. La résolution est aussi écrite dans le fichier (PNG, JPEG, TIFF, BMP, PCX), de sorte qu'un logiciel de mise en page retrouve la taille physique voulue.
+La résolution fixe le nombre de pixels. Une feuille mesure un certain nombre de points (1 point = 1/72 de pouce) ; le nombre de pixels vaut largeur en points × dpi ÷ 72, arrondi par excès. Une planche A4 en paysage (842 × 595 points) donne, à 300 dpi, environ 3 509 × 2 480 pixels ; à 600 dpi, le double dans chaque direction, soit quatre fois plus de pixels et un fichier nettement plus lourd. Variance borne l'image à 30 000 pixels dans chaque direction. La résolution est aussi écrite dans le fichier (PNG, JPEG, TIFF, BMP, PCX), de sorte qu'un logiciel de mise en page retrouve la taille physique voulue.
 
 **Modèle de couleur** : quatre choix.
 
@@ -195,18 +195,18 @@ Dans les formats vectoriels, **Niveaux de gris** et **Monochrome** convertissent
 
 > **Attention** : une figure à fond transparent peut apparaître sur un fond noir dans un visualiseur qui ignore la transparence ; son texte noir devient alors illisible. Vérifiez le résultat dans l'application de destination. Un TIFF en **Niveaux de gris** n'a pas de couche de transparence : les pixels transparents y sont mélangés au blanc.
 
-**Exporter chaque graphe et planche des feuilles liées (un fichier chacun)** : cochée, le bouton **Exporter…** demande un **dossier** (au lieu d'un nom de fichier) et exporte dans ce dossier tous les graphes et layouts des **feuilles liées** à la feuille (voir « Les feuilles liées » au chapitre « Layouts, résultats et feuilles de notes »), chacun dans un fichier nommé d'après sa feuille (si deux feuilles portent le même nom, la seconde reçoit son numéro), avec le format et les options choisis. La barre d'état annonce « N fichier(s) exporté(s) dans … ».
+**Exporter chaque graphe et planche des feuilles liées (un fichier chacun)** : cochée, le bouton **Exporter…** demande un **dossier** (au lieu d'un nom de fichier) et exporte dans ce dossier tous les graphes et planches des **feuilles liées** à la feuille (voir « Les feuilles liées » au chapitre « Planches, résultats et feuilles de notes »), chacun dans un fichier nommé d'après sa feuille (si deux feuilles portent le même nom, la seconde reçoit son numéro), avec le format et les options choisis. La barre d'état annonce « N fichier(s) exporté(s) dans … ».
 
-### Exporter en une fois tous les graphes ou tous les layouts
+### Exporter en une fois tous les graphes ou toutes les planches
 
-Le sous-menu **Fichier › Exporter** propose **Tous les graphes…** et **Toutes les planches…** : Variance demande un dossier et y écrit un fichier **PDF** par graphe (ou par layout) des feuilles liées à la feuille active, ou de tout le projet si aucune feuille n'est active. Le nom des fichiers est « nom de la feuille_numéro.pdf » (le numéro interne de la feuille évite les doublons). Ces deux commandes écrivent toujours des PDF en 300 dpi, couleur : pour un autre format ou d'autres options, utilisez la case **Exporter chaque graphe et planche des feuilles liées (un fichier chacun)** de la fenêtre **Exporter**.
+Le sous-menu **Fichier › Exporter** propose **Tous les graphes…** et **Toutes les planches…** : Variance demande un dossier et y écrit un fichier **PDF** par graphe (ou par planche) des feuilles liées à la feuille active, ou de tout le projet si aucune feuille n'est active. Le nom des fichiers est « nom de la feuille_numéro.pdf » (le numéro interne de la feuille évite les doublons). Ces deux commandes écrivent toujours des PDF en 300 dpi, couleur : pour un autre format ou d'autres options, utilisez la case **Exporter chaque graphe et planche des feuilles liées (un fichier chacun)** de la fenêtre **Exporter**.
 
 ### Pièges de l'export de figures
 
 - **Une figure floue.** Un PNG ou un TIFF à 72 ou 96 dpi est flou à l'impression. Exportez à 300 dpi au moins, ou en PDF.
 - **Des polices qui changent.** Les formats vectoriels utilisent les polices standard (Helvetica, équivalent d'Arial). Si une revue exige l'incorporation d'autres polices, passez par un export matriciel.
-- **Une image trop grande.** Un layout A4 à 1 200 dpi dépasse 14 000 pixels de large : le fichier est lourd et beaucoup de logiciels le refusent. 600 dpi suffisent presque toujours.
-- **Une taille qui ne correspond pas à la colonne de la revue.** L'export reprend la taille de la feuille. Réglez la taille du graphe (et le format de page d'un layout) avant d'exporter : voir « Le format de page » au chapitre « Layouts, résultats et feuilles de notes ». Les revues demandent souvent une largeur de 85 mm (une colonne) ou 180 mm (deux colonnes).
+- **Une image trop grande.** Une planche A4 à 1 200 dpi dépasse 14 000 pixels de large : le fichier est lourd et beaucoup de logiciels le refusent. 600 dpi suffisent presque toujours.
+- **Une taille qui ne correspond pas à la colonne de la revue.** L'export reprend la taille de la feuille. Réglez la taille du graphe (et le format de page d'une planche) avant d'exporter : voir « Le format de page » au chapitre « Planches, résultats et feuilles de notes ». Les revues demandent souvent une largeur de 85 mm (une colonne) ou 180 mm (deux colonnes).
 - **Une lettre grecque remplacée par « ? ».** Dans un EPS, les caractères hors ASCII sont remplacés ; utilisez PDF ou SVG.
 - **EMF dans Word.** L'EMF produit est un EMF standard (sans enregistrements EMF+) ; les transparences sont mélangées au blanc et les images deviennent des bitmaps 24 bits. Si le rendu vous déçoit, insérez un PNG à 300 dpi.
 
@@ -242,19 +242,19 @@ La fenêtre ne montre que les réglages qui s'appliquent au format choisi :
 - les valeurs **exclues** suivies d'un astérisque (« 12.5* ») tant que « Nombre suivi de * » est choisi, ce qui permet de les ré-importer comme exclues (case **Les valeurs suivies d’un astérisque (12*) sont importées comme exclues** de la fenêtre **Importer**) ;
 - les textes entre guillemets quand ils contiennent le séparateur, un guillemet ou un retour à la ligne.
 
-**Résultats en CSV ou en texte.** Chaque onglet de résultats est écrit l'un après l'autre : une ligne avec le nom de l'onglet, une ligne de titres de colonnes (première cellule vide), les lignes de l'onglet avec leur libellé en première colonne, puis une ligne vide. Les nombres sont ceux **affichés**, avec le nombre de chiffres et le style de P réglés dans la feuille (voir « Le format des nombres » au chapitre « Layouts, résultats et feuilles de notes »), et le séparateur décimal choisi.
+**Résultats en CSV ou en texte.** Chaque onglet de résultats est écrit l'un après l'autre : une ligne avec le nom de l'onglet, une ligne de titres de colonnes (première cellule vide), les lignes de l'onglet avec leur libellé en première colonne, puis une ligne vide. Les nombres sont ceux **affichés**, avec le nombre de chiffres et le style de P réglés dans la feuille (voir « Le format des nombres » au chapitre « Planches, résultats et feuilles de notes »), et le séparateur décimal choisi.
 
 **Résultats en HTML.** Un document HTML autonome (UTF-8, style sobre) : un titre avec le nom de la feuille, puis, pour chaque onglet, un sous-titre et un tableau avec bordures. Les lignes d'en-tête de section sont en gras et les nombres gardent le point décimal. On l'ouvre dans un navigateur ou on le glisse dans Word, où le tableau reste modifiable. C'est la meilleure façon d'emporter les résultats d'une analyse sous une forme mise en page.
 
-> **Conseil** : l'export texte (CSV, TXT) d'une feuille de résultats écrit les **onglets de résultats**, puis, tant que **Ajouter les tableaux de résultats des analyses** est cochée, ses **tables de sortie** (valeurs ajustées, résidus, coordonnées de courbes… : voir « Les tables de sortie » au chapitre « Layouts, résultats et feuilles de notes »), chacune précédée de son nom. Les exports HTML et XML ne contiennent que les onglets.
+> **Conseil** : l'export texte (CSV, TXT) d'une feuille de résultats écrit les **onglets de résultats**, puis, tant que **Ajouter les tableaux de résultats des analyses** est cochée, ses **tables de sortie** (valeurs ajustées, résidus, coordonnées de courbes… : voir « Les tables de sortie » au chapitre « Planches, résultats et feuilles de notes »), chacune précédée de son nom. Les exports HTML et XML ne contiennent que les onglets.
 
 ### Exporter une table en fichier d'échange XML
 
-Le format **XML (.xml)** appliqué à une table de données écrit un fichier d'échange XML qui contient cette table (avec sa feuille de notes liée, le cas échéant) ; Variance lit les fichiers .pzfx mais ne les écrit pas. Pour exporter **toutes les tables du projet** en XML, utilisez un script : `ExportTable fichier.xml All` (voir « Les scripts »). Les analyses, les graphes, les layouts, les notes autocollantes, les fichiers joints, les équations personnalisées et les liens ne sont pas conservés dans ce format : **Outils › Vérifier l’export XML…** les énumère pour le projet ouvert (« Tout ce projet peut être exporté au format d’échange XML. » si rien ne se perd).
+Le format **XML (.xml)** appliqué à une table de données écrit un fichier d'échange XML qui contient cette table (avec sa feuille de notes liée, le cas échéant) ; Variance lit les fichiers .pzfx mais ne les écrit pas. Pour exporter **toutes les tables du projet** en XML, utilisez un script : `ExportTable fichier.xml All` (voir « Les scripts »). Les analyses, les graphes, les planches, les notes autocollantes, les fichiers joints, les équations personnalisées et les liens ne sont pas conservés dans ce format : **Outils › Vérifier l’export XML…** les énumère pour le projet ouvert (« Tout ce projet peut être exporté au format d’échange XML. » si rien ne se perd).
 
 ### Exporter une feuille de notes
 
-Sur une feuille de notes, **Fichier › Exporter › Cette feuille…** ouvre un sélecteur avec trois filtres : texte avec sections `<Info>` et `<Notes>` (.txt, relisible par **Importer du texte…** et par la page **Notes** de la fenêtre **Importer**), **PDF** et document **Word** (.docx). Voir « Importer des notes » au chapitre « Layouts, résultats et feuilles de notes ».
+Sur une feuille de notes, **Fichier › Exporter › Cette feuille…** ouvre un sélecteur avec trois filtres : texte avec sections `<Info>` et `<Notes>` (.txt, relisible par **Importer du texte…** et par la page **Notes** de la fenêtre **Importer**), **PDF** et document **Word** (.docx). Voir « Importer des notes » au chapitre « Planches, résultats et feuilles de notes ».
 
 ### Obtenir un PDF d'une table ou de résultats
 
@@ -382,14 +382,14 @@ Comme pour **Vérifier dans R…**, les tests d'intégration automatisés de Var
 
 Le groupe **Sortie** du ruban se termine par trois petits boutons : **Exporter vers PowerPoint**, **Exporter vers Word** et **Copier**. Le bouton **Copier** copie **toute la feuille** affichée dans le presse-papiers, quelle que soit la sélection :
 
-- **graphe ou layout** : sous Windows, un métafichier vectoriel **Enhanced Metafile (EMF)** (préféré par Word, PowerPoint et les éditeurs vectoriels) et une image **PNG/bitmap à 300 dpi** (pour les navigateurs et logiciels matriciels) sont placés ensemble dans le presse-papiers ; sous macOS et Linux, une image à 300 dpi est copiée ;
+- **graphe ou planche** : sous Windows, un métafichier vectoriel **Enhanced Metafile (EMF)** (préféré par Word, PowerPoint et les éditeurs vectoriels) et une image **PNG/bitmap à 300 dpi** (pour les navigateurs et logiciels matriciels) sont placés ensemble dans le presse-papiers ; sous macOS et Linux, une image à 300 dpi est copiée ;
 - **table de données** : le texte de toute la table, séparé par des tabulations, avec la ligne de titres (comme l'export en texte, valeurs exclues suivies d'un astérisque) ; collez-le dans un tableur ou un document ;
 - **résultats** : l'onglet affiché (page de résultats ou table de sortie), séparé par des tabulations ;
 - **feuille de notes** : les constantes (nom, tabulation, valeur) puis les notes.
 
 Pour le texte, la barre d'état confirme « Feuille copiée dans le presse-papiers : collez-la dans un tableur ou un document ». Le séparateur décimal suit **Préférences › Enregistrement et impression › Séparateur décimal (copie et export)** (réglage régional du système par défaut). Une feuille vide répond « Rien à copier sur cette feuille ».
 
-Ce bouton est différent de **Édition › Copier** (Ctrl+C), qui copie la **sélection** : les cellules sélectionnées d'une table (voir « Copier, couper et coller » au chapitre « Les tables de données »), l'onglet d'une feuille de résultats, ou, sur un graphe ou un layout, les **objets** sélectionnés (textes, formes, images…) pour les coller dans un autre graphe ou layout. Un graphe sélectionné sur un layout est copié comme image, et un graphe ou un layout sans objet sélectionné aussi.
+Ce bouton est différent de **Édition › Copier** (Ctrl+C), qui copie la **sélection** : les cellules sélectionnées d'une table (voir « Copier, couper et coller » au chapitre « Les tables de données »), l'onglet d'une feuille de résultats, ou, sur un graphe ou une planche, les **objets** sélectionnés (textes, formes, images…) pour les coller dans un autre graphe ou une autre planche. Un graphe sélectionné sur une planche est copié comme image, et un graphe ou une planche sans objet sélectionné aussi.
 
 > **Attention** : l'image copiée est un instantané : si vous modifiez ensuite le graphe, l'image déjà collée ne change pas. Elle n'est pas liée au projet. Pour la refaire, gardez le projet.
 
@@ -397,7 +397,7 @@ Ce bouton est différent de **Édition › Copier** (Ctrl+C), qui copie la **sé
 
 ## Envoyer vers Word ou PowerPoint
 
-**Fichier › Exporter › Vers Word** (Ctrl+Maj+W) et **Fichier › Exporter › Vers PowerPoint** (Ctrl+Maj+P), ou les boutons du groupe **Sortie** du ruban, ouvrent la fenêtre d'options **Exporter vers Word (.docx)** / **Exporter vers PowerPoint (.pptx)**. Vous pouvez y choisir les feuilles incluses (feuille active, famille liée, sélection, tous les graphes et layouts, ou projet entier), le format des figures (**PNG** à 150/300/600 dpi avec fond transparent optionnel, ou **EMF vectoriel** pour Microsoft Office), et la mise en page (A4/Lettre US, portrait/paysage, largeur de figure, sauts de page, titres pour Word ; format 16:9/4:3, titres, lignes par diapositive pour PowerPoint).
+**Fichier › Exporter › Vers Word** (Ctrl+Maj+W) et **Fichier › Exporter › Vers PowerPoint** (Ctrl+Maj+P), ou les boutons du groupe **Sortie** du ruban, ouvrent la fenêtre d'options **Exporter vers Word (.docx)** / **Exporter vers PowerPoint (.pptx)**. Vous pouvez y choisir les feuilles incluses (feuille active, famille liée, sélection, tous les graphes et planches, ou projet entier), le format des figures (**PNG** à 150/300/600 dpi avec fond transparent optionnel, ou **EMF vectoriel** pour Microsoft Office), et la mise en page (A4/Lettre US, portrait/paysage, largeur de figure, sauts de page, titres pour Word ; format 16:9/4:3, titres, lignes par diapositive pour PowerPoint).
 
 1. Choisissez **Fichier › Exporter › Vers Word** (Ctrl+Maj+W) ou **Vers PowerPoint** (Ctrl+Maj+P).
 2. Réglez les feuilles à inclure, le format des figures et les options de mise en page.
@@ -407,14 +407,14 @@ Ce bouton est différent de **Édition › Copier** (Ctrl+C), qui copie la **sé
 
 | Feuille | Dans Word (.docx) | Dans PowerPoint (.pptx) |
 |---|---|---|
-| Graphe, layout | une légende (le nom de la feuille) et l'image à 300 dpi ; une image plus large que la colonne de texte est réduite | une diapositive par image |
+| Graphe, planche | une légende (le nom de la feuille) et l'image à 300 dpi ; une image plus large que la colonne de texte est réduite | une diapositive par image |
 | Table de données | une légende et la table entière (titres compris) en tableau Word modifiable | le tableau, réparti sur autant de diapositives que nécessaire |
 | Résultats | un tableau par onglet de résultats, précédé de « nom - onglet » | idem, sur plusieurs diapositives |
 | Feuille de notes | la table des constantes, puis les notes avec leur mise en forme (gras, italique, liens…) | idem |
 
 Les documents sont des paquets Office Open XML standard, lisibles par Microsoft Office, LibreOffice et Google Docs. Ils ne sont pas liés au projet : ce sont des copies.
 
-> **Conseil** : pour un rapport de plusieurs figures, assemblez-les d'abord dans un layout et envoyez le layout, ou copiez chaque graphe avec **Copier** et collez-le dans votre document. **Exporter vers Word** crée un nouveau document à chaque envoi.
+> **Conseil** : pour un rapport de plusieurs figures, assemblez-les d'abord sur une planche et envoyez la planche, ou copiez chaque graphe avec **Copier** et collez-le dans votre document. **Exporter vers Word** crée un nouveau document à chaque envoi.
 
 > **Attention** : les graphes sont envoyés comme des images (non modifiables) et les options de mise en page Word et PowerPoint (modèle, taille d'image) ne sont pas réglables. Si une image n'a pas la bonne taille, redimensionnez-la dans Word ou PowerPoint, ou réglez la taille de la feuille dans Variance avant l'envoi.
 
@@ -424,7 +424,7 @@ Les documents sont des paquets Office Open XML standard, lisibles par Microsoft 
 
 **Fichier › Courriel** propose **Projet**, **Feuilles liées** et **Feuille active** ; le groupe **Sortie** du ruban a un bouton e-mail avec **Envoyer la feuille (PDF) par e-mail…** et **Envoyer le projet par e-mail…** ; le menu **Feuilles liées** a **Courriel**.
 
-- **Feuille active** : la feuille affichée (graphe, layout, table, résultats, feuille de notes), en **PDF** (mise en page comme à l'impression : voir « Imprimer et créer un PDF ») ;
+- **Feuille active** : la feuille affichée (graphe, planche, table, résultats, feuille de notes), en **PDF** (mise en page comme à l'impression : voir « Imprimer et créer un PDF ») ;
 - **Feuilles liées** : un projet réduit aux feuilles liées à la feuille active, au format **.var** ;
 - **Projet** : une copie du projet entier, au format **.var**.
 
@@ -445,7 +445,7 @@ Variance écrit le fichier dans le dossier temporaire (sous-dossier « Variance 
 **Imprimer** :
 
 - **La feuille active** : la feuille affichée ;
-- **La feuille et ses feuilles liées** : la feuille et toutes celles qui lui sont liées (voir « Les feuilles liées » au chapitre « Layouts, résultats et feuilles de notes ») ;
+- **La feuille et ses feuilles liées** : la feuille et toutes celles qui lui sont liées (voir « Les feuilles liées » au chapitre « Planches, résultats et feuilles de notes ») ;
 - **Les N feuilles sélectionnées dans le navigateur** : visible quand plusieurs feuilles sont sélectionnées dans le navigateur (voir « Sélectionner plusieurs feuilles » au chapitre « L'interface ») ; c'est le choix proposé d'office dans ce cas ;
 - **Chaque graphe et planche** ;
 - **Tout le projet**.
@@ -464,7 +464,7 @@ Le bouton **Imprimante…** de la fenêtre (comme **Fichier › Imprimante…** 
 Toutes les feuilles choisies sont mises en pages et assemblées en **un seul document PDF** ; c'est ce PDF qui est envoyé à l'imprimante ou enregistré.
 
 - **Graphe** : sur une page A4 (portrait, ou paysage si le graphe est nettement plus large que haut), avec le nom de la feuille en haut et un numéro de page. Le graphe est **réduit** pour tenir dans la page avec ses marges, jamais agrandi.
-- **Planche** (layout) : une page, à la taille et dans l'orientation du layout (voir « Le format de page » au chapitre « Layouts, résultats et feuilles de notes »), sans en-tête ajouté. C'est le bon choix pour une figure composée.
+- **Planche** : une page, à la taille et dans l'orientation de la planche (voir « Le format de page » au chapitre « Planches, résultats et feuilles de notes »), sans en-tête ajouté. C'est le bon choix pour une figure composée.
 - **Table de données, résultats** : une table paginée en A4, avec titre, ligne de titres répétée en haut de chaque page, lignes alternées en gris clair et numéro de page. Chaque onglet de résultats devient un tableau.
 - **Feuille de notes** : la table des constantes, puis les notes avec leur mise en forme.
 
@@ -496,7 +496,7 @@ Les scripts sont des fichiers **.vrs** (l'extension .txt est aussi acceptée à 
 - **Boucles** : `ForEach n` … `Next` répète le bloc *n* fois ; `ForEach motif` … `Next` répète le bloc pour chaque fichier du dossier de travail dont le nom correspond au motif (`*.csv`, `essai_??.txt` ; `*` remplace une suite de caractères, `?` un caractère, sans tenir compte des majuscules ; les fichiers sont pris dans l'ordre alphabétique) ; `ForEachSheet` … `Next` répète le bloc pour chaque feuille de la section courante (celle du dernier `GoTo`, **D** au départ). Les boucles se **combinent** (une boucle dans une boucle).
 - **Substitutions** : dans les arguments, `%N` (ou `%n`) est le numéro de l'itération (à partir de 1) ; `%F` le nom du fichier de l'itération, sans dossier ni extension (boucle `ForEach motif`) ; `%X` son extension, sans le point ; `%S` le nom de la feuille active. Ces codes sont remplacés partout, y compris entre guillemets : écrivez « 50% » avec prudence (« %S » ou « %N » collés après un pourcentage seraient remplacés).
 - **Chemins** : un chemin relatif part du **dossier de travail**, qui est : le dossier changé par `SetPath` ; sinon, si le script est lancé depuis la fenêtre **Script**, le dossier du fichier de script (ou, à défaut, celui du projet ouvert, ou le dossier temporaire du système) ; pour un script enregistré dans un projet et lancé automatiquement, le dossier du projet ; pour `variance-cli run`, le dossier du fichier de script.
-- **Feuilles** : on désigne une feuille par sa **section** (D = données, I = informations, R = résultats, G = graphes, L = layouts) et son **numéro** (dans l'ordre du navigateur, à partir de 1) ou son **nom**.
+- **Feuilles** : on désigne une feuille par sa **section** (D = données, I = informations, R = résultats, G = graphes, L = planches) et son **numéro** (dans l'ordre du navigateur, à partir de 1) ou son **nom**.
 - **Erreurs** : le script s'arrête à la première erreur, avec un message « line N: … » (numéro de ligne). Ce qui a déjà été fait reste dans le projet (rien n'est enregistré automatiquement). Une commande inconnue donne « unknown command 'xxx' ».
 
 ### La fenêtre Script
@@ -572,7 +572,7 @@ Les arguments entre crochets sont facultatifs.
 | `SetAxisTitle [axe,] titre` | titre d'un axe du graphe actif ; sans axe, c'est l'axe Y |
 | `SetGraphTitle titre` | titre du graphe actif |
 | `ApplyColorScheme nom` | applique un jeu de couleurs au graphe actif (un nom inconnu arrête le script avec une erreur) |
-| `CreateLayout lignes, colonnes, paysage, premier, nombre` | crée un layout à partir des graphes : grille (1 par 1 par défaut), `paysage` = 1 pour la page en paysage (0, portrait, par défaut), `premier` = numéro du premier graphe à placer (1), `nombre` = nombre de graphes (lignes × colonnes par défaut) |
+| `CreateLayout lignes, colonnes, paysage, premier, nombre` | crée une planche à partir des graphes : grille (1 par 1 par défaut), `paysage` = 1 pour la page en paysage (0, portrait, par défaut), `premier` = numéro du premier graphe à placer (1), `nombre` = nombre de graphes (lignes × colonnes par défaut) |
 | `SetSheetTitle nom` | renomme la feuille active |
 | `SetInfo valeur [, clé]` | écrit une constante dans la **première** feuille de notes du projet (créée si besoin) : `clé` est le nom de la constante (créée si elle n'existe pas) ou son numéro de ligne ; sans clé, c'est la ligne 1. Attention à l'ordre : la valeur d'abord, puis la clé |
 
@@ -580,9 +580,9 @@ Les arguments entre crochets sont facultatifs.
 
 | Commande | Effet |
 |---|---|
-| `ExportPDF fichier`, `ExportSVG`, `ExportEPS`, `ExportPNG`, `ExportTIF`, `ExportJPG`, `ExportBMP` | exporte le graphe ou le layout actif. `ExportPNG fichier [, dpi]` (idem pour `ExportTIF`, `ExportJPG`, `ExportBMP`) : résolution en dpi, 300 par défaut ; ignorée pour les formats vectoriels. Si le nom n'a pas d'extension, celle du format est ajoutée ; pour `ExportSVG`, l'extension est toujours .svg |
+| `ExportPDF fichier`, `ExportSVG`, `ExportEPS`, `ExportPNG`, `ExportTIF`, `ExportJPG`, `ExportBMP` | exporte le graphe actif ou la planche active. `ExportPNG fichier [, dpi]` (idem pour `ExportTIF`, `ExportJPG`, `ExportBMP`) : résolution en dpi, 300 par défaut ; ignorée pour les formats vectoriels. Si le nom n'a pas d'extension, celle du format est ajoutée ; pour `ExportSVG`, l'extension est toujours .svg |
 | `ExportEMF`, `ExportWMF` | exportent le graphe actif en EMF ou en WMF, comme la fenêtre **Exporter** |
-| `ExportAllPDF fichier` | exporte **chaque graphe** (pas les layouts) en PDF, dans le dossier de `fichier`, sous les noms « nom_01.pdf », « nom_02.pdf »… où *nom* est le nom de `fichier` sans extension |
+| `ExportAllPDF fichier` | exporte **chaque graphe** (pas les planches) en PDF, dans le dossier de `fichier`, sous les noms « nom_01.pdf », « nom_02.pdf »… où *nom* est le nom de `fichier` sans extension |
 | `ExportTable fichier [All]` | exporte la table de données ou les résultats actifs ; le format dépend de l'extension (csv, txt ou xml pour une table ; csv, txt ou html pour des résultats), comme pour **Fichier › Exporter › Cette feuille…** ; avec `All`, écrit **toutes les tables du projet** dans un fichier d'échange XML |
 | `Print` | imprime la feuille active (imprimante par défaut, voir « Imprimer et créer un PDF ») |
 | `SendToWord`, `SendToPP` | crée et ouvre un document Word ou PowerPoint avec la feuille active |
@@ -712,7 +712,7 @@ Syntaxe générale : `variance-cli commande arguments`. Les noms de fichiers et 
 | `info projet` | liste les feuilles du projet, par section (nom, type de table et dimensions, analyse et erreur éventuelle, type de graphe) |
 | `recalc projet [--save]` | recalcule toutes les analyses ; avertit sur la sortie d'erreur pour chaque analyse en échec ; avec `--save`, enregistre le projet **sous le même nom** (il est écrasé) |
 | `run script.vrs [--project projet] [--save sortie.var]` | exécute un script ; sans `--project`, part d'un projet vide ; avec `--save`, enregistre le projet résultant (le script peut aussi appeler `Save`). Affiche le journal du script, puis « N command(s) executed » |
-| `export projet feuille sortie [--format fmt] [--dpi n]` | exporte un graphe ou un layout (par son nom, sans tenir compte des majuscules) ; avec `all` à la place de la feuille, exporte **tous** les graphes puis tous les layouts dans le **dossier** `sortie` (créé si besoin), sous les noms « nom_numéro.ext » |
+| `export projet feuille sortie [--format fmt] [--dpi n]` | exporte un graphe ou une planche (par son nom, sans tenir compte des majuscules) ; avec `all` à la place de la feuille, exporte **tous** les graphes puis toutes les planches dans le **dossier** `sortie` (créé si besoin), sous les noms « nom_numéro.ext » |
 | `table projet feuille sortie` | exporte une table de données ou des résultats ; format déterminé par l'extension (csv, txt, xml, html), comme **Fichier › Exporter › Cette feuille…** |
 | `convert entrée sortie.var` | convertit un fichier d’échange .pzfx / .xml, les tables prises en charge d’un fichier .prism ou un autre projet en projet .var |
 | `demo dossier [--format fmt] [--dpi n]` | crée le projet de démonstration (« demo.var ») et exporte ses graphes (PNG à 150 dpi par défaut) |
@@ -772,5 +772,5 @@ Get-ChildItem *.var | ForEach-Object { variance-cli export $_.Name all "figures_
 - Chapitre « L'interface » : le menu **Fichier**, le sous-menu **Feuille › Feuilles liées**, le groupe **Sortie** du ruban, les préférences **Enregistrement et impression** et **Dossiers**.
 - Chapitre « Les tables de données » : le collage direct, **Collage spécial**, l'exclusion de valeurs, les types de tables que l'import remplit.
 - Chapitre « Les graphes » : régler la taille, les polices et les couleurs d'un graphe avant de l'exporter.
-- Chapitre « Layouts, résultats et feuilles de notes » : assembler les figures, le format de page, l'export des notes, les feuilles liées.
+- Chapitre « Planches, résultats et feuilles de notes » : assembler les figures, le format de page, l'export des notes, les feuilles liées.
 - Chapitre « Simulation » : ce que fait la simulation que `Regenerate` répète par script.

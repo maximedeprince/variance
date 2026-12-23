@@ -1,24 +1,24 @@
-# Layouts, résultats et feuilles de notes
+# Planches, résultats et feuilles de notes
 
-Ce chapitre traite de quatre sortes de feuilles que les chapitres précédents ont seulement croisées. Les **layouts** (mises en page) assemblent plusieurs graphes, textes et images sur une page, pour fabriquer une figure de publication. Les **feuilles de résultats** montrent ce que calcule une analyse : onglets de résultats, tables de sortie, graphes, valeurs exclues, présentation des nombres. Les **feuilles de notes** gardent les constantes et les notes de l'expérience, avec une mise en forme de texte enrichi. Enfin, les **feuilles liées** regroupent toutes les feuilles reliées entre elles, et le chapitre se termine par la recherche dans le projet (**Rechercher**), les fichiers joints, les mémos vocaux et les notes autocollantes.
+Ce chapitre traite de quatre sortes de feuilles que les chapitres précédents ont seulement croisées. Les **planches** assemblent plusieurs graphes, textes et images sur une page, pour fabriquer une figure de publication. Les **feuilles de résultats** montrent ce que calcule une analyse : onglets de résultats, tables de sortie, graphes, valeurs exclues, présentation des nombres. Les **feuilles de notes** gardent les constantes et les notes de l'expérience, avec une mise en forme de texte enrichi. Enfin, les **feuilles liées** regroupent toutes les feuilles reliées entre elles, et le chapitre se termine par la recherche dans le projet (**Rechercher**), les fichiers joints, les mémos vocaux et les notes autocollantes.
 
-Ce qui concerne les menus, le ruban et le navigateur est décrit au chapitre « L'interface » ; les tables, au chapitre « Les tables de données » ; les graphes, au chapitre « Les graphes ». L'export et l'impression des layouts sont au chapitre « Importer, exporter, imprimer ».
+Ce qui concerne les menus, le ruban et le navigateur est décrit au chapitre « L'interface » ; les tables, au chapitre « Les tables de données » ; les graphes, au chapitre « Les graphes ». L'export et l'impression des planches sont au chapitre « Importer, exporter, imprimer ».
 
-## Les mises en page (layouts)
+## Les planches
 
-### Ce qu'est un layout
+### Ce qu'est une planche
 
-Un layout est une feuille de la section **Planches** du navigateur (raccourci Alt+5 pour y aller). C'est une page de papier sur laquelle on dispose :
+Une planche est une feuille de la section **Planches** du navigateur (raccourci Alt+5 pour y aller). C'est une page de papier sur laquelle on dispose :
 
 - des **graphes**, qui restent liés à leurs feuilles de graphe : si les données ou le format d'un graphe changent, sa copie sur la page change aussi ;
 - des **objets** : textes, cadres de texte, lignes, flèches, formes, images, tables incorporées, constantes liées (voir le chapitre « Les graphes » pour leur création et leur format) ;
 - un **titre général**, un **format de page** (papier, orientation) et une **couleur de fond**.
 
-Un layout ne contient aucune donnée. Il montre les graphes tels qu'ils sont à l'instant où on le regarde, réduits ou agrandis pour tenir dans leur cadre. Supprimer un graphe le retire aussi des layouts qui le montraient.
+Une planche ne contient aucune donnée. Elle montre les graphes tels qu'ils sont à l'instant où on la regarde, réduits ou agrandis pour tenir dans leur cadre. Supprimer un graphe le retire aussi des planches qui le montraient.
 
-Un projet peut contenir autant de layouts que nécessaire : un par figure d'article, un pour un poster, un pour une diapositive. Un même graphe peut figurer sur plusieurs layouts.
+Un projet peut contenir autant de planches que nécessaire : une par figure d'article, une pour un poster, une pour une diapositive. Un même graphe peut figurer sur plusieurs planches.
 
-### Créer un layout
+### Créer une planche
 
 1. **Feuille › Nouvelle planche…** (ou le bouton **Nouvelle planche…** du menu du bouton de nouvelle feuille du ruban, ou l'entrée **Ajouter une planche…** en bas de la section **Planches** du navigateur).
 2. La fenêtre **Disposer les graphes sur une planche** s'ouvre : cochez les graphes à placer, réglez la grille (**Lignes**, **Colonnes**) et l'orientation (**Paysage**).
@@ -28,42 +28,42 @@ Toute la création est une seule opération d'annulation (« Nouvelle planche »
 
 ### La fenêtre « Disposer les graphes sur une planche »
 
-La même fenêtre sert à créer un layout et à réorganiser un layout existant.
+La même fenêtre sert à créer une planche et à réorganiser une planche existante.
 
-- **Lignes** et **Colonnes** : le nombre de lignes et de colonnes de la grille, de 1 à 10. À l'ouverture pour un nouveau layout, Variance propose la grille la plus carrée qui contient tous les graphes (pour 5 graphes : 3 colonnes, 2 lignes). Si la grille choisie est trop petite pour les graphes cochés, Variance ajoute des lignes : aucun graphe n'est laissé de côté.
+- **Lignes** et **Colonnes** : le nombre de lignes et de colonnes de la grille, de 1 à 10. À l'ouverture pour une nouvelle planche, Variance propose la grille la plus carrée qui contient tous les graphes (pour 5 graphes : 3 colonnes, 2 lignes). Si la grille choisie est trop petite pour les graphes cochés, Variance ajoute des lignes : aucun graphe n'est laissé de côté.
 - **Paysage** : page en paysage. Cochée d'office dès que la grille proposée a plus d'une colonne.
-- **Graphes** : la liste de tous les graphes du projet, chacun avec une case. Pour un nouveau layout, tous sont cochés ; décochez ceux dont vous ne voulez pas.
-- **Créer la planche** (nouveau layout) ou **Réorganiser cette planche** (layout existant) applique ; **Annuler** ferme.
+- **Graphes** : la liste de tous les graphes du projet, chacun avec une case. Pour une nouvelle planche, tous sont cochés ; décochez ceux dont vous ne voulez pas.
+- **Créer la planche** (nouvelle planche) ou **Réorganiser cette planche** (planche existante) applique ; **Annuler** ferme.
 
-Les graphes cochés sont placés dans l'ordre de la liste, ligne par ligne, de gauche à droite, dans une grille dont les cellules se partagent la page avec une marge de 36 points (0,5 pouce) et un petit espace entre cellules. Si le layout a déjà un titre général, la grille démarre un peu plus bas pour le laisser respirer.
+Les graphes cochés sont placés dans l'ordre de la liste, ligne par ligne, de gauche à droite, dans une grille dont les cellules se partagent la page avec une marge de 36 points (0,5 pouce) et un petit espace entre cellules. Si la planche a déjà un titre général, la grille démarre un peu plus bas pour le laisser respirer.
 
-Pour réorganiser un layout existant, affichez-le, puis **Format › Grille des graphes…** (ou **Grille des graphes…** du menu contextuel de la page, ou le bouton **Disposer les graphes…** au-dessus de la page, ou **Disposer les graphes…** de l'Inspecteur). La fenêtre met en tête de liste, cochés et dans leur ordre, les graphes déjà placés, puis les autres graphes, décochés : cochez-en pour les ajouter.
+Pour réorganiser une planche existante, affichez-la, puis **Format › Grille des graphes…** (ou **Grille des graphes…** du menu contextuel de la page, ou le bouton **Disposer les graphes…** au-dessus de la page, ou **Disposer les graphes…** de l'Inspecteur). La fenêtre met en tête de liste, cochés et dans leur ordre, les graphes déjà placés, puis les autres graphes, décochés : cochez-en pour les ajouter.
 
-> **Attention** : **Réorganiser cette planche** remplace la position et la taille de **tous** les graphes du layout par celles de la grille. Les ajustements faits à la souris sont perdus (les textes et les autres objets de la page restent en place). De plus, la grille ne contient que **Lignes × Colonnes** cases : si vous cochez plus de graphes que de cases, les derniers sont ignorés sans avertissement. Vérifiez que le produit des deux nombres est au moins égal au nombre de graphes cochés.
+> **Attention** : **Réorganiser cette planche** remplace la position et la taille de **tous** les graphes de la planche par celles de la grille. Les ajustements faits à la souris sont perdus (les textes et les autres objets de la page restent en place). De plus, la grille ne contient que **Lignes × Colonnes** cases : si vous cochez plus de graphes que de cases, les derniers sont ignorés sans avertissement. Vérifiez que le produit des deux nombres est au moins égal au nombre de graphes cochés.
 
 > **Conseil** : annulez (Ctrl+Z) si la grille ne convient pas : le réarrangement est une seule étape (« Disposer les graphes »).
 
 ### Placer d'autres graphes
 
-Trois méthodes ajoutent un graphe à un layout sans toucher aux autres.
+Trois méthodes ajoutent un graphe à une planche sans toucher aux autres.
 
-**Par glisser-déposer depuis le navigateur.** Affichez le layout, puis faites glisser un graphe de la section **Graphes** vers la page. Quand le pointeur est au-dessus de la page, elle s'entoure d'un cadre bleu. Relâchez : le graphe est placé, centré sur le point de dépôt, à une taille telle qu'il occupe au plus la moitié de la largeur et la moitié de la hauteur de la page (sans jamais être agrandi au-delà de sa taille d'origine). Il est sélectionné, prêt à être déplacé ou redimensionné. Seuls les graphes peuvent être déposés : si vous déposez une autre feuille, Variance répond « Seuls des graphes peuvent être placés sur une planche ».
+**Par glisser-déposer depuis le navigateur.** Affichez la planche, puis faites glisser un graphe de la section **Graphes** vers la page. Quand le pointeur est au-dessus de la page, elle s'entoure d'un cadre bleu. Relâchez : le graphe est placé, centré sur le point de dépôt, à une taille telle qu'il occupe au plus la moitié de la largeur et la moitié de la hauteur de la page (sans jamais être agrandi au-delà de sa taille d'origine). Il est sélectionné, prêt à être déplacé ou redimensionné. Seuls les graphes peuvent être déposés : si vous déposez une autre feuille, Variance répond « Seuls des graphes peuvent être placés sur une planche ».
 
 **Par la fenêtre « Ajouter un graphe à la planche ».** **Objets › Ajouter un graphe…** (ou **Ajouter un graphe…** du menu contextuel de la page) ouvre la liste des graphes du projet, avec la mention « Graphes à ajouter » (les graphes restent liés à la planche). Cochez les graphes, puis **OK**. Chaque graphe est placé au bord gauche de la marge, sous les graphes déjà présents, à sa taille d'origine (réduit seulement s'il est plus large que la page moins les marges), les uns sous les autres. Cette méthode est pratique pour empiler des graphes, moins pour une grille : vous les déplacerez ensuite à la souris.
 
-**Par copier-coller.** Un graphe sélectionné sur un layout se copie (Ctrl+C) comme une image, que l'on peut coller dans un autre document ; coller une image dans un layout y place une image (un objet), pas un graphe lié. Utilisez les deux méthodes précédentes pour les graphes.
+**Par copier-coller.** Un graphe sélectionné sur une planche se copie (Ctrl+C) comme une image, que l'on peut coller dans un autre document ; coller une image sur une planche y place une image (un objet), pas un graphe lié. Utilisez les deux méthodes précédentes pour les graphes.
 
-**Objets › Ajouter un graphe…** n'est disponible (non grisée) que lorsque la feuille active est un layout.
+**Objets › Ajouter un graphe…** n'est disponible (non grisée) que lorsque la feuille active est une planche.
 
 ### Sélectionner, déplacer et redimensionner un graphe
 
-Sur un layout, chaque graphe est un objet que l'on manipule comme les objets dessinés (voir « Modifier un graphe à la souris » au chapitre « Les graphes »).
+Sur une planche, chaque graphe est un objet que l'on manipule comme les objets dessinés (voir « Modifier un graphe à la souris » au chapitre « Les graphes »).
 
 - **Cliquer** un graphe le sélectionne ; Maj+clic ou Ctrl+clic ajoute ou retire un graphe de la sélection ; un glisser parti du fond de la page trace un rectangle de sélection.
 - **Glisser** un graphe le déplace ; les flèches le déplacent d'un point, Maj+flèches de dix points.
 - Les **huit poignées** autour d'un graphe sélectionné le redimensionnent ; les poignées d'angle conservent les proportions.
-- **Double-cliquer** un graphe ouvre sa feuille de graphe, pour le modifier à la source (pour revenir au layout, cliquez-le dans le navigateur ou utilisez Alt+5).
-- **Suppr** (ou **Édition › Effacer**) retire le graphe du layout ; la feuille de graphe, elle, n'est pas supprimée. **Couper** (Ctrl+X) copie l'image du graphe et le retire de la page.
+- **Double-cliquer** un graphe ouvre sa feuille de graphe, pour le modifier à la source (pour revenir à la planche, cliquez-la dans le navigateur ou utilisez Alt+5).
+- **Suppr** (ou **Édition › Effacer**) retire le graphe de la planche ; la feuille de graphe, elle, n'est pas supprimée. **Couper** (Ctrl+X) copie l'image du graphe et le retire de la page.
 - **Position et taille…** (menu contextuel d'un graphe) ou **Objets › Position et taille…** ouvre la fenêtre **Positionner l’objet** : **Gauche (pt)**, **Haut (pt)**, **Largeur (pt)** et **Hauteur (pt)**, pour placer le graphe au point près (une page A4 mesure 595 × 842 points).
 
 La taille d'un cadre n'est pas la taille du graphe : Variance dessine le graphe à l'intérieur du cadre en conservant ses proportions, centré. Si le cadre n'a pas les mêmes proportions que le graphe, il reste donc de la place vide d'un côté. Surtout, **le graphe est mis à l'échelle en bloc, texte compris** : un graphe réduit de moitié a aussi des textes de moitié moins grands.
@@ -72,7 +72,7 @@ Les réglages précis d'un graphe placé sont aussi dans l'**Inspecteur** (secti
 
 ### Aligner, répartir, égaliser
 
-Le menu **Objets** agit sur les objets sélectionnés d'un layout. Voici ce qui est propre aux graphes.
+Le menu **Objets** agit sur les objets sélectionnés d'une planche. Voici ce qui est propre aux graphes.
 
 - **Aligner** : **Gauche**, **Centre**, **Droite**, **Haut**, **Milieu**, **Bas**. Avec plusieurs objets sélectionnés, ils s'alignent sur le rectangle qui les contient tous ; avec **un seul** objet sélectionné, il s'aligne sur la **page**. Pour centrer un graphe sur la page : sélectionnez-le, puis **Aligner › Centre**.
 - **Répartir** : **Horizontalement** ou **Verticalement** répartit les centres des objets à intervalles égaux entre le premier et le dernier ; il faut au moins trois objets (sinon : « Sélectionnez au moins trois objets pour les répartir »).
@@ -88,23 +88,23 @@ Les autres commandes (**Mettre au premier plan**, **Mettre à l’arrière-plan*
 
 - **Format › Format de page…** (ou **Format de page…** du menu contextuel de la page) ouvre la fenêtre **Format de page** : les boutons **A4**, **Lettre US**, **Légal US**, **A3** et **Personnalisé**, et la case **Paysage**. Avec **Personnalisé**, deux champs apparaissent : **Largeur (pt)** et **Hauteur (pt)**, de 100 à 3000 points, en portrait (largeur et hauteur de la page en portrait). **OK** applique.
 - **Format › Portrait / Paysage** (ou la commande du menu contextuel) bascule l'orientation d'un seul geste.
-- **Format › Couleur de fond…** ouvre la fenêtre **Couleur de fond** : un sélecteur de couleur (**Couleur**), blanc par défaut. Le fond d'un layout n'est jamais transparent.
+- **Format › Couleur de fond…** ouvre la fenêtre **Couleur de fond** : un sélecteur de couleur (**Couleur**), blanc par défaut. Le fond d'une planche n'est jamais transparent.
 
 Tailles proposées : A4 595 × 842 points (210 × 297 mm), Lettre US 612 × 792, Légal US 612 × 1008, A3 842 × 1191, en points (1 point = 1/72 pouce). Changer le format de page ne déplace pas les graphes : si vous passez de A4 à A3, la figure reste dans le coin supérieur gauche. Relancez ensuite **Grille des graphes…**, ou utilisez **Centrer sur la page**.
 
-> **Conseil** : réglez d'abord le format de page (celui de la revue ou de l'imprimante), puis placez les graphes. Utilisez **Format revue** (dans **Format de page…**, l'**Inspecteur** du layout ou **Formater les axes › Cadre et croisement**) pour appliquer en un clic l'un des 9 préréglages de largeurs de colonnes et de typographie de publication (*Nature* 89/183 mm, *Science* 55/120 mm, *Cell* 85/174 mm, *PNAS* 87/178 mm ou *PLOS* 190,5 mm).
+> **Conseil** : réglez d'abord le format de page (celui de la revue ou de l'imprimante), puis placez les graphes. Utilisez **Format revue** (dans **Format de page…**, l'**Inspecteur** de la planche ou **Formater les axes › Cadre et croisement**) pour appliquer en un clic l'un des 9 préréglages de largeurs de colonnes et de typographie de publication (*Nature* 89/183 mm, *Science* 55/120 mm, *Cell* 85/174 mm, *PNAS* 87/178 mm ou *PLOS* 190,5 mm).
 
 ### Le titre général
 
-Le titre général est un texte centré en haut de la page, en gras, imprimé et exporté avec la figure. Il se saisit dans l'**Inspecteur** : sélectionnez le layout (aucun objet sélectionné), section **Page**, champ **Titre**. Effacez le texte pour retirer le titre.
+Le titre général est un texte centré en haut de la page, en gras, imprimé et exporté avec la figure. Il se saisit dans l'**Inspecteur** : sélectionnez la planche (aucun objet sélectionné), section **Page**, champ **Titre**. Effacez le texte pour retirer le titre.
 
 Le titre est un texte simple : il n'accepte pas le balisage des exposants et des lettres grecques des textes de graphe, et on ne le déplace pas à la souris. Si vous voulez un titre mis en forme, placé à l'endroit voulu, ou des légendes de figure (« A », « B », « C » au-dessus de chaque graphe), utilisez des objets **Texte** (voir le chapitre « Les graphes »).
 
 Ajouter ou retirer un titre ne déplace pas les graphes déjà placés ; **Réorganiser cette planche** en tient compte pour réserver la place du titre.
 
-### Les panneaux de l'Inspecteur pour un layout
+### Les panneaux de l'Inspecteur pour une planche
 
-Affichez l'Inspecteur (bouton à l'extrémité droite de la barre de menus). Pour un layout il montre :
+Affichez l'Inspecteur (bouton à l'extrémité droite de la barre de menus). Pour une planche il montre :
 
 - **Objet sélectionné** : si un texte ou une forme est sélectionné, ses réglages (les mêmes que la fenêtre **Formater l’objet**) ;
 - **Page** : la liste du papier (A4, Lettre US, Légal US, A3), la case **Paysage**, le champ **Titre** et le bouton de couleur **Arrière-plan** ;
@@ -114,24 +114,24 @@ Les modifications de l'Inspecteur s'appliquent aussitôt, et les modifications f
 
 > **Attention** : la liste de l'Inspecteur retire (**Retirer**) un graphe de la page sans demander confirmation ; Ctrl+Z le rétablit.
 
-### Objets sur un layout
+### Objets sur une planche
 
-Les textes, cadres de texte, lignes, flèches, rectangles, ellipses, arcs, images, tables incorporées et constantes liées se placent sur un layout comme sur un graphe : par le menu **Objets** (**Insérer**, **Table incorporée…**, **Valeur de notes ou résultats…**, **Image…**), par le groupe **Annoter** du ruban ou par le menu contextuel de la page. Ils sont positionnés en points depuis le coin supérieur gauche de la **page** (et non de la zone de tracé d'un graphe). Ils se manipulent exactement comme sur un graphe : voir « Dessiner et écrire sur le graphe » et « Tables incorporées, constantes liées et images » au chapitre « Les graphes ».
+Les textes, cadres de texte, lignes, flèches, rectangles, ellipses, arcs, images, tables incorporées et constantes liées se placent sur une planche comme sur un graphe : par le menu **Objets** (**Insérer**, **Table incorporée…**, **Valeur de notes ou résultats…**, **Image…**), par le groupe **Annoter** du ruban ou par le menu contextuel de la page. Ils sont positionnés en points depuis le coin supérieur gauche de la **page** (et non de la zone de tracé d'un graphe). Ils se manipulent exactement comme sur un graphe : voir « Dessiner et écrire sur le graphe » et « Tables incorporées, constantes liées et images » au chapitre « Les graphes ».
 
-Usages courants sur un layout : lettres de panneaux (A, B, C), flèches et annotations qui désignent un détail d'un graphe, une table incorporée de statistiques descriptives sous la figure, une constante liée « n = 12 » qui suit l'analyse, une barre d'échelle, le logo du laboratoire.
+Usages courants sur une planche : lettres de panneaux (A, B, C), flèches et annotations qui désignent un détail d'un graphe, une table incorporée de statistiques descriptives sous la figure, une constante liée « n = 12 » qui suit l'analyse, une barre d'échelle, le logo du laboratoire.
 
-### Préparer des graphes pour un layout
+### Préparer des graphes pour une planche
 
 Parce que chaque graphe est réduit en bloc, texte compris, quelques précautions donnent une figure homogène :
 
-1. Dimensionnez les graphes à leur taille finale avant la mise en page, avec **Format › Taille du graphe** ou **Cadre et croisement** de **Formater les axes** (chapitre « Les graphes »).
+1. Dimensionnez les graphes à leur taille finale, avec **Format › Taille du graphe** ou **Cadre et croisement** de **Formater les axes** (chapitre « Les graphes »), avant de les disposer sur la planche.
 2. Appliquez **Format › Harmoniser sur un graphe modèle…** pour harmoniser les axes, les tailles, les polices et les jeux de données d'un ensemble de graphes (voir « Harmoniser plusieurs graphes sur un modèle »).
 3. Placez les graphes et égalisez-les (**Même taille pour tous les graphes**).
 4. Vérifiez à l'écran à 100 % (Ctrl+0) que les textes sont lisibles à la taille d'impression : une police de 8 points dans un graphe réduit à 60 % devient une police de moins de 5 points.
 
-Pour un projet avec plusieurs figures, dupliquez le layout (**Dupliquer la feuille**) : la copie montre les mêmes graphes, que vous pouvez remplacer ou réarranger.
+Pour un projet avec plusieurs figures, dupliquez la planche (**Dupliquer la feuille**) : la copie montre les mêmes graphes, que vous pouvez remplacer ou réarranger.
 
-> **Conseil** : l'export en PDF garde le texte vectoriel ; c'est la meilleure option pour une figure de publication (chapitre « Importer, exporter, imprimer »). Pour exporter en une fois tous les layouts des feuilles liées, **Fichier › Exporter › Toutes les planches…**.
+> **Conseil** : l'export en PDF garde le texte vectoriel ; c'est la meilleure option pour une figure de publication (chapitre « Importer, exporter, imprimer »). Pour exporter en une fois toutes les planches des feuilles liées, **Fichier › Exporter › Toutes les planches…**.
 
 ## Les feuilles de résultats
 
@@ -196,7 +196,7 @@ La fenêtre est la même que celle de la création de l'analyse : **OK**, **Annu
 
 Si aucune analyse n'est associée à la feuille active, Variance répond « Aucune analyse ici : ouvrez une feuille de résultats (ou un graphe de résultats) pour en changer les paramètres, ou analysez d’abord ces données ».
 
-> **Attention** : changer un paramètre change les résultats, parfois leur sens (test bilatéral ou unilatéral, correction des comparaisons multiples, niveau de confiance). Si vous avez déjà cité un résultat dans un texte, un layout ou un rapport, vérifiez-le : les constantes liées et les tables incorporées se mettent à jour d'elles-mêmes, mais pas ce que vous avez recopié à la main.
+> **Attention** : changer un paramètre change les résultats, parfois leur sens (test bilatéral ou unilatéral, correction des comparaisons multiples, niveau de confiance). Si vous avez déjà cité un résultat dans un texte, une planche ou un rapport, vérifiez-le : les constantes liées et les tables incorporées se mettent à jour d'elles-mêmes, mais pas ce que vous avez recopié à la main.
 
 > **Attention** : des résultats **figés** refusent le changement : « these results are locked: unlock them to change the analysis ». Déverrouillez-les d'abord.
 
@@ -289,13 +289,13 @@ Si l'onglet affiché n'est pas une table de sortie, Variance répond « Sélecti
 
 ### Copier et exporter des résultats
 
-**Copier** copie l'onglet affiché (page de résultats ou table de sortie) ; **Exporter…** (bouton de la feuille, ou **Fichier › Exporter › Cette feuille…**) enregistre les résultats dans un fichier (voir le chapitre « Importer, exporter, imprimer »). Pour déposer des résultats dans une figure, vous disposez aussi des **tables incorporées** et des **constantes liées** (chapitre « Les graphes » ; voir aussi « Utiliser les constantes dans les graphes et les layouts » plus bas).
+**Copier** copie l'onglet affiché (page de résultats ou table de sortie) ; **Exporter…** (bouton de la feuille, ou **Fichier › Exporter › Cette feuille…**) enregistre les résultats dans un fichier (voir le chapitre « Importer, exporter, imprimer »). Pour déposer des résultats dans une figure, vous disposez aussi des **tables incorporées** et des **constantes liées** (chapitre « Les graphes » ; voir aussi « Utiliser les constantes dans les graphes et les planches » plus bas).
 
 ### Résultats orphelins
 
 Si la table analysée est supprimée, la feuille de résultats devient **orpheline** : elle garde ses derniers résultats, signale « La table de données analysée par cette feuille a été supprimée (résultats orphelins). », affiche « Table d’entrée : (supprimée) », son nom est en rouge dans le navigateur et la barre d'état affiche le badge **ORPHELINE**. Pour la réparer, pointez-la vers une autre table avec **Format › Données analysées…** (ou annulez la suppression par Ctrl+Z).
 
-## Les feuilles de notes (feuilles de notes)
+## Les feuilles de notes
 
 Une feuille de notes garde ce qu'on oublie de noter : la date de l'expérience, le numéro du cahier de laboratoire, le protocole, le lot de réactif, mais aussi des notes libres (conditions, incidents, décisions d'exclusion, interprétation). Elle est rangée dans la section **Notes** du navigateur (Alt+2 pour y aller). Elle se compose de deux zones : une liste de **constantes** (un nom et une valeur) et des **notes** de texte enrichi.
 
@@ -390,9 +390,9 @@ L'import **ajoute** sans rien effacer. Une constante qui existe déjà (même no
 
 À l'import d'un fichier de données, les sections `<Info>` et `<Notes>` du fichier vont dans la feuille de notes de la table, et non dans les données (chapitre « Les tables de données »).
 
-### Utiliser les constantes dans les graphes et les layouts
+### Utiliser les constantes dans les graphes et les planches
 
-Une constante n'est pas faite pour rester dans la feuille : on l'affiche sur une figure sans la recopier. **Objets › Valeur de notes ou résultats…** (sur un graphe ou un layout) insère un texte `{info:Nom}` qui est remplacé par la valeur courante de la constante : changez la valeur dans la feuille de notes, tous les graphes et layouts qui l'affichent sont mis à jour. La fenêtre d'insertion, qui propose aussi les valeurs des résultats d'analyses (`{result:…}`), est décrite à la section « Constantes liées » du chapitre « Les graphes ».
+Une constante n'est pas faite pour rester dans la feuille : on l'affiche sur une figure sans la recopier. **Objets › Valeur de notes ou résultats…** (sur un graphe ou une planche) insère un texte `{info:Nom}` qui est remplacé par la valeur courante de la constante : changez la valeur dans la feuille de notes, tous les graphes et planches qui l'affichent sont mis à jour. La fenêtre d'insertion, qui propose aussi les valeurs des résultats d'analyses (`{result:…}`), est décrite à la section « Constantes liées » du chapitre « Les graphes ».
 
 Le nom est cherché sans tenir compte des majuscules, dans la **première** feuille de notes du projet (dans l'ordre du navigateur) qui possède une constante de ce nom, pas forcément la feuille liée à la table du graphe. Si deux feuilles ont des constantes de même nom avec des valeurs différentes, donnez-leur des noms distincts.
 
@@ -400,9 +400,9 @@ Le nom est cherché sans tenir compte des majuscules, dans la **première** feui
 
 ### Que sont les feuilles liées ?
 
-Les **feuilles liées** sont les feuilles reliées entre elles par des références : une table de données, les analyses qui l'utilisent, les graphes de ces données et de ces analyses, les layouts qui montrent ces graphes, les notes rattachées à la table, et les analyses enchaînées sur des tables de sortie. Elles permettent de manipuler « toute une expérience » d'un coup.
+Les **feuilles liées** sont les feuilles reliées entre elles par des références : une table de données, les analyses qui l'utilisent, les graphes de ces données et de ces analyses, les planches qui montrent ces graphes, les notes rattachées à la table, et les analyses enchaînées sur des tables de sortie. Elles permettent de manipuler « toute une expérience » d'un coup.
 
-Un layout qui montre des graphes de plusieurs tables est lié à chacune d'elles, mais ne relie pas ces tables entre elles (sauf si vous demandez les feuilles liées au layout lui-même, qui comprennent alors toutes les feuilles de ses graphes).
+Une planche qui montre des graphes de plusieurs tables est liée à chacune d'elles, mais ne relie pas ces tables entre elles (sauf si vous demandez les feuilles liées à la planche elle-même, qui comprennent alors toutes les feuilles de ses graphes).
 
 Quand d'autres feuilles sont liées à la feuille active, le volet **Feuilles liées** du navigateur en dresse la liste (chapitre « L'interface »). **Ouvrir une feuille liée** (menu contextuel du navigateur) et le bouton des feuilles liées de la barre d'état y mènent. **Feuille › Feuilles liées › Galerie des feuilles liées** affiche une vignette par feuille liée.
 
@@ -411,10 +411,10 @@ Quand d'autres feuilles sont liées à la feuille active, le volet **Feuilles li
 Trois commandes copient, avec des portées différentes.
 
 - **Dupliquer la feuille** (menu **Feuille**, menu contextuel du navigateur, menu **Dupliquer** du ruban) copie **une** feuille. La copie reçoit un nom unique (« Table 2 » pour « Table 1 »). Une table est copiée avec ses valeurs ; une feuille de résultats copiée est recalculée. La copie pointe vers les mêmes données que l'original.
-- **Feuille › Feuilles liées › Dupliquer les feuilles liées…** copie **toutes les feuilles liées** : table, analyses, graphes, layouts, notes rattachées. Les copies sont reliées entre elles (le graphe copié lit la table copiée, l'analyse copiée analyse la table copiée), et leurs noms sont précédés de « Copy of ». Les analyses copiées sont recalculées. La première feuille copiée devient la feuille active, et la barre d'état annonce « Feuilles liées dupliquées ». C'est le moyen de partir d'une expérience terminée pour en traiter une autre variante sans toucher à l'original.
-- **Feuille › Feuilles liées › Copier les feuilles liées avec une table vide…** (aussi dans le menu contextuel du navigateur et le menu **Dupliquer** du ruban) les copie de même, avec le préfixe « New », **mais vide les tables de données** : elles gardent leur structure (type, titres de colonnes, nombre de jeux) et perdent leurs valeurs. Les analyses, les graphes, les layouts et les notes sont conservés. Il ne reste qu'à saisir ou coller les nouvelles données : les analyses se calculent, les graphes se tracent, la figure du layout se met à jour. La barre d'état le rappelle : « Feuilles liées copiées avec une table vide : saisissez de nouvelles données, elles seront analysées et tracées comme l’original ».
+- **Feuille › Feuilles liées › Dupliquer les feuilles liées…** copie **toutes les feuilles liées** : table, analyses, graphes, planches, notes rattachées. Les copies sont reliées entre elles (le graphe copié lit la table copiée, l'analyse copiée analyse la table copiée), et leurs noms sont précédés de « Copy of ». Les analyses copiées sont recalculées. La première feuille copiée devient la feuille active, et la barre d'état annonce « Feuilles liées dupliquées ». C'est le moyen de partir d'une expérience terminée pour en traiter une autre variante sans toucher à l'original.
+- **Feuille › Feuilles liées › Copier les feuilles liées avec une table vide…** (aussi dans le menu contextuel du navigateur et le menu **Dupliquer** du ruban) les copie de même, avec le préfixe « New », **mais vide les tables de données** : elles gardent leur structure (type, titres de colonnes, nombre de jeux) et perdent leurs valeurs. Les analyses, les graphes, les planches et les notes sont conservés. Il ne reste qu'à saisir ou coller les nouvelles données : les analyses se calculent, les graphes se tracent, la figure de la planche se met à jour. La barre d'état le rappelle : « Feuilles liées copiées avec une table vide : saisissez de nouvelles données, elles seront analysées et tracées comme l’original ».
 
-Les copies reprennent l'étiquette de couleur, l'état de verrouillage, les notes autocollantes et les fichiers joints de chaque feuille (comme **Dupliquer la feuille**). Un projet contient au plus 100 tables de données et 100 layouts.
+Les copies reprennent l'étiquette de couleur, l'état de verrouillage, les notes autocollantes et les fichiers joints de chaque feuille (comme **Dupliquer la feuille**). Un projet contient au plus 100 tables de données et 100 planches.
 
 > **Conseil** : **Copier les feuilles liées avec une table vide** est l'outil des expériences répétées : faites une fois l'analyse et la figure, puis, pour chaque nouvelle série, lancez la commande, collez les nouvelles valeurs dans la table vide, et vous retrouvez une figure et des statistiques de même présentation. Pour répéter l'opération dans d'autres projets, enregistrez les feuilles liées comme méthode.
 
@@ -426,14 +426,14 @@ Les autres commandes du sous-menu **Feuille › Feuilles liées** :
 
 - **Étiquette pour toute la famille** : une même étiquette de couleur pour toutes les feuilles liées (Jaune, Rouge, Bleu, Vert, Violet, Orange, Gris, Aucun).
 - **Enregistrer en projet…** : enregistre les feuilles liées dans un nouveau projet **.var** (nom proposé d'après la feuille active), avec les équations et les palettes du projet, et les fichiers joints à ces feuilles. Utile pour envoyer à un collègue une expérience sans le reste du projet.
-- **Enregistrer en méthode…** : les enregistre dans un modèle **.vart** : les tables de données sont vidées et les résultats effacés ; les graphes, les layouts, les analyses et leurs réglages sont gardés. Le modèle s'ouvre ensuite depuis la fenêtre Démarrer et se remplit de nouvelles données.
+- **Enregistrer en méthode…** : les enregistre dans un modèle **.vart** : les tables de données sont vidées et les résultats effacés ; les graphes, les planches, les analyses et leurs réglages sont gardés. Le modèle s'ouvre ensuite depuis la fenêtre Démarrer et se remplit de nouvelles données.
 - **Imprimer** : ouvre la fenêtre **Imprimer** réglée sur les feuilles liées (chapitre « Importer, exporter, imprimer »).
 - **Courriel** : prépare un message électronique avec les feuilles liées en pièce jointe (la barre d'état donne le chemin du fichier à joindre).
 - **Supprimer les feuilles liées…** : les supprime toutes après la confirmation « Supprimer ces N feuilles liées (données, analyses, graphes, planches) ? ». Un Ctrl+Z les rétablit toutes.
 
-**Fichier › Exporter › Tous les graphes…** et **Toutes les planches…** exportent, dans un dossier à choisir, un fichier PDF par graphe ou par layout des feuilles liées à la feuille active (de tout le projet si aucune feuille n'est active). Les fichiers sont nommés d'après la feuille suivie de son numéro interne (« Layout_7.pdf », « Table 1_3.pdf »), de sorte que deux feuilles de même nom ne s'écrasent pas. La barre d'état annonce « N planche(s) exportée(s) dans … ».
+**Fichier › Exporter › Tous les graphes…** et **Toutes les planches…** exportent, dans un dossier à choisir, un fichier PDF par graphe ou par planche des feuilles liées à la feuille active (de tout le projet si aucune feuille n'est active). Les fichiers sont nommés d'après la feuille suivie de son numéro interne (« Layout_7.pdf », « Table 1_3.pdf »), de sorte que deux feuilles de même nom ne s'écrasent pas. La barre d'état annonce « N planche(s) exportée(s) dans … ».
 
-> **Attention** : **Supprimer les feuilles liées…** supprime aussi la table de données d'origine. Si un layout regroupe des graphes de plusieurs tables, les graphes des autres tables ne sont pas supprimés, mais le layout l'est s'il fait partie des feuilles supprimées ; les autres tables le perdent. Vérifiez le nombre de feuilles annoncé avant de confirmer.
+> **Attention** : **Supprimer les feuilles liées…** supprime aussi la table de données d'origine. Si une planche regroupe des graphes de plusieurs tables, les graphes des autres tables ne sont pas supprimés, mais la planche l'est si elle fait partie des feuilles supprimées ; les autres tables la perdent. Vérifiez le nombre de feuilles annoncé avant de confirmer.
 
 ## Rechercher dans le projet
 
@@ -454,7 +454,7 @@ La fenêtre reste ouverte : on peut parcourir les résultats un à un ou lancer 
 | titre, titres d'axes et textes d'un graphe | « Nom : texte du graphe » |
 | libellés et valeurs des onglets de résultats | « Nom : résultats » |
 
-La recherche s'arrête à 500 résultats. Elle ne cherche pas dans les layouts, dans les tables de sortie de résultats (seulement dans leurs onglets de texte), dans les notes autocollantes ni dans les noms des fichiers joints. Elle n'a pas de commande de remplacement.
+La recherche s'arrête à 500 résultats. Elle ne cherche pas dans les planches, dans les tables de sortie de résultats (seulement dans leurs onglets de texte), dans les notes autocollantes ni dans les noms des fichiers joints. Elle n'a pas de commande de remplacement.
 
 > **Conseil** : pour retrouver rapidement une feuille d'après son nom, le champ **Rechercher…** du navigateur est plus direct (chapitre « L'interface »). **Rechercher** sert surtout à retrouver une valeur, un nom d'échantillon ou le texte d'une note.
 
@@ -463,7 +463,7 @@ La recherche s'arrête à 500 résultats. Elle ne cherche pas dans les layouts, 
 Une feuille peut garder des fichiers : un enregistrement sonore (les remarques dictées pendant l'expérience), la photographie d'un gel, un document PDF de protocole, un fichier brut de l'appareil. Ils sont **enregistrés dans le projet** et le suivent quand on le déplace.
 
 1. Affichez la feuille.
-2. **Objets › Pièces jointes et mémos vocaux…**, ou la même commande du menu contextuel de la feuille dans le navigateur, ou le bouton de pièce jointe du groupe Feuilles du ruban (« Pièces jointes et mémos vocaux de la feuille »), ou **Mémo vocal…** du menu contextuel de la page d'un graphe ou d'un layout. Ces commandes ouvrent la même fenêtre.
+2. **Objets › Pièces jointes et mémos vocaux…**, ou la même commande du menu contextuel de la feuille dans le navigateur, ou le bouton de pièce jointe du groupe Feuilles du ruban (« Pièces jointes et mémos vocaux de la feuille »), ou **Mémo vocal…** du menu contextuel de la page d'un graphe ou d'une planche. Ces commandes ouvrent la même fenêtre.
 3. La fenêtre **Pièces jointes et mémos vocaux** liste les fichiers attachés à **cette** feuille et leur taille. **Ouvrir / lire** affiche le nom du fichier et son type pour confirmation. Sur ordinateur, l’application associée ouvre le document. Dans le navigateur, le fichier est téléchargé. **Retirer** supprime la pièce jointe du projet. Les programmes, les scripts et les types de fichiers inconnus ne peuvent pas être ouverts de cette manière.
 4. Pour enregistrer une note, cliquez **Enregistrer un mémo vocal** : Variance enregistre le son du micro (le périphérique d'entrée par défaut du système) et affiche « ● Enregistrement », la durée et un indicateur de niveau. **Arrêter et joindre** arrête l'enregistrement et le joint à la feuille sous le nom « Audio note 1.wav » (puis 2, 3…), au format WAV (mono, 16 bits, à la fréquence du périphérique) ; **Annuler**, ou la fermeture de la fenêtre, l'abandonne. Sans micro, un message l'indique dans la barre d'état.
 5. Pour joindre un fichier existant, cliquez **Joindre un fichier (mémo vocal, document…)** et choisissez-le. La liste des types proposée par défaut est « Audio » (wav, mp3, m4a, ogg, flac) ; « Tous les fichiers » donne accès à tous les types.
@@ -486,15 +486,15 @@ Une note autocollante est un pense-bête collé sur une feuille, par-dessus elle
 2. Tapez le texte (« Saisissez une note… ») ; faites glisser la note par son en-tête « Note ».
 3. Le bouton ● change la couleur (avec Gris en plus), – réduit la note à sa première ligne, ✖ la supprime.
 
-Ce qu'il faut ajouter ici : **toute feuille** peut porter des notes autocollantes, y compris un layout, une feuille de résultats ou une feuille de notes. Elles sont enregistrées avec le projet et les modifications s'annulent. Elles s'affichent sur la feuille active (de nouvelles notes se décalent de 16 points pour ne pas se superposer) et leur icône apparaît dans le navigateur. Une note autocollante n'est pas cherchée par **Rechercher**.
+Ce qu'il faut ajouter ici : **toute feuille** peut porter des notes autocollantes, y compris une planche, une feuille de résultats ou une feuille de notes. Elles sont enregistrées avec le projet et les modifications s'annulent. Elles s'affichent sur la feuille active (de nouvelles notes se décalent de 16 points pour ne pas se superposer) et leur icône apparaît dans le navigateur. Une note autocollante n'est pas cherchée par **Rechercher**.
 
-Usages : « à refaire avec n = 12 » sur une table, « valeur 7 exclue : pipette bouchée » sur des résultats, « figure 2 de l'article » sur un layout. Pour une information qui doit être imprimée, utilisez plutôt une feuille de notes ou un texte sur le layout.
+Usages : « à refaire avec n = 12 » sur une table, « valeur 7 exclue : pipette bouchée » sur des résultats, « figure 2 de l'article » sur une planche. Pour une information qui doit être imprimée, utilisez plutôt une feuille de notes ou un texte sur la planche.
 
 ## Erreurs fréquentes
 
-- **Des graphes illisibles sur un layout.** Chaque graphe est réduit en bloc, texte compris. Fixez la taille des graphes avant la mise en page, harmonisez-les avec **Harmoniser sur un graphe modèle…**, puis égalisez-les avec **Même taille pour tous les graphes**.
+- **Des graphes illisibles sur une planche.** Chaque graphe est réduit en bloc, texte compris. Fixez la taille des graphes avant de les disposer sur la planche, harmonisez-les avec **Harmoniser sur un graphe modèle…**, puis égalisez-les avec **Même taille pour tous les graphes**.
 - **Des retouches perdues après « Réorganiser cette planche ».** La position et la taille de tous les graphes sont remplacées par celles de la grille (les graphes en trop ne sont plus perdus : la grille gagne des lignes).
-- **Un graphe déposé sur un layout qui n'apparaît pas.** Seuls les graphes se déposent. Vérifiez que le layout est la feuille active, et qu'une page est visible (zoom Ctrl+0).
+- **Un graphe déposé sur une planche qui n'apparaît pas.** Seuls les graphes se déposent. Vérifiez que la planche est la feuille active, et qu'une page est visible (zoom Ctrl+0).
 - **Des axes qui ne s'alignent pas.** Alignez les cadres avec **Aligner**, mais les **axes** avec **Aligner les axes X** / **Aligner les axes Y** : les cadres incluent les titres et les légendes, dont la largeur varie.
 - **Un titre général introuvable.** Il se saisit dans l'Inspecteur (section **Page**, champ **Titre**), pas dans un menu ni en double-cliquant sur la page.
 - **Un P qui n'a pas changé après un changement de données.** Les résultats sont figés. Vérifiez « · verrouillée » sous le titre de la feuille et déverrouillez.
@@ -507,8 +507,8 @@ Usages : « à refaire avec n = 12 » sur une table, « valeur 7 exclue : pipett
 
 ## Pour aller plus loin
 
-- Chapitre « Les graphes » : créer et formater les graphes que l'on place sur un layout, harmonisation sur un graphe modèle, textes, images, tables incorporées et constantes liées.
+- Chapitre « Les graphes » : créer et formater les graphes que l'on place sur une planche, harmonisation sur un graphe modèle, textes, images, tables incorporées et constantes liées.
 - Chapitre « Les tables de données » : exclure des valeurs, couleurs de cellules, **Style des points**, feuilles de notes liées à une table.
 - Chapitre « L'interface » : le navigateur (volet **Feuilles liées**, galeries, glisser-déposer), l'Inspecteur, les raccourcis, les préférences.
-- Chapitre « Importer, exporter, imprimer » : exporter et imprimer un layout, une feuille de résultats ou une feuille de notes ; copier vers Word et PowerPoint.
+- Chapitre « Importer, exporter, imprimer » : exporter et imprimer une planche, une feuille de résultats ou une feuille de notes ; copier vers Word et PowerPoint.
 - Tutoriel de statistiques : chapitre « Principes de statistique » (valeurs P, chiffres significatifs, affichage des P dans Variance), « Choisir une analyse », puis les chapitres de chaque analyse pour la lecture des onglets de résultats.

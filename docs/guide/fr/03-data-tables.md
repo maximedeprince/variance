@@ -449,9 +449,9 @@ Cochez **Préférences › Feuille de notes › Créer une feuille de notes avec
 
 À l'import d'un fichier texte qui contient des sections `<Info>` et `<Notes>`, leurs constantes et leurs notes vont dans la feuille de notes de la table (créée au besoin) : elles ne sont jamais prises pour des données. **Importer du texte…** ajoute de même les sections d'un fichier à une feuille de notes existante.
 
-> **Attention** : sur un graphe ou un layout, le texte {info:Nom} affiche la valeur de la constante « Nom » prise dans la première feuille de notes du projet (dans l'ordre du navigateur) qui en possède une, et non forcément dans la feuille liée à la table du graphe. Si plusieurs feuilles de notes ont des constantes de même nom, donnez-leur des noms distincts ou vérifiez la valeur affichée.
+> **Attention** : sur un graphe ou une planche, le texte {info:Nom} affiche la valeur de la constante « Nom » prise dans la première feuille de notes du projet (dans l'ordre du navigateur) qui en possède une, et non forcément dans la feuille liée à la table du graphe. Si plusieurs feuilles de notes ont des constantes de même nom, donnez-leur des noms distincts ou vérifiez la valeur affichée.
 
-L'édition des constantes et des notes (mise en forme, liens, import et export) est décrite au chapitre « Layouts, résultats et feuilles de notes ».
+L'édition des constantes et des notes (mise en forme, liens, import et export) est décrite au chapitre « Planches, résultats et feuilles de notes ».
 
 ## Erreurs fréquentes
 

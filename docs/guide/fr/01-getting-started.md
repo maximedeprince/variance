@@ -6,7 +6,7 @@ Rappel des conventions : l'interface de Variance s'affiche en français ou en an
 
 ## Lancer Variance
 
-Au lancement, Variance ouvre sa fenêtre principale avec un projet vide, sans titre (« Untitled »), et affiche par-dessus la fenêtre **Démarrer**. Un projet est un fichier unique qui contient toutes vos feuilles : tables de données, feuilles de notes, résultats d'analyses, graphes et mises en page (layouts). Variance travaille sur un projet à la fois.
+Au lancement, Variance ouvre sa fenêtre principale avec un projet vide, sans titre (« Untitled »), et affiche par-dessus la fenêtre **Démarrer**. Un projet est un fichier unique qui contient toutes vos feuilles : tables de données, feuilles de notes, résultats d'analyses, graphes et planches. Variance travaille sur un projet à la fois.
 
 La barre de titre de la fenêtre indique le nom du fichier du projet suivi de « - Variance », par exemple « Essai 12.var - Variance ». Un astérisque après le nom (« Untitled * ») signale des modifications non enregistrées.
 
@@ -17,7 +17,7 @@ Deux situations modifient ce démarrage :
 
 Si vous fermez la fenêtre Démarrer sans rien créer, la zone centrale affiche « Variance - Biostatistique et graphiques scientifiques » et trois boutons : **Nouvelle table…** (rouvre la fenêtre Démarrer), **Ouvrir un projet…** et **Ouvrir le projet de démonstration**.
 
-> **Conseil** : le projet de démonstration (**Aide › Ouvrir le projet de démonstration**, ou **Projet démo** dans la fenêtre Démarrer) contient une table de chaque type, des analyses typiques (régression non linéaire, ANOVA avec comparaisons, test t apparié, ANOVA à deux facteurs, Kaplan-Meier, ACP, khi-deux, test t emboîté), des graphes annotés, un layout et une feuille de notes. Parcourez-le dans le navigateur pour voir ce que Variance sait faire.
+> **Conseil** : le projet de démonstration (**Aide › Ouvrir le projet de démonstration**, ou **Projet démo** dans la fenêtre Démarrer) contient une table de chaque type, des analyses typiques (régression non linéaire, ANOVA avec comparaisons, test t apparié, ANOVA à deux facteurs, Kaplan-Meier, ACP, khi-deux, test t emboîté), des graphes annotés, une planche et une feuille de notes. Parcourez-le dans le navigateur pour voir ce que Variance sait faire.
 
 ## La fenêtre Démarrer
 
@@ -181,7 +181,7 @@ Les options de chaque analyse sont expliquées en détail dans le tutoriel de st
 
 L'analyse crée une feuille dans la section **Résultats**, nommée d'après l'analyse et la table (par exemple « Table 1 – Two-Group Comparisons »), et l'affiche. En haut, le nom complet de l'analyse et les boutons **Paramètres…** (Ctrl+Maj+A), **Copier** et **Exporter…** ; dessous, « Table d’entrée : » suivi du nom de la table. Les résultats sont répartis en onglets (**Résultats**, **Résidus**, **Statistiques descriptives**…) ; les onglets marqués ⊞ sont des tables de sortie, que l'on peut représenter par un graphe (**Tracer ces résultats**) ou analyser à leur tour (**Analyser ces résultats**). Ctrl+1, Ctrl+2 et Ctrl+3 affichent les trois premiers onglets ; Ctrl+Tab et Ctrl+Maj+Tab passent d'un onglet au suivant ou au précédent.
 
-Les résultats sont liés aux données : modifiez une valeur de la table et l'analyse est recalculée aussitôt, comme ses graphes. Pour figer des résultats, utilisez **Feuille › Verrouiller la feuille** ou la case **Verrouiller les résultats (sans recalcul)** de l'Inspecteur. Pour changer les options après coup : Ctrl+Maj+A ou **Format › Paramètres d’analyse…** ; pour changer les données analysées : **Format › Données analysées…** (voir le chapitre « Layouts, résultats et feuilles de notes »).
+Les résultats sont liés aux données : modifiez une valeur de la table et l'analyse est recalculée aussitôt, comme ses graphes. Pour figer des résultats, utilisez **Feuille › Verrouiller la feuille** ou la case **Verrouiller les résultats (sans recalcul)** de l'Inspecteur. Pour changer les options après coup : Ctrl+Maj+A ou **Format › Paramètres d’analyse…** ; pour changer les données analysées : **Format › Données analysées…** (voir le chapitre « Planches, résultats et feuilles de notes »).
 
 Certaines analyses complètent les graphes : les régressions (non linéaire, linéaire simple, logistique simple, Deming, spline/LOWESS, interpolation d'une courbe d'étalonnage) ajoutent leur courbe au graphe des données, ou en créent un s'il n'existe pas ; d'autres créent un graphe de leur table de sortie (par exemple Transformation, Tests t ligne par ligne, Concordance de Bland-Altman, Courbe ROC). Une analyse et le graphe qu'elle crée s'annulent en une seule fois.
 
@@ -189,7 +189,7 @@ Certaines analyses complètent les graphes : les régressions (non linéaire, li
 
 ## Enregistrer le projet
 
-Un projet Variance s'enregistre dans un seul fichier d'extension **.var**, qui contient toutes ses feuilles : données, analyses avec leurs paramètres, graphes, layouts, feuilles de notes, notes autocollantes, fichiers joints et scripts. Les résultats des analyses sont recalculés à l'ouverture.
+Un projet Variance s'enregistre dans un seul fichier d'extension **.var**, qui contient toutes ses feuilles : données, analyses avec leurs paramètres, graphes, planches, feuilles de notes, notes autocollantes, fichiers joints et scripts. Les résultats des analyses sont recalculés à l'ouverture.
 
 ### Enregistrer et Enregistrer sous
 
@@ -211,7 +211,7 @@ Le sous-menu **Fichier › Autres enregistrements** regroupe les enregistrements
 - **Comme modèle…** : enregistre un modèle (.vart, voir plus bas) ;
 - **Comme exemple…** : enregistre un modèle dans le dossier des exemples ; il apparaît ensuite dans la fenêtre Démarrer sous **Récents** ;
 - **Feuilles liées en projet…** : écrit les feuilles liées à la feuille active dans un nouveau projet .var, données comprises ;
-- **Feuilles liées en méthode…** : les enregistre comme modèle (leur table, analyses, graphes, layouts et notes rattachées), données vidées ;
+- **Feuilles liées en méthode…** : les enregistre comme modèle (leur table, analyses, graphes, planches et notes rattachées), données vidées ;
 - **Renommer le fichier…** : enregistre le projet sous un nouveau nom et supprime l'ancien fichier (pour un projet jamais enregistré, comme **Enregistrer sous…**).
 
 Le bouton d'enregistrement sous du ruban (à droite du bouton d'enregistrement) ouvre un menu avec **Enregistrer sous…**, **Enregistrer une copie…** et **Enregistrer comme modèle…**.
@@ -232,7 +232,7 @@ Selon le fichier :
 - un **.var** s'ouvre avec son nom : **Enregistrer** l'enregistre au même endroit ;
 - un modèle **.vart** crée un nouveau projet sans titre, avec la structure du modèle et des tables vides ; le modèle lui-même n'est pas modifié ;
 - un fichier d'échange **.pzfx** ou **.xml** est lu (tables, titres de sous-colonnes, dates/durées, niveaux catégoriels, feuilles d'informations, constantes et notes) et donne un projet sans titre, à enregistrer en .var. Pour un fichier Prism `.pzfx`/`.xml`, Variance affiche un bilan d’import avec lien vers le guide de transition et bouton optionnel **Créer des graphes…** ;
-- un fichier **.prism** ou **.prismt** ouvre les tables de données prises en charge, les feuilles d’informations (notes et constantes) et, au mieux, les feuilles de graphes liées (type, titres, orientation, légende, titres/échelles/bornes d'axes) dans un projet sans titre. Variance affiche un bilan d’import signalant les éventuelles tables ou graphes ignorés, avec bouton optionnel **Créer des graphes…**. Les analyses, résultats et mises en page restent dans le fichier source. Enregistrez le projet importé en .var.
+- un fichier **.prism** ou **.prismt** ouvre les tables de données prises en charge, les feuilles d’informations (notes et constantes) et, au mieux, les feuilles de graphes liées (type, titres, orientation, légende, titres/échelles/bornes d'axes) dans un projet sans titre. Variance affiche un bilan d’import signalant les éventuelles tables ou graphes ignorés, avec bouton optionnel **Créer des graphes…**. Les analyses, résultats et planches restent dans le fichier source. Enregistrez le projet importé en .var.
 
 Si le projet contient des scripts qui s'exécutent automatiquement à l'ouverture ou à la fermeture, Variance demande d'abord votre accord (fenêtre **Scripts du projet** : « Ce projet contient des scripts qui s’exécutent automatiquement à l’ouverture ou à la fermeture. Un script peut modifier le projet et écrire des fichiers. Autoriser ces scripts ? »). **Oui** les exécute, **Annuler** ouvre le projet sans les exécuter.
 
@@ -255,9 +255,9 @@ Variance retient les dix derniers fichiers ouverts ou enregistrés (dans ses pr�
 
 ## Les modèles
 
-Un modèle (.vart) est un projet dont les tables ont été vidées : il garde les types et la structure des tables, leurs titres, les analyses avec leurs paramètres, les graphes avec leur mise en forme, les layouts et les feuilles de notes, mais aucune valeur ni aucun résultat. Il sert à refaire la même expérience sur de nouvelles données.
+Un modèle (.vart) est un projet dont les tables ont été vidées : il garde les types et la structure des tables, leurs titres, les analyses avec leurs paramètres, les graphes avec leur mise en forme, les planches et les feuilles de notes, mais aucune valeur ni aucun résultat. Il sert à refaire la même expérience sur de nouvelles données.
 
-1. Préparez un projet complet (tables, analyses, graphes, layout).
+1. Préparez un projet complet (tables, analyses, graphes, planche).
 2. **Fichier › Autres enregistrements › Comme modèle…** (ou **Enregistrer comme modèle…** dans le menu du bouton d'enregistrement sous du ruban) ; le nom proposé est « Template.vart ».
 3. Pour réutiliser le modèle : ouvrez-le (**Fichier › Ouvrir…**, filtre « Modèle »), saisissez ou collez les nouvelles données : analyses et graphes se remplissent. Enregistrez le résultat sous un nouveau nom (.var).
 
@@ -291,7 +291,7 @@ Si Variance s'est arrêté brutalement, les copies restent sur le disque. Au dé
 
 ## Annuler et rétablir
 
-Presque toutes les opérations qui modifient le projet s'annulent : saisie et effacement de valeurs, collage, exclusion, changement de format ou de type de table, création ou suppression de feuilles, analyses et leurs paramètres, mise en forme des graphes et des layouts, objets dessinés, étiquettes de couleur, verrouillage des feuilles, notes autocollantes, scripts enregistrés dans le projet.
+Presque toutes les opérations qui modifient le projet s'annulent : saisie et effacement de valeurs, collage, exclusion, changement de format ou de type de table, création ou suppression de feuilles, analyses et leurs paramètres, mise en forme des graphes et des planches, objets dessinés, étiquettes de couleur, verrouillage des feuilles, notes autocollantes, scripts enregistrés dans le projet.
 
 - **Édition › Annuler** (Ctrl+Z, ou Alt+Retour arrière) annule la dernière opération ; le menu en donne le nom, par exemple « Annuler Modifier la cellule » ou « Annuler Nouvelle analyse ».
 - **Édition › Rétablir** (Ctrl+Y, ou Ctrl+Maj+Z) rétablit l'opération annulée.
@@ -404,11 +404,11 @@ Un crochet portant `****` relie les deux groupes. Il suit l'analyse : si les don
 2. Tous les graphes du projet sont cochés ; ici il n'y en a qu'un. Laissez **Lignes** = 1 et **Colonnes** = 1 ; **Paysage** est décochée (page en portrait).
 3. Cliquez **Créer la planche**. La feuille « Layout » apparaît dans la section **Planches** et montre la page avec le graphe.
 
-Pour placer d'autres graphes, glissez-les depuis le navigateur sur la page, ou utilisez **Format › Grille des graphes…** (voir le chapitre « Layouts, résultats et feuilles de notes »).
+Pour placer d'autres graphes, glissez-les depuis le navigateur sur la page, ou utilisez **Format › Grille des graphes…** (voir le chapitre « Planches, résultats et feuilles de notes »).
 
 ### Étape 7 : Exporter
 
-1. Avec le layout affiché, cliquez le bouton **Exporter…** au-dessus de la page (ou **Fichier › Exporter › Cette feuille…**, Ctrl+Maj+E).
+1. Avec la planche affichée, cliquez le bouton **Exporter…** au-dessus de la page (ou **Fichier › Exporter › Cette feuille…**, Ctrl+Maj+E).
 2. Dans la fenêtre **Exporter**, laissez **Format** sur **PDF - vectoriel, pour publications** et **Modèle de couleur** sur **Couleur (RVB)**.
 3. Cliquez **Exporter…**, choisissez le dossier (le nom proposé est « Layout.pdf ») et enregistrez. La barre d'état confirme « Exporté : » suivi du chemin.
 
@@ -416,7 +416,7 @@ Pour une revue qui demande une image TIFF : **Format** = **TIFF - matriciel, pou
 
 ### Étape 8 : Enregistrer
 
-Appuyez sur Ctrl+S. Le projet n'ayant pas encore de nom, la fenêtre d'enregistrement s'ouvre : nommez-le, par exemple « Deux groupes.var ». Table, graphe, analyse, annotation et layout sont enregistrés ensemble ; à la réouverture, l'analyse est recalculée.
+Appuyez sur Ctrl+S. Le projet n'ayant pas encore de nom, la fenêtre d'enregistrement s'ouvre : nommez-le, par exemple « Deux groupes.var ». Table, graphe, analyse, annotation et planche sont enregistrés ensemble ; à la réouverture, l'analyse est recalculée.
 
 ### Rédiger le résultat
 

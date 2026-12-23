@@ -416,7 +416,7 @@ La fenêtre **Formater l’objet** applique les changements au fur et à mesure 
 - **Table incorporée** et **Image** : voir plus bas ;
 - **Groupe** : la case **Verrouillé (non déplaçable)**.
 
-Le groupe **Police** du ruban (taille, couleur, gras, italique, souligné, alignement) agit sur les textes sélectionnés. Les raccourcis Ctrl+B, Ctrl+I et Ctrl+U s'appliquent au texte sélectionné ; Ctrl+Maj+. et Ctrl+Maj+, l'agrandissent ou le réduisent. Les objets se manipulent comme ceux d'une mise en page : **Aligner**, **Répartir**, **Grouper** (Ctrl+G), **Dégrouper** (Ctrl+Maj+G), **Dupliquer** (Ctrl+D), **Position et taille…** pour saisir une position précise. Les mêmes fonctions servent aux objets des mises en page (chapitre « Layouts, résultats et feuilles de notes »).
+Le groupe **Police** du ruban (taille, couleur, gras, italique, souligné, alignement) agit sur les textes sélectionnés. Les raccourcis Ctrl+B, Ctrl+I et Ctrl+U s'appliquent au texte sélectionné ; Ctrl+Maj+. et Ctrl+Maj+, l'agrandissent ou le réduisent. Les objets se manipulent comme ceux d'une planche : **Aligner**, **Répartir**, **Grouper** (Ctrl+G), **Dégrouper** (Ctrl+Maj+G), **Dupliquer** (Ctrl+D), **Position et taille…** pour saisir une position précise. Les mêmes fonctions servent aux objets des planches (chapitre « Planches, résultats et feuilles de notes »).
 
 ### Le texte enrichi
 
@@ -585,7 +585,7 @@ Les longueurs s'expriment en centimètres ou en pouces selon les unités des pr�
 
 ### L'onglet Cadre et croisement
 
-**Taille de la zone de tracé** : **Longueur de l’axe X** et **Longueur de l’axe Y** donnent la taille de la zone de tracé (de 40 à 2 000 points). La liste **Forme** (**Choisir…**) impose un rapport largeur/hauteur calculé à partir de la largeur : **Carré**, **Large (4:3)**, **Très large (16:9)** ou **Haut (3:4)**. La liste **Format revue** applique en un clic l'un des 9 préréglages conformes aux recommandations de publication (*Nature* simple (89 mm) et double colonne (183 mm, texte 5–7 pt), *Science* simple (55 mm) et 2 colonnes (120 mm, texte 6–8 pt), *Cell* simple (85 mm) et pleine largeur (174 mm, texte 6–8 pt), *PNAS* simple (87 mm) et double colonne (178 mm, texte 6–8 pt, jamais sous le minimum de 6 pt demandé par PNAS), et *PLOS* pleine largeur (190,5 mm, texte 8–12 pt)), en ajustant taille de tracé, épaisseur d'axes et typographie (également disponible dans l'**Inspecteur** et dans **Format de page…** d'un layout). La taille de la zone de tracé, et non celle du graphe entier avec ses marges, est ce que vous réglez ici ; elle se règle aussi à la souris (poignées) et par **Taille du graphe**.
+**Taille de la zone de tracé** : **Longueur de l’axe X** et **Longueur de l’axe Y** donnent la taille de la zone de tracé (de 40 à 2 000 points). La liste **Forme** (**Choisir…**) impose un rapport largeur/hauteur calculé à partir de la largeur : **Carré**, **Large (4:3)**, **Très large (16:9)** ou **Haut (3:4)**. La liste **Format revue** applique en un clic l'un des 9 préréglages conformes aux recommandations de publication (*Nature* simple (89 mm) et double colonne (183 mm, texte 5–7 pt), *Science* simple (55 mm) et 2 colonnes (120 mm, texte 6–8 pt), *Cell* simple (85 mm) et pleine largeur (174 mm, texte 6–8 pt), *PNAS* simple (87 mm) et double colonne (178 mm, texte 6–8 pt, jamais sous le minimum de 6 pt demandé par PNAS), et *PLOS* pleine largeur (190,5 mm, texte 8–12 pt)), en ajustant taille de tracé, épaisseur d'axes et typographie (également disponible dans l'**Inspecteur** et dans **Format de page…** d'une planche). La taille de la zone de tracé, et non celle du graphe entier avec ses marges, est ce que vous réglez ici ; elle se règle aussi à la souris (poignées) et par **Taille du graphe**.
 
 **Axes : épaisseur et couleur** :
 
@@ -745,7 +745,7 @@ Un texte est ajouté à la zone de tracé, du type « Nom: {info:Nom} » ou « L
 - **Rognage (% de chaque côté)** : rogne jusqu'à 45 % de chaque côté (**gauche**, **haut**, **droite**, **bas**) ;
 - **Bordure** : un cadre autour de l'image.
 
-> **Conseil** : une photographie, un schéma de protocole ou un logo se placent en quelques secondes. Pour une figure de publication, préférez cependant assembler les images dans une mise en page (chapitre « Layouts, résultats et feuilles de notes »).
+> **Conseil** : une photographie, un schéma de protocole ou un logo se placent en quelques secondes. Pour une figure de publication, préférez cependant assembler les images sur une planche (chapitre « Planches, résultats et feuilles de notes »).
 
 ## À quoi sert chaque type de graphe
 
@@ -801,6 +801,6 @@ Le tableau suivant relie une question à un type de graphe.
 ## Pour aller plus loin
 
 - Chapitre « Les tables de données » : les types de tables et les formats de saisie, les réplicats et les résumés, **Style des points** pour mettre en valeur des points.
-- Chapitre « Layouts, résultats et feuilles de notes » : assembler plusieurs graphes dans une mise en page, aligner les graphes, les feuilles de notes et leurs constantes.
+- Chapitre « Planches, résultats et feuilles de notes » : assembler plusieurs graphes sur une planche, aligner les graphes, les feuilles de notes et leurs constantes.
 - Chapitre « Importer, exporter, imprimer » : exporter un graphe en PDF, SVG, PNG ou EMF, régler la résolution, copier dans Word ou PowerPoint.
 - Chapitres du tutoriel de statistiques : « Principes de statistique » (SD, SEM, intervalle de confiance), « Comparer des groupes » (comparaisons multiples et lettres), « Ajustement de courbes » (courbes ajustées sur un graphe), « Analyse de survie » (courbes de Kaplan-Meier, effectifs à risque), « Comparaison de méthodes et courbes ROC », « Analyses multivariées » (cartes de chaleur, dendrogrammes, graphes à bulles).
