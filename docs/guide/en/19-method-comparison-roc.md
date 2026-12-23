@@ -504,7 +504,7 @@ Variance gives the Youden index of each cutoff and its maximum, but no cutoff is
 
 ### Worked example
 
-Example "Two groups (t test)" (welcome window, **One factor** type, "an example"): a variable measured in 12 "Wild type" mice and 10 "Knock-out" mice. Can the knock-outs be recognized by this measurement? Default settings (controls = Wild type, patients = Knock-out); sorted values:
+Example "Two groups (t test)" (welcome window, **One factor** type, "Example"): a variable measured in 12 "Wild type" mice and 10 "Knock-out" mice. Can the knock-outs be recognized by this measurement? Default settings (controls = Wild type, patients = Knock-out); sorted values:
 
 ```
 Wild type   4.432  4.836  5.128  5.206  5.235  5.238  5.303  5.348  5.378  5.584  5.605  5.718

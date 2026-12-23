@@ -56,7 +56,7 @@ Cochran-Armitage chi-square test for trend (ordered groups).
 ### Step by step in Variance
 
 1. Create a **Contingency** table ("Start" window, "Contingency" type). To
-   follow the example: "an example" then "Treatment and
+   follow the example: "Example" then "Treatment and
    outcome (2×2)".
 2. Enter the counts: one row per group (row label = name of the group), one column per outcome
    (data set title = name of the outcome). For the effect measures of a 2×2 table, the

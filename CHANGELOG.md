@@ -4,6 +4,27 @@ All notable changes to Variance are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- French guide: menus, windows, fields and choices are named as the French interface shows them,
+  instead of by their English names. What the app shows in English, such as the tables of results,
+  is still quoted in English.
+- Guide: exporting a table or results is described as the app does it, through the **Export Table**
+  window and its settings, instead of a file picker with four file types.
+- Guide: survival tables do take start and end dates; the sentence of chapter 3 that said otherwise
+  is gone.
+- English guide: settings, buttons and tabs that had other names are named as the app shows them
+  (Start window, **Save as default**, **Simulation** tab, **Open .py script**, **Example**…).
+- French interface: the drop-down palette lists show **Niveaux de gris**, as the **Palette** menu does;
+  the name kept in files and preferences is unchanged.
+- French interface: the **Residuals** results tab is named **Résidus**, and the French guide calls it so.
+- French interface: the calculator writes **ESM** for the standard error of the mean, as the rest of the
+  app does.
+- French guide and README: a Layout sheet is called a **planche** throughout, as the app calls it,
+  instead of « layout » or « mise en page ».
+
 ## [0.4.1] - 2026-12-23
 
 ### Changed
@@ -247,6 +268,7 @@ All notable changes to Variance are listed here. The format follows
 
 First public release.
 
+[Unreleased]: https://github.com/maximedeprince/variance/compare/v0.4.1...HEAD
 [0.4.1]: https://github.com/maximedeprince/variance/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/maximedeprince/variance/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/maximedeprince/variance/compare/v0.2.0...v0.3.0

@@ -2278,6 +2278,7 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ("Mantel-Haenszel test", "Test de Mantel-Haenszel"),
     ("Strata", "Strates"),
     ("Narrative results", "Résumé des résultats"),
+    ("Residuals", "Résidus"),
     ("Partial Correlation", "Corrélation partielle"),
     (
         "Pearson or Spearman correlation between two variables adjusted for one or more control variables.",
@@ -4491,7 +4492,7 @@ const TEMPLATES_AND_LABELS_FR: &[(&str, &str)] = &[
     ("F ({}, {} df): {}", "F ({}, {} ddl) : {}"),
     ("{}% CI of the mean", "IC à {} % de la moyenne"),
     ("{} to {}", "{} à {}"),
-    ("SEM: {}", "ES : {}"),
+    ("SEM: {}", "ESM : {}"),
     ("{}% CI: {} to {}", "IC à {} % : {} à {}"),
     ("Margin of error: ±{}", "Marge d’erreur : ±{}"),
     ("Proportion: {}", "Proportion : {}"),

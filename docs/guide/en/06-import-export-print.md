@@ -78,10 +78,10 @@ Many instruments and spreadsheets write constants (operator, date, batch) and no
 For each of the two headings, **Constants** and **Notes**, three choices:
 
 - **Don't import …**: this section is ignored;
-- "Import from portion of file between `<Info>` and `</Info>`" (or `<Notes>` and `</Notes>` for the notes): what lies between the tags is read; this is the default;
+- "Import only what lies between `<Info>` and `</Info>`" (or `<Notes>` and `</Notes>` for the notes): what lies between the tags is read; this is the default;
 - **From row … to row …**: the indicated rows of the file are read.
 
-The **Import into** list of the **Notes sheet** heading designates the Notes sheet that receives the constants and notes: by default "The notes sheet of the table (created if needed)", otherwise one of the existing Notes sheets. A reminder states that the `<Info>` and `<Notes>` sections must come before the data. The page also reports what it finds: "Found: N constant(s) and notes".
+The **Import into** list of the **Notes sheet** heading designates the Notes sheet that receives the constants and notes: by default "The notes of the table (created if needed)", otherwise one of the existing Notes sheets. A reminder states that the `<Info>` and `<Notes>` sections must come before the data. The page also reports what it finds: "Found: N constant(s) and notes".
 
 > **Tip:** a text file written by Variance for an Notes sheet (**File › Export › This Sheet…** on an Notes sheet) contains exactly these sections; see "Exporting an Notes sheet" below.
 
@@ -141,7 +141,7 @@ A **link** is a table that remembers the file its data came from, how that data 
 
 ### Which format for which use
 
-**File › Export › This Sheet…** (Ctrl+Shift+E, the ribbon's **Export** button, the **Export…** button above a graph or a layout, or **Export…** in the context menu) exports the displayed sheet. For a graph or a layout, the **Export** window opens; for a table or results, see "Exporting tables and results" below.
+**File › Export › This Sheet…** (Ctrl+Shift+E, the ribbon's **Export** button, the **Export…** button above a graph or a layout, or **Export…** in the context menu) exports the displayed sheet. For a graph or a layout, the **Export** window opens; for a table or results, the **Export Table** window does (see "Exporting tables and results" below).
 
 The window offers ten formats, five vector and five raster. A **vector** format describes the drawing with lines, shapes and text: it can be enlarged without loss and touched up in a drawing program. A **raster** format is a grid of pixels, locked at one resolution.
 
@@ -216,37 +216,43 @@ The **File › Export** submenu offers **All Graphs…** and **All Layouts…**:
 
 ### Exporting a data table or results
 
-On a **data table** or a **results** sheet, **File › Export › This Sheet…** (Ctrl+Shift+E, or the **Export…** button of the results sheet) does not go through the **Export** window: a file picker opens directly. It offers four filters: **CSV**, **Tab-delimited text** (.txt), **XML** and **HTML (results)**, with the name "export.csv" by default. The format is determined by the **extension** you give the file (type it in the name).
+On a **data table** or a **results** sheet, **File › Export › This Sheet…** (Ctrl+Shift+E, the ribbon's **Export** button, or the **Export…** button of the results sheet) opens the **Export Table** window. Pick the **Format** and the settings of the file, check the **Preview (first lines)**, which shows its first eight lines, then click **Export…**: a file picker asks where to save it, and offers the name of the sheet. **Cancel** closes the window without writing anything.
 
-| Extension | Data table | Results |
+| **Format** | Data table | Results |
 |---|---|---|
-| .csv | comma-separated text | all the tabs, comma-separated |
-| .txt (or any other extension) | tab-separated text | all the tabs, tab-separated |
-| .xml | XML exchange file containing this table | simple XML: one element per tab and per row, with the displayed values |
-| .html or .htm | HTML page with the table (values as in the tabbed export) | HTML page |
+| **CSV (comma-delimited)**, offered on opening | comma-separated text | the tabs, comma-separated |
+| **CSV (semicolon-delimited)** | semicolon-separated text | the tabs, semicolon-separated |
+| **Tab-delimited text (.txt)** | tab-separated text | the tabs, tab-separated |
+| **XML (.xml)** | XML exchange file containing this table | simple XML: one element per tab and per row, with the displayed values |
+| **HTML (.html)** | HTML page with the table (values as in the tabbed export) | HTML page |
+
+The window shows only the settings that apply to the chosen format:
+
+- **Decimal separator** (text formats, and HTML for a table): **Point (.)** or **Comma (,)**. The choice offered follows **Preferences › Saving and Printing › Decimal separator (copy and export)**: the comma on comma-decimal systems, or when you forced it there. With the comma, the **CSV (comma-delimited)** format separates the fields with **semicolons** (the convention of European spreadsheets); the text file stays tab-separated;
+- for a data table in a text format: the **Include column titles** and **Include row titles column** boxes (ticked), and **Excluded values**: "Number with *" (at first), "Plain number" or "Blank cell";
+- for results in a text format: **Tabs**: "All result tabs" (at first) or "Current tab only", and the **Append analysis output tables** box (ticked);
+- **Line endings** (text formats): **LF (Unix / macOS)** or **CRLF (Windows / Excel)**, the latter being offered on Windows.
 
 **Data table as CSV or text.** The file contains:
 
-- a title row: the title of the X column, "title error" for an X error column, the title of each data set; when a data set has several subcolumns (replicates), the columns are named "set:subcolumn" (for example "Control:1", "Control:2", or the subcolumn's title if it exists); the row-labels column has an empty title;
+- a title row, when **Include column titles** is ticked: the title of the X column, "title error" for an X error column, the title of each data set; when a data set has several subcolumns (replicates), the columns are named "set:subcolumn" (for example "Control:1", "Control:2", or the subcolumn's title if it exists); the row-labels column has an empty title;
 - one line per used row of the table;
-- numbers written with their full precision (and not with the displayed number of decimals), with the point as decimal separator;
+- numbers written with their full precision (and not with the displayed number of decimals), with the chosen decimal separator;
 - empty cells left empty;
-- **excluded** values followed by an asterisk ("12.5*"), which allows them to be imported again as excluded (the **Values followed by an asterisk (12*) are imported as excluded** box of the **Import** window);
+- **excluded** values followed by an asterisk ("12.5*") as long as "Number with *" is chosen, which allows them to be imported again as excluded (the **Values followed by an asterisk (12*) are imported as excluded** box of the **Import** window);
 - texts in quotes when they contain the separator, a quote or a line break.
 
-When **Preferences › Saving and Printing › Decimal separator (copy and export)** resolves to a decimal comma (automatically on comma-decimal systems, or when forced to **Comma**), the numbers of a table or of results are written with the decimal comma, and the CSV file then uses the **semicolon** as separator (the convention of European spreadsheets); the text file stays tab-separated.
+**Results as CSV or text.** Each results tab is written one after the other: a line with the tab's name, a line of column titles (first cell empty), the tab's rows with their label in the first column, then an empty line. The numbers are those **displayed**, with the number of digits and the P style set in the sheet (see "Number format" in the chapter "Layouts, results and notes sheets"), and the chosen decimal separator.
 
-**Results as CSV or text.** Each results tab is written one after the other: a line with the tab's name, a line of column titles (first cell empty), the tab's rows with their label in the first column, then an empty line. The numbers are those **displayed**, with the number of digits and the P style set in the sheet (see "Number format" in the chapter "Layouts, results and notes sheets").
+**Results as HTML.** A standalone HTML document (UTF-8, plain style): a title with the sheet's name, then, for each tab, a subtitle and a table with borders. Section header rows are in bold and the numbers keep the decimal point. Open it in a browser or drag it into Word, where the table stays editable. It is the best way to take away the results of an analysis in a laid-out form.
 
-**Results as HTML.** A standalone HTML document (UTF-8, plain style): a title with the sheet's name, then, for each tab, a subtitle and a table with borders. Section header rows are in bold. Open it in a browser or drag it into Word, where the table stays editable. It is the best way to take away the results of an analysis in a laid-out form.
-
-> **Tip:** the text export (CSV, TXT) of a results sheet writes the **results tabs**, then its **output tables** (fitted values, residuals, curve coordinates…: see "Output tables" in the chapter "Layouts, results and notes sheets"), each preceded by its name. The HTML and XML exports contain only the tabs.
+> **Tip:** the text export (CSV, TXT) of a results sheet writes the **results tabs**, then, as long as **Append analysis output tables** is ticked, its **output tables** (fitted values, residuals, curve coordinates…: see "Output tables" in the chapter "Layouts, results and notes sheets"), each preceded by its name. The HTML and XML exports contain only the tabs.
 
 ### Exporting a table as an XML exchange file
 
-The extension **.xml** on a data table writes an XML exchange file that contains that table (with its linked notes sheet, if any); Variance reads .pzfx files but does not write them. To export **all the tables of the project** to XML, use a script: `ExportTable file.xml All` (see "Scripts"). Analyses, graphs, layouts, sticky notes, attached files, custom equations and links are not kept in this format: **Tools › Check the XML Export…** lists them for the open project ("Everything in this project can be exported to the XML exchange format." if nothing is lost).
+The **XML (.xml)** format applied to a data table writes an XML exchange file that contains that table (with its linked notes sheet, if any); Variance reads .pzfx files but does not write them. To export **all the tables of the project** to XML, use a script: `ExportTable file.xml All` (see "Scripts"). Analyses, graphs, layouts, sticky notes, attached files, custom equations and links are not kept in this format: **Tools › Check the XML Export…** lists them for the open project ("Everything in this project can be exported to the XML exchange format." if nothing is lost).
 
-### Exporting an Notes sheet
+### Exporting a Notes sheet
 
 On a notes sheet, **File › Export › This Sheet…** opens a picker with three filters: text with `<Info>` and `<Notes>` sections (.txt, readable again by **Import Text…** and by the **Notes** page of the **Import** window), **PDF** and **Word** document (.docx). See "Importing notes" in the chapter "Layouts, results and notes sheets".
 
@@ -351,7 +357,7 @@ If you or a collaborator prefer Python over R, the **Check in Python…** button
 2. Choose **Script language** (English or French) for the comments in the generated `.py` script.
 3. Choose one of three workflows:
    - **Run in Python now**: detects your local Python 3 interpreter (`VARIANCE_PYTHON`, `PATH`, or standard system folders), runs the script in the background, and displays the side-by-side **Comparison** table, raw **Python output**, and agreement verdict directly inside Variance;
-   - **Open in editor**: writes the `.py` script and companion `.csv` data to a temporary folder and opens the script in your default editor;
+   - **Open .py script**: writes the `.py` script and companion `.csv` data to a temporary folder and opens the script in your default editor;
    - **Save script & data…**: saves both files to a folder of your choice for archiving or publication supplementary materials.
 
 Running the script requires **Python 3** with **NumPy** and **SciPy** 1.9 or later installed (`pip install numpy scipy`); with an older SciPy, the script stops at once and says so. At the end of the run, the script prints the Python, NumPy, and SciPy versions alongside the comparison table.

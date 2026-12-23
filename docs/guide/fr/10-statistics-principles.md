@@ -70,20 +70,20 @@ Les **données censurées** (sujet perdu de vue ou vivant à la fin de l'étude)
 qu'une borne inférieure du temps de survie ; elles exigent des méthodes de survie, jamais
 une moyenne des temps observés.
 
-Dans Variance, le type de variable se traduit par le type de table : **One factor** (une
+Dans Variance, le type de variable se traduit par le type de table : **Un facteur** (une
 variable de groupement, chaque colonne est un groupe), **XY** (une variable X et une ou
-plusieurs Y), **Two factors** (deux variables de groupement, lignes × colonnes),
-**Contingency** (effectifs croisant groupes et issues), **Survival** (temps et code
+plusieurs Y), **Deux facteurs** (deux variables de groupement, lignes × colonnes),
+**Contingence** (effectifs croisant groupes et issues), **Survie** (temps et code
 d'événement 1 = événement, 0 = censuré), **Proportions** (catégories d'un tout),
-**Multivariable** (une ligne par individu, une colonne par variable, catégorielles
-comprises) et **Nested** (sous-colonnes emboîtées dans des groupes). Les analyses proposées
+**Variables multiples** (une ligne par individu, une colonne par variable, catégorielles
+comprises) et **Imbriqué** (sous-colonnes emboîtées dans des groupes). Les analyses proposées
 par le menu **Analyser** dépendent du type de la table active.
 
 ## Statistiques descriptives
 
 Les statistiques descriptives résument un échantillon par sa position, sa dispersion et
-sa forme. Dans Variance, elles sont calculées par **Analyse › Décrire et explorer › Statistiques descriptives** (tables One factor, XY, Two factors, Nested et Multiple
-variables) et, pour une liste de valeurs collée, par **Outils › Calculateurs…** › « Statistiques
+sa forme. Dans Variance, elles sont calculées par **Analyse › Décrire et explorer › Statistiques descriptives** (tables Un facteur, XY, Deux facteurs, Imbriqué et Variables
+multiples) et, pour une liste de valeurs collée, par **Outils › Calculateurs…** › « Statistiques
 descriptives ». Seules les valeurs numériques finies sont utilisées : cellules vides, textes
 et valeurs exclues sont ignorés. Les détails de l'analyse (options, lignes de résultats)
 sont donnés au chapitre « Décrire et explorer » ; voici les définitions exactes.
@@ -180,7 +180,7 @@ environ 68 % des valeurs sont comprises entre GM/GSD et GM × GSD. Si une valeur
 ou négative, ces grandeurs (et la moyenne harmonique) ne sont pas calculées et la cellule
 reste vide. Pour toutes données positives non constantes, H < GM < m.
 
-### Intervalles de confiance affichés par Descriptive Statistics
+### Intervalles de confiance affichés par Statistiques descriptives
 
 ```
 IC de la moyenne        m ± t(1 − α/2 ; n − 1) × SEM
@@ -236,7 +236,7 @@ MAD : écarts |x − 5,2705| triés, médiane des 6ᵉ et 7ᵉ = (0,1075 + 0,142
 Variance donne les mêmes valeurs : moyenne 5.251, SD 0.3494, SEM 0.1009, IC 5.029 à 5.473,
 CV 6.655 %, asymétrie −1.115, aplatissement 1.839, moyenne géométrique 5.24 (facteur 1.071),
 moyenne harmonique 5.228, moyenne quadratique 5.262, MAD 0.125. Avec 4 chiffres
-significatifs (réglage par défaut de « Significant digits », onglet
+significatifs (réglage par défaut de « Chiffres significatifs », onglet
 « Options »), les quartiles s'affichent 5.147, 5.271 et 5.532 : les valeurs exactes 5,1475,
 5,2705 et 5,5325 tombent à mi-chemin et sont arrondies d'après leur représentation binaire ;
 augmentez le nombre de chiffres pour les voir en entier. L'asymétrie négative (−1,12) vient
@@ -295,8 +295,8 @@ Quelques valeurs critiques (bilatérales à 5 %, sauf χ² et F, à droite à 5 
 | F, ν₁ = 2, ν₂ = 21 | 3,467 |
 
 > **Conseil** : **Outils › Calculateurs…** calcule une valeur P à partir d'une statistique
-> (« P value from a statistic » : t, F, χ², z ou r avec ses degrés de liberté) et les
-> valeurs critiques de z, t, χ² et F pour un α donné (« Critical values »).
+> (« Valeur P d’une statistique » : t, F, χ², z ou r avec ses degrés de liberté) et les
+> valeurs critiques de z, t, χ² et F pour un α donné (« Valeurs critiques »).
 
 ## Intervalles de confiance
 
@@ -319,7 +319,7 @@ Ce qu'un IC à 95 % n'est pas :
 
 La largeur d'un IC dépend de la dispersion des données, de n (elle varie comme 1/√n : il
 faut environ quatre fois plus de données pour la diviser par deux) et du niveau choisi.
-Dans Variance, le niveau se règle par « Confidence level (%) » (onglet « Options », 95 %
+Dans Variance, le niveau se règle par « Niveau de confiance (%) » (onglet « Options », 95 %
 par défaut, de 50 à 99,99 %). Les IC affichés sont **bilatéraux** ; dans les tests t, l'IC
 reste bilatéral même si l'on choisit un P unilatéral.
 
@@ -338,7 +338,7 @@ IC = m ± t(1 − α/2 ; n − 1) × s / √n
 Il suppose des observations indépendantes et, pour de petits n, une population à peu près
 normale. Pour n = 12, s = 0,349 et 95 % : t = 2,201, demi-largeur 0,222 (voir l'exemple
 « Wild type »). **Outils › Calculateurs…** › « IC d’une moyenne » le calcule à partir de la
-moyenne, du SD et de n (lignes « SEM », « 95% CI », « Margin of error »).
+moyenne, du SD et de n (lignes « ES », « IC à 95 % », « Marge d’erreur »).
 
 ### IC d'une proportion
 
@@ -366,15 +366,15 @@ couverture au moins égale au niveau annoncé, au prix d'intervalles plus larges
 (conservateurs). **Wald** couvre mal quand n est petit ou p extrême, et se réduit même à un
 point quand x = 0 ou x = n : il n'est proposé que pour comparaison.
 
-Où ces méthodes sont utilisées : **Contingency Table Tests**, liste « Method
-for proportions » (« Wilson score (recommended) », « Clopper-Pearson (exact) », « Wald »)
-pour la sensibilité, la spécificité et les valeurs prédictives d'une table 2 × 2 ; **ROC
-Curve** (« Wilson score » ou « Clopper-Pearson ») ; **Share of Total** (option
-« Compute binomial confidence intervals (column totals) », méthode de Wilson) ; la proportion
-de simulations qui remplissent le critère dans **Monte Carlo Simulation** (Wilson) ; **Outils › Calculateurs…** › « IC d’une
+Où ces méthodes sont utilisées : **Tests sur une table de contingence**, liste « Méthode pour les
+proportions » (« Score de Wilson (recommandé) », « Clopper-Pearson (exact) », « Wald »)
+pour la sensibilité, la spécificité et les valeurs prédictives d'une table 2 × 2 ; **Courbe
+ROC** (« Score de Wilson » ou « Clopper-Pearson ») ; **Part du total** (option
+« Calculer les intervalles de confiance binomiaux (totaux des colonnes) », méthode de Wilson) ; la proportion
+de simulations qui remplissent le critère dans **Simulation de Monte-Carlo** (Wilson) ; **Outils › Calculateurs…** › « IC d’une
 proportion », qui affiche les trois.
 
-Exemple (table d'exemple **Contingency** « Treatment and outcome (2×2) ») : 15 malades
+Exemple (table d'exemple **Contingence** « Traitement et issue (2×2) ») : 15 malades
 sur 100 sujets traités, p = 0,15.
 
 ```
@@ -425,9 +425,9 @@ Conséquences directes :
 ### Test unilatéral ou bilatéral
 
 Un P **bilatéral** compte les écarts aussi extrêmes dans les deux directions ; un P
-**unilatéral** n'en compte qu'une. Dans Variance, la liste « P value » (onglet
-« Options ») propose « Two-tailed », « One-tailed (second group greater) » et « One-tailed
-(second group smaller) ». Le P bilatéral est calculé comme deux fois la plus petite des
+**unilatéral** n'en compte qu'une. Dans Variance, la liste « Valeur P » (onglet
+« Options ») propose « Bilatéral », « Unilatéral (second groupe supérieur) » et « Unilatéral
+(second groupe inférieur) ». Le P bilatéral est calculé comme deux fois la plus petite des
 deux probabilités de queue, plafonné à 1 :
 
 ```
@@ -446,7 +446,7 @@ absence d'effet. Dans le doute, utilisez un test bilatéral.
 
 ### Seuil α, signification statistique et décision
 
-Le seuil **α** (« Significance level (alpha) », 0,05 par défaut) est fixé à l'avance. Si
+Le seuil **α** (« Seuil de signification (alpha) », 0,05 par défaut) est fixé à l'avance. Si
 P < α, le résultat est dit « statistiquement significatif » et H0 est rejetée ; sinon, on
 ne peut pas la rejeter, ce qui **ne prouve pas** qu'elle soit vraie. Les lignes du type
 « Difference significant at α = 0.05 » des résultats de Variance comparent le P exact
@@ -488,7 +488,7 @@ groupes indépendants, elle se déduit du t non apparié : d = t × √(1/n₁ +
 « petit, moyen, grand » (0,2 ; 0,5 ; 0,8) proposés par Cohen sont génériques : l'importance
 d'un effet se juge d'abord dans son contexte biologique ou clinique.
 
-### Exemple travaillé : un test t sur l'exemple « Two groups (t test) »
+### Exemple travaillé : un test t sur l'exemple « Deux groupes (test t) »
 
 Sur la table d'exemple (Wild type, n = 12 ; Knock-out, n = 10), lancez **Analyse › Comparer des groupes › Comparaisons de deux groupes** avec les options par défaut (non apparié,
 test paramétrique, mêmes SD, bilatéral).
@@ -564,7 +564,7 @@ puissants.
 Après une ANOVA, des procédures propres aux comparaisons de moyennes utilisent la
 dépendance connue entre les comparaisons : **Tukey** (toutes les paires, loi de l'étendue
 studentisée, version de Tukey-Kramer si les n diffèrent), **Dunnett** (chaque groupe
-contre un témoin), **Games-Howell** et **Dunnett T3** (SD inégaux). **Fisher's LSD** ne
+contre un témoin), **Games-Howell** et **Dunnett T3** (SD inégaux). **LSD de Fisher** ne
 corrige rien ; **Newman-Keuls** ne contrôle pas le FWER et n'est proposé que pour
 compatibilité. Elles sont décrites au chapitre « Comparer des groupes ».
 
@@ -600,8 +600,8 @@ indépendants). Ses valeurs q peuvent être inférieures au P brut.
 
 ### Exemple travaillé : une pile de dix P
 
-Entrez ces dix P dans une colonne d'une table **One factor** et lancez **Analyse › Décrire et explorer › Valeurs P multiples (FDR)** (« Approach », « Desired FDR Q or
-alpha (%) » = 5). Résultats de Variance pour chaque méthode :
+Entrez ces dix P dans une colonne d'une table **Un facteur** et lancez **Analyse › Décrire et explorer › Valeurs P multiples (FDR)** (« Approche », « Q du FDR ou alpha
+souhaité (%) » = 5). Résultats de Variance pour chaque méthode :
 
 | P brut | Bonferroni | Šidák | Holm | Holm-Šidák | BH (q) | BY (q) | BKY (q) |
 |---|---|---|---|---|---|---|---|
@@ -632,12 +632,12 @@ acceptée).
 
 | Analyse | Corrections proposées |
 |---|---|
-| One-way ANOVA, Nested One-way ANOVA (onglet « Multiple Comparisons », liste « Test ») | Tukey, Šídák, Bonferroni, Holm-Šídák, Dunnett, Fisher's LSD, Newman-Keuls, Games-Howell, Dunnett T3, FDR (BKY, BH, BY) |
-| Kruskal-Wallis et Friedman (test de Dunn) | Bonferroni, Šídák, Holm-Šídák, FDR (BKY, BH, BY), aucune (« Fisher's LSD (no correction) ») |
-| Two-way ANOVA | Tukey, Šídák, Bonferroni, Holm-Šídák, Fisher's LSD, FDR (BKY, BH) ; famille par ligne ou unique (« Family ») |
-| Row-by-Row t Tests | FDR (BKY, BH, BY), Holm-Šídák, Šídák-Bonferroni, Bonferroni-Dunn, aucune |
-| Survival Curves (Kaplan-Meier), comparaisons des courbes deux à deux | Bonferroni, Holm-Šídák, FDR (BKY), aucune |
-| Multiple P Values (FDR) | FDR (BKY, BH, BY), Bonferroni, Šídák, Holm, Holm-Šídák |
+| ANOVA à un facteur, ANOVA emboîtée à un facteur (onglet « Comparaisons multiples », liste « Test ») | Tukey, Šídák, Bonferroni, Holm-Šídák, Dunnett, LSD de Fisher, Newman-Keuls, Games-Howell, Dunnett T3, FDR (BKY, BH, BY) |
+| Kruskal-Wallis et Friedman (test de Dunn) | Bonferroni, Šídák, Holm-Šídák, FDR (BKY, BH, BY), aucune (« LSD de Fisher (sans correction) ») |
+| ANOVA à deux facteurs | Tukey, Šídák, Bonferroni, Holm-Šídák, LSD de Fisher, FDR (BKY, BH) ; famille par ligne ou unique (« Famille ») |
+| Tests t ligne par ligne | FDR (BKY, BH, BY), Holm-Šídák, Šídák-Bonferroni, Bonferroni-Dunn, aucune |
+| Courbes de survie (Kaplan-Meier), comparaisons des courbes deux à deux | Bonferroni, Holm-Šídák, FDR (BKY), aucune |
+| Valeurs P multiples (FDR) | FDR (BKY, BH, BY), Bonferroni, Šídák, Holm, Holm-Šídák |
 
 > **Attention** : après Kruskal-Wallis ou Friedman, les choix de la liste « Test » qui ne
 > s'appliquent pas aux rangs (Tukey, Dunnett, Newman-Keuls, Games-Howell, Dunnett T3)
@@ -645,10 +645,10 @@ acceptée).
 > indique la correction appliquée (par exemple « Dunn's multiple comparisons test
 > (Bonferroni-Dunn) »).
 
-Exemple sur la table d'exemple **Three groups (one-way ANOVA)** : la comparaison Control
+Exemple sur la table d'exemple **Trois groupes (ANOVA à un facteur)** : la comparaison Control
 vs. Treated A a un P brut de 3,5 × 10⁻⁵ ; sa P ajustée vaut 1,00 × 10⁻⁴ avec Tukey et
 1,05 × 10⁻⁴ (= 3 × 3,5 × 10⁻⁵) avec Bonferroni, et son IC à 95 % de la différence s'élargit
-de −9,65 à −4,16 (Fisher's LSD, sans correction) à −10,23 à −3,58 (Tukey) et −10,34 à −3,47
+de −9,65 à −4,16 (LSD de Fisher, sans correction) à −10,23 à −3,58 (Tukey) et −10,34 à −3,47
 (Bonferroni) : les **intervalles de confiance simultanés** tiennent eux aussi compte de la
 multiplicité.
 
@@ -674,7 +674,7 @@ sur l'écart d'une autre à sa moyenne. Elle est violée par les mesures répét
 sujet, les réplicats techniques d'un même échantillon, les animaux d'une même portée ou
 d'une même cage, les cellules d'une même boîte, les mesures successives dans le temps. La
 solution n'est pas de les ignorer mais de les modéliser : plan apparié, mesures répétées,
-données emboîtées (tables **Nested**), ou moyenne par unité expérimentale.
+données emboîtées (tables **Imbriqué**), ou moyenne par unité expérimentale.
 
 ### Normalité
 
@@ -684,7 +684,7 @@ loi normale. Ils sont assez **robustes** aux écarts modérés, surtout avec des
 tailles égales et des n de quelques dizaines (théorème central limite), mais pas à une
 forte asymétrie ou à des valeurs extrêmes avec de petits n.
 
-Variance propose quatre tests de normalité dans **Analyse › Décrire et explorer › Tests de normalité** ; l'onglet « Residuals » des tests t paramétriques et
+Variance propose quatre tests de normalité dans **Analyse › Décrire et explorer › Tests de normalité** ; l'onglet « Résidus » des tests t paramétriques et
 de l'ANOVA à un facteur applique les trois premiers aux résidus :
 
 | Test | Statistique | n requis | Calcul du P |
@@ -720,9 +720,9 @@ Des points alignés sur la droite sont compatibles avec une loi normale ; une co
 régulière indique une asymétrie, une forme en S des queues trop épaisses ou trop fines,
 quelques points isolés aux extrémités des valeurs extrêmes.
 
-Pour des données **lognormales** (concentrations, titres, durées…), cochez « Lognormal distribution » : les tests portent alors sur ln x (les valeurs nulles ou
-négatives sont écartées). L'option « Compute the relative likelihood of normal vs
-lognormal » compare les vraisemblances maximales des deux modèles, qui ont chacun deux
+Pour des données **lognormales** (concentrations, titres, durées…), cochez « Loi log-normale » : les tests portent alors sur ln x (les valeurs nulles ou
+négatives sont écartées). L'option « Calculer la vraisemblance relative des lois normale et
+log-normale » compare les vraisemblances maximales des deux modèles, qui ont chacun deux
 paramètres :
 
 ```
@@ -733,7 +733,7 @@ Probability of normal = e^ℓ_normale / (e^ℓ_normale + e^ℓ_lognormale)
 ```
 
 Si les données sont lognormales, analysez-les sur l'échelle logarithmique : options
-« Lognormal: test on logarithms (ratio) » du test t, « Lognormal: ANOVA on logarithms » de
+« Log-normale : test sur les logarithmes (rapport) » du test t, « Log-normale : ANOVA sur les logarithmes » de
 l'ANOVA, ou **Analyse › Préparer les données › Transformation**.
 
 ### Égalité des variances
@@ -757,7 +757,7 @@ Bartlett :  χ² = [ (N − k) ln s_p² − Σ (nᵢ − 1) ln sᵢ² ] / C     
 Bartlett est très sensible à la non-normalité ; Brown-Forsythe est préférable. Plutôt que de
 choisir le test d'après un test préalable des variances (ce qui modifie les taux d'erreur),
 choisissez d'emblée une méthode qui ne suppose pas l'égalité des SD quand elle est
-douteuse : « Welch's t test (unequal SDs) » pour le test t, « Unequal SDs: Brown-Forsythe and Welch ANOVA » pour l'ANOVA, Games-Howell ou Dunnett T3 pour les
+douteuse : « Test t de Welch (ET inégaux) » pour le test t, « ET inégaux : ANOVA de Brown-Forsythe et de Welch » pour l'ANOVA, Games-Howell ou Dunnett T3 pour les
 comparaisons multiples.
 
 ## Tests paramétriques et non paramétriques
@@ -793,7 +793,7 @@ a aucun ex aequo et que chaque groupe a au plus 50 valeurs ; sinon il utilise
 l'approximation normale ci-dessus, sans correction de continuité. Le test de Wilcoxon des
 rangs signés est exact quand les différences prises en compte (au plus 50) ne comportent ni
 ex aequo ni zéro. Par défaut, les différences nulles sont écartées avant le calcul ; avec
-la méthode de Pratt (option « Wilcoxon: handle zero differences with Pratt's method »),
+la méthode de Pratt (option « Wilcoxon : traiter les différences nulles par la méthode de Pratt »),
 elles participent au classement puis sont retirées des sommes, et le P est alors approché.
 Kruskal-Wallis et Friedman utilisent toujours l'approximation du χ² (« P value method » : « Approximate »).
 
@@ -832,12 +832,12 @@ Plus la corrélation r entre les paires est forte, plus le SD des différences e
 plus le test est puissant. Ignorer l'appariement fait perdre cette puissance ; à
 l'inverse, apparier des valeurs indépendantes fait perdre des degrés de liberté.
 
-Exemple : table d'exemple **One factor** « Paired data (before/after) », 10 sujets mesurés avant
+Exemple : table d'exemple **Un facteur** « Données appariées (avant/après) », 10 sujets mesurés avant
 et après (une ligne par sujet).
 
 | Analyse | t | ddl | P | Différence (After − Before) et IC 95 % |
 |---|---|---|---|---|
-| Test t apparié (« Paired ») | −9,748 | 9 | 4,4 × 10⁻⁶ | −7,31 (−9,01 à −5,61) |
+| Test t apparié (« Apparié ») | −9,748 | 9 | 4,4 × 10⁻⁶ | −7,31 (−9,01 à −5,61) |
 | Test t non apparié (à tort) | −2,799 | 18 | 0,0119 | −7,31 (−12,80 à −1,82) |
 
 Les SD avant et après sont 5,59 et 6,08, mais la corrélation entre les deux mesures d'un
@@ -845,16 +845,16 @@ même sujet est r = 0,921 : le SD des différences n'est que de 2,37 (= √(5,58
 2 × 0,921 × 5,587 × 6,080)). Variance l'indique sous « Effectiveness of the pairing »
 (« Correlation coefficient (r) » et son P unilatéral).
 
-Dans Variance, les données appariées se saisissent dans une table **One factor**, une ligne par sujet (ou par paire, par expérience) ; on choisit ensuite « Plan expérimental » › « Apparié » (test t), « Apparié ou mesures répétées (un sujet par ligne) » (ANOVA à un facteur) ou les options de mesures répétées de l'ANOVA à deux facteurs. Une paire dont une valeur manque est écartée du test t apparié ; l'ANOVA à mesures répétées peut utiliser un modèle mixte quand des valeurs manquent.
+Dans Variance, les données appariées se saisissent dans une table **Un facteur**, une ligne par sujet (ou par paire, par expérience) ; on choisit ensuite « Plan expérimental » › « Apparié » (test t), « Apparié ou mesures répétées (un sujet par ligne) » (ANOVA à un facteur) ou les options de mesures répétées de l'ANOVA à deux facteurs. Une paire dont une valeur manque est écartée du test t apparié ; l'ANOVA à mesures répétées peut utiliser un modèle mixte quand des valeurs manquent.
 
 ## Valeurs aberrantes
 
 Une valeur aberrante est une valeur si éloignée des autres qu'elle semble venir d'une autre population ou d'une erreur. Avant toute méthode statistique, cherchez une cause : erreur de saisie ou d'unité, incident noté au cahier de laboratoire, échantillon dégradé. Une valeur extrême mais réelle fait partie des données ; une distribution asymétrique (lognormale) produit naturellement des valeurs hautes qui n'ont rien d'aberrant.
 
 Variance propose deux approches (**Analyse › Préparer les données › Détection des valeurs aberrantes**, table
-One factor ; ROUT aussi dans la régression non linéaire) :
+Un facteur ; ROUT aussi dans la régression non linéaire) :
 
-**Test de Grubbs** (« Grubbs (one outlier) » ; « Iterative Grubbs »). Il suppose que les
+**Test de Grubbs** (« Grubbs (une valeur aberrante) » ; « Grubbs itératif »). Il suppose que les
 autres valeurs suivent une loi normale et teste la valeur la plus éloignée de la moyenne :
 
 ```
@@ -866,9 +866,9 @@ la valeur est aberrante si G > G critique
 
 La version itérative retire la valeur détectée et recommence jusqu'à ne plus rien trouver ;
 elle est sujette au **masquage** (deux valeurs aberrantes proches gonflent s et se cachent
-l'une l'autre). Le seuil est « Grubbs alpha » (0,05 par défaut).
+l'une l'autre). Le seuil est « Alpha de Grubbs » (0,05 par défaut).
 
-**Méthode ROUT** (Motulsky et Brown, 2006 ; « ROUT (default) »). Elle ajuste d'abord un
+**Méthode ROUT** (Motulsky et Brown, 2006 ; « ROUT (par défaut) »). Elle ajuste d'abord un
 modèle robuste, peu influencé par les valeurs extrêmes, puis décide avec une approche de
 type taux de fausses découvertes :
 
@@ -883,7 +883,7 @@ type taux de fausses découvertes :
 4. Sont aberrants tous les points jusqu'au dernier rang dont le P passe sous son seuil
 ```
 
-Q (« ROUT coefficient Q (%) », 1 % par défaut) règle la sévérité : plus Q est grand, plus
+Q (« Coefficient Q de ROUT (%) », 1 % par défaut) règle la sévérité : plus Q est grand, plus
 on détecte de valeurs aberrantes, vraies ou fausses.
 
 Exemple : dans 10,1 ; 9,9 ; 10,0 ; 10,2 ; 9,8 ; 10,1 ; 9,9 ; 15,0 (n = 8), m = 10,625 et
@@ -940,11 +940,11 @@ p₁ = 0,15 contre p₂ = 0,32 : n = 96,5 → 97 par groupe
 - **Corrélation (r)** : test bilatéral de ρ = 0 par transformation arctanh de Fisher corrigée du biais (r = 0,30 demande 85 sujets pour 80 %).
 - **Survie (log-rank)** : formule de Schoenfeld à partir du rapport de risque (HR), donnant le nombre d'événements requis D et, selon la probabilité d'événement attendue, l'effectif total correspondant (HR = 0,70 en répartition 1:1 demande 247 événements pour 80 %).
 
-Pour tout autre test ou plan, Variance estime la puissance **par simulation** : **Analyse › Simuler › Groupes aléatoires** (par exemple 2 jeux de 17 valeurs, « Means » 0, 1, erreur gaussienne de SD 1),
+Pour tout autre test ou plan, Variance estime la puissance **par simulation** : **Analyse › Simuler › Groupes aléatoires** (par exemple 2 jeux de 17 valeurs, « Moyennes » 0, 1, erreur gaussienne de SD 1),
 analyse des données simulées (le test t prévu), puis **Analyse › Simuler › Simulation de Monte-Carlo** sur les résultats de la simulation, avec le critère « P value » <
 0,05. La ligne « Proportion meeting the criterion » estime la puissance, avec son IC (« 95% CI of the
 proportion (Wilson score) »). Avec 1000 simulations, la précision est d'environ ± 2,5 points
-autour de 80 %. Voir le chapitre « Simulate ».
+autour de 80 %. Voir le chapitre « Simulation ».
 
 > **Attention** : la « puissance observée » calculée après coup avec l'effet observé
 > n'apporte rien : c'est une fonction directe du P obtenu (Hoenig et Heisey, 2001). Après
@@ -955,15 +955,15 @@ autour de 80 %. Voir le chapitre « Simulate ».
 
 ### Styles de P
 
-Chaque analyse a, dans son onglet « Options », une liste « P value format » et un réglage
-« Significant digits » (4 par défaut, de 1 à 15). Les styles :
+Chaque analyse a, dans son onglet « Options », une liste « Format des valeurs p » et un réglage
+« Chiffres significatifs » (4 par défaut, de 1 à 15). Les styles :
 
 | Style (libellé de la liste) | Règle d'affichage | Astérisques |
 |---|---|---|
-| `Standard: 4 decimals, * to ****` | 4 décimales ; « <0.0001 » sous 0,0001 | jusqu'à `****` |
-| `Detailed: 6 decimals, * to ****` | 6 décimales ; « <0.000001 » sous 0,000001 | jusqu'à `****` |
-| `APA: no leading zero, * to ***` | sans zéro initial ; 3 décimales si 0,001 ≤ P < 0,1, 2 décimales à partir de 0,1, « <.001 » sous 0,001 | jusqu'à `***` |
-| `NEJM: 2 or 3 decimals, * to ***` | comme APA, avec le zéro initial ; « <0.001 » | jusqu'à `***` |
+| `Standard : 4 décimales, * à ****` | 4 décimales ; « <0.0001 » sous 0,0001 | jusqu'à `****` |
+| `Détaillé : 6 décimales, * à ****` | 6 décimales ; « <0.000001 » sous 0,000001 | jusqu'à `****` |
+| `APA : sans zéro initial, * à ***` | sans zéro initial ; 3 décimales si 0,001 ≤ P < 0,1, 2 décimales à partir de 0,1, « <.001 » sous 0,001 | jusqu'à `***` |
+| `NEJM : 2 ou 3 décimales, * à ***` | comme APA, avec le zéro initial ; « <0.001 » | jusqu'à `***` |
 
 Exemples d'affichage réels :
 
@@ -982,12 +982,12 @@ Exemples d'affichage réels :
 > avec le style Detailed.
 
 Le style par défaut des nouvelles analyses se règle dans **Outils › Préférences…**, section
-« Analysis » (« Significant digits », « P value format ») ; celui d'une feuille de résultats
+« Analyse » (« Chiffres significatifs », « Format des valeurs p ») ; celui d'une feuille de résultats
 existante par **Format › Décimales…** (fenêtre « Décimales des résultats ») ; la case
-« Save as the default for new analyses » de la fenêtre des paramètres
+« Enregistrer par défaut » de la fenêtre des paramètres
 mémorise les choix d'une analyse. Sur un graphe, **Objets › Barres de significativité…** trace
-les comparaisons d'une analyse avec des astérisques ou des P (« Show: » « Asterisks » ou
-« P values », préfixe, « Only when P ≤ ») dans le style de l'analyse.
+les comparaisons d'une analyse avec des astérisques ou des P (« Afficher » « Astérisques » ou
+« Valeurs P », préfixe, « Seulement si P ≤ ») dans le style de l'analyse.
 
 ### Rédiger les résultats
 
@@ -1029,7 +1029,7 @@ que chez les sauvages (5,25 ± 0,35, n = 12 ; moyennes ± SD) ; différence 1,28
 - **Pseudo-réplication.** Traiter des mesures répétées sur une même unité expérimentale
   (puits, coupes, cellules d'un même animal) comme des observations indépendantes gonfle n
   et produit de faux positifs (Hurlbert, 1984 ; Lazic, 2010). Analysez une valeur par unité
-  ou utilisez **Nested t Test** et **Nested One-way ANOVA**.
+  ou utilisez **Test t emboîté** et **ANOVA emboîtée à un facteur**.
 - **Dichotomie stricte.** P = 0,049 et P = 0,051 apportent pratiquement la même preuve ; la
   limite de 0,05 est une convention.
 - **Puissance observée.** Elle ne fait que reformuler le P (voir la section précédente).

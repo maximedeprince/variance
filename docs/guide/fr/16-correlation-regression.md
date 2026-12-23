@@ -4,7 +4,7 @@ Ce chapitre présente les analyses qui relient deux variables ou plus : la **cor
 
 Deux règles valent pour tout le chapitre. Une corrélation ou une pente non nulle n'établit jamais une relation de cause à effet : une troisième variable peut expliquer l'association, et seul un plan expérimental (randomisation) permet de conclure à la causalité. Et un P supérieur à 0,05 n'établit pas l'absence d'association : il signifie seulement que les données ne permettent pas de l'affirmer ; l'intervalle de confiance dit quelles valeurs restent compatibles avec les données.
 
-## Correlation
+## Corrélation
 
 La corrélation mesure à quel point deux variables varient ensemble. Le coefficient de **Pearson** r mesure l'intensité d'une relation **linéaire** ; le coefficient de **Spearman** rs et le **tau-b de Kendall** mesurent l'intensité d'une relation **monotone** (qui monte ou descend toujours, sans être forcément une droite). Tous trois vont de −1 (association négative parfaite) à +1 (association positive parfaite) ; 0 signifie l'absence d'association linéaire (Pearson) ou monotone (Spearman, Kendall). Variance calcule le coefficient, son intervalle de confiance, r² (pour Pearson et Spearman) et le P du test de l'hypothèse nulle « corrélation nulle dans la population », pour une paire de variables ou pour toutes les paires d'une liste de variables (matrice de corrélation).
 
@@ -28,17 +28,17 @@ La corrélation mesure à quel point deux variables varient ensemble. Le coeffic
 
 1. Saisissez les données dans l'un des trois types de tables acceptés :
   - une table **XY** : Variance calcule, pour chaque jeu de données, la corrélation entre la colonne X et la colonne Y. Si le jeu a des réplicats, leur moyenne est utilisée (une paire par ligne) ;
-  - une table **One factor** : chaque colonne est une variable, et les valeurs d'une même ligne appartiennent au même sujet ; Variance calcule la matrice de toutes les paires de colonnes sélectionnées ;
-  - une table **Multivariable** : chaque variable numérique sélectionnée entre dans la matrice ; les variables catégorielles (texte) sont ignorées.
-2. Choisissez **Analyse › Décrire et explorer › Corrélation** (ou le bouton **Analyser** du ruban, puis « Correlation » dans la fenêtre « Choisir une analyse », où vous cochez les jeux de données ou variables à analyser).
-3. La fenêtre « Correlation – settings » s'ouvre. Onglet **Options** :
-  - « Correlation coefficient » : « Pearson (assume Gaussian distribution) » (par défaut), « Spearman (nonparametric) » ou « Kendall's tau-b (nonparametric) » ;
-  - « Missing values » (matrices seulement) : « Use all available pairs for each correlation » (par défaut : chaque coefficient utilise toutes les lignes où les deux variables sont présentes ; les n peuvent différer d'une paire à l'autre) ou « Delete the entire row if any value is missing » (suppression de toute ligne incomplète : toutes les paires portent sur les mêmes sujets) ;
-  - « P value » : « Two-tailed » (bilatéral, par défaut), « One-tailed (second group greater) » ou « One-tailed (second group smaller) ». Ces libellés sont partagés avec les tests t ; pour une corrélation, « greater » teste l'hypothèse alternative d'une corrélation **positive**, « smaller » celle d'une corrélation **négative**. N'utilisez un P unilatéral que si le sens a été fixé avant de voir les données ;
-  - « Confidence level (%) » : niveau de l'intervalle de confiance de r (95 par défaut) ;
-  - « Significance level (alpha) » : seuil utilisé pour la ligne « Significant correlation » (0,05 par défaut) ;
-  - « Significant digits » et « P value format » : présentation des nombres et des P.
-4. Onglet **Data sets** : cochez les jeux de données (ou variables) à analyser.
+  - une table **Un facteur** : chaque colonne est une variable, et les valeurs d'une même ligne appartiennent au même sujet ; Variance calcule la matrice de toutes les paires de colonnes sélectionnées ;
+  - une table **Variables multiples** : chaque variable numérique sélectionnée entre dans la matrice ; les variables catégorielles (texte) sont ignorées.
+2. Choisissez **Analyse › Décrire et explorer › Corrélation** (ou le bouton **Analyser** du ruban, puis « Corrélation » dans la fenêtre « Choisir une analyse », où vous cochez les jeux de données ou variables à analyser).
+3. La fenêtre « Corrélation - Paramètres » s'ouvre. Onglet **Options** :
+  - « Coefficient de corrélation » : « Pearson (distribution gaussienne supposée) » (par défaut), « Spearman (non paramétrique) » ou « Tau-b de Kendall (non paramétrique) » ;
+  - « Valeurs manquantes » (matrices seulement) : « Utiliser toutes les paires disponibles pour chaque corrélation » (par défaut : chaque coefficient utilise toutes les lignes où les deux variables sont présentes ; les n peuvent différer d'une paire à l'autre) ou « Supprimer toute la ligne si une valeur manque » (suppression de toute ligne incomplète : toutes les paires portent sur les mêmes sujets) ;
+  - « Valeur P » : « Bilatéral » (par défaut), « Unilatéral (second groupe supérieur) » ou « Unilatéral (second groupe inférieur) ». Ces libellés sont partagés avec les tests t ; pour une corrélation, « second groupe supérieur » teste l'hypothèse alternative d'une corrélation **positive**, « second groupe inférieur » celle d'une corrélation **négative**. N'utilisez un P unilatéral que si le sens a été fixé avant de voir les données ;
+  - « Niveau de confiance (%) » : niveau de l'intervalle de confiance de r (95 par défaut) ;
+  - « Seuil de signification (alpha) » : seuil utilisé pour la ligne « Significant correlation » (0,05 par défaut) ;
+  - « Chiffres significatifs » et « Format des valeurs p » : présentation des nombres et des P.
+4. Onglet **Jeux de données** : cochez les jeux de données (ou variables) à analyser.
 5. Cliquez sur **OK**. Une feuille de résultats est créée ; pour une matrice, Variance crée aussi un graphe « heat map » de la table de sortie « Correlation matrix ». Pour modifier les choix plus tard : **Format › Paramètres d’analyse…** (Ctrl+Maj+A).
 
 ### Calculs
@@ -86,7 +86,7 @@ tau-b = 2·(C − D) / √(dr · dc)
 
 Pour les échantillons de taille inférieure à 50 sans ex aequo, Variance calcule le P **exact** à partir de la loi nulle du nombre d'inversions (identique à `cor.test(method = "kendall")` dans R). Sinon, il utilise l'approximation normale avec correction de variance pour ex aequo `z = (C − D) / √Var(S)` (sans correction de continuité, comme `cor.test`). L'erreur type asymptotique et l'intervalle de confiance suivent la formule symétrique de Brown et Benedetti (1977) par méthode delta multinomiale (bornée à `[−1 ; 1]`), ce qui garantit que `tau-b(X, Y)` et son intervalle sont identiques à `tau-b(Y, X)`.
 
-**Matrices.** Chaque cellule est calculée indépendamment pour la paire de variables concernée, avec les lignes complètes de cette paire (option par défaut) ou les lignes complètes de toutes les variables (option « Delete the entire row… »). Aucune correction pour la multiplicité des tests n'est appliquée aux P de la matrice.
+**Matrices.** Chaque cellule est calculée indépendamment pour la paire de variables concernée, avec les lignes complètes de cette paire (option par défaut) ou les lignes complètes de toutes les variables (option « Supprimer toute la ligne… »). Aucune correction pour la multiplicité des tests n'est appliquée aux P de la matrice.
 
 ### Lire les résultats
 
@@ -102,15 +102,15 @@ Avec une table XY, l'onglet s'appelle « Pearson r », « Spearman r » ou « Ke
 - **Concordant pairs** et **Discordant pairs** (tau-b de Kendall) : nombres C et D de paires concordantes et discordantes.
 - **Number of XY pairs** : nombre de paires réellement utilisées.
 
-Avec une table One factor ou Multivariable, trois onglets donnent les matrices : « Pearson r » (ou « Spearman r » ou « Kendall's tau-b ») avec 1 sur la diagonale, « P values » et « 95% CI of r » (ou « 95% CI of tau-b », diagonale vide). La table de sortie « Correlation matrix » (onglet ⊞) contient les coefficients ; elle est tracée en heat map, ce qui permet de repérer d'un coup d'œil les blocs de variables corrélées.
+Avec une table Un facteur ou Variables multiples, trois onglets donnent les matrices : « Pearson r » (ou « Spearman r » ou « Kendall's tau-b ») avec 1 sur la diagonale, « Valeurs P » et « 95% CI of r » (ou « 95% CI of tau-b », diagonale vide). La table de sortie « Correlation matrix » (onglet ⊞) contient les coefficients ; elle est tracée en heat map, ce qui permet de repérer d'un coup d'œil les blocs de variables corrélées.
 
 Pour une table XY, le dernier onglet, « Résumé des résultats », énonce en phrases, pour chaque jeu, le coefficient avec son intervalle de confiance, la part de variance partagée (R², pour Pearson), la valeur P, la probabilité d'une corrélation aussi forte si les deux variables n'étaient pas corrélées, et la conclusion.
 
 ### Exemple travaillé
 
-Données : fenêtre Démarrer, type de table **Multivariable**, « an example », exemple « Clinical study (continuous, categorical and outcome variables) » : 40 sujets, avec l'âge (Age, années), le poids (Weight, kg), la taille (Height, m), le sexe (Sex, M/F), une réponse au traitement (Response, 0/1), un temps de suivi (Time) et un événement (Event, 0/1).
+Données : fenêtre Démarrer, type de table **Variables multiples**, « Exemple », exemple « Étude clinique (variables continues, catégorielles et issue) » : 40 sujets, avec l'âge (Age, années), le poids (Weight, kg), la taille (Height, m), le sexe (Sex, M/F), une réponse au traitement (Response, 0/1), un temps de suivi (Time) et un événement (Event, 0/1).
 
-**Matrice.** Lancez **Correlation** avec toutes les variables (Pearson, options par défaut). Sex, catégorielle, est ignorée ; la matrice porte sur 6 variables, soit 15 paires. Quelques valeurs :
+**Matrice.** Lancez **Corrélation** avec toutes les variables (Pearson, options par défaut). Sex, catégorielle, est ignorée ; la matrice porte sur 6 variables, soit 15 paires. Quelques valeurs :
 
 | Paire | r | IC 95 % | P |
 |---|---|---|---|
@@ -132,7 +132,7 @@ z ± 1,96 × 0,16440 = 0,9701 à 1,6146   → tanh → IC 95 % : 0,7488 à 0,923
 
 Ces valeurs sont celles de Variance. Avec Spearman, rs = 0,8697 (P < 0,0001) ; avec le tau-b de Kendall, tau-b = 0,7087 (IC 95 % 0,6197 à 0,7977, P < 0,0001) : les trois coefficients concordent, signe d'une relation linéaire sans point aberrant marquant.
 
-**Un cas limite.** Avec l'exemple XY « Simple linear regression » (temps et deux échantillons), Pearson donne r = 0,9980 (IC 95 % 0,9913 à 0,9995) pour Sample A ; Spearman donne rs = 1 exactement, car Y croît à chaque pas de temps. L'intervalle de confiance de rs ne peut alors pas être calculé (atanh(1) est infini) et la cellule affiche « (Very wide) » : ce n'est pas une imprécision, mais la limite de la méthode. Rappelons aussi qu'ici le temps est fixé par l'expérimentateur : la régression linéaire est l'analyse appropriée.
+**Un cas limite.** Avec l'exemple XY « Régression linéaire simple » (temps et deux échantillons), Pearson donne r = 0,9980 (IC 95 % 0,9913 à 0,9995) pour Sample A ; Spearman donne rs = 1 exactement, car Y croît à chaque pas de temps. L'intervalle de confiance de rs ne peut alors pas être calculé (atanh(1) est infini) et la cellule affiche « (Very wide) » : ce n'est pas une imprécision, mais la limite de la méthode. Rappelons aussi qu'ici le temps est fixé par l'expérimentateur : la régression linéaire est l'analyse appropriée.
 
 ### Rédiger les résultats
 
@@ -173,7 +173,7 @@ La corrélation partielle mesure l'intensité de l'association entre deux variab
 
 ### Pas à pas dans Variance
 
-1. Saisissez les données dans une table **Multivariable** (une ligne par sujet, une colonne par variable).
+1. Saisissez les données dans une table **Variables multiples** (une ligne par sujet, une colonne par variable).
 2. Choisissez **Analyse › Décrire et explorer › Corrélation partielle**.
 3. Dans l'onglet **Variables** :
    - **Première variable (X)** et **Seconde variable (Y)** : les deux variables numériques dont vous mesurez l'association ;
@@ -199,7 +199,7 @@ Pour une seule variable de contrôle Z, cette formule est algébriquement équiv
 
 ### Exemple travaillé
 
-Données : fenêtre Démarrer, **Multivariable**, exemple intégré **« Force de préhension, rigidité artérielle et âge (corrélation partielle) »** : 40 adultes avec la force de préhension (kg), la rigidité artérielle (vitesse de l'onde de pouls, m/s) et l'âge (années).
+Données : fenêtre Démarrer, **Variables multiples**, exemple intégré **« Force de préhension, rigidité artérielle et âge (corrélation partielle) »** : 40 adultes avec la force de préhension (kg), la rigidité artérielle (vitesse de l'onde de pouls, m/s) et l'âge (années).
 
 Lancez **Corrélation partielle** avec les réglages par défaut (`X = Grip strength (kg)`, `Y = Arterial stiffness (m/s)`, `Control = Age (years)`, Pearson) :
 
@@ -220,7 +220,7 @@ Sans ajustement, la force de préhension et la rigidité artérielle semblent fo
 
 ---
 
-## Simple Linear Regression
+## Régression linéaire simple
 
 La régression linéaire simple ajuste une droite Y = a + b·X à des données XY par la méthode des moindres carrés : elle retient la pente b et l'ordonnée à l'origine a qui rendent minimale la somme des carrés des écarts verticaux entre les points et la droite. Variance donne la pente et l'ordonnée à l'origine avec leur erreur type et leur intervalle de confiance, l'abscisse à l'origine, R², l'écart-type des résidus Sy.x et le test « la pente est-elle différente de zéro ? ». En option : le test des séquences (runs test) qui détecte un écart à la linéarité, la comparaison des pentes et des ordonnées à l'origine de plusieurs jeux de données, les bandes de confiance ou de prédiction, la table des résidus, l'interpolation d'inconnues sur une droite d'étalonnage et le passage forcé par un point.
 
@@ -236,27 +236,27 @@ La régression linéaire simple ajuste une droite Y = a + b·X à des données X
 ### Hypothèses et vérifications
 
 - **Linéarité** : la moyenne de Y est une fonction linéaire de X. Vérification : le graphe des données avec la droite ; la table des résidus tracée en fonction de X (les résidus doivent se répartir au hasard autour de 0, sans courbure) ; le test des séquences.
-- **Indépendance** : chaque point apporte une information indépendante. Des mesures répétées dans le temps sur un même sujet, ou des réplicats techniques d'un même échantillon, ne sont pas indépendants (voir l'option « Replicates »).
-- **Distribution normale des résidus** : les écarts à la droite suivent une loi normale ; les intervalles de confiance et le P en dépendent. Vérification : copiez la colonne des résidus dans une table One factor et lancez **Analyse › Décrire et explorer › Tests de normalité**. Avec beaucoup de points, des écarts modérés à la normalité sont sans conséquence.
-- **Variance constante** : la dispersion des points autour de la droite est la même sur toute l'étendue de X. Un graphe des résidus en entonnoir (dispersion qui croît avec X ou avec Y) signale une variance non constante. Cette analyse n'est pas pondérée : utilisez alors **Nonlinear Regression** avec l'équation « Straight line » et une option « Weighting » (par exemple « Weights 1/Y² »), ou transformez Y.
+- **Indépendance** : chaque point apporte une information indépendante. Des mesures répétées dans le temps sur un même sujet, ou des réplicats techniques d'un même échantillon, ne sont pas indépendants (voir l'option « Réplicats »).
+- **Distribution normale des résidus** : les écarts à la droite suivent une loi normale ; les intervalles de confiance et le P en dépendent. Vérification : copiez la colonne des résidus dans une table Un facteur et lancez **Analyse › Décrire et explorer › Tests de normalité**. Avec beaucoup de points, des écarts modérés à la normalité sont sans conséquence.
+- **Variance constante** : la dispersion des points autour de la droite est la même sur toute l'étendue de X. Un graphe des résidus en entonnoir (dispersion qui croît avec X ou avec Y) signale une variance non constante. Cette analyse n'est pas pondérée : utilisez alors **Régression non linéaire** avec l'équation « Droite » et une option « Pondération » (par exemple « Poids 1/Y² »), ou transformez Y.
 - **X connu sans erreur importante** : une erreur de mesure sur X biaise la pente vers 0 (atténuation, ou dilution de la régression).
 - **Pas de point influent aberrant** : un point isolé à une extrémité de l'étendue des X peut déterminer à lui seul la pente. Examinez le graphe et les résidus, et vérifiez la donnée avant toute exclusion.
 
 ### Pas à pas dans Variance
 
-1. Créez une table **XY** : les valeurs de X dans la colonne X, chaque groupe dans un jeu de données. Les réplicats de Y (sous-colonnes) sont acceptés, ainsi que les formats de données résumées (moyenne avec SD, SEM, %CV ou limites) : seules les moyennes sont alors utilisées, sans pondération. Pour suivre l'exemple : fenêtre Démarrer, type XY, « an example », exemple « Simple linear regression ».
-2. Choisissez **Analyse › Courbes et régression › Régression linéaire simple**, le bouton de régression linéaire du groupe Analyses du ruban (info-bulle « Simple linear regression »), ou **Analyser** puis « Simple Linear Regression » dans la fenêtre « Choisir une analyse ».
-3. La fenêtre « Simple Linear Regression – settings » s'ouvre sur l'onglet **Options** :
-  - « Interpolate the unknowns on the standard curve » (décochée) : pour chaque ligne qui a une valeur Y mais pas de X, calcule le X correspondant sur la droite et son intervalle de confiance ;
-  - « Compare the slopes and the intercepts » (cochée) : compare les droites des jeux de données analysés ; il faut au moins deux jeux, d'au moins 3 points chacun, et aucune contrainte ;
-  - « Constrain » : « No constraint » (par défaut) ou « Line must go through the point (X0, Y0) », avec les champs « X0 » et « Y0 » (0 et 0 par défaut, soit une droite passant par l'origine) ;
-  - « Replicates » : « Each replicate as a separate point » (par défaut) ou « The mean of the replicates only » ;
-  - « Runs test for nonlinearity » (décochée) ;
-  - « Graph » : « No bands » (par défaut), « Confidence bands » ou « Prediction bands » ;
-  - « Table of residuals » (décochée) ;
-  - « Confidence level (%) » (95 par défaut), « Significant digits » et « P value format » ;
-  - « Significance level (alpha) » (0,05 par défaut) : seuil de la ligne « Slope different from zero » et de la décision de comparer les ordonnées à l'origine.
-4. Onglet **Data sets** : cochez les jeux de données à ajuster (une droite par jeu).
+1. Créez une table **XY** : les valeurs de X dans la colonne X, chaque groupe dans un jeu de données. Les réplicats de Y (sous-colonnes) sont acceptés, ainsi que les formats de données résumées (moyenne avec SD, SEM, %CV ou limites) : seules les moyennes sont alors utilisées, sans pondération. Pour suivre l'exemple : fenêtre Démarrer, type XY, « Exemple », exemple « Régression linéaire simple ».
+2. Choisissez **Analyse › Courbes et régression › Régression linéaire simple**, le bouton de régression linéaire du groupe Analyses du ruban (info-bulle « Régression linéaire simple »), ou **Analyser** puis « Régression linéaire simple » dans la fenêtre « Choisir une analyse ».
+3. La fenêtre « Régression linéaire simple - Paramètres » s'ouvre sur l'onglet **Options** :
+  - « Interpoler les inconnues sur la courbe d’étalonnage » (décochée) : pour chaque ligne qui a une valeur Y mais pas de X, calcule le X correspondant sur la droite et son intervalle de confiance ;
+  - « Comparer les pentes et les ordonnées à l’origine » (cochée) : compare les droites des jeux de données analysés ; il faut au moins deux jeux, d'au moins 3 points chacun, et aucune contrainte ;
+  - « Contraintes » : « Aucune contrainte » (par défaut) ou « La droite doit passer par le point (X0, Y0) », avec les champs « X0 » et « Y0 » (0 et 0 par défaut, soit une droite passant par l'origine) ;
+  - « Réplicats » : « Chaque réplicat comme un point distinct » (par défaut) ou « Seulement la moyenne des réplicats » ;
+  - « Test des séquences pour la non-linéarité » (décochée) ;
+  - « Graphe » : « Pas de bandes » (par défaut), « Bandes de confiance » ou « Bandes de prédiction » ;
+  - « Table des résidus » (décochée) ;
+  - « Niveau de confiance (%) » (95 par défaut), « Chiffres significatifs » et « Format des valeurs p » ;
+  - « Seuil de signification (alpha) » (0,05 par défaut) : seuil de la ligne « Slope different from zero » et de la décision de comparer les ordonnées à l'origine.
+4. Onglet **Jeux de données** : cochez les jeux de données à ajuster (une droite par jeu).
 5. Cliquez sur **OK**. La feuille de résultats est créée, et la droite (avec ses bandes si vous les avez demandées) est ajoutée à chaque graphe de la table ; un graphe est créé s'il n'en existe pas. La droite est tracée de la plus petite à la plus grande valeur de X du jeu.
 
 Il faut au moins 3 points par jeu (2 avec une contrainte) ; un jeu qui n'en a pas assez n'est pas analysé et n'apparaît pas dans les résultats (si aucun jeu n'en a assez, un message l'indique).
@@ -355,13 +355,13 @@ Onglet « Comparison of the lines » (colonne « Value », au moins deux jeux) :
 
 Onglet « Interpolated X values » (option d'interpolation) : colonnes « Y », « X » et « 95% CI », une section par jeu de données et une ligne par inconnue (libellé de la ligne, ou « Row n »).
 
-Table de sortie « Residuals » (option « Table of residuals ») : une table XY dont la colonne X reprend les X des points et dont chaque jeu de données, nommé d'après le jeu analysé (« Sample A residuals », par exemple), contient les résidus yi − Ŷ(xi) ; les jeux sont placés les uns sous les autres. Tracez-la (**Plot These Results**) pour obtenir le graphe des résidus.
+Table de sortie « Residuals » (option « Table des résidus ») : une table XY dont la colonne X reprend les X des points et dont chaque jeu de données, nommé d'après le jeu analysé (« Sample A residuals », par exemple), contient les résidus yi − Ŷ(xi) ; les jeux sont placés les uns sous les autres. Tracez-la (**Tracer ces résultats**) pour obtenir le graphe des résidus.
 
 Le dernier onglet, « Résumé des résultats », énonce en phrases, pour chaque jeu, la pente avec son intervalle de confiance, la part de la variation de Y expliquée par la droite (R²) et le test d'une pente nulle, puis la comparaison des pentes et, si elles ne diffèrent pas, celle des ordonnées à l'origine (avec la pente commune).
 
 ### Exemple travaillé
 
-Données d'exemple « Simple linear regression » (table XY, temps en minutes) :
+Données d'exemple « Régression linéaire simple » (table XY, temps en minutes) :
 
 ```
 Time (min)   0      2      4      6      8      10     12     14     16     18
@@ -418,13 +418,13 @@ Equation                           Y = 1.746*X + 5.615    Y = 1.192*X + 11.51
 
 **Comparaison des pentes.** Onglet « Comparison of the lines » : SSsep = 4,0062 + 9,7692 = 13,7754 (ddl 16) ; pente commune bc = (576,237 + 393,510) / (330 + 330) = 1,4693 et SScom = 64,3650 (ddl 17) ; F = (64,3650 − 13,7754) / (13,7754 / 16) = 58,76, DFn = 1, DFd = 16, P = 9,6 × 10⁻⁷. Les pentes diffèrent : Variance n'affiche pas la pente commune et conclut « The slopes are significantly different; intercepts are not compared ». Avec deux jeux, ce F est le carré du t de la différence des pentes : (1,7462 − 1,1925) / √(0,86096 × (1/330 + 1/330)) = 7,666, et 7,666² = 58,76.
 
-**Test des séquences.** Avec « Runs test for nonlinearity », les résidus de Sample A rangés par X sont 0,345 ; −0,689 ; 0,890 ; −0,272 ; −0,095 ; 0,293 ; −0,359 ; −0,502 ; −0,804 ; 1,194 : n1 = 4 positifs, n2 = 6 négatifs et R = 7 séquences. Sur les C(10, 4) = 210 dispositions possibles des signes, 185 ont 7 séquences ou moins : « P value (runs) » = 185/210 = 0,8810. Rien n'indique un écart à la linéarité. Pour Sample B (7 résidus positifs, 3 négatifs, 7 séquences, le maximum possible), P = 1.
+**Test des séquences.** Avec « Test des séquences pour la non-linéarité », les résidus de Sample A rangés par X sont 0,345 ; −0,689 ; 0,890 ; −0,272 ; −0,095 ; 0,293 ; −0,359 ; −0,502 ; −0,804 ; 1,194 : n1 = 4 positifs, n2 = 6 négatifs et R = 7 séquences. Sur les C(10, 4) = 210 dispositions possibles des signes, 185 ont 7 séquences ou moins : « P value (runs) » = 185/210 = 0,8810. Rien n'indique un écart à la linéarité. Pour Sample B (7 résidus positifs, 3 négatifs, 7 séquences, le maximum possible), P = 1.
 
 **Bandes.** En X = 9 (= x̄), Ŷ = 21,331 ; la bande de confiance à 95 % va de 20,815 à 21,847 (demi-largeur 2,3060 × 0,7077 × √0,1 = 0,516) et la bande de prédiction de 19,619 à 23,042 (demi-largeur 2,3060 × 0,7077 × √1,1 = 1,712). En X = 0, la bande de confiance coïncide avec l'IC de l'ordonnée à l'origine (4,656 à 6,574).
 
-**Interpolation.** Ajoutez une onzième ligne avec Y = 20 dans Sample A et sans X, puis cochez « Interpolate the unknowns on the standard curve » : l'onglet « Interpolated X values » donne, à la ligne « Row 11 », X = (20 − 5,6153) / 1,7462 = 8,238 et un IC à 95 % de 7,937 à 8,534.
+**Interpolation.** Ajoutez une onzième ligne avec Y = 20 dans Sample A et sans X, puis cochez « Interpoler les inconnues sur la courbe d’étalonnage » : l'onglet « Interpolated X values » donne, à la ligne « Row 11 », X = (20 − 5,6153) / 1,7462 = 8,238 et un IC à 95 % de 7,937 à 8,534.
 
-**Droite forcée par l'origine.** Avec « Line must go through the point (X0, Y0) » et X0 = Y0 = 0, Sample B donne une pente de 2,102 (IC 95 % 1,658 à 2,545, DFd = 9), Sy.x = 6,613 au lieu de 1,105 et R² = 0,1783 au lieu de 0,9796 : la droite contrainte décrit mal des données dont l'ordonnée à l'origine est nettement positive (11,51 ; IC 95 % 10,02 à 13,01).
+**Droite forcée par l'origine.** Avec « La droite doit passer par le point (X0, Y0) » et X0 = Y0 = 0, Sample B donne une pente de 2,102 (IC 95 % 1,658 à 2,545, DFd = 9), Sy.x = 6,613 au lieu de 1,105 et R² = 0,1783 au lieu de 0,9796 : la droite contrainte décrit mal des données dont l'ordonnée à l'origine est nettement positive (11,51 ; IC 95 % 10,02 à 13,01).
 
 ### Rédiger les résultats
 
@@ -439,14 +439,14 @@ Précisez l'unité de la pente, le nombre de points (et si des réplicats ont é
 - **Confondre pente significative et relation forte** : avec beaucoup de points, une pente minime est significative ; inversement, P > 0,05 ne prouve pas l'absence de relation (regardez l'IC de la pente).
 - **Inverser X et Y** : la régression de Y sur X n'est pas celle de X sur Y (la pente de X en fonction de Y n'est pas 1/b, sauf si r = ±1). Mettez en X la variable contrôlée, ou celle qui sert à prédire ; pour comparer deux méthodes de mesure, utilisez la régression de Deming.
 - **Forcer la droite par l'origine** parce que « Y doit valoir 0 quand X = 0 » : la relation peut ne pas être linéaire près de 0, ou la méthode avoir un blanc. Ne contraignez que si la théorie l'impose et que les données le confirment (l'IC de l'ordonnée à l'origine contient 0) ; le R² d'une droite contrainte peut être négatif.
-- **Réplicats non indépendants traités comme des points** : avec « Each replicate as a separate point », des réplicats techniques d'un même échantillon gonflent n et rendent les IC trop étroits ; choisissez alors « The mean of the replicates only ». Les moyennes ont toutes le même poids, quel que soit leur nombre de réplicats.
+- **Réplicats non indépendants traités comme des points** : avec « Chaque réplicat comme un point distinct », des réplicats techniques d'un même échantillon gonflent n et rendent les IC trop étroits ; choisissez alors « Seulement la moyenne des réplicats ». Les moyennes ont toutes le même poids, quel que soit leur nombre de réplicats.
 - **Erreur de mesure sur X** : elle biaise la pente vers 0. La régression ordinaire reste valable pour prédire Y à partir d'un X mesuré de la même façon, mais pas pour estimer la vraie pente.
 - **IC d'une valeur interpolée** : il n'inclut pas l'erreur de mesure de l'inconnue et sous-estime donc l'incertitude d'un dosage isolé.
-- **Ordonnées à l'origine de droites non parallèles** : Variance ne les compare pas. Si l'écart entre groupes à une valeur donnée de X vous intéresse, utilisez une régression linéaire multiple avec une variable de groupe catégorielle, X recentré sur cette valeur et l'option « Include two-way interactions ».
+- **Ordonnées à l'origine de droites non parallèles** : Variance ne les compare pas. Si l'écart entre groupes à une valeur donnée de X vous intéresse, utilisez une régression linéaire multiple avec une variable de groupe catégorielle, X recentré sur cette valeur et l'option « Inclure les interactions d’ordre deux ».
 
 ---
 
-## Deming Regression
+## Régression de Deming
 
 La régression de Deming ajuste une droite quand X et Y sont tous deux mesurés avec erreur, typiquement pour comparer deux méthodes de mesure appliquées aux mêmes échantillons. La régression ordinaire suppose X exact : si X est entaché d'erreur, sa pente est biaisée vers 0. La régression de Deming tient compte des deux erreurs, à condition de connaître le rapport de leurs variances ; quand les deux erreurs ont le même écart-type, elle se confond avec la régression orthogonale, qui minimise les distances perpendiculaires des points à la droite. Variance donne la pente, l'ordonnée et l'abscisse à l'origine, les erreurs types de la pente et de l'ordonnée à l'origine estimées par jackknife, et leurs intervalles de confiance.
 
@@ -469,15 +469,15 @@ La régression de Deming ajuste une droite quand X et Y sont tous deux mesurés 
 1. Créez une table **XY** : en X la méthode de référence (ou la première méthode), en Y l'autre méthode, une ligne par échantillon. Chaque jeu de données est une comparaison distincte. Si Y a des réplicats, chacun compte comme un point associé au même X ; pour utiliser des moyennes, saisissez-les directement.
 2. Choisissez **Analyse › Courbes et régression › Régression de Deming**.
 3. Onglet **Options** :
-  - « Errors » : « X and Y have the same SD of errors » (par défaut) ou « Enter SD of X and Y errors » ;
-  - « SD of X errors » et « SD of Y errors » (1 par défaut), utilisés seulement avec la seconde option, chacun dans l'unité de sa variable ; seul leur rapport compte (deux valeurs égales équivalent à la première option) ;
-  - « Confidence level (%) », « Significant digits » et « P value format ».
-4. Onglet **Data sets**, puis **OK**. La droite de Deming est tracée sur le graphe de la table, de la plus petite à la plus grande valeur de X. Il faut au moins 3 paires par jeu.
+  - « Erreurs » : « X et Y ont le même ET d’erreur » (par défaut) ou « Saisir l’ET des erreurs en X et en Y » ;
+  - « ET des erreurs en X » et « ET des erreurs en Y » (1 par défaut), utilisés seulement avec la seconde option, chacun dans l'unité de sa variable ; seul leur rapport compte (deux valeurs égales équivalent à la première option) ;
+  - « Niveau de confiance (%) », « Chiffres significatifs » et « Format des valeurs p ».
+4. Onglet **Jeux de données**, puis **OK**. La droite de Deming est tracée sur le graphe de la table, de la plus petite à la plus grande valeur de X. Il faut au moins 3 paires par jeu.
 
 ### Calculs
 
 ```
-λ = ( SD of Y errors / SD of X errors )²     (λ = 1 avec « X and Y have the same SD of errors »)
+λ = ( ET des erreurs en Y / ET des erreurs en X )²     (λ = 1 avec « X et Y ont le même ET d’erreur »)
 sxx = Σ(xi − x̄)² / (n − 1)    syy = Σ(yi − ȳ)² / (n − 1)    sxy = Σ(xi − x̄)(yi − ȳ) / (n − 1)
 d   = syy − λ·sxx
 
@@ -546,7 +546,7 @@ Y-intercept              -2.018 to 2.75
 Number of XY pairs       12
 ```
 
-Sur les mêmes données, la régression linéaire simple donne une pente de 0,9409 (IC 95 % 0,656 à 1,226) et l'inverse de la pente de X sur Y vaut 2,327306 / 2,088424 = 1,1144 : la pente de Deming (1,026) se situe entre les deux, et la pente ordinaire est atténuée par l'erreur sur X. Avec « Enter SD of X and Y errors », « SD of X errors » = 0,2 et « SD of Y errors » = 0,3 (λ = 2,25), la pente devient 0,9917 (IC 95 % 0,650 à 1,334) et l'ordonnée à l'origine 0,5886 (IC 95 % −1,717 à 2,894).
+Sur les mêmes données, la régression linéaire simple donne une pente de 0,9409 (IC 95 % 0,656 à 1,226) et l'inverse de la pente de X sur Y vaut 2,327306 / 2,088424 = 1,1144 : la pente de Deming (1,026) se situe entre les deux, et la pente ordinaire est atténuée par l'erreur sur X. Avec « Saisir l’ET des erreurs en X et en Y », « ET des erreurs en X » = 0,2 et « ET des erreurs en Y » = 0,3 (λ = 2,25), la pente devient 0,9917 (IC 95 % 0,650 à 1,334) et l'ordonnée à l'origine 0,5886 (IC 95 % −1,717 à 2,894).
 
 Interprétation : l'IC de la pente contient 1 et celui de l'ordonnée à l'origine contient 0, aucun biais n'est donc mis en évidence. Mais ces intervalles sont larges : un biais proportionnel de −33 % à +38 % reste compatible avec les données. Douze échantillons ne suffisent pas pour conclure que les méthodes sont équivalentes.
 
@@ -562,14 +562,14 @@ Indiquez toujours le rapport des variances d'erreur utilisé et, si possible, co
 - **Mauvais rapport des variances d'erreur** : supposer des écarts-types égaux quand une méthode est bien plus précise que l'autre biaise la pente. Si le rapport est mal connu, refaites l'analyse avec plusieurs valeurs plausibles et vérifiez que la conclusion ne change pas.
 - **Corrélation élevée ≠ accord** : r = 0,99 n'exclut ni un biais constant ni un biais proportionnel.
 - **IC contenant 1 ≠ équivalence** : cela signifie seulement qu'aucun biais n'a été détecté ; jugez la largeur de l'IC au regard du biais cliniquement acceptable.
-- **Échanger X et Y** : avec « X and Y have the same SD of errors », la pente obtenue devient exactement 1/b (la droite est la même) ; avec des écarts-types saisis, échangez-les aussi.
+- **Échanger X et Y** : avec « X et Y ont le même ET d’erreur », la pente obtenue devient exactement 1/b (la droite est la même) ; avec des écarts-types saisis, échangez-les aussi.
 - **Points aberrants** : un échantillon aberrant influence fortement la pente et son erreur type jackknife ; examinez le graphe et le graphe de Bland-Altman.
 - **Erreur proportionnelle sur un large domaine** : la régression non pondérée donne trop de poids aux fortes valeurs.
 - **Utiliser la droite de Deming pour prédire Y** à partir de X : utilisez la régression ordinaire.
 
 ---
 
-## Multiple Linear Regression
+## Régression linéaire multiple
 
 La régression linéaire multiple explique une variable continue Y par plusieurs variables explicatives, continues ou catégorielles : Y = β0 + β1·X1 + … + βk·Xk + ε. Les coefficients sont estimés par les moindres carrés ; chacun mesure l'effet de sa variable quand les autres variables du modèle restent constantes (effet « ajusté »). Variance donne les coefficients avec leur erreur type, leur intervalle de confiance, leur test t et leur facteur d'inflation de la variance (VIF), puis R², R² ajusté, Sy.x, AICc et le test F global. Une option ajoute les interactions entre paires de variables ; une autre remplace les moindres carrés par une régression de Poisson, adaptée aux comptages.
 
@@ -578,7 +578,7 @@ La régression linéaire multiple explique une variable continue Y par plusieurs
 - Plusieurs facteurs influencent Y et vous voulez l'effet de chacun ajusté sur les autres (prise en compte de facteurs de confusion mesurés), ou une équation de prédiction.
 - Vous mélangez variables continues et catégorielles, par exemple pour comparer des groupes en ajustant sur une covariable (analyse de covariance).
 - Vous voulez savoir si l'effet d'une variable dépend d'une autre (interaction).
-- Y est un comptage (nombre de cellules, de colonies, d'événements) : option « Poisson (Y is a count) » ou, si les comptages sont surdispersés (variance supérieure à la moyenne), « Negative binomial (overdispersed count) ».
+- Y est un comptage (nombre de cellules, de colonies, d'événements) : option « Poisson (Y est un comptage) » ou, si les comptages sont surdispersés (variance supérieure à la moyenne), « Binomiale négative (comptage surdispersé) ».
 - Y binaire : régression logistique multiple ; temps de survie avec censure : modèle de Cox ; un seul X continu : régression linéaire simple (mêmes résultats).
 
 ### Hypothèses et vérifications
@@ -594,22 +594,22 @@ La régression linéaire multiple explique une variable continue Y par plusieurs
 
 ### Pas à pas dans Variance
 
-1. Créez une table **Multivariable** : une ligne par sujet, une colonne par variable. Une variable contenant du texte (M/F) est catégorielle ; une variable codée par des nombres est traitée comme continue, sauf si vous lui donnez le type **Categorical** (clic droit sur l'en-tête de la colonne : **Auto**, **Continuous**, **Categorical**, **Label**). Le niveau de référence d'une variable catégorielle est son premier niveau, c'est-à-dire en pratique le premier rencontré en parcourant la table de haut en bas. Pour suivre l'exemple : type Multivariable, données d'exemple « Clinical study (continuous, categorical and outcome variables) ».
+1. Créez une table **Variables multiples** : une ligne par sujet, une colonne par variable. Une variable contenant du texte (M/F) est catégorielle ; une variable codée par des nombres est traitée comme continue, sauf si vous lui donnez le type **Catégorielle** (clic droit sur l'en-tête de la colonne : **Auto**, **Continue**, **Catégorielle**, **Étiquette**). Le niveau de référence d'une variable catégorielle est son premier niveau, c'est-à-dire en pratique le premier rencontré en parcourant la table de haut en bas. Pour suivre l'exemple : type Variables multiples, données d'exemple « Étude clinique (variables continues, catégorielles et issue) ».
 2. Choisissez **Analyse › Courbes et régression › Régression linéaire multiple**.
-3. Onglet **Model** :
-  - « Dependent variable (Y) » : la variable à expliquer (liste) ;
-  - « Independent variables » : les variables explicatives (cases à cocher). Si aucune n'est cochée, Variance prend toutes les autres variables cochées dans l'onglet « Data sets », sauf celles de type Label ;
-  - « Include two-way interactions » (décochée) : ajoute le produit de chaque paire de variables ;
-  - « Include an intercept » (cochée) : terme constant β0 ;
-  - « Regression type » : « Least squares » (par défaut), « Poisson (Y is a count) » ou « Negative binomial (overdispersed count) » ;
-  - « Model terms » (vide par défaut) : les termes du modèle, un par ligne ou séparés par des virgules : une variable (`Age`), une interaction (`Age*Sex`, `Age*Sex*Dose`) ou une puissance (`Age^2`, `Age^3`) ; les noms s'écrivent comme dans la table, sans tenir compte des majuscules, une espace pouvant s'écrire `_`. Vide : les variables cochées ci-dessus (et leurs interactions deux à deux si la case est cochée) ; avec des termes, ces cases sont ignorées .
-4. Onglet **Compare** : « Compare with the same model without » (vide par défaut) : les termes à retirer pour obtenir un modèle plus simple, emboîté dans le premier, séparés par des virgules (par exemple `Age*Sex, Age^2`). Les deux modèles sont ajustés sur les mêmes lignes et comparés (voir Calculs).
-5. Onglet **Options** : « Confidence level (%) », « Significant digits » et « P value format ».
-6. Onglet **Data sets**, puis **OK**. Seules les lignes complètes (aucune valeur manquante pour Y ni pour les variables du modèle) sont utilisées ; il en faut au moins une de plus que de coefficients, sinon Variance affiche « not enough complete rows for this model ». Un graphe de la table « Actual vs predicted » est créé.
+3. Onglet **Modèle** :
+  - « Variable dépendante (Y) » : la variable à expliquer (liste) ;
+  - « Variables indépendantes » : les variables explicatives (cases à cocher). Si aucune n'est cochée, Variance prend toutes les autres variables cochées dans l'onglet « Jeux de données », sauf celles de type Étiquette ;
+  - « Inclure les interactions d’ordre deux » (décochée) : ajoute le produit de chaque paire de variables ;
+  - « Inclure une ordonnée à l’origine » (cochée) : terme constant β0 ;
+  - « Type de régression » : « Moindres carrés » (par défaut), « Poisson (Y est un comptage) » ou « Binomiale négative (comptage surdispersé) » ;
+  - « Termes du modèle » (vide par défaut) : les termes du modèle, un par ligne ou séparés par des virgules : une variable (`Age`), une interaction (`Age*Sex`, `Age*Sex*Dose`) ou une puissance (`Age^2`, `Age^3`) ; les noms s'écrivent comme dans la table, sans tenir compte des majuscules, une espace pouvant s'écrire `_`. Vide : les variables cochées ci-dessus (et leurs interactions deux à deux si la case est cochée) ; avec des termes, ces cases sont ignorées .
+4. Onglet **Comparer** : « Comparer au même modèle sans » (vide par défaut) : les termes à retirer pour obtenir un modèle plus simple, emboîté dans le premier, séparés par des virgules (par exemple `Age*Sex, Age^2`). Les deux modèles sont ajustés sur les mêmes lignes et comparés (voir Calculs).
+5. Onglet **Options** : « Niveau de confiance (%) », « Chiffres significatifs » et « Format des valeurs p ».
+6. Onglet **Jeux de données**, puis **OK**. Seules les lignes complètes (aucune valeur manquante pour Y ni pour les variables du modèle) sont utilisées ; il en faut au moins une de plus que de coefficients, sinon Variance affiche « not enough complete rows for this model ». Un graphe de la table « Actual vs predicted » est créé.
 
 ### Calculs
 
-**Matrice du modèle.** Variance construit une colonne de 1 (si « Include an intercept » est cochée), une colonne par variable continue, L − 1 colonnes indicatrices par variable catégorielle à L niveaux (nommées « Variable[niveau] », valant 1 pour les sujets de ce niveau et 0 sinon ; le niveau de référence, premier niveau présent dans les lignes analysées, n'a pas de colonne, et un niveau sans aucun sujet est ignoré) et, avec les interactions, le produit de chaque paire de colonnes appartenant à deux variables différentes (nommé « A:B »).
+**Matrice du modèle.** Variance construit une colonne de 1 (si « Inclure une ordonnée à l’origine » est cochée), une colonne par variable continue, L − 1 colonnes indicatrices par variable catégorielle à L niveaux (nommées « Variable[niveau] », valant 1 pour les sujets de ce niveau et 0 sinon ; le niveau de référence, premier niveau présent dans les lignes analysées, n'a pas de colonne, et un niveau sans aucun sujet est ignoré) et, avec les interactions, le produit de chaque paire de colonnes appartenant à deux variables différentes (nommé « A:B »).
 
 ```
 y = Xβ + ε                 X : matrice n × p (p colonnes, constante comprise)
@@ -676,11 +676,11 @@ surdispersion : χ² = 2·(LL − LL_Poisson)             P = moitié de P(χ² 
 
 Le P du test de surdispersion est divisé par deux parce que θ ne peut s'écarter du modèle de Poisson que dans un sens (α ne peut pas être négatif ; Self et Liang, 1987). Quand les comptages ne sont pas plus variables que des comptages de Poisson, la vraisemblance augmente sans fin avec θ : Variance s'arrête à θ = 10⁶ et le signale par une ligne « Warning ».
 
-*Comparaison avec R.* `MASS::glm.nb` ajuste le même modèle, mais s'arrête dès que θ varie de moins de 10⁻⁴ : son erreur type de θ peut différer de celle de Variance à partir du quatrième chiffre. De plus, il ne raccourcit pas les pas trop grands ; avec quelques très grands comptages parmi des zéros, il peut osciller sans atteindre le maximum de vraisemblance. Le script de **Check in R** part de ses estimations et termine l'ajustement avec `nlminb`.
+*Comparaison avec R.* `MASS::glm.nb` ajuste le même modèle, mais s'arrête dès que θ varie de moins de 10⁻⁴ : son erreur type de θ peut différer de celle de Variance à partir du quatrième chiffre. De plus, il ne raccourcit pas les pas trop grands ; avec quelques très grands comptages parmi des zéros, il peut osciller sans atteindre le maximum de vraisemblance. Le script de **Vérifier dans R** part de ses estimations et termine l'ajustement avec `nlminb`.
 
 **Termes du modèle.** Une interaction est le produit de ses facteurs : pour deux variables continues, une colonne A·B ; avec une variable catégorielle, une colonne par colonne indicatrice (« Age:Sex[F] ») ; `Age*Sex*Dose` donne les produits des trois. Une puissance `Age^2` ajoute la colonne Age² (variables continues seulement ; `Age*Age` équivaut à `Age^2`). Un terme écrit deux fois ne compte qu'une fois. Respectez la hiérarchie des termes : un modèle qui contient `Age*Sex` doit en général contenir aussi `Age` et `Sex`, et un modèle qui contient `Age^2` aussi `Age`.
 
-**Comparaison de modèles emboîtés.** Avec « Compare with the same model without », Variance ajuste aussi le modèle privé des termes indiqués, sur les mêmes lignes, et compare les deux :
+**Comparaison de modèles emboîtés.** Avec « Comparer au même modèle sans », Variance ajuste aussi le modèle privé des termes indiqués, sur les mêmes lignes, et compare les deux :
 
 ```
 moindres carrés : F = [(SS_simple − SS_complet) / (ddl_simple − ddl_complet)] / (SS_complet / ddl_complet)
@@ -715,7 +715,7 @@ Le dernier onglet, « Résumé des résultats », énonce en phrases le test glo
 
 ### Exemple travaillé
 
-Données d'exemple « Clinical study » (40 sujets). « Dependent variable (Y) » : Weight ; « Independent variables » : Age, Height et Sex. Le premier sujet est un homme : M est le niveau de référence et la colonne indicatrice s'appelle « Sex[F] ». Variance affiche :
+Données d'exemple « Étude clinique » (40 sujets). « Variable dépendante (Y) » : Weight ; « Variables indépendantes » : Age, Height et Sex. Le premier sujet est un homme : M est le niveau de référence et la colonne indicatrice s'appelle « Sex[F] ». Variance affiche :
 
 ```
             Estimate   Std. Error   95% CI                |t| or |z|   P value   VIF
@@ -755,11 +755,11 @@ Interprétation : à âge et sexe égaux, le poids augmente de 51,6 kg par mètr
 
 Les VIF de Height et de Sex (environ 3,2) traduisent la corrélation entre taille et sexe (r = −0,83 entre Height et l'indicatrice Sex[F]). Sans Sex dans le modèle, le coefficient de Height devient 68,08 (erreur type 6,62 ; VIF 1,045) : l'erreur type de Height est 1,7 fois plus grande quand Sex est présent, et une partie de l'effet « taille » du modèle réduit était un effet « sexe ».
 
-Avec « Include two-way interactions », le modèle compte 7 coefficients (dont « Age:Height », « Age:Sex[F] » et « Height:Sex[F] ») : R² = 0,794, R² ajusté = 0,7566, mais AICc = 98,03, plus élevé que 94,38 (le modèle avec interactions n'est pas meilleur), et des VIF allant jusqu'à 2 140, parce que les produits sont formés sur des variables non centrées.
+Avec « Inclure les interactions d’ordre deux », le modèle compte 7 coefficients (dont « Age:Height », « Age:Sex[F] » et « Height:Sex[F] ») : R² = 0,794, R² ajusté = 0,7566, mais AICc = 98,03, plus élevé que 94,38 (le modèle avec interactions n'est pas meilleur), et des VIF allant jusqu'à 2 140, parce que les produits sont formés sur des variables non centrées.
 
 #### Comptages : Poisson ou binomiale négative ?
 
-Données d'exemple « Ticks counted on voles in two habitats (negative binomial regression) » : 40 campagnols, avec le nombre de tiques trouvées sur chacun. « Dependent variable (Y) » : Ticks ; « Independent variables » : Habitat et Weight. En forêt, la moyenne est de 3,55 tiques par campagnol mais la variance de 12,3 : bien plus que ne le permet une loi de Poisson. Les deux régressions donnent :
+Données d'exemple « Tiques comptées sur des campagnols dans deux habitats (régression binomiale négative) » : 40 campagnols, avec le nombre de tiques trouvées sur chacun. « Variable dépendante (Y) » : Ticks ; « Variables indépendantes » : Habitat et Weight. En forêt, la moyenne est de 3,55 tiques par campagnol mais la variance de 12,3 : bien plus que ne le permet une loi de Poisson. Les deux régressions donnent :
 
 ```
                                         Poisson                  Negative binomial
@@ -797,19 +797,19 @@ Donnez la liste complète des variables du modèle, le codage des variables cat�
 - **Colinéarité** : des VIF élevés rendent les coefficients imprécis, voire de signe inattendu ; un coefficient décrit alors l'effet d'une variable « à valeur égale des autres », situation parfois irréaliste quand les variables évoluent ensemble.
 - **Interactions sur des variables non centrées** : chaque effet principal devient l'effet de la variable quand l'autre vaut 0 (ici, l'effet de l'âge pour une taille de 0 m) et les VIF explosent. Centrez d'abord les variables (en soustrayant leur moyenne ou une valeur de référence).
 - **Interpréter les coefficients comme des effets causaux** : l'ajustement ne porte que sur les variables mesurées et incluses ; n'ajustez pas sur une variable intermédiaire de la chaîne causale.
-- **Catégories codées par des nombres** (1, 2, 3) : sans le type **Categorical**, elles sont traitées comme une variable continue.
-- **« Independent variables » laissé vide** : toutes les autres variables entrent dans le modèle, y compris des variables de résultat (Response, Event dans l'exemple).
+- **Catégories codées par des nombres** (1, 2, 3) : sans le type **Catégorielle**, elles sont traitées comme une variable continue.
+- **« Variables indépendantes » laissé vide** : toutes les autres variables entrent dans le modèle, y compris des variables de résultat (Response, Event dans l'exemple).
 - **Valeurs manquantes** : toute ligne incomplète est exclue ; vérifiez « Number of observations ». Deux modèles ne se comparent (R², AICc) que s'ils portent sur les mêmes lignes et la même variable Y.
 - **R² augmente toujours** quand on ajoute une variable : comparez les modèles avec le R² ajusté ou l'AICc (le plus petit est préférable).
 - **Modèle sans constante** : R² et F sont alors calculés par rapport à Y = 0, pas à ȳ. Pour Weight en fonction de Height seule, R² vaut 0,9968 sans constante contre 0,739 avec : ces valeurs ne sont pas comparables. Les VIF, eux, sont toujours calculés avec une constante dans les régressions auxiliaires.
 - **Sélection pas à pas** des variables d'après leur P : Variance ne la propose pas, et les P obtenus après une sélection sont trop optimistes.
-- **Poisson et surdispersion** : si la déviance est nettement supérieure à ses degrés de liberté n − p, la variance dépasse la moyenne, les erreurs types sont sous-estimées et les P trop petits. Choisissez « Negative binomial (overdispersed count) » et lisez « Overdispersion test vs Poisson (LR χ²) ».
+- **Poisson et surdispersion** : si la déviance est nettement supérieure à ses degrés de liberté n − p, la variance dépasse la moyenne, les erreurs types sont sous-estimées et les P trop petits. Choisissez « Binomiale négative (comptage surdispersé) » et lisez « Overdispersion test vs Poisson (LR χ²) ».
 - **Pas de terme d'exposition** : Variance ne propose pas d'offset pour les comptages ; ils doivent correspondre à des durées, des surfaces ou des volumes d'observation égaux.
 - **Un groupe qui ne contient que des zéros** n'a pas de rapport de taux fini, avec Poisson comme avec la binomiale négative : Variance affiche une ligne « Warning », et les estimations ne doivent pas être rapportées.
 
 ---
 
-## Simple Logistic Regression
+## Régression logistique simple
 
 La régression logistique simple relie une variable binaire Y (1 = oui, 0 = non : décès, réponse au traitement, présence d'une maladie) à une variable continue X. Elle modélise la probabilité que Y vaille 1 par une courbe sigmoïde, π(X) = 1 / (1 + e^−(β0 + β1·X)) ; autrement dit, le logarithme de la cote (logit) varie linéairement avec X. Les coefficients sont estimés par maximum de vraisemblance. Variance donne β0 et β1 avec leur erreur type et leur intervalle de confiance, la valeur de X pour laquelle la probabilité vaut 50 %, l'odds ratio par unité de X, deux pseudo-R², la déviance, le test du rapport de vraisemblance, le P de Wald et l'aire sous la courbe ROC ; la courbe ajustée est tracée sur le graphe des données.
 
@@ -830,12 +830,12 @@ La régression logistique simple relie une variable binaire Y (1 = oui, 0 = non 
 
 ### Pas à pas dans Variance
 
-1. Créez une table **XY** : le prédicteur en X, la réponse (0 ou 1) en Y. Plusieurs sujets ayant le même X peuvent être saisis en réplicats (chaque réplicat est un sujet) ou sur des lignes distinctes. Chaque jeu de données est analysé séparément. Pour suivre l'exemple, copiez les colonnes Age (en X) et Response (en Y) des données d'exemple « Clinical study » dans une table XY.
+1. Créez une table **XY** : le prédicteur en X, la réponse (0 ou 1) en Y. Plusieurs sujets ayant le même X peuvent être saisis en réplicats (chaque réplicat est un sujet) ou sur des lignes distinctes. Chaque jeu de données est analysé séparément. Pour suivre l'exemple, copiez les colonnes Age (en X) et Response (en Y) des données d'exemple « Étude clinique » dans une table XY.
 2. Choisissez **Analyse › Courbes et régression › Régression logistique simple**.
 3. Onglet **Options** :
-  - « Report ROC curve and area under the curve » (cochée) : ajoute l'aire sous la courbe ROC des probabilités prédites, avec son erreur type, son intervalle de confiance et le P du test « aire = 0,5 », et une table de sortie « ROC curve: <jeu> » (100 % − spécificité en X, sensibilité en Y) pour tracer la courbe ;
-  - « Confidence level (%) », « Significant digits » et « P value format ».
-4. Onglet **Data sets**, puis **OK**. La courbe logistique ajustée (probabilité que Y = 1 en fonction de X) est tracée sur le graphe de la table, de la plus petite à la plus grande valeur de X. Si Y contient une valeur autre que 0 ou 1, le jeu n'est pas ajusté : une ligne « Could not fit » en donne la raison (un message s'affiche si aucun jeu ne peut être ajusté).
+  - « Afficher la courbe ROC et l’aire sous la courbe » (cochée) : ajoute l'aire sous la courbe ROC des probabilités prédites, avec son erreur type, son intervalle de confiance et le P du test « aire = 0,5 », et une table de sortie « ROC curve: <jeu> » (100 % − spécificité en X, sensibilité en Y) pour tracer la courbe ;
+  - « Niveau de confiance (%) », « Chiffres significatifs » et « Format des valeurs p ».
+4. Onglet **Jeux de données**, puis **OK**. La courbe logistique ajustée (probabilité que Y = 1 en fonction de X) est tracée sur le graphe de la table, de la plus petite à la plus grande valeur de X. Si Y contient une valeur autre que 0 ou 1, le jeu n'est pas ajusté : une ligne « Could not fit » en donne la raison (un message s'affiche si aucun jeu ne peut être ajusté).
 
 ### Calculs
 
@@ -899,7 +899,7 @@ Onglet « Main results », une colonne par jeu de données :
 
 ### Exemple travaillé
 
-Age (X, années) et Response (Y) des 40 sujets des données d'exemple « Clinical study », dont 12 répondeurs. Variance affiche :
+Age (X, années) et Response (Y) des 40 sujets des données d'exemple « Étude clinique », dont 12 répondeurs. Variance affiche :
 
 ```
 Fitted parameters
@@ -944,7 +944,7 @@ X where Y = 50% : 8,7526 / 0,14679 = 59,63 ans
 Cox-Snell = 1 − exp(2 × (−24,4346 + 18,2717) / 40) = 0,2652
 ```
 
-Interprétation : chaque année d'âge multiplie la cote de réponse par 1,158 (+16 %), soit par e^(10 × 0,14679) = 4,34 par décennie (IC 95 % 1,54 à 12,25). La probabilité de réponse prédite vaut 0,196 à 50 ans, 0,5 à 59,6 ans et 0,821 à 70 ans. Le P du rapport de vraisemblance (0,0004) et celui de Wald (0,0056) diffèrent sensiblement avec 40 sujets : le test du rapport de vraisemblance est en général préféré. Le même modèle lancé avec **Multiple Logistic Regression** (Age seul) donne les mêmes coefficients, et en plus McFadden 0,2522, Nagelkerke 0,376, Hosmer-Lemeshow 11,28 (P = 0,1863) et un tableau de classification (77,5 % de sujets bien classés).
+Interprétation : chaque année d'âge multiplie la cote de réponse par 1,158 (+16 %), soit par e^(10 × 0,14679) = 4,34 par décennie (IC 95 % 1,54 à 12,25). La probabilité de réponse prédite vaut 0,196 à 50 ans, 0,5 à 59,6 ans et 0,821 à 70 ans. Le P du rapport de vraisemblance (0,0004) et celui de Wald (0,0056) diffèrent sensiblement avec 40 sujets : le test du rapport de vraisemblance est en général préféré. Le même modèle lancé avec **Régression logistique multiple** (Age seul) donne les mêmes coefficients, et en plus McFadden 0,2522, Nagelkerke 0,376, Hosmer-Lemeshow 11,28 (P = 0,1863) et un tableau de classification (77,5 % de sujets bien classés).
 
 ### Rédiger les résultats
 
@@ -961,7 +961,7 @@ Interprétation : chaque année d'âge multiplie la cote de réponse par 1,158 (
 
 ---
 
-## Multiple Logistic Regression
+## Régression logistique multiple
 
 La régression logistique multiple étend la régression logistique simple à plusieurs variables explicatives, continues ou catégorielles : logit π = β0 + β1·X1 + … + βk·Xk, où π est la probabilité que l'issue binaire vaille 1. Chaque odds ratio est ajusté sur les autres variables du modèle. Variance donne les coefficients avec leur erreur type, leur IC et leur test de Wald, les odds ratios et leurs IC, quatre pseudo-R², le test du rapport de vraisemblance du modèle, le test de Hosmer-Lemeshow, l'AICc, l'aire sous la courbe ROC, un tableau de classification pour un seuil choisi, ainsi que la courbe ROC et un forest plot des odds ratios.
 
@@ -969,7 +969,7 @@ La régression logistique multiple étend la régression logistique simple à pl
 
 - L'issue est binaire et vous voulez l'effet de plusieurs facteurs, chacun ajusté sur les autres (prise en compte de facteurs de confusion), ou un score de prédiction.
 - Études cas-témoins : l'odds ratio y est la mesure d'association naturelle (la constante n'y a en revanche pas de sens, puisque la proportion de cas est fixée par le plan d'étude).
-- Vous voulez tester une interaction entre deux facteurs (option « Include two-way interactions »).
+- Vous voulez tester une interaction entre deux facteurs (option « Inclure les interactions d’ordre deux »).
 - Un seul prédicteur continu : la régression logistique simple donne les mêmes coefficients. Délai jusqu'à un événement, avec censure : modèle de Cox.
 
 ### Hypothèses et vérifications
@@ -977,22 +977,22 @@ La régression logistique multiple étend la régression logistique simple à pl
 - **Indépendance** des observations (un sujet par ligne).
 - **Logit linéaire** pour chaque variable continue, et effets additifs sur l'échelle du logit (sauf interactions).
 - **Assez d'événements** : on recommande souvent au moins 10 événements (de la catégorie la plus rare) par coefficient estimé ; en dessous, les coefficients sont instables et souvent exagérés.
-- **Colinéarité limitée** : cette analyse n'affiche pas de VIF. Le VIF ne dépend que des variables explicatives : lancez une régression linéaire multiple avec les mêmes « Independent variables » (n'importe quelle variable Y continue) pour l'obtenir.
+- **Colinéarité limitée** : cette analyse n'affiche pas de VIF. Le VIF ne dépend que des variables explicatives : lancez une régression linéaire multiple avec les mêmes « Variables indépendantes » (n'importe quelle variable Y continue) pour l'obtenir.
 - **Pas de séparation** : aucune combinaison des variables ne doit prédire parfaitement l'issue (Variance le signale par une ligne « Warning »).
 - **Calibration** (test de Hosmer-Lemeshow) et **discrimination** (aire sous la courbe ROC) renseignent sur la qualité du modèle.
 
 ### Pas à pas dans Variance
 
-1. Créez une table **Multivariable**, une ligne par sujet. L'issue peut être une colonne numérique codée 0/1, ou une variable catégorielle à exactement deux niveaux : le second niveau (dans l'ordre d'apparition) est alors codé 1 ; par exemple, si « No » apparaît avant « Yes », « Yes » vaut 1. Les variables explicatives catégorielles sont codées par des indicatrices, comme en régression linéaire multiple (niveau de référence : le premier rencontré). Pour suivre l'exemple : données d'exemple « Clinical study ».
+1. Créez une table **Variables multiples**, une ligne par sujet. L'issue peut être une colonne numérique codée 0/1, ou une variable catégorielle à exactement deux niveaux : le second niveau (dans l'ordre d'apparition) est alors codé 1 ; par exemple, si « No » apparaît avant « Yes », « Yes » vaut 1. Les variables explicatives catégorielles sont codées par des indicatrices, comme en régression linéaire multiple (niveau de référence : le premier rencontré). Pour suivre l'exemple : données d'exemple « Étude clinique ».
 2. Choisissez **Analyse › Courbes et régression › Régression logistique multiple**.
-3. Onglet **Model** :
-  - « Outcome variable (0/1) » : l'issue ;
-  - « Independent variables » : les variables explicatives ; si aucune n'est cochée, Variance prend toutes les autres variables cochées dans l'onglet « Data sets », sauf celles de type Label ;
-  - « Include two-way interactions » (décochée) ;
-  - « Model terms » (vide par défaut) : les termes du modèle, un par ligne ou séparés par des virgules : une variable (`Age`), une interaction (`Age*Sex`, `Age*Sex*Dose`) ou une puissance (`Age^2`, `Age^3`) ; les noms s'écrivent comme dans la table, sans tenir compte des majuscules, une espace pouvant s'écrire `_`. Vide : les variables cochées ci-dessus (et leurs interactions deux à deux si la case est cochée) ; avec des termes, ces cases sont ignorées .
-4. Onglet **Compare** : « Compare with the same model without » (vide par défaut) : les termes à retirer pour obtenir un modèle plus simple, emboîté dans le premier, séparés par des virgules (par exemple `Age*Sex, Age^2`). Les deux modèles sont ajustés sur les mêmes lignes et comparés (voir Calculs).
-5. Onglet **Options** : « Classification cutoff » (0,5 par défaut, entre 0 et 1), « Confidence level (%) », « Significant digits » et « P value format ».
-6. Onglet **Data sets**, puis **OK**. Une constante est toujours incluse ; seules les lignes complètes sont utilisées. Un graphe de la courbe ROC est créé. Messages d'erreur possibles : « the outcome must have exactly two values », « logistic regression needs Y coded as 0 or 1 », « design matrix is singular (collinear predictors?) ».
+3. Onglet **Modèle** :
+  - « Variable de réponse (0/1) » : l'issue ;
+  - « Variables indépendantes » : les variables explicatives ; si aucune n'est cochée, Variance prend toutes les autres variables cochées dans l'onglet « Jeux de données », sauf celles de type Étiquette ;
+  - « Inclure les interactions d’ordre deux » (décochée) ;
+  - « Termes du modèle » (vide par défaut) : les termes du modèle, un par ligne ou séparés par des virgules : une variable (`Age`), une interaction (`Age*Sex`, `Age*Sex*Dose`) ou une puissance (`Age^2`, `Age^3`) ; les noms s'écrivent comme dans la table, sans tenir compte des majuscules, une espace pouvant s'écrire `_`. Vide : les variables cochées ci-dessus (et leurs interactions deux à deux si la case est cochée) ; avec des termes, ces cases sont ignorées .
+4. Onglet **Comparer** : « Comparer au même modèle sans » (vide par défaut) : les termes à retirer pour obtenir un modèle plus simple, emboîté dans le premier, séparés par des virgules (par exemple `Age*Sex, Age^2`). Les deux modèles sont ajustés sur les mêmes lignes et comparés (voir Calculs).
+5. Onglet **Options** : « Seuil de classification » (0,5 par défaut, entre 0 et 1), « Niveau de confiance (%) », « Chiffres significatifs » et « Format des valeurs p ».
+6. Onglet **Jeux de données**, puis **OK**. Une constante est toujours incluse ; seules les lignes complètes sont utilisées. Un graphe de la courbe ROC est créé. Messages d'erreur possibles : « the outcome must have exactly two values », « logistic regression needs Y coded as 0 or 1 », « design matrix is singular (collinear predictors?) ».
 
 ### Calculs
 
@@ -1032,7 +1032,7 @@ P :  z = (A − 0,5) / SE0      P = 2·[1 − Φ(|z|)]
      (variance de l'aire sous l'hypothèse A = 0,5 : le test de Mann-Whitney)
 ```
 
-**Classification.** Un sujet est classé « 1 » si π̂i ≥ « Classification cutoff ».
+**Classification.** Un sujet est classé « 1 » si π̂i ≥ « Seuil de classification ».
 
 Des probabilités prédites qui diffèrent de moins de 10⁻¹² sont égales : elles sont ex aequo pour l'aire, et une probabilité égale au seuil l'atteint. Les équations de l'ajustement donnent exactement la même probabilité à certains sujets, par exemple 0,5 à un groupe dont la moitié a l'événement, que l'arrondi des calculs séparerait sinon.
 
@@ -1045,7 +1045,7 @@ Des probabilités prédites qui diffèrent de moins de 10⁻¹² sont égales : 
 - Une ligne « Warning » termine l'onglet « Parameter estimates » si l'ajustement n'a pas convergé ou en cas de séparation : les estimations ne sont alors pas fiables.
 - Onglet « Goodness of fit » (colonnes « Value » et « P value ») : « Tjur's R squared », « McFadden's R squared », « Cox-Snell's R squared », « Nagelkerke's R squared », « Log likelihood ratio (G squared) » et son P (le modèle fait-il mieux que la seule constante ?), « Hosmer-Lemeshow statistic » et son P (un P petit signale un défaut de calibration ; un P grand ne prouve pas l'adéquation, surtout avec peu de sujets), « AICc » (pour comparer des modèles ajustés aux mêmes sujets : le plus petit est préférable) et « Area under the ROC curve » avec le P du test de l'hypothèse « aire = 0,5 ».
 - Onglet « Classification » : colonnes « Predicted 0 », « Predicted 1 » et « % correct » ; lignes « Observed 0 » (le pourcentage est la spécificité au seuil choisi), « Observed 1 » (la sensibilité) et « Total » (le pourcentage de sujets bien classés).
-- Tables de sortie : « ROC curve » (X = « 100% - Specificity% », Y = « Sensitivity% »), tracée automatiquement, et « Forest plot (odds ratios) » (colonnes « Odds ratio », « Lower limit » et « Upper limit », sans la constante), qui se trace avec **Plot These Results** en forest plot sur un axe logarithmique.
+- Tables de sortie : « ROC curve » (X = « 100% - Specificity% », Y = « Sensitivity% »), tracée automatiquement, et « Forest plot (odds ratios) » (colonnes « Odds ratio », « Lower limit » et « Upper limit », sans la constante), qui se trace avec **Tracer ces résultats** en forest plot sur un axe logarithmique.
 
 - Onglet « Comparison of models » (onglet Compare rempli) : « Simpler model » (« without » suivi des termes retirés), « Test », puis « Chi-square » et « df », « P value », « Preferred model (alpha = 0.05) » (le modèle complet si P < 0,05, sinon le modèle simple), « AICc (simpler model) », « AICc (full model) » et « Probability the full model is better (%) ».
 
@@ -1053,7 +1053,7 @@ Le dernier onglet, « Résumé des résultats », énonce en phrases le test du 
 
 ### Exemple travaillé
 
-Données d'exemple « Clinical study » : « Outcome variable (0/1) » = Response (12 répondeurs sur 40), « Independent variables » = Age et Sex (référence : M). Variance affiche :
+Données d'exemple « Étude clinique » : « Variable de réponse (0/1) » = Response (12 répondeurs sur 40), « Variables indépendantes » = Age et Sex (référence : M). Variance affiche :
 
 ```
 Parameter estimates

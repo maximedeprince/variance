@@ -212,10 +212,11 @@ fn graph_type_and_palette(ui: &mut egui::Ui, e: &mut GraphSpec, table: Option<&D
     });
     ui.horizontal(|ui| {
         ui.label(tr("Palette:"));
-        crate::theme::combo_box("scheme").selected_text(&e.color_scheme).show_ui(ui, |ui| {
+        let shown = tr(&e.color_scheme).into_owned();
+        crate::theme::combo_box("scheme").selected_text(shown).show_ui(ui, |ui| {
             for s in builtin_schemes() {
                 let n = s.name.clone();
-                if ui.selectable_label(e.color_scheme == n, &n).clicked() {
+                if ui.selectable_label(e.color_scheme == n, tr(&n)).clicked() {
                     e.apply_color_scheme(&s);
                 }
             }

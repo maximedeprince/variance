@@ -34,7 +34,7 @@ s'appuie sur des ouvrages et articles de référence, cités à la fin de chaque
 
 ## Conventions
 
-- L'interface de Variance existe en français et en anglais (bascule immédiate par **Affichage › Langue** / **View › Language** ou dans les préférences). Dans ce guide, les noms de menus, boutons et fenêtres sont écrits en gras. Les menus et les fenêtres portent leur nom français : **Analyse › Comparer des groupes › Comparaisons de deux groupes** désigne le menu Analyse, son sous-menu Comparer des groupes, puis la commande. À l’intérieur des fenêtres, les intitulés des onglets, des options et des boutons sont souvent cités en anglais.
+- L'interface de Variance existe en français et en anglais (bascule immédiate par **Affichage › Langue** / **View › Language** ou dans les préférences). Dans ce guide, les noms de menus, boutons, fenêtres, onglets et options sont écrits en gras, sous le nom qu’ils portent dans l’interface en français : **Analyse › Comparer des groupes › Comparaisons de deux groupes** désigne le menu Analyse, son sous-menu Comparer des groupes, puis la commande. Là où cette interface affiche de l’anglais (tableaux de résultats et leurs résumés, noms donnés aux nouvelles feuilles, contenu des données d’exemple, noms des palettes, noms propres), le guide garde l’anglais.
 - Les formules sont écrites en clair, dans des blocs à chasse fixe :
 
 ```
@@ -45,7 +45,7 @@ SEM = SD / √n
   limite.
 
 > **Conseil** : la fenêtre Démarrer propose des données d'exemple pour chaque type de
-> table (« an example »). Les exemples travaillés du
+> table (« Exemple »). Les exemples travaillés du
 > tutoriel les utilisent : vous pouvez refaire chaque calcul et comparer vos résultats.
 
 ## Sommaire
@@ -60,7 +60,7 @@ SEM = SD / √n
    comme dans un tableur, le format des tables.
 4. **Les graphes** : créer un graphe, changer son type, le modifier à la souris, les fenêtres
    Formater le graphe et Formater les axes, légendes, annotations, couleurs.
-5. **Layouts, résultats et feuilles de notes** : mise en page, feuilles de résultats, feuilles de notes, feuilles liées.
+5. **Planches, résultats et feuilles de notes** : planches, feuilles de résultats, feuilles de notes, feuilles liées.
 6. **Importer, exporter, imprimer** : import de fichiers, export des graphes et des tables,
    copier, Word et PowerPoint, impression, scripts.
 7. **Vous venez de GraphPad Prism ?** Transférer ses données, retrouver ses commandes et vérifier une analyse recréée.
@@ -86,7 +86,7 @@ SEM = SD / √n
 10. **Comparaison de méthodes et courbes ROC** : Bland-Altman, concordance de Lin, régression de Passing-Bablok, courbes ROC, comparaison de courbes ROC (DeLong).
 11. **Analyses multivariées** : analyse en composantes principales, classification
     hiérarchique, k-means.
-12. **Simulate** : simuler des données, Monte Carlo, puissance.
+12. **Simulation** : simuler des données, Monte Carlo, puissance.
 13. **Accord entre évaluateurs et fiabilité** : kappa de Cohen, kappa de Fleiss, corrélation intraclasse (ICC), alpha de Cronbach et oméga de McDonald.
 
 ## Citer Variance

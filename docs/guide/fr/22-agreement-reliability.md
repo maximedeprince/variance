@@ -4,9 +4,9 @@ Quand un diagnostic, un grade ou un score dépend du jugement d'une personne, un
 peut recevoir des notes différentes selon l'évaluateur, ou selon le moment pour un même
 évaluateur. De même, lorsqu'un questionnaire additionne plusieurs questions (items) pour
 former un score de symptôme ou de trait, ces items doivent évoluer de manière cohérente. Ce
-chapitre présente quatre analyses de fiabilité : **Cohen's Kappa (Two Raters)** pour deux
-évaluateurs qui classent des sujets dans des catégories, **Fleiss' Kappa (Several Raters)**
-quand chaque sujet est classé par davantage d'évaluateurs, **Intraclass Correlation (ICC)**
+chapitre présente quatre analyses de fiabilité : **Kappa de Cohen (deux évaluateurs)** pour deux
+évaluateurs qui classent des sujets dans des catégories, **Kappa de Fleiss (plusieurs évaluateurs)**
+quand chaque sujet est classé par davantage d'évaluateurs, **Corrélation intraclasse (ICC)**
 pour des notes quantitatives données par deux évaluateurs ou plus, et **Alpha de Cronbach et
 oméga de McDonald** pour la cohérence interne d'une échelle ou d'un questionnaire à plusieurs
 items. L'accord entre deux méthodes de mesure quantitatives (analyse de Bland-Altman,
@@ -18,7 +18,7 @@ recalculées avec le code de Variance.
 
 ---
 
-## Cohen's Kappa (Two Raters)
+## Kappa de Cohen (deux évaluateurs)
 
 Deux anatomopathologistes gradent les mêmes biopsies, deux radiologues lisent les mêmes
 images, un clinicien classe deux fois les mêmes patients à un mois d'intervalle. La
@@ -46,7 +46,7 @@ catégories, les poids quadratiques en proportion de son carré.
 - Pas pour comparer les proportions de positifs des deux évaluateurs (déclarent-ils autant de
   sujets positifs ?) : c'est le test de McNemar (chapitre 15).
 - Pas pour plus de deux évaluateurs : le kappa de Cohen compare une paire d'évaluateurs à la
-  fois ; utilisez **Fleiss' Kappa (Several Raters)**, plus bas.
+  fois ; utilisez **Kappa de Fleiss (plusieurs évaluateurs)**, plus bas.
 
 ### Hypothèses et vérifications
 
@@ -68,18 +68,18 @@ catégories, les poids quadratiques en proportion de son carré.
 
 ### Pas à pas dans Variance
 
-1. Créez une table **Contingency** avec autant de colonnes que de lignes : les lignes sont les
+1. Créez une table **Contingence** avec autant de colonnes que de lignes : les lignes sont les
    catégories données par le premier évaluateur, les colonnes les mêmes catégories, dans le
    même ordre, données par le second. Chaque cellule compte les sujets qui ont reçu ce couple
    de notes, si bien que la diagonale contient les accords.
 2. Choisissez **Analyse › Accord et diagnostic › Kappa de Cohen (deux évaluateurs)**.
 3. Onglet **Options** :
-   - « Weights » : « None: only identical ratings count as agreement » (par défaut),
-     « Linear: credit decreases with the distance between categories » ou « Quadratic: credit
-     decreases with the squared distance between categories » ;
-   - « Confidence level (%) » (95 par défaut) : niveau de l'intervalle de confiance du kappa ;
-   - « Significant digits » et « P value format ».
-4. Onglet **Data sets**, puis **OK**. Une ligne dont un effectif manque est écartée ; si la
+   - « Pondération » : « Aucune : seules les notes identiques comptent comme un accord » (par défaut),
+     « Linéaire : le crédit diminue avec l’écart entre les catégories » ou « Quadratique :
+     le crédit diminue avec le carré de l’écart entre les catégories » ;
+   - « Niveau de confiance (%) » (95 par défaut) : niveau de l'intervalle de confiance du kappa ;
+   - « Chiffres significatifs » et « Format des valeurs p ».
+4. Onglet **Jeux de données**, puis **OK**. Une ligne dont un effectif manque est écartée ; si la
    table n'est plus carrée, l'analyse s'arrête (« kappa needs a square table… »). Si les deux
    évaluateurs attribuent la même catégorie à tous les sujets, l’accord attendu par hasard vaut
    1 et le kappa est indéfini. Si les marges imposent κ = 0, par exemple lorsqu’un évaluateur
@@ -95,9 +95,9 @@ par le second), Variance applique les formules de Fleiss, Cohen et Everitt (1969
 ```
 proportions      pij = nij / n ;   marges des lignes pi. ;   marges des colonnes p.j
 poids            wij = 1 si i = j, sinon
-                   0                          « None »
-                   1 − |i − j| / (k − 1)      « Linear »
-                   1 − (i − j)² / (k − 1)²    « Quadratic »
+                   0                          « Aucune »
+                   1 − |i − j| / (k − 1)      « Linéaire »
+                   1 − (i − j)² / (k − 1)²    « Quadratique »
 accord observé              po = Σ wij pij
 accord attendu par hasard   pe = Σ wij pi. p.j
 kappa                       κ = (po − pe) / (1 − pe)
@@ -138,7 +138,7 @@ ni un test ni une norme de qualité, et l'accord nécessaire dépend de l'usage 
 
 ### Exemple travaillé
 
-Exemple « Two raters grading the same biopsies (kappa) » de la table **Contingency** : deux
+Exemple « Deux évaluateurs notant les mêmes biopsies (kappa) » de la table **Contingence** : deux
 anatomopathologistes, A et B, ont gradé les mêmes 120 biopsies du grade 1 au grade 4.
 
 ```
@@ -178,7 +178,7 @@ pe = (26 × 27 + 36 × 34 + 29 × 29 + 29 × 30) / 120² = 3637 / 14 400 = 0,252
 κmax : Σ min(pi., p.i) = (26 + 34 + 29 + 29) / 120 = 0,9833 → (0,9833 − 0,2526) / 0,7474 = 0,9777
 ```
 
-Avec la pondération « Linear », l'accord observé devient 0,9028 et l'accord attendu par
+Avec la pondération « Linéaire », l'accord observé devient 0,9028 et l'accord attendu par
 hasard 0,5951 : kappa = 0.7599 (IC 95 % 0.6785 to 0.8412). Avec « Quadratic » : 0,9602 et
 0,7371, kappa = 0.8486 (IC 95 % 0.7833 to 0.9139).
 
@@ -214,7 +214,7 @@ linéaire, le kappa pondéré valait 0,76 (IC 95 % 0,68 à 0,84). »
 
 ---
 
-## Fleiss' Kappa (Several Raters)
+## Kappa de Fleiss (plusieurs évaluateurs)
 
 Quatre radiologues lisent les mêmes radiographies thoraciques, six psychiatres posent un
 diagnostic sur les mêmes patients, un jury d'examinateurs classe les mêmes lésions. Le
@@ -256,15 +256,15 @@ catégories les évaluateurs s'accordent et sur lesquelles ils hésitent.
 
 ### Pas à pas dans Variance
 
-1. Créez une table **Multivariable** : une ligne par sujet, une variable (colonne) par
+1. Créez une table **Variables multiples** : une ligne par sujet, une variable (colonne) par
    évaluateur. Chaque cellule contient la catégorie donnée par cet évaluateur, en texte
    (Normal, Pneumonia…) ou en nombre (un grade) ; chaque valeur distincte est une catégorie.
    Une colonne d'identifiants des sujets doit avoir le type Label (chapitre 03) : elle est
    alors ignorée.
 2. Choisissez **Analyse › Accord et diagnostic › Kappa de Fleiss (plusieurs évaluateurs)**.
-3. Onglet **Options** : « Confidence level (%) » (95 par défaut), niveau de l'intervalle de
-   confiance du kappa ; « Significant digits » et « P value format ».
-4. Onglet **Data sets** : cochez les variables des évaluateurs (toutes par défaut), puis
+3. Onglet **Options** : « Niveau de confiance (%) » (95 par défaut), niveau de l'intervalle de
+   confiance du kappa ; « Chiffres significatifs » et « Format des valeurs p ».
+4. Onglet **Jeux de données** : cochez les variables des évaluateurs (toutes par défaut), puis
    **OK**. Un sujet dont une note manque est écarté et compté dans « Subjects left out (a
    rating is missing) ». Avec moins de deux évaluateurs, ou si toutes les notes tombent dans
    la même catégorie, l'analyse s'arrête avec un message.
@@ -317,8 +317,8 @@ l'échelle de Landis et Koch (1977) décrite pour le kappa de Cohen.
 
 ### Exemple travaillé
 
-Exemple « Four radiologists reading the same chest X-rays (Fleiss' kappa) » de la table
-**Multivariable** : quatre radiologues ont classé les mêmes 20 radiographies thoraciques en
+Exemple « Quatre radiologues lisant les mêmes radiographies thoraciques (kappa de Fleiss) » de la table
+**Variables multiples** : quatre radiologues ont classé les mêmes 20 radiographies thoraciques en
 Normal (normale), Pneumonia (pneumopathie) ou Other finding (autre anomalie). La table
 commence ainsi :
 
@@ -403,7 +403,7 @@ z = 7,27, P < 0,0001) ; le kappa de chaque catégorie allait de 0,38 (autre anom
 - **L'utiliser pour des catégories ordonnées** quand l'ampleur des désaccords compte : tous
   les désaccords pèsent autant.
 - **Laisser une colonne d'identifiants parmi les évaluateurs** : donnez-lui le type Label, ou
-  décochez-la dans l'onglet **Data sets**, sinon elle compte comme un évaluateur.
+  décochez-la dans l'onglet **Jeux de données**, sinon elle compte comme un évaluateur.
 - **Écrire la même catégorie de plusieurs façons** (« Normal », « normal », « N ») : chaque
   graphie devient une catégorie à part.
 - **Ignorer les sujets écartés** : si les notes manquantes concernent les sujets difficiles,
@@ -413,7 +413,7 @@ z = 7,27, P < 0,0001) ; le kappa de chaque catégorie allait de 0,38 (autre anom
 
 ---
 
-## Intraclass Correlation (ICC)
+## Corrélation intraclasse (ICC)
 
 Trois kinésithérapeutes mesurent l'angle de flexion du genou des mêmes quinze patients ;
 quatre juges notent les mêmes prestations ; deux appareils répètent une mesure sur les mêmes
@@ -449,8 +449,8 @@ McGraw et Wong, 1996) déterminée par trois choix issus du protocole de l'étud
 - Deux évaluateurs ou plus (observateurs, appareils ou séances) mesurent la **même variable
   quantitative** sur les mêmes sujets (fiabilité inter-évaluateurs, intra-évaluateur ou
   test-retest).
-- Pas pour des catégories nominales : utilisez **Cohen's Kappa (Two Raters)** ou **Fleiss'
-  Kappa (Several Raters)** plus haut.
+- Pas pour des catégories nominales : utilisez **Kappa de Cohen (deux évaluateurs)** ou **Kappa
+  de Fleiss (plusieurs évaluateurs)** plus haut.
 - Pour connaître l'ampleur des écarts entre deux méthodes dans l'unité de mesure (biais et
   limites de concordance), associez l'ICC à une analyse de **Bland-Altman** (chapitre 19).
 
@@ -471,20 +471,20 @@ McGraw et Wong, 1996) déterminée par trois choix issus du protocole de l'étud
 
 ### Pas à pas dans Variance
 
-1. Créez une table **One factor** (Column) : un jeu de données (colonne) par évaluateur, une
+1. Créez une table **Un facteur** : un jeu de données (colonne) par évaluateur, une
    ligne par sujet. Si une colonne comporte des réplicats, la moyenne de la ligne est utilisée.
 2. Choisissez **Analyse › Accord et diagnostic › Corrélation intraclasse (ICC)**.
 3. Onglet **Options** :
-   - « Model » : « One-way random: each subject has its own raters », « Two-way random: the
-     same raters, drawn from many possible ones » (par défaut) ou « Two-way mixed: the same
-     raters, the only ones of interest » ;
-   - « Type » (grisé pour le modèle à un facteur) : « Absolute agreement: the raters give the
-     same values » (par défaut) ou « Consistency: the raters move together, shifts allowed » ;
-   - « Unit » : « Single rater » (par défaut) ou « Mean of the raters » ;
-   - « ICC under the null hypothesis » (r0, 0 par défaut, de 0 à 0,99) : valeur testée par le
+   - « Modèle » : « Aléatoire à un facteur : chaque sujet a ses propres évaluateurs », « Aléatoire à deux
+     facteurs : les mêmes évaluateurs, tirés parmi beaucoup d'autres possibles » (par défaut) ou « Mixte à deux facteurs
+     : les mêmes évaluateurs, les seuls qui comptent » ;
+   - « Type » (grisé pour le modèle à un facteur) : « Accord absolu : les évaluateurs donnent
+     les mêmes valeurs » (par défaut) ou « Cohérence : les évaluateurs varient ensemble, décalages permis » ;
+   - « Unité » : « Un seul évaluateur » (par défaut) ou « Moyenne des évaluateurs » ;
+   - « ICC sous l'hypothèse nulle » (r0, 0 par défaut, de 0 à 0,99) : valeur testée par le
      test F unilatéral de ICC > r0 ;
-   - « Confidence level (%) » (95 par défaut) ; « Significant digits » et « P value format ».
-4. Onglet **Data sets** : cochez les colonnes des évaluateurs (toutes par défaut), puis **OK**.
+   - « Niveau de confiance (%) » (95 par défaut) ; « Chiffres significatifs » et « Format des valeurs p ».
+4. Onglet **Jeux de données** : cochez les colonnes des évaluateurs (toutes par défaut), puis **OK**.
    Avec moins de deux évaluateurs, moins de deux sujets complets, ou des notes toutes égales,
    l'analyse s'arrête avec un message.
 
@@ -575,7 +575,7 @@ fiabilité sur l'**intervalle de confiance** plutôt que sur l'estimation ponctu
 
 ### Exemple travaillé
 
-Exemple « Three raters measuring the same knee angles (ICC) » de la table **One factor** :
+Exemple « Trois évaluateurs mesurant les mêmes angles du genou (ICC) » de la table **Un facteur** :
 trois évaluateurs (A, B et C) ont mesuré l'angle de flexion du genou (en degrés) des mêmes 15
 patients. L'évaluateur B lit systématiquement 4 à 5 degrés plus haut que les évaluateurs A et
 C (moyennes par colonne : 121,5°, 125,9° et 120,2°). La table commence ainsi :
@@ -731,9 +731,9 @@ facteur commun.
 
 ### Pas à pas dans Variance
 
-1. Créez une table **Multivariable** (ou une table **Un facteur**) : une ligne par répondant,
+1. Créez une table **Variables multiples** (ou une table **Un facteur**) : une ligne par répondant,
    une colonne numérique par item. Les colonnes d'étiquettes ou catégorielles d'une table
-   Multivariable sont ignorées.
+   Variables multiples sont ignorées.
 2. Choisissez **Analyse › Accord et diagnostic › Alpha de Cronbach et oméga de McDonald**.
 3. Onglet **Options** :
    - « Items à inclure » : laissez vide pour inclure toutes les colonnes numériques choisies,
@@ -745,7 +745,7 @@ facteur commun.
    - « Niveau de confiance (%) » (95 par défaut) ; « Chiffres significatifs » et « Format de
      la valeur P ».
 4. Onglet **Jeux de données**, puis **OK**. Variance produit deux tableaux de résultats, un
-   résumé rédigé et une table de sortie (*Diagnostics des items*) prête à tracer côte à côte
+   résumé rédigé et une table de sortie (*Item diagnostics*) prête à tracer côte à côte
    les corrélations item-reste et l'alpha si retiré.
 
 ### Calculs
@@ -801,7 +801,7 @@ ajustement          χ²   = [ (n − 1) − (2k + 5)/6 − 2/3 ] · f(ψ̂),   
 ### Exemple travaillé
 
 Exemple « Questionnaire de fatigue à huit items avec un item inversé (alpha de Cronbach) »
-de la table **Multivariable** : 50 répondants ont coté huit items de fatigue (Q1 à Q8) sur
+de la table **Variables multiples** : 50 répondants ont coté huit items de fatigue (Q1 à Q8) sur
 une échelle de Likert de 1 à 5. L'item Q5 (« Je me sens plein d'énergie ») est formulé en
 sens inverse des sept autres et n'a pas encore été recodé dans la feuille brute.
 
