@@ -499,11 +499,11 @@ fn prefs_graph_defaults(ui: &mut egui::Ui, p: &mut Preferences) {
     use variance_engine::core::graph::{ErrorKind, ScatterStyle};
     egui::CollapsingHeader::new(tr("Graph Defaults").as_ref()).default_open(false).show(ui, |ui| {
         crate::theme::combo_box_label(tr("Default palette").as_ref())
-            .selected_text(&p.color_scheme)
+            .selected_text(tr(&p.color_scheme).into_owned())
             .show_ui(ui, |ui| {
                 for s in variance_engine::core::style::builtin_schemes() {
                     let n = s.name.clone();
-                    ui.selectable_value(&mut p.color_scheme, n.clone(), n);
+                    ui.selectable_value(&mut p.color_scheme, n.clone(), tr(&n));
                 }
             });
         ui.horizontal(|ui| {
