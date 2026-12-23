@@ -356,7 +356,7 @@ zero R code is reused inside Variance.
 - **Strict tolerances:** `1e-9` relative for closed-form formulas, `1e-6` for numerical integration
   and iterative solvers (studentized range, multivariate *t*, REML), `1e-5` for nonlinear
   regression, plus a double-precision rounding floor. Tolerances are never loosened to hide a bug:
-  the bench uncovered and helped fix **79 defects**, each locked down with a regression test
+  the bench uncovered and helped fix **80 defects**, each locked down with a regression test
   ([`validation/DISCREPANCIES.md`](validation/DISCREPANCIES.md)).
 - **Offline CI protection:** a frozen golden sample of **17,399 cases** across **all 61 analyses**
   (plus live verification of **all 104 built-in equations**) runs automatically inside

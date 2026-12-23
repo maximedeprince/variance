@@ -687,6 +687,10 @@ pub fn profile_ci(
     let reach = 100.0 * fcrit.sqrt() * best.se[index];
     let reach = if reach.is_finite() && reach > 0.0 { reach } else { f64::INFINITY };
     let others: Vec<usize> = (0..p).filter(|&j| j != index).collect();
+    let uses = |set: &[ParamRef], j: usize| set.contains(&ParamRef::Free(j));
+    let near = (0..others.len())
+        .filter(|&k| problem.mapping.iter().any(|set| uses(set, index) && uses(set, others[k])))
+        .collect();
     let center = best.params[index];
     let profile = Profile {
         problem,
@@ -704,6 +708,7 @@ pub fn profile_ci(
         bounds: others.iter().map(|&j| problem.bounds[j]).collect(),
         best_others: others.iter().map(|&j| best.params[j]).collect(),
         others,
+        near,
         target: best.ss * (1.0 + fcrit / best.df),
         center,
         step0: if best.se[index].is_finite() && best.se[index] > 0.0 {
@@ -728,6 +733,8 @@ struct Profile<'a> {
     index: usize,
     /// The other parameters, their bounds and their values at the best fit.
     others: Vec<usize>,
+    /// Positions in `others` of the parameters of the data sets where the profiled one appears.
+    near: Vec<usize>,
     bounds: Vec<(f64, f64)>,
     best_others: Vec<f64>,
     /// Sum of squares at the confidence limits.
@@ -740,60 +747,154 @@ struct Profile<'a> {
 }
 
 impl Profile<'_> {
+    /// All the parameters, with the one profiled at `value` and the others at `t`.
+    fn with_others(&self, value: f64, t: &[f64]) -> Vec<f64> {
+        let mut full = vec![0.0; self.others.len() + 1];
+        full[self.index] = value;
+        for (&v, &j) in t.iter().zip(&self.others) {
+            full[j] = v;
+        }
+        full
+    }
+
+    /// Residuals with the parameter at `value` and the others at `t`.
+    fn residuals_at(&self, value: f64, t: &[f64], out: &mut Vec<f64>) -> bool {
+        residuals(self.problem, &self.with_others(value, t), &self.opts, &self.robust, out)
+    }
+
     /// Minimum sum of squares with the parameter at `value`, the others refitted from `start`
     /// (left at their new values).
     fn refit_from(&self, value: f64, start: &mut Vec<f64>) -> Option<f64> {
-        let p = self.others.len() + 1;
-        let res = |t: &[f64], o: &mut Vec<f64>| {
-            let mut full = vec![0.0; p];
-            full[self.index] = value;
-            for (k, &j) in self.others.iter().enumerate() {
-                full[j] = t[k];
-            }
-            residuals(self.problem, &full, &self.opts, &self.robust, o)
-        };
-        let out = lm(&res, start, &self.bounds, &self.opts).ok()?;
-        *start = out.theta.clone();
-        Some(out.ss)
+        self.refit_within(value, start, &self.bounds, &self.opts)
     }
 
-    /// The refit at `value`, from `first` (the refit at the last value inside the interval);
-    /// when it reaches the target, again from other starts, the lowest sum of squares
-    /// counting. A refit can stop in another valley of the sum of squares (a slope going to
-    /// infinity), or short of the minimum when a parameter's effect on the curve has fallen
-    /// below rounding (its numerical derivative is zero): either would put a false bound
-    /// there. A value where the curve cannot be computed from either start (an exponential
-    /// that overflows) leaves the bound unknown: the target is not reached within the values
-    /// the curve can take.
-    fn refit(&self, value: f64, first: &[f64]) -> Option<(f64, Vec<f64>)> {
-        let mut st = first.to_vec();
-        let mut best = self.refit_from(value, &mut st).map(|s| (s, st));
-        if best.as_ref().is_some_and(|(s, _)| *s < self.target) {
-            return best;
+    /// Whether the refit at `value` from `start` (left at its new values) is below the target.
+    fn below(&self, value: f64, start: &mut Vec<f64>) -> bool {
+        self.refit_from(value, start).is_some_and(|ss| ss < self.target)
+    }
+
+    /// The same as `refit_from`, within other bounds or with other options than those of the
+    /// profile.
+    fn refit_within(
+        &self,
+        value: f64,
+        start: &mut Vec<f64>,
+        bounds: &[(f64, f64)],
+        opts: &FitOptions,
+    ) -> Option<f64> {
+        let res = |t: &[f64], o: &mut Vec<f64>| self.residuals_at(value, t, o);
+        let out = lm(&res, start, bounds, opts).ok()?;
+        *start = out.theta;
+        (out.ss >= self.target || !self.lost_in_rounding(value, start)).then_some(out.ss)
+    }
+
+    /// Whether the refit at `value` only looks good because another parameter has grown so
+    /// large that adding `value` to it loses its digits: with a plateau of 3.6e17, a Y0 of 38.7
+    /// is rounded to 64. The parameter then no longer has any effect on the curve, and the sum
+    /// of squares rises when the large one is brought back to a size that keeps the digits.
+    fn lost_in_rounding(&self, value: f64, t: &[f64]) -> bool {
+        let size = value.abs().max(self.step0);
+        let huge = |v: f64| v.abs() > 1e13 * size;
+        if !t.iter().any(|&v| huge(v)) {
+            return false;
         }
-        // Again from the best fit, then from the best fit with one other parameter multiplied
-        // or divided by 10 (the profile is a minimum over the other parameters: with weights
-        // 1/Y² and few points, a lower valley can lie far from the path), until a refit falls
-        // below the target.
-        let mut starts = vec![self.best_others.clone()];
-        for j in 0..self.best_others.len() {
-            for f in [10.0, 0.1] {
-                let mut s0 = self.best_others.clone();
-                s0[j] *= f;
-                starts.push(s0);
+        let (mut here, mut moved) = (Vec::new(), Vec::new());
+        if !self.residuals_at(value, t, &mut here)
+            || !self.residuals_at(value + 1e-3 * size, t, &mut moved)
+            || here.iter().zip(&moved).any(|(a, b)| (a - b).abs() > 1e-12 * a.abs().max(1.0))
+        {
+            return false;
+        }
+        let back: Vec<f64> = t.iter().map(|&v| if huge(v) { v * 1e-6 } else { v }).collect();
+        !self.residuals_at(value, &back, &mut here)
+            || here.iter().map(|r| r * r).sum::<f64>() >= self.target
+    }
+
+    /// A refit below the target at `value`, where the search is about to place a bound, in
+    /// another valley of the sum of squares: an exponential decay, for example, also goes down
+    /// with a negative rate, from a plateau above the data. Each other parameter is scanned from
+    /// 10 times to a hundredth of its best-fit value, with both signs, the remaining ones being
+    /// refitted at each of its values, and every low point of the scan starts a full refit. The
+    /// refit just inside the bound, with one parameter changed in the same way, starts others.
+    fn other_valley(&self, value: f64, inside: &[f64]) -> Option<Vec<f64>> {
+        const SCAN: [f64; 14] =
+            [-10.0, -3.0, -1.0, -0.3, -0.1, -0.03, -0.01, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0];
+        // Few iterations: a refit that slides towards a valley at infinity never ends.
+        let opts = FitOptions { max_iterations: 100, ..self.opts };
+        let lower = |mut st: Vec<f64>| {
+            let ss = self.refit_within(value, &mut st, &self.bounds, &opts);
+            ss.is_some_and(|ss| ss < self.target).then_some(st)
+        };
+        for &j in &self.near {
+            let mut held = self.bounds.clone();
+            let mut scan: Vec<(f64, Vec<f64>)> = Vec::new();
+            for f in SCAN {
+                let mut st = self.best_others.clone();
+                st[j] = (st[j] * f).max(self.bounds[j].0).min(self.bounds[j].1);
+                held[j] = (st[j], st[j]);
+                let ss = self.refit_within(value, &mut st, &held, &opts);
+                scan.push((ss.unwrap_or(f64::INFINITY), st));
+            }
+            for (k, (ss, st)) in scan.iter().enumerate() {
+                let beside = |i: usize| scan.get(i).is_none_or(|(other, _)| ss <= other);
+                if ss.is_finite() && beside(k.wrapping_sub(1)) && beside(k + 1) {
+                    let found = lower(st.clone());
+                    if found.is_some() {
+                        return found;
+                    }
+                }
+            }
+            for f in [10.0, 0.1, -0.1, -1.0, -10.0] {
+                let mut st = inside.to_vec();
+                st[j] *= f;
+                let found = lower(st);
+                if found.is_some() {
+                    return found;
+                }
             }
         }
-        for mut s0 in starts {
-            if let Some(s) = self.refit_from(value, &mut s0)
-                && best.as_ref().is_none_or(|(b, _)| s < *b)
-            {
-                best = Some((s, s0));
-            }
-            if best.as_ref().is_some_and(|(s, _)| *s < self.target) {
-                break;
-            }
-        }
-        best
+        None
+    }
+
+    /// The refit at `value` reached by small steps from the one `inside`, at `from`, or `None`
+    /// when they leave its valley: a narrow valley (a rate that goes down while the difference
+    /// between Y0 and the plateau shrinks exponentially) is lost by a single long step.
+    fn follow(&self, from: f64, value: f64, inside: &[f64]) -> Option<Vec<f64>> {
+        const STEPS: u32 = 16;
+        let mut st = inside.to_vec();
+        let step = (value - from) / f64::from(STEPS);
+        (1..=STEPS).all(|k| self.below(from + step * f64::from(k), &mut st)).then_some(st)
+    }
+
+    /// Whether the refits near `value` lose their digits: another parameter changed by a
+    /// billionth moves the curve more than 10 million times as much, in proportion (Y0 and the
+    /// plateau, almost equal, whose difference is multiplied by a huge exponential). They can
+    /// stop short of the minimum there, and once the search has had to change valley, a crossing
+    /// of the target found among them is arbitrary.
+    fn ill_conditioned(&self, value: f64, t: &[f64]) -> bool {
+        const CHANGE: f64 = 1e-9;
+        let here = self.curves(value, t);
+        (0..t.len()).any(|j| {
+            let mut moved = t.to_vec();
+            moved[j] *= 1.0 + CHANGE;
+            here.iter().zip(self.curves(value, &moved)).any(|(f, g)| {
+                let size = f.iter().fold(0.0, |m: f64, v| m.max(v.abs()));
+                f.iter().zip(&g).any(|(f, g)| (g - f).abs() > 1e7 * CHANGE * size)
+            })
+        })
+    }
+
+    /// The curve of each data set at its X values, with the parameter at `value` and the
+    /// others at `t`.
+    fn curves(&self, value: f64, t: &[f64]) -> Vec<Vec<f64>> {
+        let full = self.with_others(value, t);
+        let mut local = Vec::new();
+        let sets = self.problem.sets.iter().enumerate();
+        sets.map(|(s, set)| {
+            self.problem.locals(s, &full, &mut local);
+            set.x.iter().map(|&x| self.problem.model.eval(x, &local)).collect()
+        })
+        .collect()
     }
 
     /// The bound on the side `dir` (−1 or +1), or `None` when it is unknown.
@@ -804,49 +905,71 @@ impl Profile<'_> {
         let mut inside = self.best_others.clone();
         let mut prev = self.center;
         let mut step = self.step0;
+        let mut growth = 1.6;
+        // Whether another valley has been found where a bound was about to be placed.
+        let mut wary = false;
         for _ in 0..40 {
             let last = step >= self.reach;
             let cand = self.center + dir * step.min(self.reach);
             if cand < lo_b || cand > hi_b {
                 return None;
             }
-            let (ss, st) = self.refit(cand, &inside)?;
-            if ss < self.target {
+            let mut st = inside.clone();
+            let mut found = self.below(cand, &mut st).then_some(st);
+            if found.is_none() && wary {
+                found =
+                    self.follow(prev, cand, &inside).or_else(|| self.other_valley(cand, &inside));
+            }
+            if let Some(st) = found {
                 if last {
                     return None;
                 }
                 inside = st;
                 prev = cand;
-                step *= 1.6;
+                step *= growth;
+                growth = (2.0 * growth - 1.0).min(1.6);
                 continue;
             }
             // Bisection between prev (inside) and cand (outside).
             let (mut a, mut b) = (prev, cand);
             for _ in 0..40 {
                 let m = 0.5 * (a + b);
-                let (s, st) = self.refit(m, &inside)?;
-                if s >= self.target {
-                    b = m;
-                } else {
+                let mut st = inside.clone();
+                if self.below(m, &mut st) {
                     a = m;
                     inside = st;
+                } else {
+                    b = m;
                 }
                 if (b - a).abs() <= 1e-7 * m.abs().max(1e-12) {
                     break;
                 }
             }
-            // The crossing stands if the refit at b from the refit just inside it confirms
-            // it; otherwise the search goes on outward from b.
-            let (sb, st) = self.refit(b, &inside)?;
-            if sb >= self.target {
-                return Some(0.5 * (a + b));
+            // The crossing stands if the refit at b from the refit just inside it confirms it
+            // and no other valley goes below the target there; otherwise the search goes on
+            // outward from b. The bound is unknown where the curve cannot be computed (an
+            // exponential that overflows: the target is not reached within the values the
+            // curve can take) or no longer reliably refitted.
+            let mut st = inside.clone();
+            let ss = self.refit_from(b, &mut st);
+            if ss.is_none_or(|s| s >= self.target) {
+                match self.other_valley(b, &inside) {
+                    Some(lower) => st = lower,
+                    None if ss.is_none() || wary && self.ill_conditioned(a, &inside) => {
+                        return None;
+                    }
+                    None => return Some(0.5 * (a + b)),
+                }
             }
-            if last {
+            if (b - self.center).abs() >= self.reach {
                 return None;
             }
+            // By small steps at first, so that the refits follow the valley just found.
             inside = st;
             prev = b;
-            step *= 1.6;
+            step = (b - self.center).abs() * 1.05;
+            growth = 1.1;
+            wary = true;
         }
         None
     }
@@ -1037,6 +1160,66 @@ mod tests {
         for w in [Weighting::RelativeY2, Weighting::PowerY(2.0)] {
             assert!((root_weight(w, 1.0, -1e200, None) * 1e200 - 1.0).abs() < 1e-12);
         }
+    }
+
+    /// One-phase decays with weights 1/Y² and 99% intervals, whose sum of squares has several
+    /// valleys: a negative rate with a plateau above the data, or a plateau of 3.6e17 in which
+    /// Y0 loses its digits. The search missed the lowest ones (an upper limit of 80.94 for the
+    /// plateau of the first data set, which has none; no lower limit for Y0 of the second).
+    /// Reference values: global minimum over the other parameters at each value of the one
+    /// profiled, by an independent search (infinite: no limit on that side).
+    #[test]
+    fn profile_finds_the_lowest_valley() {
+        const INF: f64 = f64::INFINITY;
+        let model = |x: f64, p: &[f64]| (p[0] - p[1]) * (-p[2] * x).exp() + p[1];
+        let check = |y: &[f64], initial: [f64; 3], limits: [(f64, f64); 3]| {
+            let x = (0..y.len()).map(|i| 10.0 * i as f64 / (y.len() - 1) as f64).collect();
+            let problem = Problem {
+                model: &model,
+                sets: vec![FitSet { x, y: y.to_vec(), sd: None }],
+                mapping: vec![(0..3).map(ParamRef::Free).collect()],
+                initial: initial.to_vec(),
+                bounds: vec![(f64::NEG_INFINITY, INF); 3],
+            };
+            let opts = FitOptions { weighting: Weighting::RelativeY2, ..Default::default() };
+            let r = fit(&problem, &opts).unwrap();
+            for (index, exact) in limits.into_iter().enumerate() {
+                let (lo, hi) = profile_ci(&problem, &opts, &r, index, 0.99);
+                let found = (lo.unwrap_or(-INF), hi.unwrap_or(INF));
+                let near = |a: f64, b: f64| a == b || (a - b).abs() <= 1e-5 * b.abs();
+                assert!(
+                    near(found.0, exact.0) && near(found.1, exact.1),
+                    "{}, parameter {index}: {found:?} instead of {exact:?}",
+                    y[0]
+                );
+            }
+        };
+        check(
+            &[97.443244, 46.587566, 18.420982, 14.225142, 4.3810847, 16.150259, 10.346079],
+            [101.8, 8.779, 0.6452],
+            [(36.778_803, INF), (-INF, INF), (-INF, INF)],
+        );
+        check(
+            &[126.47137, 63.88278, 26.520003, 15.651785, 20.576871],
+            [129.1, 14.43, 0.3701],
+            [(38.742_069, INF), (-INF, INF), (-INF, INF)],
+        );
+        check(
+            &[
+                94.975823, 57.913251, 20.990631, 8.2827451, 6.9213634, 18.04509, 20.027431,
+                2.6000144,
+            ],
+            [102.6, 8.531, 0.5724],
+            [(30.420_693, INF), (-INF, INF), (-INF, INF)],
+        );
+        check(
+            &[
+                104.53864, 52.730249, 31.96251, 32.57059, 13.14817, 8.6980493, 21.243142,
+                5.4290581, 5.9093987, 4.3730225,
+            ],
+            [99.32, 7.537, 0.5594],
+            [(41.978_432, 1_074.651_2), (-INF, 36.356_302), (-0.241_923_0, 3.517_677_9)],
+        );
     }
 
     #[test]

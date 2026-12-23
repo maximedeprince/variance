@@ -95,7 +95,7 @@ weight_resid <- function(x, y, f) {{
     rep(1, length(f)))
   (y - f) * w
 }}
-lm_fit <- function(t0, lo, hi, resid_fn, free = rep(TRUE, length(t0))) {{
+lm_fit <- function(t0, lo, hi, resid_fn, free = rep(TRUE, length(t0)), maxit = 1000) {{
   th <- pmin(pmax(t0, lo), hi); idx_f <- which(free); nf <- length(idx_f)
   r <- resid_fn(th); if (!all(is.finite(r))) return(NULL)
   ss <- sum(r^2); lam <- 1e-3; small <- 0L
@@ -109,7 +109,7 @@ lm_fit <- function(t0, lo, hi, resid_fn, free = rep(TRUE, length(t0))) {{
     J
   }}
   J <- jac_f(th)
-  for (it in 1:1000) {{
+  for (it in seq_len(maxit)) {{
     A <- crossprod(J); g <- -crossprod(J, r); improved <- FALSE
     while (lam < 1e16) {{
       d <- diag(A); d[!(d > 0)] <- 1
@@ -160,41 +160,80 @@ lm_fit <- function(t0, lo, hi, resid_fn, free = rep(TRUE, length(t0))) {{
     }
 }
 
-/// Profile-likelihood bound: steps outward from the best fit, then bisection. A refit can stop in
-/// a valley of the sum of squares that is not the lowest, so a point beyond the bound is tried
-/// again from other starts, as in Variance.
-const PROFILE_BOUND_R: &str = r"profile_bound <- function(i, dir, th, se, lo_b, hi_b, resid_g, target, fq) {
+/// Profile-likelihood bound: steps outward from the best fit, then bisection. The sum of squares
+/// can have several valleys: where a bound is about to be placed, the others are looked for, as in
+/// Variance.
+const PROFILE_BOUND_R: &str = r"profile_bound <- function(i, dir, th, se, lo_b, hi_b, resid_g, target, fq, curves, near) {
   others <- seq_along(th) != i
-  refit <- function(v, start) { start[i] <- v; lm_fit(start, lo_b, hi_b, resid_g, others) }
-  lowest <- function(v, start) {
-    best <- refit(v, start); starts <- list(th)
-    for (j in which(others)) for (k in c(10, 0.1)) starts <- c(starts, list(replace(th, j, th[j] * k)))
-    for (s in starts) {
-      if (!is.null(best) && best$ss < target) break
-      f <- refit(v, s)
-      if (!is.null(f) && (is.null(best) || f$ss < best$ss)) best <- f
-    }
-    best
-  }
-  step <- if (is.finite(se[i]) && se[i] > 0) se[i] else 0.1 * max(abs(th[i]), 1)
+  step0 <- if (is.finite(se[i]) && se[i] > 0) se[i] else 0.1 * max(abs(th[i]), 1)
   reach <- 100 * sqrt(fq) * se[i]; if (!is.finite(reach) || reach <= 0) reach <- Inf
-  inside <- th; prev <- th[i]
+  # A refit does not count when another parameter is so large that adding v to it loses its digits.
+  lost <- function(v, t) {
+    size <- max(abs(v), step0); huge <- others & abs(t) > 1e13 * size
+    if (!any(huge)) return(FALSE)
+    here <- resid_g(t); moved <- resid_g(replace(t, i, v + 1e-3 * size))
+    if (!isTRUE(all(abs(here - moved) <= 1e-12 * pmax(abs(here), 1)))) return(FALSE)
+    ss <- sum(resid_g(ifelse(huge, t * 1e-6, t))^2)
+    !is.finite(ss) || ss >= target
+  }
+  below <- function(f) !is.null(f) && f$ss < target
+  refit <- function(v, start, free = others, maxit = 1000) {
+    start[i] <- v; f <- lm_fit(start, lo_b, hi_b, resid_g, free, maxit)
+    if (below(f) && lost(v, f$th)) NULL else f
+  }
+  # Another valley below the target at v: each other parameter of the same data sets is scanned,
+  # and the lowest points of the scan start a full refit.
+  other_valley <- function(v, inside) {
+    for (j in near) {
+      scan <- lapply(c(-10, -3, -1, -0.3, -0.1, -0.03, -0.01, 0.01, 0.03, 0.1, 0.3, 1, 3, 10),
+                     function(k) refit(v, replace(th, j, th[j] * k), replace(others, j, FALSE), 100))
+      ss <- vapply(scan, function(f) if (is.null(f)) Inf else f$ss, 0)
+      low <- is.finite(ss) & ss <= c(Inf, ss[-length(ss)]) & ss <= c(ss[-1], Inf)
+      near_inside <- lapply(c(10, 0.1, -0.1, -1, -10), function(k) replace(inside, j, inside[j] * k))
+      for (s in c(lapply(scan[low], function(f) f$th), near_inside)) {
+        f <- refit(v, s, maxit = 100); if (below(f)) return(f)
+      }
+    }
+    NULL
+  }
+  # The refit at v reached by small steps, to stay in a narrow valley.
+  follow <- function(from, v, inside) {
+    for (k in 1:16) {
+      f <- refit(from + (v - from) * k / 16, inside); if (!below(f)) return(NULL)
+      inside <- f$th
+    }
+    f
+  }
+  # After a change of valley, a crossing found where the curve amplifies the rounding of a parameter
+  # 1e7 times is arbitrary.
+  ill_conditioned <- function(t) {
+    amplified <- function(f, g) isTRUE(any(abs(g - f) > 1e7 * 1e-9 * max(abs(f))))
+    any(vapply(which(others), function(j) any(mapply(amplified, curves(t), curves(replace(t, j, t[j] * (1 + 1e-9))))), NA))
+  }
+  inside <- th; prev <- th[i]; step <- step0; growth <- 1.6; wary <- FALSE
   for (it in 1:40) {
     last <- step >= reach; cand <- th[i] + dir * min(step, reach)
     if (cand < lo_b[i] || cand > hi_b[i]) break
-    f <- lowest(cand, inside); if (is.null(f)) break
-    if (f$ss >= target) {
-      a <- prev; b <- cand
-      for (k in 1:40) {
-        m <- (a + b) / 2; f <- refit(m, inside)
-        if (!is.null(f) && f$ss < target) { a <- m; inside <- f$th } else b <- m
-        if (abs(b - a) <= 1e-7 * max(abs(m), 1e-12)) break
-      }
-      cand <- b; f <- lowest(b, inside); if (is.null(f)) break
-      if (f$ss >= target) return((a + b) / 2)
+    f <- refit(cand, inside)
+    if (wary && !below(f)) { f <- follow(prev, cand, inside); if (is.null(f)) f <- other_valley(cand, inside) }
+    if (below(f)) {
+      if (last) break
+      inside <- f$th; prev <- cand; step <- step * growth; growth <- min(2 * growth - 1, 1.6); next
     }
-    if (last) break
-    inside <- f$th; prev <- cand; step <- step * 1.6
+    a <- prev; b <- cand
+    for (k in 1:40) {
+      m <- (a + b) / 2; f <- refit(m, inside)
+      if (below(f)) { a <- m; inside <- f$th } else b <- m
+      if (abs(b - a) <= 1e-7 * max(abs(m), 1e-12)) break
+    }
+    f <- refit(b, inside)
+    if (!below(f)) {
+      lower <- other_valley(b, inside)
+      if (is.null(lower)) { if (is.null(f) || (wary && ill_conditioned(inside))) break; return((a + b) / 2) }
+      f <- lower
+    }
+    if (abs(b - th[i]) >= reach) break
+    inside <- f$th; prev <- b; step <- 1.05 * abs(b - th[i]); growth <- 1.1; wary <- TRUE
   }
   dir * Inf
 }";
@@ -209,8 +248,12 @@ fn emit_group_postfit(s: &mut Script, np: usize, symmetric: bool, with_interp: b
     tq <- qt(0.5 + conf / 2, dof); ci <- cbind(th - tq * se, th + tq * se)
   }} else {{
     fq <- qf(conf, 1, dof); target <- ss * (1 + fq / dof)
-    for (i in seq_len(nf)) for (dir in c(-1, 1))
-      ci[i, (dir + 3L) / 2L] <- profile_bound(i, dir, th, se, lo_b, hi_b, resid_g, target, fq)
+    curves <- function(t) lapply(seq_along(g_sets), function(si) model_fn(g_sets[[si]]$x, local_p(t, si)))
+    for (i in seq_len(nf)) {{
+      near <- setdiff(sort(unique(as.vector(idx_mat[rowSums(idx_mat == i, na.rm = TRUE) > 0, ]))), i)
+      for (dir in c(-1, 1))
+        ci[i, (dir + 3L) / 2L] <- profile_bound(i, dir, th, se, lo_b, hi_b, resid_g, target, fq, curves, near)
+    }}
   }}
   kk <- nf + 1; aicc <- n_tot * log(ss / n_tot) + 2 * kk + 2 * kk * (kk + 1) / (n_tot - kk - 1)
   for (si in seq_along(g_names)) {{

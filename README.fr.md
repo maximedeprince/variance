@@ -379,7 +379,7 @@ référence ; aucun code de R n'est repris dans Variance.
   REML), de 10⁻⁵ pour la régression non linéaire, plus un plancher égal au bruit d'arrondi
   de la double précision. Elles ne sont jamais élargies pour faire disparaître un écart :
   chacun est instruit.
-- **Défauts corrigés** : le banc a fait corriger 79 défauts de Variance, chacun avec un
+- **Défauts corrigés** : le banc a fait corriger 80 défauts de Variance, chacun avec un
   test de régression ([validation/DISCREPANCIES.md](validation/DISCREPANCIES.md)).
 - **Sans R** : un échantillon figé de 17 399 cas couvrant **l'ensemble des 61 analyses** (plus la
   vérification en direct des **104 équations** de la bibliothèque) est revérifié par `cargo test`.
