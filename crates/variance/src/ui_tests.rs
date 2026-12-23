@@ -637,6 +637,16 @@ impl Driver {
     }
 
     fn step_with(&mut self, app: &mut App, events: Vec<egui::Event>, modifiers: egui::Modifiers) {
+        self.draw(app, events, modifiers);
+    }
+
+    /// One frame; returns what it drew.
+    fn draw(
+        &mut self,
+        app: &mut App,
+        events: Vec<egui::Event>,
+        modifiers: egui::Modifiers,
+    ) -> Vec<egui::epaint::ClippedShape> {
         self.time += 1.0 / 60.0;
         let input = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
@@ -654,6 +664,34 @@ impl Driver {
                 self.copied.push(t);
             }
         }
+        out.shapes
+    }
+
+    /// The texts on screen and their places, those on top last.
+    fn texts(&mut self, app: &mut App) -> Vec<(String, egui::Rect)> {
+        fn collect(shape: &egui::Shape, clip: egui::Rect, out: &mut Vec<(String, egui::Rect)>) {
+            match shape {
+                egui::Shape::Vec(all) => all.iter().for_each(|s| collect(s, clip, out)),
+                egui::Shape::Text(t) => {
+                    let place = t.visual_bounding_rect();
+                    if clip.intersects(place) {
+                        out.push((t.galley.text().to_string(), place));
+                    }
+                }
+                _ => {}
+            }
+        }
+        let mut out = Vec::new();
+        for s in self.draw(app, Vec::new(), egui::Modifiers::NONE) {
+            collect(&s.shape, s.clip_rect, &mut out);
+        }
+        out
+    }
+
+    /// Clicks on a text of the screen, the one on top if there are several.
+    fn click_text(&mut self, app: &mut App, text: &str) {
+        let at = self.texts(app).iter().rev().find(|(t, _)| t == text).map(|(_, r)| r.center());
+        self.click(app, at.unwrap_or_else(|| panic!("no text \u{201c}{text}\u{201d} on screen")));
     }
 
     fn idle(&mut self, app: &mut App, n: usize) {
@@ -1289,6 +1327,150 @@ fn format_graph_shows_fitted_curves_and_every_option() {
         d.idle(&mut app, 2);
     }
     assert!(matches!(app.ui.dialog, Dialog::FormatGraph(_)));
+}
+
+/// Whether a text is on screen (the titles of the sections are in capitals).
+fn shows(texts: &[(String, egui::Rect)], label: &str) -> bool {
+    let title = label.to_uppercase();
+    texts.iter().any(|(t, _)| t == label || *t == title)
+}
+
+/// The first graph of the project of one of these types.
+fn graph_of(
+    app: &App,
+    kind: variance_engine::core::graph::GraphKind,
+) -> variance_engine::core::SheetId {
+    let is = |s: &variance_engine::core::Sheet| s.as_graph().is_some_and(|g| g.kind == kind);
+    app.session.project.sheets.iter().find(|s| is(s)).map(|s| s.id).expect("a graph of this type")
+}
+
+/// The points of a bubble plot are its variables: a double-click on one of them offers those,
+/// and not the symbols, error bars and lines of data sets that it does not draw.
+#[test]
+fn a_bubble_plot_is_formatted_by_its_variables() {
+    use variance_engine::core::graph::GraphKind;
+    use variance_engine::render::{Prim, Tag};
+    let (mut d, mut app) = Driver::new();
+    app.session.load_demo().expect("demo");
+    app.ui.dialog = Dialog::None;
+    let g = graph_of(&app, GraphKind::Bubble);
+    app.cmd(Cmd::Goto(g));
+    d.idle(&mut app, 3);
+    let page = app.session.render(g).expect("rendered");
+    let bubble = page.items.iter().find_map(|i| match (&i.prim, i.tag) {
+        (Prim::Circle { cx, cy, .. }, Tag::DataSet(_)) => Some((*cx, *cy)),
+        _ => None,
+    });
+    d.double_click_page(&mut app, bubble.expect("a bubble"));
+    assert!(matches!(app.ui.dialog, Dialog::FormatGraph(_)));
+    let texts = d.texts(&mut app);
+    for label in ["Bubble plot", "X axis:", "Y axis:", "Size:", "Convex hulls", "Palette:"] {
+        assert!(shows(&texts, label), "{label}");
+    }
+    for label in [
+        "Symbols",
+        "Error bars",
+        "Connecting line or curve",
+        "Area fill",
+        "Global",
+        "Plotted Data Sets",
+        "Annotations",
+    ] {
+        assert!(!shows(&texts, label), "{label} does nothing on a bubble plot");
+    }
+    // Another variable on the X axis brings its name; OK writes both in the graph.
+    d.click_text(&mut app, "C: Height");
+    d.click_text(&mut app, "A: Age");
+    d.click_text(&mut app, "OK");
+    assert!(app.ui.dialog.is_none());
+    let spec = app.session.project.sheet(g).unwrap().as_graph().unwrap();
+    assert_eq!((spec.bubble.x, spec.x_axis.title.as_str()), (0, "Age"));
+}
+
+/// Format Graph and Format Axes on every type of graph: every page draws, and the pages and
+/// the sections that would change nothing are not there.
+#[test]
+fn the_format_dialogs_follow_the_type_of_graph() {
+    use crate::format::axes::AxesTab;
+    use crate::format::graph::{GraphTab, own::has_own_settings};
+    use variance_engine::core::graph::{GraphKind, Setting};
+    let (mut d, mut app) = Driver::new();
+    let mut seen: Vec<GraphKind> = Vec::new();
+    for table in TableKind::ALL {
+        let opts = NewTable { sample: Some(0), ..NewTable::of(table) };
+        let (_, g) = app.session.new_table(table.label(), &opts).expect("table");
+        let g = g.expect("graph");
+        app.cmd(Cmd::Goto(g));
+        for &kind in GraphKind::for_table(table) {
+            if seen.contains(&kind) {
+                continue;
+            }
+            seen.push(kind);
+            app.session.edit_graph(g, "Type", |s| s.set_kind(kind)).expect("type");
+            let spec = app.session.project.sheet(g).unwrap().as_graph().unwrap().clone();
+            app.cmd(Cmd::FormatGraph);
+            d.idle(&mut app, 2);
+            let mut palettes = 0;
+            for tab in [
+                GraphTab::Appearance,
+                GraphTab::DataSets,
+                GraphTab::Settings,
+                GraphTab::Annotations,
+            ] {
+                let Dialog::FormatGraph(st) = &mut app.ui.dialog else { panic!("{kind:?}: open") };
+                st.tab = tab;
+                d.idle(&mut app, 1);
+                let texts = d.texts(&mut app);
+                let sets = spec.uses(Setting::DataSets);
+                assert_eq!(shows(&texts, "Plotted Data Sets"), sets, "{kind:?}: data sets");
+                let labels = spec.uses(Setting::BarLabels);
+                assert_eq!(shows(&texts, "Annotations"), labels, "{kind:?}: annotations");
+                let Dialog::FormatGraph(st) = &app.ui.dialog else { panic!("{kind:?}: open") };
+                // A tab that this graph does not have shows the first one instead.
+                palettes += usize::from(st.tab == tab && shows(&texts, "Palette:"));
+                if st.tab != GraphTab::Appearance {
+                    continue;
+                }
+                let own = has_own_settings(kind);
+                assert_eq!(shows(&texts, "Global"), !own, "{kind:?}: list of data sets");
+                let symbols = !own && spec.uses(Setting::SymbolSize);
+                assert_eq!(shows(&texts, "Symbols"), symbols, "{kind:?}: symbols");
+                assert!(!shows(&texts, "Error bars") || spec.uses(Setting::ErrorBars), "{kind:?}");
+            }
+            assert_eq!(palettes, 1, "{kind:?}: one place for the palette");
+            app.cmd(Cmd::FormatAxes(Some(AxesTab::Y2)));
+            d.idle(&mut app, 2);
+            let texts = d.texts(&mut app);
+            assert_eq!(shows(&texts, "Frame and Crossing"), kind.has_axes(), "{kind:?}: frame");
+            let second = spec.uses(Setting::SecondYAxis);
+            assert_eq!(shows(&texts, "Second Y axis"), second, "{kind:?}: second axis");
+            app.ui.dialog = Dialog::None;
+        }
+    }
+    assert_eq!(seen.len(), 48);
+}
+
+/// A graph without axes has no Format Axes to open: a double-click anywhere on it opens its
+/// own settings.
+#[test]
+fn double_clicks_on_a_pie_open_its_settings() {
+    use variance_engine::render::Tag;
+    let (mut d, mut app) = Driver::new();
+    let opts = NewTable { sample: Some(0), ..NewTable::of(TableKind::PartsOfWhole) };
+    let (_, g) = app.session.new_table("Parts", &opts).expect("table");
+    let g = g.expect("graph");
+    app.cmd(Cmd::Goto(g));
+    d.idle(&mut app, 3);
+    let area = box_of(&app, g, Tag::PlotArea);
+    for at in [area.left_top() + egui::vec2(2.0, 2.0), area.center() + egui::vec2(20.0, 10.0)] {
+        d.double_click_page(&mut app, (at.x, at.y));
+        assert!(matches!(app.ui.dialog, Dialog::FormatGraph(_)), "at {at:?}");
+        let texts = d.texts(&mut app);
+        assert!(shows(&texts, "Start angle:") && !shows(&texts, "Symbols"));
+        d.click_text(&mut app, "Cancel");
+        assert!(app.ui.dialog.is_none());
+        d.wait(&mut app, 1.0);
+    }
 }
 
 /// Change Graph Type: a click on a tab shows its graph types (the tab was put back on the

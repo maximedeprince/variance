@@ -7,7 +7,7 @@ use crate::menus::widgets::{Leading, action_row, sep, submenu};
 use eframe::egui;
 use variance_engine::core::SheetId;
 use variance_engine::core::graph::{
-    Axis, AxisScale, DataSetFormat, ErrorBarStyle, ErrorDirection, GraphSpec, TextFont,
+    Axis, AxisScale, DataSetFormat, ErrorBarStyle, ErrorDirection, GraphSpec, Setting, TextFont,
     TickDirection,
 };
 use variance_engine::core::style::{Color, FillPattern, LineDash, SymbolShape};
@@ -138,16 +138,27 @@ fn choices<T: Copy + PartialEq>(
     chosen
 }
 
-/// Quick formatting of data set `i` of the graph `id`.
+/// Quick formatting of data set `i` of the graph `id`: what this graph draws of its format.
 pub(crate) fn dataset_menu(ui: &mut egui::Ui, app: &mut App, id: SheetId, i: usize, g: &GraphSpec) {
     let Some(f) = g.datasets.get(i).map(|d| d.format.clone()) else { return };
-    dataset_symbol_menus(ui, app, id, i, &f);
-    sep(ui);
-    dataset_fill_menus(ui, app, id, i, &f);
-    sep(ui);
-    dataset_error_bar_menu(ui, app, id, i, &f);
-    dataset_line_menu(ui, app, id, i, &f);
-    sep(ui);
+    let any = |settings: &[Setting]| settings.iter().any(|&s| g.uses(s));
+    if any(&[Setting::Color, Setting::SymbolShape, Setting::SymbolSize]) {
+        dataset_symbol_menus(ui, app, id, i, g, &f);
+        sep(ui);
+    }
+    if any(&[Setting::Fill, Setting::Pattern, Setting::Border]) {
+        dataset_fill_menus(ui, app, id, i, g, &f);
+        sep(ui);
+    }
+    if any(&[Setting::ErrorBars, Setting::LineWidth]) {
+        if g.uses(Setting::ErrorBars) {
+            dataset_error_bar_menu(ui, app, id, i, g, &f);
+        }
+        if g.uses(Setting::LineWidth) {
+            dataset_line_menu(ui, app, id, i, g, &f);
+        }
+        sep(ui);
+    }
     dataset_order_actions(ui, app, id, i, g, &f);
 }
 
@@ -157,23 +168,33 @@ fn dataset_symbol_menus(
     app: &mut App,
     id: SheetId,
     i: usize,
+    g: &GraphSpec,
     f: &DataSetFormat,
 ) {
-    submenu(ui, true, Leading::Icon(Icon::Palette), "Symbol Color", |ui| {
-        if let Some(c) = palette(ui, Some("Automatic (palette)")) {
-            edit_dataset(app, id, i, "Symbol color", |f| f.color = c);
-        }
-    });
-    submenu(ui, true, Leading::Icon(Icon::Points), "Symbol Shape", |ui| {
-        let items: Vec<(&str, SymbolShape)> =
-            SymbolShape::ALL.iter().map(|s| (s.label(), *s)).collect();
-        if let Some(s) = choices(ui, &items, Some(f.symbol)) {
-            edit_dataset(app, id, i, "Symbol shape", |f| {
-                f.symbol = s;
-                f.show_symbols = s != SymbolShape::None;
-            });
-        }
-    });
+    let symbols = g.uses(Setting::SymbolShape);
+    if g.uses(Setting::Color) {
+        let label = if symbols { "Symbol Color" } else { "Color" };
+        submenu(ui, true, Leading::Icon(Icon::Palette), label, |ui| {
+            if let Some(c) = palette(ui, Some("Automatic (palette)")) {
+                edit_dataset(app, id, i, "Symbol color", |f| f.color = c);
+            }
+        });
+    }
+    if symbols {
+        submenu(ui, true, Leading::Icon(Icon::Points), "Symbol Shape", |ui| {
+            let items: Vec<(&str, SymbolShape)> =
+                SymbolShape::ALL.iter().map(|s| (s.label(), *s)).collect();
+            if let Some(s) = choices(ui, &items, Some(f.symbol)) {
+                edit_dataset(app, id, i, "Symbol shape", |f| {
+                    f.symbol = s;
+                    f.show_symbols = s != SymbolShape::None;
+                });
+            }
+        });
+    }
+    if !g.uses(Setting::SymbolSize) {
+        return;
+    }
     submenu(ui, true, Leading::Icon(Icon::Ellipse), "Symbol Size", |ui| {
         let items: [(&str, f32); 11] = [
             ("Hidden", 0.0),
@@ -188,8 +209,10 @@ fn dataset_symbol_menus(
             ("14 pt", 14.0),
             ("16 pt", 16.0),
         ];
-        let current = if f.show_symbols { f.symbol_size } else { 0.0 };
-        if let Some(v) = choices(ui, &items, Some(current)) {
+        // The points of a scatter plot cannot be hidden: they are the graph.
+        let hides = g.uses(Setting::HideSymbols);
+        let current = if f.show_symbols || !hides { f.symbol_size } else { 0.0 };
+        if let Some(v) = choices(ui, &items[usize::from(!hides)..], Some(current)) {
             edit_dataset(app, id, i, "Symbol size", |f| {
                 f.show_symbols = v > 0.0;
                 if v > 0.0 {
@@ -201,24 +224,37 @@ fn dataset_symbol_menus(
 }
 
 /// Submenus for bar/area fill color, pattern, and border thickness.
-fn dataset_fill_menus(ui: &mut egui::Ui, app: &mut App, id: SheetId, i: usize, f: &DataSetFormat) {
-    submenu(ui, true, Leading::Icon(Icon::Highlight), "Fill Color", |ui| {
-        if let Some(c) = palette(ui, Some("Automatic (from the symbol color)")) {
-            edit_dataset(app, id, i, "Fill color", |f| f.fill = c);
-        }
-    });
-    submenu(ui, true, Leading::Icon(Icon::Grid), "Fill Pattern", |ui| {
-        let items: Vec<(&str, FillPattern)> =
-            FillPattern::ALL.iter().map(|p| (p.label(), *p)).collect();
-        if let Some(p) = choices(ui, &items, Some(f.pattern)) {
-            edit_dataset(app, id, i, "Fill pattern", |f| f.pattern = p);
-        }
-    });
-    submenu(ui, true, Leading::Icon(Icon::Rect), "Border Thickness", |ui| {
-        if let Some(w) = choices(ui, &THICKNESS, Some(f.border_width)) {
-            edit_dataset(app, id, i, "Border thickness", |f| f.border_width = w);
-        }
-    });
+fn dataset_fill_menus(
+    ui: &mut egui::Ui,
+    app: &mut App,
+    id: SheetId,
+    i: usize,
+    g: &GraphSpec,
+    f: &DataSetFormat,
+) {
+    if g.uses(Setting::Fill) {
+        submenu(ui, true, Leading::Icon(Icon::Highlight), "Fill Color", |ui| {
+            if let Some(c) = palette(ui, Some("Automatic (from the symbol color)")) {
+                edit_dataset(app, id, i, "Fill color", |f| f.fill = c);
+            }
+        });
+    }
+    if g.uses(Setting::Pattern) {
+        submenu(ui, true, Leading::Icon(Icon::Grid), "Fill Pattern", |ui| {
+            let items: Vec<(&str, FillPattern)> =
+                FillPattern::ALL.iter().map(|p| (p.label(), *p)).collect();
+            if let Some(p) = choices(ui, &items, Some(f.pattern)) {
+                edit_dataset(app, id, i, "Fill pattern", |f| f.pattern = p);
+            }
+        });
+    }
+    if g.uses(Setting::Border) {
+        submenu(ui, true, Leading::Icon(Icon::Rect), "Border Thickness", |ui| {
+            if let Some(w) = choices(ui, &THICKNESS, Some(f.border_width)) {
+                edit_dataset(app, id, i, "Border thickness", |f| f.border_width = w);
+            }
+        });
+    }
 }
 
 /// Submenu for error bar color, style, direction, and thickness.
@@ -227,6 +263,7 @@ fn dataset_error_bar_menu(
     app: &mut App,
     id: SheetId,
     i: usize,
+    g: &GraphSpec,
     f: &DataSetFormat,
 ) {
     submenu(ui, true, Leading::Icon(Icon::Anova), "Error Bars", |ui| {
@@ -242,7 +279,8 @@ fn dataset_error_bar_menu(
                 ("Line", ErrorBarStyle::Line),
                 ("Band", ErrorBarStyle::Band),
             ];
-            if let Some(s) = choices(ui, &items, Some(f.error_bars.style)) {
+            let offered = if g.uses(Setting::ErrorBand) { &items[..] } else { &items[..3] };
+            if let Some(s) = choices(ui, offered, Some(f.error_bars.style)) {
                 edit_dataset(app, id, i, "Error bar style", |f| f.error_bars.style = s);
             }
         });
@@ -271,32 +309,50 @@ fn dataset_error_bar_menu(
     });
 }
 
-/// Submenu for connecting line color, thickness, and dash pattern.
-fn dataset_line_menu(ui: &mut egui::Ui, app: &mut App, id: SheetId, i: usize, f: &DataSetFormat) {
+/// Submenu for the color, the thickness and the dash pattern of the line of a data set.
+fn dataset_line_menu(
+    ui: &mut egui::Ui,
+    app: &mut App,
+    id: SheetId,
+    i: usize,
+    g: &GraphSpec,
+    f: &DataSetFormat,
+) {
+    // The line that joins points can be hidden; a survival curve or spikes cannot.
+    let connects = g.uses(Setting::Line);
     submenu(ui, true, Leading::Icon(Icon::Line), "Line", |ui| {
-        submenu(ui, true, Leading::Icon(Icon::Palette), "Color", |ui| {
-            if let Some(c) = palette(ui, Some("Automatic (data set color)")) {
-                edit_dataset(app, id, i, "Line color", |f| f.line.color = c);
-            }
-        });
+        if connects {
+            submenu(ui, true, Leading::Icon(Icon::Palette), "Color", |ui| {
+                if let Some(c) = palette(ui, Some("Automatic (data set color)")) {
+                    edit_dataset(app, id, i, "Line color", |f| f.line.color = c);
+                }
+            });
+        }
         submenu(ui, true, Leading::Icon(Icon::Line), "Thickness", |ui| {
-            let current = if f.line.show { f.line.width } else { 0.0 };
-            if let Some(w) = choices(ui, &THICKNESS, Some(current)) {
+            let current = if f.line.show || !connects { f.line.width } else { 0.0 };
+            if let Some(w) = choices(ui, &THICKNESS[usize::from(!connects)..], Some(current)) {
                 edit_dataset(app, id, i, "Line thickness", |f| {
-                    f.line.show = w > 0.0;
+                    if connects {
+                        f.line.show = w > 0.0;
+                    }
                     if w > 0.0 {
                         f.line.width = w;
                     }
                 });
             }
         });
+        if !g.uses(Setting::LineDash) {
+            return;
+        }
         submenu(ui, true, Leading::None, "Pattern", |ui| {
             let items: Vec<(&str, LineDash)> =
                 LineDash::ALL.iter().map(|d| (d.label(), *d)).collect();
             if let Some(d) = choices(ui, &items, Some(f.line.dash)) {
                 edit_dataset(app, id, i, "Line pattern", |f| {
                     f.line.dash = d;
-                    f.line.show = true;
+                    if connects {
+                        f.line.show = true;
+                    }
                 });
             }
         });
@@ -324,6 +380,10 @@ fn dataset_order_actions(
     if action_row(ui, i + 1 < n, Leading::Icon(Icon::BringFront), "Bring Forward", "") {
         edit(app, id, "Move data set forward", |g| swap_datasets(g, &scheme, i, i + 1));
         app.ui.graph.clear();
+    }
+    // The data sets of a heat map have no format.
+    if g.kind.is_heat_map() {
+        return;
     }
     if action_row(
         ui,

@@ -3,6 +3,7 @@
 use super::{annotation_editor, color_button, combo, opt_color};
 use crate::app::App;
 use crate::commands::Cmd;
+use crate::format::graph::{own, palette_of};
 use crate::i18n::tr;
 use crate::views::graph::FormatFocus;
 use eframe::egui;
@@ -10,12 +11,12 @@ use variance_engine::core::SheetId;
 use variance_engine::core::graph::{
     Axis, AxisGap, AxisScale, Center, ErrorBarStyle, ErrorDirection, ErrorKind, FrameStyle,
     GraphKind, GraphSpec, LegendPosition, LineShape, Orientation, PairwiseLabel, PlottedDataSet,
-    ScatterStyle, TickDirection, Whiskers, YAxisSide,
+    ScatterStyle, Setting, TickDirection, Whiskers, YAxisSide,
 };
 use variance_engine::core::style::{
-    Color, ColorMap, ColorScheme, FillPattern, LineDash, SymbolShape, builtin_schemes,
+    Color, ColorScheme, FillPattern, LineDash, SymbolShape, builtin_schemes,
 };
-use variance_engine::core::table::TableKind;
+use variance_engine::core::table::DataTable;
 use variance_engine::render::Tag;
 
 /// Axis property editor (title, visibility, scale, range, ticks, grid, gap, labels).
@@ -127,7 +128,7 @@ pub fn graph_editor(
     };
     let mut e = g.clone();
     let table = app.session.project.table(g.source, g.source_output).cloned();
-    let tkind = table.as_ref().map(|t| t.kind);
+    let palette = palette_of(app, &g);
     let names: Vec<String> = table
         .as_ref()
         .map(|t| t.datasets.iter().map(|d| d.title.clone()).collect())
@@ -143,10 +144,17 @@ pub fn graph_editor(
             }
         });
     }
-    graph_general_section(ui, &mut e, tkind, focus);
+    graph_general_section(ui, &mut e, table.as_ref(), focus);
     graph_axes_section(ui, &mut e, full, focus);
-    graph_kind_section(ui, &mut e, &names);
-    graph_datasets_section(ui, app.ui.graph.selected, &mut e, &names, focus);
+    if let Some(t) = table.as_ref().filter(|_| own::has_own_settings(e.kind)) {
+        egui::CollapsingHeader::new(tr(e.kind.label()))
+            .id_salt("own_settings")
+            .default_open(true)
+            .show(ui, |ui| own::own_settings(ui, t, &palette, &mut e, false));
+    }
+    if e.uses(Setting::DataSets) {
+        graph_datasets_section(ui, app.ui.graph.selected, &mut e, (&names, &palette), focus);
+    }
     graph_individual_points_section(ui, app, id, &g, table.as_ref());
     graph_curves_section(ui, &mut e);
     graph_analysis_annotations_section(ui, &mut e);
@@ -162,7 +170,7 @@ pub fn graph_editor(
 fn graph_general_section(
     ui: &mut egui::Ui,
     e: &mut GraphSpec,
-    tkind: Option<TableKind>,
+    table: Option<&DataTable>,
     focus: Option<FormatFocus>,
 ) {
     use FormatFocus as F;
@@ -170,15 +178,19 @@ fn graph_general_section(
         .default_open(true)
         .open(focus.map(|f| matches!(f, F::Graph | F::Title | F::Legend)))
         .show(ui, |ui| {
-            graph_type_and_palette(ui, e, tkind);
+            graph_type_and_palette(ui, e, table);
             graph_summary_options(ui, e);
-            graph_frame_and_legend(ui, e);
+            graph_frame_and_background(ui, e);
+            if e.uses(Setting::Legend) {
+                graph_legend(ui, e, table);
+            }
+            graph_title_font(ui, e);
         });
 }
 
 /// Graph kind, title, color scheme, and size rows inside the Graph section.
-fn graph_type_and_palette(ui: &mut egui::Ui, e: &mut GraphSpec, tkind: Option<TableKind>) {
-    if let Some(k) = tkind {
+fn graph_type_and_palette(ui: &mut egui::Ui, e: &mut GraphSpec, table: Option<&DataTable>) {
+    if let Some(k) = table.map(|t| t.kind) {
         let mut kinds: Vec<(GraphKind, &str)> = Vec::new();
         // The table's own families first, then every other one.
         for f in GraphKind::families(k).iter().chain(GraphKind::all_families()) {
@@ -217,11 +229,10 @@ fn graph_type_and_palette(ui: &mut egui::Ui, e: &mut GraphSpec, tkind: Option<Ta
     });
 }
 
-/// Error bar, center, whisker, scatter, bar width, and orientation controls.
+/// Error bar, center, whisker, scatter, bar width, and orientation controls: those that the
+/// type of graph draws.
 fn graph_summary_options(ui: &mut egui::Ui, e: &mut GraphSpec) {
-    if e.kind.is_categorical()
-        || matches!(e.kind, GraphKind::XyPoints | GraphKind::XyPointsLines | GraphKind::XyLines)
-    {
+    if e.uses(Setting::ErrorKind) {
         combo(
             ui,
             "errk",
@@ -229,6 +240,8 @@ fn graph_summary_options(ui: &mut egui::Ui, e: &mut GraphSpec) {
             &mut e.error_kind,
             &ErrorKind::ALL.iter().map(|k| (*k, k.label())).collect::<Vec<_>>(),
         );
+    }
+    if e.uses(Setting::Center) {
         combo(
             ui,
             "center",
@@ -241,7 +254,7 @@ fn graph_summary_options(ui: &mut egui::Ui, e: &mut GraphSpec) {
             ],
         );
     }
-    if matches!(e.kind, GraphKind::ColumnBox | GraphKind::GroupedBox) {
+    if e.uses(Setting::Whiskers) {
         combo(
             ui,
             "whisk",
@@ -250,13 +263,7 @@ fn graph_summary_options(ui: &mut egui::Ui, e: &mut GraphSpec) {
             &Whiskers::ALL.iter().map(|w| (*w, w.label())).collect::<Vec<_>>(),
         );
     }
-    if matches!(
-        e.kind,
-        GraphKind::ColumnScatter
-            | GraphKind::ColumnScatterBar
-            | GraphKind::GroupedScatter
-            | GraphKind::ColumnEstimation
-    ) {
+    if e.uses(Setting::ScatterStyle) {
         combo(
             ui,
             "scat",
@@ -265,9 +272,13 @@ fn graph_summary_options(ui: &mut egui::Ui, e: &mut GraphSpec) {
             &ScatterStyle::ALL.map(|s| (s, s.label())),
         );
     }
-    if e.kind.is_categorical() {
+    if e.uses(Setting::BarWidth) {
         ui.add(egui::Slider::new(&mut e.bar_width, 0.1..=1.0).text(tr("Bar width")));
+    }
+    if e.uses(Setting::ShowPoints) {
         ui.checkbox(&mut e.show_points, tr("Show individual points"));
+    }
+    if e.uses(Setting::Orientation) {
         combo(
             ui,
             "orient",
@@ -278,28 +289,42 @@ fn graph_summary_options(ui: &mut egui::Ui, e: &mut GraphSpec) {
     }
 }
 
-/// Frame style, axis width, background colors, legend, and title font controls.
-fn graph_frame_and_legend(ui: &mut egui::Ui, e: &mut GraphSpec) {
-    combo(
-        ui,
-        "frame",
-        "Frame:",
-        &mut e.frame,
-        &[
-            (FrameStyle::Axes, "X & Y axes"),
-            (FrameStyle::OffsetAxes, "Detach the X and Y axes"),
-            (FrameStyle::Frame, "Plain frame"),
-            (FrameStyle::FrameWithTicks, "Frame with ticks"),
-        ],
-    );
-    ui.horizontal(|ui| {
-        ui.label(tr("Axis width"));
-        ui.add(egui::DragValue::new(&mut e.axis_width).range(0.25..=6.0).speed(0.05));
-    });
+/// Frame style and axis width of the graphs that have axes, and background colors.
+fn graph_frame_and_background(ui: &mut egui::Ui, e: &mut GraphSpec) {
+    if e.kind.has_axes() {
+        combo(
+            ui,
+            "frame",
+            "Frame:",
+            &mut e.frame,
+            &[
+                (FrameStyle::Axes, "X & Y axes"),
+                (FrameStyle::OffsetAxes, "Detach the X and Y axes"),
+                (FrameStyle::Frame, "Plain frame"),
+                (FrameStyle::FrameWithTicks, "Frame with ticks"),
+            ],
+        );
+        ui.horizontal(|ui| {
+            ui.label(tr("Axis width"));
+            ui.add(egui::DragValue::new(&mut e.axis_width).range(0.25..=6.0).speed(0.05));
+        });
+    }
     color_button(ui, "Background", &mut e.background);
     opt_color(ui, "Plot area", &mut e.plot_background, Color::rgb(245, 245, 245));
+}
+
+/// Legend: shown or not, and the place, border, font and order of its entries.
+fn graph_legend(ui: &mut egui::Ui, e: &mut GraphSpec, table: Option<&DataTable>) {
+    if e.kind.is_heat_map() {
+        ui.checkbox(&mut e.legend.show, tr("Show the color scale"));
+        return;
+    }
+    let entries = own::legend_has_entries(table, e);
     ui.horizontal(|ui| {
         ui.checkbox(&mut e.legend.show, tr("Legend"));
+        if !entries {
+            return;
+        }
         let label = |p: LegendPosition| match p {
             LegendPosition::Right => "Right",
             LegendPosition::InsideTopRight => "Inside, top right",
@@ -326,21 +351,33 @@ fn graph_frame_and_legend(ui: &mut egui::Ui, e: &mut GraphSpec) {
         }
         ui.checkbox(&mut e.legend.border, tr("Border"));
     });
-    if e.legend.show {
-        ui.horizontal(|ui| {
-            ui.label(tr("Legend font"));
-            ui.add(egui::DragValue::new(&mut e.legend.font_size).range(4.0..=48.0).speed(0.2));
+    if !e.legend.show {
+        return;
+    }
+    ui.horizontal(|ui| {
+        ui.label(tr("Legend font"));
+        ui.add(egui::DragValue::new(&mut e.legend.font_size).range(4.0..=48.0).speed(0.2));
+        if entries {
             ui.checkbox(&mut e.legend.reverse, tr("Reverse order"));
-            if e.legend.offset != (0.0, 0.0)
-                && ui
-                    .small_button(tr("Restore position"))
-                    .on_hover_text(tr("Undo the dragging of the legend"))
-                    .clicked()
-            {
-                e.legend.offset = (0.0, 0.0);
-            }
+        }
+        if e.legend.offset != (0.0, 0.0)
+            && ui
+                .small_button(tr("Restore position"))
+                .on_hover_text(tr("Undo the dragging of the legend"))
+                .clicked()
+        {
+            e.legend.offset = (0.0, 0.0);
+        }
+    });
+    if let Some(t) = table.filter(|_| e.kind == GraphKind::Bubble) {
+        egui::Grid::new("bubble_legend").num_columns(2).show(ui, |ui| {
+            own::bubble_legend(ui, t, e);
         });
     }
+}
+
+/// Font size of the title, and return to its automatic place.
+fn graph_title_font(ui: &mut egui::Ui, e: &mut GraphSpec) {
     ui.horizontal(|ui| {
         ui.label(tr("Title font"));
         ui.add(egui::DragValue::new(&mut e.title_size).range(4.0..=72.0).speed(0.2));
@@ -368,88 +405,12 @@ fn graph_axes_section(
         .default_open(full)
         .open(focus.map(|f| f == FormatFocus::YAxis))
         .show(ui, |ui| axis_editor(ui, &mut e.y_axis, "y", true));
-    if e.datasets.iter().any(|d| d.format.axis == YAxisSide::Right) {
+    let right = e.datasets.iter().any(|d| d.format.axis == YAxisSide::Right);
+    if right && e.uses(Setting::SecondYAxis) {
         egui::CollapsingHeader::new(tr("Second Y axis"))
             .default_open(full)
             .open(focus.map(|f| f == FormatFocus::Y2Axis))
             .show(ui, |ui| axis_editor(ui, &mut e.y2_axis, "y2", true));
-    }
-}
-
-/// Specialized collapsing section for heat maps, pies/donuts, and bubble plots.
-fn graph_kind_section(ui: &mut egui::Ui, e: &mut GraphSpec, names: &[String]) {
-    match e.kind {
-        GraphKind::GroupedHeatmap | GraphKind::MvHeatmap => {
-            egui::CollapsingHeader::new(tr("Heat map")).default_open(true).show(ui, |ui| {
-                let mut cmap = e.heatmap.effective_colormap(e.kind == GraphKind::MvHeatmap);
-                let before = cmap;
-                combo(
-                    ui,
-                    "cmap",
-                    "Colors:",
-                    &mut cmap,
-                    &ColorMap::ALL.iter().map(|c| (*c, c.label())).collect::<Vec<_>>(),
-                );
-                if cmap != before {
-                    e.heatmap.choose_colormap(cmap);
-                }
-                ui.checkbox(&mut e.heatmap.show_values, tr("Show values"));
-                ui.checkbox(&mut e.heatmap.cell_borders, tr("Cell borders"));
-                if e.kind == GraphKind::MvHeatmap {
-                    ui.checkbox(
-                        &mut e.heatmap.dendrograms,
-                        tr("Dendrogram (hierarchical clustering of rows)"),
-                    );
-                }
-            });
-        }
-        GraphKind::Pie | GraphKind::Donut => {
-            egui::CollapsingHeader::new(tr("Pie")).default_open(true).show(ui, |ui| {
-                if e.kind == GraphKind::Donut {
-                    ui.add(egui::Slider::new(&mut e.pie.hole, 0.05..=0.9).text(tr("Hole")));
-                }
-                ui.checkbox(&mut e.pie.show_percent, tr("Show percentages"));
-                ui.add(
-                    egui::Slider::new(&mut e.pie.start_angle, 0.0..=360.0).text(tr("Start angle")),
-                );
-            });
-        }
-        GraphKind::Bubble => {
-            egui::CollapsingHeader::new(tr("Bubble plot")).default_open(true).show(ui, |ui| {
-                let pick = |ui: &mut egui::Ui, label: &str, v: &mut usize| {
-                    crate::theme::combo_box_label(tr(label))
-                        .selected_text(names.get(*v).cloned().unwrap_or_default())
-                        .show_ui(ui, |ui| {
-                            for (i, n) in names.iter().enumerate() {
-                                ui.selectable_value(v, i, n);
-                            }
-                        });
-                };
-                pick(ui, "X", &mut e.bubble.x);
-                pick(ui, "Y", &mut e.bubble.y);
-                for (label, slot) in [
-                    ("Color", &mut e.bubble.color),
-                    ("Size", &mut e.bubble.size),
-                    ("Label", &mut e.bubble.label),
-                ] {
-                    let text = slot
-                        .and_then(|i| names.get(i).cloned())
-                        .unwrap_or_else(|| tr("(none)").into_owned());
-                    crate::theme::combo_box_label(tr(label)).selected_text(text).show_ui(
-                        ui,
-                        |ui| {
-                            ui.selectable_value(slot, None, tr("(none)"));
-                            for (i, n) in names.iter().enumerate() {
-                                ui.selectable_value(slot, Some(i), n);
-                            }
-                        },
-                    );
-                }
-                ui.checkbox(&mut e.bubble.ellipses, tr("95% confidence ellipses"));
-                ui.checkbox(&mut e.bubble.hulls, tr("Convex hulls"));
-            });
-        }
-        _ => {}
     }
 }
 
@@ -458,9 +419,10 @@ fn graph_datasets_section(
     ui: &mut egui::Ui,
     selected: Option<Tag>,
     e: &mut GraphSpec,
-    names: &[String],
+    (names, scheme): (&[String], &ColorScheme),
     focus: Option<FormatFocus>,
 ) {
+    let spec = e.clone();
     egui::CollapsingHeader::new(tr("Data sets"))
         .default_open(true)
         .open(focus.map(|f| matches!(f, FormatFocus::DataSet(_))))
@@ -469,7 +431,6 @@ fn graph_datasets_section(
                 (_, Some(FormatFocus::DataSet(i))) | (Some(Tag::DataSet(i)), _) => Some(i),
                 _ => None,
             };
-            let scheme = variance_engine::core::style::scheme_by_name(&e.color_scheme);
             let mut remove = None;
             for (i, d) in e.datasets.iter_mut().enumerate() {
                 let title =
@@ -483,7 +444,7 @@ fn graph_datasets_section(
                 .default_open(Some(i) == selected_ds)
                 .open(focus.map(|f| f == FormatFocus::DataSet(i)))
                 .show(ui, |ui| {
-                    if graph_dataset_entry(ui, i, d, &scheme) {
+                    if graph_dataset_entry(ui, &spec, i, d, scheme.color(i)) {
                         remove = Some(i);
                     }
                 });
@@ -513,90 +474,118 @@ fn graph_datasets_section(
         });
 }
 
-/// Property controls for one plotted data set; returns `true` if "Remove from graph" was clicked.
+/// Property controls for one plotted data set, those that the graph `g` draws; returns `true`
+/// if "Remove from graph" was clicked.
 fn graph_dataset_entry(
     ui: &mut egui::Ui,
+    g: &GraphSpec,
     i: usize,
     d: &mut PlottedDataSet,
-    scheme: &ColorScheme,
+    auto: Color,
 ) -> bool {
     let f = &mut d.format;
     ui.checkbox(&mut d.visible, "Visible");
-    opt_color(ui, "Color", &mut f.color, scheme.color(i));
-    ui.horizontal(|ui| {
-        ui.checkbox(&mut f.show_symbols, tr("Symbols"));
-        crate::theme::combo_box(("sym", i)).selected_text(tr(f.symbol.label())).show_ui(ui, |ui| {
-            for s in SymbolShape::ALL {
-                ui.selectable_value(&mut f.symbol, s, tr(s.label()));
+    if g.uses(Setting::Color) {
+        opt_color(ui, "Color", &mut f.color, auto);
+    }
+    let (hide, shape, size) =
+        (g.uses(Setting::HideSymbols), g.uses(Setting::SymbolShape), g.uses(Setting::SymbolSize));
+    if hide || shape || size {
+        ui.horizontal(|ui| {
+            if hide {
+                ui.checkbox(&mut f.show_symbols, tr("Symbols"));
+            } else {
+                ui.label(tr("Symbols"));
+            }
+            if shape {
+                list(ui, ("sym", i), &mut f.symbol, &SymbolShape::ALL, SymbolShape::label);
+            }
+            if size {
+                ui.add(egui::DragValue::new(&mut f.symbol_size).range(0.0..=30.0).speed(0.2));
+            }
+            if g.uses(Setting::SymbolFill) {
+                ui.checkbox(&mut f.symbol_filled, tr("Filled"));
             }
         });
-        ui.add(egui::DragValue::new(&mut f.symbol_size).range(0.0..=30.0).speed(0.2));
-        ui.checkbox(&mut f.symbol_filled, tr("Filled"));
-    });
-    ui.horizontal(|ui| {
-        ui.checkbox(&mut f.line.show, tr("Line"));
-        ui.add(egui::DragValue::new(&mut f.line.width).range(0.25..=10.0).speed(0.05));
-        crate::theme::combo_box(("dash", i)).selected_text(tr(f.line.dash.label())).show_ui(
-            ui,
-            |ui| {
-                for dsh in LineDash::ALL {
-                    ui.selectable_value(&mut f.line.dash, dsh, tr(dsh.label()));
-                }
-            },
-        );
-        crate::theme::combo_box(("shape", i)).selected_text(tr(f.line.shape.label())).show_ui(
-            ui,
-            |ui| {
-                for sh in LineShape::ALL {
-                    ui.selectable_value(&mut f.line.shape, sh, tr(sh.label()));
-                }
-            },
-        );
-    });
-    ui.horizontal(|ui| {
-        ui.label(tr("Fill"));
-        crate::theme::combo_box(("pat", i)).selected_text(tr(f.pattern.label())).show_ui(
-            ui,
-            |ui| {
-                for p in FillPattern::ALL {
-                    ui.selectable_value(&mut f.pattern, p, tr(p.label()));
-                }
-            },
-        );
-        ui.label(tr("Border"));
-        ui.add(egui::DragValue::new(&mut f.border_width).range(0.0..=6.0).speed(0.05));
-    });
-    ui.horizontal(|ui| {
-        ui.checkbox(&mut f.error_bars.show, tr("Error bars"));
-        crate::theme::combo_box(("ebs", i)).selected_text(tr(f.error_bars.style.label())).show_ui(
-            ui,
-            |ui| {
-                for s in ErrorBarStyle::ALL {
-                    ui.selectable_value(&mut f.error_bars.style, s, tr(s.label()));
-                }
-            },
-        );
-        crate::theme::combo_box(("ebd", i))
-            .selected_text(tr(f.error_bars.direction.label()))
-            .show_ui(ui, |ui| {
-                for s in ErrorDirection::ALL {
-                    ui.selectable_value(&mut f.error_bars.direction, s, tr(s.label()));
-                }
-            });
-    });
-    ui.horizontal(|ui| {
-        let mut right = f.axis == YAxisSide::Right;
-        if ui.checkbox(&mut right, tr("Second Y axis")).changed() {
-            f.axis = if right { YAxisSide::Right } else { YAxisSide::Left };
-        }
-        ui.checkbox(&mut f.label_points, tr("Label points"));
-    });
-    ui.horizontal(|ui| {
-        ui.label(tr("Nudge"));
-        ui.add(egui::DragValue::new(&mut f.nudge.0).prefix("x ").speed(0.5));
-        ui.add(egui::DragValue::new(&mut f.nudge.1).prefix("y ").speed(0.5));
-    });
+    }
+    if g.uses(Setting::LineWidth) {
+        ui.horizontal(|ui| {
+            if g.uses(Setting::Line) {
+                ui.checkbox(&mut f.line.show, tr("Line"));
+            } else {
+                ui.label(tr("Line"));
+            }
+            ui.add(egui::DragValue::new(&mut f.line.width).range(0.25..=10.0).speed(0.05));
+            if g.uses(Setting::LineDash) {
+                list(ui, ("dash", i), &mut f.line.dash, &LineDash::ALL, LineDash::label);
+            }
+            if g.uses(Setting::LineShape) {
+                list(ui, ("shape", i), &mut f.line.shape, &LineShape::ALL, LineShape::label);
+            }
+        });
+    }
+    let (pattern, border) = (g.uses(Setting::Pattern), g.uses(Setting::Border));
+    if pattern || border {
+        ui.horizontal(|ui| {
+            if pattern {
+                ui.label(tr("Fill"));
+                list(ui, ("pat", i), &mut f.pattern, &FillPattern::ALL, FillPattern::label);
+            }
+            if border {
+                ui.label(tr("Border"));
+                ui.add(egui::DragValue::new(&mut f.border_width).range(0.0..=6.0).speed(0.05));
+            }
+        });
+    }
+    if g.uses(Setting::ErrorBars) {
+        ui.horizontal(|ui| {
+            let e = &mut f.error_bars;
+            let band = g.uses(Setting::ErrorBand);
+            let styles: Vec<ErrorBarStyle> = ErrorBarStyle::ALL
+                .into_iter()
+                .filter(|&s| band || s != ErrorBarStyle::Band)
+                .collect();
+            ui.checkbox(&mut e.show, tr("Error bars"));
+            list(ui, ("ebs", i), &mut e.style, &styles, ErrorBarStyle::label);
+            list(ui, ("ebd", i), &mut e.direction, &ErrorDirection::ALL, ErrorDirection::label);
+        });
+    }
+    if g.uses(Setting::SecondYAxis) || g.uses(Setting::PointLabels) {
+        ui.horizontal(|ui| {
+            let mut right = f.axis == YAxisSide::Right;
+            if g.uses(Setting::SecondYAxis)
+                && ui.checkbox(&mut right, tr("Second Y axis")).changed()
+            {
+                f.axis = if right { YAxisSide::Right } else { YAxisSide::Left };
+            }
+            if g.uses(Setting::PointLabels) {
+                ui.checkbox(&mut f.label_points, tr("Label points"));
+            }
+        });
+    }
+    if g.uses(Setting::Shift) {
+        ui.horizontal(|ui| {
+            ui.label(tr("Nudge"));
+            ui.add(egui::DragValue::new(&mut f.nudge.0).prefix("x ").speed(0.5));
+            ui.add(egui::DragValue::new(&mut f.nudge.1).prefix("y ").speed(0.5));
+        });
+    }
     ui.small_button(tr("Remove from graph")).clicked()
+}
+
+/// Drop-down list of the values `all`, shown with their labels.
+fn list<T: PartialEq + Copy>(
+    ui: &mut egui::Ui,
+    id: (&str, usize),
+    value: &mut T,
+    all: &[T],
+    label: fn(T) -> &'static str,
+) {
+    crate::theme::combo_box(id).selected_text(tr(label(*value))).show_ui(ui, |ui| {
+        for &v in all {
+            ui.selectable_value(value, v, tr(label(v)));
+        }
+    });
 }
 
 /// Summary and reset button when individual points or bars have custom point overrides.
@@ -605,7 +594,7 @@ fn graph_individual_points_section(
     app: &mut App,
     id: SheetId,
     g: &GraphSpec,
-    table: Option<&variance_engine::core::table::DataTable>,
+    table: Option<&DataTable>,
 ) {
     // Points and bars formatted one by one (Format Points on the data).
     let individual = match app.session.project.sheet(g.source).map(|s| &s.content) {
@@ -638,14 +627,18 @@ fn graph_individual_points_section(
 
 /// Fitted curves section (stroke width and confidence band toggle per curve).
 fn graph_curves_section(ui: &mut egui::Ui, e: &mut GraphSpec) {
-    if e.curves.is_empty() {
+    if e.curves.is_empty() || !e.uses(Setting::FittedCurves) {
         return;
     }
+    // On a survival graph, only the band comes from the analysis.
+    let survival = e.kind.is_survival();
     egui::CollapsingHeader::new(tr("Fitted curves")).show(ui, |ui| {
         for (i, c) in e.curves.iter_mut().enumerate() {
             ui.horizontal(|ui| {
                 ui.label(crate::i18n::tr_args("Curve {}", &[&(i + 1)]));
-                ui.add(egui::DragValue::new(&mut c.line.width).range(0.25..=8.0).speed(0.05));
+                if !survival {
+                    ui.add(egui::DragValue::new(&mut c.line.width).range(0.25..=8.0).speed(0.05));
+                }
                 ui.checkbox(&mut c.show_band, tr("Band"));
             });
         }

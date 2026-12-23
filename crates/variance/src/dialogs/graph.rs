@@ -488,7 +488,7 @@ pub(super) fn datasets(ctx: &egui::Context, app: &mut App, st: &mut DataSetsStat
         .project
         .sheet(st.graph)
         .and_then(|s| s.as_graph())
-        .is_some_and(|g| g.kind.supports_series_placement());
+        .is_some_and(|g| g.uses(variance_engine::core::graph::Setting::Placement));
     window("Plotted Data Sets").default_width(500.0).open(&mut open).show(ctx, |ui| {
         ui.label(tr("Check the data sets to plot; the order sets the drawing and legend order."));
         datasets_rows_list(ui, &mut st.rows, supports_placement);

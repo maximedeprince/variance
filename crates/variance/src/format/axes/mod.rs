@@ -11,7 +11,7 @@ use crate::i18n::tr;
 use eframe::egui;
 use tabs::{AxisInfo, axis_tab, frame_tab, titles_tab};
 use variance_engine::core::SheetId;
-use variance_engine::core::graph::{Axis, GraphSpec, TextFont, YAxisSide};
+use variance_engine::core::graph::{Axis, GraphSpec, Setting, TextFont, YAxisSide};
 use variance_engine::core::style::Color;
 
 /// Tabs of the dialog.
@@ -29,12 +29,30 @@ pub enum AxesTab {
     Titles,
 }
 
+/// The tabs that act on the graph: a pie or a heat map has a size, colors and texts but no
+/// axes, and only XY graphs have a second Y axis.
+fn tabs_of(spec: &GraphSpec) -> Vec<(AxesTab, &'static str)> {
+    if !spec.kind.has_axes() {
+        return vec![(AxesTab::Frame, "Size and Colors"), (AxesTab::Titles, "Text")];
+    }
+    let mut tabs = vec![
+        (AxesTab::Frame, "Frame and Crossing"),
+        (AxesTab::X, "X axis"),
+        (AxesTab::Y, "Y axis"),
+    ];
+    if spec.uses(Setting::SecondYAxis) {
+        tabs.push((AxesTab::Y2, "Second Y axis"));
+    }
+    tabs.push((AxesTab::Titles, "Text"));
+    tabs
+}
+
 /// State of the dialog.
 pub struct FormatAxesState {
     /// Target graph sheet being edited.
     graph: SheetId,
     /// Active tab of the Format Axes dialog.
-    tab: AxesTab,
+    pub(crate) tab: AxesTab,
     /// Working copy of the graph specification applied on OK / Apply.
     spec: GraphSpec,
     /// Font dialog open on one of the texts.
@@ -45,6 +63,8 @@ impl FormatAxesState {
     /// Dialog of a graph, opened on `tab`.
     pub fn new(app: &App, graph: SheetId, tab: AxesTab) -> Option<Self> {
         let spec = app.session.project.sheet(graph)?.as_graph()?.clone();
+        let offered = tabs_of(&spec).iter().any(|(t, _)| *t == tab);
+        let tab = if offered { tab } else { AxesTab::Frame };
         Some(Self { graph, tab, spec, font: None })
     }
 
@@ -406,22 +426,14 @@ pub fn show(ctx: &egui::Context, app: &mut App, st: &mut FormatAxesState) -> boo
     if app.session.project.sheet(st.graph).and_then(|s| s.as_graph()).is_none() {
         return false;
     }
-    crate::theme::dialog(format!("Format Axes - {name}"))
+    let title = if st.spec.kind.has_axes() { "Format Axes" } else { "Size and Text" };
+    crate::theme::dialog(format!("{title} - {name}"))
         .resizable(false)
         .default_width(680.0)
         .open(&mut open)
         .show(ctx, |ui| {
-            crate::theme::tab_bar(
-                ui,
-                &mut st.tab,
-                &[
-                    (AxesTab::Frame, "Frame and Crossing"),
-                    (AxesTab::X, "X axis"),
-                    (AxesTab::Y, "Y axis"),
-                    (AxesTab::Y2, "Second Y axis"),
-                    (AxesTab::Titles, "Text"),
-                ],
-            );
+            let tabs = tabs_of(&st.spec);
+            crate::theme::tab_bar(ui, &mut st.tab, &tabs);
             ui.add_space(6.0);
             show_tab_body(ui, app, st);
             ui.add_space(4.0);

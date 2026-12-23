@@ -37,6 +37,7 @@ const TRANSLATING: &[&str] = &[
     "folder_row",
     "font_list",
     "form_row",
+    "graph_item",
     "group",
     "item",
     "item_if",

@@ -459,7 +459,8 @@ fn handle_double_click(app: &mut App, frame: &CanvasFrame<'_>, resp: &egui::Resp
         }
         // An axis opens the Format Axes dialog on its tab.
         Some(t @ (Tag::XAxis | Tag::YAxis | Tag::Y2Axis | Tag::PlotArea))
-            if frame.kind == Some(SheetKind::Graph) =>
+            if (app.session.project.sheet(frame.id).and_then(|s| s.as_graph()))
+                .is_some_and(|g| g.kind.has_axes()) =>
         {
             let tab = match t {
                 Tag::XAxis => AxesTab::X,

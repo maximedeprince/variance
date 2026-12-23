@@ -4,6 +4,7 @@
 //! undo step each); Cancel leaves the graph as it was.
 
 mod appearance;
+pub(crate) mod own;
 mod tabs;
 
 use super::record_cancel;
@@ -14,9 +15,10 @@ use eframe::egui;
 use tabs::{annotations_tab, datasets_tab, settings_tab};
 use variance_engine::core::SheetId;
 use variance_engine::core::graph::{
-    Center, DataSetFormat, ErrorKind, GraphKind, GraphSpec, PlottedCurve,
+    Center, DataSetFormat, ErrorKind, GraphKind, GraphSpec, PlottedCurve, Setting,
 };
 use variance_engine::core::results::Curve;
+use variance_engine::core::style::{ColorScheme, find_scheme};
 
 /// Tabs of the dialog.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -93,6 +95,11 @@ pub(super) fn set_name(app: &App, spec: &GraphSpec, i: usize) -> String {
     }
 }
 
+/// The palette of the graph: one of the project, or a built-in one.
+pub(crate) fn palette_of(app: &App, spec: &GraphSpec) -> ColorScheme {
+    find_scheme(&app.session.project.color_schemes, &spec.color_scheme)
+}
+
 /// The curve of the results that a plotted curve shows.
 pub(super) fn book_curve<'a>(app: &'a App, c: &PlottedCurve) -> Option<&'a Curve> {
     app.session
@@ -124,21 +131,25 @@ pub(super) fn curves_of(app: &App, spec: &GraphSpec, i: usize) -> Vec<usize> {
         .collect()
 }
 
-/// Whether `kind` is an XY graph family supporting droplines, origin-anchored lines, and area fill.
-pub(super) fn is_xy(kind: GraphKind) -> bool {
-    matches!(
-        kind,
-        GraphKind::XyPoints
-            | GraphKind::XyPointsLines
-            | GraphKind::XyLines
-            | GraphKind::XySpikes
-            | GraphKind::XyArea
-            | GraphKind::XyBars
-            | GraphKind::XyReplicates
-            | GraphKind::XyReplicatesConnected
-            | GraphKind::XyReplicatesMeans
-            | GraphKind::XyStaircase
-    )
+/// The tabs that act on the graph: a pie has no plotted data sets to order, and only bars and
+/// the graphs of analyses have annotations.
+fn tabs_of(spec: &GraphSpec) -> Vec<(GraphTab, &'static str)> {
+    let mut tabs = vec![(GraphTab::Appearance, "Appearance")];
+    if spec.uses(Setting::DataSets) {
+        tabs.push((GraphTab::DataSets, "Plotted Data Sets"));
+    }
+    if spec.uses(Setting::Legend) || !own::offers_palette(spec.kind) {
+        tabs.push((GraphTab::Settings, "Graph Settings"));
+    }
+    if spec.uses(Setting::BarLabels) || annotated(spec) {
+        tabs.push((GraphTab::Annotations, "Annotations"));
+    }
+    tabs
+}
+
+/// Whether the graph has annotations from analyses: brackets, letters or number at risk.
+pub(super) fn annotated(spec: &GraphSpec) -> bool {
+    spec.pairwise.is_some() || spec.letters.is_some() || spec.risk_table.is_some()
 }
 
 /// Copies to `targets` every setting that differs between `before` and `after` (Global).
@@ -184,8 +195,8 @@ pub(super) fn propagate(
     field!(label_points);
 }
 
-/// "Plot:" choice of the center and of the error bars.
-pub fn plot_choice(ui: &mut egui::Ui, center: &mut Center, error: &mut ErrorKind) {
+/// "Plot:" choice of the center and, on the graphs that have them, of the error bars.
+pub fn plot_choice(ui: &mut egui::Ui, kind: GraphKind, center: &mut Center, error: &mut ErrorKind) {
     ui.horizontal(|ui| {
         ui.label(egui::RichText::new(tr("Plot:")).strong());
         crate::theme::combo_box("plot_center")
@@ -199,6 +210,9 @@ pub fn plot_choice(ui: &mut egui::Ui, center: &mut Center, error: &mut ErrorKind
                 ui.selectable_value(center, Center::Median, tr("Median"));
                 ui.selectable_value(center, Center::GeometricMean, tr("Geometric mean"));
             });
+        if !kind.draws(Setting::ErrorKind) {
+            return;
+        }
         ui.label(tr("with"));
         crate::theme::combo_box("plot_error").selected_text(tr(error_label(*error))).show_ui(
             ui,
@@ -268,16 +282,11 @@ pub fn show(ctx: &egui::Context, app: &mut App, st: &mut FormatGraphState) -> bo
         .default_width(600.0)
         .open(&mut open)
         .show(ctx, |ui| {
-            crate::theme::tab_bar(
-                ui,
-                &mut st.tab,
-                &[
-                    (GraphTab::Appearance, "Appearance"),
-                    (GraphTab::DataSets, "Plotted Data Sets"),
-                    (GraphTab::Settings, "Graph Settings"),
-                    (GraphTab::Annotations, "Annotations"),
-                ],
-            );
+            let tabs = tabs_of(&st.spec);
+            if tabs.iter().all(|(t, _)| *t != st.tab) {
+                st.tab = GraphTab::Appearance;
+            }
+            crate::theme::tab_bar(ui, &mut st.tab, &tabs);
             ui.add_space(6.0);
             egui::ScrollArea::vertical()
                 .max_height(500.0)

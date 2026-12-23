@@ -15,8 +15,8 @@ use variance_engine::core::graph::GraphKind;
 use variance_engine::core::style::{Color, Highlight, builtin_schemes};
 use variance_engine::render::Tag;
 use widgets::{
-    Leading, check, empty_hint, item, item_if, palette_item, plain, plain_if, sep, submenu,
-    swatch_item, top_menu,
+    Leading, check, empty_hint, graph_item, item, item_if, palette_item, plain, plain_if, sep,
+    submenu, swatch_item, top_menu,
 };
 
 /// Renders the sheet color-tag submenu for either the selected sheet(s) or the whole family.
@@ -643,16 +643,24 @@ fn notes_format(ui: &mut egui::Ui, app: &mut App) {
     item(ui, app, Icon::Import, "Import Text…", "", Cmd::ImportNotes);
 }
 
+/// The commands that reorder or turn a graph, with their labels.
+pub(crate) const GRAPH_ORDER: [(&str, Cmd); 5] = [
+    ("Reverse Data Sets", Cmd::ReverseDataSets),
+    ("Reverse Legend", Cmd::ReverseLegend),
+    ("Reverse Rows", Cmd::ReverseGraphRows),
+    ("Swap Rows and Columns", Cmd::TransposeGraph),
+    ("Horizontal / Vertical Bars", Cmd::RotateBars),
+];
+
 /// Renders the Format menu entries specific to graph sheets.
 fn graph_format(ui: &mut egui::Ui, app: &mut App) {
     use crate::format::axes::AxesTab as A;
     use crate::views::graph::FormatFocus as F;
-    let has_table = app
-        .current()
-        .and_then(|(id, _)| app.session.project.sheet(id))
-        .and_then(|s| s.as_graph())
-        .and_then(|g| app.session.project.table(g.source, g.source_output))
-        .is_some();
+    let graph = app.current().and_then(|(id, _)| app.session.project.sheet(id));
+    let graph = graph.and_then(|s| s.as_graph());
+    let kind = graph.map(|g| g.kind);
+    let has_table =
+        graph.is_some_and(|g| app.session.project.table(g.source, g.source_output).is_some());
     item(ui, app, Icon::GraphType, "Graph Type…", "", Cmd::ChangeGraphTypeDialog);
     submenu(ui, has_table, Leading::Icon(Icon::GraphSheet), "Graph Type", |ui| {
         for &f in GraphKind::all_families() {
@@ -663,16 +671,27 @@ fn graph_format(ui: &mut egui::Ui, app: &mut App) {
             });
         }
     });
-    item(ui, app, Icon::Table, "Plotted Data Sets…", "", Cmd::DataSetsDialog);
-    item(ui, app, Icon::FormatGraph, "Data Set Style…", "", Cmd::FormatGraphAt(F::DataSet(0)));
+    graph_item(ui, app, Some(Icon::Table), "Plotted Data Sets…", Cmd::DataSetsDialog);
+    // A pie or a bubble plot is formatted as a whole.
+    let whole = kind.is_some_and(crate::format::graph::own::has_own_settings);
+    let style = if whole { "Format Graph…" } else { "Data Set Style…" };
+    item(ui, app, Icon::FormatGraph, style, "", Cmd::FormatGraphAt(F::DataSet(0)));
     sep(ui);
-    submenu(ui, true, Leading::Icon(Icon::Rulers), "Axes", |ui| {
-        plain(ui, app, "Frame and Crossing…", "", Cmd::FormatAxes(Some(A::Frame)));
-        plain(ui, app, "X Axis…", "", Cmd::FormatAxes(Some(A::X)));
-        plain(ui, app, "Y Axis…", "", Cmd::FormatAxes(Some(A::Y)));
-        plain(ui, app, "Second Y Axis…", "", Cmd::FormatAxes(Some(A::Y2)));
-        plain(ui, app, "Axis Titles…", "", Cmd::FormatAxes(Some(A::Titles)));
-    });
+    if kind.is_none_or(GraphKind::has_axes) {
+        submenu(ui, true, Leading::Icon(Icon::Rulers), "Axes", |ui| {
+            for (label, tab) in [
+                ("Frame and Crossing…", A::Frame),
+                ("X Axis…", A::X),
+                ("Y Axis…", A::Y),
+                ("Second Y Axis…", A::Y2),
+                ("Axis Titles…", A::Titles),
+            ] {
+                graph_item(ui, app, None, label, Cmd::FormatAxes(Some(tab)));
+            }
+        });
+    } else {
+        item(ui, app, Icon::Rulers, "Size and Text…", "", Cmd::FormatAxes(None));
+    }
     submenu(ui, true, Leading::Icon(Icon::Palette), "Palette", |ui| {
         item(ui, app, Icon::ChevronRight, "Next Palette", "", Cmd::CycleScheme(1));
         item(ui, app, Icon::ChevronLeft, "Previous Palette", "", Cmd::CycleScheme(-1));
@@ -684,15 +703,14 @@ fn graph_format(ui: &mut egui::Ui, app: &mut App) {
     item(ui, app, Icon::Highlight, "Plot Area Color…", "", Cmd::PlotAreaColor);
     item(ui, app, Icon::MatchGraphs, "Match Graphs to an Example…", "", Cmd::MatchGraphs);
     sep(ui);
-    submenu(ui, true, Leading::Icon(Icon::Sort), "Order and Orientation", |ui| {
-        plain(ui, app, "Reverse Data Sets", "", Cmd::ReverseDataSets);
-        plain(ui, app, "Reverse Legend", "", Cmd::ReverseLegend);
-        plain(ui, app, "Reverse Rows", "", Cmd::ReverseGraphRows);
-        plain(ui, app, "Swap Rows and Columns", "", Cmd::TransposeGraph);
-        plain(ui, app, "Horizontal / Vertical Bars", "", Cmd::RotateBars);
+    let turned = GRAPH_ORDER.iter().any(|(_, cmd)| app.acts_on_graph(cmd));
+    submenu(ui, turned, Leading::Icon(Icon::Sort), "Order and Orientation", |ui| {
+        for (label, cmd) in GRAPH_ORDER {
+            graph_item(ui, app, None, label, cmd);
+        }
     });
-    item(ui, app, Icon::NumberFormat, "Value Labels on Bars", "", Cmd::ToggleBarLabels);
-    item(ui, app, Icon::LinearFit, "Y = X Line", "", Cmd::ToggleIdentityLine);
+    graph_item(ui, app, Some(Icon::NumberFormat), "Value Labels on Bars", Cmd::ToggleBarLabels);
+    graph_item(ui, app, Some(Icon::LinearFit), "Y = X Line", Cmd::ToggleIdentityLine);
     submenu(ui, true, Leading::Icon(Icon::ZoomFit), "Graph Size", |ui| {
         item(ui, app, Icon::ZoomOut, "Smaller", "", Cmd::ResizeGraph(1.0 / 1.1));
         item(ui, app, Icon::ZoomIn, "Larger", "", Cmd::ResizeGraph(1.1));
@@ -714,8 +732,7 @@ fn objects_menu(ui: &mut egui::Ui, app: &mut App, ctx: MenuContext) {
 
 /// Top half of the Objects menu: drawing insertions, statistical marks, sticky notes, attachments.
 fn objects_insert_section(ui: &mut egui::Ui, app: &mut App, ctx: MenuContext) {
-    let (has_sheet, is_graph, is_layout, canvas) =
-        (ctx.has_sheet(), ctx.is_graph(), ctx.is_layout(), ctx.canvas());
+    let (has_sheet, is_layout, canvas) = (ctx.has_sheet(), ctx.is_layout(), ctx.canvas());
     submenu(ui, canvas, Leading::Icon(Icon::NewSheet), "Insert", |ui| {
         item(ui, app, Icon::Text, "Text", "", Cmd::AddText);
         item(ui, app, Icon::TextBox, "Text Box", "", Cmd::AddTextBox);
@@ -747,9 +764,9 @@ fn objects_insert_section(ui: &mut egui::Ui, app: &mut App, ctx: MenuContext) {
         plain(ui, app, CharSet::Unicode.label(), "", Cmd::CharMap(CharSet::Unicode));
     });
     sep(ui);
-    item_if(ui, app, is_graph, Icon::Pairwise, "Significance Brackets…", "", Cmd::Pairwise);
-    item_if(ui, app, is_graph, Icon::Text, "Compact Letter Display…", "", Cmd::Letters);
-    item_if(ui, app, is_graph, Icon::Survival, "Number-at-Risk Table", "", Cmd::RiskTable);
+    graph_item(ui, app, Some(Icon::Pairwise), "Significance Brackets…", Cmd::Pairwise);
+    graph_item(ui, app, Some(Icon::Text), "Compact Letter Display…", Cmd::Letters);
+    graph_item(ui, app, Some(Icon::Survival), "Number-at-Risk Table", Cmd::RiskTable);
     sep(ui);
     submenu(ui, has_sheet, Leading::Icon(Icon::Note), "Sticky Note", |ui| {
         for (label, h) in [

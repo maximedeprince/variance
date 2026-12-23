@@ -240,6 +240,18 @@ pub(crate) fn plain_if(
     item_row(ui, app, enabled, Leading::None, label, shortcut, cmd);
 }
 
+/// A command about the graph on screen, gray when the graph has nothing that it changes.
+pub(crate) fn graph_item(
+    ui: &mut egui::Ui,
+    app: &mut App,
+    icon: Option<Icon>,
+    label: &str,
+    cmd: Cmd,
+) {
+    let enabled = app.acts_on_graph(&cmd);
+    item_row(ui, app, enabled, icon.map_or(Leading::None, Leading::Icon), label, "", cmd);
+}
+
 /// Renders a checkable menu item with a crisp vector checkmark when `on` is `true`.
 pub(crate) fn check(
     ui: &mut egui::Ui,

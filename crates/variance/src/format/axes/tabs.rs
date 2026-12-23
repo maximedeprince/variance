@@ -7,7 +7,7 @@ use crate::format::{color_edit, length, section, unit};
 use crate::i18n::tr;
 use eframe::egui;
 use variance_engine::core::graph::{
-    Axis, AxisGap, AxisScale, BreakStyle, ExtraTick, FrameStyle, GraphSpec, TickDirection,
+    Axis, AxisGap, AxisScale, BreakStyle, ExtraTick, FrameStyle, GraphSpec, Setting, TickDirection,
     YAxisSide,
 };
 use variance_engine::core::style::{Color, LineDash};
@@ -29,8 +29,12 @@ pub(super) struct AxisInfo {
 /// Renders the Frame and Crossing tab.
 pub(super) fn frame_tab(ui: &mut egui::Ui, app: &mut App, st: &mut FormatAxesState) {
     let (factor, unit_name) = unit(app);
+    let axes = st.spec.kind.has_axes();
     frame_size_section(ui, &mut st.spec, factor, unit_name);
     frame_colors_section(ui, &mut st.spec);
+    if !axes {
+        return;
+    }
     section(ui, "Frame and Grid Lines");
     ui.horizontal_top(|ui| {
         frame_preview(ui, app, &st.spec);
@@ -43,8 +47,9 @@ pub(super) fn frame_tab(ui: &mut egui::Ui, app: &mut App, st: &mut FormatAxesSta
 /// Plot area dimensions, aspect-ratio presets, and scientific journal figure presets.
 fn frame_size_section(ui: &mut egui::Ui, s: &mut GraphSpec, factor: f32, unit_name: &str) {
     section(ui, "Plot area size");
+    let axes = s.kind.has_axes();
     egui::Grid::new("fa_size").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
-        ui.label(tr("X axis length:"));
+        ui.label(tr(if axes { "X axis length:" } else { "Width:" }));
         length(ui, &mut s.width, factor, unit_name, (40.0, 2000.0));
         ui.label(tr("Shape:"));
         let shapes = [
@@ -61,7 +66,7 @@ fn frame_size_section(ui: &mut egui::Ui, s: &mut GraphSpec, factor: f32, unit_na
             }
         });
         ui.end_row();
-        ui.label(tr("Y axis length:"));
+        ui.label(tr(if axes { "Y axis length:" } else { "Height:" }));
         length(ui, &mut s.height, factor, unit_name, (40.0, 2000.0));
         ui.label(tr("Journal preset:"));
         crate::theme::combo_box("fa_journal")
@@ -80,17 +85,19 @@ fn frame_size_section(ui: &mut egui::Ui, s: &mut GraphSpec, factor: f32, unit_na
 
 /// Axis stroke width and foreground/background color controls.
 fn frame_colors_section(ui: &mut egui::Ui, s: &mut GraphSpec) {
-    section(ui, "Axes: thickness and color");
+    let axes = s.kind.has_axes();
+    section(ui, if axes { "Axes: thickness and color" } else { "Colors" });
     egui::Grid::new("fa_colors").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
-        ui.label(tr("Thickness of axes:"));
-        crate::theme::combo_box("fa_thick").selected_text(format!("{} pt", s.axis_width)).show_ui(
-            ui,
-            |ui| {
-                for w in [0.25f32, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 4.0] {
-                    ui.selectable_value(&mut s.axis_width, w, format!("{w} pt"));
-                }
-            },
-        );
+        if axes {
+            ui.label(tr("Thickness of axes:"));
+            crate::theme::combo_box("fa_thick")
+                .selected_text(format!("{} pt", s.axis_width))
+                .show_ui(ui, |ui| {
+                    for w in [0.25f32, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 4.0] {
+                        ui.selectable_value(&mut s.axis_width, w, format!("{w} pt"));
+                    }
+                });
+        }
         ui.label(tr("Plot area color:"));
         ui.horizontal(|ui| {
             let mut filled = s.plot_background.is_some();
@@ -104,7 +111,7 @@ fn frame_colors_section(ui: &mut egui::Ui, s: &mut GraphSpec) {
             }
         });
         ui.end_row();
-        ui.label(tr("Color of axes and texts:"));
+        ui.label(tr(if axes { "Color of axes and texts:" } else { "Color of lines and texts:" }));
         color_edit(ui, &mut s.foreground);
         ui.label(tr("Page background:"));
         color_edit(ui, &mut s.background);
@@ -671,40 +678,46 @@ pub(super) fn titles_tab(ui: &mut egui::Ui, app: &mut App, st: &mut FormatAxesSt
         s.title_offset.1 = top - 8.0;
         ui.end_row();
     });
-    section(ui, "Axis titles");
+    let axes = s.kind.has_axes();
     let right_used = s.datasets.iter().any(|d| d.format.axis == YAxisSide::Right);
-    egui::Grid::new("fa_axis_titles").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
-        ui.label("");
-        ui.strong(tr("Title"));
-        ui.label("");
-        ui.strong(tr("Shift from automatic place"));
-        ui.end_row();
-        for (k, label, enabled, vertical) in [
-            (0u8, "X axis", true, false),
-            (1u8, "Y axis", true, true),
-            (2u8, "Second Y axis", right_used, true),
-        ] {
-            let a = axis_of(s, k);
-            ui.label(tr(label));
-            ui.add_enabled_ui(enabled, |ui| {
-                ui.add_sized([240.0, 22.0], egui::TextEdit::singleline(&mut a.title));
-            });
-            font_button(ui, enabled, FontTarget::AxisTitle(k), &mut open_font);
-            ui.add_enabled_ui(enabled, |ui| {
-                // X titles move up and down, Y titles left and right.
-                let v = if vertical { &mut a.title_offset.0 } else { &mut a.title_offset.1 };
-                length(ui, v, factor, unit_name, (-400.0, 400.0));
-            });
+    // The axes of the graph: number, name, whether something is plotted against it.
+    let mut rows = vec![(0u8, "X axis", true), (1u8, "Y axis", true)];
+    if s.uses(Setting::SecondYAxis) {
+        rows.push((2u8, "Second Y axis", right_used));
+    }
+    if axes {
+        section(ui, "Axis titles");
+        egui::Grid::new("fa_axis_titles").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
+            ui.label("");
+            ui.strong(tr("Title"));
+            ui.label("");
+            ui.strong(tr("Shift from automatic place"));
             ui.end_row();
-        }
-    });
-    section(ui, "Tick labels");
+            for &(k, label, enabled) in &rows {
+                let a = axis_of(s, k);
+                ui.label(tr(label));
+                ui.add_enabled_ui(enabled, |ui| {
+                    ui.add_sized([240.0, 22.0], egui::TextEdit::singleline(&mut a.title));
+                });
+                font_button(ui, enabled, FontTarget::AxisTitle(k), &mut open_font);
+                ui.add_enabled_ui(enabled, |ui| {
+                    // X titles move up and down, Y titles left and right.
+                    let v = if k == 0 { &mut a.title_offset.1 } else { &mut a.title_offset.0 };
+                    length(ui, v, factor, unit_name, (-400.0, 400.0));
+                });
+                ui.end_row();
+            }
+        });
+    }
+    // The color scale of a heat map has its own font.
+    let entries = s.uses(Setting::Legend) && !s.kind.is_heat_map();
+    if axes || entries {
+        section(ui, if axes { "Tick labels" } else { "Legend" });
+    }
     egui::Grid::new("fa_numbers").num_columns(3).spacing([12.0, 6.0]).show(ui, |ui| {
-        for (k, label, enabled) in
-            [(0u8, "X axis:", true), (1u8, "Y axis:", true), (2u8, "Second Y axis:", right_used)]
-        {
+        for &(k, _, enabled) in rows.iter().filter(|_| axes) {
             let a = axis_of(s, k);
-            ui.label(tr(label));
+            ui.label(tr(["X axis:", "Y axis:", "Second Y axis:"][usize::from(k)]));
             font_button(ui, enabled, FontTarget::Numbers(k), &mut open_font);
             let bold_txt = if a.label_font.bold { tr(", bold") } else { "".into() };
             let italic_txt = if a.label_font.italic { tr(", italic") } else { "".into() };
@@ -713,10 +726,12 @@ pub(super) fn titles_tab(ui: &mut egui::Ui, app: &mut App, st: &mut FormatAxesSt
             );
             ui.end_row();
         }
-        ui.label(tr("Legend:"));
-        font_button(ui, true, FontTarget::Legend, &mut open_font);
-        ui.label(egui::RichText::new(format!("{} pt", s.legend.font_size)).weak());
-        ui.end_row();
+        if entries {
+            ui.label(tr("Legend:"));
+            font_button(ui, true, FontTarget::Legend, &mut open_font);
+            ui.label(egui::RichText::new(format!("{} pt", s.legend.font_size)).weak());
+            ui.end_row();
+        }
     });
     section(ui, "Font of the graph");
     ui.horizontal(|ui| {

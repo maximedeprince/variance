@@ -195,13 +195,15 @@ pub(super) fn write(ui: &mut egui::Ui, app: &mut App, st: &State) {
             false,
         );
         egui::Popup::menu(&r).show(|ui| {
-            if item(ui, Some(Icon::Pairwise), "Significance Brackets…", "", true) {
+            let compared = app.acts_on_graph(&Cmd::Pairwise);
+            if item(ui, Some(Icon::Pairwise), "Significance Brackets…", "", compared) {
                 app.cmd(Cmd::Pairwise);
             }
-            if item(ui, Some(Icon::Text), "Compact Letter Display…", "", true) {
+            if item(ui, Some(Icon::Text), "Compact Letter Display…", "", compared) {
                 app.cmd(Cmd::Letters);
             }
-            if item(ui, Some(Icon::Survival), "Number-at-Risk Table", "", true) {
+            let at_risk = app.acts_on_graph(&Cmd::RiskTable);
+            if item(ui, Some(Icon::Survival), "Number-at-Risk Table", "", at_risk) {
                 app.cmd(Cmd::RiskTable);
             }
         });

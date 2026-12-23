@@ -5,13 +5,52 @@ use crate::app::App;
 use crate::dialogs::{self, Dialog};
 use eframe::egui;
 use variance_engine::core::SheetKind;
-use variance_engine::core::graph::{BarLabels, Orientation};
+use variance_engine::core::graph::{BarLabels, Orientation, Setting};
 use variance_engine::core::style::builtin_schemes;
 use variance_engine::render::Tag;
 
 impl App {
+    /// Whether a command about the graph on screen would change its drawing: a pie has no bars
+    /// to turn, a bubble plot no data sets to reorder. The menus gray out the others.
+    pub(crate) fn acts_on_graph(&self, cmd: &Cmd) -> bool {
+        use crate::format::axes::AxesTab;
+        let sheet = self.current_graph().and_then(|id| self.session.project.sheet(id));
+        let Some(g) = sheet.and_then(|s| s.as_graph()) else { return false };
+        g.uses(match cmd {
+            Cmd::DataSetsDialog | Cmd::ReverseDataSets => Setting::DataSets,
+            Cmd::ReverseLegend => Setting::LegendLayout,
+            Cmd::ReverseGraphRows | Cmd::TransposeGraph => Setting::Rows,
+            Cmd::RotateBars => Setting::Orientation,
+            Cmd::ToggleBarLabels => Setting::BarLabels,
+            Cmd::ToggleIdentityLine => Setting::IdentityLine,
+            Cmd::Pairwise | Cmd::Letters => Setting::Comparisons,
+            Cmd::RiskTable => return g.kind.is_survival(),
+            Cmd::FormatAxes(Some(AxesTab::Y2)) => Setting::SecondYAxis,
+            Cmd::FormatAxes(Some(AxesTab::X | AxesTab::Y | AxesTab::Titles)) => {
+                return g.kind.has_axes();
+            }
+            _ => return true,
+        })
+    }
+
     /// Handles Change/Format commands for graphs, axes, tables, and layouts.
     pub(super) fn exec_format(&mut self, ctx: &egui::Context, cmd: Cmd) -> Option<Cmd> {
+        // The menus gray these out; the command palette lists every command.
+        let of_drawing = matches!(
+            cmd,
+            Cmd::DataSetsDialog
+                | Cmd::ReverseDataSets
+                | Cmd::ReverseLegend
+                | Cmd::ReverseGraphRows
+                | Cmd::TransposeGraph
+                | Cmd::RotateBars
+                | Cmd::ToggleBarLabels
+                | Cmd::ToggleIdentityLine
+        );
+        if of_drawing && self.current_graph().is_some() && !self.acts_on_graph(&cmd) {
+            self.status("This command changes nothing on this type of graph");
+            return None;
+        }
         let cmd = self.exec_format_dialogs(ctx, cmd)?;
         let cmd = self.exec_table_format(cmd)?;
         self.exec_graph_transforms(ctx, cmd)
@@ -112,9 +151,13 @@ impl App {
         use crate::format::graph::GraphTab as G;
         use crate::views::graph::FormatFocus as F;
         let Some(g) = self.current_graph() else { return };
+        let has_axes = (self.session.project.sheet(g).and_then(|s| s.as_graph()))
+            .is_some_and(|g| g.kind.has_axes());
         let graph_tab = match focus {
             F::DataSet(i) => Some((G::Appearance, i)),
             F::Curve(_) => Some((G::Appearance, 0)),
+            // The labels of a heat map are no axes, and the empty part of a pie is the pie.
+            F::Graph | F::XAxis | F::YAxis | F::Y2Axis if !has_axes => Some((G::Appearance, 0)),
             F::Legend | F::Graph => Some((G::Settings, 0)),
             F::Annotations => Some((G::Annotations, 0)),
             _ => None,

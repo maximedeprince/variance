@@ -163,6 +163,10 @@ impl App {
             }
             return;
         }
+        if !present && *cmd != Cmd::RiskTable && !self.acts_on_graph(cmd) {
+            self.status("Brackets and letters go above column graphs whose bars are vertical");
+            return;
+        }
         if present {
             self.exec(ctx, Cmd::FormatGraphAt(crate::views::graph::FormatFocus::Annotations));
             self.status(
