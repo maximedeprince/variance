@@ -34,7 +34,7 @@ De même, une pente de régression ordinaire de B sur A différente de 1 ne prou
 - **Sujets représentatifs** de l'étendue des valeurs rencontrées en pratique : les limites ne valent que dans cette étendue.
 - **Biais constant** (pas de biais proportionnel) : pas de tendance dans le nuage ; pente de la régression des différences sur les moyennes proche de 0 (onglet ⊞ « Difference vs. average », **Analyser ces résultats**, puis **Régression linéaire simple**). Si les deux méthodes n'ont pas la même précision, une pente peut apparaître sans vrai biais proportionnel ; la régression de Deming aide à trancher.
 - **Dispersion constante** : un nuage qui s'évase quand la moyenne augmente rend les limites trop larges pour les petites valeurs et trop étroites pour les grandes ; travaillez alors sur le rapport, le pourcentage ou, mieux, les logarithmes (voir Calculs).
-- **Différences de distribution à peu près normale**, pour que biais ± 1,96 s contienne environ 95 % des différences : le test t apparié sur les mêmes colonnes (chapitre 14) donne, dans son onglet « Residuals », des tests de normalité et le QQ plot des différences centrées.
+- **Différences de distribution à peu près normale**, pour que biais ± 1,96 s contienne environ 95 % des différences : le test t apparié sur les mêmes colonnes (chapitre 14) donne, dans son onglet « Résidus », des tests de normalité et le QQ plot des différences centrées.
 - **Répétabilité** : deux méthodes ne peuvent pas mieux s'accorder que chacune avec elle-même ; deux mesures par sujet et par méthode permettent de connaître cette limite.
 
 ### Pas à pas dans Variance
@@ -143,7 +143,7 @@ limites :   ES = 38,77 × √(1/17 + 1,96²/32) = 38,77 × 0,4229 = 16,40      t
             limite haute  73,86 : IC 95 %   39,1 à 108,6
 ```
 
-Le test t apparié sur les mêmes colonnes retrouve l'intervalle du biais au signe près (« Mean of differences (B - A) » 2.118, « 95% CI » -17.81 to 22.05) et ne met pas en défaut la normalité des différences (onglet « Residuals », Shapiro-Wilk, P = 0.5931). La régression des différences sur les moyennes donne une pente de 0.02869 (IC 95 % -0.1593 to 0.2167, P = 0.7495) : pas de biais proportionnel décelable.
+Le test t apparié sur les mêmes colonnes retrouve l'intervalle du biais au signe près (« Mean of differences (B - A) » 2.118, « 95% CI » -17.81 to 22.05) et ne met pas en défaut la normalité des différences (onglet « Résidus », Shapiro-Wilk, P = 0.5931). La régression des différences sur les moyennes donne une pente de 0.02869 (IC 95 % -0.1593 to 0.2167, P = 0.7495) : pas de biais proportionnel décelable.
 
 **Interprétation.** Le biais est négligeable (−2,1 l/min, IC 95 % −22,0 à 17,8), mais chez un sujet donné le mini-débitmètre peut donner jusqu'à 78 l/min de plus ou 74 l/min de moins que le grand, et les intervalles des limites s'étendent jusqu'à −113 et +109 l/min. Seul le sujet 15 (−81) sort des limites. Pourtant r = 0,94 (P < 0,0001, analyse **Corrélation**) : la corrélation est forte, l'accord médiocre. Avec un écart acceptable de ± 50 l/min fixé avant l'étude (valeur choisie pour l'exemple), les appareils ne sont pas interchangeables.
 
@@ -298,7 +298,7 @@ Quand on compare un nouveau dosage ou appareil (Y) à une méthode de référenc
    - « Niveau de confiance (%) » (95 par défaut) : niveau des intervalles de confiance analytiques de la pente et de l'ordonnée à l'origine ;
    - « Chiffres significatifs » et « Format des valeurs p ».
 4. Onglet **Jeux de données**, puis **OK**.
-5. Variance crée la feuille de résultats, superpose la droite de Passing-Bablok sur le graphe XY d'entrée et produit une table XY de sortie **Residuals** (`Y − (a + b X)` en fonction de `X`).
+5. Variance crée la feuille de résultats, superpose la droite de Passing-Bablok sur le graphe XY d'entrée et produit une table XY de sortie « Residuals » (`Y − (a + b X)` en fonction de `X`).
 
 ### Calculs
 

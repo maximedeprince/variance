@@ -428,7 +428,7 @@ Pour une demi-largeur h, il faut N ≈ 1,96² × p(1 − p) / h² simulations : 
 - Onglet **Simulations** : « Simulation repeated », « Analysis repeated », « Simulations requested », « Simulations completed », « Simulations failed », « First random seed » et, s'il y a eu un échec, « First failure » (son message).
 - Table ⊞ **Tabulated values** : un jeu de données par résultat tabulé, une ligne par simulation réussie.
 
-Seules les cellules numériques (nombres, valeurs P, entiers) sont tabulées : les lignes de texte (« P value tails », « Difference significant at α = 0.05 ») et les intervalles (« 95% CI ») sont ignorés. Un titre présent dans plusieurs onglets est tabulé une fois par onglet, le nom de l'onglet entre crochets : pour un test t, « Résultats à collecter » = « P value » donne « P value [Results] », celle du test, et « P value [Residuals] », celle du test de normalité des résidus de D'Agostino-Pearson. Le hit utilise toujours la première ligne portant ce titre, ici la valeur P du test t.
+Seules les cellules numériques (nombres, valeurs P, entiers) sont tabulées : les lignes de texte (« P value tails », « Difference significant at α = 0.05 ») et les intervalles (« 95% CI ») sont ignorés. Un titre présent dans plusieurs onglets est tabulé une fois par onglet, le nom anglais de l'onglet entre crochets : pour un test t, « Résultats à collecter » = « P value » donne « P value [Results] », celle du test, et « P value [Residuals] », celle du test de normalité des résidus de D'Agostino-Pearson. Le hit utilise toujours la première ligne portant ce titre, ici la valeur P du test t.
 
 ### Exemple travaillé
 

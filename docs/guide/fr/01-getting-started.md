@@ -179,7 +179,7 @@ Les options de chaque analyse sont expliquées en détail dans le tutoriel de st
 
 ### La feuille de résultats
 
-L'analyse crée une feuille dans la section **Résultats**, nommée d'après l'analyse et la table (par exemple « Table 1 – Two-Group Comparisons »), et l'affiche. En haut, le nom complet de l'analyse et les boutons **Paramètres…** (Ctrl+Maj+A), **Copier** et **Exporter…** ; dessous, « Table d’entrée : » suivi du nom de la table. Les résultats sont répartis en onglets (**Résultats**, **Residuals**, **Statistiques descriptives**…) ; les onglets marqués ⊞ sont des tables de sortie, que l'on peut représenter par un graphe (**Tracer ces résultats**) ou analyser à leur tour (**Analyser ces résultats**). Ctrl+1, Ctrl+2 et Ctrl+3 affichent les trois premiers onglets ; Ctrl+Tab et Ctrl+Maj+Tab passent d'un onglet au suivant ou au précédent.
+L'analyse crée une feuille dans la section **Résultats**, nommée d'après l'analyse et la table (par exemple « Table 1 – Two-Group Comparisons »), et l'affiche. En haut, le nom complet de l'analyse et les boutons **Paramètres…** (Ctrl+Maj+A), **Copier** et **Exporter…** ; dessous, « Table d’entrée : » suivi du nom de la table. Les résultats sont répartis en onglets (**Résultats**, **Résidus**, **Statistiques descriptives**…) ; les onglets marqués ⊞ sont des tables de sortie, que l'on peut représenter par un graphe (**Tracer ces résultats**) ou analyser à leur tour (**Analyser ces résultats**). Ctrl+1, Ctrl+2 et Ctrl+3 affichent les trois premiers onglets ; Ctrl+Tab et Ctrl+Maj+Tab passent d'un onglet au suivant ou au précédent.
 
 Les résultats sont liés aux données : modifiez une valeur de la table et l'analyse est recalculée aussitôt, comme ses graphes. Pour figer des résultats, utilisez **Feuille › Verrouiller la feuille** ou la case **Verrouiller les résultats (sans recalcul)** de l'Inspecteur. Pour changer les options après coup : Ctrl+Maj+A ou **Format › Paramètres d’analyse…** ; pour changer les données analysées : **Format › Données analysées…** (voir le chapitre « Layouts, résultats et feuilles de notes »).
 
@@ -379,7 +379,7 @@ IC à 95 %         1,2767 ± t(0,975 ; 20) × SE = 1,2767 ± 2,08596 × 0,199773
 
 La valeur exacte de P (bilatérale) est 3,1 × 10⁻⁶ ; Variance l'affiche « <0.0001 » avec le style de P standard.
 
-L'onglet **Residuals** vérifie la normalité des résidus (chaque valeur moins la moyenne de son groupe) : D'Agostino-Pearson K2 = 0,966 (P = 0,6169), Anderson-Darling A2* = 0,254 (P = 0,7316), Shapiro-Wilk W = 0,968 (P = 0,6642) ; la ligne « Passed normality test (alpha = 0.05)? » répond Yes pour les trois. La table de sortie **⊞ Residuals: QQ plot** permet de tracer le graphe quantile-quantile des résidus (bouton **Tracer ces résultats**).
+L'onglet **Résidus** vérifie la normalité des résidus (chaque valeur moins la moyenne de son groupe) : D'Agostino-Pearson K2 = 0,966 (P = 0,6169), Anderson-Darling A2* = 0,254 (P = 0,7316), Shapiro-Wilk W = 0,968 (P = 0,6642) ; la ligne « Passed normality test (alpha = 0.05)? » répond Yes pour les trois. La table de sortie **⊞ Residuals: QQ plot** permet de tracer le graphe quantile-quantile des résidus (bouton **Tracer ces résultats**).
 
 Interprétation prudente :
 

@@ -61,10 +61,10 @@ dépendent pas de α : ns si P ≥ 0,05, * si P < 0,05, ** si P < 0,01, *** si P
   (« Première colonne (A) », « Deuxième colonne (B) »).
 - Comparaisons multiples : une ligne « X vs. Y » donne la moyenne de X moins celle de Y.
 
-### L'onglet Residuals
+### L'onglet Résidus
 
 Les tests t paramétriques, l'ANOVA à un facteur et l'analyse de covariance ont un onglet
-« Residuals » qui aide à vérifier l'hypothèse de normalité. Un résidu est l'écart d'une valeur à ce que prédit le
+« Résidus » qui aide à vérifier l'hypothèse de normalité. Un résidu est l'écart d'une valeur à ce que prédit le
 modèle : valeur moins moyenne de son groupe (tests non appariés, ANOVA ordinaire), différence
 d'une paire moins la moyenne des différences (tests appariés), valeur moins l'effet de sa ligne
 et de sa colonne (mesures répétées), valeur moins la hauteur de la droite de son groupe
@@ -133,7 +133,7 @@ Tests paramétriques :
    découle du plan d'expérience et ne se teste pas : des mesures répétées sur un même animal ne
    sont pas des réplicats indépendants (voir le test t emboîté).
 2. **Normalité** des valeurs de chaque groupe (non apparié) ou des différences (apparié).
-   Vérification : onglet « Residuals » (tests de normalité, QQ plot). Le test t tolère des
+   Vérification : onglet « Résidus » (tests de normalité, QQ plot). Le test t tolère des
    écarts modérés quand les effectifs sont grands et voisins.
 3. **Égalité des écarts-types** (test t de Student non apparié uniquement). Variance affiche
    le test F de comparaison des variances, mais choisir le test d'après ce test préliminaire est
@@ -416,7 +416,7 @@ Column A: … » qui rappelle le sens de la comparaison. Viennent ensuite le tit
   of the two) » et « Equivalent (both P < 0.05)? ».
 - « Sample sizes » : effectif de chaque colonne.
 
-Les autres onglets : « Residuals » (tests paramétriques, voir plus haut) et « Statistiques
+Les autres onglets : « Résidus » (tests paramétriques, voir plus haut) et « Statistiques
 descriptives » (« Number of values », « Mean », « Std. Deviation », « Standard error of the mean »,
 « Median » de chaque colonne). Les tests t appariés produisent aussi la table de sortie
 « Differences » (colonne « Difference (B - A) », différences brutes), qui se représente
@@ -527,7 +527,7 @@ les effectifs et la différence avec son IC, pas seulement le P.
   forme ; et il ne corrige pas un problème d'indépendance.
 - **Kolmogorov-Smirnov unilatéral** : Variance calcule toujours un P bilatéral pour ce test.
 - **Données résumées** : seuls les tests t non appariés sont possibles, et l'onglet
-  « Residuals » est alors vide.
+  « Résidus » est alors vide.
 
 ---
 
@@ -704,7 +704,7 @@ une différence, il n'y a pas de valeur par défaut raisonnable : Variance deman
 
 - Celles du test t correspondant : observations indépendantes, distribution à peu près normale
   des valeurs (des différences, pour des données appariées), ou de leurs logarithmes pour un
-  rapport. L'onglet « Residuals » aide à en juger.
+  rapport. L'onglet « Résidus » aide à en juger.
 - Un rapport demande des valeurs toutes positives.
 - L'étude doit être capable de montrer une différence s'il y en a une. Des mesures imprécises
   élargissent l'intervalle et empêchent de conclure ; des données de mauvaise qualité (patients
@@ -1027,7 +1027,7 @@ douze méthodes de comparaisons multiples avec affichage compact par lettres.
 ### Hypothèses et vérifications
 
 1. **Indépendance** des observations (entre sujets ; entre lignes pour les mesures répétées).
-2. **Normalité des résidus** : onglet « Residuals » (tests et QQ plot). L'ANOVA est assez
+2. **Normalité des résidus** : onglet « Résidus » (tests et QQ plot). L'ANOVA est assez
    robuste avec des groupes de tailles voisines et pas trop petits.
 3. **Égalité des écarts-types** (ANOVA ordinaire et comparaisons qui utilisent la variance
    commune) : Variance affiche le test de Brown-Forsythe (robuste) et le test de Bartlett
@@ -1330,7 +1330,7 @@ value ») ; onglet « Multiple comparisons (details) » (« Mean Diff. », « SE
 q » (q pour Tukey, Games-Howell et Newman-Keuls, t sinon), « DF », « Unadjusted P » ; les
 colonnes « Mean 1 » et « Mean 2 » sont laissées vides) ; onglet « Lettres de groupes ».
 
-Autres sorties : onglets « Residuals » et « Statistiques descriptives » (pas d'onglet Residuals
+Autres sorties : onglets « Résidus » et « Statistiques descriptives » (pas d'onglet Résidus
 pour les tests non paramétriques), tables « Forest plot: multiple comparisons (95% CI) »,
 « Residuals: QQ plot » et « Forest plot: data set means (95% CI) » (chaque moyenne avec son IC
 t, ȳ ± t*(n − 1)·SEM).
@@ -1438,7 +1438,7 @@ En mesures répétées : « ANOVA à mesures répétées avec correction de Geis
   multiples incluent toutes les valeurs ; gardez le réglage par défaut (modèle mixte).
 - **Lire l'onglet « ANOVA table » des mesures répétées** : son P n'est pas corrigé ; le P
   corrigé est dans « ANOVA results ».
-- **Option lognormale avec appariement** : l'onglet « Residuals » est alors calculé sur les
+- **Option lognormale avec appariement** : l'onglet « Résidus » est alors calculé sur les
   valeurs non transformées ; examinez plutôt les résidus des logarithmes vous-même.
 - **Test de tendance** : il suppose des scores 1, 2, 3… également espacés dans l'ordre des
   colonnes ; il ne tient pas compte de doses réelles inégalement espacées.
@@ -1471,7 +1471,7 @@ manquent.
 
 1. Indépendance des observations (ou des sujets en mesures répétées).
 2. Normalité des résidus et égalité des variances dans toutes les cellules : la variance
-   résiduelle est commune à toutes les cellules. Cette analyse n'a pas d'onglet « Residuals » ;
+   résiduelle est commune à toutes les cellules. Cette analyse n'a pas d'onglet « Résidus » ;
    vérifiez visuellement la dispersion de chaque cellule (graphe des réplicats) ou analysez les
    résidus avec d'autres outils.
 3. Mesures répétées : sphéricité pour le facteur répété. Variance affiche l'ε de
@@ -1716,7 +1716,7 @@ peu.
   valeurs d'un même sujet partagent alors un effet aléatoire, ce qui suppose la même
   corrélation entre toutes les mesures d'un sujet (sphéricité).
 - Normalité des résidus et variance commune à toutes les cellules (pas d'onglet
-  « Residuals » : examinez la dispersion de chaque cellule).
+  « Résidus » : examinez la dispersion de chaque cellule).
 - Au moins une valeur par cellule et assez de réplicats pour estimer la variance résiduelle
   (ddl_résidu = N − nombre de paramètres du modèle).
 
@@ -1905,7 +1905,7 @@ test de l'hypothèse des droites parallèles.
 - **Relation linéaire** entre la covariable et la réponse dans chaque groupe : regardez le
   graphe.
 - **Observations indépendantes**, une par sujet ; résidus à peu près normaux et de même
-  variance dans tous les groupes (onglet « Residuals »).
+  variance dans tous les groupes (onglet « Résidus »).
 - **Groupes comparables** : si les groupes ont des covariables qui ne se recouvrent presque
   pas, les moyennes ajustées sont lues là où certains groupes n'ont pas de données. L'ajustement
   ne remplace pas la randomisation (Miller et Chapman, 2001).
@@ -2003,7 +2003,7 @@ moyennes ajustées.
   seul.
 - Onglets « Comparaisons multiples », « Multiple comparisons (details) » (ici « Mean 1 » et
   « Mean 2 » sont les moyennes ajustées) et « Lettres de groupes ».
-- Onglets « Residuals » et « Résumé des résultats ». Les tables « Forest plot » se représentent
+- Onglets « Résidus » et « Résumé des résultats ». Les tables « Forest plot » se représentent
   comme les autres tables de sortie.
 
 ### Exemple travaillé

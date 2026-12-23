@@ -2278,6 +2278,7 @@ const ANALYSES_FR: &[(&str, &str)] = &[
     ("Mantel-Haenszel test", "Test de Mantel-Haenszel"),
     ("Strata", "Strates"),
     ("Narrative results", "Résumé des résultats"),
+    ("Residuals", "Résidus"),
     ("Partial Correlation", "Corrélation partielle"),
     (
         "Pearson or Spearman correlation between two variables adjusted for one or more control variables.",

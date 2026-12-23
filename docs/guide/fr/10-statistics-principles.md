@@ -684,7 +684,7 @@ loi normale. Ils sont assez **robustes** aux écarts modérés, surtout avec des
 tailles égales et des n de quelques dizaines (théorème central limite), mais pas à une
 forte asymétrie ou à des valeurs extrêmes avec de petits n.
 
-Variance propose quatre tests de normalité dans **Analyse › Décrire et explorer › Tests de normalité** ; l'onglet « Residuals » des tests t paramétriques et
+Variance propose quatre tests de normalité dans **Analyse › Décrire et explorer › Tests de normalité** ; l'onglet « Résidus » des tests t paramétriques et
 de l'ANOVA à un facteur applique les trois premiers aux résidus :
 
 | Test | Statistique | n requis | Calcul du P |

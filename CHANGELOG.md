@@ -19,6 +19,7 @@ All notable changes to Variance are listed here. The format follows
   (Start window, **Save as default**, **Simulation** tab, **Open .py script**, **Example**…).
 - French interface: the drop-down palette lists show **Niveaux de gris**, as the **Palette** menu does;
   the name kept in files and preferences is unchanged.
+- French interface: the **Residuals** results tab is named **Résidus**, and the French guide calls it so.
 
 ## [0.4.1] - 2026-12-23
 
