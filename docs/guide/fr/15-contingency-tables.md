@@ -11,9 +11,9 @@ traiter, odds ratio, sensibilité, spécificité et valeurs prédictives) avec l
 de confiance. Les exemples utilisent les données d'exemple de la fenêtre Démarrer ; les
 valeurs indiquées ont été recalculées avec le code de Variance.
 
-## Contingency Table Tests
+## Tests sur une table de contingence
 
-Cette analyse teste l'association entre les lignes et les colonnes d'une table **Contingency**
+Cette analyse teste l'association entre les lignes et les colonnes d'une table **Contingence**
 (la proportion d'événements diffère-t-elle entre les groupes ?) et, pour une table 2×2, mesure
 la taille de cette association. Elle propose le test exact de Fisher (tables 2×2 et tables r × c
 quelconques), le test du khi-deux de Pearson (toute taille de table), sa variante avec correction
@@ -36,7 +36,7 @@ ordonnés).
 - **Groupes ordonnés** (doses croissantes, classes d'âge) et issue binaire : le test de
   tendance, plus puissant que le khi-deux global quand la proportion évolue régulièrement.
 - Ne convient pas aux **proportions appariées** (même sujet avant et après, paires
-  appariées) : utilisez le test de McNemar (section « McNemar's Test (Paired Proportions) »
+  appariées) : utilisez le test de McNemar (section « Test de McNemar (proportions appariées) »
   plus bas). Ne convient pas non plus à des pourcentages, des moyennes ou des mesures
   continues.
 
@@ -61,9 +61,9 @@ ordonnés).
 
 ### Pas à pas dans Variance
 
-1. Créez une table **Contingency** (fenêtre « Démarrer », type « Contingency »).
-   Pour suivre l'exemple : « an example » puis « Treatment and
-   outcome (2×2) ».
+1. Créez une table **Contingence** (fenêtre « Démarrer », type « Contingence »).
+   Pour suivre l'exemple : « Exemple » puis « Traitement et
+   issue (2×2) ».
 2. Saisissez les effectifs : une ligne par groupe (libellé de ligne = nom du groupe), une colonne
    par issue (titre du jeu de données = nom de l'issue). Pour les mesures d'effet d'une table
    2×2, l'orientation compte :
@@ -73,22 +73,22 @@ ordonnés).
      **colonne 1 = maladie présente**, colonne 2 = maladie absente.
    Une ligne qui contient une cellule vide est ignorée.
 3. **Analyse › Comparer des groupes › Tests sur une table de contingence**.
-4. Onglet « Main calculations » :
-   - « Test » : « Fisher's exact test for 2×2, chi-square otherwise » (par défaut), « Fisher's
-     exact test », « Chi-square with Yates' continuity correction », « Chi-square » ou
-     « Chi-square test for trend » ;
-   - « P value » : « Two-tailed » (par défaut), « One-tailed » ou « One-tailed (other
-     direction) » ; cette option ne concerne que le test exact de Fisher sur les tables 2×2 (le
+4. Onglet « Calculs principaux » :
+   - « Test » : « Test exact de Fisher pour 2×2, khi-deux sinon » (par défaut), « Test
+     exact de Fisher », « Khi-deux avec correction de continuité de Yates », « Khi-deux » ou
+     « Test du khi-deux de tendance » ;
+   - « Valeur P » : « Bilatéral » (par défaut), « Unilatéral » ou « Unilatéral (autre
+     sens) » ; cette option ne concerne que le test exact de Fisher sur les tables 2×2 (le
      test de Fisher r × c est toujours bilatéral) ;
-   - « Effect size (2×2) » : « Relative risk, difference between proportions, NNT » (par
-     défaut), « Odds ratio » ou « Diagnostic measures (sensitivity, specificity, predictive values) ».
-5. Onglet « Options » : « Method for proportions » (« Wilson score (recommended) »,
-   « Clopper-Pearson (exact) » ou « Wald »), « Confidence level (%) », « Significance level
-   (alpha) », chiffres significatifs et style des P.
-6. Onglet « Data sets » : les colonnes (issues) analysées. **OK**.
+   - « Taille d’effet (2×2) » : « Risque relatif, différence entre proportions, NNT » (par
+     défaut), « Rapport de cotes (odds ratio) » ou « Mesures diagnostiques (sensibilité, spécificité, valeurs prédictives) ».
+5. Onglet « Options » : « Méthode pour les proportions » (« Score de Wilson (recommandé) »,
+   « Clopper-Pearson (exact) » ou « Wald »), « Niveau de confiance (%) », « Seuil de
+   signification (alpha) », chiffres significatifs et style des P.
+6. Onglet « Jeux de données » : les colonnes (issues) analysées. **OK**.
 
 Règles appliquées : avec le choix par défaut, une table 2×2 reçoit le test de Fisher et une
-table plus grande le khi-deux sans correction ; choisir « Fisher's exact test » lance le test
+table plus grande le khi-deux sans correction ; choisir « Test exact de Fisher » lance le test
 exact de Fisher quelle que soit la taille de la table (énumération exacte de Freeman-Halton
 jusqu'à 250 000 nœuds de recherche, puis simulation de Monte-Carlo de Patefield sur 20 000
 tables à graine fixe) ; la correction de Yates n'est appliquée qu'aux tables 2×2 (sur une table
@@ -126,7 +126,7 @@ total non nul. S'il en reste moins de deux, le test n'est pas calculable.
 ```
 
 Le P du khi-deux (avec ou sans correction) est toujours celui de la queue supérieure de la loi
-du χ², qui ne tient pas compte du sens de la différence : l'option « P value » ne le modifie
+du χ², qui ne tient pas compte du sens de la différence : l'option « Valeur P » ne le modifie
 pas.
 
 **Test exact de Fisher** (table 2×2). Les totaux de lignes et de colonnes étant fixés, le
@@ -136,8 +136,8 @@ nombre X d'événements dans la ligne 1 suit une loi hypergéométrique :
 Prob(X = k) = C(a + c, k) · C(b + d, a + b − k) / C(N, a + b)
               pour max(0 ; (a + c) − (c + d)) ≤ k ≤ min(a + b ; a + c)
 bilatéral        P = Σ Prob(X = k) sur les k tels que Prob(X = k) ≤ Prob(X = a) × (1 + 10⁻⁷)
-« One-tailed »   P = Prob(X ≥ a)    (plus d'événements que prévu dans la ligne 1 : OR > 1)
-« One-tailed (other direction) »   P = Prob(X ≤ a)    (moins d'événements : OR < 1)
+« Unilatéral »   P = Prob(X ≥ a)    (plus d'événements que prévu dans la ligne 1 : OR > 1)
+« Unilatéral (autre sens) »   P = Prob(X ≤ a)    (moins d'événements : OR < 1)
 ```
 
 C(n, k) désigne le nombre de combinaisons. Le P bilatéral est donc la somme des probabilités de
@@ -199,7 +199,7 @@ Odds ratio             OR = (a · d) / (b · c)
 ```
 
 L'intervalle de la différence de risques utilise toujours les intervalles de Wilson, quel que
-soit le choix « Method for proportions ». Si a ou c vaut 0, l'IC du risque relatif n'est pas
+soit le choix « Méthode pour les proportions ». Si a ou c vaut 0, l'IC du risque relatif n'est pas
 calculable (aucune correction n'est appliquée au RR). Avec une cellule nulle, Variance affiche
 l'odds ratio brut a·d/(b·c) (0, ou une case vide s'il est infini) avec l'IC calculé sur les
 cellules corrigées : les deux ne sont alors pas cohérents.
@@ -214,10 +214,10 @@ Valeur prédictive négative   d / (c + d)
 Rapport de vraisemblance     sensibilité / (1 − spécificité)       (rapport positif, sans IC)
 ```
 
-**Intervalle de confiance d'une proportion** p = x/n (« Method for proportions ») :
+**Intervalle de confiance d'une proportion** p = x/n (« Méthode pour les proportions ») :
 
 ```
-Wilson (« Wilson score ») : centre = (p + z²/(2n)) / (1 + z²/n)
+Wilson (« Score de Wilson ») : centre = (p + z²/(2n)) / (1 + z²/n)
                             demi-largeur = z / (1 + z²/n) · √( p(1 − p)/n + z²/(4n²) )
                             (score de Wilson sans correction de continuité, borné à [0 ; 1])
 Clopper-Pearson (exact)   : borne inférieure = quantile α/2 de la loi Bêta(x ; n − x + 1)   (0 si x = 0)
@@ -257,19 +257,19 @@ Onglet « Effect size » (tables 2×2), colonnes « Value » et « 95% CI » :
 - « Number needed to treat (or harm) » : nombre de sujets à traiter (ligne 1 plutôt que
   ligne 2) pour éviter, ou provoquer, un événement de plus ; c'est un nombre « à traiter »
   quand l'événement évité est indésirable, « à nuire » dans le cas contraire ;
-- « Odds ratio » (et « 1 / odds ratio » avec l'option « Odds ratio ») ;
+- « Odds ratio » (et « 1 / odds ratio » avec l'option « Rapport de cotes (odds ratio) ») ;
 - « Sensitivity », « Specificity », « Positive predictive value », « Negative predictive
   value », « Likelihood ratio ».
 
 Onglet « Expected counts » (khi-deux) : effectifs attendus sous l'indépendance. Table de sortie
 « Row percentages » : pour chaque ligne, le pourcentage de son total dans chaque colonne ; elle
-se représente directement (bouton **Plot These Results**).
+se représente directement (bouton **Tracer ces résultats**).
 
 Le dernier onglet, « Résumé des résultats », énonce le test en phrases (« Are the rows and the columns associated? », ou la question de la tendance pour le test de tendance) avec la valeur P, la probabilité d'une association aussi forte si lignes et colonnes étaient indépendantes, la conclusion et, pour une table 2 × 2, les mesures de l'effet avec leurs intervalles de confiance.
 
 ### Exemple travaillé
 
-Données d'exemple « Treatment and outcome (2×2) » :
+Données d'exemple « Traitement et issue (2×2) » :
 
 ```
              Disease   No disease   Total
@@ -283,10 +283,10 @@ Risques : p1 = 15/100 = 0,15 (traités), p2 = 32/100 = 0,32 (placebo).
 **Test exact de Fisher** (choix par défaut). Avec les totaux fixés (100 et 47),
 Prob(X = 15) = C(47, 15)·C(153, 85)/C(200, 100) = 0,002384. La somme des probabilités des
 tables aussi probables ou moins probables donne le P bilatéral : **P = 0,0072**. Avec
-« One-tailed (other direction) » (moins d'événements chez les traités), P = Prob(X ≤ 15) =
-0,0036 ; avec « One-tailed », P = Prob(X ≥ 15) = 0,9988.
+« Unilatéral (autre sens) » (moins d'événements chez les traités), P = Prob(X ≤ 15) =
+0,0036 ; avec « Unilatéral », P = Prob(X ≥ 15) = 0,9988.
 
-**Khi-deux** (« Chi-square ») : les effectifs attendus sont 23,5 et 76,5 dans chaque ligne.
+**Khi-deux** : les effectifs attendus sont 23,5 et 76,5 dans chaque ligne.
 
 ```
 χ² = 2 × [ (15 − 23,5)²/23,5 + (85 − 76,5)²/76,5 ] = 2 × (3,0745 + 0,9444) = 8,038
@@ -325,7 +325,7 @@ Il faut traiter environ 6 patients pour éviter un cas de maladie.
 
 **Mesures diagnostiques.** Pour une table où les lignes sont « Test positive » et « Test
 negative » et les colonnes « Disease » et « No disease », avec les effectifs 45, 15 (ligne 1)
-et 5, 135 (ligne 2), l'option « Diagnostic measures (sensitivity, specificity, predictive values) » donne (IC de
+et 5, 135 (ligne 2), l'option « Mesures diagnostiques (sensibilité, spécificité, valeurs prédictives) » donne (IC de
 Wilson) : sensibilité 45/50 = 0,90 (0,786 à 0,957), spécificité 135/150 = 0,90 (0,842 à
 0,938), valeur prédictive positive 45/60 = 0,75 (0,628 à 0,842), valeur prédictive négative
 135/140 = 0,964 (0,919 à 0,985), rapport de vraisemblance 0,90/0,10 = 9.
@@ -383,7 +383,7 @@ bilatéral, et la méthode des intervalles de confiance.
 
 ---
 
-## McNemar's Test (Paired Proportions)
+## Test de McNemar (proportions appariées)
 
 Quand chaque sujet est classé deux fois (avant et après un traitement, par deux tests
 diagnostiques, ou les deux membres d'une paire appariée), les deux proportions de « positifs »
@@ -399,12 +399,12 @@ McNemar compare ces proportions appariées en ne retenant que les **paires disco
 
 ### Pas à pas dans Variance
 
-1. Créez une table **Contingency** de deux lignes et deux colonnes qui compte des **paires** :
+1. Créez une table **Contingence** de deux lignes et deux colonnes qui compte des **paires** :
    les lignes sont la première condition (ligne 1 « + », ligne 2 « − »), les colonnes la
    seconde (colonne 1 « + », colonne 2 « − »). Chaque sujet (ou chaque paire) compte une fois.
 2. Choisissez **Analyse › Comparer des groupes › Test de McNemar (proportions appariées)**.
-3. Onglet **Options** : « P value » : « Exact (binomial test on the discordant pairs) » (par
-   défaut) ou « Chi-square (McNemar) » ; « Continuity correction of the chi-square (Edwards) »
+3. Onglet **Options** : « Valeur P » : « Exact (test binomial sur les paires discordantes) » (par
+   défaut) ou « Khi-deux (McNemar) » ; « Correction de continuité du khi-deux (Edwards) »
    (cochée, grisée avec le test exact) ; niveau de confiance, α, chiffres significatifs et
    style des P.
 4. **OK**. Seules les deux premières lignes remplies des deux premières colonnes analysées sont
@@ -549,7 +549,7 @@ strates.
 
 ### Lancer l'analyse
 
-1. Préparez une table **Multivariable** selon l'une des deux dispositions :
+1. Préparez une table **Variables multiples** selon l'une des deux dispositions :
    - **Effectifs agrégés** (par défaut) : quatre colonnes — strate, exposition (2 modalités),
      résultat (2 modalités) et effectif (entiers positifs ou nuls).
    - **Observations individuelles** : trois colonnes — une ligne par sujet (strate, exposition,
@@ -607,7 +607,7 @@ Un test de Breslow-Day significatif indique que le rapport des cotes varie d'une
 
 ### Exemple travaillé (paradoxe de Simpson)
 
-Ouvrez l'exemple intégré **Multivariable** « Essai clinique multicentrique sur quatre hôpitaux
+Ouvrez l'exemple intégré **Variables multiples** « Essai clinique multicentrique sur quatre hôpitaux
 (Mantel-Haenszel) » (360 patients répartis sur quatre hôpitaux comparant un nouveau médicament au
 traitement standard ; les hôpitaux de recours plus graves ont inclus davantage de patients sous le
 nouveau traitement).

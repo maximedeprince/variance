@@ -17,35 +17,35 @@ travaillés utilisent les données d'exemple de la fenêtre Démarrer ; les vale
 ### Lancer une analyse
 
 1. Ouvrez la table de données à analyser (le type de table requis est indiqué pour chaque
-   analyse : **One factor**, **Two factors**, **XY** ou **Nested**).
+   analyse : **Un facteur**, **Deux facteurs**, **XY** ou **Imbriqué**).
 2. Choisissez l'analyse dans **Analyse › Comparer des groupes**, ou cliquez sur le bouton
    **Analyser** du ruban (ou **Analyse › Choisir une analyse…**) : la fenêtre « Choisir une analyse » liste
-   à gauche les analyses (« Analysis », avec un champ de recherche et le groupe
-   « Recent »), à droite la table (« Table: ») et les jeux de données à analyser
-   (« Data sets to analyze », boutons **Select All** et **Deselect All**). Les analyses
+   à gauche les analyses (« Analyse », avec un champ de recherche et le groupe
+   « Récents »), à droite la table (« Table ») et les jeux de données à analyser
+   (« Jeux de données à analyser », boutons **Tout sélectionner** et **Tout désélectionner**). Les analyses
    qui ne conviennent pas au type de table sont grisées.
-3. La fenêtre « <nom de l'analyse> – settings » s'ouvre. Ses onglets sont propres à chaque
-   analyse ; l'onglet « Options » et l'onglet « Data sets » (case à cocher par jeu de données,
-   « Data sets to analyze: ») sont toujours présents. Les boutons **OK**, **Cancel** et
-   **Defaults** (rétablir les réglages par défaut) et la case « Save these settings as the default
-   for future analyses » sont en bas de la fenêtre.
+3. La fenêtre « <nom de l'analyse> - Paramètres » s'ouvre. Ses onglets sont propres à chaque
+   analyse ; l'onglet « Options » et l'onglet « Jeux de données » (case à cocher par jeu de données,
+   « Jeux de données à analyser ») sont toujours présents. Les boutons **OK**, **Annuler** et
+   **Par défaut** (rétablir les réglages par défaut) et la case « Enregistrer par défaut »
+   sont en bas de la fenêtre.
 4. Après **OK**, une feuille de résultats est créée. Elle affiche le nom de l'analyse, les
    boutons **Paramètres…** (Ctrl+Maj+A, aussi **Analyse › Paramètres d’analyse…**),
-   **Copier** et **Exporter…**, la ligne « Input table: … », d'éventuels avertissements
+   **Copier** et **Exporter…**, la ligne « Table d’entrée : … », d'éventuels avertissements
    (précédés de ⚠), puis les onglets de résultats et les tables de sortie (onglets précédés
-   de ⊞), que l'on peut représenter (**Plot These Results**) ou analyser à leur tour
-   (**Analyze These Results**). Les résultats sont recalculés quand les données changent.
+   de ⊞), que l'on peut représenter (**Tracer ces résultats**) ou analyser à leur tour
+   (**Analyser ces résultats**). Les résultats sont recalculés quand les données changent.
 
 ### L'onglet Options
 
-- « P value » (dans les analyses qui le proposent) : « Two-tailed » (par défaut),
-  « One-tailed (second group greater) » ou « One-tailed (second group smaller) ».
-- « Confidence level (%) » : niveau des intervalles de confiance, 95 par défaut (de 50 à
+- « Valeur P » (dans les analyses qui le proposent) : « Bilatéral » (par défaut),
+  « Unilatéral (second groupe supérieur) » ou « Unilatéral (second groupe inférieur) ».
+- « Niveau de confiance (%) » : niveau des intervalles de confiance, 95 par défaut (de 50 à
   99,99).
-- « Significance level (alpha) » : seuil α, 0,05 par défaut (de 0,0001 à 0,5).
-- « Significant digits » : nombre de chiffres significatifs affichés (valeur
+- « Seuil de signification (alpha) » : seuil α, 0,05 par défaut (de 0,0001 à 0,5).
+- « Chiffres significatifs » : nombre de chiffres significatifs affichés (valeur
   des préférences, 4 par défaut).
-- « P value format » : présentation des P (standard à 4 décimales,
+- « Format des valeurs p » : présentation des P (standard à 4 décimales,
   détaillée à 6 décimales, style APA ou style NEJM).
 
 Variance affiche les nombres avec un point décimal ; le texte de ce guide utilise la virgule.
@@ -58,7 +58,7 @@ dépendent pas de α : ns si P ≥ 0,05, * si P < 0,05, ** si P < 0,01, *** si P
 ### Conventions de signe
 
 - Tests t : la différence est toujours **B − A**, la seconde colonne moins la première
-  (« First column (A) », « Second column (B) »).
+  (« Première colonne (A) », « Deuxième colonne (B) »).
 - Comparaisons multiples : une ligne « X vs. Y » donne la moyenne de X moins celle de Y.
 
 ### L'onglet Residuals
@@ -95,9 +95,9 @@ l'analyse les a calculées.
 
 ---
 
-## Two-Group Comparisons
+## Comparaisons de deux groupes
 
-Cette analyse compare deux groupes, c'est-à-dire deux colonnes d'une table **One factor** : test t
+Cette analyse compare deux groupes, c'est-à-dire deux colonnes d'une table **Un facteur** : test t
 de Student non apparié (variances égales), test t avec correction de Welch, test t apparié,
 tests t sur les logarithmes (rapport des moyennes géométriques, données lognormales) et leurs
 équivalents non paramétriques : test de Mann-Whitney, test de Kolmogorov-Smirnov à deux
@@ -155,45 +155,45 @@ Tests non paramétriques :
 
 ### Pas à pas dans Variance
 
-1. Créez une table **One factor** (fenêtre « Démarrer », type « One factor ») :
-   « Replicates one below the other, one group per column » pour des groupes indépendants, ou « Paired or repeated measures: one subject per row » pour des données
-   appariées. Pour suivre l'exemple, choisissez « an example » puis « Two groups (t test) » ou « Paired data (before/after) ».
+1. Créez une table **Un facteur** (fenêtre « Démarrer », type « Un facteur ») :
+   « Groupes indépendants, valeurs en colonnes » pour des groupes indépendants, ou « Valeurs appariées, un sujet par ligne » pour des données
+   appariées. Pour suivre l'exemple, choisissez « Exemple » puis « Deux groupes (test t) » ou « Données appariées (avant/après) ».
 2. Saisissez une colonne par groupe. En apparié, chaque ligne contient les deux valeurs d'une
    même paire ; une ligne où il manque une valeur est ignorée par les tests appariés.
-3. Vous pouvez aussi saisir des données résumées (« Center and error, computed elsewhere » avec « Mean, SD, N », « Mean, SEM, N » ou « Mean, %CV, N ») : seuls
+3. Vous pouvez aussi saisir des données résumées (« Centre et erreur calculés ailleurs » avec « Moyenne, ET, N », « Moyenne, ESM, N » ou « Moyenne, %CV, N ») : seuls
    les tests t non appariés (Student et Welch) sont alors possibles ; les autres options
    demandent les valeurs brutes, et sans N le test ne peut pas être calculé.
 4. Menu **Analyse › Comparer des groupes › Comparaisons de deux groupes**.
-5. Onglet « Experimental Design » :
-   - « Experimental design » : « Unpaired » ou « Paired » ;
-   - « Distribution of the data » : « Gaussian: parametric test », « Lognormal: test on
-     logarithms (ratio) » ou « Not Gaussian: nonparametric test » ;
-   - « Unpaired parametric test » : « Unpaired t test (equal SDs) » ou « Welch's t test (unequal SDs) » (s'applique aussi à l'option
+5. Onglet « Plan expérimental » :
+   - « Plan expérimental » : « Non apparié » ou « Apparié » ;
+   - « Distribution des données » : « Gaussienne : test paramétrique », « Log-normale : test
+     sur les logarithmes (rapport) » ou « Non gaussienne : test non paramétrique » ;
+   - « Test paramétrique non apparié » : « Test t non apparié (ET égaux) » ou « Test t de Welch (ET inégaux) » (s'applique aussi à l'option
      lognormale non appariée) ;
-   - « Unpaired nonparametric test » : « Mann-Whitney test (ranks) » ou
-     « Kolmogorov-Smirnov test (distributions) » ;
-   - « Mann-Whitney: apply continuity correction », décochée par défaut, s'applique
+   - « Test non paramétrique non apparié » : « Test de Mann-Whitney (rangs) » ou
+     « Test de Kolmogorov-Smirnov (distributions) » ;
+   - « Mann-Whitney : appliquer la correction de continuité », décochée par défaut, s'applique
      uniquement à l'approximation normale ;
-   - « Wilcoxon: handle zero differences with Pratt's method » (case à cocher, décochée par
+   - « Wilcoxon : traiter les différences nulles par la méthode de Pratt » (case à cocher, décochée par
      défaut) ;
-   - « First column (A) » et « Second column (B) » : les deux jeux de données comparés. Si le
+   - « Première colonne (A) » et « Deuxième colonne (B) » : les deux jeux de données comparés. Si le
      choix est invalide (même colonne, colonne non analysée), Variance prend les deux
      premiers jeux analysés.
-6. Onglet « Options » : « P value », « Confidence level (%) », « Significance level (alpha) »,
-   chiffres significatifs et style des P (voir plus haut), et « Equivalence margin
-   (± difference B − A) » (0 par défaut : pas de test d'équivalence ; voir plus bas).
+6. Onglet « Options » : « Valeur P », « Niveau de confiance (%) », « Seuil de signification (alpha) »,
+   chiffres significatifs et style des P (voir plus haut), et « Marge d’équivalence
+   (± différence B − A) » (0 par défaut : pas de test d'équivalence ; voir plus bas).
 7. Cliquez sur **OK**.
 
 Le test réalisé dépend de la combinaison des choix :
 
-| Experimental design | Distribution of the data | Test calculé |
+| Plan expérimental | Distribution des données | Test calculé |
 |---|---|---|
-| Unpaired | Yes | test t non apparié (Student) ou Welch |
-| Unpaired | Lognormal | test t (Student ou Welch) sur log10, rapport des moyennes géométriques |
-| Unpaired | No | Mann-Whitney ou Kolmogorov-Smirnov |
-| Paired | Yes | test t apparié |
-| Paired | Lognormal | test t apparié sur les rapports (log10 B − log10 A) |
-| Paired | No | test de Wilcoxon pour séries appariées |
+| Non apparié | Gaussienne | test t non apparié (Student) ou Welch |
+| Non apparié | Log-normale | test t (Student ou Welch) sur log10, rapport des moyennes géométriques |
+| Non apparié | Non gaussienne | Mann-Whitney ou Kolmogorov-Smirnov |
+| Apparié | Gaussienne | test t apparié |
+| Apparié | Log-normale | test t apparié sur les rapports (log10 B − log10 A) |
+| Apparié | Non gaussienne | test de Wilcoxon pour séries appariées |
 
 ### Calculs
 
@@ -278,8 +278,8 @@ La corrélation de l'appariement est calculée sur les logarithmes.
    U_B = n_A·n_B − U_A ; Variance affiche U = min(U_A, U_B).
 3. **P exact** s'il n'y a aucun ex æquo et si n_A ≤ 50 et n_B ≤ 50 : la loi exacte de U_A
    sous H0 (tous les arrangements des rangs équiprobables) est calculée par récurrence ;
-   bilatéral P = min(1 ; 2·min[Prob(U_A ≤ u_A), Prob(U_A ≥ u_A)]) ; « second group greater »
-   P = Prob(U_A ≤ u_A) ; « second group smaller » P = Prob(U_A ≥ u_A).
+   bilatéral P = min(1 ; 2·min[Prob(U_A ≤ u_A), Prob(U_A ≥ u_A)]) ; « second groupe supérieur »
+   P = Prob(U_A ≤ u_A) ; « second groupe inférieur » P = Prob(U_A ≥ u_A).
 4. Sinon, **approximation normale** avec correction des ex æquo :
 
 ```
@@ -290,8 +290,8 @@ z        = (U_A − E(U_A)) / √Var(U_A)
 
 où la somme porte sur les groupes d'ex æquo (t = nombre de valeurs égales dans un groupe).
 Avec la correction de continuité, le numérateur se rapproche de zéro de 0,5 pour un test
-bilatéral (zéro reste zéro). Pour un test unilatéral, on ajoute 0,5 pour « second group
-greater » ou on soustrait 0,5 pour « second group smaller ».
+bilatéral (zéro reste zéro). Pour un test unilatéral, on ajoute 0,5 pour « second groupe
+supérieur » ou on soustrait 0,5 pour « second groupe inférieur ».
 
 « Difference: Actual (B - A) » est la différence des médianes. « Hodges-Lehmann difference »
 est la médiane des n_A·n_B différences b_j − a_i. Son intervalle de confiance s'obtient en
@@ -314,7 +314,7 @@ n_e = n_A·n_B / (n_A + n_B)
 P   = 2 · Σ (k = 1, 2, …) (−1)^(k−1) · exp(−2·k²·λ²)        (P = 1 si λ < 0,2)
 ```
 
-Ce P est approché et **toujours bilatéral** : l'option « P value » est ignorée (la ligne
+Ce P est approché et **toujours bilatéral** : l'option « Valeur P » est ignorée (la ligne
 « P value tails » reprend pourtant l'option choisie).
 
 **Test de Wilcoxon pour séries appariées.**
@@ -327,8 +327,8 @@ Ce P est approché et **toujours bilatéral** : l'option « P value » est ignor
    « W (signed rank sum) » = W+ − W−.
 3. **P exact** s'il n'y a ni ex æquo ni zéro parmi les différences rangées et au plus 50
    différences non nulles : loi exacte de W+ (2^n signes équiprobables) ; bilatéral
-   P = min(1 ; 2·min[Prob(W+ ≥ w+), Prob(W+ ≤ w+)]) ; « second group greater »
-   P = Prob(W+ ≥ w+) ; « second group smaller » P = Prob(W+ ≤ w+).
+   P = min(1 ; 2·min[Prob(W+ ≥ w+), Prob(W+ ≤ w+)]) ; « second groupe supérieur »
+   P = Prob(W+ ≥ w+) ; « second groupe inférieur » P = Prob(W+ ≤ w+).
 4. Sinon, **approximation normale** sans correction de continuité (n = nombre de différences
    rangées, zéros compris avec Pratt ; n0 = nombre de zéros rangés) :
 
@@ -380,11 +380,11 @@ P du TOST = max(P₁ ; P₂)        équivalence si P du TOST < α
 De façon équivalente, les moyennes sont équivalentes si l'intervalle de confiance à
 100(1 − 2α) % de D (90 % pour α = 0,05) est entièrement compris entre −Δ et +Δ. Pour des marges
 qui ne sont pas symétriques, un rapport, une non-infériorité ou plusieurs groupes contre une
-référence, utilisez **Equivalence and Non-Inferiority Tests** (plus bas dans ce chapitre).
+référence, utilisez **Tests d’équivalence et de non-infériorité** (plus bas dans ce chapitre).
 
 ### Lire les résultats
 
-L'onglet « Results » commence par « Input table » et une ligne « Column B: … » / « vs.
+L'onglet « Résultats » commence par « Input table » et une ligne « Column B: … » / « vs.
 Column A: … » qui rappelle le sens de la comparaison. Viennent ensuite le titre du test, puis :
 
 - « P value », « Significance code », « Significantly different (P < α)? » et « P value tails ». Le P est la probabilité d'observer une différence au moins aussi
@@ -416,8 +416,8 @@ Column A: … » qui rappelle le sens de la comparaison. Viennent ensuite le tit
   of the two) » et « Equivalent (both P < 0.05)? ».
 - « Sample sizes » : effectif de chaque colonne.
 
-Les autres onglets : « Residuals » (tests paramétriques, voir plus haut) et « Descriptive
-statistics » (« Number of values », « Mean », « Std. Deviation », « Standard error of the mean »,
+Les autres onglets : « Residuals » (tests paramétriques, voir plus haut) et « Statistiques
+descriptives » (« Number of values », « Mean », « Std. Deviation », « Standard error of the mean »,
 « Median » de chaque colonne). Les tests t appariés produisent aussi la table de sortie
 « Differences » (colonne « Difference (B - A) », différences brutes), qui se représente
 directement.
@@ -426,7 +426,7 @@ Le dernier onglet, « Résumé des résultats », énonce le test en phrases : l
 
 ### Exemple travaillé
 
-Données d'exemple « Two groups (t test) » (table One factor) :
+Données d'exemple « Deux groupes (test t) » (table Un facteur) :
 
 ```
 Wild type (A, n = 12) : 5.584 5.303 5.128 4.836 5.718 5.605 5.206 5.238 5.235 4.432 5.348 5.378
@@ -446,7 +446,7 @@ R² = 6,391² / (6,391² + 20) = 0,6713
 F  = 0,334513 / 0,122100 = 2,740  (DFn = 9, DFd = 11)
 ```
 
-Variance affiche (extrait de l'onglet « Results ») :
+Variance affiche (extrait de l'onglet « Résultats ») :
 
 ```
 Unpaired t test
@@ -477,12 +477,12 @@ Avec « Welch's correction » : q_A = 0,122100/12 = 0,010175 et q_B = 0,334513/1
 SE = √0,043626 = 0,2089, t = 6,112, ddl = 0,043626² / (0,010175²/11 + 0,033451²/9) = 14,23,
 P = 2,5 × 10⁻⁵, IC 95 % = [0,829 ; 1,724].
 
-Avec « Not Gaussian: nonparametric test » (Mann-Whitney) : les rangs de A sont 1 à 9 et 11 à 13, d'où
+Avec « Non gaussienne : test non paramétrique » (Mann-Whitney) : les rangs de A sont 1 à 9 et 11 à 13, d'où
 R_A = 81, R_B = 172, U_A = 81 − 12 × 13/2 = 3 (trois valeurs de A dépassent la plus petite
 valeur de B), U = 3. Sans ex æquo, le P est exact : P = 2,2 × 10⁻⁵. Hodges-Lehmann : 1,363,
 IC 95 % [0,765 ; 1,790]. Kolmogorov-Smirnov : D = 0,9, P = 7,8 × 10⁻⁵.
 
-Données d'exemple « Paired data (before/after) » avec « Paired » : les dix différences
+Données d'exemple « Données appariées (avant/après) » avec « Apparié » : les dix différences
 After − Before valent −7,5 ; −9,8 ; −6,0 ; −7,8 ; −11,9 ; −7,1 ; −5,2 ; −8,6 ; −4,1 ; −5,1.
 
 ```
@@ -531,9 +531,9 @@ les effectifs et la différence avec son IC, pas seulement le P.
 
 ---
 
-## One-Sample Tests
+## Tests sur un échantillon
 
-Cette analyse compare chaque colonne d'une table **One factor** à une valeur théorique fixée à
+Cette analyse compare chaque colonne d'une table **Un facteur** à une valeur théorique fixée à
 l'avance (μ0) : test t sur un échantillon, test t sur les logarithmes (rapport de la moyenne
 géométrique à la valeur théorique) ou test des rangs signés de Wilcoxon. Elle répond à des
 questions comme « le rapport mesuré diffère-t-il de 1 ? », « le pourcentage du contrôle
@@ -567,20 +567,20 @@ colonne des résultats.
 
 ### Pas à pas dans Variance
 
-1. Table **One factor**, une colonne par échantillon, valeurs brutes (les données résumées
+1. Table **Un facteur**, une colonne par échantillon, valeurs brutes (les données résumées
    moyenne/SD/N ne conviennent pas : chaque cellule de résultat affiche alors un message
    d'erreur).
 2. **Analyse › Comparer des groupes › Tests sur un échantillon**.
 3. Onglet « Options » :
-   - « Test » : « One sample t test », « One sample t test on logarithms (ratio) » ou
-     « Wilcoxon signed rank test » ;
-   - « Hypothetical value » : μ0 (0 par défaut) ;
-   - « Wilcoxon: values equal to the hypothetical value are handled with Pratt's method » :
+   - « Test » : « Test t sur un échantillon », « Test t sur un échantillon, sur les logarithmes (rapport) » ou
+     « Test des rangs signés de Wilcoxon » ;
+   - « Valeur hypothétique » : μ0 (0 par défaut) ;
+   - « Wilcoxon : les valeurs égales à la valeur hypothétique sont traitées par la méthode de Pratt » :
      traitement des valeurs égales à μ0 (sinon elles sont écartées) ;
-   - « P value » : « Two-tailed », « One-tailed (second group greater) » (ici : l'échantillon
-     est supérieur à μ0) ou « One-tailed (second group smaller) » (inférieur à μ0) ;
-   - « Confidence level (%) », « Significance level (alpha) », chiffres et style des P.
-4. Onglet « Data sets » : cochez les colonnes à tester, puis **OK**.
+   - « Valeur P » : « Bilatéral », « Unilatéral (second groupe supérieur) » (ici : l'échantillon
+     est supérieur à μ0) ou « Unilatéral (second groupe inférieur) » (inférieur à μ0) ;
+   - « Niveau de confiance (%) », « Seuil de signification (alpha) », chiffres et style des P.
+4. Onglet « Jeux de données » : cochez les colonnes à tester, puis **OK**.
 
 ### Calculs
 
@@ -617,7 +617,7 @@ l'écart, retranchez μ0 aux deux bornes.
 
 ### Lire les résultats
 
-L'onglet « Results » a une colonne par jeu de données :
+L'onglet « Résultats » a une colonne par jeu de données :
 
 - « Theoretical value » (μ0), « Actual mean / median » (moyenne pour les tests t, médiane pour
   Wilcoxon), « Number of values » ;
@@ -634,7 +634,7 @@ Le dernier onglet, « Résumé des résultats », énonce le test de chaque colo
 
 ### Exemple travaillé
 
-Données d'exemple « Two groups (t test) », μ0 = 5 (« Hypothetical value »), test t :
+Données d'exemple « Deux groupes (test t) », μ0 = 5 (« Valeur hypothétique »), test t :
 
 ```
 Wild type : n = 12   ȳ = 5,250917   s = 0,349428   SE = 0,349428 / √12 = 0,100871
@@ -671,7 +671,7 @@ t = 2,49, ddl = 11, P = 0,030, bilatéral). »
 
 ---
 
-## Equivalence and Non-Inferiority Tests
+## Tests d’équivalence et de non-infériorité
 
 Cette analyse montre qu'un groupe **est équivalent** ou **n'est pas inférieur** à une référence,
 à une marge près fixée d'avance. Le test t habituel ne sait pas le faire : il cherche une
@@ -688,7 +688,7 @@ des moyennes géométriques, comme dans les études de bioéquivalence.
   pas un problème : une seule marge suffit.
 - **Supériorité d'au moins une marge** : le même test, avec une marge du côté favorable (par
   exemple une marge basse de +5 quand les valeurs hautes sont les meilleures).
-- Pour chercher une différence, utilisez **Two-Group Comparisons**. Pour comparer deux méthodes
+- Pour chercher une différence, utilisez **Comparaisons de deux groupes**. Pour comparer deux méthodes
   de mesure sujet par sujet, voyez Bland-Altman (chapitre « Comparaison de méthodes et courbes
   ROC »).
 
@@ -713,20 +713,20 @@ une différence, il n'y a pas de valeur par défaut raisonnable : Variance deman
 
 ### Pas à pas dans Variance
 
-1. Table **One factor**, une colonne par groupe. Pour des données appariées ou croisées, une
+1. Table **Un facteur**, une colonne par groupe. Pour des données appariées ou croisées, une
    ligne par sujet. Des moyennes saisies avec leur SD et leur effectif conviennent aussi, pour la
    différence entre groupes indépendants.
 2. **Analyse › Comparer des groupes › Tests d'équivalence et de non-infériorité**.
-3. Onglet « Experimental Design » : « Independent groups, against a reference group », « Paired
-   or crossover data, against a reference group » ou « Each group against a reference value » ;
-   puis le « Reference group » ou la « Reference value ». Pour des groupes indépendants,
-   « Standard deviations of the groups » : « May differ (Welch) » (par défaut) ou « Assumed
-   equal ».
-4. Onglet « Margins » : « What the test must show » (équivalence, ou non-infériorité selon que
-   les valeurs hautes ou basses sont les meilleures), « Compare » (la différence des moyennes ou
+3. Onglet « Plan expérimental » : « Groupes indépendants, contre un groupe de référence », « Données
+   appariées ou croisées, contre un groupe de référence » ou « Chaque groupe contre une valeur de référence » ;
+   puis le « Groupe de référence » ou la « Valeur de référence ». Pour des groupes indépendants,
+   « Écarts types des groupes » : « Peuvent différer (Welch) » (par défaut) ou « Supposés
+   égaux ».
+4. Onglet « Marges » : « Ce que le test doit montrer » (équivalence, ou non-infériorité selon que
+   les valeurs hautes ou basses sont les meilleures), « Comparer » (la différence des moyennes ou
    le rapport des moyennes géométriques) et les marges, pour **groupe − référence** ou
    **groupe / référence**. Une perte tolérée de 5 s'écrit −5 comme marge basse.
-5. Onglet « Options » : « Significance level (alpha) », le seuil de **chaque** test unilatéral.
+5. Onglet « Options » : « Seuil de signification (alpha) », le seuil de **chaque** test unilatéral.
    0,05 est l'usage en bioéquivalence ; les essais de non-infériorité prennent le plus souvent
    0,025, soit un intervalle de confiance à 95 %.
 
@@ -784,10 +784,10 @@ comparaison en phrases.
 
 ### Exemple travaillé
 
-Exemple intégré « Bioequivalence of two tablets in the same volunteers (equivalence test) »
-(table One factor) : l'aire sous la courbe des concentrations (ng·h/mL) de 14 volontaires qui ont
-pris le comprimé de référence et le nouveau. Choisissez « Paired or crossover data, against a
-reference group » et « The ratio of the geometric means », avec les marges 0,8 et 1,25.
+Exemple intégré « Bioéquivalence de deux comprimés chez les mêmes volontaires (test d’équivalence) »
+(table Un facteur) : l'aire sous la courbe des concentrations (ng·h/mL) de 14 volontaires qui ont
+pris le comprimé de référence et le nouveau. Choisissez « Données appariées ou croisées, contre un
+groupe de référence » et « Le rapport des moyennes géométriques », avec les marges 0,8 et 1,25.
 
 ```
 Moyennes géométriques : 2103 (référence) et 1940 (nouveau)      rapport = 0,9223
@@ -830,10 +830,10 @@ Donnez toujours la marge, sa justification, le niveau de l'intervalle et le seui
 
 ---
 
-## Row-by-Row t Tests
+## Tests t ligne par ligne
 
 Cette analyse réalise un test de comparaison de deux groupes **par ligne** d'une table
-**Two factors** (par exemple un test par gène, par protéine ou par temps de mesure), puis corrige
+**Deux facteurs** (par exemple un test par gène, par protéine ou par temps de mesure), puis corrige
 la multiplicité des tests, soit en contrôlant le taux de fausses découvertes (FDR), soit en
 contrôlant le risque de commettre au moins une erreur dans la famille de tests (FWER). Elle
 produit un tableau d'un test par ligne et un « volcano plot ».
@@ -853,7 +853,7 @@ produit un tableau d'un test par ligne et un « volcano plot ».
 
 - Celles du test choisi pour chaque ligne (indépendance, normalité ; égalité des écarts-types
   pour les tests de Student), voir la section des tests t.
-- « Unpaired t test, assume same SD for every row » suppose en plus que **toutes les lignes**
+- « Test t non apparié, même ET supposé pour toutes les lignes » suppose en plus que **toutes les lignes**
   ont le même écart-type : la variance est alors estimée sur l'ensemble de la table, avec
   beaucoup plus de degrés de liberté. C'est puissant si l'hypothèse est vraie, trompeur sinon
   (variables d'échelles différentes).
@@ -864,22 +864,22 @@ produit un tableau d'un test par ligne et un « volcano plot ».
 
 ### Pas à pas dans Variance
 
-1. Table **Two factors** : une ligne par variable (libellé de ligne = nom du gène, du temps…), un
-   jeu de données par groupe, réplicats dans les sous-colonnes (« Replicates per point » dans la fenêtre Démarrer). En apparié, le réplicat i de A correspond au réplicat i de B.
+1. Table **Deux facteurs** : une ligne par variable (libellé de ligne = nom du gène, du temps…), un
+   jeu de données par groupe, réplicats dans les sous-colonnes (« Réplicats côte à côte » dans la fenêtre Démarrer). En apparié, le réplicat i de A correspond au réplicat i de B.
 2. **Analyse › Comparer des groupes › Tests t ligne par ligne**.
-3. Onglet « Experimental Design » :
-   - « First data set (A) », « Second data set (B) » : les deux groupes (différence B − A) ;
-   - « Design » : « Unpaired » ou « Paired (replicates are matched) » ; en apparié, le test
+3. Onglet « Plan expérimental » :
+   - « Premier jeu de données (A) », « Deuxième jeu de données (B) » : les deux groupes (différence B − A) ;
+   - « Plan » : « Non apparié » ou « Apparié (les réplicats sont appariés) » ; en apparié, le test
      est toujours un test t apparié par ligne (le choix « Test » est ignoré) ;
-   - « Test » : « Welch t test (individual variances per row) » (par défaut), « Unpaired t
-     test, assume same SD for every row », « Unpaired t test per row (same SD in both
-     groups) » ou « Mann-Whitney test (nonparametric) ».
-4. Onglet « Multiple Comparisons » :
-   - « Multiple comparisons » : « FDR, two-stage method of Benjamini, Krieger and Yekutieli »
-     (par défaut), « FDR: Benjamini and Hochberg », « FDR: Benjamini and Yekutieli »,
-     « Holm-Šídák », « Hochberg (step-up) », « Šídák-Bonferroni », « Bonferroni-Dunn » ou
-     « No correction » ;
-   - « Desired FDR (Q, %) or alpha (%) » : Q pour les méthodes FDR, α pour les autres, en
+   - « Test » : « Test t de Welch (variance propre à chaque ligne) » (par défaut), « Test t
+     non apparié, même ET supposé pour toutes les lignes », « Test t non apparié par ligne (même ET dans
+     les deux groupes) » ou « Test de Mann-Whitney (non paramétrique) ».
+4. Onglet « Comparaisons multiples » :
+   - « Comparaisons multiples » : « FDR, méthode en deux étapes de Benjamini, Krieger et Yekutieli »
+     (par défaut), « FDR : Benjamini et Hochberg », « FDR : Benjamini et Yekutieli »,
+     « Holm-Šídák », « Hochberg (ascendant) », « Šídák-Bonferroni », « Bonferroni-Dunn » ou
+     « Aucune correction » ;
+   - « FDR souhaité (Q, %) ou alpha (%) » : Q pour les méthodes FDR, α pour les autres, en
      pourcentage (**1 % par défaut**).
 5. Onglet « Options » : chiffres significatifs et style des P (tous les P de cette analyse
    sont bilatéraux). **OK**.
@@ -952,7 +952,7 @@ les plus éloignés de 0 en X sont les différences à la fois grandes et nettes
 
 ### Exemple travaillé
 
-Données d'exemple de la table Two factors (« Two-way ANOVA (3 rows × 2 data sets, triplicates) ») :
+Données d'exemple de la table Deux facteurs (« ANOVA à deux facteurs (3 lignes × 2 jeux, triplicats) ») :
 trois doses en lignes, Male (A) et Female (B), trois réplicats. Réglages par défaut (Welch,
 BKY, Q = 1 %). Ligne Placebo : Male 20,96 ; 20,26 ; 19,82 et Female 22,09 ; 24,29 ; 24,01.
 
@@ -978,7 +978,7 @@ q* = 0,013605 et Q = 0,01379. Le troisième est rejeté (toujours avec r1 = 1) s
 p(3) ≤ 3q*/2, soit q* = 0,019407 et Q = 0,01979 : ce q value est inférieur au P de 0,0291.
 Au seuil Q = 1 %, seule la dose forte est une découverte.
 
-Avec « Unpaired t test, assume same SD for every row », la variance commune est estimée sur
+Avec « Test t non apparié, même ET supposé pour toutes les lignes », la variance commune est estimée sur
 les six cellules (ddl = 12) : les P deviennent 0,0046, 9,3 × 10⁻⁶ et 3,5 × 10⁻⁸, et les trois
 lignes sont des découvertes avec Benjamini-Hochberg à Q = 5 %. Le gain vient des degrés de
 liberté (12 au lieu de 2 à 4), à condition que l'écart-type soit vraiment le même partout.
@@ -995,17 +995,17 @@ Yekutieli. Seule la dose forte présentait une différence (11,1 ; q = 0,003). �
 - Présenter les P non ajustés comme résultats après avoir corrigé.
 - Confondre FDR et FWER : un q value de 0,01 ne veut pas dire « 1 % de risque que cette ligne
   soit un faux positif ».
-- Choisir « assume same SD for every row » pour des variables d'unités ou d'ordres de grandeur
+- Choisir « même ET supposé pour toutes les lignes » pour des variables d'unités ou d'ordres de grandeur
   différents.
 - Avec 2 ou 3 réplicats par groupe, le test de Welch a très peu de degrés de liberté et peu de
   puissance ; le test de Mann-Whitney ne peut pas descendre sous P = 0,1 avec 3 valeurs contre 3.
 
 ---
 
-## One-Way ANOVA
+## ANOVA à un facteur
 
 L'analyse de variance à un facteur compare les moyennes de trois groupes ou plus (colonnes
-d'une table **One factor**). Variance propose dans la même analyse : l'ANOVA ordinaire, les ANOVA
+d'une table **Un facteur**). Variance propose dans la même analyse : l'ANOVA ordinaire, les ANOVA
 de Brown-Forsythe et de Welch (écarts-types inégaux), l'ANOVA sur les logarithmes, l'ANOVA à
 mesures répétées avec correction de Geisser-Greenhouse, le modèle à effets mixtes (REML) pour
 les mesures répétées incomplètes, les tests non paramétriques de Kruskal-Wallis et de Friedman,
@@ -1016,8 +1016,8 @@ douze méthodes de comparaisons multiples avec affichage compact par lettres.
 
 - Trois groupes ou plus définis par **un** facteur (traitements, génotypes, temps), variable
   quantitative. Avec deux groupes, l'ANOVA ordinaire équivaut au test t de Student (F = t²).
-- Groupes indépendants : « No pairing (independent groups) ». Mêmes sujets mesurés dans chaque
-  condition, ou blocs appariés (une ligne = un sujet ou un bloc) : « Paired or repeated measures (one subject per row) ».
+- Groupes indépendants : « Pas d’appariement (groupes indépendants) ». Mêmes sujets mesurés dans chaque
+  condition, ou blocs appariés (une ligne = un sujet ou un bloc) : « Apparié ou mesures répétées (un sujet par ligne) ».
 - Écarts-types très différents entre groupes : ANOVA de Welch ou de Brown-Forsythe, et
   comparaisons de Games-Howell ou Dunnett T3. Valeurs positives asymétriques : ANOVA sur les
   logarithmes. Données ordinales ou loin de la normalité : Kruskal-Wallis ou Friedman.
@@ -1032,7 +1032,7 @@ douze méthodes de comparaisons multiples avec affichage compact par lettres.
 3. **Égalité des écarts-types** (ANOVA ordinaire et comparaisons qui utilisent la variance
    commune) : Variance affiche le test de Brown-Forsythe (robuste) et le test de Bartlett
    (sensible à la non-normalité). Comme pour le test F du test t, mieux vaut décider à
-   l'avance ; si les écarts-types sont manifestement différents, choisissez « Unequal SDs: Brown-Forsythe and Welch ANOVA ».
+   l'avance ; si les écarts-types sont manifestement différents, choisissez « ET inégaux : ANOVA de Brown-Forsythe et de Welch ».
 4. **Mesures répétées** : la **sphéricité** (variances égales de toutes les différences entre
    conditions) est rarement vérifiée ; la correction de Geisser-Greenhouse (par défaut) la rend
    inutile. Le modèle mixte à intercept aléatoire suppose une symétrie composée (même
@@ -1042,35 +1042,35 @@ douze méthodes de comparaisons multiples avec affichage compact par lettres.
 
 ### Pas à pas dans Variance
 
-1. Table **One factor**, une colonne par groupe, valeurs brutes (les données résumées ne sont pas
+1. Table **Un facteur**, une colonne par groupe, valeurs brutes (les données résumées ne sont pas
    acceptées : message « one-way ANOVA needs raw replicate values »). Pour des mesures répétées,
-   une ligne par sujet (« Paired or repeated measures: one subject per row »). Exemple : données « Three groups (one-way ANOVA) ».
+   une ligne par sujet (« Valeurs appariées, un sujet par ligne »). Exemple : données « Trois groupes (ANOVA à un facteur) ».
 2. **Analyse › Comparer des groupes › ANOVA à un facteur**.
-3. Onglet « Experimental Design » :
-   - « Experimental design » : « No pairing (independent groups) » ou « Paired or repeated measures (one subject per row) » ;
-   - « Distribution of the residuals » : « Gaussian: ANOVA », « Lognormal: ANOVA
-     on logarithms » ou « Not Gaussian: nonparametric test (Kruskal-Wallis / Friedman) » ;
-   - « Independent nonparametric test » : « Kruskal-Wallis test (any difference) » ou
-     « Jonckheere-Terpstra test (ordered trend across columns) » (avec l'option
-     « Jonckheere-Terpstra alternative » : bilatérale, croissante ou décroissante) ;
-   - « Equal SDs assumed » : « Equal SDs: ordinary ANOVA » ou « Unequal SDs: Brown-Forsythe and Welch ANOVA » (ajoute ces deux tests ; groupes indépendants seulement).
-4. Onglet « RM Design » (mesures répétées) :
-   - « Repeated measures: analysis method » : « Mixed-effects model when values are missing,
-     else RM ANOVA (recommended) » (par défaut), « Repeated measures ANOVA (GLM): subjects with
-     missing values are excluded » ou « Mixed-effects model (REML) » ;
-   - « Repeated measures: assume sphericity? » : « Assumed: no correction » ou « Not assumed: Geisser-Greenhouse correction » (par défaut).
-5. Onglet « Multiple Comparisons » :
-   - « Multiple comparisons » : « No multiple comparisons », « Every pair of column means » (par défaut), « Each column mean against a control column » ou « Linear trend of the means across the columns » ;
-   - « Control column » : la colonne témoin (comparaisons au témoin) ;
-   - « Test » (liste) : « Tukey (recommended for all pairs) », « Šídák », « Bonferroni »,
-     « Holm-Šídák », « Hochberg (step-up) », « Dunnett (compare with control) », « Fisher's
-     LSD (no correction) »,
-     « Newman-Keuls (discouraged) », « Games-Howell (unequal SDs) », « Dunnett T3 (unequal
-     SDs) », « FDR, two-stage method of Benjamini, Krieger and Yekutieli », « FDR: Benjamini and
-     Hochberg », « FDR: Benjamini and Yekutieli ». Avec la comparaison au témoin, Tukey est
+3. Onglet « Plan expérimental » :
+   - « Plan expérimental » : « Pas d’appariement (groupes indépendants) » ou « Apparié ou mesures répétées (un sujet par ligne) » ;
+   - « Distribution des résidus » : « Gaussienne : ANOVA », « Log-normale :
+     ANOVA sur les logarithmes » ou « Non gaussienne : test non paramétrique (Kruskal-Wallis / Friedman) » ;
+   - « Test non paramétrique indépendant » : « Test de Kruskal-Wallis (toute différence) » ou
+     « Test de Jonckheere-Terpstra (tendance ordonnée entre colonnes) » (avec l'option
+     « Hypothèse alternative (Jonckheere-Terpstra) » : bilatérale, croissante ou décroissante) ;
+   - « ET supposés égaux » : « ET égaux : ANOVA ordinaire » ou « ET inégaux : ANOVA de Brown-Forsythe et de Welch » (ajoute ces deux tests ; groupes indépendants seulement).
+4. Onglet « Plan à mesures répétées » (mesures répétées) :
+   - « Mesures répétées : méthode d’analyse » : « Modèle à effets mixtes si des
+     valeurs manquent, sinon ANOVA à mesures répétées (recommandé) » (par défaut), « ANOVA à mesures répétées (GLM) :
+     les sujets ayant des valeurs manquantes sont exclus » ou « Modèle à effets mixtes (REML) » ;
+   - « Mesures répétées : supposer la sphéricité ? » : « Supposée : aucune correction » ou « Non supposée : correction de Geisser-Greenhouse » (par défaut).
+5. Onglet « Comparaisons multiples » :
+   - « Comparaisons multiples » : « Pas de comparaisons multiples », « Chaque paire de moyennes de colonnes » (par défaut), « Chaque moyenne de colonne contre une colonne témoin » ou « Tendance linéaire des moyennes d’une colonne à l’autre » ;
+   - « Colonne témoin » : la colonne témoin (comparaisons au témoin) ;
+   - « Test » (liste) : « Tukey (recommandé pour toutes les paires) », « Šídák », « Bonferroni »,
+     « Holm-Šídák », « Hochberg (ascendant) », « Dunnett (comparaison au témoin) », « LSD
+     de Fisher (sans correction) »,
+     « Newman-Keuls (déconseillé) », « Games-Howell (ET inégaux) », « Dunnett T3 (ET
+     inégaux) », « FDR, méthode en deux étapes de Benjamini, Krieger et Yekutieli », « FDR : Benjamini
+     et Hochberg », « FDR : Benjamini et Yekutieli ». Avec la comparaison au témoin, Tukey est
      remplacé automatiquement par Dunnett ;
-   - « Compute compact letter display » (cochée par défaut).
-6. Onglet « Options » : « Confidence level (%) », « Significance level (alpha) », chiffres
+   - « Calculer l’affichage compact par lettres » (cochée par défaut).
+6. Onglet « Options » : « Niveau de confiance (%) », « Seuil de signification (alpha) », chiffres
    et style des P. **OK**.
 
 ### Calculs
@@ -1239,8 +1239,8 @@ z = (rang moyen_i − rang moyen_j) / SE           P = 2·Prob(Z ≥ |z|)
 ```
 
 Les P sont ajustés par la méthode choisie quand elle s'applique à des P quelconques : Šídák,
-Holm-Šídák, Hochberg, les méthodes FDR (q values) ou aucune correction avec « Fisher's LSD (no
-correction) ». Les méthodes propres aux moyennes (Tukey, Dunnett, Newman-Keuls, Games-Howell,
+Holm-Šídák, Hochberg, les méthodes FDR (q values) ou aucune correction avec « LSD de Fisher
+(sans correction) ». Les méthodes propres aux moyennes (Tukey, Dunnett, Newman-Keuls, Games-Howell,
 Dunnett T3) et Bonferroni donnent la correction de Bonferroni (× nombre de comparaisons),
 l'usage pour le test de Dunn. Comme dans les autres tableaux de comparaisons multiples,
 « Significant? » vaut **Yes** si le P ajusté est ≤ α.
@@ -1262,7 +1262,7 @@ P non ajusté = 2·Prob( T(ddl_erreur) ≥ |t| )
 | Holm-Šídák | pas à pas descendant (section précédente) | aucun (SE affiché) |
 | Hochberg | pas à pas ascendant (section précédente) | aucun (SE affiché) |
 | Dunnett | 1 − Prob(max abs(T_j) ≤ abs(t)) | différence ± c·SE |
-| Fisher's LSD | p (aucun ajustement) | t à 1 − (1 − C)/2 |
+| LSD de Fisher | p (aucun ajustement) | t à 1 − (1 − C)/2 |
 | Newman-Keuls | Prob(Q(r, ddl) ≥ q) | aucun |
 | Games-Howell | Prob(Q(k, ddl_ij) ≥ q), SE de Welch | différence ± q*(k, ddl_ij)/√2 · SE |
 | Dunnett T3 | module maximum studentisé (m, ddl_ij) | différence ± c_SMM·SE |
@@ -1285,7 +1285,7 @@ Précisions :
   de Welch-Satterthwaite pour chaque paire ; Dunnett T3 utilise la loi du module maximum
   studentisé de m comparaisons indépendantes (valeur critique c_SMM).
 - « Significant? » (ou « Discovery? ») vaut **Yes** si le P ajusté (ou q) est ≤ α. Les IC
-  utilisent le « Confidence level (%) » : décision et IC ne concordent que si C = 1 − α.
+  utilisent le « Niveau de confiance (%) » : décision et IC ne concordent que si C = 1 − α.
 
 **Affichage compact par lettres.** Quand toutes les paires sont comparées et que la case est
 cochée, Variance construit les lettres par l'algorithme « insérer et absorber » de Piepho
@@ -1298,7 +1298,7 @@ colonnes.
 ANOVA ordinaire, onglet « ANOVA results » :
 
 - « ANOVA summary » : « F », « P value », « Significance code », « Means differ significantly at α = 0.05 », « R squared » ;
-- avec « Equal SDs assumed » = « No » : « Brown-Forsythe ANOVA test » (« F* », « DFn »,
+- avec l’option « ET inégaux : ANOVA de Brown-Forsythe et de Welch » : « Brown-Forsythe ANOVA test » (« F* », « DFn »,
   « DFd », « P value ») et « Welch's ANOVA test » (« W », « DFn », « DFd », « P value ») ;
 - « Brown-Forsythe test (equal variances) » : « F », « DFn », « DFd », « P value », « SDs differ significantly at α = 0.05 » (avec le α choisi à la place de 0,05) ;
 - « Bartlett's test » : « Bartlett's statistic (corrected) », « DF », « P value ».
@@ -1321,16 +1321,16 @@ the residual »), « Effectiveness of the matching » (« Chi-square (likelihood
 « Missing values », « Restricted log-likelihood »).
 
 Non paramétrique : « Kruskal-Wallis test » ou « Friedman test » (« P value », « P value method », « Medians differ significantly at α = 0.05 », « Number of groups »,
-statistique), « Data summary » (« Mean rank of … ») ; onglet « Multiple comparisons » avec
+statistique), « Data summary » (« Mean rank of … ») ; onglet « Comparaisons multiples » avec
 « Dunn's multiple comparisons test (…) », colonnes « Difference of mean ranks », « Significant? »,
 « Summary », « Adjusted P Value ».
 
-Comparaisons multiples (ANOVA) : onglet « Multiple comparisons » (« Mean Diff. », IC ou « SE of difference », « Significant? » ou « Discovery? », « Summary », « Adjusted P Value » ou « q
+Comparaisons multiples (ANOVA) : onglet « Comparaisons multiples » (« Mean Diff. », IC ou « SE of difference », « Significant? » ou « Discovery? », « Summary », « Adjusted P Value » ou « q
 value ») ; onglet « Multiple comparisons (details) » (« Mean Diff. », « SE of difference », « t or
 q » (q pour Tukey, Games-Howell et Newman-Keuls, t sinon), « DF », « Unadjusted P » ; les
-colonnes « Mean 1 » et « Mean 2 » sont laissées vides) ; onglet « Compact letter display ».
+colonnes « Mean 1 » et « Mean 2 » sont laissées vides) ; onglet « Lettres de groupes ».
 
-Autres sorties : onglets « Residuals » et « Descriptive statistics » (pas d'onglet Residuals
+Autres sorties : onglets « Residuals » et « Statistiques descriptives » (pas d'onglet Residuals
 pour les tests non paramétriques), tables « Forest plot: multiple comparisons (95% CI) »,
 « Residuals: QQ plot » et « Forest plot: data set means (95% CI) » (chaque moyenne avec son IC
 t, ȳ ± t*(n − 1)·SEM).
@@ -1344,7 +1344,7 @@ Le dernier onglet, « Résumé des résultats », énonce le test en phrases : l
 
 ### Exemple travaillé
 
-Données d'exemple « Three groups (one-way ANOVA) » (8 valeurs par groupe) :
+Données d'exemple « Trois groupes (ANOVA à un facteur) » (8 valeurs par groupe) :
 
 ```
 Control   : 36.4  34.64 33.55 31.72 37.23 36.53 34.04 34.23
@@ -1377,7 +1377,7 @@ Treated A vs. Treated B   -10.88      -14.2 to -7.546    Yes           ****     
 
 et les lettres a, b, c (les trois groupes diffèrent deux à deux). Les variances ne diffèrent
 pas nettement (Brown-Forsythe F(2, 21) = 0,805, P = 0,46 ; Bartlett 2,59, P = 0,27). Avec
-« Unequal SDs: Brown-Forsythe and Welch ANOVA » : Welch W(2 ; 13,26) = 83,64, P = 3,0 × 10⁻⁸ ;
+« ET inégaux : ANOVA de Brown-Forsythe et de Welch » : Welch W(2 ; 13,26) = 83,64, P = 3,0 × 10⁻⁸ ;
 Brown-Forsythe F*(2 ; 16,72) = 92,12 (égal à F, effectifs égaux). Comparaison au témoin
 (Dunnett) : valeur critique c = 2,370, P ajustés 6,8 × 10⁻⁵ et 1,7 × 10⁻¹¹. Test de tendance :
 pente 8,89 par colonne, F(1, 21) = 181,2, P < 0,0001.
@@ -1389,7 +1389,7 @@ P = 0,0284, ajusté × 3 = 0,085 (non significatif), alors que Tukey le déclara
 les tests sur les rangs perdent de la puissance avec de petits groupes.
 
 Mesures répétées : tapez ce tableau (6 sujets en lignes, 3 conditions T1, T2, T3) et choisissez
-« Paired or repeated measures (one subject per row) » :
+« Apparié ou mesures répétées (un sujet par ligne) » :
 
 ```
 T1: 45 42 36 39 51 44      T2: 50 42 41 35 55 49      T3: 55 45 43 40 59 56
@@ -1424,11 +1424,11 @@ En mesures répétées : « ANOVA à mesures répétées avec correction de Geis
 
 - **Enchaîner des tests t** entre toutes les paires au lieu d'une ANOVA suivie de comparaisons
   multiples corrigées.
-- **Choisir la méthode de comparaison après avoir vu les résultats** ; Fisher's LSD et
+- **Choisir la méthode de comparaison après avoir vu les résultats** ; LSD de Fisher et
   Newman-Keuls ne protègent pas contre les faux positifs de la famille.
 - **Tukey pour comparer au témoin** : utilisez la comparaison au témoin (Dunnett), plus
-  puissante ; inversement, Dunnett avec « Every pair of column means » n'a pas de sens.
-- **Écarts-types inégaux** : cocher « Unequal SDs: Brown-Forsythe and Welch ANOVA » ne
+  puissante ; inversement, Dunnett avec « Chaque paire de moyennes de colonnes » n'a pas de sens.
+- **Écarts-types inégaux** : cocher « ET inégaux : ANOVA de Brown-Forsythe et de Welch » ne
   change pas le test de comparaisons multiples ; choisissez vous-même Games-Howell ou Dunnett
   T3.
 - **Ignorer l'appariement** de mesures répétées, ou traiter des réplicats techniques comme des
@@ -1445,9 +1445,9 @@ En mesures répétées : « ANOVA à mesures répétées avec correction de Geis
 
 ---
 
-## Two-Way ANOVA
+## ANOVA à deux facteurs
 
-L'ANOVA à deux facteurs analyse une table **Two factors** : un facteur définit les lignes (doses,
+L'ANOVA à deux facteurs analyse une table **Deux facteurs** : un facteur définit les lignes (doses,
 temps…), l'autre les jeux de données (sexe, génotype…), et les réplicats sont dans les
 sous-colonnes. Elle teste l'effet de chaque facteur et leur **interaction** (l'effet d'un
 facteur dépend-il du niveau de l'autre ?), puis compare les moyennes des cellules. Variance
@@ -1460,10 +1460,10 @@ manquent.
 
 - Deux facteurs croisés, chaque combinaison (cellule) étant observée, avec une variable
   quantitative : par exemple trois doses × deux sexes.
-- Sans appariement : « No matching: ordinary two-way ANOVA ». Chaque sujet d'une colonne
+- Sans appariement : « Pas d’appariement : ANOVA à deux facteurs ordinaire ». Chaque sujet d'une colonne
   mesuré à toutes les lignes (suivi dans le temps, plusieurs doses chez le même animal) :
-  « Each column represents a subject group measured at every row (RM by row factor) ». Chaque
-  sujet mesuré dans toutes les cellules : « Both factors are repeated measures ».
+  « Chaque colonne représente un groupe de sujets mesuré à chaque ligne (MR selon le facteur des lignes) ». Chaque
+  sujet mesuré dans toutes les cellules : « Les deux facteurs sont à mesures répétées ».
 - Pour comparer deux groupes à chaque ligne en traitant chaque ligne comme une question
   séparée (criblage), voir plutôt les tests t multiples.
 
@@ -1481,31 +1481,31 @@ manquent.
 
 ### Pas à pas dans Variance
 
-1. Créez une table **Two factors** avec des réplicats (« Replicates per point » dans la fenêtre Démarrer) ; libellés de lignes = niveaux du facteur ligne, un jeu de données par niveau du
-   facteur colonne. En mesures répétées, chaque sous-colonne est un sujet : avec « RM by row
-   factor », la sous-colonne 1 du jeu A et la sous-colonne 1 du jeu B sont deux sujets
-   différents ; avec « Both factors are repeated measures », la sous-colonne 1 est le même
-   sujet dans tous les jeux. Exemple : « Two-way ANOVA (3 rows × 2 data sets, triplicates) ».
+1. Créez une table **Deux facteurs** avec des réplicats (« Réplicats côte à côte » dans la fenêtre Démarrer) ; libellés de lignes = niveaux du facteur ligne, un jeu de données par niveau du
+   facteur colonne. En mesures répétées, chaque sous-colonne est un sujet : avec « MR selon le
+   facteur des lignes », la sous-colonne 1 du jeu A et la sous-colonne 1 du jeu B sont deux sujets
+   différents ; avec « Les deux facteurs sont à mesures répétées », la sous-colonne 1 est le même
+   sujet dans tous les jeux. Exemple : « ANOVA à deux facteurs (3 lignes × 2 jeux, triplicats) ».
 2. **Analyse › Comparer des groupes › ANOVA à deux facteurs**.
-3. Onglet « RM Design » :
-   - « Repeated measures » : « No matching: ordinary two-way ANOVA » (par défaut), « Each
-     column represents a subject group measured at every row (RM by row factor) » ou « Both
-     factors are repeated measures » ;
-   - « Repeated measures: analysis method » : « Mixed-effects model when values are missing,
-     else RM ANOVA (recommended) » (le modèle mixte est utilisé dès que les cellules n'ont pas
-     toutes le même nombre de valeurs), « Repeated measures ANOVA (GLM): subjects with missing
-     values are excluded » ou « Mixed-effects model (REML) ».
-4. Onglet « Model » : « Fit the full model (with interaction) » (cochée par défaut ; décochée,
+3. Onglet « Plan à mesures répétées » :
+   - « Mesures répétées » : « Pas d’appariement : ANOVA à deux facteurs ordinaire » (par défaut), « Chaque
+     colonne représente un groupe de sujets mesuré à chaque ligne (MR selon le facteur des lignes) » ou « Les
+     deux facteurs sont à mesures répétées » ;
+   - « Mesures répétées : méthode d’analyse » : « Modèle à effets mixtes si des
+     valeurs manquent, sinon ANOVA à mesures répétées (recommandé) » (le modèle mixte est utilisé dès que les cellules n'ont pas
+     toutes le même nombre de valeurs), « ANOVA à mesures répétées (GLM) : les
+     sujets ayant des valeurs manquantes sont exclus » ou « Modèle à effets mixtes (REML) ».
+4. Onglet « Modèle » : « Ajuster le modèle complet (avec interaction) » (cochée par défaut ; décochée,
    le modèle est additif, sans interaction).
-5. Onglet « Factor Names » : « Name of the row factor » et « Name of the column factor »
+5. Onglet « Noms des facteurs » : « Nom du facteur des lignes » et « Nom du facteur des colonnes »
    (noms utilisés dans la table d'ANOVA).
-6. Onglet « Multiple Comparisons » :
-   - « Multiple comparisons » : « None », « Pairs of cells within each row » (par défaut), « Pairs of cells within each column », « Column means (main effect of the columns) » ou « Row means (main effect of the rows) » ;
+6. Onglet « Comparaisons multiples » :
+   - « Comparaisons multiples » : « Aucun », « Paires de cellules dans chaque ligne » (par défaut), « Paires de cellules dans chaque colonne », « Moyennes des colonnes (effet principal des colonnes) » ou « Moyennes des lignes (effet principal des lignes) » ;
    - « Test » : « Tukey », « Šídák » (par défaut), « Bonferroni », « Holm-Šídák », « Hochberg
-     (step-up) », « Fisher's LSD », « FDR, two-stage method (BKY) » ou « FDR: Benjamini and
-     Hochberg » ;
-   - « Family » : « One family per row (or column) » (par défaut) ou « A single family of comparisons ».
-7. Onglet « Options » : « Confidence level (%) », « Significance level (alpha) », chiffres
+     (ascendant) », « LSD de Fisher », « FDR, méthode en deux étapes (BKY) » ou « FDR : Benjamini
+     et Hochberg » ;
+   - « Famille » : « Une famille par ligne (ou par colonne) » (par défaut) ou « Une seule famille de comparaisons ».
+7. Onglet « Options » : « Niveau de confiance (%) », « Seuil de signification (alpha) », chiffres
    et style des P. **OK**.
 
 ### Calculs
@@ -1549,7 +1549,7 @@ Le modèle complet est toujours ajusté : le choix du modèle additif ne concern
 ordinaire et le modèle mixte. Les sommes de carrés sont calculées sur les valeurs diminuées de
 la première (soustraction exacte pour des valeurs proches), le résidu directement.
 
-« RM by row factor » (sujets emboîtés dans les niveaux de A, mesurés à tous les niveaux de B) :
+« MR selon le facteur des lignes » (sujets emboîtés dans les niveaux de A, mesurés à tous les niveaux de B) :
 
 ```
 SS_A, SS_B, SS_AB comme ci-dessus (n = s)
@@ -1559,7 +1559,7 @@ F_A = MS_A / MS_sujets       F_B = MS_B / MS_résidu       F_AB = MS_AB / MS_ré
 F_sujets = MS_sujets / MS_résidu
 ```
 
-« Both factors are repeated measures » (les mêmes s sujets dans toutes les cellules) :
+« Les deux facteurs sont à mesures répétées » (les mêmes s sujets dans toutes les cellules) :
 
 ```
 SS_S   = a·b · Σ_k (ȳ_k − ȳ)²                                ddl = s − 1
@@ -1571,8 +1571,8 @@ F_A = MS_A / MS_A×S     F_B = MS_B / MS_B×S     F_AB = MS_AB / MS_résidu     
 ```
 
 La ligne « Geisser-Greenhouse's epsilon (RM factor) » donne l'ε du facteur ligne (formule de
-la section précédente), calculé sur la matrice de covariance intra-groupe regroupée (« RM by
-row factor ») ou sur les moyennes sujet × niveau de B (« Both factors »). Les P ne sont pas
+la section précédente), calculé sur la matrice de covariance intra-groupe regroupée (« MR selon
+le facteur des lignes ») ou sur les moyennes sujet × niveau de B (« Les deux facteurs sont à mesures répétées »). Les P ne sont pas
 corrigés.
 
 **Modèle mixte (REML).** Même codage d'effet, intercept aléatoire par sujet, ajustement REML
@@ -1586,7 +1586,7 @@ comme pour l'ANOVA à un facteur ; chaque terme est testé par un F de Wald
 « Both factors »     : tous les termes : N − (S + p − 1)
 ```
 
-Ce modèle n'a qu'un effet aléatoire (le sujet) : avec « Both factors », il ne modélise pas les
+Ce modèle n'a qu'un effet aléatoire (le sujet) : avec « Les deux facteurs sont à mesures répétées », il ne modélise pas les
 interactions sujet × facteur que l'ANOVA à mesures répétées utilise comme termes d'erreur, et
 ses résultats peuvent donc différer de ceux de l'ANOVA.
 
@@ -1596,8 +1596,8 @@ toutes ses valeurs), et une variance d'erreur commune : MS_résidu de l'ANOVA or
 et son ddl pour le modèle mixte, MS du terme d'erreur intra-sujet (« Residual ») en mesures
 répétées. SE = √[MSE·(1/n_i + 1/n_j)], t = différence/SE, puis l'ajustement choisi (voir
 l'ANOVA à un facteur ; pour Tukey, k est le nombre de moyennes comparées dans la famille).
-Avec « One family per row (or column) », chaque ligne (ou colonne) forme une famille ; avec
-« A single family of comparisons », tous les P non ajustés sont réajustés ensemble par la
+Avec « Une famille par ligne (ou par colonne) », chaque ligne (ou colonne) forme une famille ; avec
+« Une seule famille de comparaisons », tous les P non ajustés sont réajustés ensemble par la
 méthode correspondante (Šídák pour Tukey et Šídák, Bonferroni, Holm-Šídák, aucune pour Fisher,
 FDR choisie), et les intervalles de confiance gardent la largeur calculée famille par famille.
 En mesures répétées, Variance utilise le terme d'erreur intra-sujet même pour les
@@ -1618,7 +1618,7 @@ Interprétez d'abord l'**interaction** : si elle est importante, l'effet d'un fa
 de l'autre, et les effets principaux (moyennés sur l'autre facteur) sont difficiles à
 interpréter seuls ; regardez alors les comparaisons à l'intérieur des lignes ou des colonnes.
 
-Onglet « Cell means » : moyenne de chaque cellule. Onglet « Multiple comparisons » : titre du
+Onglet « Cell means » : moyenne de chaque cellule. Onglet « Comparaisons multiples » : titre du
 test, puis, pour chaque ligne (ou colonne, ou « Main effect »), les comparaisons « X vs. Y »
 avec « Mean Diff. », IC, « Significant? », « Summary » et « Adjusted P Value » (l'IC est
 vide pour Holm-Šídák et les méthodes FDR). Seules les comparaisons à l'intérieur des lignes
@@ -1628,7 +1628,7 @@ Le dernier onglet, « Résumé des résultats », reprend en phrases chaque lign
 
 ### Exemple travaillé
 
-Données « Two-way ANOVA (3 rows × 2 data sets, triplicates) » ; noms des facteurs « Dose » et
+Données « ANOVA à deux facteurs (3 lignes × 2 jeux, triplicats) » ; noms des facteurs « Dose » et
 « Sex » :
 
 ```
@@ -1658,11 +1658,11 @@ L'interaction est significative : l'écart entre sexes grandit avec la dose. Com
 Šídák à l'intérieur de chaque ligne (une comparaison par ligne, donc pas d'ajustement) :
 SE = √(1,2083 × (1/3 + 1/3)) = 0,8975, ddl = 12 ; Placebo : Male − Female = −3,117,
 t = −3,473, P = 0,0046, IC 95 % −3,117 ± 2,1788 × 0,8975 = [−5,07 ; −1,16] ; Low dose :
-−6,563, P < 0,0001 ; High dose : −11,07, P < 0,0001. Avec « A single family of comparisons »,
+−6,563, P < 0,0001 ; High dose : −11,07, P < 0,0001. Avec « Une seule famille de comparaisons »,
 le P du Placebo devient 1 − (1 − 0,00461)³ = 0,0138.
 
-Si les trois réplicats de chaque sexe étaient trois animaux suivis aux trois doses (« RM by row
-factor »), le sexe serait testé contre la variabilité entre animaux : F(1, 4) = 105,0,
+Si les trois réplicats de chaque sexe étaient trois animaux suivis aux trois doses (« MR selon le
+facteur des lignes »), le sexe serait testé contre la variabilité entre animaux : F(1, 4) = 105,0,
 P = 0,0005 ; Dose F(2, 8) = 744,6 et interaction F(2, 8) = 30,4, P = 0,0002 ; ε = 0,568
 (affiché, non appliqué).
 
@@ -1689,9 +1689,9 @@ valeurs plus élevées à chaque dose (comparaisons de Šídák ; différence au
 
 ---
 
-## Three-Way ANOVA
+## ANOVA à trois facteurs
 
-L'ANOVA à trois facteurs analyse une table **Two factors** dont les lignes sont les niveaux du
+L'ANOVA à trois facteurs analyse une table **Deux facteurs** dont les lignes sont les niveaux du
 facteur A et dont les jeux de données croisent deux autres facteurs, B et C. Elle teste les
 trois effets principaux, les trois interactions d'ordre deux et l'interaction d'ordre trois,
 avec des sommes des carrés de type III (valables pour des effectifs inégaux). Quand les mêmes
@@ -1705,14 +1705,14 @@ peu.
 - Trois facteurs croisés, toutes les combinaisons observées avec des réplicats indépendants :
   par exemple traitement (A) × sexe (B) × génotype (C).
 - Mesures répétées : le même sujet est mesuré dans plusieurs lignes, ou dans plusieurs jeux
-  de données (onglet « RM Design »).
+  de données (onglet « Plan à mesures répétées »).
 - Si une interaction d'ordre trois est présente, l'interaction de deux facteurs dépend du
   niveau du troisième : analysez alors les sous-tableaux (ANOVA à deux facteurs pour chaque
   niveau d'un facteur).
 
 ### Hypothèses et vérifications
 
-- Observations indépendantes, sauf l'appariement déclaré dans l'onglet « RM Design » : les
+- Observations indépendantes, sauf l'appariement déclaré dans l'onglet « Plan à mesures répétées » : les
   valeurs d'un même sujet partagent alors un effet aléatoire, ce qui suppose la même
   corrélation entre toutes les mesures d'un sujet (sphéricité).
 - Normalité des résidus et variance commune à toutes les cellules (pas d'onglet
@@ -1722,31 +1722,31 @@ peu.
 
 ### Pas à pas dans Variance
 
-1. Table **Two factors** avec réplicats. Lignes = niveaux de A. Les jeux de données sont rangés par
+1. Table **Deux facteurs** avec réplicats. Lignes = niveaux de A. Les jeux de données sont rangés par
    niveaux de B emboîtés dans les niveaux de C : B1C1, B2C1, B1C2, B2C2… (avec 2 niveaux de B
    et 2 de C, quatre jeux dans cet ordre). Le nombre de jeux doit être un multiple du nombre de
    niveaux de B, et au moins le double.
 2. **Analyse › Comparer des groupes › ANOVA à trois facteurs**.
-3. Onglet « Model » : « Number of levels of the data set factor B » (2 par défaut ; l'info-bulle
-   rappelle l'ordre B1C1, B2C1, B1C2, B2C2…) et « Fit the full model (all interactions) »
+3. Onglet « Modèle » : « Nombre de niveaux du facteur B (jeux de données) » (2 par défaut ; l'info-bulle
+   rappelle l'ordre B1C1, B2C1, B1C2, B2C2…) et « Ajuster le modèle complet (toutes les interactions) »
    (cochée par défaut ; décochée, le modèle ne contient **que les trois effets principaux**,
    sans aucune interaction).
-4. Onglet « RM Design » (rien de coché par défaut) : « Each subject is measured at every level
-   of factor B (same row and subcolumn) », « Each subject is measured at every level of factor
-   C (same row and subcolumn) » et « Each subject is measured in every row (factor A) ». Un
+4. Onglet « Plan à mesures répétées » (rien de coché par défaut) : « Chaque sujet est mesuré à chaque niveau
+   du facteur B (même ligne et même sous-colonne) », « Chaque sujet est mesuré à chaque niveau du facteur
+   C (même ligne et même sous-colonne) » et « Chaque sujet est mesuré dans chaque ligne (facteur A) ». Un
    sujet est repéré par sa sous-colonne et par les niveaux des facteurs non appariés : avec A
    apparié, la sous-colonne 2 du jeu B1C1 est le même sujet dans toutes les lignes ; avec B
    apparié, la sous-colonne 2 de la ligne 1 est le même sujet dans B1C1 et B2C1, mais un autre
    dans B1C2 et B2C2.
-5. Onglet « Factor Names » : « Factor A (rows) », « Factor B », « Factor C » et « Name of the
-   matched set (subject, block) » (« Subject » par défaut).
-6. Onglet « Multiple Comparisons » : « Number of comparisons » propose « No multiple comparisons » (par défaut), « Every pair of cells », « Compare the
-   control cell mean (first row, first data set) with the other cell means », « Pairs of cells differing in a single factor », « Each cell of row 1 against the cell below it », « Every pair of row means » et « Each row mean against a control row » (avec « Control row », 1 par défaut). « Test » :
-   Tukey (par défaut), Šídák, Bonferroni, Holm-Šídák, Hochberg (step-up), Dunnett (seulement
-   pour les comparaisons avec un contrôle ; Šídák sinon), Fisher's LSD, FDR en deux étapes ou de
+5. Onglet « Noms des facteurs » : « Facteur A (lignes) », « Facteur B », « Facteur C » et « Nom de l’ensemble
+   apparié (sujet, bloc) » (« Subject » par défaut).
+6. Onglet « Comparaisons multiples » : « Nombre de comparaisons » propose « Pas de comparaisons multiples » (par défaut), « Chaque paire de cellules », « Comparer la
+   moyenne de la cellule témoin (première ligne, premier jeu de données) aux autres moyennes de cellules », « Paires de cellules ne différant que par un facteur », « Chaque cellule de la ligne 1 contre la cellule au-dessous », « Chaque paire de moyennes de lignes » et « Chaque moyenne de ligne contre une ligne témoin » (avec « Ligne témoin », 1 par défaut). « Test » :
+   Tukey (par défaut), Šídák, Bonferroni, Holm-Šídák, Hochberg (ascendant), Dunnett (seulement
+   pour les comparaisons avec un contrôle ; Šídák sinon), LSD de Fisher, FDR en deux étapes ou de
    Benjamini et Hochberg.
-7. Onglet « Consolidate » : « Don't create a consolidated table » (par défaut), « Combine the
-   levels of factor B (rows × factor C) » ou « Combine the levels of factor C (rows × factor
+7. Onglet « Regroupement » : « Ne pas créer de table regroupée » (par défaut), « Regrouper les
+   niveaux du facteur B (lignes × facteur C) » ou « Regrouper les niveaux du facteur C (lignes × facteur
    B) ».
 8. Onglet « Options » : niveau de confiance, seuil α, chiffres et style des P. **OK**.
 
@@ -1784,12 +1784,12 @@ l'ANOVA à deux facteurs. Avec appariement, la différence et son erreur type so
 contraste des moyennes estimées par le modèle mixte, avec les ddl intra-sujets quand les deux
 cellules ne diffèrent que par des facteurs appariés, les ddl inter-sujets sinon ; Dunnett y
 est remplacé par Šídák. Toutes les comparaisons forment une seule famille ; pour Tukey, k est le
-nombre de moyennes qui figurent dans ses comparaisons (avec « Each cell of row 1 against the cell
-below it », les cellules des deux premières lignes, et non toutes celles de la table).
+nombre de moyennes qui figurent dans ses comparaisons (avec « Chaque cellule de la ligne 1 contre la
+cellule au-dessous », les cellules des deux premières lignes, et non toutes celles de la table).
 
 **Table consolidée.** Combiner les niveaux de B réunit, dans chaque ligne, toutes les valeurs
 des jeux de même niveau de C en un seul jeu, titré par les titres des jeux combinés séparés
-par « + » (de même pour C). La table de sortie « Combined data » est une table Two factors
+par « + » (de même pour C). La table de sortie « Combined data » est une table Deux facteurs
 (lignes × niveaux restants) qui s'analyse et se représente comme les autres tables de sortie
 (chapitre 5), par exemple par une ANOVA à deux facteurs.
 
@@ -1808,7 +1808,7 @@ de valeurs), « Random effects » (« SD of Subject », avec le nom choisi, et �
 residual ») et « Effectiveness of the matching » (« Chi-square (likelihood ratio) », « P
 value »).
 
-L'onglet « Multiple comparisons » donne, pour chaque paire (« ligne:jeu vs. ligne:jeu », ou
+L'onglet « Comparaisons multiples » donne, pour chaque paire (« ligne:jeu vs. ligne:jeu », ou
 les libellés de ligne), « Mean Diff. », l'intervalle de confiance, « Significant? », « Summary »
 et « Adjusted P Value » ; avec appariement, la ligne « Standard errors from the mixed model »
 le rappelle. Les comparaisons entre cellules d'une même ligne s'ajoutent aux annotations des
@@ -1818,7 +1818,7 @@ effets principaux, puis l'appariement.
 
 ### Exemple travaillé
 
-Tapez cette table Two factors (2 lignes A1, A2 ; jeux « B1 C1 », « B2 C1 », « B1 C2 », « B2 C2 » ;
+Tapez cette table Deux facteurs (2 lignes A1, A2 ; jeux « B1 C1 », « B2 C1 », « B1 C2 », « B2 C2 » ;
 3 réplicats) et gardez 2 niveaux pour B :
 
 ```
@@ -1846,10 +1846,10 @@ SS_A = 24 × (15,533 − 12,308)²/4 = 6 × 3,225² = 62,40. Variance donne :
 vaut 2,1 au niveau C1 et 4,95 au niveau C2.
 
 Si les trois réplicats de chaque jeu étaient les trois mêmes sujets mesurés en A1 et en A2
-(« Each subject is measured in every row (factor A) », soit 12 sujets), les F seraient
+(« Chaque sujet est mesuré dans chaque ligne (facteur A) », soit 12 sujets), les F seraient
 inchangés mais calculés sur 8 ddl au lieu de 16 : P = 0,1661 pour A × B × C et 0,0007 pour
 B × C. La variance des sujets estimée est nulle (« SD of Subject » = 0 ; « Effectiveness of the matching » : P = 0,5000) : ces données ne montrent aucun effet sujet, et l'appariement ne
-fait que coûter des degrés de liberté. Avec « Each cell of row 1 against the cell below it » (Tukey), A1 − A2 vaut −2,8 dans B1 C1 et dans B2 C1 (P ajusté = 0,0107),
+fait que coûter des degrés de liberté. Avec « Chaque cellule de la ligne 1 contre la cellule au-dessous » (Tukey), A1 − A2 vaut −2,8 dans B1 C1 et dans B2 C1 (P ajusté = 0,0107),
 −2,833 dans B1 C2 (0,0100) et −4,467 dans B2 C2 (0,0005).
 
 ### Rédiger les résultats
@@ -1863,17 +1863,17 @@ montré des effets principaux de A, B et C (P < 0,0001) et une interaction B × 
 
 - Ranger les jeux de données dans le mauvais ordre (B doit varier le plus vite : B1C1, B2C1,
   B1C2, B2C2…) : les facteurs B et C seraient mélangés.
-- Oublier de déclarer l'appariement (onglet « RM Design ») quand les mêmes sujets sont
+- Oublier de déclarer l'appariement (onglet « Plan à mesures répétées ») quand les mêmes sujets sont
   mesurés plusieurs fois : leurs mesures seraient traitées comme indépendantes.
 - Ranger les sujets de façon incohérente : un même sujet doit occuper la même sous-colonne
   dans toutes les cellules où il est mesuré.
-- Décocher « Fit the full model (all interactions) » en pensant retirer seulement
+- Décocher « Ajuster le modèle complet (toutes les interactions) » en pensant retirer seulement
   l'interaction d'ordre trois : toutes les interactions sont retirées.
 - Conclure sur un effet principal alors qu'une interaction qui le contient est forte.
 
 ---
 
-## Analysis of Covariance (ANCOVA)
+## Analyse de covariance (ANCOVA)
 
 L'analyse de covariance compare les moyennes de plusieurs groupes **après ajustement** sur une
 variable quantitative mesurée chez chaque sujet, la **covariable** : la valeur avant traitement,
@@ -1891,7 +1891,7 @@ test de l'hypothèse des droites parallèles.
 - Expérience où une caractéristique mesurée avant le traitement (poids, âge, taille de la
   tumeur) influence fortement la réponse.
 - Comparaison de droites quand la question porte sur leur hauteur. Pour comparer seulement les
-  pentes et les ordonnées à l'origine, l'option de comparaison de **Simple Linear Regression**
+  pentes et les ordonnées à l'origine, l'option de comparaison de **Régression linéaire simple**
   suffit (chapitre 16) : le test des groupes est le même que celui des ordonnées à l'origine.
 
 ### Hypothèses et vérifications
@@ -1913,17 +1913,17 @@ test de l'hypothèse des droites parallèles.
 ### Pas à pas dans Variance
 
 1. Table **XY** : la covariable dans la colonne X, un **jeu de données par groupe**, une ligne
-   par sujet. Chaque ligne ne remplit que la colonne de son groupe. L'exemple intégré « Blood
-   pressure before and after three treatments (ANCOVA) » montre cette disposition.
+   par sujet. Chaque ligne ne remplit que la colonne de son groupe. L'exemple intégré « Pression
+   artérielle avant et après trois traitements (ANCOVA) » montre cette disposition.
 2. **Analyse › Comparer des groupes › Analyse de covariance (ANCOVA)**.
-3. Onglet « Options » : « Replicates » (« Each replicate as a separate point » par défaut, ou
-   « The mean of the replicates only » quand une ligne répète la mesure d'un même sujet) ;
-   « Adjusted means computed at » : « The mean of the covariate over all the groups » (par
-   défaut) ou « The value of X below » ; niveau de confiance, seuil α, chiffres et style des P.
-4. Onglet « Multiple Comparisons » : « No multiple comparisons », « Every pair of adjusted
-   means » (par défaut) ou « Each adjusted mean against a control group », avec le choix du
-   « Control group » ; « Test » : Tukey (par défaut), Šídák, Bonferroni, Holm-Šídák, Hochberg
-   (step-up), Fisher's LSD ou une méthode FDR ; « Compute compact letter display ».
+3. Onglet « Options » : « Réplicats » (« Chaque réplicat comme un point distinct » par défaut, ou
+   « Seulement la moyenne des réplicats » quand une ligne répète la mesure d'un même sujet) ;
+   « Moyennes ajustées calculées à » : « La moyenne de la covariable sur tous les groupes » (par
+   défaut) ou « La valeur de X ci-dessous » ; niveau de confiance, seuil α, chiffres et style des P.
+4. Onglet « Comparaisons multiples » : « Pas de comparaisons multiples », « Chaque paire de moyennes
+   ajustées » (par défaut) ou « Chaque moyenne ajustée contre un groupe témoin », avec le choix du
+   « Groupe témoin » ; « Test » : Tukey (par défaut), Šídák, Bonferroni, Holm-Šídák, Hochberg
+   (ascendant), LSD de Fisher ou une méthode FDR ; « Calculer l’affichage compact par lettres ».
 5. **OK**. Les droites parallèles s'ajoutent au graphe de la table, chacune sur l'étendue des X
    de son groupe.
 
@@ -2001,14 +2001,14 @@ moyennes ajustées.
 - Onglet « ANCOVA table » : la table d'ANOVA. Onglet « Adjusted means » : effectif, moyenne de X
   et de Y, moyenne ajustée avec son erreur standard et son IC, et la pente de chaque groupe pris
   seul.
-- Onglets « Multiple comparisons », « Multiple comparisons (details) » (ici « Mean 1 » et
-  « Mean 2 » sont les moyennes ajustées) et « Compact letter display ».
+- Onglets « Comparaisons multiples », « Multiple comparisons (details) » (ici « Mean 1 » et
+  « Mean 2 » sont les moyennes ajustées) et « Lettres de groupes ».
 - Onglets « Residuals » et « Résumé des résultats ». Les tables « Forest plot » se représentent
   comme les autres tables de sortie.
 
 ### Exemple travaillé
 
-Exemple intégré « Blood pressure before and after three treatments (ANCOVA) » (table XY) : la
+Exemple intégré « Pression artérielle avant et après trois traitements (ANCOVA) » (table XY) : la
 pression systolique de 30 patients avant (X) et après (Y) douze semaines de placebo, de
 médicament A ou de médicament B.
 
@@ -2057,7 +2057,7 @@ sous placebo (IC à 95 % 4,9 à 18,3 ; P = 0,0006, test de Tukey). »
 
 ---
 
-## Nested t Test
+## Test t emboîté
 
 Le test t emboîté compare deux groupes quand chaque groupe contient plusieurs **unités
 expérimentales** (animaux, cultures, patients) et que chaque unité a été mesurée plusieurs fois
@@ -2086,19 +2086,19 @@ par un modèle à effets mixtes (REML) et estime les composantes de la variance.
 
 ### Pas à pas dans Variance
 
-1. Table **Nested** : un jeu de données par groupe, une sous-colonne par unité expérimentale,
+1. Table **Imbriqué** : un jeu de données par groupe, une sous-colonne par unité expérimentale,
    les réplicats techniques d'une unité les uns sous les autres dans sa sous-colonne (fenêtre
-   d'accueil, type « Nested », « Units per group »). Exemple : « Nested design
-   (2 treatments × 3 animals × 4 measurements) ».
+   d'accueil, type « Imbriqué », « Unités / groupe »). Exemple : « Plan emboîté
+   (2 traitements × 3 animaux × 4 mesures) ».
 2. **Analyse › Comparer des groupes › Test t emboîté**.
 3. Onglet « Options » :
-   - « When the variance between subcolumns is estimated as zero or negative » : « Keep the
-     random term (mixed model, REML; recommended) » (par défaut), « Remove the random term and
-     pool the replicates » ou « Allow a negative variance (NOBOUND, as SAS): analysis of the
-     subcolumn means » ;
-   - « P value » (bilatéral ou unilatéral), « Confidence level (%) », « Significance level
-     (alpha) », chiffres et style des P.
-4. L'onglet « Multiple Comparisons » ne sert qu'à l'ANOVA emboîtée (plus de deux groupes).
+   - « Quand la variance entre sous-colonnes est estimée nulle ou négative » : « Garder le
+     terme aléatoire (modèle mixte, REML ; recommandé) » (par défaut), « Retirer le terme aléatoire et
+     regrouper les réplicats » ou « Autoriser une variance négative (NOBOUND, comme SAS) : analyse des
+     moyennes des sous-colonnes » ;
+   - « Valeur P » (bilatéral ou unilatéral), « Niveau de confiance (%) », « Seuil de
+     signification (alpha) », chiffres et style des P.
+4. L'onglet « Comparaisons multiples » ne sert qu'à l'ANOVA emboîtée (plus de deux groupes).
 5. **OK**.
 
 ### Calculs
@@ -2122,15 +2122,15 @@ test du terme aléatoire : χ² = 2·(ℓ_REML − ℓ_REML sans le terme), P = 
 
 Avec le même nombre de réplicats dans chaque unité et une variance entre unités estimée
 positive, ce test est identique au test t de Student sur les moyennes des unités. Dans ce mode,
-l'option « P value » n'est pas utilisée : le P est bilatéral.
+l'option « Valeur P » n'est pas utilisée : le P est bilatéral.
 
-**« Remove the random term and pool the replicates ».** Si la variance entre unités est estimée
+**« Retirer le terme aléatoire et regrouper les réplicats ».** Si la variance entre unités est estimée
 nulle (σ²_unités ≤ 10⁻¹⁰·σ²), le terme aléatoire est retiré et Variance calcule un test t non
-apparié de Student sur tous les réplicats regroupés (ddl = N − 2, P selon l'option « P
-value ») ; sinon, le résultat est celui du modèle mixte.
+apparié de Student sur tous les réplicats regroupés (ddl = N − 2, P selon l'option « Valeur
+P ») ; sinon, le résultat est celui du modèle mixte.
 
-**« Allow a negative variance (NOBOUND, as SAS) ».** Test t de Student non apparié sur les
-moyennes des unités (ddl = unités − 2, P selon l'option « P value »), et composantes de la
+**« Autoriser une variance négative (NOBOUND, comme SAS) ».** Test t de Student non apparié sur les
+moyennes des unités (ddl = unités − 2, P selon l'option « Valeur P »), et composantes de la
 variance par la méthode des moments, non bornées (elles peuvent être négatives) :
 
 ```
@@ -2165,7 +2165,7 @@ liberté.
 
 ### Exemple travaillé
 
-Données « Nested design (2 treatments × 3 animals × 4 measurements) » :
+Données « Plan emboîté (2 traitements × 3 animaux × 4 mesures) » :
 
 ```
 Control : animal 1  10.44 10.35 10.2  10.64     Treated : animal 1  12.17 12.77 12.54 12.67
@@ -2207,7 +2207,7 @@ groupe, 4 mesures par animal ; corrélation intraclasse 0,27). »
 
 ---
 
-## Nested One-way ANOVA
+## ANOVA emboîtée à un facteur
 
 L'ANOVA emboîtée à un facteur étend le test t emboîté à trois groupes ou plus : chaque groupe
 contient plusieurs unités expérimentales, chacune mesurée plusieurs fois. Variance teste
@@ -2226,14 +2226,14 @@ erreurs, variances identiques dans tous les groupes, nombre suffisant d'unités 
 
 ### Pas à pas dans Variance
 
-1. Table **Nested** : un jeu de données par groupe, une sous-colonne par unité, les réplicats
+1. Table **Imbriqué** : un jeu de données par groupe, une sous-colonne par unité, les réplicats
    dans la sous-colonne.
 2. **Analyse › Comparer des groupes › ANOVA emboîtée à un facteur**.
-3. Onglet « Options » : « When the variance between subcolumns is estimated as zero or
-   negative » (mêmes trois choix que pour le test t emboîté), « P value », « Confidence level
-   (%) », « Significance level (alpha) », chiffres et style des P.
-4. Onglet « Multiple Comparisons » : « Multiple comparisons », « Control column », « Test »
-   et « Compute compact letter display » (mêmes choix que pour l'ANOVA à un facteur). Ces
+3. Onglet « Options » : « Quand la variance entre sous-colonnes est estimée nulle ou
+   négative » (mêmes trois choix que pour le test t emboîté), « Valeur P », « Niveau de
+   confiance (%) », « Seuil de signification (alpha) », chiffres et style des P.
+4. Onglet « Comparaisons multiples » : « Comparaisons multiples », « Colonne témoin », « Test »
+   et « Calculer l’affichage compact par lettres » (mêmes choix que pour l'ANOVA à un facteur). Ces
    comparaisons ne sont calculées qu'avec l'option NOBOUND (voir les calculs).
 5. **OK**.
 
@@ -2258,7 +2258,7 @@ facteur ordinaire sur tous les réplicats regroupés ; sinon, modèle mixte.
 unités − g), puis comparaisons multiples avec MSE et ddl de cette ANOVA (méthodes de l'ANOVA à
 un facteur), affichage compact par lettres, et composantes de la variance par la méthode des
 moments (non bornées). Dans cette analyse, la comparaison au témoin prend toujours le premier
-jeu de données comme témoin, et le choix « Linear trend of the means across the columns » ne calcule pas de test de tendance : il donne les comparaisons de toutes les
+jeu de données comme témoin, et le choix « Tendance linéaire des moyennes d’une colonne à l’autre » ne calcule pas de test de tendance : il donne les comparaisons de toutes les
 paires.
 
 ### Lire les résultats
@@ -2267,12 +2267,12 @@ Onglet « Nested results » : « Nested one-way ANOVA (mixed model, REML) » ave
 « DFn », « DFd », « P value », « Significance code », « Significant (P < α)? », puis « Variance
 components (REML) » (comme pour le test t emboîté). Avec NOBOUND : « Nested one-way ANOVA »
 (F et P de l'ANOVA des moyennes d'unités), « Variance components (method of moments,
-unbounded) », et les onglets « Multiple comparisons », « Multiple comparisons (details) » et
-« Compact letter display » décrits dans la section de l'ANOVA à un facteur.
+unbounded) », et les onglets « Comparaisons multiples », « Multiple comparisons (details) » et
+« Lettres de groupes » décrits dans la section de l'ANOVA à un facteur.
 
 ### Exemple travaillé
 
-Tapez cette table Nested (3 groupes, 3 unités par groupe, 3 réplicats) :
+Tapez cette table Imbriqué (3 groupes, 3 unités par groupe, 3 réplicats) :
 
 ```
 Control : 5.1 5.4 4.9 | 6.0 5.7 6.2 | 5.5 5.2 5.6
@@ -2306,7 +2306,7 @@ P = 0,0025 ; 3 cultures par dose, 3 puits par culture ; corrélation intraclasse
 - Attendre des comparaisons multiples avec l'option par défaut : elles ne sont calculées
   qu'avec NOBOUND.
 - Compter les réplicats comme des unités (ddl gonflés).
-- Choisir le témoin dans « Control column » : dans cette analyse, le témoin est toujours le
+- Choisir le témoin dans « Colonne témoin » : dans cette analyse, le témoin est toujours le
   premier jeu de données.
 
 ---

@@ -1,22 +1,22 @@
 # Décrire et explorer
 
-Ce chapitre présente les analyses de la famille **Analyse › Décrire et explorer** qui décrivent un échantillon ou une courbe : les statistiques descriptives (**Descriptive Statistics**), les tests de normalité et de lognormalité (**Normality Tests**), les distributions de fréquences (**Frequency Distribution**), les statistiques par ligne (**Per-Row Summary**), l'aire sous la courbe (**Area Under Curve**), la comparaison d'une répartition observée à une répartition attendue (**Observed vs. Expected Frequencies**), l'analyse d'une pile de P (**Multiple P Values (FDR)**) et le lissage, la dérivation et l'intégration d'une courbe (**Curve Smoothing, Derivative and Integral**). Les deux autres analyses de la famille sont traitées ailleurs : la corrélation au chapitre 16, l'analyse en composantes principales au chapitre 20. Les notions générales (SD et SEM, intervalles de confiance, valeur P, comparaisons multiples, styles de P) sont expliquées au chapitre 10, auquel ce chapitre renvoie.
+Ce chapitre présente les analyses de la famille **Analyse › Décrire et explorer** qui décrivent un échantillon ou une courbe : les statistiques descriptives (**Statistiques descriptives**), les tests de normalité et de lognormalité (**Tests de normalité**), les distributions de fréquences (**Distribution de fréquences**), les statistiques par ligne (**Résumé par ligne**), l'aire sous la courbe (**Aire sous la courbe**), la comparaison d'une répartition observée à une répartition attendue (**Fréquences observées et attendues**), l'analyse d'une pile de P (**Valeurs P multiples (FDR)**) et le lissage, la dérivation et l'intégration d'une courbe (**Lissage, dérivée et intégrale d’une courbe**). Les deux autres analyses de la famille sont traitées ailleurs : la corrélation au chapitre 16, l'analyse en composantes principales au chapitre 20. Les notions générales (SD et SEM, intervalles de confiance, valeur P, comparaisons multiples, styles de P) sont expliquées au chapitre 10, auquel ce chapitre renvoie.
 
 **Décrire avant de tester.** C'est l'étape que l'on saute le plus souvent, et celle qui évite le plus d'erreurs. Le nombre de valeurs, le minimum et le maximum révèlent une erreur de saisie ou d'unité ; la comparaison de la moyenne et de la médiane, l'asymétrie, l'histogramme et le graphe QQ montrent la forme de la distribution ; les écarts-types de plusieurs groupes disent si l'égalité des variances est plausible. Un test choisi après ce regard porte sur des données comprises ; un test lancé à l'aveugle peut répondre très précisément à une question mal posée.
 
-Les exemples utilisent les données d'exemple de la fenêtre Démarrer (« an example ») : table One factor « Two groups (t test) », table Two factors « Two-way ANOVA (3 rows × 2 data sets, triplicates) », table Multivariable « Clinical study (continuous, categorical and outcome variables) », tables XY « Exponential decay (time course) » et « Dose-response (log dose, replicates) », table Proportions « Distribution of categories ».
+Les exemples utilisent les données d'exemple de la fenêtre Démarrer (« Exemple ») : table Un facteur « Deux groupes (test t) », table Deux facteurs « ANOVA à deux facteurs (3 lignes × 2 jeux, triplicats) », table Variables multiples « Étude clinique (variables continues, catégorielles et issue) », tables XY « Décroissance exponentielle (cinétique) » et « Dose-réponse (log de la dose, réplicats) », table Proportions « Répartition de catégories ».
 
 ## Principes communs
 
-- **Les données ne sont jamais modifiées.** Chaque analyse crée une feuille de résultats. Quatre analyses produisent aussi une **table de sortie** (onglet précédé de ⊞) et en tracent aussitôt le graphe : Frequency Distribution (histogramme en barres), Normality Tests (graphe QQ en points), Curve Smoothing, Derivative and Integral (courbe en lignes) et Multiple P Values (FDR) (P classés, en points). Per-Row Summary (option « Statistics of the entire row (all data sets) ») produit une table de sortie sans graphe : le bouton **Plot These Results** de son onglet la trace, **Analyze These Results** l'analyse.
-- **Les résultats suivent les données.** Corriger une valeur recalcule l'analyse (sauf si la case « Lock the results (no recalculation) » est cochée), et **Format › Paramètres d’analyse…** (Ctrl+Maj+A) rouvre ses options.
+- **Les données ne sont jamais modifiées.** Chaque analyse crée une feuille de résultats. Quatre analyses produisent aussi une **table de sortie** (onglet précédé de ⊞) et en tracent aussitôt le graphe : Distribution de fréquences (histogramme en barres), Tests de normalité (graphe QQ en points), Lissage, dérivée et intégrale d’une courbe (courbe en lignes) et Valeurs P multiples (FDR) (P classés, en points). Résumé par ligne (option « Statistiques de toute la ligne (tous les jeux de données) ») produit une table de sortie sans graphe : le bouton **Tracer ces résultats** de son onglet la trace, **Analyser ces résultats** l'analyse.
+- **Les résultats suivent les données.** Corriger une valeur recalcule l'analyse (sauf si la case « Verrouiller les résultats (sans recalcul) » est cochée), et **Format › Paramètres d’analyse…** (Ctrl+Maj+A) rouvre ses options.
 - **Seules les valeurs numériques présentes comptent.** Cellules vides, textes et valeurs exclues (**Édition › Exclure ou inclure des valeurs**, Ctrl+Maj+D) sont ignorés. Vérifiez toujours la ligne qui donne le nombre de valeurs.
-- **Valeurs individuelles ou résumés.** Descriptive Statistics, Normality Tests et Frequency Distribution demandent des valeurs individuelles : un jeu de données saisi sous forme de moyenne, SD (ou SEM) et N est ignoré. Area Under Curve et Curve Smoothing, Derivative and Integral utilisent la moyenne de chaque ligne (moyenne des réplicats, ou moyenne saisie).
-- **Onglets communs.** L'onglet « Data sets » choisit les jeux de données analysés ; l'onglet « Options » contient les options propres à l'analyse, puis « Significant digits » (4 par défaut) et « P value format » (chapitre 10).
+- **Valeurs individuelles ou résumés.** Statistiques descriptives, Tests de normalité et Distribution de fréquences demandent des valeurs individuelles : un jeu de données saisi sous forme de moyenne, SD (ou SEM) et N est ignoré. Aire sous la courbe et Lissage, dérivée et intégrale d’une courbe utilisent la moyenne de chaque ligne (moyenne des réplicats, ou moyenne saisie).
+- **Onglets communs.** L'onglet « Jeux de données » choisit les jeux de données analysés ; l'onglet « Options » contient les options propres à l'analyse, puis « Chiffres significatifs » (4 par défaut) et « Format des valeurs p » (chapitre 10).
 
-## Descriptive Statistics
+## Statistiques descriptives
 
-L'analyse Descriptive Statistics résume chaque jeu de données par une trentaine de grandeurs : effectif, position, dispersion, précision (SEM, intervalles de confiance), forme, moyennes géométrique, harmonique et quadratique. Elle ne fait aucun test. Les définitions et un exemple calculé à la main (colonne « Wild type ») sont au chapitre 10, section « Statistiques descriptives » ; cette section décrit l'analyse et donne un exemple sur une table Multivariable.
+L'analyse Statistiques descriptives résume chaque jeu de données par une trentaine de grandeurs : effectif, position, dispersion, précision (SEM, intervalles de confiance), forme, moyennes géométrique, harmonique et quadratique. Elle ne fait aucun test. Les définitions et un exemple calculé à la main (colonne « Wild type ») sont au chapitre 10, section « Statistiques descriptives » ; cette section décrit l'analyse et donne un exemple sur une table Variables multiples.
 
 ### Quand l'utiliser
 
@@ -26,28 +26,28 @@ L'analyse Descriptive Statistics résume chaque jeu de données par une trentain
 
 ### Hypothèses et vérifications
 
-Les résumés eux-mêmes ne supposent rien. Les **intervalles de confiance** supposent des valeurs **indépendantes** tirées d'une même population : des réplicats techniques, plusieurs mesures d'un même animal ou les cellules d'une même boîte ne le sont pas, décrivez alors une valeur par unité expérimentale (par exemple la moyenne des réplicats, avec **Per-Row Summary**). L'IC de la moyenne suppose en outre une loi normale ou un n assez grand (quelques dizaines de valeurs si l'asymétrie est modérée) ; celui de la moyenne géométrique, une loi lognormale ; celui de la médiane, seulement une loi continue (il est non paramétrique). Pour vérifier la forme, regardez les valeurs individuelles, un histogramme (**Frequency Distribution**) ou un graphe QQ (**Normality Tests**).
+Les résumés eux-mêmes ne supposent rien. Les **intervalles de confiance** supposent des valeurs **indépendantes** tirées d'une même population : des réplicats techniques, plusieurs mesures d'un même animal ou les cellules d'une même boîte ne le sont pas, décrivez alors une valeur par unité expérimentale (par exemple la moyenne des réplicats, avec **Résumé par ligne**). L'IC de la moyenne suppose en outre une loi normale ou un n assez grand (quelques dizaines de valeurs si l'asymétrie est modérée) ; celui de la moyenne géométrique, une loi lognormale ; celui de la médiane, seulement une loi continue (il est non paramétrique). Pour vérifier la forme, regardez les valeurs individuelles, un histogramme (**Distribution de fréquences**) ou un graphe QQ (**Tests de normalité**).
 
 ### Pas à pas dans Variance
 
-1. Affichez une table One factor, XY, Two factors, Nested ou Multivariable et choisissez **Analyse › Décrire et explorer › Statistiques descriptives** (ou le bouton **Analyser** du ruban, puis « Descriptive Statistics » dans la fenêtre « Choisir une analyse »).
+1. Affichez une table Un facteur, XY, Deux facteurs, Imbriqué ou Variables multiples et choisissez **Analyse › Décrire et explorer › Statistiques descriptives** (ou le bouton **Analyser** du ruban, puis « Statistiques descriptives » dans la fenêtre « Choisir une analyse »).
 2. Onglet **Options** :
-  - « Basic statistics (min, max, quartiles, mean, SD, SEM) » (cochée), avec en plus l'étendue ;
-  - « Confidence intervals » (cochée) : IC de la moyenne et de la médiane ;
-  - « Advanced (CV, skewness, kurtosis, geometric, harmonic and quadratic means) » (cochée), avec les IC de ces moyennes et la MAD ;
-  - « 10th and 90th percentiles » (décochée), affichés seulement si « Basic statistics » est cochée ;
-  - « Confidence level (%) » : niveau de tous les intervalles (95 par défaut, de 50 à 99,99).
-3. Onglet **Data sets** : cochez les jeux à décrire, puis **OK**.
+  - « Statistiques de base (min, max, quartiles, moyenne, ET, ESM) » (cochée), avec en plus l'étendue ;
+  - « Intervalles de confiance » (cochée) : IC de la moyenne et de la médiane ;
+  - « Avancées (CV, asymétrie, aplatissement, moyennes géométrique, harmonique et quadratique) » (cochée), avec les IC de ces moyennes et la MAD ;
+  - « 10e et 90e centiles » (décochée), affichés seulement si « Statistiques de base » est cochée ;
+  - « Niveau de confiance (%) » : niveau de tous les intervalles (95 par défaut, de 50 à 99,99).
+3. Onglet **Jeux de données** : cochez les jeux à décrire, puis **OK**.
 
 Ce que Variance appelle un jeu de données dépend du type de table :
 
 | Table | Une colonne de résultats pour | Valeurs réunies |
 |---|---|---|
-| One factor | chaque colonne | toutes les lignes |
+| Un facteur | chaque colonne | toutes les lignes |
 | XY | chaque jeu de données Y | toutes les lignes et tous les réplicats ; X est ignoré |
-| Two factors | chaque jeu de données (groupe de colonnes) | toutes les lignes et tous les réplicats |
-| Nested | chaque jeu de données (traitement) | toutes les sous-colonnes et toutes les lignes |
-| Multivariable | chaque variable numérique | toutes les lignes ; les variables catégorielles sont ignorées |
+| Deux facteurs | chaque jeu de données (groupe de colonnes) | toutes les lignes et tous les réplicats |
+| Imbriqué | chaque jeu de données (traitement) | toutes les sous-colonnes et toutes les lignes |
+| Variables multiples | chaque variable numérique | toutes les lignes ; les variables catégorielles sont ignorées |
 
 Si aucun jeu ne contient de valeurs individuelles (tous saisis en moyenne/SD/N, par exemple), l'analyse s'arrête sur le message « no values to describe ».
 
@@ -85,7 +85,7 @@ Particularités de Variance :
 
 ### Lire les résultats
 
-L'onglet « Descriptive statistics » a une colonne par jeu de données et les lignes suivantes, dans cet ordre (chaque groupe de lignes dépend de la case correspondante) :
+L'onglet « Statistiques descriptives » a une colonne par jeu de données et les lignes suivantes, dans cet ordre (chaque groupe de lignes dépend de la case correspondante) :
 
 | Ligne | Contenu |
 |---|---|
@@ -105,7 +105,7 @@ Les IC des trois moyennes particulières s'affichent sous la forme « borne bass
 
 ### Exemple travaillé
 
-Données : exemple Multivariable « Clinical study (continuous, categorical and outcome variables) », 40 patients et 7 variables. Lancez Descriptive Statistics avec les options par défaut. Les résultats ont six colonnes, Age, Weight, Height, Response, Time et Event : la variable Sex (M/F) est catégorielle et n'est pas décrite.
+Données : exemple Variables multiples « Étude clinique (variables continues, catégorielles et issue) », 40 patients et 7 variables. Lancez Statistiques descriptives avec les options par défaut. Les résultats ont six colonnes, Age, Weight, Height, Response, Time et Event : la variable Sex (M/F) est catégorielle et n'est pas décrite.
 
 Valeurs triées de la variable Time (une durée de suivi, supposée ici en jours) :
 
@@ -144,14 +144,14 @@ La variable Response est codée 0/1 : sa « Mean » (0.3) est la **proportion** 
 ### Pièges fréquents
 
 - **Présenter le SEM comme une dispersion** (chapitre 10), ou compter des réplicats techniques comme des sujets : SEM et IC deviennent faussement étroits.
-- **Décrire une table Two factors colonne par colonne** : les valeurs de toutes les lignes sont réunies (dans l'exemple Two factors, « Male » mélange placebo, faible et forte dose). Pour décrire chaque cellule, utilisez **Per-Row Summary** avec « Statistics of each data set (replicates) ».
+- **Décrire une table Two factors colonne par colonne** : les valeurs de toutes les lignes sont réunies (dans l'exemple Deux facteurs, « Male » mélange placebo, faible et forte dose). Pour décrire chaque cellule, utilisez **Résumé par ligne** avec « Statistiques de chaque jeu de données (réplicats) ».
 - **Comparer des quartiles d'un logiciel à l'autre** sans vérifier la convention (type 6 ici, type 7 dans la plupart des tableurs).
 - **Interpréter un CV** sur une échelle sans zéro naturel (température en °C, score centré).
 - **Surinterpréter l'asymétrie et l'aplatissement** de petits échantillons : avec 12 valeurs, une seule valeur basse suffit à donner une asymétrie de −1,1 (colonne « Wild type », chapitre 10).
 
-## Normality Tests
+## Tests de normalité
 
-Cette analyse teste, pour chaque colonne d'une table One factor, l'hypothèse que les valeurs proviennent d'une loi normale et, si on le demande, d'une loi lognormale, avec quatre tests au choix ; elle compare aussi la vraisemblance des deux modèles et produit un graphe QQ. Le rôle de la normalité dans les tests paramétriques est expliqué au chapitre 10 (section « Normalité »).
+Cette analyse teste, pour chaque colonne d'une table Un facteur, l'hypothèse que les valeurs proviennent d'une loi normale et, si on le demande, d'une loi lognormale, avec quatre tests au choix ; elle compare aussi la vraisemblance des deux modèles et produit un graphe QQ. Le rôle de la normalité dans les tests paramétriques est expliqué au chapitre 10 (section « Normalité »).
 
 ### Quand l'utiliser
 
@@ -167,14 +167,14 @@ H0 est « les valeurs sont un échantillon d'une loi normale », de moyenne et d
 
 ### Pas à pas dans Variance
 
-1. Saisissez une colonne par groupe dans une table **One factor** (seul type accepté) et choisissez **Analyse › Décrire et explorer › Tests de normalité**.
+1. Saisissez une colonne par groupe dans une table **Un facteur** (seul type accepté) et choisissez **Analyse › Décrire et explorer › Tests de normalité**.
 2. Onglet **Options** :
-  - « Test for normal (Gaussian) distribution » (cochée) : tests sur les valeurs elles-mêmes ;
-  - « Lognormal distribution » (décochée) : les mêmes tests sur les logarithmes népériens ;
-  - « Compute the relative likelihood of normal vs lognormal » (décochée) ;
-  - « D'Agostino-Pearson test », « Anderson-Darling test », « Shapiro-Wilk test » et « Kolmogorov-Smirnov test (Lilliefors P value) » (toutes cochées) : tests effectués ;
-  - « Significance level (alpha) » : seuil de la ligne « Passed » (0,05 par défaut).
-3. Onglet **Data sets** : cochez les colonnes, puis **OK**. Variance affiche les résultats et trace le graphe QQ.
+  - « Tester la loi normale (gaussienne) » (cochée) : tests sur les valeurs elles-mêmes ;
+  - « Loi log-normale » (décochée) : les mêmes tests sur les logarithmes népériens ;
+  - « Calculer la vraisemblance relative des lois normale et log-normale » (décochée) ;
+  - « Test de D’Agostino-Pearson », « Test d’Anderson-Darling », « Test de Shapiro-Wilk » et « Test de Kolmogorov-Smirnov (valeur P de Lilliefors) » (toutes cochées) : tests effectués ;
+  - « Seuil de signification (alpha) » : seuil de la ligne « Passed » (0,05 par défaut).
+3. Onglet **Jeux de données** : cochez les colonnes, puis **OK**. Variance affiche les résultats et trace le graphe QQ.
 
 > **Conseil** : choisissez **un** test avant de regarder les résultats : Shapiro-Wilk, puissant contre la plupart des écarts, ou D'Agostino-Pearson, construit sur l'asymétrie et l'aplatissement. Lancer les quatre et retenir celui qui arrange est une forme de multiplicité. Kolmogorov-Smirnov est en général moins puissant que Shapiro-Wilk et Anderson-Darling (Razali et Wah, 2011).
 
@@ -273,7 +273,7 @@ Un P faible (« No ») indique un écart probablement réel, dont le graphe QQ, 
 
 ### Exemple travaillé
 
-Données : exemple One factor « Two groups (t test) », colonnes « Wild type » (12 valeurs) et « Knock-out » (10 valeurs), avec toutes les options cochées. Résultats du test de normalité :
+Données : exemple Un facteur « Deux groupes (test t) », colonnes « Wild type » (12 valeurs) et « Knock-out » (10 valeurs), avec toutes les options cochées. Résultats du test de normalité :
 
 | Ligne | Wild type | Knock-out |
 |---|---|---|
@@ -315,9 +315,9 @@ Shapiro-Wilk
   P = 1 − Φ(0,7624) = 0,2229
 ```
 
-Les quatre tests « passent », alors que « Wild type » est nettement asymétrique (G1 = −1,12, sous l'effet de la valeur 4,432) : avec 12 valeurs, ils manquent de puissance. Le plus proche du rejet est D'Agostino-Pearson, dont la composante d'asymétrie (Z₁ = −1,75) domine. Les logarithmes aggravent une asymétrie à gauche : sur les ln, D'Agostino-Pearson rejette (« P value » 0.0313, « No ») et la comparaison des vraisemblances ne tranche pas (« Probability of normal » 0.6024). Rien ne justifie ici une transformation logarithmique ; la valeur 4,432 mérite en revanche une vérification (chapitre 12, **Outlier Detection**).
+Les quatre tests « passent », alors que « Wild type » est nettement asymétrique (G1 = −1,12, sous l'effet de la valeur 4,432) : avec 12 valeurs, ils manquent de puissance. Le plus proche du rejet est D'Agostino-Pearson, dont la composante d'asymétrie (Z₁ = −1,75) domine. Les logarithmes aggravent une asymétrie à gauche : sur les ln, D'Agostino-Pearson rejette (« P value » 0.0313, « No ») et la comparaison des vraisemblances ne tranche pas (« Probability of normal » 0.6024). Rien ne justifie ici une transformation logarithmique ; la valeur 4,432 mérite en revanche une vérification (chapitre 12, **Détection des valeurs aberrantes**).
 
-Les tests ne voient pas tous les mêmes écarts. Copiez la variable Age de l'exemple Multivariable « Clinical study » (40 âges répartis presque uniformément de 31 à 67 ans, aplatissement −1,14) dans une table One factor : D'Agostino-Pearson (P = 0,0251) et Shapiro-Wilk (P = 0,0469) rejettent la normalité, Anderson-Darling (P = 0,0844) et Kolmogorov-Smirnov (P = 0,0967) non. La variable Time passe les quatre tests (Shapiro-Wilk : P = 0,1112), mais « Probability of lognormal » vaut 0.8338 : les données penchent vers le modèle lognormal sans l'imposer.
+Les tests ne voient pas tous les mêmes écarts. Copiez la variable Age de l'exemple Variables multiples « Étude clinique » (40 âges répartis presque uniformément de 31 à 67 ans, aplatissement −1,14) dans une table Un facteur : D'Agostino-Pearson (P = 0,0251) et Shapiro-Wilk (P = 0,0469) rejettent la normalité, Anderson-Darling (P = 0,0844) et Kolmogorov-Smirnov (P = 0,0967) non. La variable Time passe les quatre tests (Shapiro-Wilk : P = 0,1112), mais « Probability of lognormal » vaut 0.8338 : les données penchent vers le modèle lognormal sans l'imposer.
 
 ### Rédiger les résultats
 
@@ -330,15 +330,15 @@ Les tests ne voient pas tous les mêmes écarts. Copiez la variable Age de l'exe
 - **Oublier les zéros** dans un test de lognormalité : une variable qui contient des zéros (ou des valeurs négatives) n'est pas lognormale ; Variance l'indique par « Values <= 0 ».
 - **Lire « >0.1000 » comme une valeur.** Le P de Kolmogorov-Smirnov n'est pas calculé au-delà de 0,10 ; avec un α de 0,10 ou plus, la ligne « Passed » de ce test affiche « No » alors que P dépasse 0,10 : lisez la ligne « P value ».
 
-## Frequency Distribution
+## Distribution de fréquences
 
-L'analyse Frequency Distribution compte les valeurs de chaque jeu de données dans des classes (« bins ») de même largeur, ou par valeur distincte, et produit l'histogramme correspondant, ou la distribution cumulée. C'est l'outil de base pour voir la forme d'une distribution : symétrie, nombre de modes, valeurs isolées, effets plancher ou plafond, valeurs impossibles.
+L'analyse Distribution de fréquences compte les valeurs de chaque jeu de données dans des classes (« bins ») de même largeur, ou par valeur distincte, et produit l'histogramme correspondant, ou la distribution cumulée. C'est l'outil de base pour voir la forme d'une distribution : symétrie, nombre de modes, valeurs isolées, effets plancher ou plafond, valeurs impossibles.
 
 ### Quand l'utiliser
 
 - **Voir la forme** d'un échantillon de quelques dizaines de valeurs ou plus. Avec moins de 20 à 30 valeurs, un graphe des points individuels (nuage de points par colonne) montre mieux les données : un histogramme de 10 valeurs reflète surtout le hasard de l'échantillonnage.
 - **Comparer la forme de plusieurs groupes** : Variance utilise les mêmes classes pour tous les jeux de données analysés ensemble.
-- **Tabuler une variable discrète** (score, nombre d'événements par sujet) avec « No bins: each distinct value ».
+- **Tabuler une variable discrète** (score, nombre d'événements par sujet) avec « Sans classes : chaque valeur distincte ».
 - **Obtenir la distribution cumulée** : proportion des valeurs inférieures à un seuil, lecture approximative d'un percentile, comparaison de deux distributions entières.
 
 ### Hypothèses et vérifications
@@ -352,14 +352,14 @@ Vérifiez que vos conclusions résistent à une autre largeur (moitié ou double
 
 ### Pas à pas dans Variance
 
-1. Affichez une table One factor, XY ou Two factors et choisissez **Analyse › Décrire et explorer › Distribution de fréquences**. Chaque jeu de données donne une colonne : chaque colonne d'une table One factor ; toutes les valeurs Y d'un jeu d'une table XY (X est ignoré) ; toutes les lignes et tous les réplicats d'un jeu d'une table Two factors.
+1. Affichez une table Un facteur, XY ou Deux facteurs et choisissez **Analyse › Décrire et explorer › Distribution de fréquences**. Chaque jeu de données donne une colonne : chaque colonne d'une table Un facteur ; toutes les valeurs Y d'un jeu d'une table XY (X est ignoré) ; toutes les lignes et tous les réplicats d'un jeu d'une table Deux facteurs.
 2. Onglet **Options** :
-  - « Tabulate » : « Data points » (effectifs, par défaut), « Relative frequencies (fractions) » ou « Relative frequencies (percentages) » ;
-  - « Create cumulative distribution » (décochée) : effectifs ou fréquences cumulés ;
-  - « Bins » : « Automatic bin width » (par défaut), « Bin width below » ou « No bins: each distinct value » ;
-  - « Bin width » : largeur des classes (1 par défaut), utilisée seulement avec « Bin width below » ;
-  - « Center of first bin (empty = automatic) » : centre de la première classe (vide par défaut ; la virgule décimale est acceptée).
-3. Onglet **Data sets** : cochez les jeux, puis **OK**. Variance crée la table de sortie et son histogramme.
+  - « Afficher » : « Nombre de valeurs » (effectifs, par défaut), « Fréquences relatives (fractions) » ou « Fréquences relatives (pourcentages) » ;
+  - « Créer la distribution cumulée » (décochée) : effectifs ou fréquences cumulés ;
+  - « Classes » : « Largeur de classe automatique » (par défaut), « Largeur de classe ci-dessous » ou « Sans classes : chaque valeur distincte » ;
+  - « Largeur des classes » : largeur des classes (1 par défaut), utilisée seulement avec « Largeur de classe ci-dessous » ;
+  - « Centre de la première classe (vide = automatique) » : centre de la première classe (vide par défaut ; la virgule décimale est acceptée).
+3. Onglet **Jeux de données** : cochez les jeux, puis **OK**. Variance crée la table de sortie et son histogramme.
 
 ### Calculs
 
@@ -379,7 +379,7 @@ Distribution cumulée = somme des effectifs des classes jusqu'à la classe coura
 Précisions :
 
 - **Mêmes classes pour tous les jeux** : la largeur et le centre de la première classe sont calculés sur les valeurs réunies, et les classes vides sont gardées (effectif 0).
-- **« No bins: each distinct value »** : une ligne par valeur distincte rencontrée dans l'ensemble des jeux.
+- **« Sans classes : chaque valeur distincte »** : une ligne par valeur distincte rencontrée dans l'ensemble des jeux.
 - **Valeurs non comptées.** Une valeur inférieure à la limite basse de la première classe n'est comptée dans aucune classe ; un avertissement en haut des résultats donne leur nombre. Cela n'arrive que si vous saisissez un centre de première classe supérieur au minimum + w/2 ; les fréquences relatives sont alors calculées sur les seules valeurs comptées.
 - **Valeurs sur une limite.** Une valeur égale à une limite va dans la classe dont c'est la limite basse, même quand le calcul en virgule flottante binaire la placerait juste en dessous (0,3 avec des limites tous les 0,1 : 0,3/0,1 vaut 2,9999… en binaire) : Variance ramène sur la limite toute position qui n'en diffère que d'une erreur d'arrondi (10⁻⁹ en largeurs de classe).
 
@@ -389,7 +389,7 @@ L'onglet « Frequency distribution » a une ligne par classe, désignée par son
 
 ### Exemple travaillé
 
-Données : exemple One factor « Two groups (t test) », options par défaut. Les 22 valeurs réunies donnent la largeur automatique :
+Données : exemple Un facteur « Deux groupes (test t) », options par défaut. Les 22 valeurs réunies donnent la largeur automatique :
 
 ```
 Q1 (h = 23 × 0,25 = 5,75) = 5,23725      Q3 (h = 17,25) = 6,3895      IQR = 1,15225
@@ -404,7 +404,7 @@ c₁ = arrondi(4,432 / 1) × 1 = 4  →  classes [3,5 ; 4,5), [4,5 ; 5,5), [5,5 
 | 6 | 3 | 5 |
 | 7 | 0 | 5 |
 
-Quatre classes pour 22 valeurs, c'est peu (la règle de Sturges en donnerait log₂ 22 + 1 = 5,5). Avec « Bins » = « Bin width below », « Bin width » = 0.5 et « Center of first bin (empty = automatic) » = 4.5 :
+Quatre classes pour 22 valeurs, c'est peu (la règle de Sturges en donnerait log₂ 22 + 1 = 5,5). Avec « Classes » = « Largeur de classe ci-dessous », « Largeur des classes » = 0.5 et « Centre de la première classe (vide = automatique) » = 4.5 :
 
 | Bin center | Wild type | Knock-out |
 |---|---|---|
@@ -416,7 +416,7 @@ Quatre classes pour 22 valeurs, c'est peu (la règle de Sturges en donnerait log
 | 7 | 0 | 4 |
 | 7.5 | 0 | 1 |
 
-La valeur 4,432 est seule dans sa classe, et la distribution de « Knock-out » paraît irrégulière : avec 10 valeurs, ces irrégularités ne veulent rien dire. Avec les classes automatiques et « Create cumulative distribution » en pourcentages, « Wild type » donne 8.333, 75, 100 et 100, « Knock-out » 0, 0, 50 et 100 : toutes les valeurs « Wild type » et la moitié des valeurs « Knock-out » sont inférieures à 6,5.
+La valeur 4,432 est seule dans sa classe, et la distribution de « Knock-out » paraît irrégulière : avec 10 valeurs, ces irrégularités ne veulent rien dire. Avec les classes automatiques et « Créer la distribution cumulée » en pourcentages, « Wild type » donne 8.333, 75, 100 et 100, « Knock-out » 0, 0, 50 et 100 : toutes les valeurs « Wild type » et la moitié des valeurs « Knock-out » sont inférieures à 6,5.
 
 Enfin, saisissez 5.5 comme centre de la première classe (largeur 0.5) : la première limite devient 5,25, et les six valeurs « Wild type » inférieures à 5,25 disparaissent du tableau, qui ne compte plus que 6 valeurs sur 12 dans cette colonne ; un avertissement signale les valeurs non comptées.
 
@@ -433,15 +433,15 @@ Enfin, saisissez 5.5 comme centre de la première classe (largeur 0.5) : la prem
 - **Réunir des groupes de moyennes différentes** dans un seul histogramme : la bimodalité obtenue est un artefact du mélange.
 - **Confondre histogramme et diagramme en barres** : les barres d'un histogramme représentent des intervalles contigus d'une variable continue.
 
-## Per-Row Summary
+## Résumé par ligne
 
-L'analyse Per-Row Summary calcule des statistiques **ligne par ligne** : soit sur toutes les valeurs de la ligne, jeux de données et réplicats réunis, soit pour chaque jeu de données séparément. Elle sert surtout à résumer des expériences répétées par une moyenne et une erreur à chaque ligne, par exemple pour tracer une courbe moyenne avec ses barres d'erreur.
+L'analyse Résumé par ligne calcule des statistiques **ligne par ligne** : soit sur toutes les valeurs de la ligne, jeux de données et réplicats réunis, soit pour chaque jeu de données séparément. Elle sert surtout à résumer des expériences répétées par une moyenne et une erreur à chaque ligne, par exemple pour tracer une courbe moyenne avec ses barres d'erreur.
 
 ### Quand l'utiliser
 
-- Les jeux de données d'une table XY sont des **répétitions de la même expérience** (une courbe par expérience indépendante) : « Statistics of the entire row (all data sets) » donne, pour chaque X, moyenne, SD, SEM, N et IC, et une table de sortie à tracer.
-- Dans une table **Two factors**, décrire chaque cellule (ligne × jeu de données) : « Statistics of each data set (replicates) ».
-- Dans une table **One factor** dont chaque ligne est un sujet et chaque colonne une mesure répétée : moyenne par sujet.
+- Les jeux de données d'une table XY sont des **répétitions de la même expérience** (une courbe par expérience indépendante) : « Statistiques de toute la ligne (tous les jeux de données) » donne, pour chaque X, moyenne, SD, SEM, N et IC, et une table de sortie à tracer.
+- Dans une table **Deux facteurs**, décrire chaque cellule (ligne × jeu de données) : « Statistiques de chaque jeu de données (réplicats) ».
+- Dans une table **Un facteur** dont chaque ligne est un sujet et chaque colonne une mesure répétée : moyenne par sujet.
 
 ### Hypothèses et vérifications
 
@@ -449,9 +449,9 @@ Réunir les valeurs d'une ligne n'a de sens que si elles mesurent la même grand
 
 ### Pas à pas dans Variance
 
-1. Affichez une table XY, Two factors ou One factor et choisissez **Analyse › Décrire et explorer › Résumé par ligne**.
-2. Onglet **Options** : « Calculate » vaut « Statistics of the entire row (all data sets) » (par défaut) ou « Statistics of each data set (replicates) » ; « Confidence level (%) » (95 par défaut) ne sert qu'au premier choix.
-3. Onglet **Data sets** : cochez les jeux à prendre en compte (seuls les jeux cochés sont réunis), puis **OK**.
+1. Affichez une table XY, Deux facteurs ou Un facteur et choisissez **Analyse › Décrire et explorer › Résumé par ligne**.
+2. Onglet **Options** : « Calculer » vaut « Statistiques de toute la ligne (tous les jeux de données) » (par défaut) ou « Statistiques de chaque jeu de données (réplicats) » ; « Niveau de confiance (%) » (95 par défaut) ne sert qu'au premier choix.
+3. Onglet **Jeux de données** : cochez les jeux à prendre en compte (seuls les jeux cochés sont réunis), puis **OK**.
 
 ### Calculs
 
@@ -466,17 +466,17 @@ Chaque jeu : moyenne, SD et n des réplicats du jeu sur la ligne
 
 Les lignes sans valeur sont omises ; avec N = 1, SD, SEM et IC restent vides.
 
-> **Attention** : sur une table saisie en moyenne, SD (ou SEM) et N, « Statistics of the entire row (all data sets) » réunit les valeurs des jeux à partir de leurs résumés : N = Σ nᵢ, moyenne = Σ nᵢ·mᵢ / N, SD² = [Σ (nᵢ − 1)·sᵢ² + Σ nᵢ·(mᵢ − moyenne)²] / (N − 1), exactement comme si les valeurs individuelles étaient connues. Sans N (moyenne et SD, SEM ou CV seuls), chaque jeu compte pour une seule valeur, sa moyenne ; une ligne « Note » précise le cas.
+> **Attention** : sur une table saisie en moyenne, SD (ou SEM) et N, « Statistiques de toute la ligne (tous les jeux de données) » réunit les valeurs des jeux à partir de leurs résumés : N = Σ nᵢ, moyenne = Σ nᵢ·mᵢ / N, SD² = [Σ (nᵢ − 1)·sᵢ² + Σ nᵢ·(mᵢ − moyenne)²] / (N − 1), exactement comme si les valeurs individuelles étaient connues. Sans N (moyenne et SD, SEM ou CV seuls), chaque jeu compte pour une seule valeur, sa moyenne ; une ligne « Note » précise le cas.
 
 ### Lire les résultats
 
-Avec « Statistics of the entire row », l'onglet « Row statistics » a une ligne par ligne de la table (désignée par son titre, sa valeur de X ou « Row n ») et les colonnes « Mean », « SD », « SEM », « N », « Sum » et « 95% CI » (« borne basse to borne haute »). La table de sortie « Row means » (table XY si la table d'origine a des X, Two factors sinon) contient un jeu « Row mean » au format moyenne, SD et N : **Plot These Results** trace la courbe ou les barres moyennes avec leurs barres d'erreur.
+Avec « Statistiques de toute la ligne », l'onglet « Row statistics » a une ligne par ligne de la table (désignée par son titre, sa valeur de X ou « Row n ») et les colonnes « Mean », « SD », « SEM », « N », « Sum » et « 95% CI » (« borne basse to borne haute »). La table de sortie « Row means » (table XY si la table d'origine a des X, Deux facteurs sinon) contient un jeu « Row mean » au format moyenne, SD et N : **Tracer ces résultats** trace la courbe ou les barres moyennes avec leurs barres d'erreur.
 
-Avec « Statistics of each data set », l'onglet a une colonne par jeu de données ; chaque cellule est un texte « moyenne ± SD (n=N) », avec le nombre de chiffres significatifs choisi (« Significant digits »). Il n'y a pas de table de sortie.
+Avec « Statistiques de chaque jeu de données », l'onglet a une colonne par jeu de données ; chaque cellule est un texte « moyenne ± SD (n=N) », avec le nombre de chiffres significatifs choisi (« Chiffres significatifs »). Il n'y a pas de table de sortie.
 
 ### Exemple travaillé
 
-Données : exemple Two factors « Two-way ANOVA (3 rows × 2 data sets, triplicates) » (lignes Placebo, Low dose et High dose ; jeux Male et Female ; trois réplicats). Avec les options par défaut, la ligne Placebo réunit 20,96 ; 20,26 ; 19,82 (Male) et 22,09 ; 24,29 ; 24,01 (Female) :
+Données : exemple Deux facteurs « ANOVA à deux facteurs (3 lignes × 2 jeux, triplicats) » (lignes Placebo, Low dose et High dose ; jeux Male et Female ; trois réplicats). Avec les options par défaut, la ligne Placebo réunit 20,96 ; 20,26 ; 19,82 (Male) et 22,09 ; 24,29 ; 24,01 (Female) :
 
 ```
 N = 6     Σ = 131,43     m = 21,905     s = 1,9026     SEM = 1,9026 / √6 = 0,77674
@@ -485,7 +485,7 @@ t(0,975 ; 5) = 2,5706  →  IC 95 % = 21,905 ± 2,5706 × 0,77674 = 19,91 à 23,
 
 Variance affiche « Mean » 21.9, « SD » 1.903, « SEM » 0.7767, « N » 6, « Sum » 131.4 et « 95% CI » 19.91 to 23.9 ; les lignes Low dose et High dose donnent des moyennes de 31.35 et 41.66, avec des SD de 3.694 et 6.185.
 
-Avec « Statistics of each data set (replicates) », la ligne Placebo donne « 20.35 ± 0.575 (n=3) » pour Male et « 23.46 ± 1.2 (n=3) » pour Female. Le SD de la ligne entière (1,90) dépasse nettement ceux de chaque sexe (0,575 et 1,2), parce qu'il contient l'écart entre les sexes (20,35 contre 23,46). Ici, les jeux de données sont des groupes différents : la bonne description est celle de chaque jeu, et leur comparaison relève de l'ANOVA à deux facteurs (chapitre 14). La moyenne de la ligne entière n'aurait de sens que si Male et Female étaient deux répétitions d'une même condition.
+Avec « Statistiques de chaque jeu de données (réplicats) », la ligne Placebo donne « 20.35 ± 0.575 (n=3) » pour Male et « 23.46 ± 1.2 (n=3) » pour Female. Le SD de la ligne entière (1,90) dépasse nettement ceux de chaque sexe (0,575 et 1,2), parce qu'il contient l'écart entre les sexes (20,35 contre 23,46). Ici, les jeux de données sont des groupes différents : la bonne description est celle de chaque jeu, et leur comparaison relève de l'ANOVA à deux facteurs (chapitre 14). La moyenne de la ligne entière n'aurait de sens que si Male et Female étaient deux répétitions d'une même condition.
 
 ### Rédiger les résultats
 
@@ -498,9 +498,9 @@ Avec « Statistics of each data set (replicates) », la ligne Placebo donne « 2
 - **Ignorer un N variable** : une valeur manquante réduit N sur certaines lignes ; regardez la colonne « N ».
 - **Utiliser la ligne entière sur une table de moyennes et d'erreurs** (encadré ci-dessus).
 
-## Area Under Curve
+## Aire sous la courbe
 
-L'analyse Area Under Curve calcule, pour chaque jeu de données d'une table XY, l'aire comprise entre la courbe (les points reliés par des segments) et une ligne de base horizontale, par la méthode des trapèzes. Elle sépare l'aire située au-dessus de la ligne de base et celle située au-dessous, et repère les pics, portions de courbe situées d'un même côté de la ligne de base.
+L'analyse Aire sous la courbe calcule, pour chaque jeu de données d'une table XY, l'aire comprise entre la courbe (les points reliés par des segments) et une ligne de base horizontale, par la méthode des trapèzes. Elle sépare l'aire située au-dessus de la ligne de base et celle située au-dessous, et repère les pics, portions de courbe situées d'un même côté de la ligne de base.
 
 ### Quand l'utiliser
 
@@ -518,13 +518,13 @@ L'analyse Area Under Curve calcule, pour chaque jeu de données d'une table XY, 
 
 1. Saisissez les données dans une table XY, une courbe par jeu de données, et choisissez **Analyse › Décrire et explorer › Aire sous la courbe**.
 2. Onglet **Options** :
-  - « Baseline » : « Y = value below » (par défaut), « Mean of the first N points » ou « Mean of the last N points » ;
-  - « Baseline Y » : la ligne de base pour « Y = value below » (0 par défaut) ;
+  - « Ligne de base » : « Y = valeur ci-dessous » (par défaut), « Moyenne des N premiers points » ou « Moyenne des N derniers points » ;
+  - « Y de la ligne de base » : la ligne de base pour « Y = valeur ci-dessous » (0 par défaut) ;
   - « N points » : nombre de points des deux autres choix (3 par défaut) ;
-  - « Ignore peaks smaller than (% of the largest peak) » (10 par défaut) ;
-  - « Ignore peaks defined by fewer than N points » (1 par défaut) ;
-  - « Include peaks below the baseline » (décochée).
-3. Onglet **Data sets** : cochez les courbes, puis **OK**.
+  - « Ignorer les pics inférieurs à (% du plus grand pic) » (10 par défaut) ;
+  - « Ignorer les pics définis par moins de N points » (1 par défaut) ;
+  - « Inclure les pics sous la ligne de base » (décochée).
+3. Onglet **Jeux de données** : cochez les courbes, puis **OK**.
 
 ### Calculs
 
@@ -541,7 +541,7 @@ Negative area = somme des valeurs absolues des aires situées au-dessous de b
 Total Area    = Positive area − Negative area     (aire nette : trapèzes de y − b)
 ```
 
-Un **pic** est une suite de segments d'un même côté de la ligne de base. « Start X » et « End X » sont le premier et le dernier point observé du pic (son aire s'étend jusqu'aux croisements avec la ligne de base) ; « Peak X » est le point le plus éloigné de la ligne de base, « Peak height » cette distance |y − b|, « Area » l'aire du pic. Un pic est listé si sa hauteur n'est pas nulle, s'il compte au moins le nombre de points demandé, si sa hauteur atteint le pourcentage demandé de la plus grande hauteur des pics qui peuvent être listés (ceux qui comptent assez de points ; ceux qui sont au-dessous de la ligne de base seulement si « Include peaks below the baseline » est cochée) et, s'il est au-dessous de la ligne de base, si « Include peaks below the baseline » est cochée. Ces filtres ne touchent que la liste des pics : les trois aires totales couvrent toujours toute la courbe.
+Un **pic** est une suite de segments d'un même côté de la ligne de base. « Start X » et « End X » sont le premier et le dernier point observé du pic (son aire s'étend jusqu'aux croisements avec la ligne de base) ; « Peak X » est le point le plus éloigné de la ligne de base, « Peak height » cette distance |y − b|, « Area » l'aire du pic. Un pic est listé si sa hauteur n'est pas nulle, s'il compte au moins le nombre de points demandé, si sa hauteur atteint le pourcentage demandé de la plus grande hauteur des pics qui peuvent être listés (ceux qui comptent assez de points ; ceux qui sont au-dessous de la ligne de base seulement si « Inclure les pics sous la ligne de base » est cochée) et, s'il est au-dessous de la ligne de base, si « Inclure les pics sous la ligne de base » est cochée. Ces filtres ne touchent que la liste des pics : les trois aires totales couvrent toujours toute la courbe.
 
 ### Lire les résultats
 
@@ -549,7 +549,7 @@ L'onglet « Area under curve » a une colonne par jeu de données et les lignes 
 
 ### Exemple travaillé
 
-Données : exemple XY « Exponential decay (time course) » (concentration mesurée en double, de 0 à 11 h). Variance utilise la moyenne des doublons : 100,75 ; 72,74 ; 56,135 ; 41,56 ; 31,045 ; 26,15 ; 21,65 ; 17,175 ; 16,035 ; 15,295 ; 12,46 ; 13,32.
+Données : exemple XY « Décroissance exponentielle (cinétique) » (concentration mesurée en double, de 0 à 11 h). Variance utilise la moyenne des doublons : 100,75 ; 72,74 ; 56,135 ; 41,56 ; 31,045 ; 26,15 ; 21,65 ; 17,175 ; 16,035 ; 15,295 ; 12,46 ; 13,32.
 
 Ligne de base Y = 0 (options par défaut), pas de 1 h :
 
@@ -560,7 +560,7 @@ aire = (100,75 + 13,32) / 2 + (72,74 + 56,135 + … + 12,46) = 57,035 + 310,245 
 
 « Total Area » et « Positive area » valent 367.3 ; l'onglet « Peaks » montre un seul pic, de X = 0 à 11, avec « Peak X » 0 et « Peak height » 100.8.
 
-Ligne de base « Mean of the last N points », N = 3 :
+Ligne de base « Moyenne des N derniers points », N = 3 :
 
 ```
 b = (15,295 + 12,46 + 13,32) / 3 = 13,6917
@@ -571,7 +571,7 @@ aire négative = 1,2317 × (1 − 0,5655) / 2 + (1,2317 + 0,3717) / 2 = 0,2676 +
 aire positive = 216,67 + 1,0692 = 217,74
 ```
 
-Variance affiche « Baseline » 13.69, « Total Area » 216.7, « Positive area » 217.7 et « Negative area » 1.069, avec un seul pic (de 0 à 9 h, aire 217.7). La portion située sous la ligne de base (hauteur 1,23) n'est pas listée, même avec « Include peaks below the baseline » : elle n'atteint pas 10 % de la hauteur du plus grand pic (87,06). Si l'on règle en plus « Ignore peaks smaller than (% of the largest peak) » à 0, elle apparaît comme « Peak (below baseline) » de 10 à 11, d'aire 1.069.
+Variance affiche « Baseline » 13.69, « Total Area » 216.7, « Positive area » 217.7 et « Negative area » 1.069, avec un seul pic (de 0 à 9 h, aire 217.7). La portion située sous la ligne de base (hauteur 1,23) n'est pas listée, même avec « Inclure les pics sous la ligne de base » : elle n'atteint pas 10 % de la hauteur du plus grand pic (87,06). Si l'on règle en plus « Ignorer les pics inférieurs à (% du plus grand pic) » à 0, elle apparaît comme « Peak (below baseline) » de 10 à 11, d'aire 1.069.
 
 Les deux aires répondent à deux questions : 367 mesure l'exposition totale entre 0 et 11 h ; 217 mesure l'excès au-dessus du niveau final, la différence (150,6 = 13,69 × 11) étant le rectangle situé sous la ligne de base. Aucune n'est l'aire de 0 à l'infini.
 
@@ -588,7 +588,7 @@ Les deux aires répondent à deux questions : 367 mesure l'exposition totale ent
 - **Oublier un point manquant** : la méthode relie les points présents, et un temps manquant est franchi par un seul segment.
 - **Oublier que le seuil des pics** se calcule sur le plus grand des pics listés : si les creux sous la ligne de base ne sont pas listés, ils n'entrent pas dans le calcul.
 
-## Observed vs. Expected Frequencies
+## Fréquences observées et attendues
 
 Cette analyse compare les effectifs observés dans k catégories aux effectifs attendus sous une hypothèse fixée à l'avance : test du khi-deux d'ajustement (« goodness of fit ») ou, pour deux catégories, test binomial exact.
 
@@ -605,12 +605,12 @@ Cette analyse compare les effectifs observés dans k catégories aux effectifs a
 
 ### Pas à pas dans Variance
 
-1. Saisissez les effectifs dans une table Proportions (une ligne par catégorie, le libellé de ligne nommant la catégorie) ou dans la première colonne d'une table One factor. Seul le premier jeu de données coché est analysé. Une ligne vide entre deux catégories est ignorée.
+1. Saisissez les effectifs dans une table Proportions (une ligne par catégorie, le libellé de ligne nommant la catégorie) ou dans la première colonne d'une table Un facteur. Seul le premier jeu de données coché est analysé. Une ligne vide entre deux catégories est ignorée.
 2. Choisissez **Analyse › Décrire et explorer › Fréquences observées et attendues**.
 3. Onglet **Options** :
-  - « Expected values » : une valeur attendue par catégorie, dans l'ordre des lignes, séparées par des virgules, des points-virgules ou des espaces (`9, 3, 3, 1`) ; la virgule étant un séparateur, écrivez les décimales avec un point (`56.25`) ;
-  - « Expected values are » : « Percentages » (par défaut) ou « Actual numbers » ;
-  - « Test » : « Binomial if two categories, chi-square otherwise » (par défaut), « Chi-square goodness of fit » ou « Binomial test (two categories) » ; avec plus de deux catégories, c'est toujours le khi-deux.
+  - « Valeurs attendues » : une valeur attendue par catégorie, dans l'ordre des lignes, séparées par des virgules, des points-virgules ou des espaces (`9, 3, 3, 1`) ; la virgule étant un séparateur, écrivez les décimales avec un point (`56.25`) ;
+  - « Les valeurs attendues sont » : « Pourcentages » (par défaut) ou « Effectifs » ;
+  - « Test » : « Binomial si deux catégories, khi-deux sinon » (par défaut), « Khi-deux d’ajustement » ou « Test binomial (deux catégories) » ; avec plus de deux catégories, c'est toujours le khi-deux.
 4. **OK**.
 
 > **Attention** : il faut une valeur attendue par catégorie ; sinon un message l'indique. Séparez les valeurs par des virgules, des points-virgules ou des espaces ; avec des virgules décimales (0,25), séparez-les par des points-virgules ou des espaces. Laissé vide, le champ teste des proportions égales (100/k % par catégorie). Vérifiez toujours la colonne « Expected » de l'onglet « Discrepancies ».
@@ -619,9 +619,9 @@ Cette analyse compare les effectifs observés dans k catégories aux effectifs a
 
 ```
 N = Σ Oᵢ (effectifs observés), k catégories
-« Percentages »     Eᵢ = eᵢ / Σe × N    (valeurs normalisées : 9, 3, 3, 1 équivaut
+« Pourcentages »    Eᵢ = eᵢ / Σe × N    (valeurs normalisées : 9, 3, 3, 1 équivaut
                                          à 56,25, 18,75, 18,75, 6,25)
-« Actual numbers »  Eᵢ = eᵢ tels que saisis (leur somme doit valoir N)
+« Effectifs »       Eᵢ = eᵢ tels que saisis (leur somme doit valoir N)
 Khi-deux d'ajustement de Pearson, sans correction de continuité :
   χ² = Σ (Oᵢ − Eᵢ)² / Eᵢ        ddl = k − 1        P = P(χ²(ddl) > χ²)
 Test binomial exact (k = 2) : X = O₁, n = N, p₀ = E₁ / N
@@ -629,7 +629,7 @@ Test binomial exact (k = 2) : X = O₁, n = N, p₀ = E₁ / N
                 au plus aussi probables que l'issue observée
 ```
 
-Les attendus sont toujours ramenés au total observé N : Eᵢ = N · eᵢ / Σ e, que vous ayez saisi des pourcentages, des proportions ou des effectifs (« Actual numbers »). Si des effectifs saisis n'ont pas N pour somme, une ligne « Note » le signale ; le test binomial utilise p₀ = E₁/N, donc la proportion attendue de la première catégorie.
+Les attendus sont toujours ramenés au total observé N : Eᵢ = N · eᵢ / Σ e, que vous ayez saisi des pourcentages, des proportions ou des effectifs (« Effectifs »). Si des effectifs saisis n'ont pas N pour somme, une ligne « Note » le signale ; le test binomial utilise p₀ = E₁/N, donc la proportion attendue de la première catégorie.
 
 ### Lire les résultats
 
@@ -637,7 +637,7 @@ L'onglet « Observed vs expected » montre, sous l'en-tête « Chi-square goodne
 
 ### Exemple travaillé
 
-Données : exemple Proportions « Distribution of categories » : 315, 108, 101 et 32 pois (« Round yellow », « Round green », « Wrinkled yellow », « Wrinkled green »), N = 556, les effectifs de l'expérience de Mendel. Hypothèse : ségrégation 9:3:3:1. Saisissez `9, 3, 3, 1` dans « Expected values », avec « Percentages » :
+Données : exemple Proportions « Répartition de catégories » : 315, 108, 101 et 32 pois (« Round yellow », « Round green », « Wrinkled yellow », « Wrinkled green »), N = 556, les effectifs de l'expérience de Mendel. Hypothèse : ségrégation 9:3:3:1. Saisissez `9, 3, 3, 1` dans « Valeurs attendues », avec « Pourcentages » :
 
 ```
 E = 556 × 9/16 = 312,75 ;  556 × 3/16 = 104,25 ;  104,25 ;  556 × 1/16 = 34,75
@@ -648,7 +648,7 @@ P = P(χ²₃ > 0,4700) = 0,9254
 
 Variance affiche « Chi-square » 0.47, « df » 3, « P value » 0.9254 et « Significance code » ns ; l'onglet « Discrepancies » donne les attendus 312.8, 104.2, 104.2 et 34.75 et les différences 2.25, 3.75, −3.25 et −2.75. Les écarts sont très petits devant ce que le hasard produit avec 556 pois : les données sont compatibles avec la loi 9:3:3:1, sans la démontrer (un P élevé ne prouve pas H0, chapitre 10).
 
-Avec deux catégories, par exemple 71 descendants de phénotype dominant et 29 de phénotype récessif (table One factor, 71 et 29 dans deux lignes, « Expected values » = `75, 25`), le choix par défaut donne le test binomial exact : « P value (two-sided) » 0.3564. Le khi-deux (« Chi-square goodness of fit ») donne χ² = 0,8533, 1 ddl, P = 0,3556 : avec 100 individus, l'approximation est excellente.
+Avec deux catégories, par exemple 71 descendants de phénotype dominant et 29 de phénotype récessif (table Un facteur, 71 et 29 dans deux lignes, « Valeurs attendues » = `75, 25`), le choix par défaut donne le test binomial exact : « P value (two-sided) » 0.3564. Le khi-deux (« Khi-deux d’ajustement ») donne χ² = 0,8533, 1 ddl, P = 0,3556 : avec 100 individus, l'approximation est excellente.
 
 ### Rédiger les résultats
 
@@ -662,14 +662,14 @@ Avec deux catégories, par exemple 71 descendants de phénotype dominant et 29 d
 - **Appliquer le khi-deux à de petits effectifs attendus.**
 - **Conclure qu'un modèle est démontré** parce que P est grand.
 
-## Multiple P Values (FDR)
+## Valeurs P multiples (FDR)
 
 Cette analyse corrige pour la multiplicité une liste de P obtenus par ailleurs, saisis un par ligne : contrôle du taux de fausses découvertes (FDR, valeurs q) ou du risque d'au moins un faux positif (FWER, P ajustés). Les notions et les formules de chaque méthode sont au chapitre 10 (section « Comparaisons multiples »), avec un exemple de dix P traité par toutes les méthodes ; cette section décrit l'analyse elle-même.
 
 ### Quand l'utiliser
 
 - De nombreux tests ont été faits séparément (un par gène, protéine, biomarqueur ou critère secondaire, éventuellement dans d'autres analyses ou d'autres logiciels) et leurs P doivent être interprétés ensemble.
-- Si l'analyse Variance qui a produit les P propose sa propre correction (comparaisons multiples d'une ANOVA, **Row-by-Row t Tests**), utilisez plutôt cette option.
+- Si l'analyse Variance qui a produit les P propose sa propre correction (comparaisons multiples d'une ANOVA, **Tests t ligne par ligne**), utilisez plutôt cette option.
 
 ### Hypothèses et vérifications
 
@@ -679,11 +679,11 @@ Cette analyse corrige pour la multiplicité une liste de P obtenus par ailleurs,
 
 ### Pas à pas dans Variance
 
-1. Dans une table One factor, saisissez les P dans la première colonne, un par ligne, sous forme de nombres entre 0 et 1 (le titre de chaque ligne peut nommer le test). Seul le premier jeu de données coché est analysé ; les cellules vides sont ignorées ; une valeur hors de [0 ; 1] arrête l'analyse avec le message « P values must be between 0 and 1 ».
+1. Dans une table Un facteur, saisissez les P dans la première colonne, un par ligne, sous forme de nombres entre 0 et 1 (le titre de chaque ligne peut nommer le test). Seul le premier jeu de données coché est analysé ; les cellules vides sont ignorées ; une valeur hors de [0 ; 1] arrête l'analyse avec le message « P values must be between 0 and 1 ».
 2. Choisissez **Analyse › Décrire et explorer › Valeurs P multiples (FDR)**.
 3. Onglet **Options** :
-  - « Approach » : « FDR, two-stage method of Benjamini, Krieger and Yekutieli » (par défaut), « FDR: Benjamini and Hochberg », « FDR: Benjamini and Yekutieli », « Bonferroni », « Šídák », « Holm », « Holm-Šídák » ou « Hochberg (step-up) » ;
-  - « Desired FDR Q or alpha (%) » : Q pour les méthodes FDR, α pour les autres, en pourcentage (5 par défaut, de 0,001 à 50).
+  - « Approche » : « FDR, méthode en deux étapes de Benjamini, Krieger et Yekutieli » (par défaut), « FDR : Benjamini et Hochberg », « FDR : Benjamini et Yekutieli », « Bonferroni », « Šídák », « Holm », « Holm-Šídák » ou « Hochberg (ascendant) » ;
+  - « Q du FDR ou alpha souhaité (%) » : Q pour les méthodes FDR, α pour les autres, en pourcentage (5 par défaut, de 0,001 à 50).
 4. **OK**.
 
 ### Calculs
@@ -719,13 +719,13 @@ Une valeur q est un niveau de FDR : déclarer découvertes toutes les hypothèse
 
 ### Exemple travaillé
 
-Douze P (douze biomarqueurs) saisis dans une colonne : 0,0002 ; 0,0011 ; 0,0034 ; 0,0087 ; 0,0121 ; 0,0198 ; 0,0312 ; 0,0455 ; 0,134 ; 0,278 ; 0,512 ; 0,893. Avec « Desired FDR Q or alpha (%) » = 5, le nombre de résultats positifs dépend de la méthode :
+Douze P (douze biomarqueurs) saisis dans une colonne : 0,0002 ; 0,0011 ; 0,0034 ; 0,0087 ; 0,0121 ; 0,0198 ; 0,0312 ; 0,0455 ; 0,134 ; 0,278 ; 0,512 ; 0,893. Avec « Q du FDR ou alpha souhaité (%) » = 5, le nombre de résultats positifs dépend de la méthode :
 
 | Méthode | « Discoveries » ou « Significant » |
 |---|---|
-| FDR, two-stage method of Benjamini, Krieger and Yekutieli | 8 |
-| FDR: Benjamini and Hochberg | 6 |
-| FDR: Benjamini and Yekutieli | 3 |
+| FDR, méthode en deux étapes de Benjamini, Krieger et Yekutieli | 8 |
+| FDR : Benjamini et Hochberg | 6 |
+| FDR : Benjamini et Yekutieli | 3 |
 | Bonferroni, Šídák, Holm, Holm-Šídák | 3 |
 
 Calcul à la main :
@@ -756,7 +756,7 @@ Avec la méthode par défaut, la colonne « q value » donne 0.0322 au rang 7 et
 - **Saisir « <0.001 »** : c'est un texte, ignoré ; saisissez la valeur numérique.
 - **Lire une valeur q comme le P d'un test isolé.**
 
-## Curve Smoothing, Derivative and Integral
+## Lissage, dérivée et intégrale d’une courbe
 
 Cette analyse transforme chaque courbe d'une table XY en une nouvelle courbe : lissée par un filtre de Savitzky-Golay, dérivée (première ou seconde), ou intégrée. Le résultat est une table de sortie XY, tracée automatiquement en lignes.
 
@@ -776,12 +776,12 @@ Cette analyse transforme chaque courbe d'une table XY en une nouvelle courbe : l
 
 1. Affichez une table XY et choisissez **Analyse › Décrire et explorer › Lissage, dérivée et intégrale d’une courbe**.
 2. Onglet **Options** :
-  - « Operation » : « Smooth (Savitzky-Golay) » (par défaut), « First derivative », « Second derivative » ou « Integral » ;
-  - « Neighbors on each side » : k voisins de chaque côté (2 par défaut, de 0 à 50), soit une fenêtre de 2k + 1 points ; 0 ne lisse pas ;
-  - « Degree of the smoothing polynomial » : « Zero (moving average) », « Second » (par défaut), « Fourth » ou « Sixth » ;
-  - « Smooth before differentiating/integrating » (décochée) : lisse d'abord, avec les deux réglages précédents ;
-  - « Integral: Y value at the first X » : valeur de départ de l'intégrale (0 par défaut).
-3. Onglet **Data sets** : cochez les courbes, puis **OK**.
+  - « Opération » : « Lisser (Savitzky-Golay) » (par défaut), « Dérivée première », « Dérivée seconde » ou « Intégrale » ;
+  - « Voisins de chaque côté » : k voisins de chaque côté (2 par défaut, de 0 à 50), soit une fenêtre de 2k + 1 points ; 0 ne lisse pas ;
+  - « Degré du polynôme de lissage » : « Zéro (moyenne mobile) », « Deuxième » (par défaut), « Quatrième » ou « Sixième » ;
+  - « Lisser avant de dériver ou d’intégrer » (décochée) : lisse d'abord, avec les deux réglages précédents ;
+  - « Intégrale : valeur de Y au premier X » : valeur de départ de l'intégrale (0 par défaut).
+3. Onglet **Jeux de données** : cochez les courbes, puis **OK**.
 
 ### Calculs
 
@@ -812,13 +812,13 @@ L'onglet « Summary » donne « Operation » (le libellé de l'opération) et «
 
 ### Exemple travaillé
 
-Données : exemple XY « Exponential decay (time course) » (moyennes des doublons données dans la section Area Under Curve).
+Données : exemple XY « Décroissance exponentielle (cinétique) » (moyennes des doublons données dans la section Aire sous la courbe).
 
-- « Integral » (Y0 = 0) : 0 ; 86,745 ; 151,1825… et 367,28 à X = 11, exactement la « Total Area » d'Area Under Curve avec une ligne de base nulle : la dernière valeur de l'intégrale cumulée est l'aire sous la courbe.
-- « First derivative » : à X = 0, (72,74 − 100,75)/1 = −28,01 ; à X = 1, (56,135 − 100,75)/(2 − 0) = −22,3075 unités de concentration par heure.
-- « Smooth (Savitzky-Golay) », réglages par défaut : à X = 5, (−3 × 41,56 + 12 × 31,045 + 17 × 26,15 + 12 × 21,65 − 3 × 17,175)/35 = 25,734 ; à X = 0, la valeur reste 100,75. Avec « Fourth », la table de sortie reproduit exactement les moyennes ; avec « Zero (moving average) », X = 0 donne (100,75 + 72,74 + 56,135)/3 = 76,54, très loin de 100,75.
+- « Intégrale » (Y0 = 0) : 0 ; 86,745 ; 151,1825… et 367,28 à X = 11, exactement la « Total Area » d'Aire sous la courbe avec une ligne de base nulle : la dernière valeur de l'intégrale cumulée est l'aire sous la courbe.
+- « Dérivée première » : à X = 0, (72,74 − 100,75)/1 = −28,01 ; à X = 1, (56,135 − 100,75)/(2 − 0) = −22,3075 unités de concentration par heure.
+- « Lisser (Savitzky-Golay) », réglages par défaut : à X = 5, (−3 × 41,56 + 12 × 31,045 + 17 × 26,15 + 12 × 21,65 − 3 × 17,175)/35 = 25,734 ; à X = 0, la valeur reste 100,75. Avec « Quatrième », la table de sortie reproduit exactement les moyennes ; avec « Zéro (moyenne mobile) », X = 0 donne (100,75 + 72,74 + 56,135)/3 = 76,54, très loin de 100,75.
 
-Sur l'exemple XY « Dose-response (log dose, replicates) », la dérivée première de « Control » est maximale à X = −6,5 (50,60, contre 49,63 à X = −7) ; avec « Smooth before differentiating/integrating », elle l'est à X = −7 (48,45, contre 47,37 à −6,5). Le point de pente maximale se situe donc entre −7 et −6,5, ce qui concorde avec le LogEC50 de la régression non linéaire (−6,780, chapitre 17) ; mais la dérivée ne le situe qu'au point de mesure le plus proche. Pour estimer un paramètre, ajustez un modèle.
+Sur l'exemple XY « Dose-réponse (log de la dose, réplicats) », la dérivée première de « Control » est maximale à X = −6,5 (50,60, contre 49,63 à X = −7) ; avec « Lisser avant de dériver ou d’intégrer », elle l'est à X = −7 (48,45, contre 47,37 à −6,5). Le point de pente maximale se situe donc entre −7 et −6,5, ce qui concorde avec le LogEC50 de la régression non linéaire (−6,780, chapitre 17) ; mais la dérivée ne le situe qu'au point de mesure le plus proche. Pour estimer un paramètre, ajustez un modèle.
 
 ### Rédiger les résultats
 
