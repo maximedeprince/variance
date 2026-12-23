@@ -180,7 +180,7 @@ Le temps est lu sur l'axe X ; la survie en pourcentage sur Y quand l'axe est en 
 
 ### Famille Proportions
 
-Ces types représentent la répartition d'un total. Seul le premier jeu de données est tracé et seules les parts strictement positives sont conservées.
+Ces types représentent la répartition d'un total. Un seul jeu de données est tracé, le premier de la table sauf si vous en choisissez un autre dans **Formater le graphe**, et seules ses parts strictement positives sont conservées.
 
 - **Pie chart** : un camembert. Les parts sont en pourcentage du total, affichables sur les secteurs.
 - **Donut chart** : le même, avec un trou central réglable.
@@ -189,13 +189,13 @@ Ces types représentent la répartition d'un total. Seul le premier jeu de donn�
 
 ### Famille Multivariable
 
-- **Bubble plot** : un nuage de points à quatre dimensions : X, Y, la couleur (variable qualitative ou continue) et la taille de bulle, avec une étiquette facultative. On peut y ajouter des ellipses de confiance à 95 % ou des enveloppes convexes par couleur. Les variables se choisissent dans l'**Inspecteur**, section **Bubble plot**.
-- **Heat map of variables** : les variables de la table sous forme de grille de couleurs ; l'option **Dendrogram (hierarchical clustering of rows)** de l'**Inspecteur** ajoute un dendrogramme sur les lignes.
+- **Bubble plot** : un nuage de points à quatre dimensions : X, Y, la couleur (variable qualitative ou continue) et la taille de bulle, avec une étiquette facultative. On peut y ajouter des ellipses de confiance à 95 % ou des enveloppes convexes par couleur. Les variables se choisissent dans **Formater le graphe** (double-clic sur une bulle).
+- **Heat map of variables** : les variables de la table sous forme de grille de couleurs ; l'option **Dendrogram (hierarchical clustering of rows)** de **Formater le graphe** ajoute un dendrogramme sur les lignes.
 - **Dendrogram** : l'arbre d'une classification hiérarchique des lignes. Quand le graphe lit la table de sortie d'une classification hiérarchique, il reprend l'arbre de cette analyse ; sinon, Variance classe les lignes lui-même, sur les variables numériques standardisées, avec la distance euclidienne et le lien moyen entre groupes. Il faut au moins trois lignes complètes, sans quoi le graphe affiche « A dendrogram needs at least three complete rows » (voir le chapitre « Analyses multivariées »).
 
 ### Graphes sans axes
 
-Les camemberts, beignets, barres empilées uniques, matrices de points, cartes de chaleur et dendrogrammes n'ont pas d'axes : les fenêtres **Formater les axes** ne s'appliquent alors qu'au cadre, à la taille et aux titres. Les cartes de chaleur et les camemberts ont leurs propres réglages dans **Paramètres du graphe** (couleurs, valeurs dans les cellules, trou, angle de départ).
+Les camemberts, beignets, barres empilées uniques, matrices de points, cartes de chaleur et dendrogrammes n'ont pas d'axes : pour eux, **Formater les axes** devient **Taille et textes** (taille, couleurs, titre et polices). Leurs propres réglages (couleurs d'une carte de chaleur, valeurs dans ses cellules, trou et angle de départ d'un anneau) sont dans le premier onglet de **Formater le graphe**.
 
 ## Moyenne ou médiane, et barres d'erreur
 
@@ -348,6 +348,7 @@ Les textes n'ont pas de poignées : leur taille se règle par la taille de polic
 | un autre objet dessiné | la fenêtre **Formater l’objet** |
 | le titre du graphe ou un titre d'axe | l'édition sur place du titre (Entrée valide, Échap annule) |
 | un axe ou la zone de tracé | **Formater les axes** sur l'onglet de l'axe (**Axe X**, **Axe Y**, **Second axe Y**), ou **Cadre et croisement** pour la zone de tracé |
+| une bulle, ou n'importe où sur un graphe sans axes (camembert, carte de chaleur, dendrogramme…) | **Formater le graphe** sur les réglages de ce type de graphe |
 | un jeu de données ou une entrée de légende | **Formater le graphe** sur l'onglet **Apparence**, ce jeu de données étant affiché |
 | une courbe ajustée | **Formater le graphe** sur l'onglet **Apparence**, cette courbe étant affichée |
 | la légende | **Formater le graphe** sur l'onglet **Paramètres du graphe** |
@@ -355,7 +356,7 @@ Les textes n'ont pas de poignées : leur taille se règle par la taille de polic
 
 ### Les menus contextuels
 
-Un **clic droit** sélectionne l'élément sous le pointeur (s'il ne l'est pas déjà) et ouvre un menu adapté. Il y en a trois sortes.
+Un **clic droit** sélectionne l'élément sous le pointeur (s'il ne l'est pas déjà) et ouvre un menu adapté. Les menus suivent le type de graphe : ils laissent de côté les réglages qu'il ne dessine pas (pas de barres d'erreur sur une boîte à moustaches, pas de symboles sur un camembert), et une commande qui ne changerait rien est grisée. Il y en a trois sortes.
 
 **Sur un jeu de données ou une entrée de légende** :
 
@@ -366,15 +367,15 @@ Un **clic droit** sélectionne l'élément sous le pointeur (s'il ne l'est pas d
 - **Appliquer ce format à tous les jeux de données** : donne à tous les jeux les symboles, remplissages, bordures, barres d'erreur et lignes de celui-ci, chacun gardant ses couleurs ;
 - **Retirer ce jeu de données** : retire le jeu de données du graphe (pas de la table) ;
 - **Afficher seulement ce jeu de données** : ne garde que celui-là ;
-- **Tracer sur le second axe Y** / **Tracer sur l’axe Y** : envoie le jeu sur l'autre axe Y (graphes à axes numériques) ;
+- **Tracer sur le second axe Y** / **Tracer sur l’axe Y** : envoie le jeu sur l'autre axe Y (graphes XY) ;
 - **Inverser les jeux de données** ;
-- puis, comme dans tous ces menus, **Formater le graphe…**.
+- puis, comme dans tous ces menus, **Formater le graphe…** : c'est la seule commande sur une bulle, une part de camembert ou un dendrogramme, qui se règlent d'un bloc.
 
 **Sur une courbe ajustée** : **Formater cette courbe…**, **Masquer cette courbe**, **Retirer cette courbe**.
 
 **Sur la légende** : **Formater la légende…**, les sous-menus de texte **Taille de police** (de 6 à 24 pt), **Gras**, **Italique** et **Couleur du texte**, puis **Inverser la légende**, **Rétablir la position de la légende**, **Masquer la légende**. **Sur le titre** : **Modifier le titre**, **Formater le titre…**, les mêmes sous-menus de texte, **Rétablir la position du titre**, **Masquer le titre**. **Sur un axe** : **Formater l’axe…**, **Modifier le titre de l’axe**, **Échelle** (axes numériques), **Graduations** (**Extérieur**, **Intérieur**, **Croisement**, **Aucun**), **Quadrillage** (axes numériques), **Taille de la numérotation** et **Épaisseur des axes** (de 0,25 pt à 3 pt). **Sur un titre d'axe** : **Formater l’axe…**, **Modifier le titre de l’axe**, **Rétablir la position du titre**, les sous-menus de texte et **Épaisseur des axes**.
 
-**Sur le fond de la feuille** : **Copier le graphe**, **Coller**, **Tout sélectionner**, **Formater le graphe…**, **Formater les axes…**, **Type de graphe…**, **Modifier les palettes…**, **Couleur de fond…**, **Couleur de la zone de tracé…**, un sous-menu **Inverser ou pivoter**, un sous-menu **Taille du graphe** (**Plus petit**, **Plus grand**, **Taille exacte…**), **Ajouter des barres de significativité**, **Ajouter des lettres de groupes**, **Ajouter le tableau des sujets à risque**, **Insérer une valeur de notes ou résultats…**, **Insérer un texte**, **Ajouter une zone de texte**, **Insérer une table incorporée…**, **Image…**, **Mémo vocal…**, **Exporter…**, **Afficher les règles**, **Afficher la grille** et **Zoom**. Le sous-menu **Inverser ou pivoter** regroupe des opérations d'orientation et d'ordre : **Inverser les jeux de données**, **Inverser la légende**, **Inverser les lignes**, **Permuter lignes et colonnes**, **Barres horizontales / verticales**.
+**Sur le fond de la feuille** : **Copier le graphe**, **Coller**, **Tout sélectionner**, **Formater le graphe…**, **Formater les axes…** (**Taille et textes…** sur un graphe sans axes), **Type de graphe…**, **Modifier les palettes…**, **Couleur de fond…**, **Couleur de la zone de tracé…**, un sous-menu **Inverser ou pivoter**, un sous-menu **Taille du graphe** (**Plus petit**, **Plus grand**, **Taille exacte…**), **Ajouter des barres de significativité**, **Ajouter des lettres de groupes**, **Ajouter le tableau des sujets à risque**, **Insérer une valeur de notes ou résultats…**, **Insérer un texte**, **Ajouter une zone de texte**, **Insérer une table incorporée…**, **Image…**, **Mémo vocal…**, **Exporter…**, **Afficher les règles**, **Afficher la grille** et **Zoom**. Le sous-menu **Inverser ou pivoter** regroupe des opérations d'orientation et d'ordre : **Inverser les jeux de données**, **Inverser la légende**, **Inverser les lignes**, **Permuter lignes et colonnes**, **Barres horizontales / verticales**.
 
 **Sur un objet dessiné** : **Couper**, **Copier**, **Coller**, **Dupliquer**, **Supprimer**, **Mettre au premier plan**, **Mettre à l’arrière-plan**, **Aligner**, **Répartir** (trois objets au moins), **Grouper**, **Dégrouper**, **Verrouiller / déverrouiller**, **Position et taille…**, **Épaisseur du trait**, **Taille de police** (**Plus grand** Ctrl+Maj+. et **Plus petit** Ctrl+Maj+,), **Formater l’objet…**.
 
@@ -446,13 +447,13 @@ La fenêtre travaille sur une copie du graphe : rien ne change tant que vous n'a
 
 Les objets dessinés, la position de la légende et celle du titre ne sont pas touchés par **Apply** : ils conservent leur état actuel sur la feuille.
 
-Quatre onglets : **Apparence**, **Jeux de données tracés**, **Paramètres du graphe** et **Annotations**.
+La fenêtre a jusqu'à quatre onglets : **Apparence**, **Jeux de données tracés**, **Paramètres du graphe** et **Annotations**. Elle ne montre que ce que dessine le type de graphe : les onglets, les sections et les options qui ne changeraient rien n'y sont pas.
 
 ### L'onglet Appearance
 
 Il règle l'aspect d'un jeu de données à la fois. En haut, la liste **Data set:** choisit le jeu à régler (les boutons **<** et **>** passent au précédent et au suivant). Les courbes ajustées, s'il y en a, figurent en bas de la liste sous « Fitted curves ». La case **Global** applique à tous les jeux de données, d'un coup, chaque réglage que vous modifiez : seuls les réglages que vous changez sont copiés, les autres restent propres à chaque jeu.
 
-Les sections qui s'affichent dépendent du type de graphe : les sections de barres ne se montrent que pour les types à barres ou à violons, celles des graphes XY que pour les types XY.
+Les sections qui s'affichent dépendent du type de graphe : des symboles là où il y a des points, un remplissage et une bordure pour les barres, les boîtes et les violons, des barres d'erreur et des lignes pour les types qui en ont. Les graphes à bulles, les cartes de chaleur, les camemberts et quelques autres ne se dessinent pas jeu de données par jeu de données : l'onglet montre alors leurs propres réglages (voir « Les graphes qui ont leurs propres réglages » plus bas).
 
 **Style** : rappelle le nom du type du graphe ; pour les types qui ont un choix valeur centrale et barres d'erreur, la ligne **Plot:** de la section précédente apparaît ici. **Color** est la couleur principale du jeu de données : **Auto** la prend dans la palette du graphe (voir « Les palettes de couleurs »), décochée elle donne un sélecteur de couleur.
 
@@ -464,13 +465,15 @@ Les sections qui s'affichent dépendent du type de graphe : les sections de barr
 - **Border color** (**Auto** : la couleur des symboles) et **Border thickness** (de 0 à 6 points) : le contour du symbole ; un contour d'une autre couleur que le remplissage améliore la lisibilité quand les points se chevauchent ;
 - **Fill** : la case **Filled symbols** bascule entre symboles pleins et creux (comme la palette).
 
-**Bars, spikes and areas** (types à barres et à violons) : **Fill color** (**Auto** : une version éclaircie de la couleur principale), **Pattern** (motif de remplissage : **Solid**, **Hollow**, **Fine dots**, **Medium dots**, **Large dots**, **Horizontal**, **Vertical**, **Forward diagonal**, **Backward diagonal**, **Cross**, **Diagonal cross**, des variantes **Thick**, **Bricks** et **Checks**) et **Border thickness**. Les motifs sont utiles pour imprimer en noir et blanc.
+**Fill and border** (barres, boîtes, violons et aires remplies) : **Fill color** (**Auto** : une version éclaircie de la couleur principale), **Pattern** (motif de remplissage des barres : **Solid**, **Hollow**, **Fine dots**, **Medium dots**, **Large dots**, **Horizontal**, **Vertical**, **Forward diagonal**, **Backward diagonal**, **Cross**, **Diagonal cross**, des variantes **Thick**, **Bricks** et **Checks**) et **Border thickness** (barres et boîtes). Les motifs sont utiles pour imprimer en noir et blanc.
+
+**Line** (types minimum-maximum) ou **Spikes** : l'épaisseur (**Thickness**) des traits qui forment le graphe.
 
 **Bars, spikes and droplines** (types XY) : la case **Show bars, spikes or drop lines** trace, de chaque point à une ligne de base, un trait : fin, c'est une pointe ou une ligne de rappel (dropline) ; épais, il ressemble à une barre. Réglez **Color**, **Width** (de 0,25 à 40 points), **Pattern** (trait plein, tirets…) et **Begin at Y =**, l'ordonnée de départ.
 
-**Error bars** : **Show error bars**, puis **Color**, **Direction** (**Both**, **Above**, **Below**), **Style** (**T bar**, **Short T bar**, **Line**, **Band**) et **Thickness**. Le style **Band** dessine une bande ombrée entre les deux limites ; il convient aux courbes XY. Ce que mesure la barre (SD, SEM…) se règle par **Plot:**.
+**Error bars** : **Show error bars**, puis **Color**, **Direction** (**Both**, **Above**, **Below**), **Style** (**T bar**, **Short T bar**, **Line**, **Band**) et **Thickness**. Le style **Band**, proposé pour les graphes XY, dessine une bande ombrée entre les deux limites. Ce que mesure la barre (SD, SEM…) se règle par **Plot:**.
 
-**Connecting line or curve** : **Connect the points**, **Color**, **Thickness**, **Pattern** (**Solid**, **Dash**, **Dot**, **Dash-Dot**, **Dash-Dot-Dot**) et **Style** (**Straight**, **Staircase**, **Staircase in the middle**). Pour les graphes XY, deux cases s'ajoutent : **Line starts at the origin** (la ligne part de l'origine des axes) et **Break lines around symbols** (la ligne s'arrête avant chaque symbole). Cette section est grisée pour les types **XY bars** et **Spikes**, qui n'ont pas de ligne. Pour le type **Points only**, cocher **Connect the points** transforme le graphe en **Points joined by a line**.
+**Connecting line or curve** : **Connect the points**, **Color**, **Thickness**, **Pattern** (**Solid**, **Dash**, **Dot**, **Dash-Dot**, **Dash-Dot-Dot**) et **Style** (**Straight**, **Staircase**, **Staircase in the middle**). Pour les graphes XY, deux cases s'ajoutent : **Line starts at the origin** (la ligne part de l'origine des axes) et **Break lines around symbols** (la ligne s'arrête avant chaque symbole). Sur les graphes de survie, la section s'appelle **Curve** et règle l'épaisseur (1,5 point au moins) et le motif de la courbe de survie. Pour le type **Points only**, cocher **Connect the points** transforme le graphe en **Points joined by a line**.
 
 Si le jeu de données a une courbe ajustée, le lien **Format the fitted curve** y mène : la courbe a son propre format, distinct de la ligne de liaison.
 
@@ -478,10 +481,20 @@ Si le jeu de données a une courbe ajustée, le lien **Format the fitted curve**
 
 **Additional options** :
 
-- **Plot data on** : **Y axis** ou **Second Y axis**. Choisir l'axe de droite l'affiche (voir « Formater les axes », onglet **Second axe Y**) ;
-- **Labels** : **Show the row label next to each point** écrit à côté de chaque point le titre de sa ligne ;
+- **Plot data on** (types XY) : **Y axis** ou **Second Y axis**. Choisir l'axe de droite l'affiche (voir « Formater les axes », onglet **Second axe Y**) ;
+- **Labels** (types XY) : **Show the row label next to each point** écrit à côté de chaque point le titre de sa ligne ;
 - **Legend** : **Show the legend** (valable pour tout le graphe) ;
 - hors du mode **Global**, **Show this data set in the legend** et **Legend text**, le texte de l'entrée de la légende (vide : le titre du jeu de données).
+
+### Les graphes qui ont leurs propres réglages
+
+Pour ces types, l'onglet **Apparence** a une seule section, qui porte le nom du type :
+
+- **Bubble plot** : les variables de l'axe X (**X axis**) et de l'axe Y (**Y axis**), celles qui donnent la couleur (**Color**) et la taille (**Size**) des bulles et leurs étiquettes (**Labels**), chacune pouvant être « (none) » (sans variable de couleur, un sélecteur de couleur apparaît), puis **Groups** : **95% confidence ellipses** et **Convex hulls**, et la **Palette**. Quand vous choisissez une autre variable pour un axe, l'axe prend son étendue, et son nom comme titre sauf si vous aviez écrit un titre à vous ;
+- **Heat map** et **Heat map of variables** : **Colors** (**Viridis**, **Magma**, **Inferno**, **Plasma**, **Gray**, **Blue**, **Rainbow**, **Double gradient**), **Show values** et **Cell borders** ; pour les variables, **Dendrogram (hierarchical clustering of rows)** ;
+- **Pie chart**, **Donut chart**, **Stacked bar** et **Dot matrix** : le jeu de données (**Data set**) dont les parts sont montrées, quand la table en a plusieurs, et la **Palette** qui les colore ; pour les camemberts et les anneaux, **Start angle** (en degrés, depuis midi dans le sens des aiguilles d'une montre) et **Show percentages** ; pour les anneaux, **Hole** (le diamètre du trou) ;
+- **Forest plot** : la couleur (**Color**) et la taille (**Size**) des estimations ;
+- **Dendrogram** : la couleur des traits et des textes (**Color of lines and texts**).
 
 ### Les courbes ajustées
 
@@ -489,6 +502,8 @@ Quand le graphe contient une courbe issue d'une analyse (ajustement non linéair
 
 - **Show the curve**, **Color** (**Auto** : la couleur du jeu de données auquel elle se rapporte), **Thickness**, **Pattern** ;
 - **Show the confidence band** : la bande de confiance ou de prédiction que l'analyse a calculée ; la case est grisée si l'analyse n'en a pas calculé pour cette courbe. Le lien « Format the symbols and lines of … » revient au jeu de données.
+
+Sur un graphe de survie, la courbe est celle du jeu de données et l'analyse y ajoute la bande de confiance : sa page a la couleur et la bande.
 
 Dans l'onglet **Jeux de données tracés**, chaque courbe a une case de visibilité, un bouton **Format…** et un bouton **Remove**. Retirer une courbe du graphe ne supprime pas l'analyse.
 
@@ -516,19 +531,15 @@ Il règle ce qui concerne le graphe entier. Les sections et options varient selo
 - **Scatter appearance** : la manière d'écarter les points d'un nuage lorsque plusieurs valeurs se touchent (types **Dot plot**, **Dot plot with bar**, **Side-by-side points**, **Estimation plot**, et valeurs individuelles affichées sur des barres, des boîtes ou des violons avec **Show the values over bars and boxes**) : **Standard (by density)** (étalement selon la densité locale), **Classic** (étalement symétrique), **Expanded (random)** (décalage horizontal aléatoire, reproductible) ;
 - **Whiskers** : voir « Les moustaches des boîtes » ;
 - **Y = X line** : la case **Show the line Y = X** (types XY de points et de lignes). Utile pour comparer deux mesures de la même quantité ;
-- **Palette** : la palette du graphe (voir « Les palettes de couleurs »). Choisir une palette remet en automatique les couleurs de tous les jeux de données.
+- **Palette** : la palette du graphe (voir « Les palettes de couleurs »). Choisir une palette remet en automatique les couleurs de tous les jeux de données. Pour un graphe à bulles et pour les parts d'un tout, elle est dans l'onglet **Apparence**.
 
 **Legend** : **Show the legend**, **Position** (**Right**, **Inside, top right**, **Inside, top left**, **Below**), **Border** (un cadre autour de la légende) et **Reverse order**. Changer la position annule le décalage obtenu en déplaçant la légende à la souris.
 
-**Heat map** (cartes de chaleur) : **Standard** (**Viridis**, **Magma**, **Inferno**, **Plasma**, **Gray**, **Blue**, **Rainbow**, **Double gradient**) ; **Show values** et **Cell borders**. Pour les cartes de chaleur de variables, le dendrogramme se règle dans l'**Inspecteur**.
-
-**Pie** (camemberts et beignets) : **Hole** (diamètre du trou, du beignet), **Start angle** (en degrés, depuis midi dans le sens des aiguilles d'une montre) et **Show percentages**.
-
-Les réglages du **Bubble plot** (variables X, Y, couleur, taille et étiquette, ellipses, enveloppes) se trouvent dans l'**Inspecteur**, section **Bubble plot**, pas dans **Formater le graphe**.
+Pour les cartes de chaleur, le seul choix est **Show the color scale** (l'échelle de couleurs). Pour les graphes à bulles, **Colors** et **Sizes** choisissent ce que montre la légende, chacun avec son propre **Reverse order**.
 
 ### L'onglet Annotations
 
-**Labels on bars** (types à barres : **Bar graph**, **Dot plot with bar**, **Side-by-side bars**, **Bars in separate blocks**, **Stacked bars**) : **Show labels on the bars** écrit au-dessus de chaque barre sa valeur ou son effectif. Pour les autres types, le texte précise que les étiquettes vont sur les graphes à barres. Options :
+**Labels on bars** (types à barres : **Bar graph**, **Dot plot with bar**, **Side-by-side bars**, **Bars in separate blocks**, **Stacked bars**) : **Show labels on the bars** écrit au-dessus de chaque barre sa valeur ou son effectif. L'onglet est là pour ces types, et pour les graphes qui ont des annotations issues des analyses. Options :
 
 - **Show** : **Value plotted** et **Number of values (n)** ;
 - **Decimals** : **Automatic** ou de 0 à 6 ;
@@ -558,17 +569,17 @@ Seules les comparaisons de colonnes à colonnes sont proposées, pas celles de l
 
 ### Lettres de groupes (Compact Letter Display)
 
-Dans une analyse qui produit des lettres, **Objets › Lettres de groupes…** écrit au-dessus de chaque barre ou de chaque groupe une ou plusieurs lettres : deux groupes qui partagent une lettre ne diffèrent pas significativement. Si le graphe en a déjà, la commande ouvre **Formater le graphe** sur l'onglet **Annotations** pour les modifier ou les retirer. Les réglages (section **Annotations from analyses** de l'onglet **Annotations**) sont : la taille de police, **Above the plot area** (au-dessus de la zone de tracé plutôt qu'au-dessus des barres) et le style des lettres : **a, b, c**, **A, B, C** ou **1, 2, 3**.
+Dans une analyse qui produit des lettres, **Objets › Lettres de groupes…** écrit au-dessus de chaque barre ou de chaque groupe une ou plusieurs lettres : deux groupes qui partagent une lettre ne diffèrent pas significativement. La commande est grisée sur un graphe qui ne peut pas les montrer : les lettres, comme les barres de significativité, vont au-dessus des graphes de colonnes à barres verticales. Si le graphe en a déjà, la commande ouvre **Formater le graphe** sur l'onglet **Annotations** pour les modifier ou les retirer. Les réglages (section **Annotations from analyses** de l'onglet **Annotations**) sont : la taille de police, **Above the plot area** (au-dessus de la zone de tracé plutôt qu'au-dessus des barres) et le style des lettres : **a, b, c**, **A, B, C** ou **1, 2, 3**.
 
 ### Effectifs à risque
 
-Pour un graphe de survie d'une table Survival, **Objets › Tableau des sujets à risque** (ou **Objets › Tableau des sujets à risque**) ajoute sous la courbe, à la même échelle de temps, le nombre de sujets encore à risque de chaque groupe. Sur un autre graphe, Variance répond « The number-at-risk table goes below survival curves of a survival table ». Les options (taille, **Title**, **Group colors**, **Separators**, **Border**) se règlent dans **Formater le graphe › Annotations**, section **Annotations from analyses**. Le nombre à risque est un complément indispensable d'une courbe de Kaplan-Meier : il montre la précision de la courbe là où les sujets se raréfient.
+Pour un graphe de survie d'une table Survival, **Objets › Tableau des sujets à risque** ajoute sous la courbe, à la même échelle de temps, le nombre de sujets encore à risque de chaque groupe. Sur un autre graphe, la commande est grisée. Les options (taille, **Title**, **Group colors**, **Separators**, **Border**) se règlent dans **Formater le graphe › Annotations**, section **Annotations from analyses**. Le nombre à risque est un complément indispensable d'une courbe de Kaplan-Meier : il montre la précision de la courbe là où les sujets se raréfient.
 
 Pour retirer l'un de ces éléments, utilisez **Remove** à droite de sa ligne, dans l'onglet **Annotations**.
 
 ## La fenêtre Formater les axes
 
-**Formater les axes** règle le cadre du graphe, sa taille, chaque axe et les titres. Ouvrez-la par **Format › Axes › Cadre et croisement…**, **Axe X…**, **Axe Y…**, **Second axe Y…** ou **Titres des axes…** (chaque commande ouvre l'onglet correspondant), par un double-clic sur un axe ou sur la zone de tracé, ou par le menu contextuel (**Formater les axes…**, **Formater l’axe…**). Comme **Formater le graphe**, elle travaille sur une copie et possède **OK**, **Apply** (opération « Format axes ») et **Cancel**. Le titre de la fenêtre est « Formater les axes - » suivi du nom du graphe. Cinq onglets : **Cadre et croisement**, **Axe X**, **Axe Y**, **Second axe Y** et **Texte**.
+**Formater les axes** règle le cadre du graphe, sa taille, chaque axe et les titres. Ouvrez-la par **Format › Axes › Cadre et croisement…**, **Axe X…**, **Axe Y…**, **Second axe Y…** ou **Titres des axes…** (chaque commande ouvre l'onglet correspondant), par un double-clic sur un axe ou sur la zone de tracé, ou par le menu contextuel (**Formater les axes…**, **Formater l’axe…**). Comme **Formater le graphe**, elle travaille sur une copie et possède **OK**, **Apply** (opération « Format axes ») et **Cancel**. Le titre de la fenêtre est « Formater les axes - » suivi du nom du graphe. Cinq onglets : **Cadre et croisement**, **Axe X**, **Axe Y**, **Second axe Y** (graphes XY seulement) et **Texte**. Sur un graphe sans axes, la fenêtre s'appelle **Taille et textes** et a deux onglets, **Taille et couleurs** et **Texte**, sans rien sur les axes.
 
 Les longueurs s'expriment en centimètres ou en pouces selon les unités des préférences (**Outils › Préférences…**).
 
@@ -660,7 +671,7 @@ La légende liste les jeux de données du graphe, chacun avec son symbole, sa li
 - **Le texte d'une entrée** : **Formater le graphe › Apparence**, champ **Legend text** du jeu de données (vide : le titre du jeu de données de la table). **Show this data set in the legend** masque l'entrée sans masquer le jeu ; **Masquer cette entrée de la légende** (menu contextuel d'une entrée) fait la même chose.
 - **Sa police** : **Formater les axes › Texte › Étiquettes des graduations › Légende › Police…**.
 
-Les graphes à bulles ont des légendes supplémentaires (dégradé de couleur d'une variable continue, tailles de bulle), que l'on peut inverser dans les réglages du graphe à bulles de l'**Inspecteur**.
+Les graphes à bulles ont des légendes supplémentaires (dégradé de couleur d'une variable continue, tailles de bulle), que l'on peut montrer, masquer ou inverser une par une dans **Formater le graphe › Paramètres du graphe › Légende**.
 
 > **Conseil** : au lieu de la légende, étiquetez directement les courbes avec un texte placé près de chacune, quand elles sont peu nombreuses : le lecteur n'a plus à comparer des couleurs. Pour une figure en noir et blanc, distinguez les jeux par la forme des symboles, le motif des barres et le style de ligne plutôt que par la couleur seule.
 

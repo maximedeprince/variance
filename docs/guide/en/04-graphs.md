@@ -180,7 +180,7 @@ Time is read on the X axis; survival as a percentage on Y when the axis is autom
 
 ### Proportions family
 
-These types represent the split of a total. Only the first data set is plotted, and only strictly positive parts are kept.
+These types represent the split of a total. One data set is plotted, the first of the table unless you choose another in **Format Graph**, and only its strictly positive parts are kept.
 
 - **Pie chart**: a pie. The parts are percentages of the total, which can be displayed on the slices.
 - **Donut chart**: the same, with an adjustable central hole.
@@ -189,13 +189,13 @@ These types represent the split of a total. Only the first data set is plotted, 
 
 ### Multivariable family
 
-- **Bubble plot**: a four-dimensional scatter plot: X, Y, color (a qualitative or continuous variable) and bubble size, with an optional label. You can add 95% confidence ellipses or convex hulls by color. The variables are chosen in the **Inspector**, **Bubble plot** section.
-- **Heat map of variables**: the variables of the table as a grid of colors; the **Dendrogram (hierarchical clustering of rows)** option of the **Inspector** adds a dendrogram on the rows.
+- **Bubble plot**: a four-dimensional scatter plot: X, Y, color (a qualitative or continuous variable) and bubble size, with an optional label. You can add 95% confidence ellipses or convex hulls by color. The variables are chosen in **Format Graph** (double-click a bubble).
+- **Heat map of variables**: the variables of the table as a grid of colors; the **Dendrogram (hierarchical clustering of rows)** option of **Format Graph** adds a dendrogram on the rows.
 - **Dendrogram**: the tree of a hierarchical clustering of the rows. When the graph reads the output table of a hierarchical clustering, it takes the tree of that analysis; otherwise, Variance clusters the rows itself, on the standardized numeric variables, with Euclidean distance and average linkage between groups. At least three complete rows are needed, otherwise the graph shows "A dendrogram needs at least three complete rows" (see the chapter "Multivariate analyses").
 
 ### Graphs without axes
 
-Pie charts, donuts, single stacked bars, dot matrices, heat maps and dendrograms have no axes: the **Format Axes** dialogs then apply only to the frame, the size and the titles. Heat maps and pie charts have their own settings in **Graph Settings** (colors, values in the cells, hole, start angle).
+Pie charts, donuts, single stacked bars, dot matrices, heat maps and dendrograms have no axes: for them, **Format Axes** becomes **Size and Text** (size, colors, title and fonts). Their own settings (colors of a heat map, values in its cells, hole and start angle of a donut) are on the first tab of **Format Graph**.
 
 ## Mean or median, and error bars
 
@@ -328,7 +328,7 @@ You cannot move the data sets, the axes or the plot area. For fine offsetting of
 
 The **arrow keys** move the selection by one point; with **Shift**, by ten points. Moves of the legend, the title and the axis titles are stored as offsets from their automatic place: the **Restore Legend Position** and **Restore Title Position** commands of the context menu bring them back. Changing the legend position in **Format Graph** also resets its offset to zero.
 
-The **Delete** key deletes the selected objects; on the legend or the title, it hides them (to show them again: **Format Graph › Graph Settings › Show the legend**, or **Format Axes › Titles & Fonts › Show graph title**); on an axis title, it erases it.
+The **Delete** key deletes the selected objects; on the legend or the title, it hides them (to show them again: **Format Graph › Graph Settings › Show the legend**, or **Format Axes › Text › Show graph title**); on an axis title, it erases it.
 
 ### Resizing with the handles
 
@@ -348,6 +348,7 @@ Texts have no handles: their size is set by the font size.
 | another drawn object | the **Format Object** dialog |
 | the graph title or an axis title | in-place editing of the title (Enter confirms, Esc cancels) |
 | an axis or the plot area | **Format Axes** on the tab of the axis (**X axis**, **Y axis**, **Second Y axis**), or **Frame and Crossing** for the plot area |
+| a bubble, or anything on a graph without axes (pie, heat map, dendrogram…) | **Format Graph** on the settings of that type of graph |
 | a data set or a legend entry | **Format Graph** on the **Appearance** tab, with this data set displayed |
 | a fitted curve | **Format Graph** on the **Appearance** tab, with this curve displayed |
 | the legend | **Format Graph** on the **Graph Settings** tab |
@@ -355,7 +356,7 @@ Texts have no handles: their size is set by the font size.
 
 ### Context menus
 
-A **right-click** selects the element under the pointer (if it is not already selected) and opens a suitable menu. There are three kinds.
+A **right-click** selects the element under the pointer (if it is not already selected) and opens a suitable menu. The menus follow the type of graph: they leave out the settings that it does not draw (no error bars on a box plot, no symbols on a pie), and a command that would change nothing is grayed out. There are three kinds.
 
 **On a data set or a legend entry:**
 
@@ -366,15 +367,15 @@ A **right-click** selects the element under the pointer (if it is not already se
 - **Apply This Format to All Data Sets**: gives all the data sets the symbols, fills, borders, error bars and lines of this one, each keeping its colors;
 - **Remove This Data Set**: removes the data set from the graph (not from the table);
 - **Show Only This Data Set**: keeps only that one;
-- **Plot on Second Y Axis** / **Plot on Y Axis**: sends the data set to the other Y axis (graphs with numeric axes);
+- **Plot on Second Y Axis** / **Plot on Y Axis**: sends the data set to the other Y axis (XY graphs);
 - **Reverse Data Sets**;
-- then, as in all these menus, **Format Graph…**.
+- then, as in all these menus, **Format Graph…**: the only command on a bubble, a slice of a pie or a dendrogram, which are formatted as a whole.
 
 **On a fitted curve:** **Format This Curve…**, **Hide This Curve**, **Remove This Curve**.
 
 **On the legend:** **Format Legend…**, the text submenus **Font Size** (from 6 to 24 pt), **Bold**, **Italic** and **Text Color**, then **Reverse Legend**, **Restore Legend Position**, **Hide Legend**. **On the title:** **Edit Title**, **Format Title…**, the same text submenus, **Restore Title Position**, **Hide Title**. **On an axis:** **Format Axis…**, **Edit Axis Title**, **Scale** (numeric axes), **Ticks** (**Out**, **In**, **Crossing**, **None**), **Grid Lines** (numeric axes), **Numbering Font Size** and **Axis Thickness** (from 0.25 pt to 3 pt). **On an axis title:** **Format Axis…**, **Edit Axis Title**, **Restore Title Position**, the text submenus and **Axis Thickness**.
 
-**On the background of the sheet:** **Copy Graph**, **Paste**, **Select All**, **Format Graph…**, **Format Axes…**, **Graph Type…**, **Edit Palettes…**, **Background Color…**, **Plot Area Color…**, a **Rotate Graph** submenu, a **Graph Size** submenu (**Smaller**, **Larger**, **Exact Size…**), **Add Significance Brackets**, **Add Compact Letter Display**, **Add Number-at-Risk Table**, **Insert a Value from Notes or Results…**, **Insert Text**, **Add Text Box**, **Insert Embedded Table…**, **Picture…**, **Voice Memo…**, **Export…**, **Show Rulers**, **Show Grid** and **Zoom**. The **Rotate Graph** submenu groups orientation and ordering operations: **Reverse Data Sets**, **Reverse Legend**, **Reverse Rows**, **Swap Rows and Columns**, **Horizontal / Vertical Bars**.
+**On the background of the sheet:** **Copy Graph**, **Paste**, **Select All**, **Format Graph…**, **Format Axes…** (**Size and Text…** on a graph without axes), **Graph Type…**, **Edit Palettes…**, **Background Color…**, **Plot Area Color…**, a **Rotate Graph** submenu, a **Graph Size** submenu (**Smaller**, **Larger**, **Exact Size…**), **Add Significance Brackets**, **Add Compact Letter Display**, **Add Number-at-Risk Table**, **Insert a Value from Notes or Results…**, **Insert Text**, **Add Text Box**, **Insert Embedded Table…**, **Picture…**, **Voice Memo…**, **Export…**, **Show Rulers**, **Show Grid** and **Zoom**. The **Rotate Graph** submenu groups orientation and ordering operations: **Reverse Data Sets**, **Reverse Legend**, **Reverse Rows**, **Swap Rows and Columns**, **Horizontal / Vertical Bars**.
 
 **On a drawn object:** **Cut**, **Copy**, **Paste**, **Duplicate**, **Delete**, **Bring to Front**, **Send to Back**, **Align**, **Distribute** (at least three objects), **Group**, **Ungroup**, **Lock / Unlock**, **Position and Size…**, **Line Width**, **Font Size** (**Larger** Ctrl+Shift+. and **Smaller** Ctrl+Shift+,), **Format Object…**.
 
@@ -446,13 +447,13 @@ The dialog works on a copy of the graph: nothing changes until you click **Apply
 
 Drawn objects, the legend position and the title position are not touched by **Apply**: they keep their current state on the sheet.
 
-Four tabs: **Appearance**, **Plotted Data Sets**, **Graph Settings** and **Annotations**.
+The dialog has up to four tabs: **Appearance**, **Plotted Data Sets**, **Graph Settings** and **Annotations**. It shows only what the type of graph draws: the tabs, sections and options that would change nothing are not there.
 
 ### The Appearance tab
 
 It sets the look of one data set at a time. At the top, the **Data set:** list chooses the data set to set (the **<** and **>** buttons go to the previous and next). Fitted curves, if any, are at the bottom of the list under "Fitted curves". The **Global** box applies to all the data sets, at once, each setting you change: only the settings you change are copied, the others remain specific to each data set.
 
-The sections displayed depend on the graph type: the bar sections show only for bar or violin types, those of XY graphs only for XY types.
+The sections displayed depend on the graph type: symbols where there are points, fill and border for bars, boxes and violins, error bars and lines for the types that have some. Bubble plots, heat maps, pies and a few others are not drawn data set by data set: the tab shows their own settings instead (see "Graphs with their own settings" below).
 
 **Style**: recalls the name of the graph type; for the types that have a central value and error bars choice, the **Plot:** line of the previous section appears here. **Color** is the main color of the data set: **Auto** takes it from the graph's palette (see "Color schemes"); unchecked, it gives a color picker.
 
@@ -464,13 +465,15 @@ The sections displayed depend on the graph type: the bar sections show only for 
 - **Border color** (**Auto**: the color of the symbols) and **Border thickness** (from 0 to 6 points): the outline of the symbol; an outline of a different color from the fill improves readability when points overlap;
 - **Fill**: the **Filled symbols** box switches between filled and hollow symbols (like the palette).
 
-**Bars, spikes and areas** (bar and violin types): **Fill color** (**Auto**: a lightened version of the main color), **Pattern** (fill pattern: **Solid**, **Hollow**, **Fine dots**, **Medium dots**, **Large dots**, **Horizontal**, **Vertical**, **Forward diagonal**, **Backward diagonal**, **Cross**, **Diagonal cross**, **Thick** variants, **Bricks** and **Checks**) and **Border thickness**. Patterns are useful for printing in black and white.
+**Fill and border** (bars, boxes, violins and filled areas): **Fill color** (**Auto**: a lightened version of the main color), **Pattern** (fill pattern of the bars: **Solid**, **Hollow**, **Fine dots**, **Medium dots**, **Large dots**, **Horizontal**, **Vertical**, **Forward diagonal**, **Backward diagonal**, **Cross**, **Diagonal cross**, **Thick** variants, **Bricks** and **Checks**) and **Border thickness** (bars and boxes). Patterns are useful for printing in black and white.
+
+**Line** (low-high types) or **Spikes**: the **Thickness** of the lines that make up the graph.
 
 **Bars, spikes and droplines** (XY types): the **Show bars, spikes or drop lines** box draws a stroke from each point to a baseline: thin, it is a spike or a dropline; thick, it looks like a bar. Set **Color**, **Width** (from 0.25 to 40 points), **Pattern** (solid, dashes...) and **Begin at Y =**, the starting ordinate.
 
-**Error bars**: **Show error bars**, then **Color**, **Direction** (**Both**, **Above**, **Below**), **Style** (**T bar**, **Short T bar**, **Line**, **Band**) and **Thickness**. The **Band** style draws a shaded band between the two limits; it suits XY curves. What the bar measures (SD, SEM...) is set with **Plot:**.
+**Error bars**: **Show error bars**, then **Color**, **Direction** (**Both**, **Above**, **Below**), **Style** (**T bar**, **Short T bar**, **Line**, **Band**) and **Thickness**. The **Band** style, offered on XY graphs, draws a shaded band between the two limits. What the bar measures (SD, SEM...) is set with **Plot:**.
 
-**Connecting line or curve**: **Connect the points**, **Color**, **Thickness**, **Pattern** (**Solid**, **Dash**, **Dot**, **Dash-Dot**, **Dash-Dot-Dot**) and **Style** (**Straight**, **Staircase**, **Staircase in the middle**). For XY graphs, two boxes are added: **Line starts at the origin** (the line starts at the origin of the axes) and **Break lines around symbols** (the line stops before each symbol). This section is grayed out for the **XY bars** and **Spikes** types, which have no line. For the **Points only** type, checking **Connect the points** turns the graph into **Points joined by a line**.
+**Connecting line or curve**: **Connect the points**, **Color**, **Thickness**, **Pattern** (**Solid**, **Dash**, **Dot**, **Dash-Dot**, **Dash-Dot-Dot**) and **Style** (**Straight**, **Staircase**, **Staircase in the middle**). For XY graphs, two boxes are added: **Line starts at the origin** (the line starts at the origin of the axes) and **Break lines around symbols** (the line stops before each symbol). On survival graphs, the section is called **Curve** and sets the thickness (at least 1.5 points) and the pattern of the survival curve. For the **Points only** type, checking **Connect the points** turns the graph into **Points joined by a line**.
 
 If the data set has a fitted curve, the **Format the fitted curve** link leads to it: the curve has its own format, distinct from the connecting line.
 
@@ -478,10 +481,20 @@ If the data set has a fitted curve, the **Format the fitted curve** link leads t
 
 **Additional options**:
 
-- **Plot data on**: **Y axis** or **Second Y axis**. Choosing the right axis displays it (see "Format Axes", **Second Y axis** tab);
-- **Labels**: **Show the row label next to each point** writes the title of its row next to each point;
+- **Plot data on** (XY types): **Y axis** or **Second Y axis**. Choosing the right axis displays it (see "Format Axes", **Second Y axis** tab);
+- **Labels** (XY types): **Show the row label next to each point** writes the title of its row next to each point;
 - **Legend**: **Show the legend** (valid for the whole graph);
 - outside **Global** mode, **Show this data set in the legend** and **Legend text**, the text of the legend entry (empty: the title of the data set).
+
+### Graphs with their own settings
+
+On these types, the **Appearance** tab has one section, named after the type:
+
+- **Bubble plot**: the variables of the **X axis** and of the **Y axis**, those that give the **Color** and the **Size** of the bubbles and their **Labels** (each can be "(none)"; without a color variable, a color picker appears), then **Groups**: **95% confidence ellipses** and **Convex hulls**, and the **Palette**. When you choose another variable for an axis, the axis takes its range, and its name as a title unless you had typed a title of your own;
+- **Heat map** and **Heat map of variables**: **Colors** (**Viridis**, **Magma**, **Inferno**, **Plasma**, **Gray**, **Blue**, **Rainbow**, **Double gradient**), **Show values** and **Cell borders**; for the variables, **Dendrogram (hierarchical clustering of rows)**;
+- **Pie chart**, **Donut chart**, **Stacked bar** and **Dot matrix**: the **Data set** whose parts are shown, when the table has several, and the **Palette** that colors them; for pies and donuts, **Start angle** (in degrees, from twelve o'clock, clockwise) and **Show percentages**; for donuts, the **Hole** (its diameter);
+- **Forest plot**: the **Color** and the **Size** of the estimates;
+- **Dendrogram**: the **Color of lines and texts**.
 
 ### Fitted curves
 
@@ -489,6 +502,8 @@ When the graph contains a curve coming from an analysis (nonlinear fit, spline, 
 
 - **Show the curve**, **Color** (**Auto**: the color of the data set it relates to), **Thickness**, **Pattern**;
 - **Show the confidence band**: the confidence or prediction band that the analysis computed; the box is grayed out if the analysis did not compute one for this curve. The "Format the symbols and lines of …" link goes back to the data set.
+
+On a survival graph, the curve is the one of the data set, and the analysis adds the confidence band: its page has the color and the band.
 
 In the **Plotted Data Sets** tab, each curve has a visibility box, a **Format…** button and a **Remove** button. Removing a curve from the graph does not delete the analysis.
 
@@ -516,19 +531,15 @@ It sets what concerns the whole graph. The sections and options vary with the ty
 - **Scatter appearance**: how to spread the points of a scatter when several values touch (types **Dot plot**, **Dot plot with bar**, **Side-by-side points**, **Estimation plot**, and individual values shown over bars, boxes or violins with **Show the values over bars and boxes**): **Standard (by density)** (spread according to local density), **Classic** (symmetric spread), **Expanded (random)** (random, reproducible horizontal offset);
 - **Whiskers**: see "Box whiskers";
 - **Y = X line**: the **Show the line Y = X** box (XY types of points and lines). Useful for comparing two measurements of the same quantity;
-- **Palette**: the graph's palette (see "Color schemes"). Choosing a scheme resets the colors of all the data sets to automatic.
+- **Palette**: the graph's palette (see "Color schemes"). Choosing a scheme resets the colors of all the data sets to automatic. For a bubble plot and the parts of a whole, it is in the **Appearance** tab.
 
 **Legend**: **Show the legend**, **Position** (**Right**, **Inside, top right**, **Inside, top left**, **Below**), **Border** (a frame around the legend) and **Reverse order**. Changing the position cancels the offset obtained by moving the legend with the mouse.
 
-**Heat map** (heat maps): **Standard** (**Viridis**, **Magma**, **Inferno**, **Plasma**, **Gray**, **Blue**, **Rainbow**, **Double gradient**); **Show values** and **Cell borders**. For heat maps of variables, the dendrogram is set in the **Inspector**.
-
-**Pie** (pies and donuts): **Hole** (diameter of the donut's hole), **Start angle** (in degrees, from twelve o'clock, clockwise) and **Show percentages**.
-
-The **Bubble plot** settings (X, Y, color, size and label variables, ellipses, hulls) are in the **Inspector**, **Bubble plot** section, not in **Format Graph**.
+For heat maps, the only choice is **Show the color scale**. For bubble plots, **Colors** and **Sizes** choose what the legend shows, each with its own **Reverse order**.
 
 ### The Annotations tab
 
-**Labels on bars** (bar types: **Bar graph**, **Dot plot with bar**, **Side-by-side bars**, **Bars in separate blocks**, **Stacked bars**): **Show labels on the bars** writes above each bar its value or its count. For the other types, the text states that labels go on bar graphs. Options:
+**Labels on bars** (bar types: **Bar graph**, **Dot plot with bar**, **Side-by-side bars**, **Bars in separate blocks**, **Stacked bars**): **Show labels on the bars** writes above each bar its value or its count. The tab is there for these types, and for the graphs that have annotations from analyses. Options:
 
 - **Show**: **Value plotted** and **Number of values (n)**;
 - **Decimals**: **Automatic** or from 0 to 6;
@@ -558,17 +569,17 @@ Only column-to-column comparisons are offered, not row comparisons. The asterisk
 
 ### Group letters (Compact Letter Display)
 
-In an analysis that produces letters, **Objects › Compact Letter Display…** writes one or more letters above each bar or each group: two groups that share a letter do not differ significantly. If the graph already has some, the command opens **Format Graph** on the **Annotations** tab so you can edit or remove them. The settings (**Annotations from analyses** section of the **Annotations** tab) are: the font size, **Above the plot area** (above the plot area rather than above the bars) and the style of the letters: **a, b, c**, **A, B, C** or **1, 2, 3**.
+In an analysis that produces letters, **Objects › Compact Letter Display…** writes one or more letters above each bar or each group: two groups that share a letter do not differ significantly. The command is grayed out on a graph that cannot show them: letters, like brackets, go above column graphs whose bars are vertical. If the graph already has some, the command opens **Format Graph** on the **Annotations** tab so you can edit or remove them. The settings (**Annotations from analyses** section of the **Annotations** tab) are: the font size, **Above the plot area** (above the plot area rather than above the bars) and the style of the letters: **a, b, c**, **A, B, C** or **1, 2, 3**.
 
 ### Numbers at risk
 
-For a survival graph of a Survival table, **Objects › Number-at-Risk Table** (or **Objects › Number-at-Risk Table**) adds below the curve, on the same time scale, the number of subjects still at risk in each group. On another graph, Variance answers "The number-at-risk table goes below survival curves of a survival table". The options (size, **Title**, **Group colors**, **Separators**, **Border**) are set in **Format Graph › Annotations**, **Annotations from analyses** section. The number at risk is an indispensable complement to a Kaplan-Meier curve: it shows the precision of the curve where subjects become scarce.
+For a survival graph of a Survival table, **Objects › Number-at-Risk Table** adds below the curve, on the same time scale, the number of subjects still at risk in each group. On another graph, the command is grayed out. The options (size, **Title**, **Group colors**, **Separators**, **Border**) are set in **Format Graph › Annotations**, **Annotations from analyses** section. The number at risk is an indispensable complement to a Kaplan-Meier curve: it shows the precision of the curve where subjects become scarce.
 
 To remove one of these elements, use **Remove** at the right of its line, in the **Annotations** tab.
 
 ## The Format Axes dialog
 
-**Format Axes** sets the frame of the graph, its size, each axis and the titles. Open it with **Format › Axes › Frame and Crossing…**, **X Axis…**, **Y Axis…**, **Second Y Axis…** or **Axis Titles…** (each command opens the corresponding tab), by double-clicking an axis or the plot area, or from the context menu (**Format Axes…**, **Format Axis…**). Like **Format Graph**, it works on a copy and has **OK**, **Apply** ("Format axes" operation) and **Cancel**. The title of the dialog is "Format Axes - " followed by the name of the graph. Five tabs: **Frame and Crossing**, **X axis**, **Y axis**, **Second Y axis** and **Text**.
+**Format Axes** sets the frame of the graph, its size, each axis and the titles. Open it with **Format › Axes › Frame and Crossing…**, **X Axis…**, **Y Axis…**, **Second Y Axis…** or **Axis Titles…** (each command opens the corresponding tab), by double-clicking an axis or the plot area, or from the context menu (**Format Axes…**, **Format Axis…**). Like **Format Graph**, it works on a copy and has **OK**, **Apply** ("Format axes" operation) and **Cancel**. The title of the dialog is "Format Axes - " followed by the name of the graph. Five tabs: **Frame and Crossing**, **X axis**, **Y axis**, **Second Y axis** (XY graphs only) and **Text**. On a graph without axes, the dialog is called **Size and Text** and has two tabs, **Size and Colors** and **Text**, without anything about axes.
 
 Lengths are expressed in centimeters or inches according to the units in the preferences (**Tools › Preferences…**).
 
@@ -636,7 +647,7 @@ The three tabs have the same sections. The options of a category axis (the X axi
 
 **Second Y axis**: the tab is useful only if a data set is plotted on the right axis (**Plot data on › Second Y axis** in **Format Graph**, or **Plot on Second Y Axis** in the data set's context menu). Otherwise it displays "No data set is plotted on the right Y axis". When it is used, the **Show the right Y axis** box shows or hides it. Two Y axes are justified for two quantities with different units measured on the same subjects; make sure the colors of the curves and those of the axis titles show which axis reads which curve.
 
-### The Titles & Fonts tab
+### The Text tab
 
 **Graph title**: **Show graph title** and the text of the title, **Font…**, and **Distance from top of graph**.
 
@@ -658,9 +669,9 @@ The legend lists the data sets of the graph, each with its symbol, its line or i
 - **Placing it**: **Format Graph › Graph Settings › Legend › Position**: **Right** (to the right of the plot area), **Inside, top right**, **Inside, top left** (inside the plot area) or **Below** (under the graph). You can then move it with the mouse or the arrow keys; **Restore Legend Position** brings it back to the chosen position.
 - **Its frame and its order**: **Border** adds a frame; **Reverse order** (or **Reverse Legend**) reverses the list.
 - **The text of an entry**: **Format Graph › Appearance**, **Legend text** field of the data set (empty: the title of the table's data set). **Show this data set in the legend** hides the entry without hiding the data set; **Hide This Legend Entry** (context menu of an entry) does the same.
-- **Its font**: **Format Axes › Titles & Fonts › Tick labels › Legend › Font…**.
+- **Its font**: **Format Axes › Text › Tick labels › Legend › Font…**.
 
-Bubble plots have additional legends (color gradient of a continuous variable, bubble sizes), which can be reversed in the bubble plot settings of the **Inspector**.
+Bubble plots have additional legends (color gradient of a continuous variable, bubble sizes), which can be shown, hidden or reversed one by one in **Format Graph › Graph Settings › Legend**.
 
 > **Tip:** instead of the legend, label the curves directly with a text placed near each one, when they are few: the reader no longer has to compare colors. For a black-and-white figure, distinguish the data sets by the shape of the symbols, the pattern of the bars and the line style rather than by color alone.
 

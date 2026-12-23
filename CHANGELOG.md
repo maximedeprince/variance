@@ -13,6 +13,13 @@ All notable changes to Variance are listed here. The format follows
   English are translated. The shortcuts shown in the menus name the keys of a French keyboard
   (Maj, Suppr, Échap). The tables of results and their summaries stay in English.
 - The demonstration project opens on a figure instead of a table of numbers.
+- **Format Graph**, **Format Axes**, the Inspector and the menus show only the settings that the
+  type of graph draws. A double-click on a bubble plot, a heat map, a pie or a forest plot no longer
+  opens symbols, error bars and lines that changed nothing, but its own settings: the variables of
+  a bubble plot, for example, which were only in the Inspector. The commands that would change
+  nothing are gray.
+- Pie, donut, stacked bar and dot matrix of a table with several data sets: **Format Graph** has the
+  list of the data sets, to choose the one shown.
 
 ### Fixed
 
@@ -21,6 +28,21 @@ All notable changes to Variance are listed here. The format follows
   system are now used, and DejaVu Sans, embedded in Variance, comes last.
 - In the browser, some thirty signs (x̄, xₙ, arrows, separators…) appeared as empty squares in
   the guide, the menus and the character palette.
+- Heat map: a data set added from another table showed the values of the first table. Hidden data
+  sets were drawn as well.
+- Survival curves: a curve added from another table had the error bars and the ticks of the censored
+  subjects of the first table.
+- Pie, donut, stacked bar and dot matrix: after a category equal to zero, the parts no longer had
+  the colors of the legend.
+- Estimation plot: when the median had been chosen for another type of graph, the center lines were
+  the medians, beside the interval of the difference of the means. They are always the means.
+- Several settings had no effect: on survival curves, the text and the hidden entries of the legend,
+  the style, the direction and the hiding of the error bars; on grouped graphs, the color of the
+  line and the hidden symbols of points joined by lines, the fill and the border of box plots, the
+  color of the error bars of scatter plots.
+- Bubble plot: hiding the legend left the scales of colors and sizes.
+- Column, grouped and survival graphs could show a second Y axis that their data did not follow. Only
+  XY graphs have one.
 - Very small P values are written “P < 0.0001” instead of “P = <0.0001” on significance
   brackets, in their dialog, in the calculators and in the summary of partial correlation.
 - One-way ANOVA: with all values identical, the Jonckheere-Terpstra test could show P = 1 for
