@@ -4,7 +4,8 @@ use super::{analysis_tree, categorical};
 use crate::display::{DisplayList, HAlign, Stroke, Tag, VAlign};
 use crate::graph::{Area, Ctx};
 use crate::metrics::text_width;
-use variance_core::graph::{Center, GraphKind};
+use variance_core::DataTable;
+use variance_core::graph::GraphKind;
 use variance_core::style::{Color, ColorMap};
 
 /// Font size and step of labels written on rows `cell` points high: smaller labels first,
@@ -21,7 +22,10 @@ pub fn heatmap_margins(ctx: &Ctx<'_>) -> (f32, f32) {
     let t = ctx.table;
     let font = ctx.font(9.0);
     let rows = (0..t.used_rows()).map(|r| text_width(&t.row_label(r), &font)).fold(0.0, f32::max);
-    let cols = t.datasets.iter().map(|d| text_width(&d.title, &font)).fold(0.0, f32::max);
+    let foreign = ctx.spec.datasets.iter().filter(|d| d.source.is_some());
+    let foreign = foreign.filter_map(|d| ctx.table_of(d).datasets.get(d.dataset));
+    let titles = t.datasets.iter().chain(foreign).map(|d| &d.title);
+    let cols = titles.map(|title| text_width(title, &font)).fold(0.0, f32::max);
     let legend =
         if ctx.spec.legend.show { 10.0 + 23.0 + text_width("-0.000e-00", &font) } else { 0.0 };
     (4.0 + rows + legend + 6.0, 4.0 + cols * std::f32::consts::FRAC_1_SQRT_2 + 12.0)
@@ -63,7 +67,7 @@ pub(super) fn draw_heatmap(dl: &mut DisplayList, ctx: &Ctx<'_>, area: Area) {
                 ch,
                 Some(color),
                 stroke,
-                Tag::DataSet(j),
+                Tag::DataSet(cols[j].index),
             );
             if spec.heatmap.show_values && v.is_finite() {
                 dl.text(
@@ -75,7 +79,7 @@ pub(super) fn draw_heatmap(dl: &mut DisplayList, ctx: &Ctx<'_>, area: Area) {
                     HAlign::Center,
                     VAlign::Middle,
                     0.0,
-                    Tag::DataSet(j),
+                    Tag::DataSet(cols[j].index),
                 );
             }
         }
@@ -99,11 +103,11 @@ pub(super) fn draw_heatmap(dl: &mut DisplayList, ctx: &Ctx<'_>, area: Area) {
             Tag::XAxis,
         );
     }
-    for (j, &c) in cols.iter().enumerate() {
+    for (j, c) in cols.iter().enumerate() {
         dl.text(
             x0 + cw * (j as f32 + 0.5),
             area.bottom() + 4.0,
-            t.datasets[c].title.clone(),
+            c.table.datasets[c.dataset].title.clone(),
             font.clone(),
             spec.foreground,
             HAlign::Right,
@@ -117,10 +121,27 @@ pub(super) fn draw_heatmap(dl: &mut DisplayList, ctx: &Ctx<'_>, area: Area) {
     }
 }
 
+/// A column of a heat map: a data set, or a variable.
+struct HeatmapColumn<'a> {
+    /// Its table (a data set may come from another one).
+    table: &'a DataTable,
+    /// Its index in the table.
+    dataset: usize,
+    /// Its place among the plotted data sets, or its rank among the variables.
+    index: usize,
+}
+
+impl HeatmapColumn<'_> {
+    /// The mean of row `r`, NaN when it has no value.
+    fn value(&self, r: usize) -> f64 {
+        self.table.row_summary(self.dataset, r).map_or(f64::NAN, |s| s.mean)
+    }
+}
+
 /// The values of a heat map.
-struct HeatmapValues {
-    /// Data sets of the columns (variables or data sets).
-    cols: Vec<usize>,
+struct HeatmapValues<'a> {
+    /// The columns drawn.
+    cols: Vec<HeatmapColumn<'a>>,
     /// Table rows with a value.
     rows: Vec<usize>,
     /// The values, one vector per row.
@@ -130,38 +151,32 @@ struct HeatmapValues {
 /// The columns (variables or data sets), the rows with a value and the matrix of the
 /// values; the variables of a multiple-variable table are standardized. `None` without
 /// data.
-fn heatmap_values(ctx: &Ctx<'_>, mv: bool) -> Option<HeatmapValues> {
+fn heatmap_values<'a>(ctx: &Ctx<'a>, mv: bool) -> Option<HeatmapValues<'a>> {
     let t = ctx.table;
-    let cols: Vec<usize> = if mv {
+    let cols: Vec<HeatmapColumn<'_>> = if mv {
         (0..t.datasets.len())
             .filter(|&d| {
                 !categorical(t, d)
                     && t.variable_type(d) != variance_core::table::VariableType::Label
             })
+            .enumerate()
+            .map(|(index, dataset)| HeatmapColumn { table: t, dataset, index })
             .collect()
     } else {
-        ctx.spec.datasets.iter().map(|d| d.dataset).filter(|&d| d < t.datasets.len()).collect()
+        let plotted = ctx.spec.datasets.iter().enumerate().filter(|(_, d)| d.visible);
+        plotted
+            .map(|(index, d)| HeatmapColumn { table: ctx.table_of(d), dataset: d.dataset, index })
+            .filter(|c| c.dataset < c.table.datasets.len())
+            .collect()
     };
-    let rows: Vec<usize> = (0..t.used_rows())
-        .filter(|&r| {
-            cols.iter().any(|&c| {
-                crate::series::summarize(
-                    &t.row_summary(c, r).map_or(Vec::new(), |s| vec![s.mean]),
-                    Center::default(),
-                    variance_core::graph::ErrorKind::None,
-                )
-                .0
-                .is_finite()
-            })
-        })
-        .collect();
+    let n_rows = cols.iter().map(|c| c.table.used_rows()).fold(t.used_rows(), usize::max);
+    let rows: Vec<usize> =
+        (0..n_rows).filter(|&r| cols.iter().any(|c| c.value(r).is_finite())).collect();
     if rows.is_empty() || cols.is_empty() {
         return None;
     }
-    let mut m: Vec<Vec<f64>> = rows
-        .iter()
-        .map(|&r| cols.iter().map(|&c| t.row_summary(c, r).map_or(f64::NAN, |s| s.mean)).collect())
-        .collect();
+    let mut m: Vec<Vec<f64>> =
+        rows.iter().map(|&r| cols.iter().map(|c| c.value(r)).collect()).collect();
     if mv {
         // Standardize each variable.
         for j in 0..cols.len() {

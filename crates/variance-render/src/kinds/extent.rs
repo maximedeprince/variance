@@ -1,9 +1,6 @@
 //! The range of the data of a graph, from which the ranges of its axes are chosen.
 
-use super::{
-    bubble_groups, ellipse_points, forest_rows, is_column, is_grouped, is_xy, separated,
-    survival_curves,
-};
+use super::{bubble_groups, ellipse_points, forest_rows, separated, survival_curves};
 use crate::graph::{Ctx, Extent};
 use crate::series::{column_dists_in, grouped_dists_in, xy_series_in};
 use variance_core::graph::{GraphKind, SeriesPlacement, YAxisSide};
@@ -15,11 +12,11 @@ pub fn extent(ctx: &Ctx<'_>) -> Extent {
     let t = ctx.table;
     let mut e = Extent::empty();
     let kind = spec.kind;
-    if is_xy(kind) {
+    if kind.is_xy() {
         xy_extent(ctx, &mut e);
-    } else if is_column(kind) {
+    } else if kind.is_column() {
         column_extent(ctx, &mut e);
-    } else if is_grouped(kind) {
+    } else if kind.is_grouped() {
         grouped_extent(ctx, &mut e);
     } else if kind.is_survival() {
         for (_, pts, _) in survival_curves(ctx) {

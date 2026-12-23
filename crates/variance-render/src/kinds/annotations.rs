@@ -1,7 +1,7 @@
 //! Marks that come from analyses: the brackets of pairwise comparisons, the compact
 //! letters and the number-at-risk table.
 
-use super::{Plane, RISK_TITLE, is_column, is_horizontal, risk_label_gap, risk_label_width};
+use super::{Plane, RISK_TITLE, is_horizontal, risk_label_gap, risk_label_width};
 use crate::display::{DisplayList, HAlign, Stroke, Tag, VAlign};
 use crate::graph::{Area, Axes, Ctx};
 use crate::series::column_dists_in;
@@ -18,7 +18,7 @@ pub fn annotations(dl: &mut DisplayList, ctx: &Ctx<'_>, axes: &Axes, area: Area)
         return;
     }
     let p = Plane { axes, horizontal };
-    if is_column(spec.kind) {
+    if spec.kind.is_column() {
         column_marks(dl, ctx, &p, area);
     }
     if spec.kind.is_survival()

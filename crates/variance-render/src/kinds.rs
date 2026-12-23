@@ -36,7 +36,7 @@ use marks::{
 };
 pub use marks::{symbol, symbol_of, symbol_with};
 use parts::{draw_dot_matrix, draw_parts_stacked, draw_pie};
-use survival::{RISK_TITLE, draw_survival, survival_curves};
+use survival::{RISK_TITLE, draw_survival, survival_curves, survival_line_width};
 pub use survival::{risk_label_gap, risk_label_width};
 use xy::{clip_polyline, draw_xy, stepped};
 
@@ -57,63 +57,6 @@ pub fn is_horizontal(spec: &variance_core::GraphSpec) -> bool {
                 | GraphKind::GroupedSeparated
                 | GraphKind::GroupedBox
         )
-}
-
-/// Whether the graph plots XY data.
-fn is_xy(kind: GraphKind) -> bool {
-    matches!(
-        kind,
-        GraphKind::XyPoints
-            | GraphKind::XyPointsLines
-            | GraphKind::XyLines
-            | GraphKind::XySpikes
-            | GraphKind::XyArea
-            | GraphKind::XyBars
-            | GraphKind::XyReplicates
-            | GraphKind::XyReplicatesConnected
-            | GraphKind::XyReplicatesMeans
-            | GraphKind::XyStaircase
-    )
-}
-
-/// Whether the graph is a column graph (one category per data set).
-fn is_column(kind: GraphKind) -> bool {
-    matches!(
-        kind,
-        GraphKind::ColumnScatter
-            | GraphKind::ColumnScatterBar
-            | GraphKind::ColumnBar
-            | GraphKind::ColumnBox
-            | GraphKind::ColumnViolin
-            | GraphKind::ColumnBeforeAfter
-            | GraphKind::ColumnMeanError
-            | GraphKind::ColumnFloatingBar
-            | GraphKind::ColumnEstimation
-            | GraphKind::ColumnLowHigh
-            | GraphKind::ColumnBoxViolin
-            | GraphKind::ColumnRaincloud
-            | GraphKind::NestedSuperPlot
-    )
-}
-
-/// Whether the graph is a grouped graph (rows by data sets).
-fn is_grouped(kind: GraphKind) -> bool {
-    matches!(
-        kind,
-        GraphKind::GroupedInterleaved
-            | GraphKind::GroupedStacked
-            | GraphKind::GroupedSeparated
-            | GraphKind::GroupedScatter
-            | GraphKind::GroupedPointsLines
-            | GraphKind::GroupedBox
-            | GraphKind::GroupedScatterBars
-            | GraphKind::GroupedSuperimposed
-            | GraphKind::GroupedSeparatedScatter
-            | GraphKind::GroupedLowHigh
-            | GraphKind::GroupedViolin
-            | GraphKind::GroupedArea
-            | GraphKind::GroupedReplicatesConnected
-    )
 }
 
 /// Grouped graphs with one block of rows per data set.
@@ -142,7 +85,7 @@ pub(crate) fn categorical(t: &DataTable, ds: usize) -> bool {
 /// Draws the data of a graph with axes.
 pub fn draw(dl: &mut DisplayList, ctx: &Ctx<'_>, axes: &Axes, area: Area) {
     draw_data(dl, ctx, axes, area);
-    if ctx.spec.identity_line && is_xy(ctx.spec.kind) {
+    if ctx.spec.identity_line && ctx.spec.kind.is_xy() {
         draw_identity_line(dl, ctx, axes, area);
     }
     if let Some(labels) = &ctx.spec.bar_labels {
@@ -254,11 +197,11 @@ fn draw_bar_labels(dl: &mut DisplayList, ctx: &Ctx<'_>, axes: &Axes, labels: &Ba
 /// Draws the data in the style of the graph type.
 fn draw_data(dl: &mut DisplayList, ctx: &Ctx<'_>, axes: &Axes, area: Area) {
     let kind = ctx.spec.kind;
-    if is_xy(kind) {
+    if kind.is_xy() {
         draw_xy(dl, ctx, axes, area);
-    } else if is_column(kind) {
+    } else if kind.is_column() {
         draw_column(dl, ctx, axes);
-    } else if is_grouped(kind) {
+    } else if kind.is_grouped() {
         draw_grouped(dl, ctx, axes);
     } else if kind.is_survival() {
         draw_survival(dl, ctx, axes);

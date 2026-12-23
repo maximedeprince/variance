@@ -5,7 +5,9 @@ use crate::display::{DisplayList, Font, HAlign, Tag, VAlign};
 use crate::kinds;
 use crate::metrics::text_width;
 use crate::scale::{Scale, auto_range, ticks};
-use variance_core::graph::{Axis, AxisScale, GraphKind, GraphSpec, LegendPosition, YAxisSide};
+use variance_core::graph::{
+    Axis, AxisScale, GraphKind, GraphSpec, LegendPosition, Setting, YAxisSide,
+};
 use variance_core::style::{Color, ColorScheme, SymbolShape, scheme_by_name};
 use variance_core::table::TableKind;
 use variance_core::{DataTable, Project, ResultBook, SheetId};
@@ -278,9 +280,7 @@ pub fn shown_ranges(project: &Project, spec: &GraphSpec) -> [Option<(f64, f64)>;
     let x = (!spec.kind.is_categorical() && !horizontal)
         .then(|| resolve_axis(&spec.x_axis, ext.x, false, 0.0));
     let y = Some(resolve_axis(&spec.y_axis, ext.y, ext.include_zero, ext.headroom));
-    let y2 = (spec.datasets.iter().any(|d| d.format.axis == YAxisSide::Right)
-        && spec.y2_axis.visible
-        && !horizontal)
+    let y2 = right_axis(spec)
         .then(|| resolve_axis(&spec.y2_axis, ext.y2, ext.include_zero, ext.headroom));
     [x, y, y2]
 }
@@ -407,6 +407,13 @@ fn legend_box(ctx: &Ctx<'_>) -> LegendBox {
     LegendBox { entries, w, h }
 }
 
+/// Whether the graph shows its right Y axis: a data set is plotted against it.
+fn right_axis(spec: &GraphSpec) -> bool {
+    spec.uses(Setting::SecondYAxis)
+        && spec.y2_axis.visible
+        && spec.datasets.iter().any(|d| d.format.axis == YAxisSide::Right)
+}
+
 /// Provisional scales of the axes, on a plot of `pw` by `ph` points: X, Y and the right Y
 /// axis when a data set is plotted against it.
 fn provisional_scales(
@@ -451,10 +458,7 @@ fn provisional_scales(
     if ya.reverse {
         std::mem::swap(&mut ys.p0, &mut ys.p1);
     }
-    let y2 = if spec.datasets.iter().any(|d| d.format.axis == YAxisSide::Right)
-        && spec.y2_axis.visible
-        && !horizontal
-    {
+    let y2 = if right_axis(spec) {
         let r = resolve_axis(&spec.y2_axis, ext.y2, ext.include_zero, ext.headroom);
         Some(Scale::new(spec.y2_axis.scale, r.0, r.1, ph, 0.0))
     } else {

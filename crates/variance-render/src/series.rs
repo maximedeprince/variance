@@ -2,7 +2,7 @@
 //! according to the graph settings.
 
 use variance_core::Project;
-use variance_core::graph::{Center, ErrorKind, GraphSpec, PlottedDataSet, Whiskers};
+use variance_core::graph::{Center, ErrorKind, GraphKind, GraphSpec, PlottedDataSet, Whiskers};
 use variance_core::table::{Cell, DataTable, RowSummary, YFormat};
 use variance_stats::descriptive::{mean, percentile, sd, sorted};
 use variance_stats::dist::{Continuous, StudentT};
@@ -259,6 +259,9 @@ pub fn column_dists_in(
     primary: &DataTable,
     spec: &GraphSpec,
 ) -> Vec<(usize, String, Dist)> {
+    // An estimation plot shows the difference of the means with its confidence interval,
+    // whatever center the graph had before.
+    let center = if spec.kind == GraphKind::ColumnEstimation { Center::Mean } else { spec.center };
     spec.datasets
         .iter()
         .enumerate()
@@ -296,7 +299,7 @@ pub fn column_dists_in(
             } else {
                 let mut dist = distribution(
                     &t.dataset_values(d.dataset),
-                    spec.center,
+                    center,
                     spec.error_kind,
                     spec.whiskers,
                 );

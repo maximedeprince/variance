@@ -5,14 +5,15 @@ use crate::graph::{Area, Ctx};
 use variance_core::graph::{Center, GraphKind};
 use variance_core::style::Color;
 
-/// The parts of the whole: the label and the value of each row of the first data set.
-fn part_values(ctx: &Ctx<'_>) -> Vec<(String, f64)> {
+/// The parts of the whole: the row and the value of each positive value of the data set
+/// shown. The row gives the color of the part, the one of its legend entry.
+fn part_values(ctx: &Ctx<'_>) -> Vec<(usize, f64)> {
     let t = ctx.table;
-    let d = ctx.spec.datasets.first().map_or(0, |d| d.dataset);
+    let d = ctx.spec.parts_shown();
     (0..t.used_rows())
         .filter_map(|r| {
             Some((
-                t.row_label(r),
+                r,
                 crate::series::summarize(
                     &[t.row_summary(d, r)?.mean],
                     Center::default(),
@@ -40,10 +41,10 @@ pub(super) fn draw_pie(dl: &mut DisplayList, ctx: &Ctx<'_>, area: Area) {
         0.0
     };
     let mut start = ctx.spec.pie.start_angle.to_radians() as f64 - std::f64::consts::FRAC_PI_2;
-    for (i, (label, v)) in parts.iter().enumerate() {
+    for (i, &(row, v)) in parts.iter().enumerate() {
         let sweep = v / total * std::f64::consts::TAU;
         let mid = start + sweep / 2.0;
-        let explode = if ctx.spec.pie.exploded.contains(&i) { r * 0.08 } else { 0.0 };
+        let explode = if ctx.spec.pie.exploded.contains(&row) { r * 0.08 } else { 0.0 };
         let (ox, oy) = (cx + explode * mid.cos() as f32, cy + explode * mid.sin() as f32);
         let steps = ((sweep / std::f64::consts::TAU) * 120.0).ceil().max(2.0) as usize;
         let mut pts: Vec<(f32, f32)> = (0..=steps)
@@ -60,7 +61,7 @@ pub(super) fn draw_pie(dl: &mut DisplayList, ctx: &Ctx<'_>, area: Area) {
         } else {
             pts.push((ox, oy));
         }
-        let color = ctx.scheme.color(i);
+        let color = ctx.scheme.color(row);
         dl.push(
             Prim::Polygon {
                 points: pts,
@@ -84,7 +85,6 @@ pub(super) fn draw_pie(dl: &mut DisplayList, ctx: &Ctx<'_>, area: Area) {
                 Tag::DataSet(i),
             );
         }
-        let _ = label;
         start += sweep;
     }
 }
@@ -95,14 +95,14 @@ pub(super) fn draw_parts_stacked(dl: &mut DisplayList, ctx: &Ctx<'_>, area: Area
     let total: f64 = parts.iter().map(|p| p.1).sum();
     let (x, w) = (area.x + area.w * 0.3, area.w * 0.4);
     let mut y = area.bottom();
-    for (i, (_, v)) in parts.iter().enumerate() {
+    for (i, &(row, v)) in parts.iter().enumerate() {
         let h = (v / total) as f32 * area.h;
         dl.rect(
             x,
             y - h,
             w,
             h,
-            Some(ctx.scheme.color(i)),
+            Some(ctx.scheme.color(row)),
             Some(Stroke::solid(Color::WHITE, 1.0)),
             Tag::DataSet(i),
         );
@@ -141,13 +141,13 @@ pub(super) fn draw_dot_matrix(dl: &mut DisplayList, ctx: &Ctx<'_>, area: Area) {
     let cell = area.w.min(area.h) / 10.0;
     let r = cell * 0.38;
     let mut k = 0;
-    for (cat, &c) in counts.iter().enumerate() {
+    for (cat, (&c, &(row, _))) in counts.iter().zip(&parts).enumerate() {
         for _ in 0..c {
-            let (row, col) = (k / 10, k % 10);
+            let (line, col) = (k / 10, k % 10);
             let cx = area.x + (area.w - cell * 10.0) / 2.0 + cell * (col as f32 + 0.5);
-            let cy = area.y + cell * (9 - row) as f32 + cell / 2.0;
+            let cy = area.y + cell * (9 - line) as f32 + cell / 2.0;
             dl.push(
-                Prim::Circle { cx, cy, r, fill: Some(ctx.scheme.color(cat)), stroke: None },
+                Prim::Circle { cx, cy, r, fill: Some(ctx.scheme.color(row)), stroke: None },
                 Tag::DataSet(cat),
             );
             k += 1;

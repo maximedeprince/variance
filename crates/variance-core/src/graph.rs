@@ -11,6 +11,7 @@ mod axis;
 mod dataset;
 mod kind;
 mod kind_options;
+mod setting;
 
 pub use annotation::{
     Annotation, Arrows, LetterCase, LettersSpec, PairwiseLabel, PairwiseSpec, RiskTableSpec,
@@ -27,6 +28,7 @@ pub use dataset::{
 };
 pub use kind::GraphKind;
 pub use kind_options::{BubbleSpec, HeatmapSpec, PieSpec};
+pub use setting::Setting;
 
 /// Default `true` for boolean fields missing from older files.
 fn yes() -> bool {
@@ -436,6 +438,22 @@ impl GraphSpec {
         p
     }
 
+    /// The data set whose parts a pie, a donut, a stacked bar or a dot matrix shows: the
+    /// first of the list that comes from the table of the graph.
+    pub fn parts_shown(&self) -> usize {
+        self.datasets.iter().find(|d| d.source.is_none()).map_or(0, |d| d.dataset)
+    }
+
+    /// Shows the parts of another data set of the table: it goes first in the list.
+    pub fn show_parts(&mut self, dataset: usize) {
+        let place = self.datasets.iter().position(|d| d.source.is_none() && d.dataset == dataset);
+        let shown = match place {
+            Some(i) => self.datasets.remove(i),
+            None => self.plotted(dataset, 0),
+        };
+        self.datasets.insert(0, shown);
+    }
+
     /// Changes the graph type, adapting a few defaults.
     pub fn set_kind(&mut self, kind: GraphKind) {
         let before = self.kind;
@@ -602,5 +620,22 @@ mod tests {
         )
         .unwrap();
         assert_eq!(old.effective_colormap(true), ColorMap::BlueWhiteRed);
+    }
+
+    #[test]
+    fn a_pie_shows_the_parts_of_the_data_set_put_first() {
+        let sets = |g: &GraphSpec| -> Vec<usize> { g.datasets.iter().map(|d| d.dataset).collect() };
+        let mut g = GraphSpec::new(SheetId(1), TableKind::PartsOfWhole, &[0, 1]);
+        g.datasets[1].legend_text = "Its text".into();
+        assert_eq!(g.parts_shown(), 0);
+        g.show_parts(1);
+        assert_eq!((g.parts_shown(), sets(&g)), (1, vec![1, 0]));
+        assert_eq!(g.datasets[0].legend_text, "Its text");
+        // One that the graph did not have is added; those of other tables are passed over.
+        g.show_parts(2);
+        assert_eq!((g.parts_shown(), sets(&g)), (2, vec![2, 1, 0]));
+        let other = g.plotted_from(SheetId(9), None, 5, 0);
+        g.datasets.insert(0, other);
+        assert_eq!(g.parts_shown(), 2);
     }
 }

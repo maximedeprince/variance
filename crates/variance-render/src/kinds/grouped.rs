@@ -280,7 +280,8 @@ impl Grouped<'_> {
         }
         p.line(dl, c - half * 0.7, vc, c + half * 0.7, vc, Stroke::solid(Color::BLACK, 1.5), tag);
         if m.show_err {
-            error_bar(dl, p, (c, half * 0.3), (d.center, d.lo, d.hi), (eb, Color::BLACK), tag);
+            let style = (eb, eb.color.unwrap_or(Color::BLACK));
+            error_bar(dl, p, (c, half * 0.3), (d.center, d.lo, d.hi), style, tag);
         }
     }
 
@@ -336,9 +337,10 @@ impl Grouped<'_> {
     /// A box from the first to the third quartile, with the median and the whiskers.
     fn box_plot(&self, dl: &mut DisplayList, m: &Mark<'_>) {
         let (p, d, color, tag, c, half) = (&self.p, m.d, m.color, m.tag, m.c, m.half);
-        let st = Stroke::solid(color, 1.0);
+        let st = Stroke::solid(color, m.fmt.border_width.max(1.0));
+        let fill = m.fmt.fill.unwrap_or(color.lighten(0.7));
         let (q1, q3, med) = (p.valc(d.q1), p.valc(d.q3), p.valc(d.median));
-        p.rect(dl, c - half, c + half, q1, q3, Some(color.lighten(0.7)), Some(st.clone()), tag);
+        p.rect(dl, c - half, c + half, q1, q3, Some(fill), Some(st.clone()), tag);
         p.line(dl, c - half, med, c + half, med, Stroke::solid(color, 2.0), tag);
         p.line(dl, c, q1, c, p.valc(d.wlo), st.clone(), tag);
         p.line(dl, c, q3, c, p.valc(d.whi), st, tag);
@@ -431,9 +433,12 @@ impl Grouped<'_> {
             if fmt.line.show {
                 dl.polyline(
                     self.line_pts[k].clone(),
-                    Stroke::dashed(color, fmt.line.width, fmt.line.dash),
+                    Stroke::dashed(fmt.line.color.unwrap_or(color), fmt.line.width, fmt.line.dash),
                     Tag::DataSet(*i),
                 );
+            }
+            if !fmt.show_symbols {
+                continue;
             }
             for &(x, y) in &self.line_pts[k] {
                 symbol_of(
