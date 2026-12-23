@@ -677,7 +677,7 @@ Les graphes à bulles ont des légendes supplémentaires (dégradé de couleur d
 
 ## Les palettes de couleurs
 
-Un graphe prend les couleurs de ses jeux de données dans une **palette** (palette) : la première couleur au premier jeu, et ainsi de suite, en recommençant quand il y a plus de jeux que de couleurs.
+Un graphe prend les couleurs de ses jeux de données dans une **palette** : la première couleur au premier jeu, et ainsi de suite, en recommençant quand il y a plus de jeux que de couleurs.
 
 **Choisir une palette** : **Format › Palette** (liste de toutes les palettes, avec **Palette suivante** et **Palette précédente** pour les parcourir), le bouton de palette du groupe **Format** du ruban, ou **Formater le graphe › Paramètres du graphe › Palette**. Les palettes intégrées sont : **Standard** (celle par défaut), **Niveaux de gris** (« Grayscale » dans les listes déroulantes), **Classic Light**, **Classic Dark**, **Okabe-Ito**, **Tol Bright**, **Tol Muted**, **Accessible Vivid**, **Blossom**, **Ocean**, **Pastel Night**, **Mineral**, **Retro 1** à **Retro 6**, ainsi que **Viridis**, **Magma**, **Inferno** et **Plasma** (avec des variantes « (translucent) » pour certaines). Un sous-menu **Mes palettes** regroupe les palettes que vous avez enregistrées.
 
