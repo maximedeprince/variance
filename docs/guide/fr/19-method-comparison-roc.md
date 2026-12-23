@@ -2,11 +2,11 @@
 
 L’analyse de Bland-Altman et la concordance de Lin évaluent l’accord entre deux mesures sur les mêmes sujets. La régression de Passing-Bablok estime les biais systématiques. Les courbes ROC mesurent la capacité d’un marqueur à distinguer les malades des témoins, et le test de DeLong compare les aires sous deux courbes ou plus.
 
-Ouvrez **Analyse › Accord et diagnostic** pour Bland-Altman, la concordance de Lin ou une courbe ROC sur une table **One factor**. Dans ce même menu, **Comparer des courbes ROC (DeLong)** utilise une table **Multivariable**. La régression de Passing-Bablok utilise une table **XY** dans **Analyse › Courbes et régression**. Le chapitre 16 traite des courbes ROC construites à partir des probabilités prédites par régression logistique.
+Ouvrez **Analyse › Accord et diagnostic** pour Bland-Altman, la concordance de Lin ou une courbe ROC sur une table **Un facteur**. Dans ce même menu, **Comparer des courbes ROC (DeLong)** utilise une table **Variables multiples**. La régression de Passing-Bablok utilise une table **XY** dans **Analyse › Courbes et régression**. Le chapitre 16 traite des courbes ROC construites à partir des probabilités prédites par régression logistique.
 
 ---
 
-## Bland-Altman Agreement
+## Concordance de Bland-Altman
 
 Quand une nouvelle méthode de mesure (appareil portable, dosage moins cher, estimation par imagerie) doit remplacer une méthode établie, la question n'est pas de savoir si les deux méthodes sont liées, mais si elles donnent des valeurs assez proches pour être utilisées l'une pour l'autre. L'analyse de Bland et Altman étudie pour cela les différences entre méthodes chez chaque sujet : leur moyenne, le **biais**, dit si une méthode donne en moyenne des valeurs plus hautes que l'autre ; les **limites d'agrément**, biais ± 1,96 écart-type des différences, encadrent environ 95 % des différences attendues chez un nouveau sujet. Le graphe des différences en fonction de la moyenne des deux méthodes montre si l'écart dépend du niveau mesuré.
 
@@ -14,7 +14,7 @@ Quand une nouvelle méthode de mesure (appareil portable, dosage moins cher, est
 
 - Deux méthodes mesurent la **même grandeur, dans la même unité**, chez les mêmes sujets ou échantillons (deux appareils, deux laboratoires, une méthode de référence et une méthode simplifiée), et l'on veut savoir si leurs différences restent dans un écart acceptable en pratique.
 - Le même graphe décrit la répétabilité d'une méthode (deux mesures par sujet, biais attendu nul).
-- Pas pour un étalonnage, qui relie un signal à des concentrations connues (**Standard Curve Interpolation**, chapitre 17).
+- Pas pour un étalonnage, qui relie un signal à des concentrations connues (**Interpolation sur une courbe d’étalonnage**, chapitre 17).
 - La régression de Deming (chapitre 16) complète l'analyse en décrivant la relation linéaire entre les méthodes (écart constant et écart proportionnel).
 
 ### Accord et corrélation
@@ -32,23 +32,23 @@ De même, une pente de régression ordinaire de B sur A différente de 1 ne prou
 
 - **Mesures appariées, sujets indépendants** : une paire de mesures par sujet, prises assez près dans le temps pour que la grandeur n'ait pas changé. Plusieurs paires d'un même sujet ne sont pas indépendantes et faussent les limites ; Bland et Altman (1999) décrivent des méthodes adaptées, que Variance ne propose pas.
 - **Sujets représentatifs** de l'étendue des valeurs rencontrées en pratique : les limites ne valent que dans cette étendue.
-- **Biais constant** (pas de biais proportionnel) : pas de tendance dans le nuage ; pente de la régression des différences sur les moyennes proche de 0 (onglet ⊞ « Difference vs. average », **Analyze These Results**, puis **Simple Linear Regression**). Si les deux méthodes n'ont pas la même précision, une pente peut apparaître sans vrai biais proportionnel ; la régression de Deming aide à trancher.
+- **Biais constant** (pas de biais proportionnel) : pas de tendance dans le nuage ; pente de la régression des différences sur les moyennes proche de 0 (onglet ⊞ « Difference vs. average », **Analyser ces résultats**, puis **Régression linéaire simple**). Si les deux méthodes n'ont pas la même précision, une pente peut apparaître sans vrai biais proportionnel ; la régression de Deming aide à trancher.
 - **Dispersion constante** : un nuage qui s'évase quand la moyenne augmente rend les limites trop larges pour les petites valeurs et trop étroites pour les grandes ; travaillez alors sur le rapport, le pourcentage ou, mieux, les logarithmes (voir Calculs).
 - **Différences de distribution à peu près normale**, pour que biais ± 1,96 s contienne environ 95 % des différences : le test t apparié sur les mêmes colonnes (chapitre 14) donne, dans son onglet « Residuals », des tests de normalité et le QQ plot des différences centrées.
 - **Répétabilité** : deux méthodes ne peuvent pas mieux s'accorder que chacune avec elle-même ; deux mesures par sujet et par méthode permettent de connaître cette limite.
 
 ### Pas à pas dans Variance
 
-1. Créez une table **One factor** : une colonne par méthode, une ligne par sujet. Une ligne où l'une des deux valeurs manque est ignorée.
+1. Créez une table **Un facteur** : une colonne par méthode, une ligne par sujet. Une ligne où l'une des deux valeurs manque est ignorée.
 2. Choisissez **Analyse › Accord et diagnostic › Concordance de Bland-Altman** (ou le bouton **Analyser** du ruban).
-3. Onglet **Options** de la fenêtre « Bland-Altman Agreement – settings » :
-  - « Method A » et « Method B » : les deux colonnes à comparer (par défaut, les deux premières colonnes cochées dans l'onglet « Data sets ») ;
-  - « Calculate » : « A − B against the mean of A and B » (par défaut), « B − A against the mean of A and B », « A / B against the mean of A and B » ou « `100 × (A − B) / mean, against the mean` » ;
-  - « Limits of agreement (%) » (95 par défaut, de 50 à 99,99) : proportion des différences attendue entre les limites, biais ± z·s avec z = 1,96 pour 95 % ;
-  - « Confidence level (%) » (95 par défaut) : niveau des intervalles de confiance du biais et des deux limites ;
-  - « Significant digits » et « P value format » (sans objet : l'analyse ne donne pas de P).
-4. Onglet **Data sets**, puis **OK**. Avec moins de deux paires complètes, l'analyse s'arrête (« Bland-Altman needs at least two pairs »).
-5. Variance crée la feuille de résultats et un graphe XY (points) de la table de sortie « Difference vs. average », avec la droite du biais (trait plein) et les deux limites d'agrément (tirets), d'un bord à l'autre des moyennes. **Formater le graphe** les présente comme les courbes ajustées : couleur, épaisseur, style, affichage. Un nouveau graphe de cette table (**Nouveau graphe**, case « Include the fitted curves ») les reprend aussi.
+3. Onglet **Options** de la fenêtre « Concordance de Bland-Altman - Paramètres » :
+  - « Méthode A » et « Méthode B » : les deux colonnes à comparer (par défaut, les deux premières colonnes cochées dans l'onglet « Jeux de données ») ;
+  - « Calculer » : « A − B en fonction de la moyenne de A et B » (par défaut), « B − A en fonction de la moyenne de A et B », « A / B en fonction de la moyenne de A et B » ou « 100 × (A − B) / moyenne, en fonction de la moyenne » ;
+  - « Limites d’agrément (%) » (95 par défaut, de 50 à 99,99) : proportion des différences attendue entre les limites, biais ± z·s avec z = 1,96 pour 95 % ;
+  - « Niveau de confiance (%) » (95 par défaut) : niveau des intervalles de confiance du biais et des deux limites ;
+  - « Chiffres significatifs » et « Format des valeurs p » (sans objet : l'analyse ne donne pas de P).
+4. Onglet **Jeux de données**, puis **OK**. Avec moins de deux paires complètes, l'analyse s'arrête (« Bland-Altman needs at least two pairs »).
+5. Variance crée la feuille de résultats et un graphe XY (points) de la table de sortie « Difference vs. average », avec la droite du biais (trait plein) et les deux limites d'agrément (tirets), d'un bord à l'autre des moyennes. **Formater le graphe** les présente comme les courbes ajustées : couleur, épaisseur, style, affichage. Un nouveau graphe de cette table (**Nouveau graphe**, case « Inclure les courbes ajustées ») les reprend aussi.
 
 ### Calculs
 
@@ -56,20 +56,20 @@ Pour chaque sujet i (i = 1 … n paires complètes) :
 
 ```
 moyenne       mi = (Ai + Bi) / 2
-différence    di = Ai − Bi                 « A − B against the mean of A and B »
-              di = Bi − Ai                 « B − A against the mean of A and B »
-              di = Ai / Bi                 « A / B against the mean of A and B »
-              di = 100 · (Ai − Bi) / mi    « 100 × (A − B) / mean, against the mean »
+différence    di = Ai − Bi                 « A − B en fonction de la moyenne de A et B »
+              di = Bi − Ai                 « B − A en fonction de la moyenne de A et B »
+              di = Ai / Bi                 « A / B en fonction de la moyenne de A et B »
+              di = 100 · (Ai − Bi) / mi    « 100 × (A − B) / moyenne, en fonction de la moyenne »
 biais         d̄ = Σ di / n
 écart-type    s = √[ Σ (di − d̄)² / (n − 1) ]
 limites d'agrément :   d̄ − z · s   et   d̄ + z · s
-  z = quantile d'ordre (1 + L)/2 de la loi normale, L = « Limits of agreement (%) »
+  z = quantile d'ordre (1 + L)/2 de la loi normale, L = « Limites d’agrément (%) »
   (z = 1,96 pour L = 95 %)
 ```
 
 Le rapport et le pourcentage conviennent quand l'écart entre méthodes croît avec la valeur mesurée. Pour le rapport, Variance suit Bland et Altman (1999) : les calculs portent sur les logarithmes ln(Ai/Bi), puis le biais et les limites (et leurs intervalles) sont ramenés à l'échelle des rapports par l'exponentielle. Le biais est alors la **moyenne géométrique** des rapports A/B, et les limites sont des rapports (de x % de moins à y % de plus), asymétriques autour du biais. Un rapport qui n'est pas positif (une valeur nulle ou négative) n'a pas de logarithme : la paire est écartée et comptée. Le pourcentage, lui, est analysé tel quel (moyenne arithmétique des pourcentages).
 
-**Intervalles de confiance** (Bland et Altman, 1986 et 1999 ; t est le quantile d'ordre (1 + C)/2 de la loi de Student à n − 1 degrés de liberté, C = « Confidence level (%) », 0,975 pour 95 %) :
+**Intervalles de confiance** (Bland et Altman, 1986 et 1999 ; t est le quantile d'ordre (1 + C)/2 de la loi de Student à n − 1 degrés de liberté, C = « Niveau de confiance (%) », 0,975 pour 95 %) :
 
 ```
 IC du biais            d̄ ± t · s / √n
@@ -85,7 +85,7 @@ L'intervalle du biais est aussi celui du test t apparié (chapitre 14, ligne « 
   - « Bias » : la moyenne d̄ des différences (ou des pourcentages) ; avec le rapport, « Bias (geometric mean ratio) », la moyenne géométrique des rapports A/B. Avec « Difference (A - B) », un biais négatif signifie que A donne en moyenne des valeurs plus basses que B.
   - « SD of bias » : l'écart-type s des différences (avec le rapport, « SD of ln(ratio) », celui des logarithmes). Malgré son libellé, ce n'est pas l'erreur type du biais (s/√n).
   - « 95% CI of bias » : l'intervalle de confiance du biais.
-  - « 95% Limits of Agreement » : d̄ − z s « to » d̄ + z s ; la différence entre méthodes devrait tomber entre ces bornes chez environ 95 % des sujets semblables à ceux de l'étude (le pourcentage suit l'option « Limits of agreement (%) »).
+  - « 95% Limits of Agreement » : d̄ − z s « to » d̄ + z s ; la différence entre méthodes devrait tomber entre ces bornes chez environ 95 % des sujets semblables à ceux de l'étude (le pourcentage suit l'option « Limites d’agrément (%) »).
   - « 95% CI of lower limit » et « 95% CI of upper limit » : les intervalles de confiance des deux limites.
   - « Number of pairs » : nombre de lignes où les deux valeurs sont présentes.
 - Table de sortie « Difference vs. average » : X = « Average » (moyenne des deux méthodes), Y = « Difference », « Ratio » ou « % Difference » selon l'option.
@@ -94,7 +94,7 @@ Variance ne conclut pas à votre place. Comparez les limites d'agrément, et de 
 
 ### Exemple travaillé
 
-Bland et Altman (1986) ont mesuré le débit expiratoire de pointe (l/min) de 17 sujets avec un débitmètre de Wright et un mini-débitmètre de Wright. Saisissez la première mesure de chaque appareil dans une table One factor (colonne A « Wright », colonne B « Mini Wright » ; la moyenne et la différence sont calculées par l'analyse) :
+Bland et Altman (1986) ont mesuré le débit expiratoire de pointe (l/min) de 17 sujets avec un débitmètre de Wright et un mini-débitmètre de Wright. Saisissez la première mesure de chaque appareil dans une table Un facteur (colonne A « Wright », colonne B « Mini Wright » ; la moyenne et la différence sont calculées par l'analyse) :
 
 ```
 Sujet   Wright   Mini Wright   Moyenne   A − B
@@ -145,9 +145,9 @@ limites :   ES = 38,77 × √(1/17 + 1,96²/32) = 38,77 × 0,4229 = 16,40      t
 
 Le test t apparié sur les mêmes colonnes retrouve l'intervalle du biais au signe près (« Mean of differences (B - A) » 2.118, « 95% CI » -17.81 to 22.05) et ne met pas en défaut la normalité des différences (onglet « Residuals », Shapiro-Wilk, P = 0.5931). La régression des différences sur les moyennes donne une pente de 0.02869 (IC 95 % -0.1593 to 0.2167, P = 0.7495) : pas de biais proportionnel décelable.
 
-**Interprétation.** Le biais est négligeable (−2,1 l/min, IC 95 % −22,0 à 17,8), mais chez un sujet donné le mini-débitmètre peut donner jusqu'à 78 l/min de plus ou 74 l/min de moins que le grand, et les intervalles des limites s'étendent jusqu'à −113 et +109 l/min. Seul le sujet 15 (−81) sort des limites. Pourtant r = 0,94 (P < 0,0001, analyse **Correlation**) : la corrélation est forte, l'accord médiocre. Avec un écart acceptable de ± 50 l/min fixé avant l'étude (valeur choisie pour l'exemple), les appareils ne sont pas interchangeables.
+**Interprétation.** Le biais est négligeable (−2,1 l/min, IC 95 % −22,0 à 17,8), mais chez un sujet donné le mini-débitmètre peut donner jusqu'à 78 l/min de plus ou 74 l/min de moins que le grand, et les intervalles des limites s'étendent jusqu'à −113 et +109 l/min. Seul le sujet 15 (−81) sort des limites. Pourtant r = 0,94 (P < 0,0001, analyse **Corrélation**) : la corrélation est forte, l'accord médiocre. Avec un écart acceptable de ± 50 l/min fixé avant l'étude (valeur choisie pour l'exemple), les appareils ne sont pas interchangeables.
 
-Avec « A / B against the mean of A and B », Variance travaille sur les logarithmes : la moyenne des ln(A/B) vaut −0,01178 et leur écart-type 0,1219, d'où « Bias (geometric mean ratio) » 0.9883 (= exp(−0,01178)), « 95% CI of bias » 0.9283 to 1.052 et « 95% Limits of Agreement » 0.7783 to 1.255 (exp(−0,01178 ± 1,96 × 0,1219)) : le rapport Wright/Mini Wright vaut en moyenne géométrique 0,988, et chez un sujet donné il va de 22 % de moins à 25 % de plus. Les limites ont pour intervalles 0.6977 to 0.8681 et 1.125 to 1.4.
+Avec « A / B en fonction de la moyenne de A et B », Variance travaille sur les logarithmes : la moyenne des ln(A/B) vaut −0,01178 et leur écart-type 0,1219, d'où « Bias (geometric mean ratio) » 0.9883 (= exp(−0,01178)), « 95% CI of bias » 0.9283 to 1.052 et « 95% Limits of Agreement » 0.7783 to 1.255 (exp(−0,01178 ± 1,96 × 0,1219)) : le rapport Wright/Mini Wright vaut en moyenne géométrique 0,988, et chez un sujet donné il va de 22 % de moins à 25 % de plus. Les limites ont pour intervalles 0.6977 to 0.8681 et 1.125 to 1.4.
 
 ### Rédiger les résultats
 
@@ -162,19 +162,19 @@ Avec « A / B against the mean of A and B », Variance travaille sur les logarit
 - **Confondre absence de biais significatif et accord** (voir Calculs).
 - **Compter plusieurs mesures d'un sujet comme des sujets différents** : les limites et leur précision sont faussées.
 - **Tracer les différences en fonction d'une seule des méthodes**, même de référence : la différence contient l'erreur de cette méthode, d'où une fausse tendance (Bland et Altman, 1995). Variance utilise à juste titre la moyenne des deux.
-- **Rapport non positif** : avec « A / B against the mean of A and B », une valeur nulle ou négative rend le rapport (ou son logarithme) indéfini, de même une moyenne nulle avec le pourcentage : la paire est écartée, et la ligne « Pairs left out » en donne le nombre.
+- **Rapport non positif** : avec « A / B en fonction de la moyenne de A et B », une valeur nulle ou négative rend le rapport (ou son logarithme) indéfini, de même une moyenne nulle avec le pourcentage : la paire est écartée, et la ligne « Pairs left out » en donne le nombre.
 
 ---
 
-## Lin's Concordance Correlation
+## Concordance de Lin
 
 Le coefficient de corrélation r de Pearson mesure l'alignement des paires de mesures autour de **n'importe quelle** droite, même décalée ou inclinée loin de Y = X. Le **coefficient de corrélation de concordance de Lin (ρc)** mesure l'alignement autour de la **droite d'identité Y = X** (Lin, 1989 ; erratum Lin, 2000). Il s'écrit ρc = r × Cb, séparant la **précision** (le r de Pearson, dispersion autour de la meilleure droite) de l'**exactitude** (le facteur de correction de biais Cb, proximité de cette droite avec la bissectrice à 45°). On a ρc = 1 seulement quand toutes les paires sont identiques (A = B) ; tout décalage constant (décalage de position) ou proportionnel (décalage d'échelle) abaisse Cb — et donc ρc — en dessous de r.
 
 ### Quand l'utiliser
 
 - Deux méthodes mesurent la **même grandeur continue, dans la même unité**, chez les mêmes sujets ou échantillons, et l'on souhaite un indice sans dimension de l'accord autour de Y = X accompagné de sa décomposition en précision et exactitude.
-- Complète **Bland-Altman Agreement** (qui exprime les écarts dans l'unité de mesure) et la régression de **Deming** ou de **Passing-Bablok** (qui estiment la pente et l'ordonnée à l'origine).
-- Pour plus de deux évaluateurs ou appareils à la fois, utilisez **Intraclass Correlation (ICC)** (chapitre 22).
+- Complète **Concordance de Bland-Altman** (qui exprime les écarts dans l'unité de mesure) et la régression de **Deming** ou de **Passing-Bablok** (qui estiment la pente et l'ordonnée à l'origine).
+- Pour plus de deux évaluateurs ou appareils à la fois, utilisez **Corrélation intraclasse (ICC)** (chapitre 22).
 
 ### Hypothèses et vérifications
 
@@ -185,13 +185,13 @@ Le coefficient de corrélation r de Pearson mesure l'alignement des paires de me
 
 ### Pas à pas dans Variance
 
-1. Créez une table **One factor** : une colonne par méthode, une ligne par sujet (même disposition que Bland-Altman).
+1. Créez une table **Un facteur** : une colonne par méthode, une ligne par sujet (même disposition que Bland-Altman).
 2. Choisissez **Analyse › Accord et diagnostic › Concordance de Lin**.
 3. Onglet **Options** :
-   - « Method A » et « Method B » : les deux colonnes à comparer (X et Y sur le graphe ; par défaut, les deux premières colonnes cochées) ;
-   - « Confidence level (%) » (95 par défaut) : niveau de l'intervalle de confiance de ρc ;
-   - « Significant digits » et « P value format ».
-4. Onglet **Data sets**, puis **OK**. Avec moins de trois paires complètes ou une variance nulle dans l'une des colonnes, l'analyse s'arrête avec un message.
+   - « Méthode A » et « Méthode B » : les deux colonnes à comparer (X et Y sur le graphe ; par défaut, les deux premières colonnes cochées) ;
+   - « Niveau de confiance (%) » (95 par défaut) : niveau de l'intervalle de confiance de ρc ;
+   - « Chiffres significatifs » et « Format des valeurs p ».
+4. Onglet **Jeux de données**, puis **OK**. Avec moins de trois paires complètes ou une variance nulle dans l'une des colonnes, l'analyse s'arrête avec un message.
 5. Variance crée la feuille de résultats et un graphe XY (points) de la table de sortie « B vs. A », avec la **droite d'identité (Y = X)** tracée sur l'étendue des données.
 
 ### Calculs
@@ -229,11 +229,11 @@ IC     = [ tanh(Z − z · ES(Z)),  tanh(Z + z · ES(Z)) ]
   - « Components (ρc = r × Cb) » : « Pearson r (precision) », « Bias correction factor Cb (accuracy) », « Scale shift (SD B / SD A) » et « Location shift » ;
   - « Sample size » : « Number of pairs » et « Pairs left out (a value is missing) ».
 - Onglet « Résumé des résultats » : ρc avec son intervalle, r, Cb et l'origine principale de l'écart par rapport à l'accord parfait (dispersion aléatoire ou biais systématique / d'échelle).
-- Table de sortie « B vs. A » : X = Method A, Y = Method B, tracée avec la droite d'identité Y = X.
+- Table de sortie « B vs. A » : X = Méthode A, Y = Méthode B, tracée avec la droite d'identité Y = X.
 
 ### Exemple travaillé
 
-Sur la table de Bland et Altman (1986) comparant Wright et Mini Wright ci-dessus (n = 17 sujets), avec les options par défaut (Method A = Wright, Method B = Mini Wright), Variance affiche :
+Sur la table de Bland et Altman (1986) comparant Wright et Mini Wright ci-dessus (n = 17 sujets), avec les options par défaut (Méthode A = Wright, Méthode B = Mini Wright), Variance affiche :
 
 ```
 Concordance                             Value
@@ -281,7 +281,7 @@ Quand on compare un nouveau dosage ou appareil (Y) à une méthode de référenc
 
 - Deux méthodes de mesure continues sont comparées sur les mêmes échantillons (table XY : X = méthode de référence, Y = nouvelle méthode), toutes deux comportent une erreur de mesure, et l'on souhaite tester un **biais constant** (ordonnée à l'origine ≠ 0) et un **biais proportionnel** (pente ≠ 1) sans supposer la normalité des erreurs ni une variance constante.
 - Particulièrement utile en biologie clinique et en validation de méthodes lorsqu'il peut y avoir quelques valeurs aberrantes ou que la dispersion augmente avec la concentration (hétéroscédasticité).
-- Complète **Bland-Altman Agreement** (ampleur des écarts individuels), **Lin's Concordance Correlation** (concordance globale ρc) et **Deming Regression** (chapitre 16, régression paramétrique avec erreurs sur X et Y quand les écarts-types d'erreur sont connus ou égaux et sans valeurs aberrantes).
+- Complète **Concordance de Bland-Altman** (ampleur des écarts individuels), **Concordance de Lin** (concordance globale ρc) et **Régression de Deming** (chapitre 16, régression paramétrique avec erreurs sur X et Y quand les écarts-types d'erreur sont connus ou égaux et sans valeurs aberrantes).
 
 ### Hypothèses et vérifications
 
@@ -295,9 +295,9 @@ Quand on compare un nouveau dosage ou appareil (Y) à une méthode de référenc
 1. Créez une table **XY** : X = méthode de référence, Y = nouvelle méthode (une ou plusieurs séries ; les réplicats sont traités comme des paires individuelles). Ou choisissez l'exemple intégré **Deux dosages du glucose avec une valeur aberrante (Passing-Bablok)**.
 2. Choisissez **Analyse › Régression et courbes › Régression de Passing-Bablok**.
 3. Onglet **Options** :
-   - « Confidence level (%) » (95 par défaut) : niveau des intervalles de confiance analytiques de la pente et de l'ordonnée à l'origine ;
-   - « Significant digits » et « P value format ».
-4. Onglet **Data sets**, puis **OK**.
+   - « Niveau de confiance (%) » (95 par défaut) : niveau des intervalles de confiance analytiques de la pente et de l'ordonnée à l'origine ;
+   - « Chiffres significatifs » et « Format des valeurs p ».
+4. Onglet **Jeux de données**, puis **OK**.
 5. Variance crée la feuille de résultats, superpose la droite de Passing-Bablok sur le graphe XY d'entrée et produit une table XY de sortie **Residuals** (`Y − (a + b X)` en fonction de `X`).
 
 ### Calculs
@@ -388,7 +388,7 @@ Valid pairwise slopes        190
 
 ---
 
-## ROC Curve
+## Courbe ROC
 
 Un test diagnostique quantitatif (dosage d'un marqueur, score) déclare un sujet positif quand sa valeur dépasse un seuil. Chaque seuil a sa sensibilité (proportion des malades déclarés positifs) et sa spécificité (proportion des non-malades déclarés négatifs) ; abaisser le seuil augmente la première et diminue la seconde. La courbe ROC (« receiver operating characteristic ») trace la sensibilité en fonction de 1 − spécificité pour tous les seuils possibles ; son aire résume la capacité du test à séparer les deux populations. Variance calcule la courbe, son aire (avec erreur type, intervalle de confiance et P) et, pour chaque seuil, la sensibilité, la spécificité et le rapport de vraisemblance.
 
@@ -426,22 +426,22 @@ Quand la maladie est rare, même un bon test donne surtout des faux positifs (vo
 - **Référence fiable, appliquée à tous** : l'état de chaque sujet est établi par une méthode de référence indépendante du test étudié, appliquée quel que soit son résultat (sinon, biais de vérification).
 - **Spectre représentatif** : comparer des malades graves à des témoins sains surestime la discrimination (biais de spectre).
 - **Une valeur par sujet**, sujets indépendants.
-- **Sens du test** : par défaut, Variance suppose que les patients ont des valeurs **plus élevées** que les contrôles (positif = valeur > seuil). Si le marqueur baisse avec la maladie, choisissez « Lower values than controls » dans la liste « Patients have » : un sujet est alors positif sous le seuil, et les seuils s'affichent « < c ». Sans cela, l'aire serait inférieure à 0,5.
+- **Sens du test** : par défaut, Variance suppose que les patients ont des valeurs **plus élevées** que les contrôles (positif = valeur > seuil). Si le marqueur baisse avec la maladie, choisissez « Des valeurs plus basses que les témoins » dans la liste « Les patients ont » : un sujet est alors positif sous le seuil, et les seuils s'affichent « < c ». Sans cela, l'aire serait inférieure à 0,5.
 - **Effectifs suffisants** : la précision de la sensibilité dépend du nombre de patients, celle de la spécificité du nombre de contrôles ; l'erreur type de l'aire, approximation normale, est fragile avec de petits groupes ou une aire proche de 1.
 
 ### Pas à pas dans Variance
 
-1. Créez une table **One factor** à deux colonnes : les valeurs des contrôles (non-malades) et celles des patients (malades). Les colonnes peuvent avoir des longueurs différentes ; les cellules vides sont ignorées.
+1. Créez une table **Un facteur** à deux colonnes : les valeurs des contrôles (non-malades) et celles des patients (malades). Les colonnes peuvent avoir des longueurs différentes ; les cellules vides sont ignorées.
 2. Choisissez **Analyse › Accord et diagnostic › Courbe ROC**.
-3. Onglet **Options** de la fenêtre « ROC Curve – settings » :
-  - « Control values » et « Patient values » : les deux colonnes (par défaut, la première et la deuxième colonne cochées) ;
-  - « Patients have » : « Higher values than controls » (par défaut) ou « Lower values than controls » (voir Hypothèses) ;
-  - « CI of the area » : « Score type (recommended) » (par défaut) ou « Wald: area ± z·SE » (voir Calculs) ;
-  - « Confidence intervals of sensitivity/specificity » : « Wilson score » (par défaut) ou « Clopper-Pearson » ;
-  - « Report results as percentages » (cochée) : sensibilité, spécificité et courbe en pourcentages plutôt qu'en fractions (l'aire reste une fraction) ;
-  - « Confidence level (%) » (95 par défaut) : niveau de tous les intervalles de confiance ;
-  - « Significant digits » et « P value format ».
-4. Onglet **Data sets**, puis **OK**. Un groupe sans valeur arrête l'analyse (« not enough data: both controls and patients are needed »).
+3. Onglet **Options** de la fenêtre « Courbe ROC - Paramètres » :
+  - « Valeurs des témoins » et « Valeurs des patients » : les deux colonnes (par défaut, la première et la deuxième colonne cochées) ;
+  - « Les patients ont » : « Des valeurs plus élevées que les témoins » (par défaut) ou « Des valeurs plus basses que les témoins » (voir Hypothèses) ;
+  - « IC de l’aire » : « Type score (recommandé) » (par défaut) ou « Wald : aire ± z·ES » (voir Calculs) ;
+  - « Intervalles de confiance de la sensibilité et de la spécificité » : « Score de Wilson » (par défaut) ou « Clopper-Pearson » ;
+  - « Présenter les résultats en pourcentages » (cochée) : sensibilité, spécificité et courbe en pourcentages plutôt qu'en fractions (l'aire reste une fraction) ;
+  - « Niveau de confiance (%) » (95 par défaut) : niveau de tous les intervalles de confiance ;
+  - « Chiffres significatifs » et « Format des valeurs p ».
+4. Onglet **Jeux de données**, puis **OK**. Un groupe sans valeur arrête l'analyse (« not enough data: both controls and patients are needed »).
 5. Variance crée la feuille de résultats et un graphe XY (lignes) de la table de sortie « ROC curve », avec la diagonale du hasard (de 0 à 100 %), où l'aire vaut 0,5.
 
 ### Calculs
@@ -457,7 +457,7 @@ RV+(c) = Se(c) / (1 − Sp(c))            (non défini si Sp = 1 : cellule vide)
 **Intervalles de Se et Sp.** Chaque proportion x/n reçoit un intervalle binomial (z = quantile d'ordre (1 + C)/2 de la loi normale, 1,96 pour C = 95 % ; α = 1 − C) :
 
 ```
-« Wilson score » : intervalle du score de Wilson, sans correction de continuité
+« Score de Wilson » : intervalle du score de Wilson, sans correction de continuité
     p = x/n      centre = (p + z²/(2n)) / (1 + z²/n)
     demi-largeur = z / (1 + z²/n) · √( p(1 − p)/n + z²/(4n²) )
 « Clopper-Pearson » (exact) :
@@ -504,7 +504,7 @@ Variance donne l'indice de Youden de chaque seuil et son maximum, mais aucun seu
 
 ### Exemple travaillé
 
-Exemple « Two groups (t test) » (fenêtre Démarrer, type **One factor**, « an example ») : une variable mesurée chez 12 souris « Wild type » et 10 souris « Knock-out ». Peut-on reconnaître les knock-out par cette mesure ? Réglages par défaut (contrôles = Wild type, patients = Knock-out) ; valeurs triées :
+Exemple « Deux groupes (test t) » (fenêtre Démarrer, type **Un facteur**, « Exemple ») : une variable mesurée chez 12 souris « Wild type » et 10 souris « Knock-out ». Peut-on reconnaître les knock-out par cette mesure ? Réglages par défaut (contrôles = Wild type, patients = Knock-out) ; valeurs triées :
 
 ```
 Wild type   4.432  4.836  5.128  5.206  5.235  5.238  5.303  5.348  5.378  5.584  5.605  5.718
@@ -602,7 +602,7 @@ Lorsque deux marqueurs diagnostiques ou plus sont mesurés chez les mêmes patie
 
 ### Pas à pas dans Variance
 
-1. Créez une table **Multivariable** : une ligne par sujet, une colonne pour le diagnostic binaire (0/1 ou deux catégories) et soit une colonne numérique par marqueur (plan apparié), soit une colonne marqueur et une colonne de groupe (groupes indépendants). Vous pouvez aussi ouvrir l'exemple intégré **Trois biomarqueurs cardiaques chez les mêmes patients (comparaison de courbes ROC)**.
+1. Créez une table **Variables multiples** : une ligne par sujet, une colonne pour le diagnostic binaire (0/1 ou deux catégories) et soit une colonne numérique par marqueur (plan apparié), soit une colonne marqueur et une colonne de groupe (groupes indépendants). Vous pouvez aussi ouvrir l'exemple intégré **Trois biomarqueurs cardiaques chez les mêmes patients (comparaison de courbes ROC)**.
 2. Choisissez **Analyse › Accord et diagnostic › Comparer des courbes ROC (DeLong)**.
 3. Onglet **Plan expérimental** :
    - « Plan expérimental » : « Plusieurs marqueurs mesurés chez les mêmes sujets » (par défaut) ou « Un marqueur dans des groupes indépendants » ;
@@ -658,7 +658,7 @@ où `C⁺` est la pseudo-inverse de Moore-Penrose de `C`, afin que deux marqueur
 
 ### Exemple travaillé
 
-Exemple Multivariable intégré **Trois biomarqueurs cardiaques chez les mêmes patients (comparaison de courbes ROC)** : 48 patients évalués pour un syndrome coronarien aigu (24 témoins, 24 malades), avec `Troponin`, `Copeptin` et `CRP` dosés chez chacun. Avec les options par défaut (plan apparié, valeurs plus élevées chez les malades, correction de Holm, IC 95 %), Variance affiche :
+Exemple Variables multiples intégré **Trois biomarqueurs cardiaques chez les mêmes patients (comparaison de courbes ROC)** : 48 patients évalués pour un syndrome coronarien aigu (24 témoins, 24 malades), avec `Troponin`, `Copeptin` et `CRP` dosés chez chacun. Avec les options par défaut (plan apparié, valeurs plus élevées chez les malades, correction de Holm, IC 95 %), Variance affiche :
 
 ```
 Marqueur    AUC      Erreur type   IC 95 %              Témoins   Malades
