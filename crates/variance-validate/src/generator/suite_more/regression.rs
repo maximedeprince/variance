@@ -256,7 +256,7 @@ pub(super) fn nl_build(rng: &mut Rng, d: &Draw) -> Built {
 /// Factors for multiple logistic regression cases.
 pub(super) fn mlogit_factors() -> Vec<Factor> {
     vec![
-        f_str("shape", &["normal", "rare", "separation", "tiny", "extreme", "ties"]),
+        f_str("shape", &["normal", "rare", "separation", "tiny", "extreme", "ties", "groups"]),
         f_num("effect", &[0.0, 0.5, 1.0, 2.0]),
         f_bool("categorical"),
         f_bool("interactions"),
@@ -317,6 +317,10 @@ pub(super) fn mlogit_build(rng: &mut Rng, d: &Draw) -> Built {
         mv_num("Outcome", y)
     };
     let mut vars = vec![outcome, mv_num("Age", age), mv_num("Treated", treated)];
+    if shape == "groups" {
+        // Groups alone: the probabilities are proportions, some of them equal to the cutoff.
+        vars.remove(1);
+    }
     if let Some(g) = group {
         let levels: Vec<String> = ["A", "B", "C"].iter().map(ToString::to_string).collect();
         vars.push(MvVar {

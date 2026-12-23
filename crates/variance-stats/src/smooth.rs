@@ -328,49 +328,118 @@ pub fn linear_interp(x: &[f64], y: &[f64], t: f64) -> f64 {
     if x1 == x0 { y[i] } else { y[i] + (y[i + 1] - y[i]) * (t - x0) / (x1 - x0) }
 }
 
-/// Least-squares cubic regression spline with `knots` interior knots placed at quantiles
-/// of X (truncated power basis). Returns a closure-friendly coefficient set.
+/// Gap, as a fraction of the range of X, under which two X values or knots are the same.
+const SAME_X: f64 = 1e-9;
+
+/// Least-squares cubic regression spline with interior knots placed at quantiles of X.
+///
+/// The fit uses the cubic B-splines of X brought to 0–1. The powers of X describe the same
+/// curve, but they become collinear far from zero (days since 1900) or with very uneven X values.
 #[derive(Debug, Clone)]
 pub struct RegressionSpline {
+    /// Smallest X value.
+    origin: f64,
+    /// Range of the X values.
+    range: f64,
+    /// Degree of the pieces: 3, or less with fewer than four distinct X values.
+    degree: usize,
+    /// Knots from 0 to 1, each end repeated `degree + 1` times.
     knots: Vec<f64>,
+    /// One coefficient per B-spline.
     coef: Vec<f64>,
 }
 
 impl RegressionSpline {
-    /// Fits the spline.
+    /// Fits the spline. Knots that coincide count as one, and a knot at an end of the range is
+    /// left out. When the X values are too few to determine the curve with the others, the
+    /// outermost are left out: the largest, then the smallest, and so on.
     ///
     /// # Errors
     ///
     /// Returns `NotEnoughData` with too few points for the number of knots, and the errors of
     /// [`least_squares`](crate::linalg::least_squares).
     pub fn fit(x: &[f64], y: &[f64], knots: usize) -> StatsResult<Self> {
-        let n = x.len();
-        if n < knots + 4 {
+        if x.len() < knots + 4 {
             return Err(not_enough("too few points for this number of knots"));
         }
-        let mut xs = x.to_vec();
-        xs.sort_by(f64::total_cmp);
-        let kn: Vec<f64> = (1..=knots)
-            .map(|k| crate::descriptive::percentile(&xs, k as f64 / (knots + 1) as f64))
-            .collect();
-        let rows: Vec<Vec<f64>> = x.iter().map(|&v| Self::basis(v, &kn)).collect();
+        let mut sorted = x.to_vec();
+        sorted.sort_by(f64::total_cmp);
+        let origin = sorted[0];
+        let range = sorted[sorted.len() - 1] - origin;
+        let range = if range > 0.0 { range } else { 1.0 };
+        for v in &mut sorted {
+            *v = (*v - origin) / range;
+        }
+        let mut distinct = vec![sorted[0]];
+        distinct.extend(sorted.windows(2).filter(|w| w[1] - w[0] > SAME_X).map(|w| w[1]));
+        let degree = (distinct.len() - 1).min(3);
+        let mut inner: Vec<f64> = Vec::new();
+        for k in (1..=knots).filter(|_| degree == 3) {
+            let knot = crate::descriptive::percentile(&sorted, k as f64 / (knots + 1) as f64);
+            if knot - inner.last().unwrap_or(&0.0) > SAME_X && 1.0 - knot > SAME_X {
+                inner.push(knot);
+            }
+        }
+        let ends = degree + 1;
+        let knots = [vec![0.0; ends], inner, vec![1.0; ends]].concat();
+        let mut spline = Self { origin, range, degree, knots, coef: Vec::new() };
+        let mut largest = true;
+        while !spline.is_determined_by(&distinct) {
+            let out = if largest { spline.knots.len() - ends - 1 } else { ends };
+            spline.knots.remove(out);
+            largest = !largest;
+        }
+        let rows: Vec<Vec<f64>> = x.iter().map(|&v| spline.basis(v)).collect();
         let fit = least_squares(&Matrix::from_rows(&rows), y, None)?;
-        Ok(Self {
-            knots: kn,
-            coef: fit.coef.iter().map(|c| if c.is_finite() { *c } else { 0.0 }).collect(),
+        spline.coef = fit.coef.iter().map(|c| if c.is_finite() { *c } else { 0.0 }).collect();
+        Ok(spline)
+    }
+
+    /// Number of interior knots used, at most the number asked for.
+    pub fn knot_count(&self) -> usize {
+        self.knots.len() - 2 * (self.degree + 1)
+    }
+
+    /// Whether the sorted `distinct` X values (brought to 0–1) determine the curve: each
+    /// B-spline needs an X value of its own where it is not zero (Schoenberg-Whitney
+    /// conditions). At the ends of the range, only the first and the last are not zero.
+    fn is_determined_by(&self, distinct: &[f64]) -> bool {
+        let last = self.knots.len() - self.degree - 2;
+        let mut values = distinct.iter();
+        (0..=last).all(|j| {
+            let (from, to) = (self.knots[j], self.knots[j + self.degree + 1]);
+            values
+                .find(|&&v| j == 0 || v > from + SAME_X)
+                .is_some_and(|&v| j == last || v < to - SAME_X)
         })
     }
 
-    /// Truncated power basis of a cubic regression spline at `v`.
-    fn basis(v: f64, knots: &[f64]) -> Vec<f64> {
-        let mut b = vec![1.0, v, v * v, v * v * v];
-        b.extend(knots.iter().map(|k| (v - k).max(0.0).powi(3)));
-        b
+    /// Values of all the B-splines at `x` (recurrence of Cox and de Boor).
+    fn basis(&self, x: f64) -> Vec<f64> {
+        let v = (x - self.origin) / self.range;
+        let (p, knots) = (self.degree, &self.knots);
+        let count = knots.len() - p - 1;
+        let span = p + knots[p + 1..count].partition_point(|&t| t <= v);
+        // The degree + 1 B-splines that are not zero between the knots `span` and `span + 1`.
+        let mut local = [1.0, 0.0, 0.0, 0.0];
+        for j in 1..=p {
+            let mut saved = 0.0;
+            for r in 0..j {
+                let (left, right) = (v - knots[span + 1 + r - j], knots[span + 1 + r] - v);
+                let shared = local[r] / (right + left);
+                local[r] = saved + right * shared;
+                saved = left * shared;
+            }
+            local[j] = saved;
+        }
+        let mut all = vec![0.0; count];
+        all[span - p..=span].copy_from_slice(&local[..=p]);
+        all
     }
 
     /// Evaluates the spline.
-    pub fn eval(&self, v: f64) -> f64 {
-        Self::basis(v, &self.knots).iter().zip(&self.coef).map(|(a, b)| a * b).sum()
+    pub fn eval(&self, x: f64) -> f64 {
+        self.basis(x).iter().zip(&self.coef).map(|(b, c)| b * c).sum()
     }
 }
 
@@ -494,5 +563,75 @@ mod tests {
         let y = [17.82, 16.64, 14.34, 8.51, 2.11, 0.58, 1.68, 2.03, -0.07];
         let sm = lowess(&x, &y, 0.33, 3);
         assert!((sm[8] - y[8]).abs() < 1e-12, "endpoint must not be dropped: {}", sm[8]);
+    }
+
+    #[test]
+    fn regression_spline_matches_exact_values() {
+        // Computed with 60 digits; the powers of X only gave 9 correct digits.
+        let x = [0.0, 0.0, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0];
+        let y = [
+            6.5696592, 3.0738896, 4.7346111, 5.003595, 3.9318635, 4.6823031, 2.8503278, 6.0585498,
+            3.9975581, 1.9556382, 0.46957213,
+        ];
+        let spline = RegressionSpline::fit(&x, &y, 4).unwrap();
+        for (i, exact) in [
+            (1.0, 0.017_785_932_998_565_228),
+            (2.0, 1.441_026_088_731_243_4),
+            (3.0, 3.140_956_855_838_721_8),
+        ] {
+            let value = spline.eval(5.0 * i / 24.0);
+            assert!((value - exact).abs() < 1e-12, "{value} instead of {exact}");
+        }
+    }
+
+    #[test]
+    fn regression_spline_ignores_the_origin_and_the_unit_of_x() {
+        // Forty days, as numbers of days and as dates of a spreadsheet, then in seconds.
+        let days: Vec<f64> = (0..40).map(f64::from).collect();
+        let y: Vec<f64> = days.iter().map(|d| 50.0 + 20.0 * (d / 4.0).sin() + d % 3.0).collect();
+        let spline = RegressionSpline::fit(&days, &y, 4).unwrap();
+        for (origin, unit) in [(46_000.0, 1.0), (1_767_225_600.0, 86_400.0), (0.0, 1e-9)] {
+            let x: Vec<f64> = days.iter().map(|d| origin + unit * d).collect();
+            let moved = RegressionSpline::fit(&x, &y, 4).unwrap();
+            for d in 0..=78 {
+                let d = f64::from(d) / 2.0;
+                let gap = (moved.eval(origin + unit * d) - spline.eval(d)).abs();
+                assert!(gap < 1e-9, "origin {origin}, unit {unit}, day {d}: {gap}");
+            }
+        }
+    }
+
+    #[test]
+    fn regression_spline_leaves_out_the_knots_that_the_data_cannot_support() {
+        // Replicates at a few X values: the curve goes through the means, without oscillating.
+        let fit = |values: &[f64], replicates: usize, knots: usize| {
+            let (mut x, mut y) = (Vec::new(), Vec::new());
+            for v in values {
+                let u = v / values[values.len() - 1];
+                for r in 0..replicates {
+                    x.push(*v);
+                    y.push(100.0 * u * (2.0 - u) + (r % 3) as f64 - 1.0);
+                }
+            }
+            let spline = RegressionSpline::fit(&x, &y, knots).unwrap();
+            for v in values {
+                let u = v / values[values.len() - 1];
+                assert!((spline.eval(*v) - 100.0 * u * (2.0 - u)).abs() < 1e-10, "{v}");
+            }
+            let curve =
+                (0..=200).map(|i| spline.eval(values[values.len() - 1] * f64::from(i) / 200.0));
+            assert!(curve.clone().all(|v| (-1.0..=101.0).contains(&v)), "{values:?}");
+            (spline.degree, spline.knot_count())
+        };
+        assert_eq!(fit(&[0.0, 1.0, 2.0, 3.0, 4.0], 3, 4), (3, 1));
+        assert_eq!(fit(&[0.0, 1.0, 2.0, 3.0], 3, 4), (3, 0));
+        assert_eq!(fit(&[0.0, 1.0, 5.0], 3, 4), (2, 0));
+        assert_eq!(fit(&[0.0, 1.0], 3, 2), (1, 0));
+        // Nine days, six animals, eight knots: the curve used to reach ten billion.
+        let days = [0.0, 3.0, 7.0, 10.0, 14.0, 17.0, 21.0, 24.0, 28.0];
+        assert_eq!(fit(&days, 6, 8), (3, 5));
+        // All X equal: the mean.
+        let mean = RegressionSpline::fit(&[7.0; 5], &[1.0, 2.0, 3.0, 4.0, 5.0], 1).unwrap();
+        assert!((mean.eval(7.0) - 3.0).abs() < 1e-14 && mean.knot_count() == 0);
     }
 }

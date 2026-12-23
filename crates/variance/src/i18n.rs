@@ -59,6 +59,7 @@ pub fn tr(en: &str) -> Cow<'_, str> {
     // The rest of these texts is a name (sheet, file, interpreter…), kept as it is.
     for (prefix, fr_prefix) in [
         ("Format Axes - ", "Formater les axes - "),
+        ("Size and Text - ", "Taille et textes - "),
         ("Format Graph - ", "Formater le graphe - "),
         ("Import Sheets - ", "Importer des feuilles - "),
         ("Analysed data: ", "Données analysées : "),
@@ -124,6 +125,7 @@ pub fn section_name(kind: SheetKind) -> &'static str {
 /// Every English → French table, by area of the interface (keys are unique across tables).
 const TABLES: &[&[(&str, &str)]] = &[
     MENUS_FR,
+    CONTEXT_MENUS_FR,
     RIBBON_AND_PANELS_FR,
     DIALOGS_FR,
     STATS_AND_PLOTS_FR,
@@ -141,7 +143,7 @@ const TABLES: &[&[(&str, &str)]] = &[
 /// Looks up an exact French translation across all UI string tables.
 ///
 /// The tables are indexed once into a hash map: `tr` runs for every visible label on every
-/// frame, so the lookup must not scan the ~1,200 entries each time.
+/// frame, so the lookup must not scan the thousands of entries each time.
 fn lookup_fr(en: &str) -> Option<&'static str> {
     static INDEX: OnceLock<HashMap<&'static str, &'static str>> = OnceLock::new();
     INDEX
@@ -428,6 +430,83 @@ const MENUS_FR: &[(&str, &str)] = &[
     ("Select a sheet", "Sélectionner une feuille"),
 ];
 
+/// Right-click menus of graphs, layouts and tables.
+const CONTEXT_MENUS_FR: &[(&str, &str)] = &[
+    // Objects, elements and page of a graph.
+    ("Line Width", "Épaisseur du trait"),
+    ("Format Object…", "Formater l’objet…"),
+    ("Format Legend…", "Formater la légende…"),
+    ("Restore Legend Position", "Rétablir la position de la légende"),
+    ("Hide Legend", "Masquer la légende"),
+    ("Edit Title", "Modifier le titre"),
+    ("Format Title…", "Formater le titre…"),
+    ("Restore Title Position", "Rétablir la position du titre"),
+    ("Hide Title", "Masquer le titre"),
+    ("Reset Bracket Position", "Rétablir la position de la barre"),
+    ("Reset All Bracket Positions", "Rétablir la position de toutes les barres"),
+    ("Hide This Comparison", "Masquer cette comparaison"),
+    ("Format This Curve…", "Formater cette courbe…"),
+    ("Hide This Curve", "Masquer cette courbe"),
+    ("Remove This Curve", "Retirer cette courbe"),
+    ("Format This Data Set…", "Formater ce jeu de données…"),
+    ("Style of All Data Sets…", "Style de tous les jeux de données…"),
+    ("Hide This Legend Entry", "Masquer cette entrée de la légende"),
+    ("Remove This Data Set", "Retirer ce jeu de données"),
+    ("Show Only This Data Set", "Afficher seulement ce jeu de données"),
+    ("Plot on Y Axis", "Tracer sur l’axe Y"),
+    ("Plot on Second Y Axis", "Tracer sur le second axe Y"),
+    ("Format Axis…", "Formater l’axe…"),
+    ("Edit Axis Title", "Modifier le titre de l’axe"),
+    ("Axis Thickness", "Épaisseur des axes"),
+    ("Copy Graph", "Copier le graphe"),
+    ("Copy Layout", "Copier la planche"),
+    ("Insert a Value from Notes or Results…", "Insérer une valeur de notes ou résultats…"),
+    ("Insert Text", "Insérer un texte"),
+    ("Add Text Box", "Ajouter une zone de texte"),
+    ("Insert Embedded Table…", "Insérer une table incorporée…"),
+    ("Voice Memo…", "Mémo vocal…"),
+    ("Show Rulers", "Afficher les règles"),
+    ("Show Grid", "Afficher la grille"),
+    ("Format Axes…", "Formater les axes…"),
+    ("Size and Text…", "Taille et textes…"),
+    ("Rotate Graph", "Inverser ou pivoter"),
+    ("Add Significance Brackets", "Ajouter des barres de significativité"),
+    ("Add Compact Letter Display", "Ajouter des lettres de groupes"),
+    ("Add Number-at-Risk Table", "Ajouter le tableau des sujets à risque"),
+    // Quick formatting of a data set, an axis or a text.
+    ("Symbol Color", "Couleur des symboles"),
+    ("Automatic (palette)", "Automatique (palette)"),
+    ("Symbol Shape", "Forme des symboles"),
+    ("Symbol Size", "Taille des symboles"),
+    ("Hidden", "Masqués"),
+    ("Fill Color", "Couleur de remplissage"),
+    ("Automatic (from the symbol color)", "Automatique (d’après la couleur des symboles)"),
+    ("Fill Pattern", "Motif de remplissage"),
+    ("Border Thickness", "Épaisseur de bordure"),
+    ("Error Bars", "Barres d’erreur"),
+    ("Automatic (data set color)", "Automatique (couleur du jeu de données)"),
+    ("Direction", "Direction"),
+    ("Thickness", "Épaisseur"),
+    ("Pattern", "Motif"),
+    ("Send Back", "Reculer d’un plan"),
+    ("Bring Forward", "Avancer d’un plan"),
+    ("Apply This Format to All Data Sets", "Appliquer ce format à tous les jeux de données"),
+    ("Scale", "Échelle"),
+    ("Ticks", "Graduations"),
+    ("Grid Lines", "Quadrillage"),
+    ("Numbering Font Size", "Taille de la numérotation"),
+    ("Font Size", "Taille de police"),
+    ("Text Color", "Couleur du texte"),
+    ("Automatic (color of the axes)", "Automatique (couleur des axes)"),
+    // Cells of a table.
+    ("Exclude / Include Values", "Exclure / inclure les valeurs"),
+    ("Insert…", "Insérer…"),
+    ("Insert Rows", "Insérer des lignes"),
+    ("Delete Rows", "Supprimer des lignes"),
+    ("Insert Data Set", "Insérer un jeu de données"),
+    ("Delete Data Set", "Supprimer le jeu de données"),
+];
+
 /// Ribbon groups, tooltips, navigator, inspector, and sheet headers.
 const RIBBON_AND_PANELS_FR: &[(&str, &str)] = &[
     // Ribbon group captions
@@ -577,6 +656,58 @@ const RIBBON_AND_PANELS_FR: &[(&str, &str)] = &[
         "Verify these results independently in Python (NumPy / SciPy): run Python right inside Variance or save the standalone .py script and .csv data",
         "Vérifier ces résultats indépendamment dans Python (NumPy / SciPy) : exécuter Python dans Variance ou enregistrer le script .py et les données .csv",
     ),
+    // Annotate and Output groups, notes toolbar
+    ("Place a text", "Placer un texte"),
+    ("Place a text box", "Placer une zone de texte"),
+    ("Draw a line or an arrow", "Dessiner une ligne ou une flèche"),
+    ("Draw a shape", "Dessiner une forme"),
+    (
+        "Align, distribute, group and order the selected objects",
+        "Aligner, répartir, grouper et ordonner les objets sélectionnés",
+    ),
+    ("Distribute Horizontally", "Répartir horizontalement"),
+    ("Distribute Vertically", "Répartir verticalement"),
+    (
+        "Place a picture (PNG, JPEG, GIF, BMP, TIFF…)",
+        "Placer une image (PNG, JPEG, GIF, BMP, TIFF…)",
+    ),
+    (
+        "Place an equation (text with LaTeX commands, x^{2}, CO_{2})",
+        "Placer une équation (texte avec commandes LaTeX, x^{2}, CO_{2})",
+    ),
+    (
+        "Place a constant of notes or a result, kept up to date",
+        "Placer une constante des notes ou un résultat, tenu à jour",
+    ),
+    (
+        "Embed a data or results table, kept up to date",
+        "Incorporer une table de données ou de résultats, tenue à jour",
+    ),
+    (
+        "Insert a Greek letter, a math sign or a symbol",
+        "Insérer une lettre grecque, un signe mathématique ou un symbole",
+    ),
+    (
+        "Significance brackets, compact letters, number at risk",
+        "Barres de significativité, lettres de groupes, sujets à risque",
+    ),
+    ("Larger font (Ctrl+Shift+.)", "Police plus grande (Ctrl+Maj+.)"),
+    ("Smaller font (Ctrl+Shift+,)", "Police plus petite (Ctrl+Maj+,)"),
+    ("Superscript (Ctrl+Shift+=)", "Exposant (Ctrl+Maj+=)"),
+    ("Subscript (Ctrl+=)", "Indice (Ctrl+=)"),
+    ("Alignment of the text objects", "Alignement des textes"),
+    ("Send the sheet or the project by e-mail", "Envoyer la feuille ou le projet par e-mail"),
+    ("Send the Sheet (PDF) by E-mail…", "Envoyer la feuille (PDF) par e-mail…"),
+    ("Send the Project by E-mail…", "Envoyer le projet par e-mail…"),
+    ("Export to PowerPoint (Ctrl+Shift+P)", "Exporter vers PowerPoint (Ctrl+Maj+P)"),
+    ("Export to Word (Ctrl+Shift+W)", "Exporter vers Word (Ctrl+Maj+W)"),
+    (
+        "Copy the sheet: a graph as a picture (PNG, 300 dpi), a table as text",
+        "Copier la feuille : un graphe en image (PNG, 300 dpi), une table en texte",
+    ),
+    ("Fixed-width font for the selection", "Police à chasse fixe pour la sélection"),
+    ("Size of the selected text", "Taille du texte sélectionné"),
+    ("Color of the selected text", "Couleur du texte sélectionné"),
 ];
 
 /// Dialog titles, buttons, Preferences, Start window, Command Palette, Updates, Check in R / Python.
@@ -702,8 +833,8 @@ const DIALOGS_FR: &[(&str, &str)] = &[
     ("Drop file to open or import", "Déposez un fichier pour l’ouvrir ou l’importer"),
     ("Choose a sheet", "Choisir une feuille"),
     ("Back to a single sheet", "Revenir à une seule feuille"),
-    ("Previous sheet (Ctrl+PgUp)", "Feuille précédente (Ctrl+PgUp)"),
-    ("Next sheet (Ctrl+PgDn)", "Feuille suivante (Ctrl+PgDn)"),
+    ("Previous sheet (Ctrl+PgUp)", "Feuille précédente (Ctrl+Page préc.)"),
+    ("Next sheet (Ctrl+PgDn)", "Feuille suivante (Ctrl+Page suiv.)"),
     (
         "Go to a linked sheet (its data, analyses, graphs, layouts)",
         "Aller à une feuille liée (données, analyses, graphes, planches)",
@@ -851,6 +982,7 @@ const DIALOGS_FR: &[(&str, &str)] = &[
     ("Show hidden warnings again", "Réafficher les alertes masquées"),
     // Format Axes / Graph tabs
     ("Frame and Crossing", "Cadre et croisement"),
+    ("Size and Colors", "Taille et couleurs"),
     ("X axis", "Axe X"),
     ("Y axis", "Axe Y"),
     ("Second Y axis", "Second axe Y"),
@@ -1370,6 +1502,7 @@ const DIALOG_DETAILS_FR: &[(&str, &str)] = &[
     ),
     ("Width of data columns (pixels)", "Largeur des colonnes de données (pixels)"),
     ("divided by (dilution)", "divisée par (dilution)"),
+    ("divided by", "divisée par"),
     ("times", "fois"),
     ("to", "à"),
     ("(invalid code)", "(code non valide)"),
@@ -1476,6 +1609,46 @@ const DIALOG_DETAILS_FR: &[(&str, &str)] = &[
     ("First segment ends at:", "Fin du premier segment à :"),
     ("Second segment ends at:", "Fin du deuxième segment à :"),
     ("(empty)", "(vide)"),
+    // File types offered by the open and save dialogs
+    (
+        "All supported projects (.var, .prism, .pzfx, .xml)",
+        "Tous les projets pris en charge (.var, .prism, .pzfx, .xml)",
+    ),
+    ("Variance project (.var)", "Projet Variance (.var)"),
+    ("Template (.vart)", "Modèle (.vart)"),
+    ("Prism project data (.prism, .prismt)", "Données de projet Prism (.prism, .prismt)"),
+    ("XML exchange files (.pzfx, .xml)", "Fichiers d’échange XML (.pzfx, .xml)"),
+    ("All files", "Tous les fichiers"),
+    ("Template", "Modèle"),
+    ("Variance project", "Projet Variance"),
+    ("All supported data and Prism files", "Tous les fichiers de données et Prism pris en charge"),
+    (
+        "Text and spreadsheets (.csv, .tsv, .txt, .xlsx, .ods)",
+        "Textes et classeurs (.csv, .tsv, .txt, .xlsx, .ods)",
+    ),
+    (
+        "Prism, XML and Variance files (.prism, .pzfx, .var)",
+        "Fichiers Prism, XML et Variance (.prism, .pzfx, .var)",
+    ),
+    ("Text with <Info> and <Notes> sections", "Texte avec sections <Info> et <Notes>"),
+    ("Word document", "Document Word"),
+    ("PowerPoint presentation", "Présentation PowerPoint"),
+    ("Variance script", "Script Variance"),
+    ("Pictures", "Images"),
+    ("Text files", "Fichiers texte"),
+    ("Data files", "Fichiers de données"),
+    // Titles, messages and secondary buttons
+    ("Text Font", "Police du texte"),
+    ("Text Format", "Format du texte"),
+    ("Recently used", "Utilisées récemment"),
+    ("Saved equations…", "Équations enregistrées…"),
+    ("Manage saved equations…", "Gérer les équations enregistrées…"),
+    ("Legacy Prism file", "Ancien fichier Prism"),
+    (
+        "Legacy binary .pzf/.pzt Prism files cannot be read directly.\n\nIn GraphPad Prism, save a copy as .pzfx or .prism first.",
+        "Les anciens fichiers Prism binaires .pzf et .pzt ne peuvent pas être lus directement.\n\nDans GraphPad Prism, enregistrez d’abord une copie en .pzfx ou .prism.",
+    ),
+    ("Recovery", "Récupération"),
 ];
 
 /// Format Axes / Format Graph tabs, the Inspector, and annotation objects.
@@ -1511,6 +1684,7 @@ const FORMAT_AND_INSPECTOR_FR: &[(&str, &str)] = &[
     ("Breaks and direction:", "Coupures et sens :"),
     ("Choose…", "Choisir…"),
     ("Color of axes and texts:", "Couleur des axes et des textes :"),
+    ("Color of lines and texts:", "Couleur des traits et des textes :"),
     ("Crosses the X axis at X =", "Coupe l’axe X en X ="),
     ("Crosses the Y axis at Y =", "Coupe l’axe Y en Y ="),
     ("Crossing", "Croisement"),
@@ -1570,10 +1744,6 @@ const FORMAT_AND_INSPECTOR_FR: &[(&str, &str)] = &[
     ),
     ("Above", "Au-dessus"),
     ("Band", "Bande"),
-    (
-        "Bars and spikes graphs have no connecting line (Graph Type…)",
-        "Les graphes en barres et en bâtons n’ont pas de ligne de liaison (Type de graphe…)",
-    ),
     ("Begin at Y =", "Commencer à Y ="),
     ("Below", "En dessous"),
     ("Border color:", "Couleur de bordure :"),
@@ -1604,6 +1774,10 @@ const FORMAT_AND_INSPECTOR_FR: &[(&str, &str)] = &[
     ("Show the confidence band", "Afficher la bande de confiance"),
     ("Show the curve", "Afficher la courbe"),
     ("Show the legend", "Afficher la légende"),
+    ("Show the color scale", "Afficher l’échelle de couleurs"),
+    ("Show in the legend", "Afficher dans la légende"),
+    ("Sizes:", "Tailles :"),
+    ("Groups:", "Groupes :"),
     (
         "Show the row label next to each point",
         "Afficher le libellé de ligne à côté de chaque point",
@@ -1626,6 +1800,7 @@ const FORMAT_AND_INSPECTOR_FR: &[(&str, &str)] = &[
         "Ce graphe ne montre aucun jeu de données : ajoutez-en dans l’onglet Jeux de données tracés.",
     ),
     ("Width:", "Largeur :"),
+    ("Height:", "Hauteur :"),
     ("the title of the data set", "le titre du jeu de données"),
     ("Geometric mean", "Moyenne géométrique"),
     ("Median", "Médiane"),
@@ -1646,10 +1821,6 @@ const FORMAT_AND_INSPECTOR_FR: &[(&str, &str)] = &[
     ("Hole:", "Trou :"),
     ("Individual points:", "Points individuels :"),
     ("Inside the top of the bars", "Dans le haut des barres"),
-    (
-        "Labels go on bar graphs: column bars, interleaved, separated or stacked bars.",
-        "Les libellés vont sur les graphes en barres : barres en colonnes, groupées, séparées ou empilées.",
-    ),
     ("Last", "Dernier"),
     ("Number at risk:", "Sujets à risque :"),
     ("Number of values (n)", "Nombre de valeurs (n)"),
@@ -1712,6 +1883,10 @@ const FORMAT_AND_INSPECTOR_FR: &[(&str, &str)] = &[
     ("Width", "Largeur"),
     ("95% confidence ellipses", "Ellipses de confiance à 95 %"),
     ("Annotations from analyses", "Annotations issues des analyses"),
+    (
+        "Not all of them show on this graph: brackets and letters go above vertical column graphs, the number at risk below survival curves.",
+        "Toutes ne s’affichent pas sur ce graphe : les barres et les lettres vont au-dessus des graphes de colonnes verticaux, le tableau des sujets à risque sous les courbes de survie.",
+    ),
     ("Auto ticks", "Graduations auto"),
     ("Automatic range", "Étendue automatique"),
     ("Axis width", "Épaisseur de l’axe"),
@@ -1732,7 +1907,6 @@ const FORMAT_AND_INSPECTOR_FR: &[(&str, &str)] = &[
     ("Fill", "Remplissage"),
     ("Filled", "Plein"),
     ("Format of individual points", "Format des points individuels"),
-    ("Hole", "Trou"),
     ("Interval", "Intervalle"),
     ("Label points", "Étiqueter les points"),
     ("Legend", "Légende"),
@@ -1743,7 +1917,6 @@ const FORMAT_AND_INSPECTOR_FR: &[(&str, &str)] = &[
     ("Number at risk", "Sujets à risque"),
     ("Only P ≤", "Seulement P ≤"),
     ("Outside plot area", "Hors de la zone de tracé"),
-    ("Pie", "Secteurs"),
     ("Prefix", "Préfixe"),
     ("Remove from graph", "Retirer du graphe"),
     ("Restore position", "Rétablir la position"),
@@ -1753,7 +1926,6 @@ const FORMAT_AND_INSPECTOR_FR: &[(&str, &str)] = &[
     ("Show individual points", "Afficher les points individuels"),
     ("Significance brackets", "Barres de significativité"),
     ("Size (pt)", "Taille (pt)"),
-    ("Start angle", "Angle de départ"),
     ("Suffix", "Suffixe"),
     ("Symbols", "Symboles"),
     ("Title font", "Police du titre"),
@@ -1789,9 +1961,10 @@ const FORMAT_AND_INSPECTOR_FR: &[(&str, &str)] = &[
     ("Axis titles", "Titres des axes"),
     ("Tick labels", "Étiquettes des graduations"),
     ("Font of the graph", "Police du graphe"),
-    ("Bars, spikes and areas", "Barres, bâtons et aires"),
     ("Bars, spikes and droplines", "Barres, bâtons et lignes de rappel"),
     ("Connecting line or curve", "Ligne ou courbe de liaison"),
+    ("Curve", "Courbe"),
+    ("Fill and border", "Remplissage et bordure"),
     ("Additional options", "Options supplémentaires"),
     ("Fitted curve", "Courbe ajustée"),
     ("Confidence band", "Bande de confiance"),
@@ -1818,6 +1991,14 @@ const FORMAT_AND_INSPECTOR_FR: &[(&str, &str)] = &[
     ("Orientation", "Orientation"),
     ("Vertical", "Verticale"),
     ("Horizontal", "Horizontale"),
+    // Short words before a number
+    ("start", "début"),
+    ("sweep", "ouverture"),
+    ("from", "de"),
+    ("left", "gauche"),
+    ("top", "haut"),
+    ("right", "droite"),
+    ("bottom", "bas"),
 ];
 
 /// Start screen, sheet views (tables, notes, gallery) and their tooltips.
@@ -1927,6 +2108,27 @@ const SHEETS_AND_VIEWS_FR: &[(&str, &str)] = &[
         "Drag on the sheet to draw the shape (Shift: square or circle; Esc to cancel)",
         "Faites glisser sur la feuille pour dessiner la forme (Maj : carré ou cercle ; Échap pour annuler)",
     ),
+    // Pictures of the table formats
+    ("Wild type", "Sauvage"),
+    ("Mutant", "Mutant"),
+    ("Time (h)", "Temps (h)"),
+    ("Drug", "Traité"),
+    ("Placebo", "Placebo"),
+    ("Day 1", "Jour 1"),
+    ("Day 7", "Jour 7"),
+    ("Improved", "Amélioré"),
+    ("Unchanged", "Inchangé"),
+    ("Arm 1", "Bras 1"),
+    ("Arm 2", "Bras 2"),
+    ("Months", "Mois"),
+    ("Type 1", "Type 1"),
+    ("Type 2", "Type 2"),
+    ("Age", "Âge"),
+    ("Weight", "Poids"),
+    ("Response", "Réponse"),
+    ("Date", "Date"),
+    ("Time", "Temps"),
+    ("Err-X", "Err. X"),
 ];
 
 /// Names of the options offered in lists: symbols, patterns, line styles, scales, formats, journal presets…
@@ -3628,18 +3830,28 @@ const UNDO_LABELS_FR: &[(&str, &str)] = &[
     ("Add fitted curves", "Ajouter les courbes ajustées"),
     ("Add object", "Ajouter un objet"),
     ("Add placeholders", "Ajouter des emplacements"),
+    ("Add text", "Ajouter un texte"),
+    ("Add text box", "Ajouter une zone de texte"),
+    ("Align axes", "Aligner les axes"),
+    ("Align objects", "Aligner les objets"),
     ("Analyzed data", "Données analysées"),
     ("Annotations by example", "Annotations d’après un modèle"),
     ("Arrange graphs", "Disposer les graphes"),
+    ("Arrange object", "Changer l’ordre des objets"),
     ("Attach file", "Joindre un fichier"),
     ("Attach the notes", "Rattacher les notes"),
     ("Attach to a table", "Rattacher à une table"),
     ("Axis limits", "Limites de l’axe"),
     ("Axis numbering size", "Taille de la numérotation de l’axe"),
     ("Axis scale", "Échelle de l’axe"),
+    ("Axis thickness", "Épaisseur des axes"),
     ("Axis ticks", "Graduations de l’axe"),
     ("Axis title", "Titre de l’axe"),
+    ("Axis title position", "Position du titre de l’axe"),
+    ("Bar labels", "Libellés des barres"),
+    ("Border thickness", "Épaisseur de bordure"),
     ("Cell color", "Couleur de cellule"),
+    ("Center on page", "Centrer sur la page"),
     ("Change table type", "Changer le type de table"),
     ("Clear table", "Vider la table"),
     ("Color tag of the linked sheets", "Étiquette de couleur des feuilles liées"),
@@ -3651,38 +3863,66 @@ const UNDO_LABELS_FR: &[(&str, &str)] = &[
     ("Delete data sets", "Supprimer des jeux de données"),
     ("Delete equation", "Supprimer l’équation"),
     ("Delete in notes", "Supprimer dans les notes"),
+    ("Delete linked sheets", "Supprimer les feuilles liées"),
     ("Delete sheet", "Supprimer la feuille"),
+    ("Delete sheets", "Supprimer des feuilles"),
     ("Delete sticky note", "Supprimer la note autocollante"),
     ("Demo", "Démo"),
+    ("Distribute objects", "Répartir les objets"),
+    ("Draw object", "Dessiner un objet"),
     ("Duplicate linked sheets", "Dupliquer les feuilles liées"),
+    ("Duplicate object", "Dupliquer l’objet"),
     ("Duplicate sheet", "Dupliquer la feuille"),
+    ("Edit axis title", "Modifier le titre de l’axe"),
     ("Edit cell", "Modifier la cellule"),
     ("Edit constants", "Modifier les constantes"),
     ("Edit notes", "Modifier les notes"),
     ("Edit sticky note", "Modifier la note autocollante"),
     ("Edit table", "Modifier la table"),
     ("Edit text", "Modifier le texte"),
+    ("Edit title", "Modifier le titre"),
     ("Embedded table", "Table incorporée"),
+    ("Error bar color", "Couleur des barres d’erreur"),
+    ("Error bar side", "Côté des barres d’erreur"),
+    ("Error bar style", "Style des barres d’erreur"),
+    ("Error bar thickness", "Épaisseur des barres d’erreur"),
     ("Exclude values", "Exclure des valeurs"),
+    ("Fill color", "Couleur de remplissage"),
+    ("Fill pattern", "Motif de remplissage"),
     ("Format axes", "Formater les axes"),
     ("Format by example", "Mise en forme d’après un modèle"),
     ("Format data table", "Formater la table de données"),
     ("Format graph", "Formater le graphe"),
     ("Format layout", "Formater la planche"),
+    ("Format notes", "Mettre en forme les notes"),
     ("Format object", "Formater l’objet"),
     ("Format points", "Formater les points"),
     ("Graph font", "Police du graphe"),
     ("Graph title", "Titre du graphe"),
     ("Graph type", "Type de graphe"),
+    ("Hide comparison", "Masquer une comparaison"),
+    ("Hide curve", "Masquer une courbe"),
+    ("Hide legend", "Masquer la légende"),
+    ("Hide legend entry", "Masquer une entrée de la légende"),
+    ("Hide title", "Masquer le titre"),
     ("Highlight sheet", "Étiquette de couleur de la feuille"),
     ("Import info and notes", "Importer les infos et les notes"),
     ("Import notes", "Importer des notes"),
     ("Import picture", "Importer une image"),
+    ("Import sheets", "Importer des feuilles"),
     ("Insert character", "Insérer un caractère"),
     ("Insert constant", "Insérer une constante"),
     ("Insert data", "Insérer des données"),
+    ("Insert data set", "Insérer un jeu de données"),
+    ("Insert data sets", "Insérer des jeux de données"),
     ("Insert in notes", "Insérer dans les notes"),
+    ("Legend position", "Position de la légende"),
+    ("Line color", "Couleur du trait"),
+    ("Line pattern", "Motif du trait"),
+    ("Line thickness", "Épaisseur du trait"),
+    ("Merge project", "Fusionner un projet"),
     ("Link to file", "Lier à un fichier"),
+    ("Lock object", "Verrouiller l’objet"),
     ("Lock sheet", "Verrouiller la feuille"),
     ("Match graphs to an example", "Harmoniser les graphes sur un modèle"),
     ("Move constants", "Déplacer des constantes"),
@@ -3696,31 +3936,56 @@ const UNDO_LABELS_FR: &[(&str, &str)] = &[
     ("New sticky note", "Nouvelle note autocollante"),
     ("Notes font", "Police des notes"),
     ("Notes font size", "Taille de police des notes"),
+    ("Notes format", "Format des notes"),
     ("Number-at-risk table", "Tableau des sujets à risque"),
     ("Page orientation", "Orientation de la page"),
     ("Page size", "Taille de la page"),
     ("Pairwise comparisons", "Comparaisons par paires"),
     ("Paste constants", "Coller des constantes"),
     ("Paste objects", "Coller des objets"),
+    ("Paste picture", "Coller une image"),
     ("Paste special", "Collage spécial"),
+    ("Paste text", "Coller un texte"),
     ("Place graph", "Placer un graphe"),
     ("Plotted data sets", "Jeux de données tracés"),
+    ("Position object", "Placer l’objet"),
     ("Remove attachment", "Retirer la pièce jointe"),
     ("Remove comparisons", "Retirer les comparaisons"),
+    ("Remove curve", "Retirer une courbe"),
+    ("Remove data set", "Retirer un jeu de données"),
     ("Remove individual formats", "Retirer les formats individuels"),
     ("Remove script", "Retirer le script"),
+    ("Rename X column", "Renommer la colonne X"),
+    ("Rename data set", "Renommer le jeu de données"),
     ("Rename sheet", "Renommer la feuille"),
     ("Reorder sheets", "Réordonner les feuilles"),
+    ("Reset all bracket positions", "Rétablir la position de toutes les barres"),
+    ("Reset bracket position", "Rétablir la position de la barre"),
     ("Resize graph", "Redimensionner le graphe"),
     ("Resize object", "Redimensionner l’objet"),
+    ("Reverse data sets", "Inverser les jeux de données"),
+    ("Reverse legend", "Inverser la légende"),
+    ("Reverse rows", "Inverser les lignes"),
+    ("Rotate bars", "Changer l’orientation des barres"),
+    ("Same size for all graphs", "Même taille pour tous les graphes"),
     ("Script output", "Sortie de script"),
     ("Set info", "Définir les infos"),
+    ("Show only this data set", "Afficher un seul jeu de données"),
+    ("Show title", "Afficher le titre"),
     ("Store script", "Enregistrer le script"),
     ("Subjects", "Sujets"),
+    ("Swap rows and columns", "Permuter lignes et colonnes"),
+    ("Symbol color", "Couleur des symboles"),
+    ("Symbol shape", "Forme des symboles"),
+    ("Text alignment", "Alignement du texte"),
     ("Text color", "Couleur du texte"),
+    ("Text style", "Style du texte"),
     ("Time unit", "Unité de temps"),
+    ("Title position", "Position du titre"),
     ("Update linked data", "Mettre à jour les données liées"),
     ("Variable type", "Type de variable"),
+    ("Y = X line", "Droite Y = X"),
+    ("Y axis of the data set", "Axe Y du jeu de données"),
 ];
 
 /// Status bar messages; the templates with `{}` are filled by `i18n::tr_args`.
@@ -3812,6 +4077,14 @@ const STATUS_MESSAGES_FR: &[(&str, &str)] = &[
     (
         "No analysis of these data provides comparisons: run a t test or an ANOVA with multiple comparisons first",
         "Aucune analyse de ces données ne fournit de comparaisons : lancez d’abord un test t ou une ANOVA avec comparaisons multiples",
+    ),
+    (
+        "This command changes nothing on this type of graph",
+        "Cette commande ne change rien sur ce type de graphe",
+    ),
+    (
+        "Brackets and letters go above column graphs whose bars are vertical",
+        "Les barres de significativité et les lettres vont au-dessus des graphes de colonnes à barres verticales",
     ),
     (
         "The number-at-risk table goes below survival curves of a survival table",
@@ -3914,6 +4187,25 @@ const STATUS_MESSAGES_FR: &[(&str, &str)] = &[
     ("Imported {} worksheets", "{} feuilles de calcul importées"),
     ("Imported {} sheet from {}", "{} feuille importée depuis {}"),
     ("Imported {} sheets from {}", "{} feuilles importées depuis {}"),
+    (
+        "Linked sheets copied with an empty table: enter new data to analyze and plot them like the original",
+        "Feuilles liées copiées avec une table vide : saisissez de nouvelles données, elles seront analysées et tracées comme l’original",
+    ),
+    ("Linked sheets duplicated", "Feuilles liées dupliquées"),
+    ("Value excluded", "Valeur exclue"),
+    ("Linked sheets saved: {}", "Feuilles liées enregistrées : {}"),
+    (
+        "Example saved: it is offered in the Start window",
+        "Exemple enregistré : il est proposé dans la fenêtre d’accueil",
+    ),
+    ("Notes font size changed", "Taille de police des notes modifiée"),
+    (
+        "Picture placed: drag it, resize it in the Inspector",
+        "Image placée : déplacez-la à la souris, redimensionnez-la dans l’Inspecteur",
+    ),
+    ("Data imported and linked to the file", "Données importées et liées au fichier"),
+    ("Data imported", "Données importées"),
+    ("Script stored in the project as \"{}\"", "Script conservé dans le projet sous le nom « {} »"),
 ];
 
 /// Parameterized templates, secondary lists, context menus, colors, calculators, sample data
@@ -4266,11 +4558,8 @@ const TEMPLATES_AND_LABELS_FR: &[(&str, &str)] = &[
     ),
     ("t = {}, df = {}", "t = {}, ddl = {}"),
     ("Difference (B − A): {} (95% CI {} to {})", "Différence (B − A) : {} (IC 95 % {} à {})"),
-    ("Fisher's exact test, two-tailed P = {}", "Test exact de Fisher, P bilatéral = {}"),
-    (
-        "Chi-square with Yates' correction = {}, P = {}",
-        "Chi-carré avec correction de Yates = {}, P = {}",
-    ),
+    ("Fisher's exact test, two-tailed: {}", "Test exact de Fisher, bilatéral : {}"),
+    ("Chi-square with Yates' correction = {}, {}", "Chi-carré avec correction de Yates = {}, {}"),
     ("Relative risk: {} (95% CI {} to {})", "Risque relatif : {} (IC 95 % {} à {})"),
     ("Odds ratio: {} (95% CI {} to {})", "Rapport des cotes (OR) : {} (IC 95 % {} à {})"),
     ("Risk difference: {}, NNT: {}", "Différence de risque : {}, NNT : {}"),
@@ -4354,6 +4643,19 @@ const TEMPLATES_AND_LABELS_FR: &[(&str, &str)] = &[
     ("(Placeholder)", "(Emplacement)"),
     ("{} [Snapshot]", "{} [Instantané]"),
     ("{} sticky note(s)", "{} note(s) autocollante(s)"),
+    (
+        "{} analysis sheet(s): parameters and results are specific to Variance",
+        "{} feuille(s) d’analyse : les paramètres et les résultats sont propres à Variance",
+    ),
+    ("{} graph(s) and {} layout(s)", "{} graphe(s) et {} planche(s)"),
+    ("{} attached file(s)", "{} pièce(s) jointe(s)"),
+    ("{} custom equation(s)", "{} équation(s) personnalisée(s)"),
+    (
+        "{} link(s) between data tables and files",
+        "{} lien(s) entre des tables de données et des fichiers",
+    ),
+    ("{}: {} command(s)", "{} : {} commande(s)"),
+    ("{}: error: {}", "{} : erreur : {}"),
     (
         "The analysis could not be computed (see the results sheet)",
         "L’analyse n’a pas pu être calculée (voir la feuille de résultats)",
@@ -4798,6 +5100,18 @@ const SHORTCUTS_AND_GUIDES_FR: &[(&str, &str)] = &[
     ),
 ];
 
+/// Whether the dictionary has a French entry for this exact text.
+#[cfg(test)]
+pub fn is_known(en: &str) -> bool {
+    lookup_fr(en).is_some()
+}
+
+/// Every text of the dictionary, in both languages.
+#[cfg(test)]
+pub fn texts() -> impl Iterator<Item = &'static str> {
+    TABLES.iter().flat_map(|table| table.iter().flat_map(|&(en, fr)| [en, fr]))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -4817,6 +5131,15 @@ mod tests {
             }
         }
         assert!(dupes.is_empty(), "duplicate i18n keys: {dupes:?}");
+    }
+
+    #[test]
+    fn french_texts_name_the_keys_in_french() {
+        const ENGLISH: [&str; 6] = ["Shift", "Space", "Del", "Esc", "PgUp", "PgDn"];
+        for (_, fr) in TABLES.iter().copied().flatten() {
+            let mut words = fr.split(|c: char| !c.is_alphanumeric());
+            assert!(!words.any(|word| ENGLISH.contains(&word)), "{fr:?}");
+        }
     }
 
     #[test]

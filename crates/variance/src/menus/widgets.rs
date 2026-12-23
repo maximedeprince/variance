@@ -240,6 +240,18 @@ pub(crate) fn plain_if(
     item_row(ui, app, enabled, Leading::None, label, shortcut, cmd);
 }
 
+/// A command about the graph on screen, gray when the graph has nothing that it changes.
+pub(crate) fn graph_item(
+    ui: &mut egui::Ui,
+    app: &mut App,
+    icon: Option<Icon>,
+    label: &str,
+    cmd: Cmd,
+) {
+    let enabled = app.acts_on_graph(&cmd);
+    item_row(ui, app, enabled, icon.map_or(Leading::None, Leading::Icon), label, "", cmd);
+}
+
 /// Renders a checkable menu item with a crisp vector checkmark when `on` is `true`.
 pub(crate) fn check(
     ui: &mut egui::Ui,
@@ -305,16 +317,30 @@ pub(crate) fn submenu(
     }
 }
 
-/// Formats a keyboard shortcut label for the active OS (`⌘`/`⇧`/`⌥` on macOS).
+/// Names of the keys on a French keyboard, as in the list of the keyboard shortcuts.
+const FRENCH_KEYS: [(&str, &str); 6] = [
+    ("Shift", "Maj"),
+    ("Space", "Espace"),
+    ("Del", "Suppr"),
+    ("Esc", "Échap"),
+    ("PgUp", "Page préc."),
+    ("PgDn", "Page suiv."),
+];
+
+/// Formats a keyboard shortcut label for the active OS (`⌘`/`⇧`/`⌥` on macOS) and language.
 pub(crate) fn platform_shortcut(shortcut: &str) -> String {
-    #[cfg(target_os = "macos")]
-    {
-        shortcut.replace("Ctrl+", "⌘").replace("Shift+", "⇧").replace("Alt+", "⌥")
+    let mut shown = shortcut.to_string();
+    if cfg!(target_os = "macos") {
+        for (key, symbol) in [("Ctrl+", "⌘"), ("Shift+", "⇧"), ("Alt+", "⌥")] {
+            shown = shown.replace(key, symbol);
+        }
     }
-    #[cfg(not(target_os = "macos"))]
-    {
-        shortcut.to_string()
+    if crate::i18n::is_french() {
+        for (key, french) in FRENCH_KEYS {
+            shown = shown.replace(key, french);
+        }
     }
+    shown
 }
 
 /// Paints a single full-width interactive menu row and returns its [`egui::Response`].

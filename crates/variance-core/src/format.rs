@@ -85,6 +85,17 @@ pub fn format_p(p: f64, style: PValueStyle) -> String {
     }
 }
 
+/// Formats a P value after its `prefix` ("P = "): "P = 0.0123", but "P < 0.0001" when it is
+/// below the smallest value shown (the sign replaces the equals sign of the prefix).
+pub fn format_p_after(prefix: &str, p: f64, style: PValueStyle) -> String {
+    let value = format_p(p, style);
+    let symbol = prefix.trim_end();
+    match (symbol.strip_suffix('='), value.strip_prefix('<')) {
+        (Some(name), Some(bound)) => format!("{name}<{}{bound}", &prefix[symbol.len()..]),
+        _ => format!("{prefix}{value}"),
+    }
+}
+
 /// P value of the journal styles (APA, NEJM), at least 0.001: three decimals below 0.1
 /// (0.033, 0.002, and 0.049 told from 0.05), two decimals from 0.1 on (0.12).
 fn journal_p(p: f64) -> String {
@@ -241,6 +252,15 @@ mod tests {
     fn p_values() {
         assert_eq!(format_p(0.03321, PValueStyle::Standard), "0.0332");
         assert_eq!(format_p(0.00001, PValueStyle::Standard), "<0.0001");
+        for (prefix, small, usual) in [
+            ("P = ", "P < 0.0001", "P = 0.0332"),
+            ("p=", "p<0.0001", "p=0.0332"),
+            ("P ", "P <0.0001", "P 0.0332"),
+            ("", "<0.0001", "0.0332"),
+        ] {
+            assert_eq!(format_p_after(prefix, 0.00001, PValueStyle::Standard), small);
+            assert_eq!(format_p_after(prefix, 0.03321, PValueStyle::Standard), usual);
+        }
         // The examples of the labels of the styles.
         for (pv, apa, nejm) in [
             (0.1234, ".12", "0.12"),

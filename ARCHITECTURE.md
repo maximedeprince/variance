@@ -170,6 +170,8 @@ Any sheet ─────────► print.rs (paginated A4: tables, results
   alpha `ExtGState`); `svg.rs` and `eps.rs` emit vector text directly; `emf.rs` and `wmf.rs` encode
   Windows metafiles record by record; `raster.rs` renders via `resvg` and supports RGB, grayscale,
   monochrome, and LZW-compressed CMYK TIFF.
+- `fonts.rs` embeds DejaVu Sans, the last resort of the raster formats and of the desktop UI: every
+  sign is drawn in the browser and on systems that have none of the usual fonts.
 
 ## 7. Files and automation (`variance-io`, `variance-script`, `variance-rexport`, `variance-pyexport`)
 

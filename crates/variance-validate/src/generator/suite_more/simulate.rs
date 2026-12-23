@@ -12,10 +12,21 @@ pub(super) fn spline_factors() -> Vec<Factor> {
     vec![
         f_str(
             "shape",
-            &["normal", "unequal", "unsorted", "duplicates", "missing", "replicates", "tiny"],
+            &[
+                "normal",
+                "unequal",
+                "unsorted",
+                "duplicates",
+                "missing",
+                "replicates",
+                "tiny",
+                "dates",
+                "doses",
+                "few",
+            ],
         ),
         f_str("method", &["cubic", "akima", "smoothing", "lowess", "segments"]),
-        f_num("knots", &[2.0, 4.0]),
+        f_num("knots", &[2.0, 4.0, 8.0]),
         f_num("smoothing", &[0.33, 0.6]),
     ]
 }
@@ -24,12 +35,24 @@ pub(super) fn spline_factors() -> Vec<Factor> {
 pub(super) fn spline_build(rng: &mut Rng, d: &Draw) -> Built {
     let shape = d.shape.as_str();
     let method = d.s("method");
-    let n = if shape == "tiny" { rng.range(3, 5) } else { rng.range(8, 20) };
-    let reps = if shape == "replicates" { rng.range(2, 3) } else { 1 };
+    let n = match shape {
+        "tiny" => rng.range(3, 5),
+        "few" => rng.range(4, 9),
+        _ => rng.range(8, 20),
+    };
+    let reps = match shape {
+        "replicates" => rng.range(2, 3),
+        "few" => rng.range(3, 6),
+        _ => 1,
+    };
     let k = rng.range(1, 2);
+    // Dates as a spreadsheet counts them, in days: far from zero compared with their range.
+    let origin = if shape == "dates" { 46_000.0 } else { 0.0 };
     let mut x: Vec<f64> = (0..n)
         .map(|i| match shape {
             "unequal" | "unsorted" => round_sig((i as f64 + 0.7 * rng.uniform()).powf(1.2), 6),
+            "dates" => origin + i as f64,
+            "doses" => 0.25 * 2f64.powi(i as i32),
             _ => i as f64 * 0.5,
         })
         .collect();
@@ -51,7 +74,7 @@ pub(super) fn spline_build(rng: &mut Rng, d: &Draw) -> Built {
         let ds: Vec<Vec<Option<f64>>> = xs
             .iter()
             .map(|xv| {
-                let xv = xv.unwrap_or(0.0);
+                let xv = xv.unwrap_or(0.0) - origin;
                 (0..reps)
                     .map(|_| {
                         if shape == "missing" && rng.chance(0.15) {

@@ -159,7 +159,7 @@ fn save_exported_table(app: &mut App, st: &ExportTableState) -> bool {
         .sheet(st.sheet)
         .map_or_else(|| "export".into(), |s| variance_engine::safe_file_name(&s.name));
     let Some(path) = crate::app::file_dialog(&app.session.prefs.export_folder)
-        .add_filter(st.opts.format.label(), &[ext])
+        .add_filter(tr(st.opts.format.label()), &[ext])
         .set_file_name(format!("{stem}.{ext}"))
         .save_file()
     else {
@@ -378,7 +378,7 @@ fn run_office_export(app: &mut App, st: &ExportOfficeState, save_as: bool) -> bo
             .and_then(|id| app.session.project.sheet(*id))
             .map_or_else(|| "Variance".into(), |s| variance_engine::safe_file_name(&s.name));
         let Some(path) = crate::app::file_dialog(&app.session.prefs.export_folder)
-            .add_filter(filter, &[ext])
+            .add_filter(tr(filter), &[ext])
             .set_file_name(format!("{stem}.{ext}"))
             .save_file()
         else {

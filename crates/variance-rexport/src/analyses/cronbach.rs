@@ -14,6 +14,7 @@ use variance_core::table::{TableKind, VariableType};
 const CRONBACH_R: &str = r"sub <- data[complete.cases(data[item_cols]), item_cols, drop = FALSE]
 X <- as.matrix(sub)
 n <- nrow(X); k <- ncol(X)
+X <- sweep(X, 2, X[1, ])  # same variances, fewer rounding errors
 
 if (auto_reverse) {
   R0 <- cor(X)
@@ -186,16 +187,14 @@ pub fn export(ctx: &Ctx<'_>) -> Result<Export, RExportError> {
         "results$mean_r",
         cell(find(sum, "Mean inter-item correlation"), 0),
     );
-    s.check(
-        "McDonald's omega total (raw)",
-        "results$omega_raw",
-        cell(find(sum, "McDonald's omega total (raw)"), 0),
-    );
-    s.check(
-        "McDonald's omega total (standardized)",
-        "results$omega_std",
-        cell(find(sum, "McDonald's omega total (standardized)"), 0),
-    );
+    // factanal stops when the likelihood no longer changes, which leaves six correct digits, and
+    // fewer when omega is close to 0.
+    for (label, expr) in [
+        ("McDonald's omega total (raw)", "results$omega_raw"),
+        ("McDonald's omega total (standardized)", "results$omega_std"),
+    ] {
+        s.check_tol(label, expr, cell(find(sum, label), 0), 1e-5, 1e-8);
+    }
     s.check(
         "Goodness-of-fit chi-square",
         "results$chi2",

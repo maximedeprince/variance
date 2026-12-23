@@ -1,17 +1,20 @@
 //! Appearance tab of the Format Graph dialog: symbol, bar, dropline, error-bar, line, area,
-//! and fitted-curve formatting controls.
+//! and fitted-curve formatting controls. It shows those that the type of graph draws
+//! ([`GraphSpec::uses`]), or the settings of its own that the graph has.
 
 use super::{
-    FormatGraphState, book_curve, curve_name, curves_of, is_xy, plot_choice, propagate, set_name,
+    FormatGraphState, book_curve, curve_name, curves_of, own, palette_of, plot_choice, propagate,
+    set_name,
 };
 use crate::app::App;
 use crate::format::{auto_color, dash_combo, section};
 use crate::i18n::tr;
 use eframe::egui;
 use variance_engine::core::graph::{
-    AreaPosition, DataSetFormat, ErrorBarStyle, ErrorDirection, GraphKind, LineShape, YAxisSide,
+    AreaPosition, DataSetFormat, ErrorBarStyle, ErrorDirection, GraphKind, GraphSpec, LineShape,
+    Setting, YAxisSide,
 };
-use variance_engine::core::style::{Color, FillPattern, LineDash, SymbolShape};
+use variance_engine::core::style::{Color, FillPattern, SymbolShape};
 
 /// Paints a symbol as the graphs draw it.
 fn paint_symbol(
@@ -29,8 +32,15 @@ fn paint_symbol(
 }
 
 /// Symbol picker: a button showing the symbol, opening the palette of every shape, filled
-/// and open.
-fn symbol_picker(ui: &mut egui::Ui, shape: &mut SymbolShape, filled: &mut bool, color: Color) {
+/// and open (`filled` is `None` on the graphs that draw open symbols only).
+fn symbol_picker(
+    ui: &mut egui::Ui,
+    shape: &mut SymbolShape,
+    filled: Option<&mut bool>,
+    color: Color,
+) {
+    let mut fill_chosen = filled.as_deref().copied().unwrap_or(false);
+    let fills: &[bool] = if filled.is_some() { &[true, false] } else { &[false] };
     let (rect, resp) = ui.allocate_exact_size(egui::vec2(64.0, 24.0), egui::Sense::click());
     let visuals = ui.style().interact(&resp);
     ui.painter().rect(rect, 2.0, visuals.weak_bg_fill, visuals.bg_stroke, egui::StrokeKind::Inside);
@@ -38,7 +48,7 @@ fn symbol_picker(ui: &mut egui::Ui, shape: &mut SymbolShape, filled: &mut bool, 
         ui.painter(),
         rect.left_center() + egui::vec2(18.0, 0.0),
         *shape,
-        *filled,
+        fill_chosen,
         color,
         10.0,
     );
@@ -47,7 +57,7 @@ fn symbol_picker(ui: &mut egui::Ui, shape: &mut SymbolShape, filled: &mut bool, 
         egui::vec2(14.0, 14.0),
     );
     crate::theme::combo_chevron(ui, chev_rect, visuals, false);
-    let state = tr(if *filled { "filled" } else { "open" });
+    let state = tr(if fill_chosen { "filled" } else { "open" });
     let resp = resp.on_hover_text(crate::i18n::tr_args(
         "{} ({}): click to choose",
         &[&tr(shape.label()), &state],
@@ -55,18 +65,18 @@ fn symbol_picker(ui: &mut egui::Ui, shape: &mut SymbolShape, filled: &mut bool, 
     let accent = crate::theme::ui_palette(ui).accent;
     egui::Popup::menu(&resp).show(|ui| {
         ui.spacing_mut().item_spacing = egui::vec2(2.0, 2.0);
-        for fill in [true, false] {
+        for &fill in fills {
             ui.horizontal(|ui| {
                 for s in SymbolShape::ALL {
                     // Symbols made of lines are the same filled or open.
                     let lines =
                         matches!(s, SymbolShape::Plus | SymbolShape::Cross | SymbolShape::Dash);
-                    if s == SymbolShape::None || (!fill && lines) {
+                    if s == SymbolShape::None || (!fill && lines && fills.len() > 1) {
                         continue;
                     }
                     let (r, cell) =
                         ui.allocate_exact_size(egui::vec2(26.0, 26.0), egui::Sense::click());
-                    let chosen = *shape == s && (*filled == fill || lines);
+                    let chosen = *shape == s && (fill_chosen == fill || lines);
                     if chosen || cell.hovered() {
                         let a = if chosen { 70 } else { 35 };
                         ui.painter().rect_filled(r, 3.0, accent.gamma_multiply(a as f32 / 255.0));
@@ -76,12 +86,15 @@ fn symbol_picker(ui: &mut egui::Ui, shape: &mut SymbolShape, filled: &mut bool, 
                     let label = format!("{} ({fstate})", tr(s.label()));
                     if cell.on_hover_text(label).clicked() {
                         *shape = s;
-                        *filled = fill;
+                        fill_chosen = fill;
                     }
                 }
             });
         }
     });
+    if let Some(filled) = filled {
+        *filled = fill_chosen;
+    }
 }
 
 /// Shows data set `entry` (or, past the data sets, a fitted curve) in the Appearance tab.
@@ -96,10 +109,20 @@ fn select_entry(st: &mut FormatGraphState, entry: usize) {
     st.global = false;
 }
 
-/// Renders the Appearance tab for the selected data set (or fitted curve).
+/// Renders the Appearance tab: the settings that the graph has of its own, or the format of the
+/// selected data set (or fitted curve).
 pub(super) fn appearance(ui: &mut egui::Ui, app: &mut App, st: &mut FormatGraphState) {
+    let scheme = palette_of(app, &st.spec);
+    let kind = st.spec.kind;
+    if own::has_own_settings(kind) {
+        section(ui, kind.label());
+        if let Some(t) = app.session.project.table(st.spec.source, st.spec.source_output) {
+            own::own_settings(ui, t, &scheme, &mut st.spec, true);
+        }
+        return;
+    }
     let n = st.spec.datasets.len();
-    let m = st.spec.curves.len();
+    let m = if st.spec.uses(Setting::FittedCurves) { st.spec.curves.len() } else { 0 };
     if n + m == 0 {
         ui.label(tr("This graph shows no data set: add some in the Plotted Data Sets tab."));
         return;
@@ -113,9 +136,7 @@ pub(super) fn appearance(ui: &mut egui::Ui, app: &mut App, st: &mut FormatGraphS
         curve_appearance(ui, app, st, c);
         return;
     }
-    let fitted = curves_of(app, &st.spec, st.current);
-    let kind = st.spec.kind;
-    let scheme = variance_engine::core::style::scheme_by_name(&st.spec.color_scheme);
+    let fitted = if m > 0 { curves_of(app, &st.spec, st.current) } else { Vec::new() };
     let auto = scheme.color(st.current);
     let mut before = st.spec.datasets[st.current].format.clone();
     // A "points only" graph draws no connecting line, whatever its data sets say.
@@ -125,16 +146,19 @@ pub(super) fn appearance(ui: &mut egui::Ui, app: &mut App, st: &mut FormatGraphS
     let mut f = before.clone();
     let shown_color = f.color.unwrap_or(auto);
     style_and_color_section(ui, st, &mut f, auto);
-    symbols_section(ui, &mut f, shown_color);
-    bars_and_spikes_section(ui, kind, &mut f, auto);
-    if is_xy(kind) {
+    // The sections below show what this graph draws, as it stands.
+    let spec = st.spec.clone();
+    symbols_section(ui, &spec, &mut f, shown_color);
+    fill_and_border_section(ui, &spec, &mut f, shown_color);
+    if spec.uses(Setting::DropLines) {
         droplines_section(ui, &mut f, shown_color);
     }
-    error_bars_section(ui, &mut f, auto);
-    let jump = connecting_line_section(ui, kind, &mut f, auto, &fitted);
-    if is_xy(kind) {
-        area_fill_section(ui, kind, &mut f, shown_color);
+    if spec.uses(Setting::ErrorBars) {
+        let auto = if kind.has_black_error_bars() { Color::BLACK } else { shown_color };
+        error_bars_section(ui, &spec, &mut f, auto);
     }
+    let jump = connecting_line_section(ui, &spec, &mut f, shown_color, &fitted);
+    area_fill_section(ui, &spec, &mut f, shown_color);
     additional_options_section(ui, st, &mut f);
     commit_format_edit(st, kind, &before, f);
     if let Some(c) = jump {
@@ -207,10 +231,13 @@ fn style_and_color_section(
 ) {
     let kind = st.spec.kind;
     section(ui, "Style");
-    if crate::dialogs::has_plot_choice(kind) {
-        plot_choice(ui, &mut st.spec.center, &mut st.spec.error_kind);
+    if st.spec.uses(Setting::Center) {
+        plot_choice(ui, kind, &mut st.spec.center, &mut st.spec.error_kind);
     } else {
         ui.label(egui::RichText::new(tr(kind.label()).as_ref()).weak());
+    }
+    if !st.spec.uses(Setting::Color) {
+        return;
     }
     egui::Grid::new("fg_color").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
         ui.label(tr("Color:"));
@@ -220,82 +247,102 @@ fn style_and_color_section(
 }
 
 /// Symbol visibility, shape picker, size, border, and fill toggle.
-fn symbols_section(ui: &mut egui::Ui, f: &mut DataSetFormat, shown_color: Color) {
+fn symbols_section(ui: &mut egui::Ui, spec: &GraphSpec, f: &mut DataSetFormat, shown: Color) {
+    let (hide, shape, size, fill) = (
+        spec.uses(Setting::HideSymbols),
+        spec.uses(Setting::SymbolShape),
+        spec.uses(Setting::SymbolSize),
+        spec.uses(Setting::SymbolFill),
+    );
+    if !(hide || shape || size) {
+        return;
+    }
     section(ui, "Symbols");
-    ui.checkbox(&mut f.show_symbols, tr("Show symbols"));
-    ui.add_enabled_ui(f.show_symbols, |ui| {
+    if hide {
+        ui.checkbox(&mut f.show_symbols, tr("Show symbols"));
+    }
+    ui.add_enabled_ui(f.show_symbols || !hide, |ui| {
         egui::Grid::new("fg_sym").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
-            ui.label(tr("Shape:"));
-            symbol_picker(ui, &mut f.symbol, &mut f.symbol_filled, shown_color);
-            ui.label(tr("Size:"));
-            ui.add(
-                egui::DragValue::new(&mut f.symbol_size).range(0.0..=30.0).speed(0.2).suffix(" pt"),
-            );
+            if shape {
+                ui.label(tr("Shape:"));
+                // The values over grouped bars are open black symbols.
+                let color = if fill { shown } else { Color::BLACK };
+                symbol_picker(ui, &mut f.symbol, fill.then_some(&mut f.symbol_filled), color);
+            }
+            if size {
+                ui.label(tr("Size:"));
+                ui.add(
+                    egui::DragValue::new(&mut f.symbol_size)
+                        .range(0.0..=30.0)
+                        .speed(0.2)
+                        .suffix(" pt"),
+                );
+            }
             ui.end_row();
-            ui.label(tr("Border color:"));
-            auto_color(ui, &mut f.symbol_border, shown_color);
-            ui.label(tr("Border thickness:"));
-            ui.add(
-                egui::DragValue::new(&mut f.symbol_border_width)
-                    .range(0.0..=6.0)
-                    .speed(0.05)
-                    .suffix(" pt"),
-            );
-            ui.end_row();
-            ui.label(tr("Fill:"));
-            ui.checkbox(&mut f.symbol_filled, tr("Filled symbols"));
-            ui.end_row();
+            if fill {
+                ui.label(tr("Border color:"));
+                auto_color(ui, &mut f.symbol_border, shown);
+                ui.label(tr("Border thickness:"));
+                ui.add(
+                    egui::DragValue::new(&mut f.symbol_border_width)
+                        .range(0.0..=6.0)
+                        .speed(0.05)
+                        .suffix(" pt"),
+                );
+                ui.end_row();
+                ui.label(tr("Fill:"));
+                ui.checkbox(&mut f.symbol_filled, tr("Filled symbols"));
+                ui.end_row();
+            }
         });
     });
 }
 
-/// Bar/violin fill, pattern, border width, and XY spike thickness controls.
-fn bars_and_spikes_section(ui: &mut egui::Ui, kind: GraphKind, f: &mut DataSetFormat, auto: Color) {
-    let bars = matches!(
-        kind,
-        GraphKind::ColumnBar
-            | GraphKind::ColumnScatterBar
-            | GraphKind::GroupedInterleaved
-            | GraphKind::GroupedStacked
-            | GraphKind::GroupedSeparated
-            | GraphKind::XyBars
-            | GraphKind::XySpikes
-            | GraphKind::GroupedScatterBars
-            | GraphKind::ColumnViolin
-            | GraphKind::ColumnBoxViolin
-            | GraphKind::ColumnRaincloud
-            | GraphKind::GroupedViolin
-            | GraphKind::ColumnFloatingBar
-    );
-    if bars {
-        section(ui, "Bars, spikes and areas");
+/// Fill, pattern and border of bars, boxes and violins, and thickness of the graphs made of
+/// single lines (spikes, low-high lines).
+fn fill_and_border_section(
+    ui: &mut egui::Ui,
+    spec: &GraphSpec,
+    f: &mut DataSetFormat,
+    auto: Color,
+) {
+    // The fill of an area graph is under "Area fill".
+    let fill = spec.uses(Setting::Fill) && spec.kind != GraphKind::XyArea;
+    let (pattern, border) = (spec.uses(Setting::Pattern), spec.uses(Setting::Border));
+    if fill || pattern || border {
+        section(ui, "Fill and border");
         egui::Grid::new("fg_bars").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
-            ui.label(tr("Fill color:"));
-            auto_color(ui, &mut f.fill, auto);
-            ui.label(tr("Pattern:"));
-            crate::theme::combo_box("fg_pattern").selected_text(tr(f.pattern.label())).show_ui(
-                ui,
-                |ui| {
-                    for p in FillPattern::ALL {
-                        ui.selectable_value(&mut f.pattern, p, tr(p.label()));
-                    }
-                },
-            );
+            if fill {
+                ui.label(tr("Fill color:"));
+                auto_color(ui, &mut f.fill, auto);
+            }
+            if pattern {
+                ui.label(tr("Pattern:"));
+                crate::theme::combo_box("fg_pattern").selected_text(tr(f.pattern.label())).show_ui(
+                    ui,
+                    |ui| {
+                        for p in FillPattern::ALL {
+                            ui.selectable_value(&mut f.pattern, p, tr(p.label()));
+                        }
+                    },
+                );
+            }
             ui.end_row();
-            ui.label(tr("Border thickness:"));
-            ui.add(
-                egui::DragValue::new(&mut f.border_width)
-                    .range(0.0..=6.0)
-                    .speed(0.05)
-                    .suffix(" pt"),
-            );
-            ui.end_row();
+            if border {
+                ui.label(tr("Border thickness:"));
+                ui.add(
+                    egui::DragValue::new(&mut f.border_width)
+                        .range(0.0..=6.0)
+                        .speed(0.05)
+                        .suffix(" pt"),
+                );
+                ui.end_row();
+            }
         });
     }
-    if kind == GraphKind::XySpikes {
-        // The spikes of this graph type are drawn with the thickness of the data set's line
-        // (its connecting line is hidden).
-        section(ui, "Spikes");
+    if spec.uses(Setting::LineWidth) && !spec.uses(Setting::LineDash) {
+        // These graphs are drawn with the thickness of the line of the data set.
+        section(ui, if spec.kind == GraphKind::XySpikes { "Spikes" } else { "Line" });
         ui.horizontal(|ui| {
             ui.label(tr("Thickness:"));
             ui.add(
@@ -333,7 +380,7 @@ fn droplines_section(ui: &mut egui::Ui, f: &mut DataSetFormat, shown_color: Colo
 }
 
 /// Error-bar visibility, color, direction, style, and line thickness controls.
-fn error_bars_section(ui: &mut egui::Ui, f: &mut DataSetFormat, auto: Color) {
+fn error_bars_section(ui: &mut egui::Ui, spec: &GraphSpec, f: &mut DataSetFormat, auto: Color) {
     section(ui, "Error bars");
     ui.checkbox(&mut f.error_bars.show, tr("Show error bars"));
     ui.add_enabled_ui(f.error_bars.show, |ui| {
@@ -354,7 +401,9 @@ fn error_bars_section(ui: &mut egui::Ui, f: &mut DataSetFormat, auto: Color) {
                 .selected_text(tr(f.error_bars.style.label()))
                 .show_ui(ui, |ui| {
                     for s in ErrorBarStyle::ALL {
-                        ui.selectable_value(&mut f.error_bars.style, s, tr(s.label()));
+                        if s != ErrorBarStyle::Band || spec.uses(Setting::ErrorBand) {
+                            ui.selectable_value(&mut f.error_bars.style, s, tr(s.label()));
+                        }
                     }
                 });
             ui.label(tr("Thickness:"));
@@ -369,57 +418,40 @@ fn error_bars_section(ui: &mut egui::Ui, f: &mut DataSetFormat, auto: Color) {
     });
 }
 
-/// Connecting line section; returns a curve index when the user jumps to format a fitted curve.
+/// Line of the data set: the one that joins the points, or the survival curve itself. Returns
+/// a curve index when the user jumps to format a fitted curve.
 fn connecting_line_section(
     ui: &mut egui::Ui,
-    kind: GraphKind,
+    spec: &GraphSpec,
     f: &mut DataSetFormat,
     auto: Color,
     fitted: &[usize],
 ) -> Option<usize> {
-    section(ui, "Connecting line or curve");
-    let no_line = matches!(kind, GraphKind::XyBars | GraphKind::XySpikes);
-    ui.add_enabled(!no_line, egui::Checkbox::new(&mut f.line.show, tr("Connect the points")))
-        .on_disabled_hover_text(tr("Bars and spikes graphs have no connecting line (Graph Type…)"));
-    ui.add_enabled_ui(f.line.show && !no_line, |ui| {
-        egui::Grid::new("fg_line").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
-            ui.label(tr("Color:"));
-            auto_color(ui, &mut f.line.color, auto);
-            ui.label(tr("Thickness:"));
-            ui.add(
-                egui::DragValue::new(&mut f.line.width)
-                    .range(0.25..=10.0)
-                    .speed(0.05)
-                    .suffix(" pt"),
-            );
-            ui.end_row();
-            ui.label(tr("Pattern:"));
-            crate::theme::combo_box("fg_dash").selected_text(tr(f.line.dash.label())).show_ui(
-                ui,
-                |ui| {
-                    for d in LineDash::ALL {
-                        ui.selectable_value(&mut f.line.dash, d, tr(d.label()));
-                    }
-                },
-            );
-            ui.label(tr("Style:"));
-            crate::theme::combo_box("fg_lshape").selected_text(tr(f.line.shape.label())).show_ui(
-                ui,
-                |ui| {
-                    for sh in LineShape::ALL {
-                        ui.selectable_value(&mut f.line.shape, sh, tr(sh.label()));
-                    }
-                },
-            );
-            ui.end_row();
+    // The points of a graph of points only can be connected: it becomes one of points and
+    // lines (see `commit_format_edit`).
+    let mut lined = spec.clone();
+    if lined.kind == GraphKind::XyPoints {
+        lined.kind = GraphKind::XyPointsLines;
+    }
+    let (connects, dash) = (lined.uses(Setting::Line), lined.uses(Setting::LineDash));
+    if !dash && fitted.is_empty() {
+        return None;
+    }
+    section(ui, if dash && !connects { "Curve" } else { "Connecting line or curve" });
+    if connects {
+        ui.checkbox(&mut f.line.show, tr("Connect the points"));
+    }
+    if dash {
+        ui.add_enabled_ui(f.line.show || !connects, |ui| {
+            line_format_grid(ui, &lined, f, auto);
+            if lined.uses(Setting::LineEnds) {
+                ui.horizontal(|ui| {
+                    ui.checkbox(&mut f.line.start_at_origin, tr("Line starts at the origin"));
+                    ui.checkbox(&mut f.line.gap_at_symbols, tr("Break lines around symbols"));
+                });
+            }
         });
-        if is_xy(kind) {
-            ui.horizontal(|ui| {
-                ui.checkbox(&mut f.line.start_at_origin, tr("Line starts at the origin"));
-                ui.checkbox(&mut f.line.gap_at_symbols, tr("Break lines around symbols"));
-            });
-        }
-    });
+    }
     let mut jump = None;
     if !fitted.is_empty() {
         // The fitted curve is not the connecting line: it has its own format.
@@ -438,15 +470,54 @@ fn connecting_line_section(
     jump
 }
 
+/// Color, thickness, pattern and shape of the line of a data set.
+fn line_format_grid(ui: &mut egui::Ui, spec: &GraphSpec, f: &mut DataSetFormat, auto: Color) {
+    egui::Grid::new("fg_line").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
+        if spec.uses(Setting::Line) {
+            ui.label(tr("Color:"));
+            auto_color(ui, &mut f.line.color, auto);
+        }
+        ui.label(tr("Thickness:"));
+        // A survival curve is never thinner than 1.5 pt.
+        let thinnest = if spec.kind.is_survival() { 1.5 } else { 0.25 };
+        let mut width = f.line.width.max(thinnest);
+        let thickness = egui::DragValue::new(&mut width).range(thinnest..=10.0).speed(0.05);
+        if ui.add(thickness.suffix(" pt")).changed() {
+            f.line.width = width;
+        }
+        if spec.uses(Setting::Line) {
+            ui.end_row();
+        }
+        ui.label(tr("Pattern:"));
+        dash_combo(ui, "fg_dash", &mut f.line.dash);
+        if spec.uses(Setting::LineShape) {
+            ui.label(tr("Style:"));
+            crate::theme::combo_box("fg_lshape").selected_text(tr(f.line.shape.label())).show_ui(
+                ui,
+                |ui| {
+                    for sh in LineShape::ALL {
+                        ui.selectable_value(&mut f.line.shape, sh, tr(sh.label()));
+                    }
+                },
+            );
+        }
+        ui.end_row();
+    });
+}
+
 /// Area fill options for XY graphs.
 fn area_fill_section(
     ui: &mut egui::Ui,
-    kind: GraphKind,
+    spec: &GraphSpec,
     f: &mut DataSetFormat,
     shown_color: Color,
 ) {
+    let area = spec.kind == GraphKind::XyArea;
+    if !area && !spec.uses(Setting::AreaFill) {
+        return;
+    }
     section(ui, "Area fill");
-    if kind == GraphKind::XyArea {
+    if area {
         egui::Grid::new("fg_area").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
             ui.label(tr("Fill color:"));
             auto_color(ui, &mut f.fill, shown_color);
@@ -471,21 +542,37 @@ fn area_fill_section(
 
 /// Y-axis assignment, point labels, and per-data-set legend visibility/text.
 fn additional_options_section(ui: &mut egui::Ui, st: &mut FormatGraphState, f: &mut DataSetFormat) {
+    let (right_axis, labels, legend, entry) = (
+        st.spec.uses(Setting::SecondYAxis),
+        st.spec.uses(Setting::PointLabels),
+        st.spec.uses(Setting::Legend),
+        st.spec.uses(Setting::LegendEntry),
+    );
+    if !(right_axis || labels || legend) {
+        return;
+    }
     section(ui, "Additional options");
     egui::Grid::new("fg_more").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
-        ui.label(tr("Plot data on:"));
-        ui.horizontal(|ui| {
-            ui.radio_value(&mut f.axis, YAxisSide::Left, tr("Y axis"));
-            ui.radio_value(&mut f.axis, YAxisSide::Right, tr("Second Y axis"));
-        });
-        ui.end_row();
-        ui.label(tr("Labels:"));
-        ui.checkbox(&mut f.label_points, tr("Show the row label next to each point"));
-        ui.end_row();
-        ui.label(tr("Legend:"));
-        ui.checkbox(&mut st.spec.legend.show, tr("Show the legend"));
-        ui.end_row();
-        if !st.global
+        if right_axis {
+            ui.label(tr("Plot data on:"));
+            ui.horizontal(|ui| {
+                ui.radio_value(&mut f.axis, YAxisSide::Left, tr("Y axis"));
+                ui.radio_value(&mut f.axis, YAxisSide::Right, tr("Second Y axis"));
+            });
+            ui.end_row();
+        }
+        if labels {
+            ui.label(tr("Labels:"));
+            ui.checkbox(&mut f.label_points, tr("Show the row label next to each point"));
+            ui.end_row();
+        }
+        if legend {
+            ui.label(tr("Legend:"));
+            ui.checkbox(&mut st.spec.legend.show, tr("Show the legend"));
+            ui.end_row();
+        }
+        if entry
+            && !st.global
             && let Some(d) = st.spec.datasets.get_mut(st.current)
         {
             ui.label("");
@@ -535,7 +622,9 @@ fn commit_format_edit(
 
 /// Appearance of a curve fitted by an analysis.
 fn curve_appearance(ui: &mut egui::Ui, app: &mut App, st: &mut FormatGraphState, c: usize) {
-    let scheme = variance_engine::core::style::scheme_by_name(&st.spec.color_scheme);
+    let scheme = palette_of(app, &st.spec);
+    // The curves of a survival graph are those of its data sets: the analysis adds the band.
+    let survival = st.spec.kind.is_survival();
     let cv = book_curve(app, &st.spec.curves[c]).cloned();
     // Its data set gives its automatic color.
     let set = cv
@@ -564,11 +653,16 @@ fn curve_appearance(ui: &mut egui::Ui, app: &mut App, st: &mut FormatGraphState,
         })
         .weak(),
     );
-    ui.checkbox(&mut pc.line.show, tr("Show the curve"));
-    ui.add_enabled_ui(pc.line.show, |ui| {
+    if !survival {
+        ui.checkbox(&mut pc.line.show, tr("Show the curve"));
+    }
+    ui.add_enabled_ui(pc.line.show || survival, |ui| {
         egui::Grid::new("fg_curve").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
             ui.label(tr("Color:"));
             auto_color(ui, &mut pc.line.color, auto);
+            if survival {
+                return;
+            }
             ui.label(tr("Thickness:"));
             ui.add(
                 egui::DragValue::new(&mut pc.line.width)

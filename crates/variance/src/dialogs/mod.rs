@@ -32,7 +32,7 @@ pub use graph::{ColorSchemeState, DataSetsState, MatchGraphsState, PairwiseState
 pub use import::ImportState;
 pub use import_sheets::ImportSheetsState;
 pub use layout::{EmbeddedTable, InsertConstant, LayoutState, PageSizeState, PlaceGraphState};
-pub use new_graph::{NewGraphState, has_plot_choice};
+pub use new_graph::NewGraphState;
 pub use palette::CommandPaletteState;
 pub use params::ParamsState;
 pub use project::{ExportState, PrintState, PrintWhat, ScriptState};

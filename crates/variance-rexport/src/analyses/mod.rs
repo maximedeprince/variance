@@ -37,11 +37,12 @@ mod simulate;
 mod survival;
 mod ttest;
 
-use crate::book::Book;
+use crate::book::{Book, cell, interval};
 use crate::script::{Header, Script};
 use crate::{Export, Lang, Options, RExportError};
 use variance_analysis::AnalysisInput;
 use variance_core::ParamSet;
+use variance_core::results::ResultRow;
 use variance_core::table::DataTable;
 
 /// Everything an analysis module needs.
@@ -219,6 +220,20 @@ pub fn export(analysis: &str, ctx: &Ctx<'_>) -> Result<Export, RExportError> {
         "monte_carlo" => Ok(simulate::export_monte_carlo(ctx)),
         other => Err(RExportError::UnknownAnalysis(other.to_string())),
     }
+}
+
+/// Checks the `k`-th row `r` of a table of coefficients: `b`, `se`, `ci_lo`, `ci_hi`, `p` and the
+/// test statistic (its label and its name in the results).
+pub fn check_coefficient(s: &mut Script, r: &ResultRow, k: usize, statistic: (&str, &str)) {
+    let at = |name: &str| format!("results[['{name}.{k}']]");
+    s.check_or_zero(format!("{}: estimate", r.label), at("b"), cell(Some(r), 0), Some(&at("se")));
+    s.check(format!("{}: SE", r.label), at("se"), cell(Some(r), 1));
+    let (lo, hi) = interval(Some(r), 2);
+    s.check(format!("{}: CI lower", r.label), at("ci_lo"), lo);
+    s.check(format!("{}: CI upper", r.label), at("ci_hi"), hi);
+    let (label, name) = statistic;
+    s.check_or_zero(format!("{}: {label}", r.label), at(name), cell(Some(r), 3), None);
+    s.check(format!("{}: P value", r.label), at("p"), cell(Some(r), 4));
 }
 
 /// Refuses the tables entered as means and SDs (R needs the individual values).

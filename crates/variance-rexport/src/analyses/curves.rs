@@ -68,18 +68,34 @@ fn emit_spline_method(s: &mut Script, method: &str, knots: usize, smoothing: f64
         )),
         "smoothing" => s.code(&format!(
             r"eval_curve <- function(x, y, grid) {{
-  knots <- {knots}L; xs <- sort(x)
-  kn <- vapply(seq_len(knots), function(k) as.numeric(quantile(xs, k / (knots + 1), type = 6)), 0)
-  basis <- function(v) {{ M <- cbind(1, v, v^2, v^3); for (k in kn) M <- cbind(M, pmax(v - k, 0)^3); M }}
-  X <- basis(x); keep <- integer(0)
-  for (j in seq_len(ncol(X))) {{
-    v <- X[, j]; n0 <- sqrt(sum(v^2)); if (!(n0 > 0)) next
-    r <- if (length(keep)) qr.resid(qr(X[, keep, drop = FALSE], tol = 0), v) else v
-    if (sqrt(sum(r^2)) > 1e-9 * n0) keep <- c(keep, j)
+  knots <- {knots}L; if (length(x) < knots + 4L) stop('too few points for this number of knots')
+  a <- min(x); w <- max(x) - a; if (!(w > 0)) w <- 1
+  # X brought to 0-1: sorted values, distinct values and degree of the pieces.
+  u <- sort((x - a) / w); d <- u[c(TRUE, diff(u) > 1e-9)]; p <- min(3L, length(d) - 1L)
+  inner <- numeric(0)
+  if (p == 3L) for (k in seq_len(knots)) {{
+    q <- as.numeric(quantile(u, k / (knots + 1), type = 6))
+    if (q - max(0, inner) > 1e-9 && 1 - q > 1e-9) inner <- c(inner, q)
   }}
-  cf <- rep(0, ncol(X))
-  if (length(keep)) {{ b <- qr.coef(qr(X[, keep, drop = FALSE], tol = 0), y); b[!is.finite(b)] <- 0; cf[keep] <- b }}
-  as.numeric(basis(grid) %*% cf)
+  with_ends <- function(inner) c(rep(0, p + 1L), inner, rep(1, p + 1L))
+  # Schoenberg-Whitney: each B-spline needs an X value of its own where it is not zero.
+  determined <- function(t) {{
+    m <- length(t) - p - 1L; v <- -1
+    for (j in seq_len(m)) {{
+      free <- d[d > v & (j == 1L | d > t[j] + 1e-9)]
+      if (!length(free)) return(FALSE)
+      v <- free[1L]; if (j < m && v >= t[j + p + 1L] - 1e-9) return(FALSE)
+    }}
+    TRUE
+  }}
+  # Otherwise the outermost knots are left out: the largest, then the smallest, and so on.
+  largest <- TRUE
+  while (!determined(with_ends(inner))) {{
+    inner <- if (largest) inner[-length(inner)] else inner[-1L]; largest <- !largest
+  }}
+  design <- function(v) if (p == 0L) matrix(1, length(v), 1L) else
+    splines::splineDesign(with_ends(inner), pmin((v - a) / w, 1), ord = p + 1L)
+  as.numeric(design(grid) %*% qr.coef(qr(design(x), tol = 0), y))
 }}"
         )),
         "segments" => s.code(

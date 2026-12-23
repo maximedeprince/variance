@@ -310,7 +310,7 @@ Pour chaque paire de points i < j, en écartant les paires identiques (`xi = xj`
 S_ij = (yj − yi) / (xj − xi)        (S_ij = +∞ si xj = xi et yj ≠ yi)
 ```
 
-Les pentes exactement égales à −1 sont écartées (pour préserver la symétrie entre X et Y). Soit N le nombre de pentes restantes, rangées par ordre croissant `S_(1) ≤ … ≤ S_(N)`, et K le nombre de pentes strictement inférieures à −1 (décalage compensant la coupure en −1) :
+Les pentes égales à −1 sont écartées (pour préserver la symétrie entre X et Y). Soit N le nombre de pentes restantes, rangées par ordre croissant `S_(1) ≤ … ≤ S_(N)`, et K le nombre de pentes strictement inférieures à −1 (décalage compensant la coupure en −1) :
 
 ```
 pente              b = S à la position (N + 1)/2 + K
@@ -319,6 +319,8 @@ abscisse origine     = −a / b
 ```
 
 où une position demi-entière `m + 0,5` vaut la moyenne `½ (S_(m) + S_(m+1))`.
+
+Un nombre décimal comme 36,6 n'est pas exact dans les nombres binaires d'un ordinateur : 36,9 − 36,6 et 37,1 − 36,8 diffèrent par leurs derniers chiffres. Avec des mesures au pas de 0,1 ou de 0,01, les pentes égales à −1 tomberaient alors au hasard d'un côté ou de l'autre de −1, ce qui décalerait un peu la pente et son intervalle. Variance calcule donc les pentes sur des nombres entiers (36,6 et 37,15 deviennent 3660 et 3715). Quand les valeurs ont trop de chiffres pour cela (des moyennes de trois réplicats, par exemple), deux valeurs plus proches que 10⁻¹² de leur taille comptent comme égales, et une pente compte comme égale à −1 quand `(xj − xi) + (yj − yi)` est nul à cette même précision. `mcr` ne prend pas cette précaution : avec des décimales, ses résultats peuvent différer légèrement de ceux de Variance. Multipliez les deux colonnes par 10, 100, etc. pour lui donner des nombres entiers, et les pentes concordent.
 
 **Intervalles de confiance analytiques** (Passing et Bablok, 1983 ; z = quantile d'ordre (1 + C)/2 de la loi normale centrée réduite, 1,96 pour 95 %) :
 
@@ -329,7 +331,7 @@ IC(b) = [ S en lo,  S en hi ]              (non borné si lo < 1 ou hi > N)
 IC(a) = [ médiane(yi − b_hi · xi),  médiane(yi − b_lo · xi) ]
 ```
 
-**Test cusum de linéarité.** Les résidus sont calculés par `ri = (yi − b · xi) − a` (les valeurs à l'intérieur du bruit d'arrondi en virgule flottante, 10⁻¹² de l'échelle des données, sont traitées comme nulles afin qu'un point situé mathématiquement sur la droite ne reçoive pas de signe parasite). Soient `n+` et `n−` les nombres de résidus strictement positifs et strictement négatifs ; chaque point reçoit le score `+√(n− / n+)` si `ri > 0`, `−√(n+ / n−)` si `ri < 0`, et `0` si `ri = 0`. Les points de résidu non nul sont ordonnés selon leur projection sur la droite ajustée `Di = (xi − x1) + b (yi − y1)`. La somme cumulée des scores est évaluée à chaque valeur distincte de `Di` :
+**Test cusum de linéarité.** Les résidus sont calculés par `ri = (yi − b · xi) − a` (les valeurs à l'intérieur du bruit d'arrondi en virgule flottante, 10⁻¹² de l'échelle des données, sont traitées comme nulles afin qu'un point situé mathématiquement sur la droite ne reçoive pas de signe parasite). Soient `n+` et `n−` les nombres de résidus strictement positifs et strictement négatifs ; chaque point reçoit le score `+√(n− / n+)` si `ri > 0`, `−√(n+ / n−)` si `ri < 0`, et `0` si `ri = 0`. Les points de résidu non nul sont ordonnés selon leur projection sur la droite ajustée `Di = (xi − x1) + b (yi − y1)`. La somme cumulée des scores est évaluée à chaque valeur distincte de `Di` (des valeurs plus proches que 10⁻¹² de l'échelle des données comptent comme égales, si bien que le résultat ne dépend pas de l'ordre des lignes) :
 
 ```
 H = max |cumsum(scores)| / √(n+ + n−)

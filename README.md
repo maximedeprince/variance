@@ -22,7 +22,7 @@
   <img src="https://img.shields.io/badge/Rust-1.89%2B-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust 1.89+">
   <img src="https://img.shields.io/badge/unsafe-forbidden-16A34A?style=flat-square" alt="unsafe forbidden">
   <a href="validation/REPORT.md"><img src="https://img.shields.io/badge/R%20%C2%B7%20Dec%202026-100%25%20(100%2C057)-059669?style=flat-square&logo=r&logoColor=white" alt="December 2026 campaign against R and NIST"></a>
-  <a href="validation/PYTHON_REPORT.md"><img src="https://img.shields.io/badge/verified%20vs%20Python-100%25%20(61%2F61%20%C2%B7%202%2C710%20scripts)-0284C7?style=flat-square&logo=python&logoColor=white" alt="Verified against Python (NumPy/SciPy)"></a>
+  <a href="validation/PYTHON_REPORT.md"><img src="https://img.shields.io/badge/verified%20vs%20Python-100%25%20(61%2F61%20%C2%B7%202%2C718%20scripts)-0284C7?style=flat-square&logo=python&logoColor=white" alt="Verified against Python (NumPy/SciPy)"></a>
   <a href="https://doi.org/10.5281/zenodo.24693963"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fzenodo.org%2Fapi%2Frecords%2F24693963&query=%24.doi&label=DOI&color=1682D4&style=flat-square&logo=zenodo&logoColor=white" alt="Zenodo DOI (latest release)"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-2563EB?style=flat-square" alt="PRs welcome"></a>
 </p>
@@ -356,7 +356,7 @@ zero R code is reused inside Variance.
 - **Strict tolerances:** `1e-9` relative for closed-form formulas, `1e-6` for numerical integration
   and iterative solvers (studentized range, multivariate *t*, REML), `1e-5` for nonlinear
   regression, plus a double-precision rounding floor. Tolerances are never loosened to hide a bug:
-  the bench uncovered and helped fix **71 defects**, each locked down with a regression test
+  the bench uncovered and helped fix **80 defects**, each locked down with a regression test
   ([`validation/DISCREPANCIES.md`](validation/DISCREPANCIES.md)).
 - **Offline CI protection:** a frozen golden sample of **17,399 cases** across **all 61 analyses**
   (plus live verification of **all 104 built-in equations**) runs automatically inside
@@ -590,8 +590,9 @@ GPLv3+, ensuring that Variance and its derivative works remain free and open sou
 Unless explicitly stated otherwise, any contribution intentionally submitted for inclusion in
 Variance shall be licensed under the GPL-3.0-or-later, without any additional terms or conditions.
 
-Open-source dependencies retain their respective licenses; the full list and license texts are
-bundled with published releases (`THIRD-PARTY-LICENSES.html`).
+Open-source dependencies, and the DejaVu Sans font embedded in the programs, retain their
+respective licenses; the full list and license texts are bundled with published releases
+(`THIRD-PARTY-LICENSES.html`).
 
 GraphPad Prism is a registered trademark of GraphPad Software, LLC. Variance is an independent
 open-source project with no affiliation with GraphPad Software.

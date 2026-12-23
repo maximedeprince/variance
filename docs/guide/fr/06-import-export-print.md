@@ -318,6 +318,7 @@ Deux valeurs concordent quand :
 
 - leur écart relatif est inférieur à un millionième ;
 - pour une valeur P, l'écart absolu est inférieur à 1e-14 (Variance n'affiche pas les chiffres de P aussi petites) ;
+- pour une grandeur nulle (la différence de deux moyennes égales, par exemple), l'écart est inférieur à 1e-12 erreur type, la trace que laissent les arrondis ;
 - une case vide dans Variance (valeur non calculable) correspond à NA, NaN ou une valeur infinie dans R.
 
 Quelques résultats ont une tolérance plus large, indiquée dans le script, parce que la fonction de R est moins précise que le calcul de Variance : `ptukey()` et `qtukey()`, que R documente comme précises à environ 4 décimales (tests de Tukey, de Newman-Keuls et de Games-Howell : 1e-4 sur les P, un dix-millième de la demi-largeur sur les bornes des intervalles) ; le modèle mixte, dont lme4 optimise numériquement la vraisemblance (écart relatif de 1e-4) ; les lois de Dunnett intégrées numériquement (1e-5).
@@ -415,7 +416,7 @@ Les documents sont des paquets Office Open XML standard, lisibles par Microsoft 
 
 ## Envoyer par e-mail
 
-**Fichier › Courriel** propose **Projet**, **Feuilles liées** et **Feuille active** ; le groupe **Sortie** du ruban a un bouton e-mail avec **Send the Sheet (PDF) by E-mail…** et **Send the Project by E-mail…** ; le menu **Feuilles liées** a **Courriel**.
+**Fichier › Courriel** propose **Projet**, **Feuilles liées** et **Feuille active** ; le groupe **Sortie** du ruban a un bouton e-mail avec **Envoyer la feuille (PDF) par e-mail…** et **Envoyer le projet par e-mail…** ; le menu **Feuilles liées** a **Courriel**.
 
 - **Feuille active** : la feuille affichée (graphe, layout, table, résultats, feuille de notes), en **PDF** (mise en page comme à l'impression : voir « Imprimer et créer un PDF ») ;
 - **Feuilles liées** : un projet réduit aux feuilles liées à la feuille active, au format **.var** ;
@@ -545,7 +546,7 @@ Les arguments entre crochets sont facultatifs.
 
 | Commande | Effet |
 |---|---|
-| `Import [fichier] [ligne] [colonne]` | importe un fichier texte ou un classeur dans la table de données active, à la ligne et à la colonne données (1 et 1 par défaut ; la colonne 0 est celle des X ou des libellés de lignes). Sans nom de fichier, utilise le fichier de la boucle `ForEach motif`. Utilise les options d'import **par défaut** du programme (séparateur, titres et première colonne détectés, valeurs manquantes NA, N/A, ., NaN et -, astérisques = exclu), pas celles que vous avez enregistrées avec **Save these settings as the default**. Les cellules visées sont écrasées |
+| `Import [fichier] [ligne] [colonne]` | importe un fichier texte ou un classeur dans la table de données active, à la ligne et à la colonne données (1 et 1 par défaut ; la colonne 0 est celle des libellés de lignes, et la colonne 1 celle des X dans une table qui en a). Sans nom de fichier, utilise le fichier de la boucle `ForEach motif`. Utilise les options d'import **par défaut** du programme (séparateur, titres et première colonne détectés, valeurs manquantes NA, N/A, ., NaN et -, astérisques = exclu), pas celles que vous avez enregistrées avec **Save these settings as the default**. Les cellules visées sont écrasées |
 | `InsertData [ligne] [colonne]` suivi d'un bloc `<data>` … `</data>` | insère les lignes du bloc (valeurs séparées par des tabulations ou des virgules) dans la table active |
 | `ClearTable [ligne, colonne, sous-colonne]` | sans argument, efface toute la table (valeurs et libellés de lignes) ; avec des arguments, efface une seule cellule (colonne = numéro du jeu de données, sous-colonne = numéro du réplicat) |
 | `SetYReplicates n` | règle le nombre de sous-colonnes (réplicats) de la table active |

@@ -6,7 +6,9 @@ use crate::app::App;
 use crate::i18n::tr;
 use crate::thumbs;
 use eframe::egui;
-use variance_engine::core::graph::{Center, ErrorKind, GraphKind, LineFormat, PlottedCurve};
+use variance_engine::core::graph::{
+    Center, ErrorKind, GraphKind, LineFormat, PlottedCurve, Setting,
+};
 use variance_engine::core::{SheetId, SheetKind, TableKind};
 use variance_engine::render::RenderOptions;
 
@@ -72,32 +74,10 @@ pub fn tabs(table: TableKind) -> Vec<(&'static str, Vec<GraphKind>)> {
     out
 }
 
-/// Whether the graph type shows a center value with error bars.
-pub fn has_plot_choice(kind: GraphKind) -> bool {
-    matches!(
-        kind,
-        GraphKind::XyPoints
-            | GraphKind::XyPointsLines
-            | GraphKind::XyLines
-            | GraphKind::XyBars
-            | GraphKind::ColumnScatter
-            | GraphKind::ColumnScatterBar
-            | GraphKind::ColumnBar
-            | GraphKind::ColumnMeanError
-            | GraphKind::NestedSuperPlot
-            | GraphKind::GroupedInterleaved
-            | GraphKind::GroupedStacked
-            | GraphKind::GroupedSeparated
-            | GraphKind::GroupedScatter
-            | GraphKind::GroupedPointsLines
-            | GraphKind::XyReplicatesMeans
-            | GraphKind::GroupedScatterBars
-            | GraphKind::GroupedSuperimposed
-            | GraphKind::GroupedSeparatedScatter
-            | GraphKind::GroupedArea
-            | GraphKind::ColumnLowHigh
-            | GraphKind::GroupedLowHigh
-    )
+/// Whether the graph type shows a center value (with error bars or without). A graph of every
+/// replicate has one only once the line of its means is shown, in Format Graph.
+fn has_plot_choice(kind: GraphKind) -> bool {
+    kind.draws(Setting::Center) && kind != GraphKind::XyReplicates
 }
 
 /// State of the Create New Graph dialog (also Change Graph Type).
@@ -413,7 +393,7 @@ fn graph_options_and_preview(
             );
             ui.add_space(6.0);
             if has_plot_choice(st.kind) {
-                crate::format::graph::plot_choice(ui, &mut st.center, &mut st.error);
+                crate::format::graph::plot_choice(ui, st.kind, &mut st.center, &mut st.error);
             }
             // Only XY graphs place replicates side by side.
             if st.kind.shows_replicates()

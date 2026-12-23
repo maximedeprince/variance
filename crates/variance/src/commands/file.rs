@@ -25,12 +25,15 @@ const DATA_EXTS: &[&str] = &["csv", "txt", "tsv", "dat", "prn", "xlsx", "xls", "
 
 /// Adds project and exchange file filters to a native file dialog (all supported formats first).
 fn project_filter(d: rfd::FileDialog) -> rfd::FileDialog {
-    d.add_filter("All supported projects (.var, .prism, .pzfx, .xml)", PROJECT_EXTS)
-        .add_filter("Variance project (.var)", &["var"])
-        .add_filter("Template (.vart)", &["vart"])
-        .add_filter("Prism project data (.prism, .prismt)", &["prism", "prismt"])
-        .add_filter("XML exchange files (.pzfx, .xml)", &["pzfx", "xml"])
-        .add_filter("All files", &["*"])
+    d.add_filter(
+        crate::i18n::tr("All supported projects (.var, .prism, .pzfx, .xml)"),
+        PROJECT_EXTS,
+    )
+    .add_filter(crate::i18n::tr("Variance project (.var)"), &["var"])
+    .add_filter(crate::i18n::tr("Template (.vart)"), &["vart"])
+    .add_filter(crate::i18n::tr("Prism project data (.prism, .prismt)"), &["prism", "prismt"])
+    .add_filter(crate::i18n::tr("XML exchange files (.pzfx, .xml)"), &["pzfx", "xml"])
+    .add_filter(crate::i18n::tr("All files"), &["*"])
 }
 
 /// Whether `path` has a project or Prism/XML exchange extension.
@@ -114,10 +117,7 @@ impl App {
             }
             Cmd::AllowProjectScripts => {
                 self.ui.scripts_allowed = true;
-                let log = self.session.run_automatic_scripts(variance_engine::ScriptTrigger::Open);
-                if let Some(last) = log.last() {
-                    self.status(crate::i18n::tr_args("Project scripts: {}", &[&last]));
-                }
+                self.run_project_scripts(variance_engine::ScriptTrigger::Open);
             }
             Cmd::Save => {
                 if self.session.path.is_none() {
@@ -191,7 +191,7 @@ impl App {
     fn save_as_dialog(&mut self, template: bool) {
         let dlg = crate::app::file_dialog(&self.session.prefs.project_folder)
             .add_filter(
-                if template { "Template" } else { "Variance project" },
+                crate::i18n::tr(if template { "Template" } else { "Variance project" }),
                 &[if template { "vart" } else { "var" }],
             )
             .set_file_name(if template { "Template.vart" } else { "Project.var" });
@@ -207,7 +207,7 @@ impl App {
     /// Prompts for a path and writes an independent copy of the project.
     fn save_copy_dialog(&mut self) {
         if let Some(p) = crate::app::file_dialog(&self.session.prefs.project_folder)
-            .add_filter("Variance project", &["var"])
+            .add_filter(crate::i18n::tr("Variance project"), &["var"])
             .set_file_name("Copy.var")
             .save_file()
         {
@@ -223,7 +223,7 @@ impl App {
             return;
         };
         if let Some(p) = rfd::FileDialog::new()
-            .add_filter("Variance project", &["var"])
+            .add_filter(crate::i18n::tr("Variance project"), &["var"])
             .set_directory(old.parent().unwrap_or(std::path::Path::new(".")))
             .set_file_name(
                 old.file_name().map_or_else(String::new, |n| n.to_string_lossy().to_string()),
@@ -245,12 +245,15 @@ impl App {
             .sheet(id)
             .map_or_else(|| "Linked sheets".into(), |s| variance_engine::safe_file_name(&s.name));
         if let Some(p) = crate::app::file_dialog(&self.session.prefs.project_folder)
-            .add_filter(if template { "Template" } else { "Variance project" }, &[ext])
+            .add_filter(
+                crate::i18n::tr(if template { "Template" } else { "Variance project" }),
+                &[ext],
+            )
             .set_file_name(format!("{name}.{ext}"))
             .save_file()
         {
             let r = self.session.save_family(id, &p, template);
-            self.done(r, |()| format!("Linked sheets saved: {}", p.display()));
+            self.done(r, |()| crate::i18n::tr_args("Linked sheets saved: {}", &[&p.display()]));
         }
     }
 
@@ -259,7 +262,7 @@ impl App {
         let folder = examples_folder(self);
         let _ = std::fs::create_dir_all(&folder);
         if let Some(p) = rfd::FileDialog::new()
-            .add_filter("Template", &["vart"])
+            .add_filter(crate::i18n::tr("Template"), &["vart"])
             .set_directory(&folder)
             .set_file_name("Example.vart")
             .save_file()
@@ -455,10 +458,16 @@ impl App {
         let all_supported: Vec<&str> =
             DATA_EXTS.iter().chain(PROJECT_EXTS.iter()).copied().collect();
         if let Some(p) = crate::app::file_dialog(&self.session.prefs.project_folder)
-            .add_filter("All supported data and Prism files", &all_supported)
-            .add_filter("Text and spreadsheets (.csv, .tsv, .txt, .xlsx, .ods)", DATA_EXTS)
-            .add_filter("Prism, XML and Variance files (.prism, .pzfx, .var)", PROJECT_EXTS)
-            .add_filter("All files", &["*"])
+            .add_filter(crate::i18n::tr("All supported data and Prism files"), &all_supported)
+            .add_filter(
+                crate::i18n::tr("Text and spreadsheets (.csv, .tsv, .txt, .xlsx, .ods)"),
+                DATA_EXTS,
+            )
+            .add_filter(
+                crate::i18n::tr("Prism, XML and Variance files (.prism, .pzfx, .var)"),
+                PROJECT_EXTS,
+            )
+            .add_filter(crate::i18n::tr("All files"), &["*"])
             .pick_file()
         {
             if is_project_or_prism_file(&p) {
@@ -483,9 +492,9 @@ impl App {
                     .sheet(id)
                     .map_or_else(|| "Notes".to_string(), |s| s.name.clone());
                 if let Some(p) = crate::app::file_dialog(&self.session.prefs.project_folder)
-                    .add_filter("Text with <Info> and <Notes> sections", &["txt"])
+                    .add_filter(crate::i18n::tr("Text with <Info> and <Notes> sections"), &["txt"])
                     .add_filter("PDF", &["pdf"])
-                    .add_filter("Word document", &["docx"])
+                    .add_filter(crate::i18n::tr("Word document"), &["docx"])
                     .set_file_name(format!("{}.txt", variance_engine::safe_file_name(&name)))
                     .save_file()
                 {
@@ -615,9 +624,17 @@ impl App {
                     "Everything in this project can be exported to the XML exchange format."
                         .to_string()
                 } else {
+                    let lost: Vec<String> = report
+                        .iter()
+                        .map(|(template, counts)| {
+                            let counts: Vec<&dyn std::fmt::Display> =
+                                counts.iter().map(|n| n as &dyn std::fmt::Display).collect();
+                            crate::i18n::tr_args(template, &counts)
+                        })
+                        .collect();
                     crate::i18n::tr_args(
                         "The XML exchange format keeps the data tables and the notes, but not:\n\n• {}",
-                        &[&report.join("\n• ")],
+                        &[&lost.join("\n• ")],
                     )
                 };
                 self.ui.dialog = Dialog::Message("XML Export Check".into(), text);
@@ -627,7 +644,7 @@ impl App {
             }
             Cmd::OpenScriptFile => {
                 if let Some(p) = crate::app::file_dialog(&self.session.prefs.script_folder)
-                    .add_filter("Variance script", &["vrs", "txt"])
+                    .add_filter(crate::i18n::tr("Variance script"), &["vrs", "txt"])
                     .pick_file()
                 {
                     match variance_engine::io::fs::read_to_string(&p) {

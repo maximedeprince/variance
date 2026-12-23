@@ -162,7 +162,7 @@ fn packages(rscript: &Path) -> (bool, bool, bool) {
 
 /// Relative tolerance of the cross-check of one key: R's `ptukey` and `qtukey` are
 /// documented as accurate to about 4 decimal places, the multivariate integrations of the
-/// script to about 1e-6.
+/// script to about 1e-6; `factanal` stops when the likelihood no longer changes.
 fn cross_tolerance(case: &Case, key: &str) -> (f64, f64) {
     let base = key.split('.').next().unwrap_or(key);
     let mc = case.params.get("mc_test").and_then(|v| v.as_str()).unwrap_or("");
@@ -178,7 +178,30 @@ fn cross_tolerance(case: &Case, key: &str) -> (f64, f64) {
     if case.analysis == "anova1" && case.variant.starts_with("mixed model") {
         return (1e-5, 0.0);
     }
+    if matches!(base, "omega_raw" | "omega_std") {
+        return (1e-5, 1e-8);
+    }
+    if matches!(case.analysis.as_str(), "nonlin" | "interpolate") {
+        return (compare::REL_FIT, 0.0);
+    }
     (1e-6, 0.0)
+}
+
+/// Scale of a result of a nonlinear fit, which stops near the minimum and not on it: the standard
+/// error of a parameter, the half-width of the interval of an interpolated X. Zero for the other
+/// results.
+fn fit_scale(key: &str, results: &BTreeMap<&str, f64>) -> f64 {
+    let (base, rest) = key.split_once('.').unwrap_or((key, ""));
+    let of = |name: &str| results.get(format!("{name}.{rest}").as_str()).copied();
+    let name = ["b_", "ci_lo_", "ci_hi_"].iter().find_map(|p| base.strip_prefix(p));
+    let scale = match (base, name) {
+        ("ix" | "ix_lo" | "ix_hi", _) => {
+            of("ix_hi").zip(of("ix_lo")).map(|(hi, lo)| 0.5 * (hi - lo).abs())
+        }
+        (_, Some(name)) => of(&format!("se_{name}")),
+        _ => None,
+    };
+    scale.filter(|v| v.is_finite()).unwrap_or(0.0)
 }
 
 /// Verifies one executed R case: script comparison table and extractor cross-check.
@@ -221,6 +244,12 @@ fn verify_prepared(
         return;
     };
     let scales = p.case.table.scales();
+    let fit = matches!(p.case.analysis.as_str(), "nonlin" | "interpolate");
+    let results: BTreeMap<&str, f64> = res
+        .lines()
+        .filter_map(|l| l.split_once('\t'))
+        .filter_map(|(key, v)| Some((key, v.trim().parse().ok()?)))
+        .collect();
     for line in res.lines() {
         let Some((key, v)) = line.split_once('\t') else { continue };
         let Some(g) = variance.values.get(key) else { continue };
@@ -231,6 +260,9 @@ fn verify_prepared(
             t => t.parse::<f64>().map_or(Num::NaN, Num::of),
         };
         let (rel, mut abs) = cross_tolerance(&p.case, key);
+        if fit {
+            abs = rel * fit_scale(key, &results);
+        }
         if p.case.analysis == "contingency"
             && key == "p"
             && variance.values.contains_key("__mc_sims")
@@ -269,6 +301,23 @@ fn verification_cases(suite: &str, seed: u64, count: usize) -> Vec<Case> {
         if !cases.iter().any(|existing| existing.id == case.id) {
             cases.push(case);
         }
+        // One half of the reference group has the event: the intercept and the Hosmer-Lemeshow
+        // statistic are zero, and rounding leaves a different trace of about 1e-16 in R.
+        let case: Case =
+            serde_json::from_str(include_str!("fixtures/logistic-zero-intercept.json"))
+                .expect("valid logistic regression fixture");
+        if !cases.iter().any(|existing| existing.id == case.id) {
+            cases.push(case);
+        }
+    }
+    if suite.split(',').any(|id| id == "spline") {
+        // Four knots: Variance leaves the first data set aside (five points), and the script
+        // drew a curve for it, compared with that of the second. The third data set has too
+        // few distinct X values for the four knots.
+        cases.push(
+            serde_json::from_str(include_str!("fixtures/spline-too-few-points.json"))
+                .expect("valid spline fixture"),
+        );
     }
     if suite.split(',').any(|id| id == "anova3") {
         // One value per cell and every interaction: no residual degree of freedom. Variance

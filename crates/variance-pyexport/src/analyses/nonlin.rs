@@ -21,7 +21,7 @@ const LM_PY: &str = r"def weight_resid(x, y, f):
         return (y - f) / np.abs(x)
     return y - f
 
-def lm_fit(t0, lo, hi, resid_fn, free=None):
+def lm_fit(t0, lo, hi, resid_fn, free=None, maxit=1000):
     th = np.minimum(np.maximum(np.asarray(t0, dtype=float), lo), hi)
     if free is None:
         idx_f = np.arange(len(th))
@@ -49,7 +49,7 @@ def lm_fit(t0, lo, hi, resid_fn, free=None):
         return J
     J = jac_f(th)
     lam, small = 1e-3, 0
-    for _ in range(1000):
+    for _ in range(maxit):
         A, g, improved = J.T @ J, -(J.T @ r), False
         while lam < 1e16:
             d = np.diag(A).copy()
@@ -100,71 +100,102 @@ def interp_solve(fn, lo, hi):
         px, pv = xx, vv
     return float('nan')";
 
-/// Profile-likelihood bound search matching Variance's multi-start refit and crossing check.
-const PROFILE_BOUND_PY: &str = r"def profile_bound(i, direction, th, se, lo_b, hi_b, resid_g, target, fq):
+/// Profile-likelihood bound: steps outward from the best fit, then bisection. The sum of squares
+/// can have several valleys: where a bound is about to be placed, the others are looked for, as in
+/// Variance.
+const PROFILE_BOUND_PY: &str = r"def profile_bound(i, direction, th, se, lo_b, hi_b, resid_g, target, fq, curves, near):
     nf = len(th)
     free_i = np.arange(nf) != i
     others = np.flatnonzero(free_i)
-    def refit_from(val, start_full):
-        t0 = start_full.copy()
-        t0[i] = val
-        return lm_fit(t0, lo_b, hi_b, resid_g, free_i)
-    def refit(val, first_full):
-        best = refit_from(val, first_full)
-        if best is not None and best['ss'] < target:
-            return best
-        starts = [th]
-        for j in others:
-            for fac in (10.0, 0.1):
-                s0 = th.copy()
-                s0[j] *= fac
-                starts.append(s0)
-        for s0 in starts:
-            rf = refit_from(val, s0)
-            if rf is not None and (best is None or rf['ss'] < best['ss']):
-                best = rf
-            if best is not None and best['ss'] < target:
-                break
-        return best
-    step = se[i] if (math.isfinite(se[i]) and se[i] > 0.0) else max(abs(th[i]), 1.0) * 0.1
+    step0 = se[i] if (math.isfinite(se[i]) and se[i] > 0.0) else max(abs(th[i]), 1.0) * 0.1
     reach = 100.0 * math.sqrt(fq) * se[i]
     if not (math.isfinite(reach) and reach > 0.0):
         reach = float('inf')
-    prev, inside = th[i], th.copy()
+    def changed(t, j, value):
+        t = t.copy()
+        t[j] = value
+        return t
+    def lost(val, t):
+        # A refit does not count when another parameter is so large that adding val to it loses
+        # its digits.
+        size = max(abs(val), step0)
+        huge = free_i & (np.abs(t) > 1e13 * size)
+        if not huge.any():
+            return False
+        here, moved = resid_g(t), resid_g(changed(t, i, val + 1e-3 * size))
+        if not np.all(np.abs(here - moved) <= 1e-12 * np.maximum(np.abs(here), 1.0)):
+            return False
+        r = resid_g(np.where(huge, t * 1e-6, t))
+        return not np.sum(r * r) < target
+    def below(f):
+        return f is not None and f['ss'] < target
+    def refit(val, start, free=free_i, maxit=1000):
+        f = lm_fit(changed(start, i, val), lo_b, hi_b, resid_g, free, maxit)
+        return None if below(f) and lost(val, f['th']) else f
+    def other_valley(val, inside):
+        # Another valley below the target at val: each other parameter of the same data sets is
+        # scanned, and the lowest points of the scan start a full refit.
+        for j in near:
+            free_j = free_i & (np.arange(nf) != j)
+            scan = [refit(val, changed(th, j, th[j] * k), free_j, 100)
+                    for k in (-10.0, -3.0, -1.0, -0.3, -0.1, -0.03, -0.01, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0)]
+            ss = [float('inf')] + [float('inf') if f is None else f['ss'] for f in scan] + [float('inf')]
+            starts = [f['th'] for k, f in enumerate(scan, 1)
+                      if f is not None and math.isfinite(ss[k]) and ss[k] <= min(ss[k - 1], ss[k + 1])]
+            starts += [changed(inside, j, inside[j] * k) for k in (10.0, 0.1, -0.1, -1.0, -10.0)]
+            for s0 in starts:
+                f = refit(val, s0, maxit=100)
+                if below(f):
+                    return f
+        return None
+    def follow(start, val, inside):
+        # The refit at val reached by small steps, to stay in a narrow valley.
+        for k in range(1, 17):
+            f = refit(start + (val - start) * k / 16.0, inside)
+            if not below(f):
+                return None
+            inside = f['th']
+        return f
+    def ill_conditioned(t):
+        # After a change of valley, a crossing found where the curve amplifies the rounding of a
+        # parameter 1e7 times is arbitrary.
+        return any(np.any(np.abs(g - f) > 1e7 * 1e-9 * np.max(np.abs(f)))
+                   for j in others for f, g in zip(curves(t), curves(changed(t, j, t[j] * (1.0 + 1e-9)))))
+    unknown = direction * float('inf')
+    prev, inside, step, growth, wary = th[i], th.copy(), step0, 1.6, False
     for _ in range(40):
         last = step >= reach
         cand = th[i] + direction * min(step, reach)
         if cand < lo_b[i] or cand > hi_b[i]:
-            return direction * float('inf')
-        rf = refit(cand, inside)
-        if rf is None:
-            return direction * float('inf')
-        if rf['ss'] < target:
+            return unknown
+        f = refit(cand, inside)
+        if wary and not below(f):
+            f = follow(prev, cand, inside) or other_valley(cand, inside)
+        if below(f):
             if last:
-                return direction * float('inf')
-            inside, prev, step = rf['th'], cand, step * 1.6
+                return unknown
+            inside, prev, step, growth = f['th'], cand, step * growth, min(2.0 * growth - 1.0, 1.6)
             continue
         a, b = prev, cand
         for _ in range(40):
             m = 0.5 * (a + b)
-            rm = refit(m, inside)
-            if rm is None:
-                return direction * float('inf')
-            if rm['ss'] >= target:
-                b = m
+            f = refit(m, inside)
+            if below(f):
+                a, inside = m, f['th']
             else:
-                a, inside = m, rm['th']
+                b = m
             if abs(b - a) <= 1e-7 * max(abs(m), 1e-12):
                 break
-        rb = refit(b, inside)
-        if rb is None:
-            return direction * float('inf')
-        if rb['ss'] >= target:
-            return 0.5 * (a + b)
-        if last:
-            return direction * float('inf')
-        inside, prev, step = rb['th'], b, step * 1.6
-    return direction * float('inf')";
+        f = refit(b, inside)
+        if not below(f):
+            lower = other_valley(b, inside)
+            if lower is None:
+                return unknown if f is None or (wary and ill_conditioned(inside)) else 0.5 * (a + b)
+            f = lower
+        if abs(b - th[i]) >= reach:
+            return unknown
+        inside, prev, step, growth, wary = f['th'], b, 1.05 * abs(b - th[i]), 1.1, True
+    return unknown";
 
 /// Post-fit helper: covariance, asymptotic or profile-likelihood CI, goodness of fit, and optional
 /// unknown interpolation for one fitted group.
@@ -226,9 +257,12 @@ const GROUP_RUN_PY: &str = r"def run_group(g_cols, g_names, idx_mat, fix_mat, th
     else:
         fq = float(stats.f.ppf(CONF, 1, dof))
         target = ss * (1.0 + fq / dof)
+        def curves(t):
+            return [model_fn(sx, local_p(t, si)) for si, (sx, _) in enumerate(g_sets)]
         for i in range(nf):
-            ci[i, 0] = profile_bound(i, -1.0, th, se, lo_b, hi_b, resid_g, target, fq)
-            ci[i, 1] = profile_bound(i, 1.0, th, se, lo_b, hi_b, resid_g, target, fq)
+            near = sorted({k for row in idx_mat if i in row for k in row if k is not None and k != i})
+            for side, direction in enumerate((-1.0, 1.0)):
+                ci[i, side] = profile_bound(i, direction, th, se, lo_b, hi_b, resid_g, target, fq, curves, near)
     kk = nf + 1
     aicc = n_tot * np.log(ss / n_tot) + 2.0 * kk + 2.0 * kk * (kk + 1) / np.float64(n_tot - kk - 1)
     for si, (nm, (sx, sy)) in enumerate(zip(g_names, g_sets)):
@@ -364,6 +398,18 @@ fn emit_group_call(
     ));
 }
 
+/// Absolute tolerance of a value that the fit knows to a fraction of its standard error `se`, at
+/// least `least`: the fit stops near the minimum, not on it, so a value close to zero has few
+/// correct digits.
+fn fit_tolerance(se: Option<f64>, least: f64) -> f64 {
+    se.filter(|v| v.is_finite()).map_or(least, |v| least.max(1e-5 * v.abs()))
+}
+
+/// Half-width of an interval, when both limits are finite.
+fn half_width(lo: Option<f64>, hi: Option<f64>) -> Option<f64> {
+    Some(0.5 * (hi? - lo?)).filter(|v| v.is_finite())
+}
+
 /// Checks fitted nonlinear parameters, SEs, CIs, GOF, and optional interpolated unknowns.
 fn check_nonlin(ctx: &Ctx<'_>, s: &mut PyScript, info: &NonlinInfo) {
     let book = ctx.book();
@@ -395,12 +441,13 @@ fn check_nonlin(ctx: &Ctx<'_>, s: &mut PyScript, info: &NonlinInfo) {
             if !matches!(find(best, n).and_then(|r| r.cells.get(j)), Some(ResultValue::Number(_))) {
                 continue;
             }
+            let se = num(find(se_sec, n), j);
             s.check_tol(
                 format!("{set}: {n}"),
                 key(&format!("b_{n}")),
                 num(find(best, n), j),
                 tol,
-                1e-8,
+                fit_tolerance(se, 1e-8),
             );
             s.check_tol(
                 format!("{set}: SE({n})"),
@@ -416,7 +463,7 @@ fn check_nonlin(ctx: &Ctx<'_>, s: &mut PyScript, info: &NonlinInfo) {
                     key(&format!("ci_lo_{n}")),
                     lo,
                     1e-3,
-                    1e-6,
+                    fit_tolerance(se, 1e-6),
                 );
             }
             if hi.is_some_and(f64::is_finite) {
@@ -425,7 +472,7 @@ fn check_nonlin(ctx: &Ctx<'_>, s: &mut PyScript, info: &NonlinInfo) {
                     key(&format!("ci_hi_{n}")),
                     hi,
                     1e-3,
-                    1e-6,
+                    fit_tolerance(se, 1e-6),
                 );
             }
         }
@@ -459,16 +506,18 @@ fn check_interpolated(ctx: &Ctx<'_>, s: &mut PyScript, converged_sets: &[&str]) 
         }
         let k = |q: &str| format!("results[{}]", pystr(&format!("{q}.{cur_set}.{}", r.label)));
         s.check(format!("{cur_set} ({}): Y", r.label), k("iy"), num(Some(r), 0));
+        let (lo, hi) = interval(Some(r), 2);
+        let half = half_width(lo, hi);
         s.check_tol(
             format!("{cur_set} ({}): interpolated X", r.label),
             k("ix"),
             num(Some(r), 1),
             1e-3,
-            1e-6,
+            fit_tolerance(half, 1e-6),
         );
-        let (lo, hi) = interval(Some(r), 2);
-        s.check_tol(format!("{cur_set} ({}): CI X lower", r.label), k("ix_lo"), lo, 1e-2, 1e-5);
-        s.check_tol(format!("{cur_set} ({}): CI X upper", r.label), k("ix_hi"), hi, 1e-2, 1e-5);
+        let near = fit_tolerance(half, 1e-5);
+        s.check_tol(format!("{cur_set} ({}): CI X lower", r.label), k("ix_lo"), lo, 1e-2, near);
+        s.check_tol(format!("{cur_set} ({}): CI X upper", r.label), k("ix_hi"), hi, 1e-2, near);
     }
 }
 

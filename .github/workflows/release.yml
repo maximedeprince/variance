@@ -6,8 +6,8 @@
 # Publishing a version: set the version in Cargo.toml ([workspace.package]), commit and
 # push, then push the matching tag:
 #
-#   git tag -a v0.4.0 -m "Variance v0.4.0"
-#   git push origin v0.4.0
+#   git tag -a v0.4.1 -m "Variance v0.4.1"
+#   git push origin v0.4.1
 name: Release builds
 
 on:

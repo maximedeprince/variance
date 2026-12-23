@@ -14,6 +14,7 @@
 pub mod display;
 pub mod emf;
 pub mod eps;
+pub mod fonts;
 pub mod graph;
 pub mod kinds;
 pub mod metafile;

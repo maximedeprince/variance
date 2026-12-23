@@ -1034,6 +1034,8 @@ P :  z = (A − 0,5) / SE0      P = 2·[1 − Φ(|z|)]
 
 **Classification.** Un sujet est classé « 1 » si π̂i ≥ « Classification cutoff ».
 
+Des probabilités prédites qui diffèrent de moins de 10⁻¹² sont égales : elles sont ex aequo pour l'aire, et une probabilité égale au seuil l'atteint. Les équations de l'ajustement donnent exactement la même probabilité à certains sujets, par exemple 0,5 à un groupe dont la moitié a l'événement, que l'arrondi des calculs séparerait sinon.
+
 **Termes et comparaison de modèles.** Les termes s'écrivent comme pour la régression linéaire multiple. La comparaison avec le modèle privé des termes indiqués utilise le test du rapport de vraisemblance : χ² = déviance_simple − déviance_complet (c'est aussi G²_complet − G²_simple), à autant de ddl que de coefficients retirés, et les AICc des deux modèles (probabilité du meilleur modèle par les poids d'Akaike).
 
 ### Lire les résultats

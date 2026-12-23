@@ -1034,6 +1034,8 @@ P:  z = (A − 0.5) / SE0      P = 2·[1 − Φ(|z|)]
 
 **Classification.** A subject is classified as "1" if π̂i ≥ "Classification cutoff".
 
+Predicted probabilities that differ by less than 10⁻¹² are equal: they are ties for the area, and a probability equal to the cutoff reaches it. The equations of the fit give exactly the same probability to some subjects, for example 0.5 to a group with one half of events, which the rounding of the calculations would otherwise separate.
+
 **Terms and comparison of models.** The terms are written as for multiple linear regression. The comparison with the model without the terms given uses the likelihood ratio test: χ² = deviance_simpler − deviance_full (it is also G²_full − G²_simpler), with as many df as coefficients removed, and the AICc of both models (probability of the better model from the Akaike weights).
 
 ### Reading the results

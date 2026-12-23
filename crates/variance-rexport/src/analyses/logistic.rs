@@ -1,7 +1,7 @@
 //! Simple and multiple binary logistic regression (binomial GLM with logit link, odds ratios,
 //! pseudo-R², Hosmer-Lemeshow goodness of fit, ROC AUC, and classification table).
 
-use super::{CH_REGRESSION, Ctx};
+use super::{CH_REGRESSION, Ctx, check_coefficient};
 use crate::book::{cell, find, interval};
 use crate::data::{mv_wide, read_block, xy_wide};
 use crate::rcode::{rnum, rstr, rstr_vec};
@@ -208,14 +208,8 @@ fn check_multiple(ctx: &Ctx<'_>, s: &mut Script) {
         return;
     }
     for (i, r) in est.iter().filter(|r| r.style == RowStyle::Normal).enumerate() {
-        let k = i + 1;
-        s.check(format!("{}: estimate", r.label), format!("results[['b.{k}']]"), cell(Some(r), 0));
-        s.check(format!("{}: SE", r.label), format!("results[['se.{k}']]"), cell(Some(r), 1));
-        let (lo, hi) = interval(Some(r), 2);
-        s.check(format!("{}: CI lower", r.label), format!("results[['ci_lo.{k}']]"), lo);
-        s.check(format!("{}: CI upper", r.label), format!("results[['ci_hi.{k}']]"), hi);
-        s.check(format!("{}: |z|", r.label), format!("results[['z.{k}']]"), cell(Some(r), 3));
-        s.check(format!("{}: P value", r.label), format!("results[['p.{k}']]"), cell(Some(r), 4));
+        // The intercept is zero when one half of the reference group has the event.
+        check_coefficient(s, r, i + 1, ("|z|", "z"));
     }
     for (i, r) in
         ctx.book.rows("Odds ratios").iter().filter(|r| r.style == RowStyle::Normal).enumerate()
@@ -238,7 +232,8 @@ fn check_multiple(ctx: &Ctx<'_>, s: &mut Script) {
         ("Area under the ROC curve", "auc", true),
     ] {
         if let Some(r) = find(gof, label) {
-            s.check(label, format!("results${key}"), cell(Some(r), 0));
+            // Zero for Hosmer-Lemeshow when the model gives each group its own proportion.
+            s.check_or_zero(label, format!("results${key}"), cell(Some(r), 0), None);
             if with_p {
                 s.check(format!("{label}: P value"), format!("results${key}_p"), cell(Some(r), 1));
             }
@@ -319,8 +314,10 @@ if (!fit$converged || far || any(mu < 1e-10 | mu > 1 - 1e-10)) {
     }
   }
   results$aicc <- -2 * ll + 2 * k + 2 * k * (k + 1) / (n - k - 1)
-  if (any(y == 0) && any(y == 1)) { r <- roc_area(mu[y == 0], mu[y == 1], conf); results$auc <- r$auc; results$auc_p <- r$p }
-  pr1 <- mu >= cutoff
+  # Probabilities equal up to rounding are ties, and reach the cutoff that they equal.
+  o <- order(mu); g <- cumsum(c(TRUE, diff(mu[o]) > 1e-12)); pr <- mu; pr[o] <- mu[o][match(g, g)]
+  if (any(y == 0) && any(y == 1)) { r <- roc_area(pr[y == 0], pr[y == 1], conf); results$auc <- r$auc; results$auc_p <- r$p }
+  pr1 <- pr >= cutoff - 1e-12
   a <- sum(y == 0 & !pr1); bb <- sum(y == 0 & pr1); cc <- sum(y == 1 & !pr1); dd <- sum(y == 1 & pr1)
   results$obs0_pred0 <- a; results$obs0_pred1 <- bb; results$obs0_pct <- 100 * a / max(a + bb, 1)
   results$obs1_pred0 <- cc; results$obs1_pred1 <- dd; results$obs1_pct <- 100 * dd / max(cc + dd, 1)

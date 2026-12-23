@@ -95,7 +95,7 @@ weight_resid <- function(x, y, f) {{
     rep(1, length(f)))
   (y - f) * w
 }}
-lm_fit <- function(t0, lo, hi, resid_fn, free = rep(TRUE, length(t0))) {{
+lm_fit <- function(t0, lo, hi, resid_fn, free = rep(TRUE, length(t0)), maxit = 1000) {{
   th <- pmin(pmax(t0, lo), hi); idx_f <- which(free); nf <- length(idx_f)
   r <- resid_fn(th); if (!all(is.finite(r))) return(NULL)
   ss <- sum(r^2); lam <- 1e-3; small <- 0L
@@ -109,7 +109,7 @@ lm_fit <- function(t0, lo, hi, resid_fn, free = rep(TRUE, length(t0))) {{
     J
   }}
   J <- jac_f(th)
-  for (it in 1:1000) {{
+  for (it in seq_len(maxit)) {{
     A <- crossprod(J); g <- -crossprod(J, r); improved <- FALSE
     while (lam < 1e16) {{
       d <- diag(A); d[!(d > 0)] <- 1
@@ -137,6 +137,9 @@ lm_fit <- function(t0, lo, hi, resid_fn, free = rep(TRUE, length(t0))) {{
         weighting = rstr(&weighting),
         conf = rnum(ctx.conf()),
     ));
+    if ctx.s("ci_method", "profile") != "symmetric" {
+        s.code(PROFILE_BOUND_R);
+    }
     if with_interp {
         s.code(
             r"interp_solve <- function(fn, lo, hi) {
@@ -157,6 +160,84 @@ lm_fit <- function(t0, lo, hi, resid_fn, free = rep(TRUE, length(t0))) {{
     }
 }
 
+/// Profile-likelihood bound: steps outward from the best fit, then bisection. The sum of squares
+/// can have several valleys: where a bound is about to be placed, the others are looked for, as in
+/// Variance.
+const PROFILE_BOUND_R: &str = r"profile_bound <- function(i, dir, th, se, lo_b, hi_b, resid_g, target, fq, curves, near) {
+  others <- seq_along(th) != i
+  step0 <- if (is.finite(se[i]) && se[i] > 0) se[i] else 0.1 * max(abs(th[i]), 1)
+  reach <- 100 * sqrt(fq) * se[i]; if (!is.finite(reach) || reach <= 0) reach <- Inf
+  # A refit does not count when another parameter is so large that adding v to it loses its digits.
+  lost <- function(v, t) {
+    size <- max(abs(v), step0); huge <- others & abs(t) > 1e13 * size
+    if (!any(huge)) return(FALSE)
+    here <- resid_g(t); moved <- resid_g(replace(t, i, v + 1e-3 * size))
+    if (!isTRUE(all(abs(here - moved) <= 1e-12 * pmax(abs(here), 1)))) return(FALSE)
+    ss <- sum(resid_g(ifelse(huge, t * 1e-6, t))^2)
+    !is.finite(ss) || ss >= target
+  }
+  below <- function(f) !is.null(f) && f$ss < target
+  refit <- function(v, start, free = others, maxit = 1000) {
+    start[i] <- v; f <- lm_fit(start, lo_b, hi_b, resid_g, free, maxit)
+    if (below(f) && lost(v, f$th)) NULL else f
+  }
+  # Another valley below the target at v: each other parameter of the same data sets is scanned,
+  # and the lowest points of the scan start a full refit.
+  other_valley <- function(v, inside) {
+    for (j in near) {
+      scan <- lapply(c(-10, -3, -1, -0.3, -0.1, -0.03, -0.01, 0.01, 0.03, 0.1, 0.3, 1, 3, 10),
+                     function(k) refit(v, replace(th, j, th[j] * k), replace(others, j, FALSE), 100))
+      ss <- vapply(scan, function(f) if (is.null(f)) Inf else f$ss, 0)
+      low <- is.finite(ss) & ss <= c(Inf, ss[-length(ss)]) & ss <= c(ss[-1], Inf)
+      near_inside <- lapply(c(10, 0.1, -0.1, -1, -10), function(k) replace(inside, j, inside[j] * k))
+      for (s in c(lapply(scan[low], function(f) f$th), near_inside)) {
+        f <- refit(v, s, maxit = 100); if (below(f)) return(f)
+      }
+    }
+    NULL
+  }
+  # The refit at v reached by small steps, to stay in a narrow valley.
+  follow <- function(from, v, inside) {
+    for (k in 1:16) {
+      f <- refit(from + (v - from) * k / 16, inside); if (!below(f)) return(NULL)
+      inside <- f$th
+    }
+    f
+  }
+  # After a change of valley, a crossing found where the curve amplifies the rounding of a parameter
+  # 1e7 times is arbitrary.
+  ill_conditioned <- function(t) {
+    amplified <- function(f, g) isTRUE(any(abs(g - f) > 1e7 * 1e-9 * max(abs(f))))
+    any(vapply(which(others), function(j) any(mapply(amplified, curves(t), curves(replace(t, j, t[j] * (1 + 1e-9))))), NA))
+  }
+  inside <- th; prev <- th[i]; step <- step0; growth <- 1.6; wary <- FALSE
+  for (it in 1:40) {
+    last <- step >= reach; cand <- th[i] + dir * min(step, reach)
+    if (cand < lo_b[i] || cand > hi_b[i]) break
+    f <- refit(cand, inside)
+    if (wary && !below(f)) { f <- follow(prev, cand, inside); if (is.null(f)) f <- other_valley(cand, inside) }
+    if (below(f)) {
+      if (last) break
+      inside <- f$th; prev <- cand; step <- step * growth; growth <- min(2 * growth - 1, 1.6); next
+    }
+    a <- prev; b <- cand
+    for (k in 1:40) {
+      m <- (a + b) / 2; f <- refit(m, inside)
+      if (below(f)) { a <- m; inside <- f$th } else b <- m
+      if (abs(b - a) <= 1e-7 * max(abs(m), 1e-12)) break
+    }
+    f <- refit(b, inside)
+    if (!below(f)) {
+      lower <- other_valley(b, inside)
+      if (is.null(lower)) { if (is.null(f) || (wary && ill_conditioned(inside))) break; return((a + b) / 2) }
+      f <- lower
+    }
+    if (abs(b - th[i]) >= reach) break
+    inside <- f$th; prev <- b; step <- 1.05 * abs(b - th[i]); growth <- 1.1; wary <- TRUE
+  }
+  dir * Inf
+}";
+
 /// Emits the R code that computes confidence intervals (symmetric or profile likelihood),
 /// goodness of fit, and optional unknown interpolation for the current fitted group.
 fn emit_group_postfit(s: &mut Script, np: usize, symmetric: bool, with_interp: bool, ng: usize) {
@@ -167,25 +248,11 @@ fn emit_group_postfit(s: &mut Script, np: usize, symmetric: bool, with_interp: b
     tq <- qt(0.5 + conf / 2, dof); ci <- cbind(th - tq * se, th + tq * se)
   }} else {{
     fq <- qf(conf, 1, dof); target <- ss * (1 + fq / dof)
-    for (i in seq_len(nf)) for (dir in c(-1, 1)) {{
-      step <- if (is.finite(se[i]) && se[i] > 0) se[i] else max(abs(th[i]), 1) * 0.1
-      prev <- th[i]; inside <- th; reach <- 100 * sqrt(fq) * se[i]; bound <- dir * Inf
-      for (it in 1:40) {{
-        cand <- th[i] + dir * min(step, reach); t_in <- inside; t_in[i] <- cand
-        rf <- lm_fit(t_in, lo_b, hi_b, resid_g, seq_len(nf) != i)
-        if (is.null(rf)) break
-        if (rf$ss < target) {{ if (step >= reach) break; inside <- rf$th; prev <- cand; step <- step * 1.6; next }}
-        a <- prev; b <- cand
-        for (kk in 1:60) {{
-          m <- (a + b) / 2; t_m <- inside; t_m[i] <- m
-          rm <- lm_fit(t_m, lo_b, hi_b, resid_g, seq_len(nf) != i)
-          if (is.null(rm)) {{ b <- m; break }}
-          if (rm$ss >= target) b <- m else {{ a <- m; inside <- rm$th }}
-          if (abs(b - a) <= 1e-9 * max(abs(a), abs(b), se[i])) break
-        }}
-        bound <- (a + b) / 2; break
-      }}
-      ci[i, (dir + 3L) / 2L] <- bound
+    curves <- function(t) lapply(seq_along(g_sets), function(si) model_fn(g_sets[[si]]$x, local_p(t, si)))
+    for (i in seq_len(nf)) {{
+      near <- setdiff(sort(unique(as.vector(idx_mat[rowSums(idx_mat == i, na.rm = TRUE) > 0, ]))), i)
+      for (dir in c(-1, 1))
+        ci[i, (dir + 3L) / 2L] <- profile_bound(i, dir, th, se, lo_b, hi_b, resid_g, target, fq, curves, near)
     }}
   }}
   kk <- nf + 1; aicc <- n_tot * log(ss / n_tot) + 2 * kk + 2 * kk * (kk + 1) / (n_tot - kk - 1)
@@ -344,6 +411,18 @@ for (nm in g_names) results[[paste0("converged.", nm)]] <- as.numeric(converged)
     emit_group_postfit(s, np, symmetric, with_interp, ng);
 }
 
+/// Absolute tolerance of a value that the fit knows to a fraction of its standard error `se`, at
+/// least `least`: the fit stops near the minimum, not on it, so a value close to zero has few
+/// correct digits.
+fn fit_tolerance(se: Option<f64>, least: f64) -> f64 {
+    se.filter(|v| v.is_finite()).map_or(least, |v| least.max(1e-5 * v.abs()))
+}
+
+/// Half-width of an interval, when both limits are finite.
+fn half_width(lo: Option<f64>, hi: Option<f64>) -> Option<f64> {
+    Some(0.5 * (hi? - lo?)).filter(|v| v.is_finite())
+}
+
 /// Checks fitted nonlinear parameters, SEs, CIs, GOF, and optional interpolated unknowns.
 fn check_nonlin(ctx: &Ctx<'_>, s: &mut Script, info: &NonlinInfo) {
     let tab = ctx.book.rows("Main results");
@@ -355,6 +434,8 @@ fn check_nonlin(ctx: &Ctx<'_>, s: &mut Script, info: &NonlinInfo) {
     let pts = ctx.book.section("Main results", "Number of points");
     let status = find(tab, "Status");
     let tol = 1e-4;
+    // The script interpolates only on the fits that Variance reports as "Converged".
+    let mut converged_sets: Vec<&str> = Vec::new();
     for (j, set) in cols.iter().enumerate() {
         let key = |q: &str| format!("results[[{}]]", rstr(&format!("{q}.{set}")));
         let converged = matches!(
@@ -366,16 +447,18 @@ fn check_nonlin(ctx: &Ctx<'_>, s: &mut Script, info: &NonlinInfo) {
         if !converged {
             continue;
         }
+        converged_sets.push(set.as_str());
         for n in &info.param_names {
             if !matches!(find(best, n).and_then(|r| r.cells.get(j)), Some(ResultValue::Number(_))) {
                 continue;
             }
+            let se = cell(find(se_sec, n), j).value();
             s.check_tol(
                 format!("{set}: {n}"),
                 key(&format!("b_{n}")),
                 cell(find(best, n), j),
                 tol,
-                1e-8,
+                fit_tolerance(se, 1e-8),
             );
             s.check_tol(
                 format!("{set}: SE({n})"),
@@ -391,7 +474,7 @@ fn check_nonlin(ctx: &Ctx<'_>, s: &mut Script, info: &NonlinInfo) {
                     key(&format!("ci_lo_{n}")),
                     lo,
                     1e-3,
-                    1e-6,
+                    fit_tolerance(se, 1e-6),
                 );
             }
             if hi.value().is_some_and(f64::is_finite) {
@@ -400,7 +483,7 @@ fn check_nonlin(ctx: &Ctx<'_>, s: &mut Script, info: &NonlinInfo) {
                     key(&format!("ci_hi_{n}")),
                     hi,
                     1e-3,
-                    1e-6,
+                    fit_tolerance(se, 1e-6),
                 );
             }
         }
@@ -423,18 +506,23 @@ fn check_nonlin(ctx: &Ctx<'_>, s: &mut Script, info: &NonlinInfo) {
             cur_set = r.label.clone();
             continue;
         }
+        if !converged_sets.contains(&cur_set.as_str()) {
+            continue;
+        }
         let k = |q: &str| format!("results[[{}]]", rstr(&format!("{q}.{cur_set}.{}", r.label)));
         s.check(format!("{cur_set} ({}): Y", r.label), k("iy"), cell(Some(r), 0));
+        let (lo, hi) = interval(Some(r), 2);
+        let half = half_width(lo.value(), hi.value());
         s.check_tol(
             format!("{cur_set} ({}): interpolated X", r.label),
             k("ix"),
             cell(Some(r), 1),
             1e-3,
-            1e-6,
+            fit_tolerance(half, 1e-6),
         );
-        let (lo, hi) = interval(Some(r), 2);
-        s.check_tol(format!("{cur_set} ({}): CI X lower", r.label), k("ix_lo"), lo, 1e-2, 1e-5);
-        s.check_tol(format!("{cur_set} ({}): CI X upper", r.label), k("ix_hi"), hi, 1e-2, 1e-5);
+        let near = fit_tolerance(half, 1e-5);
+        s.check_tol(format!("{cur_set} ({}): CI X lower", r.label), k("ix_lo"), lo, 1e-2, near);
+        s.check_tol(format!("{cur_set} ({}): CI X upper", r.label), k("ix_hi"), hi, 1e-2, near);
     }
 }
 

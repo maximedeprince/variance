@@ -2,7 +2,7 @@
 //! Score tests, Harrell's C concordance, and Grambsch-Therneau Schoenfeld proportional-hazards
 //! test.
 
-use super::{CH_SURVIVAL, Ctx};
+use super::{CH_SURVIVAL, Ctx, check_coefficient};
 use crate::Export;
 use crate::book::{cell, find, interval, text_number};
 use crate::data::{mv_wide, read_block};
@@ -78,14 +78,7 @@ fn check_cox(ctx: &Ctx<'_>, s: &mut Script) {
         return;
     }
     for (i, r) in est.iter().filter(|r| r.style == RowStyle::Normal).enumerate() {
-        let k = i + 1;
-        s.check(format!("{}: estimate", r.label), format!("results[['b.{k}']]"), cell(Some(r), 0));
-        s.check(format!("{}: SE", r.label), format!("results[['se.{k}']]"), cell(Some(r), 1));
-        let (lo, hi) = interval(Some(r), 2);
-        s.check(format!("{}: CI lower", r.label), format!("results[['ci_lo.{k}']]"), lo);
-        s.check(format!("{}: CI upper", r.label), format!("results[['ci_hi.{k}']]"), hi);
-        s.check(format!("{}: |z|", r.label), format!("results[['z.{k}']]"), cell(Some(r), 3));
-        s.check(format!("{}: P value", r.label), format!("results[['p.{k}']]"), cell(Some(r), 4));
+        check_coefficient(s, r, i + 1, ("|z|", "z"));
     }
     for (i, r) in
         ctx.book.rows("Hazard ratios").iter().filter(|r| r.style == RowStyle::Normal).enumerate()

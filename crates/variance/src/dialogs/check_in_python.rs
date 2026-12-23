@@ -323,7 +323,7 @@ fn action_bar(ctx: &egui::Context, ui: &mut egui::Ui, app: &mut App, st: &mut Ch
 /// Asks where to save, then writes the `.py` script and its `.csv` data file.
 fn save_script_and_data(app: &mut App, st: &mut CheckInPythonState) {
     if let Some(p) = crate::app::file_dialog(&app.session.prefs.export_folder)
-        .add_filter("Python script", &["py"])
+        .add_filter(tr("Python script"), &["py"])
         .set_file_name(&st.script_file)
         .save_file()
     {

@@ -849,11 +849,18 @@ fn splines_use_every_data_set_range_and_survive_a_failed_set() {
     }
     let mut p = ParamSet::new();
     p.set_str("method", "smoothing");
-    let book = run_id("spline", &t, p);
+    let book = run_id("spline", &t, p.clone());
     // A is fitted on its 20 replicates, B is reported and skipped.
     assert_eq!(value(&book, 0, "Series A", 1), 20.0);
     assert_eq!(book.warnings.len(), 1);
     assert_eq!(book.curves.len(), 1);
+    // Fewer knots than asked for: the ten X values of A support six of them.
+    p.set_f64("knots", 9.0);
+    let book = run_id("spline", &t, p.clone());
+    assert_eq!(value(&book, 0, "Series A", 2), 6.0);
+    assert!(book.warnings[0].contains("too few distinct X values for 9 knots; knots used: 6"));
+    let methods = crate::methods::methods_paragraph("spline", &p, Some(&book), "0.0.0");
+    assert!(methods.contains("spline with 6 knots was fitted"), "{methods}");
     // LOWESS also uses the replicates; the curve table spans the X of every data set.
     let mut p = ParamSet::new();
     p.set_str("method", "lowess");
@@ -2252,4 +2259,74 @@ fn cronbach_analysis_flags_and_reverses_items_and_computes_omega() {
     assert!((value(&rev, 0, "McDonald's omega total (raw)", 0) - 0.963_959_523_006).abs() < 1e-6);
     assert_eq!(rev.outputs.len(), 1);
     assert_eq!(rev.outputs[0].name, "Item diagnostics");
+}
+
+#[test]
+fn multiple_logistic_ignores_the_rounding_of_probabilities() {
+    let table = |columns: &[&str], outcomes: &[f64], groups: &[&str]| {
+        let rows = outcomes.len();
+        let mut t = DataTable::new(TableKind::MultipleVariables, YFormat::Replicates, 1, 0, rows);
+        for name in columns {
+            t.push_dataset(name);
+        }
+        set(&mut t, 0, 0, outcomes);
+        for (r, group) in groups.iter().enumerate() {
+            t.set_text(GridCol::Y(columns.len() - 1, 0), r, group);
+        }
+        t
+    };
+    let fit = |t: &DataTable, terms: &str| {
+        let mut p = ParamSet::new();
+        p.set_f64("y", 0.0);
+        p.set_str("terms", terms);
+        run_id("multiple_logistic", t, p)
+    };
+    let cell = |book: &ResultBook, tab: &str, row: &str, col: usize| {
+        value(book, book.tabs.iter().position(|t| t.name == tab).unwrap(), row, col)
+    };
+    // Events and subjects of the groups. In the one with half of events, the probability is
+    // 0.5, which reaches the cutoff of 0.5: rounding used to put it below, one time in three.
+    for seed in 0..120 {
+        let half = 1 + seed % 9;
+        let mut cells = vec![(1 + (seed * 5) % 8, 9 + seed % 4), (half, 2 * half)];
+        cells.extend((seed % 2 == 0).then_some((2 + seed % 3, 5)));
+        cells.rotate_left(seed % 3 % 2);
+        let (mut outcomes, mut groups) = (Vec::new(), Vec::new());
+        for (&(events, subjects), group) in cells.iter().zip(["A", "B", "C"]) {
+            outcomes.extend((0..subjects).map(|i| if i < events { 1.0 } else { 0.0 }));
+            groups.extend(vec![group; subjects]);
+        }
+        let book = fit(&table(&["Outcome", "Group"], &outcomes, &groups), "Group");
+        let expected: usize = cells.iter().filter(|(e, n)| 2 * e >= *n).map(|c| c.1).sum();
+        assert_eq!(cell(&book, "Classification", "Total", 1), expected as f64, "{cells:?}");
+    }
+    // Subject 7 is the only one treated outside group B, subject 3 the only one untreated in
+    // it: the equations of the fit give them the same probability, a tie in the P value of the
+    // area (0.498962 without it). Rounding used to hide it for some orders of the rows.
+    let rows = [
+        (1., 65.3389, 0., "C"),
+        (0., 50.6812, 1., "B"),
+        (0., 57.0111, 0., "B"),
+        (0., 57.6598, 0., "C"),
+        (0., 57.9863, 1., "B"),
+        (1., 50.9199, 0., "A"),
+        (0., 56.6816, 1., "A"),
+        (0., 49.57, 0., "A"),
+        (0., 29.2489, 0., "C"),
+        (0., 50.1316, 0., "A"),
+        (1., 44.1898, 1., "B"),
+        (0., 39.2005, 0., "C"),
+        (0., 41.6922, 0., "C"),
+    ];
+    for shift in 0..rows.len() {
+        let mut rows = rows;
+        rows.rotate_left(shift);
+        let groups = rows.map(|r| r.3);
+        let mut t = table(&["Outcome", "Age", "Treated", "Group"], &rows.map(|r| r.0), &groups);
+        set(&mut t, 1, 0, &rows.map(|r| r.1));
+        set(&mut t, 2, 0, &rows.map(|r| r.2));
+        let book = fit(&t, "Age, Treated, Group");
+        let p = cell(&book, "Goodness of fit", "Area under the ROC curve", 1);
+        assert!((p - 0.498_371_653_491_916).abs() < 1e-12, "{p}, rows rotated by {shift}");
+    }
 }

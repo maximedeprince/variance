@@ -196,13 +196,31 @@ impl Writer<'_> {
         )
     }
 
+    /// Number of knots of a regression spline: those of the data sets when the results are given
+    /// (fewer than asked for with few distinct X values), or else those asked for.
+    fn knots(&self) -> String {
+        let used: Vec<f64> = self
+            .book
+            .iter()
+            .flat_map(|b| b.tabs.iter().flat_map(|t| &t.rows))
+            .filter_map(|r| r.cells.get(2)?.as_f64())
+            .collect();
+        let bounds = used.iter().copied().reduce(f64::min).zip(used.into_iter().reduce(f64::max));
+        match bounds {
+            Some((least, most)) if least < most => format!("{least} to {most} knots"),
+            Some((1.0, _)) => "1 knot".into(),
+            Some((all, _)) => format!("{all} knots"),
+            None => format!("{} knots", self.number("knots")),
+        }
+    }
+
     /// Spline or LOWESS curve.
     pub(super) fn spline(&self) -> String {
         match self.str("method") {
             "akima" => "A smooth curve was drawn through the points with an Akima spline.".into(),
             "smoothing" => format!(
-                "A smoothing (regression) spline with {} knots was fitted to the data.",
-                self.number("knots")
+                "A smoothing (regression) spline with {} was fitted to the data.",
+                self.knots()
             ),
             "lowess" => format!(
                 "A LOWESS curve (smoothing fraction {}) was fitted to the data.",

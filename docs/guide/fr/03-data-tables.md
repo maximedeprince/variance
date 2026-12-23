@@ -7,7 +7,7 @@ Tout travail dans Variance commence par une table de données. Son type (XY, One
 Une table s'affiche comme une grille de tableur :
 
 - la première colonne, **Label**, reçoit les étiquettes de lignes (noms des sujets, des catégories, des niveaux d'un facteur) ; vide, elle reste étroite ; **Affichage › Libellés de lignes** la masque ou la réaffiche ;
-- les tables XY et Survival ont ensuite une colonne **X** (et, pour des X avec erreur, une colonne **Err-X**) ;
+- les tables XY et Survival ont ensuite une colonne **X** (et, pour des X avec erreur, une colonne **Err. X**) ;
 - viennent ensuite les jeux de données, nommés par une lettre (A, B… Z, puis AA, AB…) ; chacun peut avoir plusieurs sous-colonnes (réplicats ou résumés) ;
 - à gauche, les numéros de lignes ; un clic sur un numéro sélectionne la ligne.
 
@@ -184,7 +184,7 @@ Exemple : trois réplicats 2, 4 et 6 deviennent, en **Mean, SD, N**, la ligne 4 
 Les tables XY ont quatre formats de X, choisis à la création ou dans **Type et format de table**, liste **X values:** :
 
 - **Numbers** : des nombres (doses, concentrations, temps en nombre…) ;
-- **Numbers with an error** (« Numbers with an error (horizontal error bars) » dans la fenêtre Démarrer) : une colonne **Err-X** suit la colonne X ; sa valeur trace une barre d'erreur horizontale autour du point ;
+- **Numbers with an error** (« Numbers with an error (horizontal error bars) » dans la fenêtre Démarrer) : une colonne **Err. X** suit la colonne X ; sa valeur trace une barre d'erreur horizontale autour du point ;
 - **Dates** : des dates de calendrier ;
 - **Elapsed times** : des durées en heures, minutes et secondes.
 
@@ -315,7 +315,7 @@ Quand **Préférences › Affichage › Complétion automatique des titres** est
 
 Exclure une valeur la retire des analyses et des graphes sans l'effacer : elle reste dans la table, en bleu, suivie d'un astérisque, et peut être réintégrée à tout moment. C'est la manière transparente d'écarter une valeur aberrante ou un essai raté, en gardant trace de ce qui a été fait.
 
-- Sélectionnez les valeurs, puis Ctrl+Maj+D, **Édition › Exclure ou inclure des valeurs**, le bouton d'exclusion du ruban (groupe Format) ou **Exclude / include values** du menu contextuel. Si au moins une des valeurs sélectionnées est incluse, toutes sont exclues ; si toutes sont déjà exclues, elles sont réintégrées.
+- Sélectionnez les valeurs, puis Ctrl+Maj+D, **Édition › Exclure ou inclure des valeurs**, le bouton d'exclusion du ruban (groupe Format) ou **Exclure / inclure les valeurs** du menu contextuel. Si au moins une des valeurs sélectionnées est incluse, toutes sont exclues ; si toutes sont déjà exclues, elles sont réintégrées.
 - Une valeur tapée ou collée avec un astérisque final (`12*`) est exclue dès la saisie.
 - Seuls les nombres s'excluent (pas les textes).
 
@@ -329,12 +329,12 @@ Exclure une valeur la retire des analyses et des graphes sans l'effacer : elle r
 
 Dans le menu contextuel d'une cellule :
 
-- **Insert Rows** : insère autant de lignes vides que la sélection compte de lignes, au-dessus de la première ligne sélectionnée ;
-- **Delete Rows** : supprime les lignes sélectionnées (les lignes suivantes remontent) ;
-- **Insert Data Set** : insère un jeu de données vide avant celui du curseur (à la fin si le curseur n'est pas dans un jeu de données) ;
-- **Delete Data Set** : supprime le jeu de données du curseur ;
+- **Insérer des lignes** : insère autant de lignes vides que la sélection compte de lignes, au-dessus de la première ligne sélectionnée ;
+- **Supprimer des lignes** : supprime les lignes sélectionnées (les lignes suivantes remontent) ;
+- **Insérer un jeu de données** : insère un jeu de données vide avant celui du curseur (à la fin si le curseur n'est pas dans un jeu de données) ;
+- **Supprimer le jeu de données** : supprime le jeu de données du curseur ;
 - **Ajouter une sous-colonne** : ajoute une sous-colonne de réplicats à chaque jeu de données ;
-- **Insert…** et **Supprimer…** : ouvrent les fenêtres décrites ci-dessous.
+- **Insérer…** et **Supprimer…** : ouvrent les fenêtres décrites ci-dessous.
 
 Les fenêtres **Insérer** (**Édition › Lignes et colonnes › Insérer des lignes ou colonnes…**) et **Supprimer** (**Édition › Lignes et colonnes › Supprimer des lignes ou colonnes…**) proposent **Insert rows** ou **Insert data sets (columns)** (respectivement **Delete rows** ou **Delete data sets (columns)**), la première ligne (**First row (1 = top)**) ou le premier jeu de données (**First data set (1 = A)**), préremplis d'après le curseur, et le nombre (**How many**).
 

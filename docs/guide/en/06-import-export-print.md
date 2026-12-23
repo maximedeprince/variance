@@ -318,6 +318,7 @@ Two values agree when:
 
 - their relative difference is below one millionth;
 - for a P value, the absolute difference is below 1e-14 (Variance does not show the digits of such small P values);
+- for a quantity equal to zero (the difference of two equal means, for example), the difference is below 1e-12 standard errors, the trace that rounding leaves;
 - an empty cell in Variance (value not computable) corresponds to NA, NaN or an infinite value in R.
 
 A few results have a wider tolerance, stated in the script, because R's function is less precise than Variance's computation: `ptukey()` and `qtukey()`, which R documents as accurate to about 4 decimal places (Tukey, Newman-Keuls and Games-Howell tests: 1e-4 on the P values, a ten-thousandth of the half-width on the limits of the intervals); the mixed-effects model, whose likelihood lme4 optimizes numerically (relative difference of 1e-4); Dunnett's distributions integrated numerically (1e-5).
@@ -545,7 +546,7 @@ Arguments in square brackets are optional.
 
 | Command | Effect |
 |---|---|
-| `Import [file] [row] [column]` | imports a text file or a workbook into the active data table, at the given row and column (1 and 1 by default; column 0 is the X or row-labels column). Without a file name, uses the file of the `ForEach pattern` loop. Uses the program's **default** import options (separator, titles and first column detected, missing values NA, N/A, ., NaN and -, asterisks = excluded), not those you saved with **Save these settings as the default**. The targeted cells are overwritten |
+| `Import [file] [row] [column]` | imports a text file or a workbook into the active data table, at the given row and column (1 and 1 by default; column 0 is the row-labels column, and column 1 the X column in a table that has one). Without a file name, uses the file of the `ForEach pattern` loop. Uses the program's **default** import options (separator, titles and first column detected, missing values NA, N/A, ., NaN and -, asterisks = excluded), not those you saved with **Save these settings as the default**. The targeted cells are overwritten |
 | `InsertData [row] [column]` followed by a `<data>` … `</data>` block | inserts the rows of the block (values separated by tabs or commas) into the active table |
 | `ClearTable [row, column, subcolumn]` | with no argument, clears the whole table (values and row labels); with arguments, clears a single cell (column = data set number, subcolumn = replicate number) |
 | `SetYReplicates n` | sets the number of subcolumns (replicates) of the active table |

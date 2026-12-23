@@ -9,6 +9,8 @@ use variance_core::layout::LayoutSpec;
 use variance_core::table::{DataTable, GridCol, TableKind, YFormat};
 use variance_core::{Project, SheetContent, SheetId};
 
+mod settings;
+
 fn project_with(kind: TableKind, rows: usize, sets: usize, reps: usize) -> (Project, SheetId) {
     let mut p = Project::new();
     let mut t = DataTable::new(kind, YFormat::Replicates, reps, sets, rows);
@@ -795,6 +797,104 @@ fn multi_table_graphs_and_per_series_placement() {
     let ggid = p.add_sheet("Mixed Placement", SheetContent::Graph(gspec)).unwrap();
     let dl = render_graph(&p, ggid, RenderOptions::default());
     assert!(dl.items.iter().any(|it| it.tag == Tag::DataSet(2)));
+}
+
+/// Two tables of the type, and a graph of the first data set of each.
+fn graph_of_two_tables(kind: TableKind, graph: GraphKind) -> (Project, GraphSpec, SheetId) {
+    let (mut p, first) = project_with(kind, 8, 1, 1);
+    let mut t = p.sheet(first).unwrap().as_table().unwrap().clone();
+    for r in 0..8 {
+        let v = if kind == TableKind::Survival { f64::from(r % 3 != 0) } else { 40.0 - r as f64 };
+        t.set_number(GridCol::Y(0, 0), r, v);
+    }
+    t.datasets[0].title = "From the second table".into();
+    let second = p.add_sheet("Data 2", SheetContent::Data(t)).unwrap();
+    let mut spec = GraphSpec::new(first, kind, &[0]);
+    spec.set_kind(graph);
+    let foreign = spec.plotted_from(second, None, 0, 1);
+    spec.datasets.push(foreign);
+    (p, spec, second)
+}
+
+#[test]
+fn survival_curves_of_another_table_have_its_error_bars_and_censored_subjects() {
+    let (p, spec, second) = graph_of_two_tables(TableKind::Survival, GraphKind::SurvivalErrors);
+    let mut alone = GraphSpec::new(second, TableKind::Survival, &[0]);
+    alone.set_kind(GraphKind::SurvivalErrors);
+    // The same curve on the same axes, plotted from its own table: the same lines.
+    let lines = |spec: &GraphSpec, i: usize| -> Vec<Vec<(f32, f32)>> {
+        let list = crate::graph::render_spec(&p, spec, RenderOptions::default());
+        let area = list.items.iter().find(|it| it.tag == Tag::PlotArea).unwrap();
+        let crate::Prim::Rect { x: x0, y: y0, .. } = area.prim else { panic!("plot area") };
+        list.items
+            .iter()
+            .filter(|it| it.tag == Tag::DataSet(i))
+            .filter_map(|it| match &it.prim {
+                crate::Prim::Line { points, .. } => {
+                    Some(points.iter().map(|&(x, y)| (x - x0, y - y0)).collect())
+                }
+                _ => None,
+            })
+            .collect()
+    };
+    let (foreign, own) = (lines(&spec, 1), lines(&alone, 0));
+    assert!(own.len() > 6, "a curve, its error bars and its ticks");
+    assert_eq!(foreign.len(), own.len());
+    for (a, b) in foreign.iter().flatten().zip(own.iter().flatten()) {
+        assert!((a.0 - b.0).abs() < 1e-3 && (a.1 - b.1).abs() < 1e-3, "{a:?} {b:?}");
+    }
+}
+
+#[test]
+fn heat_maps_show_the_visible_data_sets_and_those_of_other_tables() {
+    let (p, mut spec, _) = graph_of_two_tables(TableKind::Grouped, GraphKind::GroupedHeatmap);
+    spec.heatmap.show_values = true;
+    let texts = |spec: &GraphSpec| -> Vec<String> {
+        crate::graph::render_spec(&p, spec, RenderOptions::default())
+            .items
+            .iter()
+            .filter_map(|it| match &it.prim {
+                crate::Prim::Text { text, .. } => Some(text.clone()),
+                _ => None,
+            })
+            .collect()
+    };
+    let has = |t: &[String], s: &str| t.iter().any(|x| x == s);
+    let both = texts(&spec);
+    // The values 40 to 33 are those of the second table.
+    assert!(has(&both, "40") && has(&both, "33") && has(&both, "From the second table"));
+    spec.datasets[1].visible = false;
+    let first = texts(&spec);
+    assert!(!has(&first, "40") && !has(&first, "From the second table"));
+}
+
+#[test]
+fn parts_have_the_color_of_their_legend_entry() {
+    let mut p = Project::new();
+    let mut t = DataTable::new(TableKind::PartsOfWhole, YFormat::Replicates, 1, 1, 4);
+    // The second category has no part: the next ones keep their own colors.
+    for (r, v) in [30.0, 0.0, 20.0, 50.0].into_iter().enumerate() {
+        t.row_titles[r] = format!("Category {}", r + 1);
+        t.set_number(GridCol::Y(0, 0), r, v);
+    }
+    let data = p.add_sheet("Parts", SheetContent::Data(t)).unwrap();
+    for &kind in GraphKind::for_table(TableKind::PartsOfWhole) {
+        let mut spec = GraphSpec::new(data, TableKind::PartsOfWhole, &[0]);
+        spec.set_kind(kind);
+        let list = crate::graph::render_spec(&p, &spec, RenderOptions::default());
+        let mut colors = Vec::new();
+        for it in list.items.iter().filter(|it| matches!(it.tag, Tag::DataSet(_))) {
+            if let crate::Prim::Polygon { fill: Some(c), .. }
+            | crate::Prim::Rect { fill: Some(c), .. }
+            | crate::Prim::Circle { fill: Some(c), .. } = &it.prim
+                && !colors.contains(c)
+            {
+                colors.push(*c);
+            }
+        }
+        let scheme = variance_core::style::scheme_by_name(&spec.color_scheme);
+        assert_eq!(colors, [0, 2, 3].map(|r| scheme.color(r)), "{kind:?}");
+    }
 }
 
 #[test]

@@ -442,6 +442,31 @@ impl Irls<'_> {
     }
 }
 
+/// Largest gap between two predicted probabilities that are equal up to rounding.
+const SAME_PROBABILITY: f64 = 1e-12;
+
+/// The predicted probabilities, where those equal up to rounding take the same value.
+///
+/// The equations of the fit can give exactly the same probability to subjects whose predictors
+/// differ; rounding would hide these ties from the ROC curve.
+pub fn tied_probabilities(prob: &[f64]) -> Vec<f64> {
+    let mut idx: Vec<usize> = (0..prob.len()).collect();
+    idx.sort_by(|&a, &b| prob[a].total_cmp(&prob[b]));
+    let mut tied = prob.to_vec();
+    for pair in idx.windows(2) {
+        if prob[pair[1]] - prob[pair[0]] <= SAME_PROBABILITY {
+            tied[pair[1]] = tied[pair[0]];
+        }
+    }
+    tied
+}
+
+/// Whether a predicted probability reaches the `cutoff`, up to rounding: the probability of a
+/// group with one half of events is 0.5, which the fit can compute as 0.4999999999999999.
+pub fn reaches_cutoff(prob: f64, cutoff: f64) -> bool {
+    prob >= cutoff - SAME_PROBABILITY
+}
+
 /// Hosmer-Lemeshow goodness-of-fit test with `groups` groups of predicted probability.
 /// Returns `(χ², df, P)`.
 pub fn hosmer_lemeshow(y: &[f64], prob: &[f64], groups: usize) -> Option<(f64, f64, f64)> {
@@ -454,7 +479,7 @@ pub fn hosmer_lemeshow(y: &[f64], prob: &[f64], groups: usize) -> Option<(f64, f
     // Groups of equal size by increasing predicted probability; with fewer distinct
     // predicted probabilities than groups, one group per distinct value (tied subjects are
     // never split). At least 3 groups are needed (DF = groups − 2).
-    let tie = |k: usize| (prob[idx[k]] - prob[idx[k - 1]]).abs() <= 1e-12;
+    let tie = |k: usize| prob[idx[k]] - prob[idx[k - 1]] <= SAME_PROBABILITY;
     let distinct = 1 + (1..n).filter(|&k| !tie(k)).count();
     let bounds: Vec<(usize, usize)> = if distinct < groups {
         let mut v = Vec::new();
@@ -692,6 +717,15 @@ mod tests {
         let ll0: f64 = y.iter().map(|&v| -1.0 - crate::special::ln_gamma(v + 1.0)).sum();
         assert!((g.log_likelihood_null - ll0).abs() < 1e-9);
         assert!(score_is_zero(&x, &y, &g));
+    }
+
+    #[test]
+    fn probabilities_equal_up_to_rounding() {
+        let third = 1.0 / 3.0;
+        let prob = [0.7, third + 2e-16, 0.2, third, third + 3e-13, 0.7 + 1e-11];
+        assert_eq!(tied_probabilities(&prob), [0.7, third, 0.2, third, third, 0.7 + 1e-11]);
+        assert!(reaches_cutoff(0.5 - 2e-16, 0.5) && reaches_cutoff(0.5, 0.5));
+        assert!(!reaches_cutoff(0.5 - 1e-9, 0.5));
     }
 
     #[test]

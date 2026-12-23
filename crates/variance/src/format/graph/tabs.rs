@@ -1,15 +1,15 @@
 //! Plotted Data Sets, Graph Settings, and Annotations tabs of the Format Graph dialog.
 
-use super::{FormatGraphState, GraphTab, curve_name, set_name};
+use super::{FormatGraphState, GraphTab, annotated, curve_name, own, set_name};
 use crate::app::App;
 use crate::format::{auto_color, section};
 use crate::i18n::tr;
 use eframe::egui;
 use variance_engine::core::graph::{
     BarLabels, GraphKind, GraphSpec, LegendPosition, LetterCase, Orientation, PairwiseLabel,
-    ScatterStyle, SeriesPlacement, Whiskers,
+    ScatterStyle, SeriesPlacement, Setting, Whiskers,
 };
-use variance_engine::core::style::ColorMap;
+use variance_engine::core::table::DataTable;
 use variance_engine::core::{SheetId, SheetKind};
 
 /// Renders the Plotted Data Sets tab: drawing order, add/replace/remove, placement, curves, nudge.
@@ -27,12 +27,14 @@ pub(super) fn datasets_tab(ui: &mut egui::Ui, app: &mut App, st: &mut FormatGrap
         datasets_list_panel(ui, app, st);
         datasets_actions_panel(ui, app, st);
     });
-    datasets_curves_section(ui, app, st);
-    let grouped = st.spec.kind.supports_series_placement();
+    if st.spec.uses(Setting::FittedCurves) {
+        datasets_curves_section(ui, app, st);
+    }
+    let (placement, shift) = (st.spec.uses(Setting::Placement), st.spec.uses(Setting::Shift));
     if let Some(d) = st.spec.datasets.get_mut(st.current) {
         section(ui, "Selected data set");
         ui.checkbox(&mut d.visible, tr("Visible (a hidden data set keeps its format)"));
-        if grouped {
+        if placement {
             ui.horizontal(|ui| {
                 ui.label(tr("Series placement:"));
                 crate::theme::combo_box("fg_placement")
@@ -44,15 +46,15 @@ pub(super) fn datasets_tab(ui: &mut egui::Ui, app: &mut App, st: &mut FormatGrap
                     });
             });
         }
-        ui.horizontal(|ui| {
-            ui.label(tr("Shift all points by:"));
-            ui.add(
-                egui::DragValue::new(&mut d.format.nudge.0).prefix("X ").speed(0.5).suffix(" pt"),
-            );
-            ui.add(
-                egui::DragValue::new(&mut d.format.nudge.1).prefix("Y ").speed(0.5).suffix(" pt"),
-            );
-        });
+        if shift {
+            ui.horizontal(|ui| {
+                ui.label(tr("Shift all points by:"));
+                let points =
+                    |v, axis| egui::DragValue::new(v).prefix(axis).speed(0.5).suffix(" pt");
+                ui.add(points(&mut d.format.nudge.0, "X "));
+                ui.add(points(&mut d.format.nudge.1, "Y "));
+            });
+        }
     }
 }
 
@@ -264,10 +266,14 @@ fn datasets_curves_section(ui: &mut egui::Ui, app: &App, st: &mut FormatGraphSta
     section(ui, "Fitted curves");
     let mut remove = None;
     let mut format = None;
+    // On a survival graph, an analysis adds the band around the curve of the data set.
+    let survival = st.spec.kind.is_survival();
     egui::Grid::new("fg_curves").num_columns(3).spacing([12.0, 4.0]).show(ui, |ui| {
         for k in 0..st.spec.curves.len() {
             let name = curve_name(app, &st.spec, k);
-            ui.checkbox(&mut st.spec.curves[k].line.show, name);
+            let curve = &mut st.spec.curves[k];
+            let shown = if survival { &mut curve.show_band } else { &mut curve.line.show };
+            ui.checkbox(shown, name);
             if ui.button(tr("Format…")).clicked() {
                 format = Some(k);
             }
@@ -287,43 +293,41 @@ fn datasets_curves_section(ui: &mut egui::Ui, app: &App, st: &mut FormatGraphSta
     }
 }
 
-/// Renders the Graph Settings tab: whole-graph layout, palette, legend, and kind-specific options.
-pub(super) fn settings_tab(ui: &mut egui::Ui, _app: &mut App, st: &mut FormatGraphState) {
-    settings_graph_section(ui, &mut st.spec);
-    settings_legend_section(ui, &mut st.spec);
-    settings_kind_section(ui, &mut st.spec);
+/// Renders the Graph Settings tab: whole-graph layout, palette and legend.
+pub(super) fn settings_tab(ui: &mut egui::Ui, app: &mut App, st: &mut FormatGraphState) {
+    if !own::offers_palette(st.spec.kind) {
+        settings_graph_section(ui, &mut st.spec);
+    }
+    if st.spec.uses(Setting::Legend) {
+        let table = app.session.project.table(st.spec.source, st.spec.source_output);
+        settings_legend_section(ui, table, &mut st.spec);
+    }
 }
 
 /// Orientation, bar width, scatter spread, whiskers, identity line, and color scheme.
 fn settings_graph_section(ui: &mut egui::Ui, s: &mut GraphSpec) {
-    let kind = s.kind;
     section(ui, "Graph");
     egui::Grid::new("fg_settings").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
-        if kind.is_categorical() && kind.has_axes() {
+        if s.uses(Setting::Orientation) {
             ui.label(tr("Orientation:"));
             ui.horizontal(|ui| {
                 ui.radio_value(&mut s.orientation, Orientation::Vertical, tr("Vertical"));
                 ui.radio_value(&mut s.orientation, Orientation::Horizontal, tr("Horizontal"));
             });
             ui.end_row();
+        }
+        if s.uses(Setting::BarWidth) {
             ui.label(tr("Width of bars and groups:"));
             ui.add(egui::Slider::new(&mut s.bar_width, 0.1..=1.0).show_value(true));
             ui.end_row();
+        }
+        if s.uses(Setting::ShowPoints) {
             ui.label(tr("Individual points:"));
             ui.checkbox(&mut s.show_points, tr("Show the values over bars and boxes"));
             ui.end_row();
         }
         // The points of the scatter plots, and the values shown over bars, boxes and violins.
-        if matches!(
-            kind,
-            GraphKind::ColumnScatter
-                | GraphKind::ColumnScatterBar
-                | GraphKind::ColumnRaincloud
-                | GraphKind::NestedSuperPlot
-                | GraphKind::GroupedScatter
-                | GraphKind::ColumnEstimation
-        ) || (kind.is_categorical() && s.show_points)
-        {
+        if s.uses(Setting::ScatterStyle) {
             ui.label(tr("Scatter appearance:"));
             crate::theme::combo_box("fg_scatter")
                 .selected_text(tr(s.scatter_style.label()))
@@ -334,13 +338,7 @@ fn settings_graph_section(ui: &mut egui::Ui, s: &mut GraphSpec) {
                 });
             ui.end_row();
         }
-        if matches!(
-            kind,
-            GraphKind::ColumnBox
-                | GraphKind::GroupedBox
-                | GraphKind::ColumnBoxViolin
-                | GraphKind::ColumnRaincloud
-        ) {
+        if s.uses(Setting::Whiskers) {
             ui.label(tr("Whiskers:"));
             crate::theme::combo_box("fg_whisk").selected_text(tr(s.whiskers.label())).show_ui(
                 ui,
@@ -352,30 +350,29 @@ fn settings_graph_section(ui: &mut egui::Ui, s: &mut GraphSpec) {
             );
             ui.end_row();
         }
-        if matches!(kind, GraphKind::XyPoints | GraphKind::XyPointsLines | GraphKind::XyLines) {
+        if s.uses(Setting::IdentityLine) {
             ui.label(tr("Y = X line:"));
             ui.checkbox(&mut s.identity_line, tr("Show the line Y = X"));
             ui.end_row();
         }
-        ui.label(tr("Palette:"));
-        crate::theme::combo_box("fg_scheme").selected_text(&s.color_scheme).show_ui(ui, |ui| {
-            for sc in variance_engine::core::style::builtin_schemes() {
-                if ui.selectable_label(s.color_scheme == sc.name, &sc.name).clicked() {
-                    s.apply_color_scheme(&sc);
-                }
-            }
-        });
-        ui.end_row();
+        own::palette_row(ui, s);
     });
 }
 
 /// Legend visibility, anchor position, border, and entry ordering controls.
-fn settings_legend_section(ui: &mut egui::Ui, s: &mut GraphSpec) {
+fn settings_legend_section(ui: &mut egui::Ui, table: Option<&DataTable>, s: &mut GraphSpec) {
     section(ui, "Legend");
     egui::Grid::new("fg_legend").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
         ui.label(tr("Legend:"));
-        ui.checkbox(&mut s.legend.show, tr("Show the legend"));
+        let show = if s.kind.is_heat_map() { "Show the color scale" } else { "Show the legend" };
+        ui.checkbox(&mut s.legend.show, tr(show));
         ui.end_row();
+        if let Some(t) = table.filter(|_| s.kind == GraphKind::Bubble) {
+            own::bubble_legend(ui, t, s);
+        }
+        if !own::legend_has_entries(table, s) {
+            return;
+        }
         ui.label(tr("Position:"));
         let label = |p: LegendPosition| match p {
             LegendPosition::Right => "Right",
@@ -410,197 +407,152 @@ fn settings_legend_section(ui: &mut egui::Ui, s: &mut GraphSpec) {
     });
 }
 
-/// Heat map and pie/donut specific settings sections.
-fn settings_kind_section(ui: &mut egui::Ui, s: &mut GraphSpec) {
-    match s.kind {
-        GraphKind::GroupedHeatmap | GraphKind::MvHeatmap => {
-            section(ui, "Heat map");
-            egui::Grid::new("fg_heat").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
-                ui.label(tr("Colors:"));
-                let mut cmap = s.heatmap.effective_colormap(s.kind == GraphKind::MvHeatmap);
-                crate::theme::combo_box("fg_cmap").selected_text(tr(cmap.label())).show_ui(
-                    ui,
-                    |ui| {
-                        for c in ColorMap::ALL {
-                            if ui.selectable_value(&mut cmap, c, tr(c.label())).clicked() {
-                                s.heatmap.choose_colormap(c);
-                            }
-                        }
-                    },
-                );
-                ui.end_row();
-                ui.label(tr("Cells:"));
-                ui.horizontal(|ui| {
-                    ui.checkbox(&mut s.heatmap.show_values, tr("Show values"));
-                    ui.checkbox(&mut s.heatmap.cell_borders, tr("Cell borders"));
-                });
-                ui.end_row();
-            });
-        }
-        GraphKind::Pie | GraphKind::Donut => {
-            section(ui, "Pie");
-            egui::Grid::new("fg_pie").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
-                if s.kind == GraphKind::Donut {
-                    ui.label(tr("Hole:"));
-                    ui.add(egui::Slider::new(&mut s.pie.hole, 0.05..=0.9));
-                    ui.end_row();
-                }
-                ui.label(tr("Start angle:"));
-                ui.add(egui::Slider::new(&mut s.pie.start_angle, 0.0..=360.0).suffix("°"));
-                ui.end_row();
-                ui.label(tr("Labels:"));
-                ui.checkbox(&mut s.pie.show_percent, tr("Show percentages"));
-                ui.end_row();
-            });
-        }
-        _ => {}
-    }
-}
-
 /// Labels on bars, and the annotations added from analyses (comparisons, letters, number at
 /// risk).
 pub(super) fn annotations_tab(ui: &mut egui::Ui, _app: &mut App, st: &mut FormatGraphState) {
-    bar_labels_section(ui, &mut st.spec);
-    analysis_annotations_section(ui, &mut st.spec);
+    if st.spec.uses(Setting::BarLabels) {
+        bar_labels_section(ui, &mut st.spec);
+    }
+    if annotated(&st.spec) {
+        analysis_annotations_section(ui, &mut st.spec);
+    }
 }
 
 /// Controls for numeric/count labels drawn on bar graphs.
 fn bar_labels_section(ui: &mut egui::Ui, s: &mut GraphSpec) {
     let fg = s.foreground;
     section(ui, "Labels on bars");
-    let bars = matches!(
-        s.kind,
-        GraphKind::ColumnBar
-            | GraphKind::ColumnScatterBar
-            | GraphKind::GroupedInterleaved
-            | GraphKind::GroupedSeparated
-            | GraphKind::GroupedStacked
-    );
-    if !bars {
-        ui.label(
-            egui::RichText::new(tr(
-                "Labels go on bar graphs: column bars, interleaved, separated or stacked bars.",
-            ))
-            .weak(),
-        );
+    let mut on = s.bar_labels.is_some();
+    if ui.checkbox(&mut on, tr("Show labels on the bars")).changed() {
+        s.bar_labels = on.then(BarLabels::default);
     }
-    ui.add_enabled_ui(bars, |ui| {
-        let mut on = s.bar_labels.is_some();
-        if ui.checkbox(&mut on, tr("Show labels on the bars")).changed() {
-            s.bar_labels = on.then(BarLabels::default);
-        }
-        let Some(l) = s.bar_labels.as_mut() else { return };
-        egui::Grid::new("fg_barlabels").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
-            ui.label(tr("Show:"));
-            ui.horizontal(|ui| {
-                ui.checkbox(&mut l.value, tr("Value plotted"));
-                ui.checkbox(&mut l.count, tr("Number of values (n)"));
-            });
-            ui.end_row();
-            ui.label(tr("Decimals:"));
-            crate::theme::combo_box("fg_bl_dec")
-                .selected_text(
-                    l.decimals.map_or_else(|| tr("Automatic").into_owned(), |d| d.to_string()),
-                )
-                .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut l.decimals, None, tr("Automatic"));
-                    for d in 0..=6u8 {
-                        ui.selectable_value(&mut l.decimals, Some(d), d.to_string());
-                    }
-                });
-            ui.end_row();
-            ui.label(tr("Prefix and suffix:"));
-            ui.horizontal(|ui| {
-                ui.add(
-                    egui::TextEdit::singleline(&mut l.prefix)
-                        .desired_width(70.0)
-                        .hint_text(tr("prefix")),
-                );
-                ui.add(
-                    egui::TextEdit::singleline(&mut l.suffix)
-                        .desired_width(70.0)
-                        .hint_text(tr("suffix")),
-                );
-                ui.checkbox(&mut l.thousands, tr("Thousands separator"));
-            });
-            ui.end_row();
-            ui.label(tr("Font:"));
-            ui.horizontal(|ui| {
-                ui.add(egui::DragValue::new(&mut l.font_size).range(4.0..=36.0).suffix(" pt"));
-                auto_color(ui, &mut l.color, fg);
-            });
-            ui.end_row();
-            ui.label(tr("Direction:"));
-            ui.horizontal(|ui| {
-                // Same words in French, masculine after « Sens » (`tr` gives the feminine forms
-                // of the bar orientation), so they are not translated.
-                ui.radio_value(&mut l.vertical, false, "Horizontal");
-                ui.radio_value(&mut l.vertical, true, "Vertical");
-            });
-            ui.end_row();
-            ui.label(tr("Position:"));
-            ui.horizontal(|ui| {
-                ui.radio_value(&mut l.inside, false, tr("Above the bars"));
-                ui.radio_value(&mut l.inside, true, tr("Inside the top of the bars"));
-            });
-            ui.end_row();
+    let Some(l) = s.bar_labels.as_mut() else { return };
+    egui::Grid::new("fg_barlabels").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+        ui.label(tr("Show:"));
+        ui.horizontal(|ui| {
+            ui.checkbox(&mut l.value, tr("Value plotted"));
+            ui.checkbox(&mut l.count, tr("Number of values (n)"));
         });
+        ui.end_row();
+        ui.label(tr("Decimals:"));
+        crate::theme::combo_box("fg_bl_dec")
+            .selected_text(
+                l.decimals.map_or_else(|| tr("Automatic").into_owned(), |d| d.to_string()),
+            )
+            .show_ui(ui, |ui| {
+                ui.selectable_value(&mut l.decimals, None, tr("Automatic"));
+                for d in 0..=6u8 {
+                    ui.selectable_value(&mut l.decimals, Some(d), d.to_string());
+                }
+            });
+        ui.end_row();
+        ui.label(tr("Prefix and suffix:"));
+        ui.horizontal(|ui| {
+            ui.add(
+                egui::TextEdit::singleline(&mut l.prefix)
+                    .desired_width(70.0)
+                    .hint_text(tr("prefix")),
+            );
+            ui.add(
+                egui::TextEdit::singleline(&mut l.suffix)
+                    .desired_width(70.0)
+                    .hint_text(tr("suffix")),
+            );
+            ui.checkbox(&mut l.thousands, tr("Thousands separator"));
+        });
+        ui.end_row();
+        ui.label(tr("Font:"));
+        ui.horizontal(|ui| {
+            ui.add(egui::DragValue::new(&mut l.font_size).range(4.0..=36.0).suffix(" pt"));
+            auto_color(ui, &mut l.color, fg);
+        });
+        ui.end_row();
+        ui.label(tr("Direction:"));
+        ui.horizontal(|ui| {
+            // Same words in French, masculine after « Sens » (`tr` gives the feminine forms
+            // of the bar orientation), so they are not translated.
+            ui.radio_value(&mut l.vertical, false, "Horizontal");
+            ui.radio_value(&mut l.vertical, true, "Vertical");
+        });
+        ui.end_row();
+        ui.label(tr("Position:"));
+        ui.horizontal(|ui| {
+            ui.radio_value(&mut l.inside, false, tr("Above the bars"));
+            ui.radio_value(&mut l.inside, true, tr("Inside the top of the bars"));
+        });
+        ui.end_row();
     });
 }
 
 /// Controls for significance brackets, compact letter display, and number-at-risk table.
 fn analysis_annotations_section(ui: &mut egui::Ui, s: &mut GraphSpec) {
-    if s.pairwise.is_none() && s.letters.is_none() && s.risk_table.is_none() {
-        return;
-    }
     section(ui, "Annotations from analyses");
+    // Those that stay from another type of graph can be removed; their format waits.
+    let (compared, survival) = (s.uses(Setting::Comparisons), s.kind.is_survival());
+    let hidden = ((s.pairwise.is_some() || s.letters.is_some()) && !compared)
+        || (s.risk_table.is_some() && !survival);
+    if hidden {
+        ui.label(
+            egui::RichText::new(tr(
+                "Not all of them show on this graph: brackets and letters go above vertical \
+                 column graphs, the number at risk below survival curves.",
+            ))
+            .weak(),
+        );
+    }
     let mut remove = (false, false, false);
     egui::Grid::new("fg_annot").num_columns(3).spacing([12.0, 6.0]).show(ui, |ui| {
         if let Some(pw) = s.pairwise.as_mut() {
             ui.label(tr("Significance brackets:"));
-            ui.horizontal(|ui| {
-                ui.radio_value(&mut pw.label, PairwiseLabel::Asterisks, tr("Asterisks"));
-                ui.radio_value(&mut pw.label, PairwiseLabel::PValues, tr("P values"));
-                let mut only = pw.threshold.is_some();
-                if ui.checkbox(&mut only, tr("only P ≤")).changed() {
-                    pw.threshold = only.then_some(0.05);
-                }
-                if let Some(t) = pw.threshold.as_mut() {
-                    ui.add(egui::DragValue::new(t).range(0.0..=1.0).speed(0.001));
-                }
-                ui.add(egui::DragValue::new(&mut pw.font_size).range(4.0..=36.0).suffix(" pt"));
+            ui.add_enabled_ui(compared, |ui| {
+                ui.horizontal(|ui| {
+                    ui.radio_value(&mut pw.label, PairwiseLabel::Asterisks, tr("Asterisks"));
+                    ui.radio_value(&mut pw.label, PairwiseLabel::PValues, tr("P values"));
+                    let mut only = pw.threshold.is_some();
+                    if ui.checkbox(&mut only, tr("only P ≤")).changed() {
+                        pw.threshold = only.then_some(0.05);
+                    }
+                    if let Some(t) = pw.threshold.as_mut() {
+                        ui.add(egui::DragValue::new(t).range(0.0..=1.0).speed(0.001));
+                    }
+                    ui.add(egui::DragValue::new(&mut pw.font_size).range(4.0..=36.0).suffix(" pt"));
+                });
             });
             remove.0 = ui.button(tr("Remove")).clicked();
             ui.end_row();
         }
         if let Some(l) = s.letters.as_mut() {
             ui.label(tr("Compact letter display:"));
-            ui.horizontal(|ui| {
-                ui.add(egui::DragValue::new(&mut l.font_size).range(4.0..=36.0).suffix(" pt"));
-                ui.checkbox(&mut l.outside, tr("Above the plot area"));
-                crate::theme::combo_box("fg_letters_case")
-                    .selected_text(tr(match l.style {
-                        LetterCase::Lower => "a, b, c",
-                        LetterCase::Upper => "A, B, C",
-                        LetterCase::Numbers => "1, 2, 3",
-                    }))
-                    .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut l.style, LetterCase::Lower, "a, b, c");
-                        ui.selectable_value(&mut l.style, LetterCase::Upper, "A, B, C");
-                        ui.selectable_value(&mut l.style, LetterCase::Numbers, "1, 2, 3");
-                    });
+            ui.add_enabled_ui(compared, |ui| {
+                ui.horizontal(|ui| {
+                    ui.add(egui::DragValue::new(&mut l.font_size).range(4.0..=36.0).suffix(" pt"));
+                    ui.checkbox(&mut l.outside, tr("Above the plot area"));
+                    crate::theme::combo_box("fg_letters_case")
+                        .selected_text(tr(match l.style {
+                            LetterCase::Lower => "a, b, c",
+                            LetterCase::Upper => "A, B, C",
+                            LetterCase::Numbers => "1, 2, 3",
+                        }))
+                        .show_ui(ui, |ui| {
+                            ui.selectable_value(&mut l.style, LetterCase::Lower, "a, b, c");
+                            ui.selectable_value(&mut l.style, LetterCase::Upper, "A, B, C");
+                            ui.selectable_value(&mut l.style, LetterCase::Numbers, "1, 2, 3");
+                        });
+                });
             });
             remove.1 = ui.button(tr("Remove")).clicked();
             ui.end_row();
         }
         if let Some(r) = s.risk_table.as_mut() {
             ui.label(tr("Number at risk:"));
-            ui.horizontal(|ui| {
-                ui.add(egui::DragValue::new(&mut r.font_size).range(4.0..=36.0).suffix(" pt"));
-                ui.checkbox(&mut r.show_title, tr("Title"));
-                ui.checkbox(&mut r.color_rows, tr("Group colors"));
-                ui.checkbox(&mut r.separators, tr("Separators"));
-                ui.checkbox(&mut r.border, tr("Border"));
+            ui.add_enabled_ui(survival, |ui| {
+                ui.horizontal(|ui| {
+                    ui.add(egui::DragValue::new(&mut r.font_size).range(4.0..=36.0).suffix(" pt"));
+                    ui.checkbox(&mut r.show_title, tr("Title"));
+                    ui.checkbox(&mut r.color_rows, tr("Group colors"));
+                    ui.checkbox(&mut r.separators, tr("Separators"));
+                    ui.checkbox(&mut r.border, tr("Border"));
+                });
             });
             remove.2 = ui.button(tr("Remove")).clicked();
             ui.end_row();

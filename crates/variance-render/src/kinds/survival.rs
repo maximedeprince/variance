@@ -5,7 +5,9 @@ use crate::display::{DisplayList, Font, Prim, Stroke, Tag};
 use crate::graph::{Axes, Ctx};
 use crate::metrics::text_width;
 use crate::series::xy_series_in;
-use variance_core::graph::{GraphKind, LineShape, RiskTableSpec};
+use variance_core::graph::{
+    DataSetFormat, ErrorBarStyle, ErrorDirection, GraphKind, LineShape, RiskTableSpec,
+};
 use variance_core::style::Color;
 use variance_core::table::TableKind;
 use variance_stats::survival::{SurvivalObs, kaplan_meier};
@@ -13,8 +15,13 @@ use variance_stats::survival::{SurvivalObs, kaplan_meier};
 /// The points of a survival curve: (time, survival).
 pub(super) type Staircase = Vec<(f64, f64)>;
 
-/// The error bars of a survival curve: (time, lower end, upper end).
-type ErrorSteps = Vec<(f64, f64, f64)>;
+/// The error bars of a survival curve: (time, survival, lower end, upper end).
+type ErrorSteps = Vec<(f64, f64, f64, f64)>;
+
+/// Thickness of the staircase of a survival curve, in points.
+pub(super) fn survival_line_width(fmt: &DataSetFormat) -> f32 {
+    fmt.line.width.max(1.5)
+}
 
 /// Survival curves to draw: (plotted index, staircase points in percent, name).
 pub(super) fn survival_curves(ctx: &Ctx<'_>) -> Vec<(usize, Staircase, String)> {
@@ -57,19 +64,22 @@ pub(super) fn survival_curves(ctx: &Ctx<'_>) -> Vec<(usize, Staircase, String)> 
 }
 
 /// Standard error bars of the survival curves of raw survival data: (plotted index, steps
-/// as time, lower and upper end), in the units of [`survival_curves`].
+/// as time, survival, lower and upper end), in the units of [`survival_curves`].
 fn survival_errors(ctx: &Ctx<'_>) -> Vec<(usize, ErrorSteps)> {
-    let t = ctx.table;
     let spec = ctx.spec;
-    if t.kind != TableKind::Survival {
+    if ctx.table.kind != TableKind::Survival {
         return Vec::new();
     }
     let scale = if spec.y_axis.auto_range || spec.y_axis.max > 1.5 { 100.0 } else { 1.0 };
     spec.datasets
         .iter()
         .enumerate()
-        .filter(|(_, d)| d.visible && d.dataset < t.datasets.len())
+        .filter(|(_, d)| d.visible && d.format.error_bars.show)
         .filter_map(|(i, d)| {
+            let t = ctx.table_of(d);
+            if d.dataset >= t.datasets.len() {
+                return None;
+            }
             let obs: Vec<SurvivalObs> = (0..t.n_rows)
                 .filter_map(|r| {
                     Some(SurvivalObs {
@@ -86,7 +96,7 @@ fn survival_errors(ctx: &Ctx<'_>) -> Vec<(usize, ErrorSteps)> {
                 .map(|s| {
                     let lo = (s.survival - s.se).clamp(0.0, 1.0);
                     let hi = (s.survival + s.se).clamp(0.0, 1.0);
-                    (s.time, scale * lo, scale * hi)
+                    (s.time, scale * s.survival, scale * lo, scale * hi)
                 })
                 .collect();
             Some((i, bars))
@@ -134,7 +144,6 @@ fn draw_survival_bands(dl: &mut DisplayList, ctx: &Ctx<'_>, axes: &Axes) {
 /// of the censored subjects.
 pub(super) fn draw_survival(dl: &mut DisplayList, ctx: &Ctx<'_>, axes: &Axes) {
     draw_survival_bands(dl, ctx, axes);
-    let t = ctx.table;
     let kind = ctx.spec.kind;
     let errors = if kind == GraphKind::SurvivalErrors { survival_errors(ctx) } else { Vec::new() };
     for (i, pts, title) in survival_curves(ctx) {
@@ -162,28 +171,19 @@ pub(super) fn draw_survival(dl: &mut DisplayList, ctx: &Ctx<'_>, axes: &Axes) {
         }
         dl.polyline(
             stepped(&px, LineShape::Stepped),
-            Stroke::dashed(color, fmt.line.width.max(1.5), fmt.line.dash),
+            Stroke::dashed(color, survival_line_width(fmt), fmt.line.dash),
             tag,
         );
         if let Some((_, bars)) = errors.iter().find(|e| e.0 == i) {
-            let st = Stroke::solid(fmt.error_bars.color.unwrap_or(color), fmt.error_bars.width);
-            for &(time, lo, hi) in bars {
-                if let (Some(x), Some(y0), Some(y1)) =
-                    (axes.x.to_px(time), axes.y.to_px(lo), axes.y.to_px(hi))
-                {
-                    dl.line((x, y0), (x, y1), st.clone(), tag);
-                    for y in [y0, y1] {
-                        dl.line((x - 3.0, y), (x + 3.0, y), st.clone(), tag);
-                    }
-                }
-            }
+            draw_errors(dl, axes, bars, (fmt, color), tag);
         }
         // Censoring ticks: from the raw data, or from the curves of the analysis whose
         // output table is plotted.
-        let marks: Vec<(f64, f64)> = if t.kind == TableKind::Survival {
-            let d = ctx.spec.datasets[i].dataset;
+        let marks: Vec<(f64, f64)> = if ctx.table.kind == TableKind::Survival {
+            let d = &ctx.spec.datasets[i];
+            let t = ctx.table_of(d);
             (0..t.n_rows)
-                .filter_map(|r| match (t.x_value(r), t.value(d, 0, r)) {
+                .filter_map(|r| match (t.x_value(r), t.value(d.dataset, 0, r)) {
                     (Some(time), Some(0.0)) => Some((
                         time,
                         pts.iter().take_while(|p| p.0 <= time).last().map_or(pts[0].1, |p| p.1),
@@ -200,6 +200,36 @@ pub(super) fn draw_survival(dl: &mut DisplayList, ctx: &Ctx<'_>, axes: &Axes) {
             if let (Some(x), Some(yp)) = (axes.x.to_px(time), axes.y.to_px(y)) {
                 dl.line((x, yp - 4.0), (x, yp + 4.0), Stroke::solid(color, 1.0), tag);
             }
+        }
+    }
+}
+
+/// The error bars of a survival curve, in the format and the color of its data set.
+fn draw_errors(
+    dl: &mut DisplayList,
+    axes: &Axes,
+    bars: &[(f64, f64, f64, f64)],
+    (fmt, color): (&DataSetFormat, Color),
+    tag: Tag,
+) {
+    let eb = &fmt.error_bars;
+    let st = Stroke::solid(eb.color.unwrap_or(color), eb.width);
+    let cap = match eb.style {
+        ErrorBarStyle::TBar => 3.0,
+        ErrorBarStyle::ShortT => 1.5,
+        ErrorBarStyle::Line | ErrorBarStyle::Band => 0.0,
+    };
+    let (below, above) = (eb.direction != ErrorDirection::Up, eb.direction != ErrorDirection::Down);
+    for &(time, survival, lo, hi) in bars {
+        let (from, to) = (if below { lo } else { survival }, if above { hi } else { survival });
+        let (Some(x), Some(y0), Some(y1)) =
+            (axes.x.to_px(time), axes.y.to_px(from), axes.y.to_px(to))
+        else {
+            continue;
+        };
+        dl.line((x, y0), (x, y1), st.clone(), tag);
+        for (y, _) in [(y0, below), (y1, above)].into_iter().filter(|(_, end)| *end && cap > 0.0) {
+            dl.line((x - cap, y), (x + cap, y), st.clone(), tag);
         }
     }
 }

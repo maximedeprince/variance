@@ -1823,7 +1823,16 @@ ref_normality <- function(case) {
       a <- nortest::ad.test(y)
       c(unname(a$statistic) * (1 + 0.75 / n + 2.25 / n^2), a$p.value)  # A²* shown, as documented
     })
-    res("sw", n >= 3 && n <= 5000, function() { s <- shapiro.test(y); c(unname(s$statistic), s$p.value) })
+    res("sw", n >= 3 && n <= 5000, function() {
+      s <- shapiro.test(y); p <- s$p.value
+      if (n == 3) {
+        # Same P written with the gaps between the values: the arcsine of sqrt(W) used by
+        # shapiro.test loses half of its digits when W is close to 1.
+        d <- diff(sort(y)); exact <- 6 / pi * asin(sqrt(3) * min(d) / (2 * sqrt(sum(d^2) + prod(d))))
+        if (abs(exact - p) < 1e-7) p <- exact
+      }
+      c(unname(s$statistic), p)
+    })
     res("ks", n >= 5, function() {
       d <- unname(nortest::lillie.test(y)$statistic)
       # P of Dallal and Wilkinson (1986), as documented; Variance only gives a bound above
@@ -2135,6 +2144,16 @@ ref_deming <- function(case) {
 
 # ------------------------------------------------------------------------------- Passing-Bablok regression
 
+# Power of ten that turns all the values into whole numbers, or 1 when there is none.
+power_to_whole <- function(v) {
+  for (u in 10^(0:15)) {
+    w <- v * u
+    if (max(abs(w)) > 2^53) break
+    if (all(abs(w - round(w)) <= 4 * .Machine$double.eps * abs(w))) return(u)
+  }
+  1
+}
+
 ref_passing_bablok <- function(case) {
   if (!requireNamespace("mcr", quietly = TRUE)) stop("mcr package is required")
   p <- case$params; conf <- conf_of(p)
@@ -2152,18 +2171,22 @@ ref_passing_bablok <- function(case) {
     nm <- tt[dd]; n <- length(xx)
     put <- function(key, val) v[[paste0(key, ".", nm)]] <<- val
     if (n < 3 || length(unique(xx)) < 2 || length(unique(yy)) < 2) next
-    fit <- mcr::mcreg(xx, yy, method.reg = "PaBa", method.ci = "analytical",
+    # Whole numbers proportional to the data: 36.9 - 36.6 and 37.1 - 36.8 differ by their last
+    # digits, which puts the slopes equal to -1 on either side of -1, in mcr as well.
+    u <- power_to_whole(c(xx, yy))
+    xw <- if (u > 1) round(xx * u) else xx; yw <- if (u > 1) round(yy * u) else yy
+    fit <- mcr::mcreg(xw, yw, method.reg = "PaBa", method.ci = "analytical",
                       slope.measure = "tangent", alpha = 1 - conf)
     para <- fit@para
-    b <- unname(para["Slope", "EST"]); a <- unname(para["Intercept", "EST"])
+    b <- unname(para["Slope", "EST"]); a <- unname(para["Intercept", "EST"]) / u
     b_lo <- unname(para["Slope", "LCI"]); b_hi <- unname(para["Slope", "UCI"])
-    a_lo <- unname(para["Intercept", "LCI"]); a_hi <- unname(para["Intercept", "UCI"])
+    a_lo <- unname(para["Intercept", "LCI"]) / u; a_hi <- unname(para["Intercept", "UCI"]) / u
     ii <- rep(seq_len(n - 1L), (n - 1L):1L)
     jj <- sequence((n - 1L):1L, from = 2L:n)
-    pr <- (xx[jj] - xx[ii]) * (yy[jj] - yy[ii])
+    pr <- (xw[jj] - xw[ii]) * (yw[jj] - yw[ii])
     pos_cor <- sum(pr > 0) >= sum(pr < 0)
-    yw <- if (pos_cor) yy else -yy
-    dx <- xx[jj] - xx[ii]; dy <- yw[jj] - yw[ii]
+    if (!pos_cor) yw <- -yw
+    dx <- xw[jj] - xw[ii]; dy <- yw[jj] - yw[ii]
     keep <- !(dx == 0 & dy == 0)
     sl <- ifelse(dx[keep] == 0, Inf, dy[keep] / dx[keep])
     sl <- sl[sl != -1]
@@ -2173,6 +2196,17 @@ ref_passing_bablok <- function(case) {
     lo_p <- (N_sl - c_int + 1) / 2 + K_sl; hi_p <- (N_sl + c_int + 1) / 2 + K_sl
     if (floor(lo_p) < 1 || ceiling(hi_p) > N_sl) {
       b_lo <- -Inf; b_hi <- Inf; a_lo <- -Inf; a_hi <- Inf
+    } else if (is.infinite(b_lo) || is.infinite(b_hi) || max(abs(c(b_lo, b_hi))) > 1e15) {
+      # mcr returns tan(pi/2) for a vertical slope, and sometimes no interval at all on small
+      # samples with slopes of -1: read the limits at the published positions.
+      sl <- sort(sl)
+      at <- function(p) (sl[floor(p)] + sl[ceiling(p)]) / 2
+      lim <- c(at(lo_p), at(hi_p))
+      cut_y <- function(s) if (is.finite(s)) median(yw - s * xw) / u else -Inf
+      b_lo <- lim[1]; b_hi <- lim[2]; a_lo <- cut_y(b_hi); a_hi <- cut_y(b_lo)
+      if (!pos_cor) {
+        b_lo <- -lim[2]; b_hi <- -lim[1]; swap <- a_lo; a_lo <- -a_hi; a_hi <- -swap
+      }
     }
     res <- (yy - b * xx) - a
     tol <- 1e-12 * max(abs(yy) + abs(b * xx), abs(a))
@@ -2180,7 +2214,10 @@ ref_passing_bablok <- function(case) {
     if (n_pos == 0L || n_neg == 0L) {
       H <- 0; p_cusum <- 1
     } else {
+      # Rank of each projection, those equal up to rounding sharing the same one.
       D <- (xx - xx[1]) + b * (yy - yy[1])
+      o <- order(D)
+      D[o] <- cumsum(c(TRUE, diff(D[o]) > 1e-12 * max(abs(xx) + abs(b * yy))))
       ks <- suppressWarnings(stats::ks.test(D[res > tol], D[res < -tol], exact = FALSE))
       H <- sqrt(n_pos * n_neg / (n_pos + n_neg)) * unname(ks$statistic)
       # stats::ks.test(..., exact = FALSE) calls C_pkolmogorov_two_limit with tol = 1e-6
@@ -2503,6 +2540,14 @@ hosmer_lemeshow_doc <- function(y, prob, groups = 10) {
   c(stat, pchisq(stat, df, lower.tail = FALSE))
 }
 
+# Documented: predicted probabilities equal up to rounding (1e-12) are ties. The equations of
+# the fit can give exactly the same probability to subjects whose predictors differ.
+tied_probabilities <- function(prob) {
+  o <- order(prob); g <- cumsum(c(TRUE, diff(prob[o]) > 1e-12))
+  prob[o] <- prob[o][match(g, g)]
+  prob
+}
+
 ref_multiple_logistic <- function(case) {
   p <- case$params; conf <- conf_of(p); z <- qnorm(0.5 + conf / 2)
   vars <- case$table$vars
@@ -2564,8 +2609,9 @@ ref_multiple_logistic <- function(case) {
   g2 <- 2 * (ll - ll0); v$g2 <- g2; v$g2_p <- pchisq(g2, k - 1, lower.tail = FALSE)
   hl <- hosmer_lemeshow_doc(y, mu); if (!is.null(hl)) { v$hl <- hl[1]; v$hl_p <- hl[2] }
   v$aicc <- -2 * ll + 2 * k + 2 * k * (k + 1) / (n - k - 1)
-  if (any(y == 0) && any(y == 1)) { r <- roc_area(mu[y == 0], mu[y == 1], conf); v$auc <- r$auc; v$auc_p <- r$p }
-  cut <- as.numeric(p$cutoff %||% 0.5); pr1 <- mu >= cut
+  pr <- tied_probabilities(mu)
+  if (any(y == 0) && any(y == 1)) { r <- roc_area(pr[y == 0], pr[y == 1], conf); v$auc <- r$auc; v$auc_p <- r$p }
+  cut <- as.numeric(p$cutoff %||% 0.5); pr1 <- pr >= cut - 1e-12
   a <- sum(y == 0 & !pr1); bb <- sum(y == 0 & pr1); cc <- sum(y == 1 & !pr1); dd <- sum(y == 1 & pr1)
   v$obs0_pred0 <- a; v$obs0_pred1 <- bb; v$obs0_pct <- 100 * a / max(a + bb, 1)
   v$obs1_pred0 <- cc; v$obs1_pred1 <- dd; v$obs1_pct <- 100 * dd / max(cc + dd, 1)
@@ -4727,24 +4773,40 @@ lowess_doc <- function(x, y, frac, iterations = 3L) {
   fitted
 }
 
+# Documented: least-squares cubic spline, knots at the quantiles of X. On X brought to 0-1, a
+# knot closer than 1e-9 to another or to an end does not count. When the X values do not
+# determine the curve (Schoenberg-Whitney conditions: an X value of its own where each B-spline
+# is not zero), the outermost knots are left out: the largest, then the smallest, and so on.
 reg_spline_doc <- function(x, y, knots, grid) {
   n <- length(x); if (n < knots + 4L) stop("too few points for this number of knots")
-  xs <- sort(x)
-  kn <- vapply(seq_len(knots), function(k) as.numeric(stats::quantile(xs, k / (knots + 1), type = 6)), 0)
-  basis <- function(v) {
-    M <- cbind(1, v, v^2, v^3)
-    for (k in kn) M <- cbind(M, pmax(v - k, 0)^3)
-    M
+  a <- min(x); w <- max(x) - a; if (!(w > 0)) w <- 1
+  u <- sort((x - a) / w); d <- u[c(TRUE, diff(u) > 1e-9)]; p <- min(3L, length(d) - 1L)
+  inner <- numeric(0)
+  if (p == 3L) for (k in seq_len(knots)) {
+    q <- as.numeric(stats::quantile(u, k / (knots + 1), type = 6))
+    if (q - max(0, inner) > 1e-9 && 1 - q > 1e-9) inner <- c(inner, q)
   }
-  X <- basis(x)
-  keep <- kept_columns(X)
-  coef <- rep(0, ncol(X))
-  if (length(keep)) {
-    b <- qr.coef(qr(X[, keep, drop = FALSE], tol = 0), y)
-    b[!is.finite(b)] <- 0
-    coef[keep] <- b
+  with_ends <- function(inner) c(rep(0, p + 1L), inner, rep(1, p + 1L))
+  determined <- function(t) {
+    m <- length(t) - p - 1L; v <- -1
+    for (j in seq_len(m)) {
+      free <- d[d > v & (j == 1L | d > t[j] + 1e-9)]
+      if (!length(free)) return(FALSE)
+      v <- free[1L]
+      if (j < m && v >= t[j + p + 1L] - 1e-9) return(FALSE)
+    }
+    TRUE
   }
-  as.numeric(basis(grid) %*% coef)
+  largest <- TRUE
+  while (!determined(with_ends(inner))) {
+    inner <- if (largest) inner[-length(inner)] else inner[-1L]
+    largest <- !largest
+  }
+  design <- function(v) {
+    if (p == 0L) return(matrix(1, length(v), 1L))
+    splines::splineDesign(with_ends(inner), pmin((v - a) / w, 1), ord = p + 1L)
+  }
+  as.numeric(design(grid) %*% qr.coef(qr(design(x), tol = 0), y))
 }
 
 ref_spline <- function(case) {
@@ -4889,11 +4951,24 @@ sim_dist_targets <- function(err, mu, sd_p, df_p, n) {
     return(list(mean = lam, sd = s, tol_mean = 6 * s / sqrt(n), tol_sd = 6 * s * sqrt(kurt / (4 * n))))
   }
   if (err == "t") {
-    s <- sd_p * sqrt(df_p / (df_p - 2))
-    kurt <- if (df_p > 4) 3 + 6 / (df_p - 4) else 30
-    return(list(mean = mu, sd = s, tol_mean = 6 * s / sqrt(n), tol_sd = 6 * s * sqrt(kurt / (4 * n))))
+    # A single extreme draw can move the SD of the sample by more than 6 SE (its law is far
+    # from normal): the spread is compared through the interquartile range and the share of
+    # values farther than 3 scales from the center, whose laws are close to normal.
+    s <- sd_p * sqrt(df_p / (df_p - 2)); q <- qt(0.75, df_p); far <- 2 * pt(-3, df_p)
+    return(list(mean = mu, iqr = 2 * q * sd_p, far = far,
+                tol_mean = 6 * s / sqrt(n), tol_iqr = 6 * sd_p / (2 * dt(q, df_p) * sqrt(n)),
+                tol_far = 6 * sqrt(far * (1 - far) / n)))
   }
   stop(paste("unknown error distribution:", err))
+}
+
+# Expected values of a simulated sample and their tolerances, with the names of the results.
+put_dist_targets <- function(v, tg, prefix, idx) {
+  for (nm in grep("^tol_", names(tg), value = TRUE, invert = TRUE)) {
+    key <- sprintf("%s%s.%d", prefix, nm, idx)
+    v[[key]] <- tg[[nm]]; v[[paste0("__abs_tol.", key)]] <- tg[[paste0("tol_", nm)]]
+  }
+  v
 }
 
 ref_sim_xy <- function(case) {
@@ -4914,14 +4989,7 @@ ref_sim_xy <- function(case) {
     idx <- i - 1L
     v[[sprintf("x.%d", idx)]] <- xs[i]
     v[[sprintf("row_n.%d", idx)]] <- reps
-    tg <- sim_dist_targets(err, ys[i], sd_p, df_p, reps)
-    if (err == "cauchy") {
-      v[[sprintf("row_med.%d", idx)]] <- tg$med; v[[sprintf("__abs_tol.row_med.%d", idx)]] <- tg$tol_med
-      v[[sprintf("row_iqr.%d", idx)]] <- tg$iqr; v[[sprintf("__abs_tol.row_iqr.%d", idx)]] <- tg$tol_iqr
-    } else {
-      v[[sprintf("row_mean.%d", idx)]] <- tg$mean; v[[sprintf("__abs_tol.row_mean.%d", idx)]] <- tg$tol_mean
-      v[[sprintf("row_sd.%d", idx)]] <- tg$sd; v[[sprintf("__abs_tol.row_sd.%d", idx)]] <- tg$tol_sd
-    }
+    v <- put_dist_targets(v, sim_dist_targets(err, ys[i], sd_p, df_p, reps), "row_", idx)
   }
   v
 }
@@ -4940,14 +5008,7 @@ ref_sim_column <- function(case) {
   for (d in seq_len(k)) {
     idx <- d - 1L; mu <- means[(d - 1L) %% length(means) + 1L]
     v[[sprintf("n.%d", idx)]] <- n
-    tg <- sim_dist_targets(err, mu, sd_p, df_p, n)
-    if (err == "cauchy") {
-      v[[sprintf("med.%d", idx)]] <- tg$med; v[[sprintf("__abs_tol.med.%d", idx)]] <- tg$tol_med
-      v[[sprintf("iqr.%d", idx)]] <- tg$iqr; v[[sprintf("__abs_tol.iqr.%d", idx)]] <- tg$tol_iqr
-    } else {
-      v[[sprintf("mean.%d", idx)]] <- tg$mean; v[[sprintf("__abs_tol.mean.%d", idx)]] <- tg$tol_mean
-      v[[sprintf("sd.%d", idx)]] <- tg$sd; v[[sprintf("__abs_tol.sd.%d", idx)]] <- tg$tol_sd
-    }
+    v <- put_dist_targets(v, sim_dist_targets(err, mu, sd_p, df_p, n), "", idx)
   }
   v
 }
@@ -5196,6 +5257,34 @@ ref_roc_compare <- function(case) {
 
 # ------------------------------------------------------------------------------- Cronbach's alpha & McDonald's omega
 
+# One-factor model: loadings and gradient of the discrepancy for given uniquenesses.
+one_factor <- function(R, psi) {
+  e <- eigen(R / sqrt(outer(psi, psi)), symmetric = TRUE)
+  lambda <- sqrt(max(e$values[1] - 1, 0)) * sqrt(psi) * e$vectors[, 1]
+  list(lambda = lambda, grad = (psi + lambda^2 - 1) / psi^2)
+}
+
+# factanal stops when the likelihood no longer changes, which leaves errors of about 1e-7 on the
+# uniquenesses, and more on an omega close to 0. Newton steps on the gradient give the last digits.
+finish_one_factor <- function(R, psi, lower = 0.005) {
+  free_of <- function(u, g) which(!(u <= lower + 1e-9 & g > 0) & !(u >= 1 - 1e-9 & g < 0))
+  size <- function(u) { g <- one_factor(R, u)$grad; max(0, abs(g[free_of(u, g)])) }
+  for (it in 1:10) {
+    g <- one_factor(R, psi)$grad; free <- free_of(psi, g)
+    if (length(free) == 0L || max(abs(g[free])) < 1e-13) break
+    H <- sapply(free, function(j) {
+      up <- psi; up[j] <- up[j] + 1e-5; down <- psi; down[j] <- down[j] - 1e-5
+      (one_factor(R, up)$grad[free] - one_factor(R, down)$grad[free]) / 2e-5
+    })
+    step <- tryCatch(solve(matrix(H, length(free)), g[free]), error = function(e) NULL)
+    if (is.null(step)) break
+    cand <- psi; cand[free] <- psi[free] - step
+    if (any(cand < lower | cand > 1) || size(cand) >= size(psi)) break
+    psi <- cand
+  }
+  psi
+}
+
 ref_cronbach <- function(case) {
   p <- case$params; conf <- conf_of(p)
   auto_rev <- identical(p$reverse, "auto")
@@ -5272,8 +5361,8 @@ ref_cronbach <- function(case) {
                   lapply(seq_len(k), function(j) { st <- rep(0.8, k); st[j] <- 0.05; st }))
       for (st in starts) try_fa(st)
       if (!is.null(best_fa)) {
-        L <- as.numeric(best_fa$loadings)
-        U <- as.numeric(best_fa$uniquenesses)
+        U <- finish_one_factor(R, as.numeric(best_fa$uniquenesses))
+        L <- one_factor(R, U)$lambda
         if (sum(L * sds) < 0) L <- -L
         omega_std <- sum(L)^2 / (sum(L)^2 + sum(U))
         omega_raw <- sum(L * sds)^2 / (sum(L * sds)^2 + sum(U * sds^2))

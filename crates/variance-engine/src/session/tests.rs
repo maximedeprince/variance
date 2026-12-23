@@ -469,8 +469,9 @@ fn automatic_scripts_run_only_for_their_trigger() {
     ];
     assert!(s.has_automatic_scripts());
     assert!(s.run_automatic_scripts(ScriptTrigger::Close).is_empty());
-    let log = s.run_automatic_scripts(ScriptTrigger::Open);
-    assert!(log.iter().any(|l| l.starts_with("On open")), "{log:?}");
+    let outcomes = s.run_automatic_scripts(ScriptTrigger::Open);
+    let [(name, Ok(report))] = outcomes.as_slice() else { panic!("one script runs") };
+    assert_eq!((name.as_str(), report.commands), ("On open", 2));
     assert_eq!(s.project.sheets[0].name, "Opened");
 }
 
@@ -759,9 +760,12 @@ fn comparisons_letters_and_risk_table_take_their_options() {
         pw.prefix = "p=".into();
     })
     .unwrap();
-    let shown = texts(&s, g).iter().filter(|t| t.starts_with("p=")).count();
+    // Below the smallest value shown, the prefix takes the sign: "p<0.0001", not "p=<0.0001".
+    let labels = texts(&s, g);
+    let shown = labels.iter().filter(|t| t.starts_with("p=") || t.starts_with("p<")).count();
     let all = book.comparisons.iter().filter(|c| c.row.is_none()).count();
     assert_eq!(shown, all - 1);
+    assert!(labels.iter().any(|t| t == "p<0.0001"), "{labels:?}");
     // Letters in capitals.
     let g = graph_with(&s, &|x| x.letters.is_some());
     s.edit_graph(g, "Letters", |x| x.letters.as_mut().unwrap().style = LetterCase::Upper).unwrap();

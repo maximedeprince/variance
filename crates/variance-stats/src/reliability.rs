@@ -220,6 +220,20 @@ fn fa1_eval(r: &Matrix, ln_det_r: f64, psi: &[f64]) -> (f64, Vec<f64>, Vec<f64>)
     (obj, grad, lambda)
 }
 
+/// Which uniquenesses can still move: those that the gradient `g` does not push out of their
+/// bounds. Also returns the largest component of the gradient among them.
+fn free_uniquenesses(psi: &[f64], g: &[f64]) -> (Vec<bool>, f64) {
+    let free: Vec<bool> = psi
+        .iter()
+        .zip(g)
+        .map(|(&u, &gi)| {
+            !((u <= UNIQUENESS_LOWER + 1e-12 && gi > 0.0) || (u >= 1.0 - 1e-12 && gi < 0.0))
+        })
+        .collect();
+    let largest = g.iter().zip(&free).filter(|(_, f)| **f).fold(0.0, |m, (gi, _)| gi.abs().max(m));
+    (free, largest)
+}
+
 /// Projected two-loop L-BFGS direction restricted to free coordinates.
 fn projected_lbfgs_dir(
     g: &[f64],
@@ -284,14 +298,8 @@ fn optimize_fa1(r: &Matrix, ln_det_r: f64, start: Vec<f64>) -> (f64, Vec<f64>, V
     let mut converged = false;
 
     for _ in 0..400 {
-        let free: Vec<bool> = (0..p)
-            .map(|i| {
-                !((psi[i] <= UNIQUENESS_LOWER + 1e-12 && g[i] > 0.0)
-                    || (psi[i] >= 1.0 - 1e-12 && g[i] < 0.0))
-            })
-            .collect();
-        let pg_inf = (0..p).filter(|&i| free[i]).map(|i| g[i].abs()).fold(0.0_f64, f64::max);
-        if pg_inf < 1e-11 {
+        let (free, largest) = free_uniquenesses(&psi, &g);
+        if largest < 1e-11 {
             converged = true;
             break;
         }
@@ -341,6 +349,51 @@ fn optimize_fa1(r: &Matrix, ln_det_r: f64, start: Vec<f64>) -> (f64, Vec<f64>, V
     (f, psi, lambda, converged)
 }
 
+/// Last Newton steps on the gradient, from the uniquenesses found by [`optimize_fa1`]; returns
+/// the uniquenesses and the loadings.
+///
+/// The objective is flat at its minimum: comparing its values leaves errors of about 1e-7 on the
+/// uniquenesses, which an omega close to 0 amplifies.
+fn finish_fa1(r: &Matrix, ln_det_r: f64, start: Vec<f64>) -> (Vec<f64>, Vec<f64>) {
+    const STEP: f64 = 1e-5;
+    let mut psi = start;
+    let (_, mut g, mut lambda) = fa1_eval(r, ln_det_r, &psi);
+    for _ in 0..10 {
+        let (free, largest) = free_uniquenesses(&psi, &g);
+        if largest < 1e-14 {
+            break;
+        }
+        let free: Vec<usize> = (0..psi.len()).filter(|&i| free[i]).collect();
+        let mut hessian = Matrix::zeros(free.len(), free.len());
+        for (c, &j) in free.iter().enumerate() {
+            let gradient_at = |shift: f64| {
+                let mut moved = psi.clone();
+                moved[j] += shift;
+                fa1_eval(r, ln_det_r, &moved).1
+            };
+            let (up, down) = (gradient_at(STEP), gradient_at(-STEP));
+            for (l, &i) in free.iter().enumerate() {
+                hessian[(l, c)] = (up[i] - down[i]) / (2.0 * STEP);
+            }
+        }
+        let rhs: Vec<f64> = free.iter().map(|&i| g[i]).collect();
+        let Ok(step) = hessian.solve(&rhs) else { break };
+        let mut cand = psi.clone();
+        for (&i, s) in free.iter().zip(&step) {
+            cand[i] -= s;
+        }
+        if cand.iter().any(|u| !(UNIQUENESS_LOWER..=1.0).contains(u)) {
+            break;
+        }
+        let (_, gc, lc) = fa1_eval(r, ln_det_r, &cand);
+        if free_uniquenesses(&cand, &gc).1 >= largest {
+            break;
+        }
+        (psi, g, lambda) = (cand, gc, lc);
+    }
+    (psi, lambda)
+}
+
 /// Fits the one-factor ML model on correlation matrix `corr` and computes McDonald's omega.
 fn fit_omega(corr: &Matrix, sds: &[f64], n: usize) -> OmegaFit {
     let k = corr.rows();
@@ -383,12 +436,10 @@ fn fit_omega(corr: &Matrix, sds: &[f64], n: usize) -> OmegaFit {
             best = Some(res);
         }
     }
-    let Some((f_min, psi, mut lambda, converged)) = best else {
+    let Some((f_min, psi, _, true)) = best else {
         return empty(OmegaStatus::DidNotConverge);
     };
-    if !converged {
-        return empty(OmegaStatus::DidNotConverge);
-    }
+    let (psi, mut lambda) = finish_fa1(corr, ln_det_r, psi);
     // Orient loadings so weighted sum is non-negative.
     let sum_l_raw: f64 = lambda.iter().zip(sds).map(|(&l, &s)| l * s).sum();
     if sum_l_raw < 0.0 {
@@ -572,6 +623,34 @@ pub fn cronbach_omega(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Regression test: the fit stopped when the likelihood no longer changed, which left seven
+    /// digits, and four for an omega of 2e-6 (cronbach-3001-2020). With three items, the model
+    /// reproduces the correlations exactly: `l1^2 = r12 r13 / r23`.
+    #[test]
+    fn omega_of_three_items_has_a_closed_form() {
+        for (r12, r13, r23) in
+            [(-0.17, -0.05, 0.07), (0.3, 0.2, 0.25), (0.6, 0.5, 0.4), (-0.27, 0.1, -0.28)]
+        {
+            let corr =
+                Matrix::from_rows(&[vec![1.0, r12, r13], vec![r12, 1.0, r23], vec![r13, r23, 1.0]]);
+            let sds = [1.2, 0.6, 0.7];
+            let fit = fit_omega(&corr, &sds, 30);
+            let l1 = f64::sqrt(r12 * r13 / r23);
+            let l = [l1, r12 / l1, r13 / l1];
+            let ratio = |sum: f64, unique: f64| sum * sum / (sum * sum + unique);
+            let raw = ratio(
+                l.iter().zip(&sds).map(|(a, s)| a * s).sum(),
+                l.iter().zip(&sds).map(|(a, s)| (1.0 - a * a) * s * s).sum(),
+            );
+            let std = ratio(l.iter().sum(), l.iter().map(|a| 1.0 - a * a).sum());
+            assert!((fit.omega_raw / raw - 1.0).abs() < 1e-11, "{} vs {raw}", fit.omega_raw);
+            assert!((fit.omega_std / std - 1.0).abs() < 1e-11, "{} vs {std}", fit.omega_std);
+            for (u, a) in fit.uniquenesses.iter().zip(&l) {
+                assert!((u - (1.0 - a * a)).abs() < 1e-11, "{u} vs {}", 1.0 - a * a);
+            }
+        }
+    }
 
     #[test]
     fn cronbach_and_omega_match_r_psych_and_factanal() {

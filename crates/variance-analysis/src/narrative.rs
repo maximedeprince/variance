@@ -2,7 +2,7 @@
 //! ("Narrative results"), after the tables of numbers.
 
 use crate::spec::read_output;
-use variance_core::format::{PValueStyle, format_p, format_sig};
+use variance_core::format::{PValueStyle, format_p_after, format_sig};
 use variance_core::params::ParamSet;
 use variance_core::results::{ResultBook, ResultTab, ResultValue, RowStyle};
 
@@ -104,11 +104,7 @@ impl Narrative {
 
     /// "P = 0.0123" or "P < 0.0001", in the P value style of the analysis.
     pub(crate) fn p_equals(&self, p: f64) -> String {
-        let s = format_p(p, self.style);
-        match s.strip_prefix('<') {
-            Some(rest) => format!("P < {rest}"),
-            None => format!("P = {s}"),
-        }
+        format_p_after("P = ", p, self.style)
     }
 
     /// Words that qualify a P value against the significance level of the analysis.

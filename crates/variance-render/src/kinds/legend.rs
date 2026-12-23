@@ -1,7 +1,7 @@
 //! The entries of the legend, and the extra legends beside it (bubble sizes and the color
 //! scale of heat maps).
 
-use super::{categorical, is_column, is_grouped, survival_curves};
+use super::{categorical, survival_curves, survival_line_width};
 use crate::display::{DisplayList, HAlign, Prim, Stroke, Tag, VAlign};
 use crate::graph::{Ctx, LegendEntry};
 use crate::metrics::text_width;
@@ -24,12 +24,12 @@ pub fn legend_entries(ctx: &Ctx<'_>) -> Vec<LegendEntry> {
 fn legend_entries_in_order(ctx: &Ctx<'_>) -> Vec<LegendEntry> {
     let spec = ctx.spec;
     let t = ctx.table;
-    if spec.transpose && is_grouped(spec.kind) {
+    if spec.transpose && spec.kind.is_grouped() {
         return transposed_entries(ctx);
     }
     match spec.kind {
         GraphKind::NestedSuperPlot => superplot_entries(ctx),
-        k if is_column(k) => Vec::new(),
+        k if k.is_column() => Vec::new(),
         GraphKind::Pie | GraphKind::Donut | GraphKind::PartsStacked | GraphKind::DotMatrix => (0
             ..t.used_rows())
             .map(|r| LegendEntry {
@@ -47,16 +47,9 @@ fn legend_entries_in_order(ctx: &Ctx<'_>) -> Vec<LegendEntry> {
         | GraphKind::Dendrogram => Vec::new(),
         GraphKind::Bubble => bubble_entries(ctx),
         k if k.is_survival() => survival_curves(ctx)
-            .into_iter()
-            .map(|(i, _, name)| LegendEntry {
-                label: name,
-                color: ctx.color(i),
-                symbol: (k == GraphKind::SurvivalPoints)
-                    .then(|| spec.datasets.get(i).map_or(SymbolShape::Circle, |d| d.format.symbol)),
-                line: k != GraphKind::SurvivalPoints,
-                tag: Tag::DataSet(i),
-                ..LegendEntry::default()
-            })
+            .iter()
+            .filter(|(i, _, _)| spec.datasets[*i].in_legend)
+            .map(|(i, _, name)| survival_entry(ctx, *i, name))
             .collect(),
         _ => spec
             .datasets
@@ -108,6 +101,30 @@ fn superplot_entries(ctx: &Ctx<'_>) -> Vec<LegendEntry> {
         .collect()
 }
 
+/// The text of the legend entry of `d`: its own, or else the title of the data set.
+fn entry_text(d: &PlottedDataSet, title: &str) -> String {
+    if d.legend_text.trim().is_empty() { title.to_string() } else { d.legend_text.clone() }
+}
+
+/// The entry of the survival curve of the plotted data set `i`: its symbol when the curve is
+/// drawn as points, or else its line.
+fn survival_entry(ctx: &Ctx<'_>, i: usize, title: &str) -> LegendEntry {
+    let d = &ctx.spec.datasets[i];
+    let fmt = &d.format;
+    let color = ctx.color(i);
+    let points = ctx.spec.kind == GraphKind::SurvivalPoints;
+    LegendEntry {
+        label: entry_text(d, title),
+        color,
+        symbol: points.then_some(fmt.symbol),
+        line: !points,
+        tag: Tag::DataSet(i),
+        filled: fmt.symbol_filled,
+        border: Some((fmt.symbol_border.unwrap_or(color), fmt.symbol_border_width)),
+        line_style: Some((color, survival_line_width(fmt))),
+    }
+}
+
 /// Transposed grouped graphs: one entry per row of the table.
 fn transposed_entries(ctx: &Ctx<'_>) -> Vec<LegendEntry> {
     let spec = ctx.spec;
@@ -137,12 +154,11 @@ fn transposed_entries(ctx: &Ctx<'_>) -> Vec<LegendEntry> {
 
 /// Bubble plots colored by a categorical variable: one entry per level.
 fn bubble_entries(ctx: &Ctx<'_>) -> Vec<LegendEntry> {
-    let spec = ctx.spec;
+    let b = &ctx.spec.bubble;
     let t = ctx.table;
-    let Some(cv) = spec.bubble.color else { return Vec::new() };
-    if !categorical(t, cv) {
+    let Some(cv) = b.color.filter(|&c| b.color_legend && categorical(t, c)) else {
         return Vec::new();
-    }
+    };
     t.levels(cv)
         .into_iter()
         .enumerate()
@@ -194,11 +210,7 @@ fn dataset_entry(ctx: &Ctx<'_>, i: usize, d: &PlottedDataSet) -> LegendEntry {
         );
     let color = ctx.color(i);
     LegendEntry {
-        label: if d.legend_text.trim().is_empty() {
-            t.datasets[d.dataset].title.clone()
-        } else {
-            d.legend_text.clone()
-        },
+        label: entry_text(d, &t.datasets[d.dataset].title),
         color,
         symbol: if bars {
             None
@@ -234,9 +246,9 @@ pub(crate) fn bubble_radius(v: f64, lo: f64, hi: f64) -> f32 {
 }
 
 /// Width needed right of the plot by the gradient (continuous color) and size legends of
-/// a bubble plot, 0 when there is none.
+/// a bubble plot, 0 when there is none or when the legend is hidden.
 pub fn extra_legend_width(ctx: &Ctx<'_>) -> f32 {
-    if ctx.spec.kind != GraphKind::Bubble {
+    if ctx.spec.kind != GraphKind::Bubble || !ctx.spec.legend.show {
         return 0.0;
     }
     let b = &ctx.spec.bubble;

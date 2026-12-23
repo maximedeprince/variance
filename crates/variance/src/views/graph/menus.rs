@@ -4,14 +4,16 @@ use super::{EditTarget, FormatFocus, axis_mut, edit_graph, start_edit_title};
 use crate::app::App;
 use crate::commands::Cmd;
 use crate::format::axes::AxesTab;
+use crate::format::graph::own::has_own_settings;
 use crate::format::quick::{TextTarget, axis_menu, dataset_menu, text_menu};
 use crate::icons::Icon;
+use crate::menus::GRAPH_ORDER;
 use crate::menus::widgets::{
-    Leading, action_row, check, item as icon_item, plain, sep, style_menu, submenu,
+    Leading, action_row, check, graph_item, item as icon_item, plain, sep, style_menu, submenu,
 };
 use crate::objects::{AlignKind, ObjectOp};
 use eframe::egui;
-use variance_engine::core::graph::{GraphSpec, YAxisSide};
+use variance_engine::core::graph::{GraphSpec, Setting, YAxisSide};
 use variance_engine::core::{SheetId, SheetKind};
 use variance_engine::render::Tag;
 
@@ -85,6 +87,18 @@ pub(super) fn element_menu(ui: &mut egui::Ui, app: &mut App, id: SheetId, tag: T
     let Some(g) = app.session.project.sheet(id).and_then(|s| s.as_graph()).cloned() else {
         return;
     };
+    // A slice of a pie, a bubble, a label of a heat map: formatted with the whole graph.
+    let whole = match tag {
+        Tag::DataSet(_) | Tag::LegendEntry(_) => {
+            has_own_settings(g.kind) && !g.uses(Setting::DataSets)
+        }
+        Tag::XAxis | Tag::YAxis | Tag::Y2Axis => !g.kind.has_axes(),
+        _ => false,
+    };
+    if whole {
+        icon_item(ui, app, Icon::FormatGraph, "Format Graph…", "", Cmd::FormatGraph);
+        return;
+    }
     match tag {
         Tag::Curve(i) => curve_element_menu(ui, app, id, i),
         Tag::DataSet(i) | Tag::LegendEntry(i) => {
@@ -99,10 +113,13 @@ pub(super) fn element_menu(ui: &mut egui::Ui, app: &mut App, id: SheetId, tag: T
                 "",
                 Cmd::FormatGraphAt(FormatFocus::Legend),
             );
-            text_menu(ui, app, id, &g, TextTarget::Legend);
-            icon_item(ui, app, Icon::Sort, "Reverse Legend", "", Cmd::ReverseLegend);
-            if action_row(ui, true, Leading::None, "Restore Legend Position", "") {
-                edit_graph(app, id, "Legend position", |g| g.legend.offset = (0.0, 0.0));
+            // The color scale of a heat map has its place and its font.
+            if g.uses(Setting::LegendLayout) {
+                text_menu(ui, app, id, &g, TextTarget::Legend);
+                graph_item(ui, app, Some(Icon::Sort), "Reverse Legend", Cmd::ReverseLegend);
+                if action_row(ui, true, Leading::None, "Restore Legend Position", "") {
+                    edit_graph(app, id, "Legend position", |g| g.legend.offset = (0.0, 0.0));
+                }
             }
             if action_row(ui, true, Leading::Icon(Icon::Close), "Hide Legend", "") {
                 edit_graph(app, id, "Hide legend", |g| g.legend.show = false);
@@ -179,8 +196,14 @@ fn curve_element_menu(ui: &mut egui::Ui, app: &mut App, id: SheetId, i: usize) {
     sep(ui);
     if action_row(ui, true, Leading::Icon(Icon::Close), "Hide This Curve", "") {
         edit_graph(app, id, "Hide curve", |g| {
+            // On a survival graph, the curve of an analysis is the band of a data set.
+            let survival = g.kind.is_survival();
             if let Some(c) = g.curves.get_mut(i) {
-                c.line.show = false;
+                if survival {
+                    c.show_band = false;
+                } else {
+                    c.line.show = false;
+                }
             }
         });
         app.ui.graph.clear();
@@ -204,24 +227,28 @@ fn dataset_element_menu(
     i: usize,
     from_legend: bool,
 ) {
-    icon_item(
-        ui,
-        app,
-        Icon::FormatGraph,
-        "Format This Data Set…",
-        "",
-        Cmd::FormatGraphAt(FormatFocus::DataSet(i)),
-    );
-    icon_item(
-        ui,
-        app,
-        Icon::Palette,
-        "Style of All Data Sets…",
-        "",
-        Cmd::FormatGraphAt(FormatFocus::DataSet(0)),
-    );
-    if from_legend && action_row(ui, true, Leading::Icon(Icon::Close), "Hide This Legend Entry", "")
-    {
+    // The data sets of a heat map have a place, but its colors are those of the values.
+    let formatted = !has_own_settings(g.kind);
+    if formatted {
+        icon_item(
+            ui,
+            app,
+            Icon::FormatGraph,
+            "Format This Data Set…",
+            "",
+            Cmd::FormatGraphAt(FormatFocus::DataSet(i)),
+        );
+        icon_item(
+            ui,
+            app,
+            Icon::Palette,
+            "Style of All Data Sets…",
+            "",
+            Cmd::FormatGraphAt(FormatFocus::DataSet(0)),
+        );
+    }
+    let entry = from_legend && g.uses(Setting::LegendEntry);
+    if entry && action_row(ui, true, Leading::Icon(Icon::Close), "Hide This Legend Entry", "") {
         edit_graph(app, id, "Hide legend entry", |g| {
             if let Some(d) = g.datasets.get_mut(i) {
                 d.in_legend = false;
@@ -229,7 +256,9 @@ fn dataset_element_menu(
         });
         app.ui.graph.clear();
     }
-    sep(ui);
+    if formatted {
+        sep(ui);
+    }
     dataset_menu(ui, app, id, i, g);
     sep(ui);
     if action_row(ui, true, Leading::Icon(Icon::Delete), "Remove This Data Set", "") {
@@ -249,7 +278,7 @@ fn dataset_element_menu(
         });
         app.ui.graph.clear();
     }
-    if g.kind.has_axes() && !g.kind.is_categorical() {
+    if g.uses(Setting::SecondYAxis) {
         let right = g.datasets.get(i).is_some_and(|d| d.format.axis == YAxisSide::Right);
         let label = if right { "Plot on Y Axis" } else { "Plot on Second Y Axis" };
         if action_row(ui, true, Leading::Icon(Icon::Rulers), label, "") {
@@ -351,20 +380,19 @@ pub(super) fn sheet_menu(ui: &mut egui::Ui, app: &mut App, kind: SheetKind) {
 /// Graph-specific formatting and statistical annotation items for the page context menu.
 fn sheet_graph_section(ui: &mut egui::Ui, app: &mut App) {
     icon_item(ui, app, Icon::FormatGraph, "Format Graph…", "", Cmd::FormatGraph);
-    icon_item(ui, app, Icon::Rulers, "Format Axes…", "", Cmd::FormatAxes(None));
+    let axes = (app.current().and_then(|(id, _)| app.session.project.sheet(id)))
+        .and_then(|s| s.as_graph())
+        .is_none_or(|g| g.kind.has_axes());
+    let axes = if axes { "Format Axes…" } else { "Size and Text…" };
+    icon_item(ui, app, Icon::Rulers, axes, "", Cmd::FormatAxes(None));
     icon_item(ui, app, Icon::GraphType, "Graph Type…", "", Cmd::ChangeGraphTypeDialog);
     icon_item(ui, app, Icon::Palette, "Edit Palettes…", "", Cmd::DefineColorScheme);
     icon_item(ui, app, Icon::Highlight, "Background Color…", "", Cmd::BackgroundColor);
     icon_item(ui, app, Icon::Highlight, "Plot Area Color…", "", Cmd::PlotAreaColor);
-    submenu(ui, true, Leading::Icon(Icon::Sort), "Rotate Graph", |ui| {
-        for (label, cmd) in [
-            ("Reverse Data Sets", Cmd::ReverseDataSets),
-            ("Reverse Legend", Cmd::ReverseLegend),
-            ("Reverse Rows", Cmd::ReverseGraphRows),
-            ("Swap Rows and Columns", Cmd::TransposeGraph),
-            ("Horizontal / Vertical Bars", Cmd::RotateBars),
-        ] {
-            plain(ui, app, label, "", cmd);
+    let turned = GRAPH_ORDER.iter().any(|(_, cmd)| app.acts_on_graph(cmd));
+    submenu(ui, turned, Leading::Icon(Icon::Sort), "Rotate Graph", |ui| {
+        for (label, cmd) in GRAPH_ORDER {
+            graph_item(ui, app, None, label, cmd);
         }
     });
     submenu(ui, true, Leading::Icon(Icon::ZoomFit), "Graph Size", |ui| {
@@ -373,7 +401,7 @@ fn sheet_graph_section(ui: &mut egui::Ui, app: &mut App) {
         icon_item(ui, app, Icon::Rulers, "Exact Size…", "", Cmd::ResizeDialog);
     });
     sep(ui);
-    icon_item(ui, app, Icon::Pairwise, "Add Significance Brackets", "", Cmd::Pairwise);
-    icon_item(ui, app, Icon::Text, "Add Compact Letter Display", "", Cmd::Letters);
-    icon_item(ui, app, Icon::Survival, "Add Number-at-Risk Table", "", Cmd::RiskTable);
+    graph_item(ui, app, Some(Icon::Pairwise), "Add Significance Brackets", Cmd::Pairwise);
+    graph_item(ui, app, Some(Icon::Text), "Add Compact Letter Display", Cmd::Letters);
+    graph_item(ui, app, Some(Icon::Survival), "Add Number-at-Risk Table", Cmd::RiskTable);
 }

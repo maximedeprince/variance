@@ -108,9 +108,11 @@ pub fn shapiro_wilk(data: &[f64]) -> StatsResult<NormalityTest> {
     let w = (num * num / ss).min(1.0);
 
     let p = if n == 3 {
-        const PI6: f64 = 1.909_859_317_102_744;
-        const STQR: f64 = std::f64::consts::FRAC_PI_3;
-        (PI6 * (w.sqrt().asin() - STQR)).max(0.0)
+        // P = 6/π (asin √W − asin √¾), written with the gaps between the values: the arcsine
+        // of √W loses half of its digits when W is close to 1.
+        let (d1, d2) = (x[1] - x[0], x[2] - x[1]);
+        let r = 3f64.sqrt() * d1.min(d2) / (2.0 * (d1 * d1 + d1 * d2 + d2 * d2).sqrt());
+        6.0 / std::f64::consts::PI * r.asin()
     } else {
         let w1 = (1.0 - w).max(1e-300);
         let mut y = w1.ln();
@@ -309,6 +311,20 @@ mod tests {
             assert!(rel(a.statistic, b.statistic) < 1e-12, "{} vs {}", a.statistic, b.statistic);
             assert!(rel(a.p, b.p) < 1e-12, "{} vs {}", a.p, b.p);
         }
+    }
+
+    #[test]
+    fn shapiro_wilk_with_three_values() {
+        // Exact P of the values as they are stored (60-digit arithmetic).
+        let r = shapiro_wilk(&[999_999_999.8, 999_999_999.7, 999_999_999.6]).unwrap();
+        assert!((r.p - 0.999_999_342_764_505_6).abs() < 1e-14, "{}", r.p);
+        // Equidistant values (W = 1), then two equal values (W = 3/4, the lowest possible).
+        assert!((shapiro_wilk(&[1.0, 2.0, 3.0]).unwrap().p - 1.0).abs() < 1e-15);
+        assert_eq!(shapiro_wilk(&[1.0, 1.0, 2.0]).unwrap().p, 0.0);
+        // R: shapiro.test(c(1, 2, 4)): W = 0.9642857, p-value = 0.6368868.
+        let r = shapiro_wilk(&[1.0, 2.0, 4.0]).unwrap();
+        assert!((r.statistic - 0.964_285_714_285_714_3).abs() < 1e-14, "{}", r.statistic);
+        assert!((r.p - 0.636_886_8).abs() < 1e-7, "{}", r.p);
     }
 
     #[test]

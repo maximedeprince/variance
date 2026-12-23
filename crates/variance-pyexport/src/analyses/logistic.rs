@@ -363,10 +363,15 @@ else:
             results['hl'] = hl
             results['hl_p'] = float(stats.chi2.sf(hl, len(bounds) - 2))
     results['aicc'] = float(-2.0 * ll + 2.0 * k + 2.0 * k * (k + 1) / np.float64(n - k - 1))
+    # Probabilities equal up to rounding are ties, and reach the cutoff that they equal.
+    order = np.argsort(mu, kind='stable')
+    group = np.concatenate([[0], np.cumsum(np.diff(mu[order]) > 1e-12)])
+    prob = mu.copy()
+    prob[order] = mu[order][np.searchsorted(group, group)]
     if np.any(y == 0.0) and np.any(y == 1.0):
-        r = roc_area(mu[y == 0.0], mu[y == 1.0], CONF)
+        r = roc_area(prob[y == 0.0], prob[y == 1.0], CONF)
         results['auc'] = r['auc']; results['auc_p'] = r['p']
-    pr1 = mu >= CUTOFF
+    pr1 = prob >= CUTOFF - 1e-12
     a = float(np.sum((y == 0.0) & (~pr1))); bb = float(np.sum((y == 0.0) & pr1))
     cc = float(np.sum((y == 1.0) & (~pr1))); dd = float(np.sum((y == 1.0) & pr1))
     results['obs0_pred0'] = a; results['obs0_pred1'] = bb
