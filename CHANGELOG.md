@@ -4,6 +4,14 @@ All notable changes to Variance are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- French guide: menus, windows, fields and choices are named as the French interface shows them,
+  instead of by their English names. What the app shows in English, such as the tables of results,
+  is still quoted in English.
+
 ## [0.4.1] - 2026-12-23
 
 ### Changed
@@ -247,6 +255,7 @@ All notable changes to Variance are listed here. The format follows
 
 First public release.
 
+[Unreleased]: https://github.com/maximedeprince/variance/compare/v0.4.1...HEAD
 [0.4.1]: https://github.com/maximedeprince/variance/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/maximedeprince/variance/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/maximedeprince/variance/compare/v0.2.0...v0.3.0
