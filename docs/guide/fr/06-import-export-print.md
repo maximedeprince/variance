@@ -141,7 +141,7 @@ Un **lien** est une table qui se souvient du fichier d'où viennent ses données
 
 ### Quel format pour quel usage
 
-**Fichier › Exporter › Cette feuille…** (Ctrl+Maj+E, bouton **Exporter** du ruban, bouton **Exporter…** au-dessus d'un graphe ou d'un layout, ou **Exporter…** du menu contextuel) exporte la feuille affichée. Pour un graphe ou un layout, la fenêtre **Exporter** s'ouvre ; pour une table ou des résultats, voir « Exporter des tables et des résultats » plus bas.
+**Fichier › Exporter › Cette feuille…** (Ctrl+Maj+E, bouton **Exporter** du ruban, bouton **Exporter…** au-dessus d'un graphe ou d'un layout, ou **Exporter…** du menu contextuel) exporte la feuille affichée. Pour un graphe ou un layout, la fenêtre **Exporter** s'ouvre ; pour une table ou des résultats, c'est la fenêtre **Exporter la table** (voir « Exporter des tables et des résultats » plus bas).
 
 La fenêtre propose dix formats, dont cinq vectoriels et cinq matriciels. Un format **vectoriel** décrit le dessin par des traits, des formes et du texte : on peut l'agrandir sans perte et le retoucher dans un logiciel de dessin. Un format **matriciel** (« raster ») est une grille de pixels, figée à une résolution.
 
@@ -216,35 +216,41 @@ Le sous-menu **Fichier › Exporter** propose **Tous les graphes…** et **Toute
 
 ### Exporter une table de données ou des résultats
 
-Sur une **table de données** ou une feuille de **résultats**, **Fichier › Exporter › Cette feuille…** (Ctrl+Maj+E, ou le bouton **Exporter…** de la feuille de résultats) ne passe pas par la fenêtre **Exporter** : un sélecteur de fichier s'ouvre directement. Il propose quatre filtres : **CSV**, **Texte séparé par tabulations** (.txt), **XML** et **HTML** (résultats), avec le nom « export.csv » par défaut. Le format est déterminé par l'**extension** que vous donnez au fichier (tapez-la dans le nom).
+Sur une **table de données** ou une feuille de **résultats**, **Fichier › Exporter › Cette feuille…** (Ctrl+Maj+E, bouton **Exporter** du ruban, ou bouton **Exporter…** de la feuille de résultats) ouvre la fenêtre **Exporter la table**. Choisissez-y le **Format** et les réglages du fichier, contrôlez l'**Aperçu (premières lignes)**, qui en montre les huit premières lignes, puis cliquez **Exporter…** : un sélecteur de fichier demande où l'enregistrer, et propose le nom de la feuille. **Annuler** referme la fenêtre sans rien écrire.
 
-| Extension | Table de données | Résultats |
+| **Format** | Table de données | Résultats |
 |---|---|---|
-| .csv | texte séparé par des virgules | tous les onglets, séparés par des virgules |
-| .txt (ou toute autre extension) | texte séparé par des tabulations | tous les onglets, séparés par des tabulations |
-| .xml | fichier d'échange XML contenant cette table | XML simple : un élément par onglet et par ligne, avec les valeurs affichées |
-| .html ou .htm | page HTML avec la table (valeurs comme dans l'export tabulé) | page HTML |
+| **CSV (séparateur virgule)**, proposé à l'ouverture | texte séparé par des virgules | les onglets, séparés par des virgules |
+| **CSV (séparateur point-virgule)** | texte séparé par des points-virgules | les onglets, séparés par des points-virgules |
+| **Texte séparé par tabulations (.txt)** | texte séparé par des tabulations | les onglets, séparés par des tabulations |
+| **XML (.xml)** | fichier d'échange XML contenant cette table | XML simple : un élément par onglet et par ligne, avec les valeurs affichées |
+| **HTML (.html)** | page HTML avec la table (valeurs comme dans l'export tabulé) | page HTML |
+
+La fenêtre ne montre que les réglages qui s'appliquent au format choisi :
+
+- **Séparateur décimal** (formats texte, et HTML pour une table) : **Point (.)** ou **Virgule (,)**. Le choix proposé suit **Préférences › Enregistrement et impression › Séparateur décimal (copie et export)** : la virgule sur un système francophone/européen, ou si vous l'y avez forcée. Avec la virgule, le format **CSV (séparateur virgule)** sépare les champs par des **points-virgules** (la convention des tableurs en français) ; le fichier texte reste tabulé ;
+- pour une table de données en format texte : les cases **Inclure les titres de colonnes** et **Inclure la colonne des titres de lignes** (cochées), et **Valeurs exclues** : « Nombre suivi de * » (au départ), « Nombre seul » ou « Cellule vide » ;
+- pour des résultats en format texte : **Onglets** : « Tous les onglets de résultats » (au départ) ou « Onglet actif seulement », et la case **Ajouter les tableaux de résultats des analyses** (cochée) ;
+- **Fins de ligne** (formats texte) : **LF (Unix / macOS)** ou **CRLF (Windows / Excel)**, ce dernier étant proposé sous Windows.
 
 **Table de données en CSV ou en texte.** Le fichier contient :
 
-- une ligne de titres : le titre de la colonne X, « titre error » pour une colonne d'erreur des X, le titre de chaque jeu de données ; quand un jeu de données a plusieurs sous-colonnes (réplicats), les colonnes s'appellent « jeu:sous-colonne » (par exemple « Témoin:1 », « Témoin:2 », ou le titre de la sous-colonne s'il existe) ; la colonne des libellés de lignes a un titre vide ;
+- une ligne de titres, si **Inclure les titres de colonnes** est cochée : le titre de la colonne X, « titre error » pour une colonne d'erreur des X, le titre de chaque jeu de données ; quand un jeu de données a plusieurs sous-colonnes (réplicats), les colonnes s'appellent « jeu:sous-colonne » (par exemple « Témoin:1 », « Témoin:2 », ou le titre de la sous-colonne s'il existe) ; la colonne des libellés de lignes a un titre vide ;
 - une ligne par ligne utilisée de la table ;
-- les nombres écrits avec leur précision complète (et non avec le nombre de décimales affiché), avec le point comme séparateur décimal ;
+- les nombres écrits avec leur précision complète (et non avec le nombre de décimales affiché), avec le séparateur décimal choisi ;
 - les cellules vides laissées vides ;
-- les valeurs **exclues** suivies d'un astérisque (« 12.5* »), ce qui permet de les ré-importer comme exclues (case **Les valeurs suivies d’un astérisque (12*) sont importées comme exclues** de la fenêtre **Importer**) ;
+- les valeurs **exclues** suivies d'un astérisque (« 12.5* ») tant que « Nombre suivi de * » est choisi, ce qui permet de les ré-importer comme exclues (case **Les valeurs suivies d’un astérisque (12*) sont importées comme exclues** de la fenêtre **Importer**) ;
 - les textes entre guillemets quand ils contiennent le séparateur, un guillemet ou un retour à la ligne.
 
-Lorsque **Préférences › Enregistrement et impression › Séparateur décimal (copie et export)** utilise la virgule décimale (automatiquement sur un système francophone/européen, ou forcé sur **Virgule (,)**), les nombres d'une table ou de résultats s'écrivent avec la virgule décimale, et le fichier CSV utilise alors le **point-virgule** comme séparateur (la convention des tableurs en français) ; le fichier texte reste tabulé.
+**Résultats en CSV ou en texte.** Chaque onglet de résultats est écrit l'un après l'autre : une ligne avec le nom de l'onglet, une ligne de titres de colonnes (première cellule vide), les lignes de l'onglet avec leur libellé en première colonne, puis une ligne vide. Les nombres sont ceux **affichés**, avec le nombre de chiffres et le style de P réglés dans la feuille (voir « Le format des nombres » au chapitre « Layouts, résultats et feuilles de notes »), et le séparateur décimal choisi.
 
-**Résultats en CSV ou en texte.** Chaque onglet de résultats est écrit l'un après l'autre : une ligne avec le nom de l'onglet, une ligne de titres de colonnes (première cellule vide), les lignes de l'onglet avec leur libellé en première colonne, puis une ligne vide. Les nombres sont ceux **affichés**, avec le nombre de chiffres et le style de P réglés dans la feuille (voir « Le format des nombres » au chapitre « Layouts, résultats et feuilles de notes »).
+**Résultats en HTML.** Un document HTML autonome (UTF-8, style sobre) : un titre avec le nom de la feuille, puis, pour chaque onglet, un sous-titre et un tableau avec bordures. Les lignes d'en-tête de section sont en gras et les nombres gardent le point décimal. On l'ouvre dans un navigateur ou on le glisse dans Word, où le tableau reste modifiable. C'est la meilleure façon d'emporter les résultats d'une analyse sous une forme mise en page.
 
-**Résultats en HTML.** Un document HTML autonome (UTF-8, style sobre) : un titre avec le nom de la feuille, puis, pour chaque onglet, un sous-titre et un tableau avec bordures. Les lignes d'en-tête de section sont en gras. On l'ouvre dans un navigateur ou on le glisse dans Word, où le tableau reste modifiable. C'est la meilleure façon d'emporter les résultats d'une analyse sous une forme mise en page.
-
-> **Conseil** : l'export texte (CSV, TXT) d'une feuille de résultats écrit les **onglets de résultats**, puis ses **tables de sortie** (valeurs ajustées, résidus, coordonnées de courbes… : voir « Les tables de sortie » au chapitre « Layouts, résultats et feuilles de notes »), chacune précédée de son nom. Les exports HTML et XML ne contiennent que les onglets.
+> **Conseil** : l'export texte (CSV, TXT) d'une feuille de résultats écrit les **onglets de résultats**, puis, tant que **Ajouter les tableaux de résultats des analyses** est cochée, ses **tables de sortie** (valeurs ajustées, résidus, coordonnées de courbes… : voir « Les tables de sortie » au chapitre « Layouts, résultats et feuilles de notes »), chacune précédée de son nom. Les exports HTML et XML ne contiennent que les onglets.
 
 ### Exporter une table en fichier d'échange XML
 
-L'extension **.xml** sur une table de données écrit un fichier d'échange XML qui contient cette table (avec sa feuille de notes liée, le cas échéant) ; Variance lit les fichiers .pzfx mais ne les écrit pas. Pour exporter **toutes les tables du projet** en XML, utilisez un script : `ExportTable fichier.xml All` (voir « Les scripts »). Les analyses, les graphes, les layouts, les notes autocollantes, les fichiers joints, les équations personnalisées et les liens ne sont pas conservés dans ce format : **Outils › Vérifier l’export XML…** les énumère pour le projet ouvert (« Tout ce projet peut être exporté au format d’échange XML. » si rien ne se perd).
+Le format **XML (.xml)** appliqué à une table de données écrit un fichier d'échange XML qui contient cette table (avec sa feuille de notes liée, le cas échéant) ; Variance lit les fichiers .pzfx mais ne les écrit pas. Pour exporter **toutes les tables du projet** en XML, utilisez un script : `ExportTable fichier.xml All` (voir « Les scripts »). Les analyses, les graphes, les layouts, les notes autocollantes, les fichiers joints, les équations personnalisées et les liens ne sont pas conservés dans ce format : **Outils › Vérifier l’export XML…** les énumère pour le projet ouvert (« Tout ce projet peut être exporté au format d’échange XML. » si rien ne se perd).
 
 ### Exporter une feuille de notes
 

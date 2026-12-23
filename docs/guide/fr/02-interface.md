@@ -36,7 +36,7 @@ Les menus sont toujours les mêmes, sauf **Format**, dont le contenu suit le typ
 | **Enregistrer sous…** | Ctrl+Maj+S | enregistre sous un autre nom |
 | **Autres enregistrements** | | **Copie du projet…**, **Comme modèle…**, **Comme exemple…**, **Feuilles liées en projet…**, **Feuilles liées en méthode…**, **Renommer le fichier…** |
 | **Importer des données…** | | importe un fichier texte ou un classeur |
-| **Exporter › Cette feuille…** | Ctrl+Maj+E | exporte la feuille : graphes et layouts en PDF, SVG, EPS, EMF, WMF, PNG, TIFF, JPEG, BMP ou PCX ; tables et résultats en CSV, texte, XML ou HTML ; notes en texte, PDF ou Word |
+| **Exporter › Cette feuille…** | Ctrl+Maj+E | exporte la feuille : graphes et layouts en PDF, SVG, EPS, EMF, WMF, PNG, TIFF, JPEG, BMP ou PCX ; tables et résultats en CSV, texte, XML ou HTML, par la fenêtre **Exporter la table** ; notes en texte, PDF ou Word |
 | **Exporter › Tous les graphes…**, **Toutes les planches…** | | exporte tous les graphes (ou tous les layouts) en fichiers PDF, dans un dossier |
 | **Exporter › Vers PowerPoint**, **Vers Word** | Ctrl+Maj+P, Ctrl+Maj+W | crée une présentation .pptx ou un document .docx avec la feuille active |
 | **Courriel** | | **Projet**, **Feuilles liées** ou **Feuille active** : prépare un message électronique |

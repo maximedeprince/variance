@@ -11,6 +11,8 @@ All notable changes to Variance are listed here. The format follows
 - French guide: menus, windows, fields and choices are named as the French interface shows them,
   instead of by their English names. What the app shows in English, such as the tables of results,
   is still quoted in English.
+- Guide: exporting a table or results is described as the app does it, through the **Export Table**
+  window and its settings, instead of a file picker with four file types.
 
 ## [0.4.1] - 2026-12-23
 
