@@ -13,6 +13,8 @@ All notable changes to Variance are listed here. The format follows
   is still quoted in English.
 - Guide: exporting a table or results is described as the app does it, through the **Export Table**
   window and its settings, instead of a file picker with four file types.
+- Guide: survival tables do take start and end dates; the sentence of chapter 3 that said otherwise
+  is gone.
 
 ## [0.4.1] - 2026-12-23
 

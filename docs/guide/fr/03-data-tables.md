@@ -86,7 +86,7 @@ Analyses proposées : **Courbes de survie (Kaplan-Meier)**. Le modèle de Cox (*
 
 Graphes : **Courbe de survie (escalier)** (par défaut), **Survie en points**, **Survie en escalier avec barres d’erreur** ; **Objets › Tableau des sujets à risque** ajoute sous les courbes la table des effectifs à risque.
 
-> **Attention** : les codes doivent valoir exactement 1 ou 0. Toute autre valeur (2, « oui », 1,5) arrête l'analyse avec le message « survival codes must be 1 (event) or 0 (censored) ». Le temps se saisit en nombre : la saisie par dates de début et de fin n'existe pas ; calculez la durée avant de la saisir.
+> **Attention** : les codes doivent valoir exactement 1 ou 0. Toute autre valeur (2, « oui », 1,5) arrête l'analyse avec le message « survival codes must be 1 (event) or 0 (censored) ».
 
 ### Proportions
 

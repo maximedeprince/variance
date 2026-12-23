@@ -86,7 +86,7 @@ Analyses offered: **Survival Curves (Kaplan-Meier)**. The Cox model (**Cox Propo
 
 Graphs: **Survival curve (staircase)** (default), **Survival as points**, **Survival staircase with error bars**; **Objects › Number-at-Risk Table** adds the table of the numbers at risk below the curves.
 
-> **Caution:** codes must be exactly 1 or 0. Any other value (2, "yes", 1.5) stops the analysis with the message "survival codes must be 1 (event) or 0 (censored)". Time is entered as a number: entering start and end dates is not available; compute the duration before entering it.
+> **Caution:** codes must be exactly 1 or 0. Any other value (2, "yes", 1.5) stops the analysis with the message "survival codes must be 1 (event) or 0 (censored)".
 
 ### Proportions
 
