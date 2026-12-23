@@ -4492,7 +4492,7 @@ const TEMPLATES_AND_LABELS_FR: &[(&str, &str)] = &[
     ("F ({}, {} df): {}", "F ({}, {} ddl) : {}"),
     ("{}% CI of the mean", "IC à {} % de la moyenne"),
     ("{} to {}", "{} à {}"),
-    ("SEM: {}", "ES : {}"),
+    ("SEM: {}", "ESM : {}"),
     ("{}% CI: {} to {}", "IC à {} % : {} à {}"),
     ("Margin of error: ±{}", "Marge d’erreur : ±{}"),
     ("Proportion: {}", "Proportion : {}"),
