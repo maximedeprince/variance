@@ -78,10 +78,10 @@ Many instruments and spreadsheets write constants (operator, date, batch) and no
 For each of the two headings, **Constants** and **Notes**, three choices:
 
 - **Don't import …**: this section is ignored;
-- "Import from portion of file between `<Info>` and `</Info>`" (or `<Notes>` and `</Notes>` for the notes): what lies between the tags is read; this is the default;
+- "Import only what lies between `<Info>` and `</Info>`" (or `<Notes>` and `</Notes>` for the notes): what lies between the tags is read; this is the default;
 - **From row … to row …**: the indicated rows of the file are read.
 
-The **Import into** list of the **Notes sheet** heading designates the Notes sheet that receives the constants and notes: by default "The notes sheet of the table (created if needed)", otherwise one of the existing Notes sheets. A reminder states that the `<Info>` and `<Notes>` sections must come before the data. The page also reports what it finds: "Found: N constant(s) and notes".
+The **Import into** list of the **Notes sheet** heading designates the Notes sheet that receives the constants and notes: by default "The notes of the table (created if needed)", otherwise one of the existing Notes sheets. A reminder states that the `<Info>` and `<Notes>` sections must come before the data. The page also reports what it finds: "Found: N constant(s) and notes".
 
 > **Tip:** a text file written by Variance for an Notes sheet (**File › Export › This Sheet…** on an Notes sheet) contains exactly these sections; see "Exporting an Notes sheet" below.
 
@@ -357,7 +357,7 @@ If you or a collaborator prefer Python over R, the **Check in Python…** button
 2. Choose **Script language** (English or French) for the comments in the generated `.py` script.
 3. Choose one of three workflows:
    - **Run in Python now**: detects your local Python 3 interpreter (`VARIANCE_PYTHON`, `PATH`, or standard system folders), runs the script in the background, and displays the side-by-side **Comparison** table, raw **Python output**, and agreement verdict directly inside Variance;
-   - **Open in editor**: writes the `.py` script and companion `.csv` data to a temporary folder and opens the script in your default editor;
+   - **Open .py script**: writes the `.py` script and companion `.csv` data to a temporary folder and opens the script in your default editor;
    - **Save script & data…**: saves both files to a folder of your choice for archiving or publication supplementary materials.
 
 Running the script requires **Python 3** with **NumPy** and **SciPy** 1.9 or later installed (`pip install numpy scipy`); with an older SciPy, the script stops at once and says so. At the end of the run, the script prints the Python, NumPy, and SciPy versions alongside the comparison table.

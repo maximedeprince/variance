@@ -200,7 +200,7 @@ is then **lower** than the requested level (93.75% for n = 5).
 
 ### Worked example: the "Wild type" column
 
-In the Start window, choose a **One factor** table, then "an example" › **Two groups (t test)**. The "Wild type" column holds 12 values; sorted:
+In the Start window, choose a **One factor** table, then "Example" › **Two groups (t test)**. The "Wild type" column holds 12 values; sorted:
 
 ```
 4.432  4.836  5.128  5.206  5.235  5.238  5.303  5.348  5.378  5.584  5.605  5.718
@@ -950,8 +950,8 @@ Actual display examples:
 > with the Detailed style.
 
 The default style of new analyses is set in **Tools › Preferences…**, section "Analysis"
-("Significant digits", "P value format"); that of an existing results sheet with **Format › Decimal Places…** ("Decimal Places of Results" window); the "Save these settings as the default
-for future analyses" check box of the parameters dialog remembers the choices of an
+("Significant digits", "P value format"); that of an existing results sheet with **Format › Decimal Places…** ("Decimal Places of Results" window); the "Save as default"
+check box of the parameters dialog remembers the choices of an
 analysis. On a graph, **Objects › Significance Brackets…** draws the comparisons of an
 analysis with asterisks or P values ("Show:" "Asterisks" or "P values", prefix, "Only when P ≤") in the style of the analysis.
 

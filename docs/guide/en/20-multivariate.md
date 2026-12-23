@@ -2,7 +2,7 @@
 
 The analyses in this chapter deal with several variables measured in the same subjects, with no privileged response variable. **Principal Component Analysis (PCA)** summarizes correlated variables by a few uncorrelated components; **Hierarchical Clustering** and **K-means Clustering** look for groups of subjects (or of variables) that resemble each other. All three use a **Multivariable** table (chapter 03); PCA is in **Analysis › Describe and Explore**, the two clustering analyses in **Analysis › Clusters**. These are descriptive methods: they give no P value (except the principal component regression) and prove neither the existence of "factors" nor that of groups. General notions (variance, standard deviation, percentiles) are covered in chapter 10; correlation and multiple regression, in chapter 16.
 
-The examples use the sample data "Clinical study (continuous, categorical and outcome variables)" (start window, Multivariable table, "an example"): 40 subjects described by Age (years), Weight (kg), Height (m), Sex (M or F), Response (0 or 1), Time (follow-up duration) and Event (0 or 1).
+The examples use the sample data "Clinical study (continuous, categorical and outcome variables)" (start window, Multivariable table, "Example"): 40 subjects described by Age (years), Weight (kg), Height (m), Sex (M or F), Response (0 or 1), Time (follow-up duration) and Event (0 or 1).
 
 ---
 

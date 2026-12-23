@@ -78,7 +78,7 @@ Graphs: **Side-by-side bars** (default), **Stacked bars**, **Bars in separate bl
 
 ### Survival
 
-Each row is a subject. The X column holds its follow-up time, as a number (days, weeks, months or years, according to the unit chosen when the table was created: the X column is named for example "Days elapsed"), or else its **start and end dates**: choose "Enter the start and end dates of each subject (Variance computes the times)" when creating the table, or "Times: Start and end dates" in the Inspector. The table then has two columns, "Start date" and "End date" (dates written as in an XY table of dates: 2024-03-01, 01/03/2024…), and the time of each subject is their difference, counted in the unit chosen ("Times in": days, weeks, months or years; a month is 30.4375 days, a year 365.25 days); each data set is a group ("Group A", "Group B"…). For each subject, type in the column of its group **1** if the event (death, relapse…) occurred at that time, **0** if the subject is censored (alive at last contact, lost to follow-up, withdrawn); leave the columns of the other groups empty.
+Each row is a subject. The X column holds its follow-up time, as a number (days, weeks, months or years, according to the unit chosen when the table was created: the X column is named for example "Days elapsed"), or else its **start and end dates**: choose "Times: Start and end dates", when creating the table or in the Inspector; Variance computes the times. The table then has two columns, "Start date" and "End date" (dates written as in an XY table of dates: 2024-03-01, 01/03/2024…), and the time of each subject is their difference, counted in the unit chosen ("Times in": days, weeks, months or years; a month is 30.4375 days, a year 365.25 days); each data set is a group ("Group A", "Group B"…). For each subject, type in the column of its group **1** if the event (death, relapse…) occurred at that time, **0** if the subject is censored (alive at last contact, lost to follow-up, withdrawn); leave the columns of the other groups empty.
 
 Uses: Kaplan-Meier survival curves and comparison of the groups (log-rank test…).
 
@@ -117,7 +117,7 @@ Graphs: **Bubble plot** (default), **Heat map of variables**, **Dendrogram**.
 
 ### Nested
 
-A Nested table describes hierarchical data: each data set is a group (a treatment); each of its subcolumns is an experimental replicate (an animal, a culture, a patient); each row of that subcolumn is a technical replicate (a repeated measurement of the same unit: several cells of the same animal, several wells of the same culture). The number of subcolumns is chosen when the table is created (**Units per group** in the Start window) and changed in **Table Type and Format** (**Subcolumns:**).
+A Nested table describes hierarchical data: each data set is a group (a treatment); each of its subcolumns is an experimental replicate (an animal, a culture, a patient); each row of that subcolumn is a technical replicate (a repeated measurement of the same unit: several cells of the same animal, several wells of the same culture). The number of subcolumns is chosen when the table is created (**Units / group** in the Start window) and changed in **Table Type and Format** (**Subcolumns:**).
 
 Uses: comparing groups when each experimental unit was measured several times. Technical replicates of the same unit are not independent: analyzing them as independent observations (pseudoreplication) overstates the number of degrees of freedom and gives falsely small P values; nested analyses take the hierarchy into account.
 
@@ -139,7 +139,7 @@ XY, One factor and Two factors tables accept two families of formats for their v
 
 With **Replicate values**, each data set has from 1 to 100 subcolumns, labeled "A1", "A2"… (a single subcolumn is labeled with the letter of the data set). For each row, Variance computes from the replicates present the mean, the standard deviation (SD, with n − 1 in the denominator) and the count n; an empty or excluded cell is simply ignored, so rows can have different numbers of replicates. Graphs plot the mean and the chosen error bar (SD, SEM, 95% CI…), or each replicate, depending on the graph type; analyses use the individual values or the means according to their nature.
 
-The number of replicates is chosen when the table is created (**Replicates per point** in the Start window), then changed in **Table Type and Format** (**Replicates:**) or with **Edit › Rows and Columns › Add a Subcolumn**.
+The number of replicates is chosen when the table is created (**Replicates** in the Start window), then changed in **Table Type and Format** (**Replicates:**) or with **Edit › Rows and Columns › Add a Subcolumn**.
 
 > **Caution:** side-by-side replicates must be repeated measurements of the same condition (same X, same group). Putting them in subcolumns says nothing about their independence: technical replicates of one sample do not replace biological replicates. For a hierarchy (animals, then measurements per animal), use a Nested table.
 
@@ -184,7 +184,7 @@ Example: three replicates 2, 4 and 6 become, in **Mean, SD, N**, the row 4; 2; 3
 XY tables have four X formats, chosen at creation or in **Table Type and Format**, **X values:** list:
 
 - **Numbers**: numbers (doses, concentrations, times as numbers…);
-- **Numbers with an error** ("Numbers with an error (horizontal error bars)" in the welcome dialog): an **Err-X** column follows the X column; its value draws a horizontal error bar around the point;
+- **Numbers with an error** ("Numbers ± error (horizontal bars)" in the Start window): an **Err-X** column follows the X column; its value draws a horizontal error bar around the point;
 - **Dates**: calendar dates;
 - **Elapsed times**: durations in hours, minutes and seconds.
 
@@ -439,7 +439,7 @@ A notes sheet (**Notes** section of the navigator) holds constants (a name and a
 ### Linking a notes sheet to a table
 
 - At the top of the notes sheet, the **Documents:** list offers "The whole project" and each table of the project.
-- **Format › Attach to a Table…** opens the **Attach to a Table** dialog: "This notes sheet documents:" **The whole project**, or **Data table** followed by the name of the table; **OK** applies.
+- **Format › Attach to a Table…** opens the **Attach to a Table** dialog: "These notes document:" **The whole project**, or **Data table** followed by the name of the table; **OK** applies.
 - The Inspector of a notes sheet has the same list, **Linked to:**.
 
 Notes attached to a table are among its linked sheets: it appears in the **Linked sheets** pane of the navigator and in **Open Linked Sheet**, and it follows the table in **Duplicate Linked Sheets…**, **Copy Linked Sheets with an Empty Table…**, **Save Linked Sheets as a Project…**, **Save Method…** and **Delete Linked Sheets…**. If the table is deleted, the notes sheet documents the whole project again.

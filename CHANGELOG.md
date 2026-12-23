@@ -15,6 +15,8 @@ All notable changes to Variance are listed here. The format follows
   window and its settings, instead of a file picker with four file types.
 - Guide: survival tables do take start and end dates; the sentence of chapter 3 that said otherwise
   is gone.
+- English guide: settings, buttons and tabs that had other names are named as the app shows them
+  (Start window, **Save as default**, **Simulation** tab, **Open .py script**, **Example**…).
 
 ## [0.4.1] - 2026-12-23
 
