@@ -6,6 +6,7 @@ use super::{buttons, window};
 use crate::app::App;
 use crate::commands::Cmd;
 use crate::i18n::tr;
+use crate::icons::{self, Icon};
 use eframe::egui;
 use variance_engine::analysis::{AnalysisDef, Family, registry};
 use variance_engine::core::{ParamValue, SheetId, TableKind};
@@ -94,6 +95,13 @@ pub(super) fn analyze(ctx: &egui::Context, app: &mut App, st: &mut AnalyzeState)
             ui.separator();
             ui.add_space(4.0);
             ui.horizontal(|ui| {
+                if icons::button(ui, Icon::WhichTest, "Which Test?")
+                    .on_hover_text(tr("A few questions lead to the analysis that suits your data"))
+                    .clicked()
+                {
+                    app.cmd(Cmd::WhichTest);
+                    close = true;
+                }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let ready = st.selected.is_some()
                         && st.input.is_some()

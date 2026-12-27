@@ -306,6 +306,7 @@ fn collect_items(app: &App) -> Vec<PaletteItem> {
     add(Icon::LayoutSheet, "New Layout…", "Sheet", "", Cmd::NewLayoutDialog);
     add(Icon::InfoSheet, "New Notes Sheet", "Sheet", "", Cmd::NewInfo);
     add(Icon::Find, "Find in Project…", "Edit", "Ctrl+F", Cmd::Find);
+    add(Icon::WhichTest, "Which Test?", "Analysis", "", Cmd::WhichTest);
     add(Icon::Recalc, "Recalculate All Analyses", "Analysis", "F9", Cmd::RecalcAll);
     add(Icon::Calculator, "Statistical Calculators…", "Tools", "", Cmd::Calculators);
     add(Icon::Equation, "Custom Equations…", "Analysis", "", Cmd::EquationsDialog);
@@ -369,6 +370,8 @@ fn everyday_score(search: &Search, cmd: &Cmd) -> Option<i32> {
     let found = match cmd {
         Cmd::RunAnalysis(id) => search.describes(id),
         Cmd::Calculators => search.describes(CALCULATORS),
+        // After the analyses: it also answers when the active table suits none of them.
+        Cmd::WhichTest => return search.describes_any().then_some(EVERYDAY_SCORE - 1),
         _ => false,
     };
     found.then_some(EVERYDAY_SCORE)
@@ -522,14 +525,19 @@ mod tests {
             priority: 2,
         };
         let items = [
+            item("Which Test?", Cmd::WhichTest),
             item("Statistical Calculators…", Cmd::Calculators),
             item("Two-Group Comparisons", Cmd::RunAnalysis("ttest")),
             item("One-Way ANOVA", Cmd::RunAnalysis("anova1")),
         ];
-        assert_eq!(filter_items(&items, "comparer 3 groupes"), vec![2]);
-        assert_eq!(filter_items(&items, "avant après"), vec![1]);
-        assert_eq!(filter_items(&items, "sample size"), vec![0]);
+        // The help follows the analyses.
+        assert_eq!(filter_items(&items, "comparer 3 groupes"), vec![3, 0]);
+        assert_eq!(filter_items(&items, "avant après"), vec![2, 0]);
+        assert_eq!(filter_items(&items, "sample size"), vec![1, 0]);
+        // It is alone when no analysis that suits the active table answers the search.
+        assert_eq!(filter_items(&items, "courbe de survie"), vec![0]);
+        assert_eq!(filter_items(&items, "help me choose"), vec![0]);
         // A part of the name comes first.
-        assert_eq!(filter_items(&items, "two groups")[0], 1);
+        assert_eq!(filter_items(&items, "two groups")[0], 2);
     }
 }

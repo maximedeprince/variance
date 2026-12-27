@@ -21,6 +21,7 @@ pub(super) fn draw(icon: Icon, c: &Canvas<'_>) {
         | Icon::Paste
         | Icon::PasteSpecial => draw_sheet_and_edit(icon, c),
         Icon::Analyze
+        | Icon::WhichTest
         | Icon::FitCurve
         | Icon::LinearFit
         | Icon::TTest
@@ -245,6 +246,14 @@ fn draw_analysis(icon: Icon, c: &Canvas<'_>) {
             c.rect((4.0, 9.0, 6.0, 13.3), 0.4, c.tint(ink, 0.35), 0.0, ink);
             c.rect((7.0, 6.5, 9.0, 13.3), 0.4, c.tint(p.accent, 0.55), 0.0, ink);
             c.magnifier(10.8, 6.2, 3.2, p.accent);
+        }
+        // A question that branches to one of two answers.
+        Icon::WhichTest => {
+            c.line(&[(8.0, 5.0), (8.0, 7.8)], 1.1, ink);
+            c.line(&[(4.0, 10.4), (4.0, 7.8), (12.0, 7.8), (12.0, 10.4)], 1.1, ink);
+            c.circle(8.0, 3.4, 1.8, c.tint(ink, 0.12), 1.1, ink);
+            c.rect((1.9, 10.4, 6.1, 14.2), 0.6, c.tint(ink, 0.12), 1.1, ink);
+            c.rect((9.9, 10.4, 14.1, 14.2), 0.6, c.tint(p.accent, 0.55), 1.1, p.accent);
         }
         Icon::FitCurve => {
             c.axes();

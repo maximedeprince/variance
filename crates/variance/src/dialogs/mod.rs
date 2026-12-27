@@ -19,9 +19,11 @@ pub mod repeat;
 pub mod sheet;
 pub mod table;
 mod table_icons;
+mod tile;
 pub mod tools;
 pub mod updates;
 pub mod welcome;
+pub mod which_test;
 
 pub use analysis::{AnalyzeState, DataAnalyzed, DecimalFormat};
 pub use batch_graphs::BatchGraphsState;
@@ -43,6 +45,7 @@ pub use table::{Cells, ColumnTitles, FormatPoints, PasteSpecial, SeriesState};
 pub use tools::{Calculators, CharMap, CharSet, Guide};
 pub use updates::UpdatesState;
 pub use welcome::WelcomeState;
+pub use which_test::WhichTest;
 
 use crate::app::App;
 use crate::commands::Cmd;
@@ -71,6 +74,8 @@ pub enum Dialog {
     Welcome(Box<WelcomeState>),
     /// Choice of analysis.
     Analyze(Box<AnalyzeState>),
+    /// Questions that lead to an analysis (the answers are in the state of the interface).
+    WhichTest,
     /// Analysis parameters.
     Params(Box<ParamsState>),
     /// Export of a graph or layout.
@@ -300,6 +305,7 @@ fn show_dialog(ctx: &egui::Context, app: &mut App, dialog: &mut Dialog) -> bool 
         Dialog::None => false,
         Dialog::Welcome(st) => welcome::welcome(ctx, app, st),
         Dialog::Analyze(st) => analysis::analyze(ctx, app, st),
+        Dialog::WhichTest => which_test::show(ctx, app),
         Dialog::Params(st) => !params::show(ctx, app, st),
         Dialog::Export(st) => project::export(ctx, app, st),
         Dialog::ExportTable(st) => export::export_table(ctx, app, st),

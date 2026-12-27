@@ -180,6 +180,8 @@ pub enum Cmd {
     // Analyze
     /// Opens the Analyze Data dialog.
     AnalyzeDialog,
+    /// Opens the questions that lead to the right analysis.
+    WhichTest,
     /// Opens analysis parameter setup for the named analysis on the active sheet.
     RunAnalysis(&'static str),
     /// Analysis of chosen data: input sheet, output table of results, data sets analysed.

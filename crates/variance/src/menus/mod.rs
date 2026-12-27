@@ -518,6 +518,7 @@ fn analysis_menu(ui: &mut egui::Ui, app: &mut App, settings: bool) {
             "",
             Cmd::AnalyzeDialog,
         );
+        item(ui, app, Icon::WhichTest, "Which Test?", "", Cmd::WhichTest);
         let recent = app.session.prefs.recent_analyses.clone();
         submenu(ui, true, Leading::Icon(Icon::Recalc), "Recent", |ui| {
             if recent.is_empty() {

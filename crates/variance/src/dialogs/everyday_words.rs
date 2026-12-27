@@ -9,8 +9,8 @@ use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 use variance_engine::analysis::{AnalysisDef, find};
 
-/// Everyday words of each analysis, in English then in French, and those of the calculators. The
-/// words of its name need no repeating: they are searched as well.
+/// Everyday words of each analysis, in English then in French, and those of two entries of the
+/// Command Palette. The words of its name need no repeating: they are searched as well.
 const WORDS: &[(&str, &str, &str)] = &[
     // Prepare Data
     (
@@ -352,16 +352,23 @@ const WORDS: &[(&str, &str, &str)] = &[
         "simulate repeat many times power sample size",
         "simuler répéter puissance taille d'échantillon effectif nécessaire",
     ),
-    // Entry of the Command Palette
+    // Entries of the Command Palette
     (
         CALCULATORS,
         "power sample size how many subjects P value t chi square",
         "puissance taille d'échantillon effectif nécessaire combien de sujets valeur P t khi deux",
     ),
+    (
+        WHICH_TEST,
+        "choose chooser help assistant wizard decide right suitable",
+        "aide choisir choix assistant décider bon adapté",
+    ),
 ];
 
 /// Everyday words of the entry "Statistical Calculators…" of the Command Palette.
 pub const CALCULATORS: &str = "calculators";
+/// Everyday words of the entry "Which Test?" of the Command Palette.
+const WHICH_TEST: &str = "which_test";
 
 /// Words that say nothing of the analysis looked for: articles, pronouns, and what is said of
 /// every analysis.
@@ -500,6 +507,11 @@ impl Search {
             })
     }
 
+    /// Whether the search describes at least one analysis, or one of the other entries.
+    pub fn describes_any(&self) -> bool {
+        WORDS.iter().any(|&(id, ..)| self.describes(id))
+    }
+
     /// Whether the search keeps this analysis in a list: nothing typed yet, a part of its name,
     /// or its everyday words.
     pub fn keeps(&self, def: &AnalysisDef) -> bool {
@@ -524,7 +536,7 @@ mod tests {
     fn every_analysis_has_everyday_words_in_both_languages() {
         let mut known: Vec<&str> = WORDS.iter().map(|&(id, ..)| id).collect();
         assert!(known.iter().all(|id| known.iter().filter(|other| *other == id).count() == 1));
-        known.retain(|id| *id != CALCULATORS);
+        known.retain(|id| ![CALCULATORS, WHICH_TEST].contains(id));
         let mut analyses: Vec<&str> = registry().iter().map(|def| def.id).collect();
         known.sort_unstable();
         analyses.sort_unstable();
@@ -566,6 +578,7 @@ mod tests {
             ("comparer le poids de 3 groupes de souris", &["anova1"], "ttest"),
             ("quel test pour comparer 3 groupes", &["anova1"], "ttest"),
             ("taille d'échantillon", &["monte_carlo", CALCULATORS], "one_sample"),
+            ("aide au choix", &[WHICH_TEST], "ttest"),
         ];
         for (typed, expected, wrong) in searches {
             let found = found(typed);

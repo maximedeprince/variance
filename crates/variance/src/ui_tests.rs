@@ -125,6 +125,7 @@ fn drive_every_dialog(
     let dialogs: Vec<DialogBuilder> = vec![
         Box::new(|_| Dialog::Welcome(Box::default())),
         Box::new(|a| Dialog::Analyze(Box::new(crate::dialogs::AnalyzeState::new(a)))),
+        Box::new(|_| Dialog::WhichTest),
         Box::new(move |a| {
             Dialog::Params(Box::new(crate::dialogs::ParamsState::new_analysis(
                 &a.session, "nonlin", xy, None,
@@ -2098,4 +2099,63 @@ fn french_interface_switches_live_and_renders_cleanly() {
     d.idle(&mut app, 2);
     assert!(!crate::i18n::is_french());
     assert_eq!(app.session.prefs.language, Language::English);
+}
+
+#[test]
+fn the_questions_of_which_test_lead_to_results() {
+    let (mut d, mut app) = Driver::new();
+    let opts = NewTable { sample: Some(0), ..NewTable::of(TableKind::Column) };
+    let (groups, _) = app.session.new_table("Groups", &opts).expect("table");
+    let (curves, _) = app.session.new_table("Curves", &NewTable::of(TableKind::XY)).expect("table");
+    app.session.current = Some(curves);
+    d.idle(&mut app, 2);
+
+    // From the menu, one click per question.
+    d.click_text(&mut app, "Analysis");
+    d.click_text(&mut app, "Which Test?");
+    assert!(matches!(app.ui.dialog, Dialog::WhichTest));
+    for answer in [
+        "Compare groups",
+        "Three groups or moments, or more",
+        "Different subjects",
+        "Scores, ranks, or extreme values",
+    ] {
+        d.click_text(&mut app, answer);
+        // The window takes the size of its new page.
+        d.idle(&mut app, 2);
+    }
+    let texts = d.texts(&mut app);
+    assert!(shows(&texts, "Kruskal-Wallis test") && shows(&texts, "Create This Table…"));
+
+    // The XY table does not suit; the link shows the one that does.
+    assert!(shows(&texts, "\u{201c}Curves\u{201d} is a table of another type: XY."));
+    d.click_text(&mut app, "Groups");
+    assert_eq!(app.session.current, Some(groups));
+
+    // The other choice, then back to the first one.
+    for name in ["Jonckheere-Terpstra test", "Kruskal-Wallis test"] {
+        d.idle(&mut app, 2);
+        d.click_text(&mut app, name);
+    }
+    d.idle(&mut app, 2);
+
+    // The settings open filled in, and the analysis runs as it is.
+    d.click_text(&mut app, "Open the Analysis");
+    let Dialog::Params(params) = &app.ui.dialog else { panic!("the settings are not open") };
+    assert_eq!(params.params.str("nonparam", ""), "kruskal");
+    d.click_text(&mut app, "OK");
+    assert!(matches!(app.ui.dialog, Dialog::None));
+    let results = app.session.sheets(SheetKind::Results);
+    assert_eq!(results.len(), 1);
+    assert!(shows(&d.texts(&mut app), "Kruskal-Wallis test"));
+
+    // The answers are still there when the window opens again.
+    app.cmd(Cmd::WhichTest);
+    d.idle(&mut app, 5);
+    assert!(shows(&d.texts(&mut app), "Different subjects"));
+    d.click_text(&mut app, "Start Over");
+    d.idle(&mut app, 2);
+    assert!(shows(&d.texts(&mut app), "What do you want to do?"));
+    d.click_text(&mut app, "Close");
+    assert!(matches!(app.ui.dialog, Dialog::None));
 }

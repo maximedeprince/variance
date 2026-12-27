@@ -13,6 +13,7 @@ impl App {
             Cmd::AnalyzeDialog => {
                 self.ui.dialog = Dialog::Analyze(Box::new(dialogs::AnalyzeState::new(self)));
             }
+            Cmd::WhichTest => self.ui.dialog = Dialog::WhichTest,
             Cmd::RunAnalysisOn(id, sheet, out, sets) => {
                 let mut st = dialogs::ParamsState::new_analysis(&self.session, id, sheet, out);
                 if sets.len() == st.datasets.len() && sets.iter().any(|b| *b) {
