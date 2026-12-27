@@ -49,7 +49,7 @@ Three methods add a graph to a layout without touching the others.
 
 **By drag and drop from the navigator.** Display the layout, then drag a graph from the **Graphs** section onto the page. When the pointer is over the page, it is surrounded by a blue frame. Release: the graph is placed, centered on the drop point, at a size such that it takes at most half the width and half the height of the page (never enlarged beyond its original size). It is selected, ready to be moved or resized. Only graphs can be dropped: if you drop another sheet, Variance answers "Only graphs can be placed on a layout".
 
-**By the "Add a Graph to the Layout" window.** **Objects › Add a Graph…** (or **Add a Graph…** in the page's context menu) opens the list of the graphs of the project, with the note "Graphs to add (they stay linked to the layout): ". Tick the graphs, then **OK**. Each graph is placed at the left edge of the margin, below the graphs already there, at its original size (reduced only if it is wider than the page minus the margins), one below the other. This method is handy for stacking graphs, less so for a grid: you will then move them with the mouse.
+**By the "Add a Graph to the Layout" window.** **Objects › Add a Graph…** (or **Add a Graph…** in the page's context menu) opens the list of the graphs of the project, headed "Graphs to add:" (the graphs stay linked to the layout). Tick the graphs, then **OK**. Each graph is placed at the left edge of the margin, below the graphs already there, at its original size (reduced only if it is wider than the page minus the margins), one below the other. This method is handy for stacking graphs, less so for a grid: you will then move them with the mouse.
 
 **By copy and paste.** A graph selected on a layout can be copied (Ctrl+C) as a picture, which you can paste into another document; pasting a picture into a layout places a picture (an object), not a linked graph. Use the two previous methods for graphs.
 
@@ -192,7 +192,7 @@ In the sheet of a results graph, **Format › Analysis Settings…** (or Ctrl+Sh
 3. The settings window of the analysis (its name followed by "– settings") opens with the current options, arranged in tabs specific to the analysis (the first is usually **Options**), plus a **Data sets** tab ("Data sets to analyze:").
 4. Make your changes, then **OK**. The analysis is recomputed immediately; the display returns to the first tab.
 
-The window is the same as the one used when creating the analysis: **OK**, **Cancel**, **Defaults** (restores the analysis's default parameters) and the **Save as the default for new analyses** box. The options specific to each analysis are described in the statistics tutorial.
+The window is the same as the one used when creating the analysis: **OK**, **Cancel**, **Defaults** (restores the analysis's default parameters) and the **Save as default** box. The options specific to each analysis are described in the statistics tutorial.
 
 If no analysis is associated with the active sheet, Variance answers "No analysis here: open a results sheet (or a graph of results) to change its parameters, or analyze these data first".
 
@@ -303,7 +303,7 @@ An Notes sheet keeps what one forgets to write down: the date of the experiment,
 
 1. **Sheet › New Notes**, or **New Notes Sheet** in the menu of the ribbon's new-sheet button, or the **Add notes…** entry of the **Notes** section of the navigator.
 2. Variance creates the sheet "Project info" (then "Project info 2", and so on) with the default constants: Experiment date, Experiment ID, Notebook reference, Project, Experimenter, Protocol. These are those of **Preferences › Notes Sheet › Default constants:**, which you can change (chapter "The interface").
-3. At the top of the sheet, the **Documents:** list shows what the sheet describes: "The whole project" or a data table. To link it to a table: choose the table in the list, or **Format › Attach to a Table…** (**Attach to a Table** window: "This notes sheet documents: " **The whole project** or **Data table** and its name, then **OK**), or the **Linked to:** list of the Inspector.
+3. At the top of the sheet, the **Documents:** list shows what the sheet describes: "The whole project" or a data table. To link it to a table: choose the table in the list, or **Format › Attach to a Table…** (**Attach to a Table** window: "These notes document: " **The whole project** or **Data table** and its name, then **OK**), or the **Linked to:** list of the Inspector.
 
 A sheet attached to a table is one of its linked sheets (see "Linked sheets"). A project sheet is linked to no table. The automatic creation of an Notes sheet for each table (**Preferences › Notes Sheet › Create a notes sheet with each new table**) is described in the chapter "Data tables".
 

@@ -1,6 +1,6 @@
 # Analyse de survie
 
-Ce chapitre traite des données de **temps jusqu'à un événement** : le délai entre une origine (inclusion, randomisation, diagnostic, greffe) et un événement (décès, rechute, guérison, défaillance d'un implant…). Il présente d'abord la nature de ces données et la censure, puis les deux analyses de Variance : **Survival Curves (Kaplan-Meier)**, qui estime les courbes de survie d'un ou plusieurs groupes et les compare, et **Cox Proportional Hazards Regression**, qui estime l'effet de plusieurs variables à la fois sur le risque de l'événement. Les notions générales (intervalle de confiance, valeur P, comparaisons multiples) sont exposées au chapitre 10 ; le choix d'une analyse, au chapitre 11.
+Ce chapitre traite des données de **temps jusqu'à un événement** : le délai entre une origine (inclusion, randomisation, diagnostic, greffe) et un événement (décès, rechute, guérison, défaillance d'un implant…). Il présente d'abord la nature de ces données et la censure, puis les deux analyses de Variance : **Courbes de survie (Kaplan-Meier)**, qui estime les courbes de survie d'un ou plusieurs groupes et les compare, et **Régression de Cox à risques proportionnels**, qui estime l'effet de plusieurs variables à la fois sur le risque de l'événement. Les notions générales (intervalle de confiance, valeur P, comparaisons multiples) sont exposées au chapitre 10 ; le choix d'une analyse, au chapitre 11.
 
 Le mot « survie » vient de la démographie, mais l'événement n'est pas forcément un décès. Ce chapitre dit « décès » ou « événement » indifféremment.
 
@@ -23,15 +23,15 @@ Fixez avant le recueil : l'origine (la même pour tous, et datée sans ambiguït
 
 ### Saisir les données
 
-L'analyse de Kaplan-Meier utilise une table **Survival** (chapitre 03) : une ligne par sujet ; dans la colonne X, son temps, un nombre exprimé dans l'unité choisie à la création de la table (« Enter elapsed time as a number of » days, weeks, months ou years) ; dans la colonne de son groupe, **1** si l'événement est survenu à ce temps, **0** s'il est censuré ; les colonnes des autres groupes restent vides. Toute valeur autre que 1 ou 0 arrête l'analyse (« survival codes must be 1 (event) or 0 (censored) »), un temps négatif aussi (« survival times cannot be negative ») ; une ligne sans temps ou sans code est ignorée. Les temps peuvent aussi être saisis sous forme de dates de début et de fin (chapitre 03) : Variance calcule alors chaque durée, dans l'unité choisie, et refuse une date de fin antérieure à la date de début (« survival times cannot be negative (row … : end date before the start date) »).
+L'analyse de Kaplan-Meier utilise une table **Survie** (chapitre 03) : une ligne par sujet ; dans la colonne X, son temps, un nombre exprimé dans l'unité choisie à la création de la table (« Unité » : jours, semaines, mois ou ans) ; dans la colonne de son groupe, **1** si l'événement est survenu à ce temps, **0** s'il est censuré ; les colonnes des autres groupes restent vides. Toute valeur autre que 1 ou 0 arrête l'analyse (« survival codes must be 1 (event) or 0 (censored) »), un temps négatif aussi (« survival times cannot be negative ») ; une ligne sans temps ou sans code est ignorée. Les temps peuvent aussi être saisis sous forme de dates de début et de fin (chapitre 03) : Variance calcule alors chaque durée, dans l'unité choisie, et refuse une date de fin antérieure à la date de début (« survival times cannot be negative (row … : end date before the start date) »).
 
-Le modèle de Cox utilise une table **Multivariable** : une ligne par sujet, une colonne pour le temps, une pour l'événement (1 ou 0) et une par covariable (âge, sexe, stade…).
+Le modèle de Cox utilise une table **Variables multiples** : une ligne par sujet, une colonne pour le temps, une pour l'événement (1 ou 0) et une par covariable (âge, sexe, stade…).
 
-Pour suivre les exemples : fenêtre Démarrer, type **Survival**, « an example », exemple « Survival of two groups » (24 patients, 12 par traitement, « Standard » et « New treatment », temps en jours). Pour le modèle de Cox : type **Multivariable**, exemple « Clinical study (continuous, categorical and outcome variables) », dont les variables Time et Event donnent la survie de 40 sujets.
+Pour suivre les exemples : fenêtre Démarrer, type **Survie**, « Exemple », exemple « Survie de deux groupes » (24 patients, 12 par traitement, « Standard » et « New treatment », temps en jours). Pour le modèle de Cox : type **Variables multiples**, exemple « Étude clinique (variables continues, catégorielles et issue) », dont les variables Time et Event donnent la survie de 40 sujets.
 
 ---
 
-## Survival Curves (Kaplan-Meier)
+## Courbes de survie (Kaplan-Meier)
 
 Cette analyse estime, pour chaque groupe, la courbe de survie S(t), probabilité de ne pas avoir eu l'événement au temps t, par la méthode de Kaplan-Meier (estimateur « produit-limite »), avec la survie médiane et son intervalle de confiance. Avec deux groupes ou plus, elle compare les courbes (test du log-rank de Mantel-Cox, test de Gehan-Breslow-Wilcoxon, test de tendance du log-rank à partir de trois groupes, comparaisons deux à deux en option) et, avec deux groupes, estime le hazard ratio. Elle compte aussi les sujets à risque au cours du temps et produit deux tables de sortie : les courbes de survie et le graphe « log moins log » qui aide à vérifier l'hypothèse des risques proportionnels.
 
@@ -45,27 +45,27 @@ Cette analyse estime, pour chaque groupe, la courbe de survie S(t), probabilité
 ### Hypothèses et vérifications
 
 - **Censure non informative**, pas d'effet de la date d'entrée, temps précis : voir « Données de survie ».
-- **Sujets indépendants**, comptés une seule fois, avec leur premier événement seulement : une table Survival ne traite pas les événements répétés d'un même sujet.
+- **Sujets indépendants**, comptés une seule fois, avec leur premier événement seulement : une table Survie ne traite pas les événements répétés d'un même sujet.
 - **Groupes définis à l'origine.** Classer les sujets selon ce qui leur arrive ensuite (« répondeurs » contre « non-répondeurs » au traitement) favorise artificiellement le groupe défini plus tard : pour être compté parmi les répondeurs, il faut avoir vécu jusqu'à la réponse (biais du temps immortel).
 - **Risques proportionnels**, pour le test du log-rank et le hazard ratio. Le log-rank est le test le plus puissant quand le rapport des risques instantanés des groupes reste constant dans le temps ; sinon, il reste valide mais perd de la puissance, surtout si les courbes se croisent, et un hazard ratio unique ne résume plus la différence. Vérifications : les courbes ne se croisent pas ; dans la table de sortie « Log-minus-log plot: ln(-ln S) », les courbes de ln(−ln S) en fonction de ln t sont à peu près parallèles (voir Calculs) ; le modèle de Cox avec le groupe comme covariable donne un test formel (onglet « Proportional hazards »).
 - **Assez d'événements** : la précision dépend du nombre d'événements, pas du nombre de sujets.
 
 ### Pas à pas dans Variance
 
-1. Saisissez une table **Survival** (voir « Saisir les données ») ou ouvrez l'exemple « Survival of two groups ».
+1. Saisissez une table **Survie** (voir « Saisir les données ») ou ouvrez l'exemple « Survie de deux groupes ».
 2. Choisissez **Analyse › Survie › Courbes de survie (Kaplan-Meier)**, ou le bouton **Analyser** du ruban puis l'analyse dans la fenêtre « Choisir une analyse ».
-3. La fenêtre « Survival Curves (Kaplan-Meier) – settings » s'ouvre. Onglet **Input** :
-  - « Plot » : « Survival probability » (S(t), courbe descendante ; par défaut) ou « Probability of the event » (1 − S(t), courbe montante) ;
-  - « Show results as percentages » (cochée) : survie en pourcentage (0 à 100) plutôt qu'en fraction (0 à 1), dans la table de sortie et sur le graphe ;
-  - « Error bars / bands » : « None » (par défaut), « Standard error » (bande S ± SE) ou « Confidence interval » (intervalle log-log, voir Calculs) autour des courbes : l'analyse ajoute ces bandes, en marches grisées de la couleur de chaque groupe, aux graphes de la table de données. Indépendamment de l'analyse, le type de graphe « Survival staircase with error bars » montre de son côté des barres S ± SE à chaque temps d'événement.
-4. Onglet **Multiple comparisons** (trois groupes ou plus) :
-  - « Compare each pair of curves » (décochée) : un test du log-rank pour chaque paire de groupes ;
-  - « Correction for multiple comparisons » : « Bonferroni » (par défaut), « Holm-Šídák », « Hochberg (step-up) », « FDR, two-stage method (BKY) » ou « None ».
-5. Onglet **Number at risk** : « Number at risk at times » reçoit les temps auxquels compter les sujets à risque, séparés par des virgules ou des points-virgules (les décimales s'écrivent alors avec un point). Vide (par défaut), Variance prend 0 puis les multiples d'un pas « rond » (10, 20, 25, 50…) proche du cinquième du plus grand temps, jusqu'à ce plus grand temps.
-6. Onglet **Options** : « Confidence level (%) » (95 par défaut ; il règle l'IC de la médiane, ceux des hazard ratios et la bande de confiance), « Significance level (alpha) » (0,05 ; seuil de la ligne « Survival curves differ significantly at α = … »), « Significant digits » et « P value format ».
-7. Onglet **Data sets** : cochez les groupes à analyser, puis cliquez sur **OK**. Variance crée la feuille de résultats et ajoute les courbes de l'analyse aux graphes de la table de données (il en crée un s'il n'y en a pas) : une marche à chaque temps d'événement, un petit trait vertical à chaque temps de censure, et les bandes demandées.
+3. La fenêtre « Courbes de survie (Kaplan-Meier) - Paramètres » s'ouvre. Onglet **Entrée** :
+  - « Tracer » : « Probabilité de survie » (S(t), courbe descendante ; par défaut) ou « Probabilité de l’événement » (1 − S(t), courbe montante) ;
+  - « Afficher les résultats en pourcentages » (cochée) : survie en pourcentage (0 à 100) plutôt qu'en fraction (0 à 1), dans la table de sortie et sur le graphe ;
+  - « Barres / bandes d’erreur » : « Aucun » (par défaut), « Erreur standard » (bande S ± SE) ou « Intervalle de confiance » (intervalle log-log, voir Calculs) autour des courbes : l'analyse ajoute ces bandes, en marches grisées de la couleur de chaque groupe, aux graphes de la table de données. Indépendamment de l'analyse, le type de graphe « Survie en escalier avec barres d’erreur » montre de son côté des barres S ± SE à chaque temps d'événement.
+4. Onglet **Comparaisons multiples** (trois groupes ou plus) :
+  - « Comparer chaque paire de courbes » (décochée) : un test du log-rank pour chaque paire de groupes ;
+  - « Correction pour comparaisons multiples » : « Bonferroni » (par défaut), « Holm-Šídák », « Hochberg (ascendant) », « FDR, méthode en deux étapes (BKY) » ou « Aucun ».
+5. Onglet **Sujets à risque** : « Nombre de sujets à risque aux temps » reçoit les temps auxquels compter les sujets à risque, séparés par des virgules ou des points-virgules (les décimales s'écrivent alors avec un point). Vide (par défaut), Variance prend 0 puis les multiples d'un pas « rond » (10, 20, 25, 50…) proche du cinquième du plus grand temps, jusqu'à ce plus grand temps.
+6. Onglet **Options** : « Niveau de confiance (%) » (95 par défaut ; il règle l'IC de la médiane, ceux des hazard ratios et la bande de confiance), « Seuil de signification (alpha) » (0,05 ; seuil de la ligne « Survival curves differ significantly at α = … »), « Chiffres significatifs » et « Format des valeurs p ».
+7. Onglet **Jeux de données** : cochez les groupes à analyser, puis cliquez sur **OK**. Variance crée la feuille de résultats et ajoute les courbes de l'analyse aux graphes de la table de données (il en crée un s'il n'y en a pas) : une marche à chaque temps d'événement, un petit trait vertical à chaque temps de censure, et les bandes demandées.
 
-> **Conseil** : la table des effectifs à risque sous les courbes (**Objets › Tableau des sujets à risque**) se place sur un graphe de la table de données Survival, par exemple celui que montre l'analyse. Elle donne le nombre de sujets à risque aux graduations principales de l'axe X. Publiez toujours une courbe de survie avec ces effectifs : ils disent jusqu'où la courbe est fiable.
+> **Conseil** : la table des effectifs à risque sous les courbes (**Objets › Tableau des sujets à risque**) se place sur un graphe de la table de données Survie, par exemple celui que montre l'analyse. Elle donne le nombre de sujets à risque aux graduations principales de l'axe X. Publiez toujours une courbe de survie avec ces effectifs : ils disent jusqu'où la courbe est fiable.
 
 ### Calculs
 
@@ -96,7 +96,7 @@ borne haute = S(t) ^ exp(−z · SE_LL)
 z = quantile d'ordre (1 + C)/2 de la loi normale (1,96 pour C = 95 %)
 ```
 
-Pour S = 1 (avant le premier événement) et pour S = 0, l'intervalle se réduit au point S. La bande « Standard error » est simplement S ± SE, ramenée entre 0 et 1.
+Pour S = 1 (avant le premier événement) et pour S = 0, l'intervalle se réduit au point S. La bande « Erreur standard » est simplement S ± SE, ramenée entre 0 et 1.
 
 **Survie médiane et son intervalle.** La médiane est le premier temps d'événement où S(t) ≤ 0,5 (« Undefined » si la courbe ne descend jamais à 50 %). Si la courbe reste exactement à 0,5 sur un palier, Variance prend le début du palier (d'autres logiciels en prennent le milieu). L'intervalle de confiance s'obtient en lisant où la bande de confiance log-log croise 50 %, selon le principe de Brookmeyer et Crowley :
 
@@ -138,7 +138,7 @@ U = Σi si (Oi − Ei)        Var(U) = Σi Σi' si si' Vii'
 
 Ce test n'a de sens que si l'ordre des groupes en a un (doses, stades) ; les scores équidistants supposent des écarts réguliers entre groupes successifs.
 
-**Comparaisons deux à deux.** Avec « Compare each pair of curves » et au moins trois groupes, Variance fait un test du log-rank pour chacune des k(k − 1)/2 paires, avec les seules données des deux groupes concernés, puis ajuste les P par la correction choisie : Bonferroni, Holm-Šídák, procédure en deux étapes de Benjamini, Krieger et Yekutieli (contrôle du taux de fausses découvertes) ou aucune (chapitre 10, « Comparaisons multiples »).
+**Comparaisons deux à deux.** Avec « Comparer chaque paire de courbes » et au moins trois groupes, Variance fait un test du log-rank pour chacune des k(k − 1)/2 paires, avec les seules données des deux groupes concernés, puis ajuste les P par la correction choisie : Bonferroni, Holm-Šídák, procédure en deux étapes de Benjamini, Krieger et Yekutieli (contrôle du taux de fausses découvertes) ou aucune (chapitre 10, « Comparaisons multiples »).
 
 **Hazard ratio** (exactement deux groupes). Le groupe 1 est le premier jeu de données analysé, le groupe 2 le second ; le rapport compare le risque instantané du groupe 1 à celui du groupe 2. Variance donne deux estimations, avec des intervalles de Wald sur l'échelle logarithmique :
 
@@ -162,17 +162,17 @@ La première formule, appelée aussi estimateur « O − E sur V » ou de Peto, 
 - Onglet « Median survival » : « Median » et « 95% CI » par groupe. « Undefined » signifie que la courbe n'est pas descendue à 50 % : la médiane n'est pas atteinte.
 - Onglet « Observed vs expected events » : « Observed », « Expected » et « O/E » du log-rank pour chaque groupe. O/E > 1 : plus d'événements que si tous les groupes avaient le même risque.
 - Onglet « Hazard ratio » (deux groupes) : lignes « Mantel-Haenszel: A / B » et « Log-rank: A / B » (A et B : titres des jeux de données), colonnes « Ratio » et « 95% CI ». Un hazard ratio de 2 signifie qu'à tout moment, parmi les sujets encore à risque, le risque instantané de l'événement est deux fois plus élevé dans le groupe A. Ce n'est ni le rapport des médianes ni celui des proportions de survivants. Pour le rapport inverse (B / A), prenez 1/HR et inversez les bornes.
-- Onglet « Pairwise comparisons » : une ligne d'en-tête « Log-rank tests, » suivie de la correction (« Bonferroni-Dunn », « Holm-Šídák », « Hochberg », « Two-stage FDR of Benjamini, Krieger and Yekutieli » ou « no correction »), puis une ligne par paire « A vs. B » : « P value » (non ajusté), « Adjusted P » et « Summary » (étoiles du P ajusté).
+- Onglet « Comparaisons par paires » : une ligne d'en-tête « Log-rank tests, » suivie de la correction (« Bonferroni-Dunn », « Holm-Šídák », « Hochberg », « Two-stage FDR of Benjamini, Krieger and Yekutieli » ou « no correction »), puis une ligne par paire « A vs. B » : « P value » (non ajusté), « Adjusted P » et « Summary » (étoiles du P ajusté).
 - Onglet « Data summary » : « Number of subjects », « Deaths or events », « Number censored » par groupe.
-- Onglet « Number at risk » : une ligne par temps, une colonne par groupe.
+- Onglet « Sujets à risque » : une ligne par temps, une colonne par groupe.
 
-Variance n'affiche pas de tableau de S(t) avec son erreur type et son intervalle à chaque temps : S(t) se lit dans la table de sortie « Percent survival » ; l'erreur type et l'intervalle servent aux bandes et à l'intervalle de la médiane. La table « Log-minus-log plot: ln(-ln S) » se trace avec **Plot These Results** depuis son onglet (⊞).
+Variance n'affiche pas de tableau de S(t) avec son erreur type et son intervalle à chaque temps : S(t) se lit dans la table de sortie « Percent survival » ; l'erreur type et l'intervalle servent aux bandes et à l'intervalle de la médiane. La table « Log-minus-log plot: ln(-ln S) » se trace avec **Tracer ces résultats** depuis son onglet (⊞).
 
 Le dernier onglet, « Résumé des résultats », énonce en phrases la comparaison des courbes (test du log-rank, et test de tendance à partir de trois groupes), la survie médiane de chaque groupe avec son intervalle de confiance (« undefined » quand plus de la moitié des sujets survit jusqu'au bout) et, pour deux groupes, le rapport des risques.
 
 ### Exemple travaillé
 
-Données « Survival of two groups » (temps en jours ; « + » marque une censure) :
+Données « Survie de deux groupes » (temps en jours ; « + » marque une censure) :
 
 ```
 Standard        7, 10, 12, 14, 23+, 26, 26, 26+, 30, 33, 42, 46
@@ -274,7 +274,7 @@ HR « Log-rank » : (10 / 5,2160) / (10 / 14,7840) = 1,9172 / 0,6764 = 2,834
         SE = √(1/5,2160 + 1/14,7840) = 0,5093      IC = exp(1,0418 ± 0,9982) = 1,045 à 7,690
 ```
 
-Interprétation. Avec le traitement standard, la moitié des patients sont décédés à 26 jours, contre 55 jours avec le nouveau traitement, et le log-rank conclut à une différence (P = 0,006). Les deux hazard ratios diffèrent nettement parce que l'effet est fort ; le modèle de Cox appliqué aux mêmes données (table Multivariable avec une variable valant 1 pour Standard et 0 pour New treatment) donne 4,68 (IC 95 % 1,41 à 15,51), proche de l'estimation « Mantel-Haenszel ». Avec 12 patients par groupe, les intervalles sont larges : un risque 1,5 fois comme 15 fois plus élevé sous traitement standard reste compatible avec les données. Le P de Gehan (0,027) est plus grand que celui du log-rank, car l'écart entre observés et attendus vient surtout des décès Standard des jours 30 à 46, quand peu de sujets restaient à risque, temps auxquels le test de Gehan donne moins de poids. Au-delà de 40 jours, il ne reste que 2 patients à risque dans le groupe Standard : la fin de sa courbe, jusqu'à la chute à 0 au jour 46, repose sur un ou deux sujets. Le graphe de la table « Log-minus-log plot: ln(-ln S) » montre deux courbes à peu près parallèles, et le test de Grambsch et Therneau du modèle de Cox correspondant ne signale pas d'écart aux risques proportionnels (P = 0,48).
+Interprétation. Avec le traitement standard, la moitié des patients sont décédés à 26 jours, contre 55 jours avec le nouveau traitement, et le log-rank conclut à une différence (P = 0,006). Les deux hazard ratios diffèrent nettement parce que l'effet est fort ; le modèle de Cox appliqué aux mêmes données (table Variables multiples avec une variable valant 1 pour Standard et 0 pour New treatment) donne 4,68 (IC 95 % 1,41 à 15,51), proche de l'estimation « Mantel-Haenszel ». Avec 12 patients par groupe, les intervalles sont larges : un risque 1,5 fois comme 15 fois plus élevé sous traitement standard reste compatible avec les données. Le P de Gehan (0,027) est plus grand que celui du log-rank, car l'écart entre observés et attendus vient surtout des décès Standard des jours 30 à 46, quand peu de sujets restaient à risque, temps auxquels le test de Gehan donne moins de poids. Au-delà de 40 jours, il ne reste que 2 patients à risque dans le groupe Standard : la fin de sa courbe, jusqu'à la chute à 0 au jour 46, repose sur un ou deux sujets. Le graphe de la table « Log-minus-log plot: ln(-ln S) » montre deux courbes à peu près parallèles, et le test de Grambsch et Therneau du modèle de Cox correspondant ne signale pas d'écart aux risques proportionnels (P = 0,48).
 
 ### Rédiger les résultats
 
@@ -294,9 +294,9 @@ Interprétation. Avec le traitement standard, la moitié des patients sont déc�
 
 ---
 
-## Cox Proportional Hazards Regression
+## Régression de Cox à risques proportionnels
 
-Le modèle de Cox relie le risque instantané de l'événement (le « hazard » h(t)) à plusieurs variables explicatives à la fois, les covariables, sans rien supposer de la forme de la courbe de survie. Chaque coefficient donne un hazard ratio **ajusté** sur les autres covariables. Variance estime les coefficients par maximum de vraisemblance partielle et donne, avec les hazard ratios et leurs intervalles, trois tests globaux, l'AIC, l'indice de concordance de Harrell, un test de l'hypothèse des risques proportionnels sur les résidus de Schoenfeld et la courbe de survie prédite pour un sujet « moyen ». L'analyse appartient à la famille **Curves and Regression** et utilise une table **Multivariable**.
+Le modèle de Cox relie le risque instantané de l'événement (le « hazard » h(t)) à plusieurs variables explicatives à la fois, les covariables, sans rien supposer de la forme de la courbe de survie. Chaque coefficient donne un hazard ratio **ajusté** sur les autres covariables. Variance estime les coefficients par maximum de vraisemblance partielle et donne, avec les hazard ratios et leurs intervalles, trois tests globaux, l'AIC, l'indice de concordance de Harrell, un test de l'hypothèse des risques proportionnels sur les résidus de Schoenfeld et la courbe de survie prédite pour un sujet « moyen ». L'analyse appartient à la famille **Courbes et régression** et utilise une table **Variables multiples**.
 
 ### Quand l'utiliser
 
@@ -309,27 +309,27 @@ Le modèle de Cox relie le risque instantané de l'événement (le « hazard » 
 
 - **Risques proportionnels** : le hazard ratio de chaque covariable reste le même pendant tout le suivi. Vérifications dans Variance :
   - l'onglet « Proportional hazards » : test de Grambsch et Therneau pour chaque coefficient et test global ;
-  - le graphe de la table de sortie « Scaled Schoenfeld residuals » en fonction du temps : sous l'hypothèse, les points forment une bande horizontale autour de β ; une pente ou une courbure montre un effet qui change avec le temps. Pour mieux la voir, ouvrez l'onglet de cette table, cliquez sur **Analyze These Results** et ajustez une courbe avec **Smoothing Curve (Spline, LOWESS)** ;
+  - le graphe de la table de sortie « Scaled Schoenfeld residuals » en fonction du temps : sous l'hypothèse, les points forment une bande horizontale autour de β ; une pente ou une courbure montre un effet qui change avec le temps. Pour mieux la voir, ouvrez l'onglet de cette table, cliquez sur **Analyser ces résultats** et ajustez une courbe avec **Courbe de lissage (spline, LOWESS)** ;
   - pour une covariable catégorielle, l'analyse de Kaplan-Meier des groupes qu'elle définit et sa table « Log-minus-log plot: ln(-ln S) » (courbes à peu près parallèles) ;
   - un test non significatif avec peu d'événements ne prouve pas l'hypothèse. Si elle est fausse pour une covariable, analysez séparément les sous-groupes de cette variable, ou rapportez des effets distincts par période de suivi : Variance ne propose ni strates ni covariables dépendant du temps.
 - **Log-linéarité des covariables continues** : chaque unité de plus multiplie le risque par le même facteur (passer de 40 à 50 ans a le même effet que de 60 à 70 ans). Vérification : créez une version de la variable en classes (variable catégorielle), ajustez le modèle avec elle et vérifiez que les hazard ratios des classes progressent régulièrement ; sinon, transformez la variable (logarithme…).
 - **Censure non informative** une fois les covariables prises en compte ; **sujets indépendants** (une ligne par sujet) ; **covariables mesurées à l'origine**.
 - **Assez d'événements** : comptez au moins une dizaine d'événements par coefficient estimé (chaque niveau d'une variable catégorielle autre que la référence compte pour un). En dessous, les coefficients sont biaisés et leurs intervalles peu fiables.
-- **Pas de forte colinéarité** entre covariables (poids et taille, par exemple) : leurs erreurs types explosent. Regardez d'abord les corrélations (**Correlation**, chapitre 16).
+- **Pas de forte colinéarité** entre covariables (poids et taille, par exemple) : leurs erreurs types explosent. Regardez d'abord les corrélations (**Corrélation**, chapitre 16).
 
 ### Pas à pas dans Variance
 
-1. Créez une table **Multivariable** : une ligne par sujet, une variable de temps (nombres ≥ 0), une variable d'événement (1 = événement, 0 = censure) et les covariables. Une variable texte (M/F) est catégorielle ; une variable numérique est continue, sauf si vous lui donnez le type **Categorical** (clic droit sur l'en-tête de la colonne). Le niveau de référence est le premier niveau rencontré en lisant la table de haut en bas (chapitre 16, « Multiple Linear Regression »). Pour suivre l'exemple : données « Clinical study ».
+1. Créez une table **Variables multiples** : une ligne par sujet, une variable de temps (nombres ≥ 0), une variable d'événement (1 = événement, 0 = censure) et les covariables. Une variable texte (M/F) est catégorielle ; une variable numérique est continue, sauf si vous lui donnez le type **Catégorielle** (clic droit sur l'en-tête de la colonne). Le niveau de référence est le premier niveau rencontré en lisant la table de haut en bas (chapitre 16, « Régression linéaire multiple »). Pour suivre l'exemple : données « Étude clinique ».
 2. Choisissez **Analyse › Courbes et régression › Régression de Cox à risques proportionnels**.
-3. Onglet **Model** :
-  - « Elapsed time variable » : la variable de temps (par défaut, la première variable de la table ; choisissez Time dans l'exemple) ;
-  - « Event variable (1 = event, 0 = censored) » : la variable d'événement (par défaut, la deuxième ; choisissez Event). elle ne doit contenir que des 1 et des 0 : toute autre valeur, comme un temps négatif, est refusée avec un message (« the event variable must be 1 (event) or 0 (censored)… », « elapsed times cannot be negative ») ;
-  - « Covariates » : cases à cocher. Si aucune n'est cochée, Variance prend toutes les variables cochées dans l'onglet « Data sets », sauf le temps, l'événement et les variables de type Label ;
-  - « Ties » : traitement des temps d'événement égaux, « Efron » (par défaut) ou « Breslow » ;
-  - « Model terms » (vide par défaut) : les termes du modèle, un par ligne ou séparés par des virgules : une variable (`Age`), une interaction (`Age*Sex`, `Age*Sex*Dose`) ou une puissance (`Age^2`, `Age^3`) ; les noms s'écrivent comme dans la table, sans tenir compte des majuscules, une espace pouvant s'écrire `_`. Vide : les covariables cochées ci-dessus ; avec des termes, ces cases sont ignorées .
-4. Onglet **Compare** : « Compare with the same model without » (vide par défaut) : les termes à retirer pour obtenir un modèle plus simple, emboîté dans le premier, séparés par des virgules (par exemple `Age*Sex, Age^2`). Les deux modèles sont ajustés sur les mêmes lignes et comparés (voir Calculs).
-5. Onglet **Options** : « Confidence level (%) », « Significance level (alpha) » (seuil de la colonne « Proportional? »), « Significant digits » et « P value format ».
-6. Onglet **Data sets**, puis **OK**. Seules les lignes complètes (temps, événement et toutes les covariables renseignés) sont utilisées ; il en faut au moins une de plus que de coefficients (sinon « not enough complete rows for this model »), avec au moins un événement (sinon « too few subjects or events ») ; sans covariable, le message est « choose at least one covariate ». Variance crée aussi un graphe en marches de la première table de sortie, « Predicted survival (mean covariates) ».
+3. Onglet **Modèle** :
+  - « Variable de durée écoulée » : la variable de temps (par défaut, la première variable de la table ; choisissez Time dans l'exemple) ;
+  - « Variable d’événement (1 = événement, 0 = censuré) » : la variable d'événement (par défaut, la deuxième ; choisissez Event). elle ne doit contenir que des 1 et des 0 : toute autre valeur, comme un temps négatif, est refusée avec un message (« the event variable must be 1 (event) or 0 (censored)… », « elapsed times cannot be negative ») ;
+  - « Covariables » : cases à cocher. Si aucune n'est cochée, Variance prend toutes les variables cochées dans l'onglet « Jeux de données », sauf le temps, l'événement et les variables de type Étiquette ;
+  - « Ex aequo » : traitement des temps d'événement égaux, « Efron » (par défaut) ou « Breslow » ;
+  - « Termes du modèle » (vide par défaut) : les termes du modèle, un par ligne ou séparés par des virgules : une variable (`Age`), une interaction (`Age*Sex`, `Age*Sex*Dose`) ou une puissance (`Age^2`, `Age^3`) ; les noms s'écrivent comme dans la table, sans tenir compte des majuscules, une espace pouvant s'écrire `_`. Vide : les covariables cochées ci-dessus ; avec des termes, ces cases sont ignorées .
+4. Onglet **Comparer** : « Comparer au même modèle sans » (vide par défaut) : les termes à retirer pour obtenir un modèle plus simple, emboîté dans le premier, séparés par des virgules (par exemple `Age*Sex, Age^2`). Les deux modèles sont ajustés sur les mêmes lignes et comparés (voir Calculs).
+5. Onglet **Options** : « Niveau de confiance (%) », « Seuil de signification (alpha) » (seuil de la colonne « Proportional? »), « Chiffres significatifs » et « Format des valeurs p ».
+6. Onglet **Jeux de données**, puis **OK**. Seules les lignes complètes (temps, événement et toutes les covariables renseignés) sont utilisées ; il en faut au moins une de plus que de coefficients (sinon « not enough complete rows for this model »), avec au moins un événement (sinon « too few subjects or events ») ; sans covariable, le message est « choose at least one covariate ». Variance crée aussi un graphe en marches de la première table de sortie, « Predicted survival (mean covariates) ».
 
 ### Calculs
 
@@ -349,7 +349,7 @@ L(β) = Π  exp(β·xi) / Σ_{j ∈ R(ti)} exp(β·xj)        (produit sur les �
 β·x = β1 x1 + … + βp xp
 ```
 
-Quand d événements (ensemble D) partagent le même temps t, la contribution de ce temps à ln L dépend de l'option « Ties » :
+Quand d événements (ensemble D) partagent le même temps t, la contribution de ce temps à ln L dépend de l'option « Ex aequo » :
 
 ```
 S0 = Σ_{j ∈ R(t)} exp(β·xj)         SD = Σ_{i ∈ D} exp(β·xi)
@@ -377,7 +377,7 @@ Wald                     :  W  = β̂ᵀ I(β̂) β̂
 score                    :  Sc = U(0)ᵀ I(0)⁻¹ U(0)
 ```
 
-Avec une seule covariable binaire, le test du score est le test du log-rank : identique en l'absence d'ex aequo, très proche sinon (données « Survival of two groups » : 7,499 avec Efron, contre 7,447 pour le log-rank).
+Avec une seule covariable binaire, le test du score est le test du log-rank : identique en l'absence d'ex aequo, très proche sinon (données « Survie de deux groupes » : 7,499 avec Efron, contre 7,447 pour le log-rank).
 
 **Ajustement.** AIC = −2 ln L(β̂) + 2p. Le C de Harrell est la proportion de paires concordantes parmi les paires comparables : une paire (i, j) est comparable quand le sujet i a eu l'événement et que le temps de j est strictement plus long ; elle est concordante quand i a le prédicteur linéaire β̂·x le plus élevé (le risque prédit le plus fort) ; une égalité de prédicteur compte pour ½. Les paires de temps égaux ne sont pas comparables.
 
@@ -400,7 +400,7 @@ u          = Σi g̃i · ri                                (p valeurs)
 
 C'est la forme classique du test de Grambsch et Therneau (1994) avec la transformation « rang du temps » ; certains logiciels récents utilisent une variante plus exacte, d'où de petites différences.
 
-**Survie prédite.** Le risque cumulé de base est estimé par la formule de Breslow (quelle que soit l'option « Ties »), puis la survie est calculée pour un sujet dont chaque covariable vaut sa moyenne x̄ :
+**Survie prédite.** Le risque cumulé de base est estimé par la formule de Breslow (quelle que soit l'option « Ex aequo »), puis la survie est calculée pour un sujet dont chaque covariable vaut sa moyenne x̄ :
 
 ```
 H0(t)     = Σ_{ti ≤ t} di / Σ_{j ∈ R(ti)} exp(β̂·xj)
@@ -415,7 +415,7 @@ S(t | x̄)  = exp( −H0(t) · exp(β̂·x̄) )            affichée en %
 - Onglet « Hazard ratios » : « Hazard ratio » (e^β) et son « 95% CI ». Pour une variable continue, c'est le rapport des risques instantanés pour une unité de plus, les autres covariables restant égales ; pour k unités, prenez e^(k·β), et de même pour les bornes. Pour un niveau d'une variable catégorielle, c'est le rapport des risques de ce niveau à ceux du niveau de référence.
 - Onglet « Model tests » : « Partial likelihood ratio test », « Wald test » et « Score (logrank) test » (colonnes « Statistic », « DF », « P value ») testent l'ensemble des covariables. Ils concordent quand les événements sont nombreux ; s'ils divergent, préférez le rapport de vraisemblance. Sous « Goodness of fit » : « Partial log likelihood », `-2*Log likelihood`, « AIC » (pour comparer des modèles ajustés sur les mêmes sujets : le plus petit est préférable), « Harrell's C (concordance) » (0,5 : pas mieux que le hasard ; 1 : sujets parfaitement classés selon leur risque) et « Subjects / events ».
 - Onglet « Proportional hazards » (au moins trois événements) : sous « Test of the scaled Schoenfeld residuals (Grambsch-Therneau, rank of time) », une ligne par coefficient puis « Global test » ; colonnes « Correlation with time », « Chi-square », « P value » et « Proportional? » (« Yes » si P ≥ α, le seuil de l'onglet Options ; « No » sinon).
-- Tables de sortie : « Scaled Schoenfeld residuals » et « Schoenfeld residuals » (en X le temps de chaque événement, une colonne par coefficient) ; « Forest plot (hazard ratios) » (« Hazard ratio », « Lower limit », « Upper limit »), qui se trace avec **Plot These Results** en forest plot sur un axe logarithmique ; « Predicted survival (mean covariates) », la survie prédite (en %) pour le sujet moyen, première table de sortie et graphe créé avec l'analyse.
+- Tables de sortie : « Scaled Schoenfeld residuals » et « Schoenfeld residuals » (en X le temps de chaque événement, une colonne par coefficient) ; « Forest plot (hazard ratios) » (« Hazard ratio », « Lower limit », « Upper limit »), qui se trace avec **Tracer ces résultats** en forest plot sur un axe logarithmique ; « Predicted survival (mean covariates) », la survie prédite (en %) pour le sujet moyen, première table de sortie et graphe créé avec l'analyse.
 
 - Onglet « Comparison of models » (onglet Compare rempli) : « Simpler model » (« without » suivi des termes retirés), « Test », puis « Chi-square » et « df », « P value », « Preferred model (alpha = 0.05) » (le modèle complet si P < 0,05, sinon le modèle simple), « AIC (simpler model) », « AIC (full model) » et « Probability the full model is better (%) ».
 
@@ -423,7 +423,7 @@ Le dernier onglet, « Résumé des résultats », énonce en phrases le test du 
 
 ### Exemple travaillé
 
-Données « Clinical study » : Time (temps de suivi) et Event de 40 sujets, avec 30 événements et 10 censures ; covariables Age (années) et Sex (M ou F ; référence M, valeur de la première ligne). Options : « Elapsed time variable » = Time, « Event variable (1 = event, 0 = censored) » = Event, « Covariates » = Age et Sex, « Ties » = Efron. Variance affiche :
+Données « Étude clinique » : Time (temps de suivi) et Event de 40 sujets, avec 30 événements et 10 censures ; covariables Age (années) et Sex (M ou F ; référence M, valeur de la première ligne). Options : « Variable de durée écoulée » = Time, « Variable d’événement (1 = événement, 0 = censuré) » = Event, « Covariables » = Age et Sex, « Ex aequo » = Efron. Variance affiche :
 
 ```
 Parameter estimates   β         Std. Error   95% CI               |z|      P value
@@ -464,7 +464,7 @@ AIC            = 140,867 + 2 × 2 = 144,87
 C de Harrell   = 464 paires concordantes (égalités comptées ½) / 592 paires comparables = 0,7838
 ```
 
-Interprétation. À sexe égal, chaque année d'âge multiplie le risque instantané d'événement par 1,127 (IC 95 % 1,068 à 1,190), soit par 3,3 par décennie (IC 1,9 à 5,7). À âge égal, le hazard ratio des femmes par rapport aux hommes vaut 0,68, mais son intervalle (0,31 à 1,52) va d'un risque divisé par trois à un risque augmenté de moitié : les données ne permettent pas de conclure sur le sexe. Les trois tests globaux concordent. Aucun écart aux risques proportionnels n'est détecté (P global = 0,63) ; les résidus standardisés de Age, centrés sur 0,12, ne montrent aucune tendance avec le temps (corrélation 0,003). Avec 30 événements, cela ne prouve pas que l'hypothèse soit exacte. Avec « Ties » = Breslow, les résultats changent peu (β de Age 0,1183, HR 1,126 ; HR de Sex[F] 0,672 ; LR 24,44). Remarquez enfin que les 10 sujets censurés de cet exemple fictif sont tous des femmes : dans une vraie étude, il faudrait en comprendre la raison avant d'admettre que la censure est non informative.
+Interprétation. À sexe égal, chaque année d'âge multiplie le risque instantané d'événement par 1,127 (IC 95 % 1,068 à 1,190), soit par 3,3 par décennie (IC 1,9 à 5,7). À âge égal, le hazard ratio des femmes par rapport aux hommes vaut 0,68, mais son intervalle (0,31 à 1,52) va d'un risque divisé par trois à un risque augmenté de moitié : les données ne permettent pas de conclure sur le sexe. Les trois tests globaux concordent. Aucun écart aux risques proportionnels n'est détecté (P global = 0,63) ; les résidus standardisés de Age, centrés sur 0,12, ne montrent aucune tendance avec le temps (corrélation 0,003). Avec 30 événements, cela ne prouve pas que l'hypothèse soit exacte. Avec « Ex aequo » = Breslow, les résultats changent peu (β de Age 0,1183, HR 1,126 ; HR de Sex[F] 0,672 ; LR 24,44). Remarquez enfin que les 10 sujets censurés de cet exemple fictif sont tous des femmes : dans une vraie étude, il faudrait en comprendre la raison avant d'admettre que la censure est non informative.
 
 ### Rédiger les résultats
 

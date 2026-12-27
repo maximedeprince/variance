@@ -36,7 +36,7 @@ The menus are always the same, except **Format**, whose content follows the type
 | **Save As…** | Ctrl+Shift+S | saves under another name |
 | **Save Other** | | **Copy of the Project…**, **As a Template…**, **As an Example…**, **Linked Sheets as a Project…**, **Linked Sheets as a Method…**, **Rename File…** |
 | **Import Data…** | | imports a text file or a workbook |
-| **Export › This Sheet…** | Ctrl+Shift+E | exports the sheet: graphs and layouts as PDF, SVG, EPS, EMF, WMF, PNG, TIFF, JPEG, BMP or PCX; tables and results as CSV, text, XML or HTML; notes as text, PDF or Word |
+| **Export › This Sheet…** | Ctrl+Shift+E | exports the sheet: graphs and layouts as PDF, SVG, EPS, EMF, WMF, PNG, TIFF, JPEG, BMP or PCX; tables and results as CSV, text, XML or HTML, through the **Export Table** window; notes as text, PDF or Word |
 | **Export › All Graphs…**, **All Layouts…** | | exports every graph (or every layout) as PDF files, into a folder |
 | **Export › To PowerPoint**, **To Word** | Ctrl+Shift+P, Ctrl+Shift+W | creates a .pptx presentation or a .docx document with the active sheet |
 | **Email** | | **Project**, **Linked Sheets** or **Current Sheet**: prepares an e-mail message |

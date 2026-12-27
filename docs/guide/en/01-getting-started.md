@@ -44,12 +44,12 @@ The **Settings** column depends on the table type; it is described in the follow
 | Survival | **Times**: **Elapsed times** or **Start and end dates**; **Unit**: days, weeks, months or years | 2 |
 | Proportions | "Nothing to set: the table starts empty." | 1 (fixed) |
 | Multivariable | "Nothing to set: the table starts empty." | 5 |
-| Nested | **Units per group** (1 to 100, 3 by default) | 2 |
+| Nested | **Units / group** (1 to 100, 3 by default) | 2 |
 
 The **Y values** list of XY and Two factors tables offers three entries:
 
 - **One value per point**: one subcolumn per data set;
-- **Replicates side by side**: n subcolumns of replicates, set by **Replicates per point** (2 to 100, 2 by default);
+- **Replicates side by side**: n subcolumns of replicates, set by **Replicates** (2 to 100, 2 by default);
 - **Center and error, computed elsewhere**: you enter summaries computed elsewhere; the **Entered as** list offers **Mean, SD, N** (default), **Mean, SEM, N**, **Mean, %CV, N**, **Mean, SD**, **Mean, SEM**, **Mean, %CV**, **Mean, +error, -error** and **Mean, upper limit, lower limit**.
 
 For a **One factor** table, the first entry creates a single subcolumn per group (each value of a group on its own row); the second prepares paired data: the graph created is a **Before-after** graph and the first ten rows are labeled "Subject 1" to "Subject 10". For a **Survival** table, the chosen unit gives the title of the X column ("Days elapsed", "Weeks elapsed"…); each row is a subject, with its time in X and 1 (event) or 0 (censored) in the column of its group. For a **Nested** table, each subcolumn is an experimental unit (an animal, a culture) and each row of that subcolumn a repeated measurement of it.
@@ -173,7 +173,7 @@ At the bottom:
 - **OK** runs the analysis;
 - **Cancel** closes without creating anything;
 - **Defaults** restores the default parameters of the analysis;
-- **Save as the default for new analyses**: the choices made (except the data sets) become the initial values of this analysis the next times.
+- **Save as default**: the choices made (except the data sets) become the initial values of this analysis the next times.
 
 The options of each analysis are explained in detail in the statistics tutorial.
 

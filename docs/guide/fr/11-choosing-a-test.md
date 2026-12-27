@@ -29,38 +29,38 @@ comparaisons multiples…) sont expliquées au chapitre « Principes de statisti
 
 | But | Type de table | Analyse Variance (menu **Analyser**) |
 |---|---|---|
-| Décrire un échantillon | One factor, XY, Two factors, Nested, Multivariable | **Décrire et explorer › Statistiques descriptives** |
-| Décrire une distribution | One factor, XY, Two factors | **Décrire et explorer › Distribution de fréquences** |
-| Vérifier la normalité | One factor | **Décrire et explorer › Tests de normalité** |
-| Comparer une moyenne ou une médiane à une valeur | One factor | **Comparer des groupes › Tests sur un échantillon** |
-| Comparer deux groupes | One factor | **Comparer des groupes › Comparaisons de deux groupes** |
-| Montrer qu'un groupe est équivalent ou non inférieur à une référence | One factor | **Comparer des groupes › Tests d'équivalence et de non-infériorité** |
-| Comparer trois groupes ou plus | One factor | **Comparer des groupes › ANOVA à un facteur** |
-| Deux ou trois facteurs | Two factors | **Comparer des groupes › ANOVA à deux facteurs**, **Three-Way ANOVA** |
+| Décrire un échantillon | Un facteur, XY, Deux facteurs, Imbriqué, Variables multiples | **Décrire et explorer › Statistiques descriptives** |
+| Décrire une distribution | Un facteur, XY, Deux facteurs | **Décrire et explorer › Distribution de fréquences** |
+| Vérifier la normalité | Un facteur | **Décrire et explorer › Tests de normalité** |
+| Comparer une moyenne ou une médiane à une valeur | Un facteur | **Comparer des groupes › Tests sur un échantillon** |
+| Comparer deux groupes | Un facteur | **Comparer des groupes › Comparaisons de deux groupes** |
+| Montrer qu'un groupe est équivalent ou non inférieur à une référence | Un facteur | **Comparer des groupes › Tests d'équivalence et de non-infériorité** |
+| Comparer trois groupes ou plus | Un facteur | **Comparer des groupes › ANOVA à un facteur** |
+| Deux ou trois facteurs | Deux facteurs | **Comparer des groupes › ANOVA à deux facteurs**, **ANOVA à trois facteurs** |
 | Comparer des groupes en tenant compte d'une covariable (valeur initiale, âge) | XY | **Comparer des groupes › Analyse de covariance (ANCOVA)** |
-| Deux groupes, une variable par ligne (omique) | Two factors | **Comparer des groupes › Tests t ligne par ligne** |
-| Réplicats techniques emboîtés | Nested | **Comparer des groupes › Test t emboîté**, **Nested One-way ANOVA** |
-| Comparer des proportions | Contingency | **Comparer des groupes › Tests sur une table de contingence** |
-| Comparer une répartition à une répartition attendue | Proportions, One factor | **Décrire et explorer › Fréquences observées et attendues** |
-| Comparer des survies | Survival | **Survie › Courbes de survie (Kaplan-Meier)** |
-| Relier deux variables | XY, One factor, Multivariable | **Décrire et explorer › Corrélation** |
-| Relier deux variables en ajustant sur des facteurs de confusion | Multivariable | **Décrire et explorer › Corrélation partielle** |
-| Prédire Y à partir de X | XY | **Courbes et régression › Régression linéaire simple**, **Simple Logistic Regression** |
-| Prédire avec plusieurs variables | Multivariable | **Courbes et régression › Régression linéaire multiple**, **Multiple Logistic Regression**, **Cox Proportional Hazards Regression** |
-| Ajuster une courbe, un modèle | XY | **Courbes et régression › Régression non linéaire**, **Standard Curve Interpolation**, **Smoothing Curve (Spline, LOWESS)** |
-| Accord entre deux méthodes de mesure | One factor ; XY | **Accord et diagnostic › Concordance de Bland-Altman**, **Concordance de Lin** ; **Courbes et régression › Régression de Deming** |
-| Accord entre évaluateurs (catégories) | Contingency ; Multivariable | **Accord et diagnostic › Kappa de Cohen (deux évaluateurs)** ; **Kappa de Fleiss (plusieurs évaluateurs)** |
-| Fiabilité de notes quantitatives | One factor | **Accord et diagnostic › Corrélation intraclasse (ICC)** |
-| Cohérence interne d'un questionnaire ou d'une échelle | Multivariable, One factor | **Accord et diagnostic › Alpha de Cronbach et oméga de McDonald** |
-| Performance d'un test diagnostique | One factor ; Contingency | **Accord et diagnostic › Courbe ROC** ; Contingency Table Tests avec « Diagnostic measures (sensitivity, specificity, predictive values) » |
-| Comparer deux tests diagnostiques ou plus (courbes ROC) | Multivariable | **Accord et diagnostic › Comparer des courbes ROC (DeLong)** (plusieurs marqueurs chez les mêmes sujets, ou un marqueur dans des groupes indépendants) |
-| Réduire le nombre de variables | Multivariable | **Décrire et explorer › Analyse en composantes principales (ACP)** |
-| Regrouper des individus | Multivariable | **Classification › Classification hiérarchique**, **K-means Clustering** |
-| Analyser une liste de P | One factor | **Décrire et explorer › Valeurs P multiples (FDR)** |
-| Planifier (puissance) | aucune | **Outils › Calculateurs…** › « Puissance et taille d’échantillon » (test t, deux proportions, ANOVA à un facteur, corrélation, survie log-rank) ; pour les autres plans, **Simuler › Groupes aléatoires** puis **Monte Carlo Simulation** |
+| Deux groupes, une variable par ligne (omique) | Deux facteurs | **Comparer des groupes › Tests t ligne par ligne** |
+| Réplicats techniques emboîtés | Imbriqué | **Comparer des groupes › Test t emboîté**, **ANOVA emboîtée à un facteur** |
+| Comparer des proportions | Contingence | **Comparer des groupes › Tests sur une table de contingence** |
+| Comparer une répartition à une répartition attendue | Proportions, Un facteur | **Décrire et explorer › Fréquences observées et attendues** |
+| Comparer des survies | Survie | **Survie › Courbes de survie (Kaplan-Meier)** |
+| Relier deux variables | XY, Un facteur, Variables multiples | **Décrire et explorer › Corrélation** |
+| Relier deux variables en ajustant sur des facteurs de confusion | Variables multiples | **Décrire et explorer › Corrélation partielle** |
+| Prédire Y à partir de X | XY | **Courbes et régression › Régression linéaire simple**, **Régression logistique simple** |
+| Prédire avec plusieurs variables | Variables multiples | **Courbes et régression › Régression linéaire multiple**, **Régression logistique multiple**, **Régression de Cox à risques proportionnels** |
+| Ajuster une courbe, un modèle | XY | **Courbes et régression › Régression non linéaire**, **Interpolation sur une courbe d’étalonnage**, **Courbe de lissage (spline, LOWESS)** |
+| Accord entre deux méthodes de mesure | Un facteur ; XY | **Accord et diagnostic › Concordance de Bland-Altman**, **Concordance de Lin** ; **Courbes et régression › Régression de Deming** |
+| Accord entre évaluateurs (catégories) | Contingence ; Variables multiples | **Accord et diagnostic › Kappa de Cohen (deux évaluateurs)** ; **Kappa de Fleiss (plusieurs évaluateurs)** |
+| Fiabilité de notes quantitatives | Un facteur | **Accord et diagnostic › Corrélation intraclasse (ICC)** |
+| Cohérence interne d'un questionnaire ou d'une échelle | Variables multiples, Un facteur | **Accord et diagnostic › Alpha de Cronbach et oméga de McDonald** |
+| Performance d'un test diagnostique | Un facteur ; Contingence | **Accord et diagnostic › Courbe ROC** ; Tests sur une table de contingence avec « Mesures diagnostiques (sensibilité, spécificité, valeurs prédictives) » |
+| Comparer deux tests diagnostiques ou plus (courbes ROC) | Variables multiples | **Accord et diagnostic › Comparer des courbes ROC (DeLong)** (plusieurs marqueurs chez les mêmes sujets, ou un marqueur dans des groupes indépendants) |
+| Réduire le nombre de variables | Variables multiples | **Décrire et explorer › Analyse en composantes principales (ACP)** |
+| Regrouper des individus | Variables multiples | **Classification › Classification hiérarchique**, **Classification par k-moyennes** |
+| Analyser une liste de P | Un facteur | **Décrire et explorer › Valeurs P multiples (FDR)** |
+| Planifier (puissance) | aucune | **Outils › Calculateurs…** › « Puissance et taille d’échantillon » (test t, deux proportions, ANOVA à un facteur, corrélation, survie log-rank) ; pour les autres plans, **Simuler › Groupes aléatoires** puis **Simulation de Monte-Carlo** |
 
-Les analyses de la famille **Prepare Data** (Transform, Normalize, Outlier Detection,
-Baseline Subtraction and Column Arithmetic…) préparent les données ; elles ne testent rien.
+Les analyses de la famille **Préparer les données** (Transformation, Normalisation, Détection des valeurs aberrantes,
+Soustraction d’une ligne de base et calculs entre colonnes…) préparent les données ; elles ne testent rien.
 
 ## Comparer des moyennes ou des médianes
 
@@ -68,7 +68,7 @@ Baseline Subtraction and Column Arithmetic…) préparent les données ; elles n
 
 | Plan | Données normales (ou normales après logarithme) | Données non normales, ordinales, ou valeurs extrêmes |
 |---|---|---|
-| Un groupe contre une valeur théorique | test t à un échantillon (« One sample t test » ; « One sample t test on logarithms (ratio) ») | « Wilcoxon signed rank test » |
+| Un groupe contre une valeur théorique | test t à un échantillon (« Test t sur un échantillon » ; « Test t sur un échantillon, sur les logarithmes (rapport) ») | « Test des rangs signés de Wilcoxon » |
 | Deux groupes indépendants | test t non apparié ; correction de Welch si les SD peuvent différer ; test t sur les logarithmes (rapport des moyennes géométriques) | Mann-Whitney ; Kolmogorov-Smirnov pour comparer des distributions entières |
 | Deux mesures appariées | test t apparié ; test t apparié des rapports (« Lognormal ») | Wilcoxon apparié (matched-pairs signed rank) |
 | Équivalence ou non-infériorité, à une marge près | tests d'équivalence et de non-infériorité (deux groupes, données appariées ou valeur de référence ; différence ou rapport) | pas d'équivalent |
@@ -82,21 +82,21 @@ Baseline Subtraction and Column Arithmetic…) préparent les données ; elles n
 
 ### Les réglages correspondants
 
-**Two-Group Comparisons**, onglet « Experimental Design » :
+**Comparaisons de deux groupes**, onglet « Plan expérimental » :
 
-- « Experimental design » : « Unpaired » ou « Paired » ;
-- « Distribution of the data » : « Gaussian: parametric test », « Lognormal: test on
-  logarithms (ratio) » ou « Not Gaussian: nonparametric test » ;
-- « Unpaired parametric test » : « Unpaired t test (equal SDs) » ou « Welch's t test (unequal SDs) » ;
-- « Unpaired nonparametric test » : « Mann-Whitney test (ranks) » ou
-  « Kolmogorov-Smirnov test (distributions) » ;
-- « First column (A) » et « Second column (B) » : les deux colonnes comparées (la
-  différence est B − A) ; onglet « Options » : « P value » (bilatéral ou unilatéral).
+- « Plan expérimental » : « Non apparié » ou « Apparié » ;
+- « Distribution des données » : « Gaussienne : test paramétrique », « Log-normale : test sur les
+  logarithmes (rapport) » ou « Non gaussienne : test non paramétrique » ;
+- « Test paramétrique non apparié » : « Test t non apparié (ET égaux) » ou « Test t de Welch (ET inégaux) » ;
+- « Test non paramétrique non apparié » : « Test de Mann-Whitney (rangs) » ou
+  « Test de Kolmogorov-Smirnov (distributions) » ;
+- « Première colonne (A) » et « Deuxième colonne (B) » : les deux colonnes comparées (la
+  différence est B − A) ; onglet « Options » : « Valeur P » (bilatéral ou unilatéral).
 
-**One-Way ANOVA** : « Experimental design » (« No pairing (independent groups) » ou « Paired or repeated measures (one subject per row) ») ; « Distribution of the residuals » (« Gaussian: ANOVA », « Lognormal: ANOVA on
-logarithms », « Not Gaussian: nonparametric test (Kruskal-Wallis / Friedman) ») ; « Equal SDs
-assumed » (« Equal SDs: ordinary ANOVA » ou « Unequal SDs: Brown-Forsythe and Welch ANOVA ») ; onglet « RM Design » pour les mesures répétées (« Repeated measures: analysis
-method », « Repeated measures: assume sphericity? ») ; onglet « Multiple Comparisons »
+**ANOVA à un facteur** : « Plan expérimental » (« Pas d’appariement (groupes indépendants) » ou « Apparié ou mesures répétées (un sujet par ligne) ») ; « Distribution des résidus » (« Gaussienne : ANOVA », « Log-normale : ANOVA sur les
+logarithmes », « Non gaussienne : test non paramétrique (Kruskal-Wallis / Friedman) ») ; « ET supposés
+égaux » (« ET égaux : ANOVA ordinaire » ou « ET inégaux : ANOVA de Brown-Forsythe et de Welch ») ; onglet « Plan à mesures répétées » pour les mesures répétées (« Mesures répétées : méthode
+d’analyse », « Mesures répétées : supposer la sphéricité ? ») ; onglet « Comparaisons multiples »
 (quelles comparaisons et quel test).
 
 ### Points de décision
@@ -127,15 +127,15 @@ method », « Repeated measures: assume sphericity? ») ; onglet « Multiple Com
 
 | Situation | Analyse et réglage |
 |---|---|
-| Une proportion comparée à une valeur théorique (deux catégories) | **Observed vs. Expected Frequencies**, « Binomial test (two categories) » (test binomial exact) ; IC : **Outils › Calculateurs…** › « IC d’une proportion » |
-| Répartition en k catégories comparée à une répartition attendue | **Observed vs. Expected Frequencies**, « Chi-square goodness of fit » |
-| Deux groupes, issue binaire (table 2 × 2) | **Contingency Table Tests** : test exact de Fisher (choix automatique pour une 2 × 2), risque relatif, odds ratio, NNT |
-| Plus de deux groupes ou issues (table r × c) | **Contingency Table Tests**, « Chi-square » ou « Fisher's exact test » (exact de Freeman–Halton / Monte-Carlo à graine fixe quand des effectifs attendus sont faibles) |
-| Groupes ordonnés (doses croissantes) et issue binaire | « Chi-square test for trend » (Cochran-Armitage) |
-| Test diagnostique contre une référence | table 2 × 2, « Diagnostic measures (sensitivity, specificity, predictive values) » |
-| Issue binaire expliquée par une ou plusieurs variables | **Simple Logistic Regression**, **Multiple Logistic Regression** |
-| Comptages d'événements | **Multiple Linear Regression** avec « Poisson (Y is a count) », ou « Negative binomial (overdispersed count) » quand la variance des comptages dépasse leur moyenne ; régression non linéaire avec « Poisson regression » |
-| Proportions appariées (mêmes sujets deux fois) | **Comparer des groupes › Test de McNemar (proportions appariées)** (table Contingency des paires) |
+| Une proportion comparée à une valeur théorique (deux catégories) | **Fréquences observées et attendues**, « Test binomial (deux catégories) » (test binomial exact) ; IC : **Outils › Calculateurs…** › « IC d’une proportion » |
+| Répartition en k catégories comparée à une répartition attendue | **Fréquences observées et attendues**, « Khi-deux d’ajustement » |
+| Deux groupes, issue binaire (table 2 × 2) | **Tests sur une table de contingence** : test exact de Fisher (choix automatique pour une 2 × 2), risque relatif, odds ratio, NNT |
+| Plus de deux groupes ou issues (table r × c) | **Tests sur une table de contingence**, « Khi-deux » ou « Test exact de Fisher » (exact de Freeman–Halton / Monte-Carlo à graine fixe quand des effectifs attendus sont faibles) |
+| Groupes ordonnés (doses croissantes) et issue binaire | « Test du khi-deux de tendance » (Cochran-Armitage) |
+| Test diagnostique contre une référence | table 2 × 2, « Mesures diagnostiques (sensibilité, spécificité, valeurs prédictives) » |
+| Issue binaire expliquée par une ou plusieurs variables | **Régression logistique simple**, **Régression logistique multiple** |
+| Comptages d'événements | **Régression linéaire multiple** avec « Poisson (Y est un comptage) », ou « Binomiale négative (comptage surdispersé) » quand la variance des comptages dépasse leur moyenne ; régression non linéaire avec « Régression de Poisson » |
+| Proportions appariées (mêmes sujets deux fois) | **Comparer des groupes › Test de McNemar (proportions appariées)** (table Contingence des paires) |
 | Réponses binaires répétées (mêmes sujets, trois conditions ou plus) | **Comparer des groupes › Test Q de Cochran (proportions répétées)** (colonnes 0/1, avec comparaisons de McNemar par paires) |
 | Tables 2 × 2 stratifiées (ajustées sur le centre, l'âge, le sexe) | **Comparer des groupes › Tables 2×2 stratifiées (Cochran-Mantel-Haenszel)** (rapport des cotes commun + test d'homogénéité de Breslow-Day, effectifs agrégés ou lignes individuelles) |
 
@@ -145,14 +145,14 @@ attendu est inférieur à 5 ; le test exact de Fisher n'a pas cette limite (exac
 r × c). Les tables de contingence contiennent des **effectifs** (entiers), jamais des
 pourcentages ni des moyennes.
 
-Exemple 1 (table d'exemple **Contingency** « Treatment and outcome (2×2) ») : 15 malades
+Exemple 1 (table d'exemple **Contingence** « Traitement et issue (2×2) ») : 15 malades
 sur 100 traités contre 32 sur 100 sous placebo. Test exact de Fisher bilatéral : P =
 0,0072 ; risque relatif 0,469 (IC à 95 % 0,271 à 0,810) ; odds ratio 0,375 (0,188 à
 0,749) ; différence de risques −0,17 (−0,282 à −0,053), soit un NNT de 5,9. Le khi-deux
 avec correction de Yates donne χ² = 7,12 (1 ddl), P = 0,0076.
 
-Exemple 2 (table d'exemple **Proportions** « Distribution of categories », pois de
-Mendel) : 315, 108, 101 et 32 graines comparées aux proportions 9:3:3:1. Dans **Observed vs. Expected Frequencies**, entrez « Expected values » = 9, 3, 3, 1 (les valeurs
+Exemple 2 (table d'exemple **Proportions** « Répartition de catégories », pois de
+Mendel) : 315, 108, 101 et 32 graines comparées aux proportions 9:3:3:1. Dans **Fréquences observées et attendues**, entrez « Valeurs attendues » = 9, 3, 3, 1 (les valeurs
 sont ramenées au total de 556) :
 
 ```
@@ -169,9 +169,9 @@ exacte (l'IC des proportions dirait quels écarts restent possibles).
 
 | Question | Table | Analyse |
 |---|---|---|
-| Estimer la survie d'un ou plusieurs groupes, comparer les courbes | Survival (temps, code 1 = événement, 0 = censuré) | **Survival Curves (Kaplan-Meier)** : log-rank (Mantel-Cox), Gehan-Breslow-Wilcoxon, test de tendance du log-rank (trois groupes ou plus), hazard ratio, médianes de survie |
-| Comparer les courbes deux à deux | Survival | même analyse, « Compare each pair of curves » avec correction de multiplicité |
-| Tenir compte de plusieurs variables (âge, traitement, stade) | Multivariable | **Cox Proportional Hazards Regression** |
+| Estimer la survie d'un ou plusieurs groupes, comparer les courbes | Survie (temps, code 1 = événement, 0 = censuré) | **Courbes de survie (Kaplan-Meier)** : log-rank (Mantel-Cox), Gehan-Breslow-Wilcoxon, test de tendance du log-rank (trois groupes ou plus), hazard ratio, médianes de survie |
+| Comparer les courbes deux à deux | Survie | même analyse, « Comparer chaque paire de courbes » avec correction de multiplicité |
+| Tenir compte de plusieurs variables (âge, traitement, stade) | Variables multiples | **Régression de Cox à risques proportionnels** |
 
 Le log-rank donne le même poids à tous les temps ; le test de Gehan-Breslow-Wilcoxon donne
 plus de poids aux événements précoces, quand il reste beaucoup de sujets à risque. Choisissez
@@ -183,14 +183,14 @@ risques proportionnels.
 
 | Question | Analyse |
 |---|---|
-| Deux variables mesurées, sans rôle explicatif, relation linéaire | **Correlation**, « Pearson (assume Gaussian distribution) » |
-| Relation monotone, données ordinales ou valeurs extrêmes | **Correlation**, « Spearman (nonparametric) » ou « Kendall's tau-b (nonparametric) » (P exact sur petits échantillons sans ex aequo, adapté aux nombreux ex aequo) |
-| Association entre deux variables en contrôlant une ou plusieurs covariables | **Partial Correlation** (Pearson ou Spearman, sur une table Multivariable) |
-| Prédire Y à partir de X (X fixé ou mesuré sans erreur notable) | **Simple Linear Regression** (pente, ordonnée à l'origine, comparaison de droites) |
-| X et Y mesurés avec erreur (comparaison de méthodes) | **Deming Regression** (paramétrique, rapport d'erreurs connu) ou **Passing-Bablok Regression** (non paramétrique, résistante aux valeurs aberrantes) |
-| Relation non linéaire décrite par un modèle | **Nonlinear Regression** |
-| Courbe lisse sans modèle | **Smoothing Curve (Spline, LOWESS)** |
-| Y binaire (0/1) en fonction de X | **Simple Logistic Regression** |
+| Deux variables mesurées, sans rôle explicatif, relation linéaire | **Corrélation**, « Pearson (distribution gaussienne supposée) » |
+| Relation monotone, données ordinales ou valeurs extrêmes | **Corrélation**, « Spearman (non paramétrique) » ou « Tau-b de Kendall (non paramétrique) » (P exact sur petits échantillons sans ex aequo, adapté aux nombreux ex aequo) |
+| Association entre deux variables en contrôlant une ou plusieurs covariables | **Corrélation partielle** (Pearson ou Spearman, sur une table Variables multiples) |
+| Prédire Y à partir de X (X fixé ou mesuré sans erreur notable) | **Régression linéaire simple** (pente, ordonnée à l'origine, comparaison de droites) |
+| X et Y mesurés avec erreur (comparaison de méthodes) | **Régression de Deming** (paramétrique, rapport d'erreurs connu) ou **Régression de Passing-Bablok** (non paramétrique, résistante aux valeurs aberrantes) |
+| Relation non linéaire décrite par un modèle | **Régression non linéaire** |
+| Courbe lisse sans modèle | **Courbe de lissage (spline, LOWESS)** |
+| Y binaire (0/1) en fonction de X | **Régression logistique simple** |
 
 La corrélation mesure la force d'une association ; la régression décrit comment Y varie
 avec X et permet de prédire. Ni l'une ni l'autre ne démontre une causalité, et un r
@@ -199,14 +199,14 @@ variance partagée).
 
 ## Prédire et expliquer avec plusieurs variables
 
-Les tables **Multivariable** (une ligne par individu, une colonne par variable)
+Les tables **Variables multiples** (une ligne par individu, une colonne par variable)
 permettent :
 
-- **Multiple Linear Regression** : Y continu (« Least squares ») ou comptage (« Poisson (Y
-  is a count) », « Negative binomial (overdispersed count) ») en fonction de plusieurs prédicteurs, avec interactions possibles ;
-- **Multiple Logistic Regression** : issue binaire 0/1 ; odds ratios, courbe ROC ;
-- **Cox Proportional Hazards Regression** : temps de survie et événement ; hazard ratios ;
-- **Principal Component Analysis (PCA)** avec « Dependent variable (PCR) » : régression sur
+- **Régression linéaire multiple** : Y continu (« Moindres carrés ») ou comptage (« Poisson (Y est
+  un comptage) », « Binomiale négative (comptage surdispersé) ») en fonction de plusieurs prédicteurs, avec interactions possibles ;
+- **Régression logistique multiple** : issue binaire 0/1 ; odds ratios, courbe ROC ;
+- **Régression de Cox à risques proportionnels** : temps de survie et événement ; hazard ratios ;
+- **Analyse en composantes principales (ACP)** avec « Variable dépendante (PCR) » : régression sur
   composantes principales quand les prédicteurs sont très corrélés.
 
 Règle empirique courante : prévoyez au moins une dizaine d'observations par coefficient
@@ -217,41 +217,41 @@ la moins fréquente) ; avec moins, le modèle « apprend » le bruit et se gén�
 
 | Situation | Analyse |
 |---|---|
-| Modèle connu (dose-réponse, liaison, cinétique enzymatique, décroissance exponentielle…) | **Nonlinear Regression** ; onglet « Compare » pour comparer deux modèles (« Extra sum-of-squares F test », AICc) ou les jeux de données |
-| Doser des inconnues sur une courbe d'étalonnage | **Standard Curve Interpolation** |
-| Droite | **Simple Linear Regression** |
-| Lisser sans modèle, dériver, intégrer | **Smoothing Curve (Spline, LOWESS)** ; **Curve Smoothing, Derivative and Integral** |
-| Aire sous une courbe (pharmacocinétique, pics) | **Area Under Curve** |
-| Tracer une équation | **Function Curve** |
+| Modèle connu (dose-réponse, liaison, cinétique enzymatique, décroissance exponentielle…) | **Régression non linéaire** ; onglet « Comparer » pour comparer deux modèles (« Test F de la somme des carrés supplémentaire », AICc) ou les jeux de données |
+| Doser des inconnues sur une courbe d'étalonnage | **Interpolation sur une courbe d’étalonnage** |
+| Droite | **Régression linéaire simple** |
+| Lisser sans modèle, dériver, intégrer | **Courbe de lissage (spline, LOWESS)** ; **Lissage, dérivée et intégrale d’une courbe** |
+| Aire sous une courbe (pharmacocinétique, pics) | **Aire sous la courbe** |
+| Tracer une équation | **Courbe d’une fonction** |
 
 Voir le chapitre « Ajustement de courbes ».
 
 ## Accord, diagnostic, données multivariées
 
-- **Accord entre deux méthodes de mesure** : **Bland-Altman Agreement** (biais et
-  limites d'agrément) et **Lin's Concordance Correlation** (concordance autour de la droite
-  d'identité, séparant précision et exactitude ; chapitre 19) ; **Deming Regression**
-  (chapitre 16) et **Passing-Bablok Regression** (non paramétrique, résistante aux valeurs
+- **Accord entre deux méthodes de mesure** : **Concordance de Bland-Altman** (biais et
+  limites d'agrément) et **Concordance de Lin** (concordance autour de la droite
+  d'identité, séparant précision et exactitude ; chapitre 19) ; **Régression de Deming**
+  (chapitre 16) et **Régression de Passing-Bablok** (non paramétrique, résistante aux valeurs
   aberrantes, avec test cusum de linéarité ; chapitre 19) estiment la relation linéaire entre
   méthodes. Un coefficient de corrélation de Pearson élevé ne prouve pas l'accord : deux
   méthodes peuvent être parfaitement corrélées et différer systématiquement (Bland et Altman,
   1986).
-- **Accord entre deux évaluateurs** qui classent les mêmes sujets : **Cohen's Kappa (Two
-  Raters)** sur une table de contingence carrée (lignes = premier évaluateur, colonnes =
+- **Accord entre deux évaluateurs** qui classent les mêmes sujets : **Kappa de Cohen
+  (deux évaluateurs)** sur une table de contingence carrée (lignes = premier évaluateur, colonnes =
   second) ; kappa pondéré pour des catégories ordonnées (chapitre 22). Avec davantage
-  d'évaluateurs : **Fleiss' Kappa (Several Raters)** sur une table Multivariable, une colonne
+  d'évaluateurs : **Kappa de Fleiss (plusieurs évaluateurs)** sur une table Variables multiples, une colonne
   par évaluateur (chapitre 22).
 - **Fiabilité de notes quantitatives** données par deux évaluateurs ou plus (ou mesures
-  répétées) : **Intraclass Correlation (ICC)** sur une table One factor, une colonne par
+  répétées) : **Corrélation intraclasse (ICC)** sur une table Un facteur, une colonne par
   évaluateur et une ligne par sujet (chapitre 22).
-- **Test diagnostique quantitatif** : **ROC Curve** (colonnes « Control values » et
-  « Patient values ») ; aire sous la courbe, sensibilité et spécificité à chaque seuil.
+- **Test diagnostique quantitatif** : **Courbe ROC** (colonnes « Valeurs des témoins » et
+  « Valeurs des patients ») ; aire sous la courbe, sensibilité et spécificité à chaque seuil.
 - **Test diagnostique binaire** : table 2 × 2 (test en lignes, référence en colonnes)
-  analysée avec « Diagnostic measures (sensitivity, specificity, predictive values) ».
-- **Réduire les dimensions** : **Principal Component Analysis (PCA)** (variables
+  analysée avec « Mesures diagnostiques (sensibilité, spécificité, valeurs prédictives) ».
+- **Réduire les dimensions** : **Analyse en composantes principales (ACP)** (variables
   standardisées par défaut ; choix du nombre de composantes par analyse parallèle).
-- **Regrouper des individus** : **Hierarchical Clustering** (dendrogramme, carte de
-  chaleur) ou **K-means Clustering** (nombre de groupes fixé ; critères du coude et de la
+- **Regrouper des individus** : **Classification hiérarchique** (dendrogramme, carte de
+  chaleur) ou **Classification par k-moyennes** (nombre de groupes fixé ; critères du coude et de la
   silhouette). Ce sont des méthodes exploratoires : elles trouvent toujours des groupes,
   même dans des données sans structure.
 
@@ -269,25 +269,25 @@ Voir le chapitre « Ajustement de courbes ».
 
 ## Exemples de choix
 
-- *Poids de souris sauvages et knock-out (deux groupes d'animaux différents)* : **Two-Group Comparisons**, « Unpaired », test paramétrique, correction de Welch si les
+- *Poids de souris sauvages et knock-out (deux groupes d'animaux différents)* : **Comparaisons de deux groupes**, « Non apparié », test paramétrique, correction de Welch si les
   SD peuvent différer.
 - *Pression artérielle de 10 patients avant et après traitement* : même analyse,
-  « Paired ».
-- *Pression artérielle avant et après traitement dans trois bras d'un essai* : **Analysis of
-  Covariance (ANCOVA)** sur une table XY (pression initiale en X, un jeu de données par bras),
-  table d'exemple « Blood pressure before and after three treatments (ANCOVA) ».
-- *Charge virale (très asymétrique) dans trois groupes* : **One-Way ANOVA**, « Lognormal: ANOVA on logarithms », comparaisons de Tukey ;
+  « Apparié ».
+- *Pression artérielle avant et après traitement dans trois bras d'un essai* : **Analyse de
+  covariance (ANCOVA)** sur une table XY (pression initiale en X, un jeu de données par bras),
+  table d'exemple « Pression artérielle avant et après trois traitements (ANCOVA) ».
+- *Charge virale (très asymétrique) dans trois groupes* : **ANOVA à un facteur**, « Log-normale : ANOVA sur les logarithmes », comparaisons de Tukey ;
   les moyennes et leurs différences sont alors exprimées en log10 : 10^différence donne le
   rapport des moyennes géométriques.
 - *Score de douleur de 0 à 10 dans deux groupes* : Mann-Whitney.
-- *Réponse à trois doses chez des mâles et des femelles* : **Two-Way ANOVA** sur une table Two factors (doses en lignes, sexes en colonnes), table d'exemple
-  « Two-way ANOVA (3 rows × 2 data sets, triplicates) ».
-- *Quatre mesures par animal, trois animaux par traitement* : **Nested t Test** (table
-  Nested), et non un test t sur 12 valeurs par groupe.
-- *Expression de 5000 gènes dans deux conditions* : **Row-by-Row t Tests** avec FDR (BKY).
-- *Proportion de répondeurs dans deux bras d'un essai* : **Contingency Table Tests** ; rapportez la différence de risques ou le risque relatif avec son IC.
-- *Temps jusqu'à la rechute avec des patients perdus de vue* : **Survival Curves (Kaplan-Meier)** ; jamais un test t sur les temps observés.
-- *Concentration d'une hormone en fonction du temps, modèle exponentiel* : **Nonlinear Regression**.
+- *Réponse à trois doses chez des mâles et des femelles* : **ANOVA à deux facteurs** sur une table Deux facteurs (doses en lignes, sexes en colonnes), table d'exemple
+  « ANOVA à deux facteurs (3 lignes × 2 jeux, triplicats) ».
+- *Quatre mesures par animal, trois animaux par traitement* : **Test t emboîté** (table
+  Imbriqué), et non un test t sur 12 valeurs par groupe.
+- *Expression de 5000 gènes dans deux conditions* : **Tests t ligne par ligne** avec FDR (BKY).
+- *Proportion de répondeurs dans deux bras d'un essai* : **Tests sur une table de contingence** ; rapportez la différence de risques ou le risque relatif avec son IC.
+- *Temps jusqu'à la rechute avec des patients perdus de vue* : **Courbes de survie (Kaplan-Meier)** ; jamais un test t sur les temps observés.
+- *Concentration d'une hormone en fonction du temps, modèle exponentiel* : **Régression non linéaire**.
 
 ## Quand ne pas faire de test
 

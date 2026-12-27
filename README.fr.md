@@ -9,7 +9,7 @@
 <p align="center">
   <b>Biostatistiques et graphiques scientifiques, dans une application de bureau native écrite en Rust.</b><br>
   Saisir ses données, les analyser, en tirer des figures prêtes à publier : tables, analyses,
-  graphes et mises en page restent liés et se recalculent ensemble.
+  graphes et planches restent liés et se recalculent ensemble.
 </p>
 
 <p align="center">
@@ -38,10 +38,10 @@
 </p>
 
 <p align="center">
-  <a href="https://variance-stats.org/app/?demo&amp;lang=fr"><img src="docs/images/readme/demo.gif" alt="Aperçu animé de Variance : fenêtre Start avec import Prism/Excel, table structurée et Inspector, ajustement non linéaire, résultats d'ANOVA, vérification en 1 clic dans Python, graphe raincloud, mise en page à quatre graphes, puis interface en français et thème sombre"></a>
+  <a href="https://variance-stats.org/app/?demo&amp;lang=fr"><img src="docs/images/readme/demo.gif" alt="Aperçu animé de Variance : fenêtre Start avec import Prism/Excel, table structurée et Inspector, ajustement non linéaire, résultats d'ANOVA, vérification en 1 clic dans Python, graphe raincloud, planche à quatre graphes, puis interface en français et thème sombre"></a>
 </p>
 
-<p align="center"><sub>Tour rapide en 21 secondes du projet de démonstration (cliquez dessus pour ouvrir le même projet dans votre navigateur) : tables structurées, ajustement de courbes, résultats statistiques vérifiés dans R ou Python en 1 clic, graphes raincloud, mises en page multi-graphes, interface en français et thème sombre.</sub></p>
+<p align="center"><sub>Tour rapide en 21 secondes du projet de démonstration (cliquez dessus pour ouvrir le même projet dans votre navigateur) : tables structurées, ajustement de courbes, résultats statistiques vérifiés dans R ou Python en 1 clic, graphes raincloud, planches à plusieurs graphes, interface en français et thème sombre.</sub></p>
 
 | **8** | **61** | **104** | **48** | **20** | **0** |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -55,7 +55,7 @@
 ## Essayer dans le navigateur
 
 [**Ouvrez Variance en ligne**](https://variance-stats.org/app/?demo&lang=fr) pour
-parcourir les tables, les analyses, les courbes ajustées, les figures annotées et les mises en page
+parcourir les tables, les analyses, les courbes ajustées, les figures annotées et les planches
 du projet de démonstration, ou [partez d'un projet vide](https://variance-stats.org/app/?lang=fr)
 et déposez votre propre fichier sur la page. C'est le même code Rust, compilé en WebAssembly : tout
 est calculé sur votre ordinateur, sans serveur, et aucun fichier ne quitte la page.
@@ -307,9 +307,9 @@ accents ; l'ensemble représente environ 17 heures de lecture. Les chapitres son
 fichiers Markdown compilés dans l'application, et se lisent aussi sur GitHub (voir
 [Documentation](#documentation)).
 
-### Mises en page, feuilles de notes et exports
+### Planches, feuilles de notes et exports
 
-- **Mises en page** : plusieurs graphes, espaces réservés (*placeholders*), instantanés figés ou
+- **Planches** : plusieurs graphes, espaces réservés (*placeholders*), instantanés figés ou
   liés avec échelle, recadrage et rotation libre, tables, images (matricielles ou vectorielles
   `SVG`/`EMF`/`WMF`) et textes enrichis (fractions empilées, radicaux, surlignements) sur une page,
   placés à la souris ou en grille (**Arrange Graphs…**) ; 9 préréglages de revues scientifiques
@@ -327,7 +327,7 @@ fichiers Markdown compilés dans l'application, et se lisent aussi sur GitHub (v
 
 ### Interface native, bilingue EN / FR, claire ou sombre
 
-![La même mise en page en thème sombre : interface sombre, pages blanches comme à l'impression](docs/images/readme/theme-sombre.png)
+![La même planche en thème sombre : interface sombre, pages blanches comme à l'impression](docs/images/readme/theme-sombre.png)
 
 L'interface (egui/eframe) est compilée en natif pour **Windows, macOS et Linux** : ruban en groupes
 aux icônes vectorielles nettes à toutes les tailles, navigateur du projet, Inspecteur, barre d'état
@@ -456,7 +456,7 @@ cargo run --release -p variance
 La fenêtre Start propose de créer une table de l'un des huit types, choisi sur des cartes
 selon son usage, vide ou remplie de données d'exemple, avec son graphe ; d'ouvrir un projet ou le projet de démonstration
 (**Aide › Ouvrir le projet de démonstration**, qui présente chaque type de table, des analyses typiques, des
-graphes annotés et une mise en page) ; et d'ouvrir le guide.
+graphes annotés et une planche) ; et d'ouvrir le guide.
 
 <p align="center">
   <img src="docs/images/readme/accueil.png" width="700" alt="Fenêtre Start : cartes des huit types de tables, réglages du type XY, aperçu de la table et de son graphe, boutons pour ouvrir un fichier, le projet de démonstration et le guide">
@@ -502,7 +502,7 @@ Le guide est affiché dans l'application ; ses chapitres se lisent aussi ici :
 | 2 | [L'interface](docs/guide/fr/02-interface.md) | [The interface](docs/guide/en/02-interface.md) |
 | 3 | [Les tables de données](docs/guide/fr/03-data-tables.md) | [Data tables](docs/guide/en/03-data-tables.md) |
 | 4 | [Les graphes](docs/guide/fr/04-graphs.md) | [Graphs](docs/guide/en/04-graphs.md) |
-| 5 | [Layouts, résultats et feuilles de notes](docs/guide/fr/05-layouts-results-info.md) | [Layouts, results and notes sheets](docs/guide/en/05-layouts-results-info.md) |
+| 5 | [Planches, résultats et feuilles de notes](docs/guide/fr/05-layouts-results-info.md) | [Layouts, results and notes sheets](docs/guide/en/05-layouts-results-info.md) |
 | 6 | [Importer, exporter, imprimer](docs/guide/fr/06-import-export-print.md) | [Import, export, print](docs/guide/en/06-import-export-print.md) |
 | 7 | [Vous venez de GraphPad Prism ?](docs/guide/fr/07-prism-transition.md) | [Coming from GraphPad Prism?](docs/guide/en/07-prism-transition.md) |
 | **Tutoriel de statistiques** | | |
@@ -542,9 +542,9 @@ Le dépôt est un workspace Cargo de **treize crates**, chacune avec une respons
 |---|---|
 | `variance-stats` | numérique et statistiques pures (lois, tests, régressions, survie, clustering) |
 | `variance-expr` | langage d'équations (explicites, implicites, différentielles) et génération de fonctions R / Python |
-| `variance-core` | modèle de données : projet, feuilles, tables, graphes, layouts (avec 9 préréglages revues), annulation |
+| `variance-core` | modèle de données : projet, feuilles, tables, graphes, planches (avec 9 préréglages revues), annulation |
 | `variance-analysis` | catalogue des 61 analyses, générateur **Copier les méthodes** et bibliothèque de 104 équations |
-| `variance-render` | rendu des graphes (48 types), layouts et pages imprimées ; exports PDF/SVG/EPS/EMF/WMF/PNG/JPEG/TIFF/BMP/PCX |
+| `variance-render` | rendu des graphes (48 types), planches et pages imprimées ; exports PDF/SVG/EPS/EMF/WMF/PNG/JPEG/TIFF/BMP/PCX |
 | `variance-io` | format de projet, import/export (dont `.pzfx` et `.prism`/`.prismt` avec graphes liés au mieux), documents Word et PowerPoint |
 | `variance-script` | analyse et exécution des scripts |
 | `variance-rexport` | export d'une analyse pour R (**Vérifier dans R…**, les 61 analyses) : données CSV et script R commenté avec comparaison automatique |

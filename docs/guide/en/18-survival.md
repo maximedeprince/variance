@@ -23,11 +23,11 @@ Decide before data collection: the origin (the same for everyone, and dated unam
 
 ### Entering the data
 
-The Kaplan-Meier analysis uses a **Survival** table (chapter 03): one row per subject; in the X column, its time, a number expressed in the unit chosen when the table was created ("Enter elapsed time as a number of" days, weeks, months or years); in the column of its group, **1** if the event occurred at that time, **0** if it is censored; the columns of the other groups stay empty. Any value other than 1 or 0 stops the analysis ("survival codes must be 1 (event) or 0 (censored)"), as does a negative time ("survival times cannot be negative"); a row without a time or without a code is ignored. The times can also be entered as start and end dates (chapter 03): Variance then computes each duration, in the unit chosen, and refuses an end date before the start date ("survival times cannot be negative (row …: end date before the start date)").
+The Kaplan-Meier analysis uses a **Survival** table (chapter 03): one row per subject; in the X column, its time, a number expressed in the unit chosen when the table was created ("Unit": days, weeks, months or years); in the column of its group, **1** if the event occurred at that time, **0** if it is censored; the columns of the other groups stay empty. Any value other than 1 or 0 stops the analysis ("survival codes must be 1 (event) or 0 (censored)"), as does a negative time ("survival times cannot be negative"); a row without a time or without a code is ignored. The times can also be entered as start and end dates (chapter 03): Variance then computes each duration, in the unit chosen, and refuses an end date before the start date ("survival times cannot be negative (row …: end date before the start date)").
 
 The Cox model uses a **Multivariable** table: one row per subject, one column for the time, one for the event (1 or 0) and one per covariate (age, sex, stage...).
 
-To follow the examples: "Start" window, **Survival** type, "an example", example "Survival of two groups" (24 patients, 12 per treatment, "Standard" and "New treatment", times in days). For the Cox model: **Multivariable** type, example "Clinical study (continuous, categorical and outcome variables)", whose Time and Event variables give the survival of 40 subjects.
+To follow the examples: "Start" window, **Survival** type, "Example", example "Survival of two groups" (24 patients, 12 per treatment, "Standard" and "New treatment", times in days). For the Cox model: **Multivariable** type, example "Clinical study (continuous, categorical and outcome variables)", whose Time and Event variables give the survival of 40 subjects.
 
 ---
 

@@ -46,7 +46,7 @@ SEM = SD / √n
 
 - Green boxes give a tip; orange boxes point out a pitfall or a limit.
 
-> **Tip:** the Start window offers sample data for every type of table ("an example"). The worked examples of the tutorial use them: you can
+> **Tip:** the Start window offers sample data for every type of table ("Example"). The worked examples of the tutorial use them: you can
 > redo every calculation and compare your results.
 
 ## Contents

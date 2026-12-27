@@ -9,7 +9,7 @@ De haut en bas et de gauche à droite :
 - la **barre de menus** (Fichier, Édition, Affichage, Feuille, Analyse, Format, Objets, Outils, Aide), avec quatre boutons à son extrémité droite : aide (F1), thème clair ou sombre, affichage de l'Inspecteur et galerie ;
 - le **ruban**, une barre d'outils en huit groupes nommés (Projet, Édition, Feuilles, Analyses, Format, Annoter, Police, Sortie) ;
 - le **navigateur**, panneau de gauche, qui liste les feuilles du projet par section ;
-- la **zone des feuilles**, au centre, qui affiche la feuille active (table, notes, résultats, graphe ou layout) ;
+- la **zone des feuilles**, au centre, qui affiche la feuille active (table, notes, résultats, graphe ou planche) ;
 - l'**Inspecteur**, panneau de droite, masqué par défaut, qui montre les propriétés de la feuille active et de la sélection ;
 - la **barre d'état**, en bas, avec la navigation entre feuilles, la position du curseur, les messages et le zoom.
 
@@ -36,8 +36,8 @@ Les menus sont toujours les mêmes, sauf **Format**, dont le contenu suit le typ
 | **Enregistrer sous…** | Ctrl+Maj+S | enregistre sous un autre nom |
 | **Autres enregistrements** | | **Copie du projet…**, **Comme modèle…**, **Comme exemple…**, **Feuilles liées en projet…**, **Feuilles liées en méthode…**, **Renommer le fichier…** |
 | **Importer des données…** | | importe un fichier texte ou un classeur |
-| **Exporter › Cette feuille…** | Ctrl+Maj+E | exporte la feuille : graphes et layouts en PDF, SVG, EPS, EMF, WMF, PNG, TIFF, JPEG, BMP ou PCX ; tables et résultats en CSV, texte, XML ou HTML ; notes en texte, PDF ou Word |
-| **Exporter › Tous les graphes…**, **Toutes les planches…** | | exporte tous les graphes (ou tous les layouts) en fichiers PDF, dans un dossier |
+| **Exporter › Cette feuille…** | Ctrl+Maj+E | exporte la feuille : graphes et planches en PDF, SVG, EPS, EMF, WMF, PNG, TIFF, JPEG, BMP ou PCX ; tables et résultats en CSV, texte, XML ou HTML, par la fenêtre **Exporter la table** ; notes en texte, PDF ou Word |
+| **Exporter › Tous les graphes…**, **Toutes les planches…** | | exporte tous les graphes (ou toutes les planches) en fichiers PDF, dans un dossier |
 | **Exporter › Vers PowerPoint**, **Vers Word** | Ctrl+Maj+P, Ctrl+Maj+W | crée une présentation .pptx ou un document .docx avec la feuille active |
 | **Courriel** | | **Projet**, **Feuilles liées** ou **Feuille active** : prépare un message électronique |
 | **Imprimer…** | Ctrl+P | fenêtre **Imprimer** : quoi imprimer, imprimante ou fichier PDF |
@@ -55,16 +55,16 @@ L'enregistrement, l'ouverture et les modèles sont décrits au chapitre « Premi
 |---|---|---|
 | **Annuler** (suivi du nom de l'opération) | Ctrl+Z | annule la dernière opération |
 | **Rétablir** (suivi du nom de l'opération) | Ctrl+Y | rétablit l'opération annulée |
-| **Couper**, **Copier**, **Coller** | Ctrl+X, Ctrl+C, Ctrl+V | presse-papiers : cellules d'une table, objets d'un graphe ou d'un layout, texte des notes ; **Copier** copie aussi l'onglet affiché d'une feuille de résultats |
+| **Couper**, **Copier**, **Coller** | Ctrl+X, Ctrl+C, Ctrl+V | presse-papiers : cellules d'une table, objets d'un graphe ou d'une planche, texte des notes ; **Copier** copie aussi l'onglet affiché d'une feuille de résultats |
 | **Coller transposé** | | colle en échangeant lignes et colonnes (tables, constantes des notes) |
 | **Collage spécial…** | Ctrl+Maj+V | colle dans une table avec des options (séparateur, titres, lignes à ignorer…) |
-| **Sélectionner › Tout**, **Colonne**, **Ligne** | Ctrl+A, Ctrl+Espace, Maj+Espace | sélection dans une table (**Tout** sélectionne aussi tous les objets d'un graphe ou d'un layout) |
+| **Sélectionner › Tout**, **Colonne**, **Ligne** | Ctrl+A, Ctrl+Espace, Maj+Espace | sélection dans une table (**Tout** sélectionne aussi tous les objets d'un graphe ou d'une planche) |
 | **Rechercher…** | Ctrl+F | cherche un texte ou une valeur dans tout le projet |
 | **Exclure ou inclure des valeurs** | Ctrl+Maj+D | exclut ou réintègre les valeurs sélectionnées (tables, tables de sortie des résultats) |
 | **Effacer** | Suppr | efface la sélection |
 | **Lignes et colonnes** | | **Insérer des lignes ou colonnes…**, **Supprimer des lignes ou colonnes…**, **Remplir par une série…** (suite arithmétique ou géométrique), **Trier par X**, **Trier par libellé de ligne**, **Inverser les lignes**, **Noms des colonnes…** (titres de la colonne X, des séries et des sous-colonnes), **Ajouter une sous-colonne**, **Supprimer le jeu de données** |
 
-La fenêtre **Rechercher** cherche dans les noms des feuilles, les titres des séries et des lignes, les valeurs des cellules, les notes, les textes des graphes et les résultats. Tapez le texte, puis **Rechercher** ou Entrée ; « N result(s) » donne le nombre de résultats, chacun étant un lien. Un clic ouvre la feuille ; pour une cellule de table, le curseur s'y place.
+La fenêtre **Rechercher** cherche dans les noms des feuilles, les titres des séries et des lignes, les valeurs des cellules, les notes, les textes des graphes et les résultats. Tapez le texte, puis **Rechercher** ou Entrée ; « N résultat(s) » donne le nombre de résultats, chacun étant un lien. Un clic ouvre la feuille ; pour une cellule de table, le curseur s'y place.
 
 ### Affichage
 
@@ -74,18 +74,18 @@ La fenêtre **Rechercher** cherche dans les noms des feuilles, les titres des s�
 | **Langue › Système (auto)**, **English**, **Français** | | change la langue de l'interface à chaud sans redémarrer |
 | **Zoom › Zoom avant**, **Zoom arrière** | Ctrl+= (ou Ctrl++), Ctrl+- | zoom par pas de 25 % |
 | **Zoom › Taille réelle (100 %)** | Ctrl+0 | zoom 100 % |
-| **Zoom › Ajuster à la page** | | règle le zoom pour voir toute la page du graphe ou du layout |
+| **Zoom › Ajuster à la page** | | règle le zoom pour voir toute la page du graphe ou de la planche |
 | **Zoom › 10%** à **1000%** | | zoom fixe (10, 50, 75, 150, 200, 400, 600, 800 ou 1000 %) |
 | **Feuille unique** / **Galerie** | | affichage de la feuille ou galerie de vignettes de la section |
 | **Vue scindée** | | **Une feuille**, **Deux feuilles superposées**, **Deux feuilles côte à côte** |
 | **Ruban**, **Navigateur**, **Inspecteur**, **Barre d’état** | | affichent ou masquent ces parties de la fenêtre |
-| **Règles**, **Grille** | | règles et grille d'alignement autour des graphes et des layouts |
+| **Règles**, **Grille** | | règles et grille d'alignement autour des graphes et des planches |
 | **Libellés de lignes** | | affiche ou masque la colonne des étiquettes de lignes des tables |
 | **Aller à** | Alt+1 à Alt+5 | va à la première feuille de **Tables**, **Notes**, **Résultats**, **Graphes** ou **Planches** ; **Feuille précédente** (Ctrl+Page préc.), **Feuille suivante** (Ctrl+Page suiv.), puis la liste de toutes les feuilles |
 | **Onglet de résultats** | Ctrl+1 à Ctrl+3 pour les trois premiers | onglets de la feuille de résultats active |
 | **Réafficher les alertes masquées** | | réaffiche les alertes que vous aviez choisi de ne plus voir |
 
-En vue partagée, le premier volet montre la feuille active ; le second a sa propre liste « Choose a sheet » (toutes les feuilles du projet) et un bouton ✖ (« Back to a single sheet »). Seule la feuille active se modifie : le second volet sert à consulter, par exemple la table pendant que vous travaillez sur son graphe.
+En vue partagée, le premier volet montre la feuille active ; le second a sa propre liste « Choisir une feuille » (toutes les feuilles du projet) et un bouton ✖ (« Revenir à une seule feuille »). Seule la feuille active se modifie : le second volet sert à consulter, par exemple la table pendant que vous travaillez sur son graphe.
 
 ### Feuille
 
@@ -108,7 +108,7 @@ En vue partagée, le premier volet montre la feuille active ; le second a sa pro
 
 La fenêtre **Réorganiser les feuilles** montre les feuilles d'une section (choisie par les onglets du haut) avec trois boutons par feuille : ⏶ (**Monter**), ⏷ (**Descendre**) et ⏫ (**Placer en tête**).
 
-Les feuilles liées sont une table, ses analyses, leurs graphes, les layouts qui les montrent et les notes rattachées à la table. Le sous-menu **Feuille › Feuilles liées** agit sur celles de la feuille active :
+Les feuilles liées sont une table, ses analyses, leurs graphes, les planches qui les montrent et les notes rattachées à la table. Le sous-menu **Feuille › Feuilles liées** agit sur celles de la feuille active :
 
 - **Galerie des feuilles liées** : vignettes de toutes les feuilles liées ;
 - **Dupliquer les feuilles liées…** (copies nommées « Copy of … »), **Copier les feuilles liées avec une table vide…** (les mêmes analyses et graphes, prêts pour de nouvelles données) et **Réutiliser les analyses et graphes d’une autre table…** (les analyses et graphes d'une autre table, reconstruits sur la table active) ;
@@ -117,7 +117,7 @@ Les feuilles liées sont une table, ses analyses, leurs graphes, les layouts qui
 - **Imprimer** (fenêtre **Imprimer**, réglée sur les feuilles liées) et **Courriel** ;
 - **Supprimer les feuilles liées…** : les supprime toutes après confirmation.
 
-Un layout qui montre des graphes de plusieurs tables est lié à chacune d'elles, mais ne relie pas ces tables entre elles.
+Une planche qui montre des graphes de plusieurs tables est liée à chacune d'elles, mais ne relie pas ces tables entre elles.
 
 ### Analyse
 
@@ -161,23 +161,23 @@ Sur une **feuille de résultats** : **Paramètres d’analyse…** (Ctrl+Maj+A),
 
 Sur un **graphe** : **Type de graphe…** (fenêtre **Type de graphe**) et le sous-menu **Type de graphe** (un sous-menu par type de table, par exemple « Pour tables XY ») ; **Jeux de données tracés…** (quelles séries sont tracées, et dans quel ordre) ; **Style des jeux de données…** (**Formater le graphe**) ; **Axes** (**Cadre et croisement…**, **Axe X…**, **Axe Y…**, **Second axe Y…**, **Titres des axes…** : onglets de **Formater les axes**) ; **Palette** (**Palette suivante**, **Palette précédente**, vos palettes, puis les palettes intégrées) et **Modifier les palettes…** ; **Couleur de fond…**, **Couleur de la zone de tracé…** ; **Harmoniser sur un graphe modèle…** ; **Ordre et orientation** (**Inverser les jeux de données**, **Inverser la légende**, **Inverser les lignes**, **Permuter lignes et colonnes**, **Barres horizontales / verticales**) ; **Valeurs sur les barres**, **Droite Y = X** ; **Taille du graphe** (**Plus petit**, **Plus grand**, **Taille exacte…**) ; **Paramètres d’analyse…** (Ctrl+Maj+A) et **Relancer la simulation** (Maj+F9).
 
-Sur un **layout** : **Grille des graphes…**, **Format de page…**, **Portrait / Paysage** et **Couleur de fond…**.
+Sur une **planche** : **Grille des graphes…**, **Format de page…**, **Portrait / Paysage** et **Couleur de fond…**.
 
 Sur des **notes** : **Rattacher à une table…**, **Police du texte…**, **Format du texte…**, **Texte sélectionné** (**Gras** Ctrl+B, **Italique** Ctrl+I, **Souligné** Ctrl+U, **Exposant** Ctrl+Maj+=, **Indice** Ctrl+=, **Police à chasse fixe**), **Agrandir le texte**, **Réduire le texte** et **Importer du texte…**.
 
-Les commandes des graphes et des layouts sont détaillées aux chapitres « Graphes » et « Layouts, résultats et notes ».
+Les commandes des graphes et des planches sont détaillées aux chapitres « Graphes » et « Planches, résultats et feuilles de notes ».
 
 ### Objets
 
-Ce menu place des objets sur un graphe ou un layout et les arrange (textes, formes, images, tables incorporées, graphes placés sur un layout) :
+Ce menu place des objets sur un graphe ou une planche et les arrange (textes, formes, images, tables incorporées, graphes placés sur une planche) :
 
 - **Insérer** : **Texte**, **Zone de texte**, **Ligne**, **Flèche**, **Ligne annotée**, **Rectangle**, **Ellipse**, **Arc**, **Équation (texte LaTeX)** ;
-- **Image…** (PNG, JPEG, GIF, BMP, TIFF, TGA, ICO, PCX), **Table incorporée…** (table de données ou de résultats, tenue à jour), **Valeur de notes ou résultats…** (texte lié à une constante des notes ou à un résultat), **Ajouter un graphe…** (sur un layout) ;
+- **Image…** (PNG, JPEG, GIF, BMP, TIFF, TGA, ICO, PCX), **Table incorporée…** (table de données ou de résultats, tenue à jour), **Valeur de notes ou résultats…** (texte lié à une constante des notes ou à un résultat), **Ajouter un graphe…** (sur une planche) ;
 - **Caractère spécial** : **Lettres grecques…**, **Symboles mathématiques…**, **Lettres accentuées…**, **Pictogrammes…**, **Tout caractère Unicode…** ;
 - annotations issues des analyses : **Barres de significativité…**, **Lettres de groupes…**, **Tableau des sujets à risque** ;
 - **Note autocollante** (jaune, rouge, bleue, verte, violette ou orange) et **Pièces jointes et mémos vocaux…** (enregistrer un mémo vocal au micro, joindre un fichier) ;
 - **Aligner** (**Gauche**, **Centre**, **Droite**, **Haut**, **Milieu**, **Bas**) et **Répartir** (**Horizontalement**, **Verticalement**) ;
-- sur un layout seulement : **Aligner les axes X**, **Aligner les axes Y** (aligne exactement les axes des graphes), **Centrer sur la page**, **Même taille pour tous les graphes** ;
+- sur une planche seulement : **Aligner les axes X**, **Aligner les axes Y** (aligne exactement les axes des graphes), **Centrer sur la page**, **Même taille pour tous les graphes** ;
 - **Mettre au premier plan**, **Mettre à l’arrière-plan**, **Grouper** (Ctrl+G), **Dégrouper** (Ctrl+Maj+G), **Verrouiller / déverrouiller**, **Dupliquer** (Ctrl+D), **Supprimer** (Suppr), **Position et taille…** ;
 - **Déplacer d’un pas** (**Gauche**, **Droite**, **Haut**, **Bas**) : déplace d'un point ; au clavier, les flèches déplacent d'un point et Maj+flèches de dix points.
 
@@ -207,30 +207,30 @@ Le ruban, sous la barre de menus, rassemble les commandes courantes en huit grou
 |---|---|
 | Projet | nouveau (menu : **Nouveau projet** Ctrl+N, **Nouvelle table…**, **Ouvrir le projet de démonstration**) ; ouvrir (menu : **Ouvrir…** Ctrl+O et les huit derniers fichiers) ; enregistrer (Ctrl+S) ; enregistrer sous (menu : **Enregistrer sous…** Ctrl+Maj+S, **Enregistrer une copie…**, **Enregistrer comme modèle…**) ; importer des données d'un fichier texte ou d'un classeur |
 | Édition | annuler (Ctrl+Z) et rétablir (Ctrl+Y), dont les infobulles nomment l'opération ; couper (Ctrl+X), copier (Ctrl+C), coller (Ctrl+V) ; options de collage (menu : **Coller transposé**, **Collage spécial…** Ctrl+Maj+V) |
-| Feuilles | nouvelle feuille (menu : **Nouvelle table…**, **Nouveau graphe de ces données**, **Nouvelle planche…**, **Nouvelle feuille de notes**, **Note autocollante**) ; dupliquer (menu : **Dupliquer la feuille**, **Dupliquer les feuilles liées…**, **Réutiliser les analyses et graphes d’une autre table…**, **Copier les feuilles liées avec une table vide…**) ; supprimer la ou les feuilles sélectionnées ; étiquette de couleur (menu de couleurs) ; verrouiller (« Lock the sheet: no recalculation, no editing » ; le bouton reste enfoncé tant que la feuille est verrouillée) ; fichiers et mémos vocaux joints à la feuille |
+| Feuilles | nouvelle feuille (menu : **Nouvelle table…**, **Nouveau graphe de ces données**, **Nouvelle planche…**, **Nouvelle feuille de notes**, **Note autocollante**) ; dupliquer (menu : **Dupliquer la feuille**, **Dupliquer les feuilles liées…**, **Réutiliser les analyses et graphes d’une autre table…**, **Copier les feuilles liées avec une table vide…**) ; supprimer la ou les feuilles sélectionnées ; étiquette de couleur (menu de couleurs) ; verrouiller (« Verrouiller la feuille : ni recalcul ni modification » ; le bouton reste enfoncé tant que la feuille est verrouillée) ; fichiers et mémos vocaux joints à la feuille |
 | Analyses | première rangée : six analyses directes (régression non linéaire, régression linéaire simple, test t, ANOVA à un facteur, survie de Kaplan-Meier, statistiques descriptives) ; seconde rangée : **Analyser** (fenêtre **Choisir une analyse**), réglages de l'analyse affichée (Ctrl+Maj+A), recalcul de toutes les analyses, nouvelle simulation (Maj+F9) |
 | Format | type de graphe (menu des types adaptés à la table) ; mise en forme du graphe (**Formater le graphe**) ; palette (menu : **Palette précédente**, **Palette suivante**, **Modifier les palettes…**, liste des palettes) ; aligner des graphes sur un exemple ; tri des lignes (menu : **Trier par X**, **Trier par libellé de ligne**, **Inverser les lignes**) ; exclusion de valeurs (Ctrl+Maj+D) ; décimales affichées ; **Style des points** |
 | Annoter | texte ; zone de texte ; ligne (menu : **Ligne**, **Flèche**, **Ligne annotée**) ; forme (menu : **Rectangle**, **Ellipse**, **Arc**) ; disposition (menu : **Gauche**, **Centre**, **Droite**, **Haut**, **Milieu**, **Bas**, **Répartir horizontalement**, **Répartir verticalement**, **Grouper**, **Dégrouper**, **Verrouiller / déverrouiller**, **Mettre au premier plan**, **Mettre à l’arrière-plan**) ; image ; équation (texte avec commandes LaTeX : x^{2}, CO_{2}) ; valeur des notes ou d'un résultat, tenue à jour ; table incorporée, tenue à jour ; caractères spéciaux (menu : **Lettres grecques…**, **Symboles mathématiques…**, **Lettres accentuées…**, **Pictogrammes…**, **Tout caractère Unicode…**) ; annotations issues des analyses (menu : **Barres de significativité…**, **Lettres de groupes…**, **Tableau des sujets à risque**) |
 | Police | police (**Arial** sans-serif, **Times New Roman** / **Georgia** serif ou **Courier New** chasse fixe) ; taille (6 à 48 points) ; couleur du texte (menu de huit couleurs) ; plus grand (Ctrl+Maj+.) et plus petit (Ctrl+Maj+,) ; gras (Ctrl+B), italique (Ctrl+I), souligné (Ctrl+U) ; exposant (Ctrl+Maj+=) et indice (Ctrl+=), pour les notes ; alignement des textes (menu : **Gauche**, **Centre**, **Droite**) |
-| Sortie | exporter la feuille (Ctrl+Maj+E) ; imprimer la feuille (Ctrl+P) ; imprimante et mise en page ; courriel (menu : **Envoyer la feuille (PDF) par e-mail…**, **Envoyer le projet par e-mail…**) ; export vers PowerPoint (Ctrl+Maj+P) ; export vers Word (Ctrl+Maj+W) ; copier la feuille dans le presse-papiers (sous Windows, les graphes et layouts sont copiés à la fois en EMF vectoriel et en PNG 300 dpi ; les tables et résultats en texte séparé par des tabulations) |
+| Sortie | exporter la feuille (Ctrl+Maj+E) ; imprimer la feuille (Ctrl+P) ; imprimante et mise en page ; courriel (menu : **Envoyer la feuille (PDF) par e-mail…**, **Envoyer le projet par e-mail…**) ; export vers PowerPoint (Ctrl+Maj+P) ; export vers Word (Ctrl+Maj+W) ; copier la feuille dans le presse-papiers (sous Windows, les graphes et planches sont copiés à la fois en EMF vectoriel et en PNG 300 dpi ; les tables et résultats en texte séparé par des tabulations) |
 
 Remarques :
 
 - les outils de dessin (texte, zone de texte, ligne, forme) restent enfoncés pendant que vous tracez l'objet à la souris ; un second clic sur le même bouton, un clic droit ou Échap quittent l'outil ;
-- le groupe Police agit sur les objets texte sélectionnés d'un graphe ou d'un layout, ou sur le texte des notes ; les familles sans-serif, serif et chasse fixe sont disponibles à l'écran et dans tous les exports ;
+- le groupe Police agit sur les objets texte sélectionnés d'un graphe ou d'une planche, ou sur le texte des notes ; les familles sans-serif, serif et chasse fixe sont disponibles à l'écran et dans tous les exports ;
 - les caractères spéciaux du groupe Annoter sont aussi disponibles dans les notes.
 
-À l'extrémité droite de la barre de menus, quatre boutons complètent le ruban : l'aide (F1), le thème (une lune, « Switch to the dark theme », ou un soleil, « Switch to the light theme »), l'Inspecteur (« Show or hide the Inspector (properties of the selection) ») et la galerie (« Gallery of the sheets of this section »).
+À l'extrémité droite de la barre de menus, quatre boutons complètent le ruban : l'aide (F1), le thème (une lune, « Passer au thème sombre », ou un soleil, « Passer au thème clair »), l'Inspecteur (« Afficher ou masquer l’Inspecteur ») et la galerie (« Galerie des feuilles de cette section »).
 
 ## Le navigateur
 
-Le navigateur, à gauche, est le sommaire du projet. En haut, « Project » et le nom du fichier (une fois le projet enregistré) ; dessous, un champ de recherche ; puis les feuilles, rangées en cinq sections ; enfin, en bas, le volet des feuilles liées à la feuille active.
+Le navigateur, à gauche, est le sommaire du projet. En haut, « Projet » et le nom du fichier (une fois le projet enregistré) ; dessous, un champ de recherche ; puis les feuilles, rangées en cinq sections ; enfin, en bas, le volet des feuilles liées à la feuille active.
 
 ### Sections et feuilles
 
 Les cinq sections sont, dans l'ordre : **Tables**, **Notes**, **Résultats**, **Graphes** et **Planches**. L'en-tête d'une section montre un triangle, une icône, le titre, le nombre de feuilles et, à droite, le bouton » qui ouvre la galerie de la section. Un clic sur l'en-tête replie ou déplie la section.
 
-Chaque feuille occupe une ligne : son icône (selon le type de feuille) et son nom, abrégé par « … » s'il est trop long. La feuille active est surlignée et marquée d'une barre de couleur à gauche. À droite de la ligne, de petites marques signalent l'étiquette de couleur (un point coloré), le verrouillage (marque de verrou ; le nom est alors en italique) et les notes autocollantes (icône de note). Le nom d'une feuille de résultats s'affiche en rouge si l'analyse n'a pas pu être calculée ou si sa table a été supprimée. L'info-bulle d'une ligne rappelle la section et le nom, le nombre de notes autocollantes et, le cas échéant, « The analysis could not be computed (see the results sheet) ».
+Chaque feuille occupe une ligne : son icône (selon le type de feuille) et son nom, abrégé par « … » s'il est trop long. La feuille active est surlignée et marquée d'une barre de couleur à gauche. À droite de la ligne, de petites marques signalent l'étiquette de couleur (un point coloré), le verrouillage (marque de verrou ; le nom est alors en italique) et les notes autocollantes (icône de note). Le nom d'une feuille de résultats s'affiche en rouge si l'analyse n'a pas pu être calculée ou si sa table a été supprimée. L'info-bulle d'une ligne rappelle la section et le nom, le nombre de notes autocollantes et, le cas échéant, « L’analyse n’a pas pu être calculée (voir la feuille de résultats) ».
 
 Un clic sur une feuille l'affiche (et quitte la galerie si elle était affichée).
 
@@ -238,17 +238,17 @@ Un clic sur une feuille l'affiche (et quitte la galerie si elle était affichée
 
 Tapez quelques lettres dans le champ **Rechercher…** : seules les feuilles dont le nom contient ce texte (sans tenir compte des majuscules) restent affichées, dans toutes les sections. Entrée ouvre la première feuille trouvée. Effacez le texte pour tout revoir.
 
-### Les entrées « Add… »
+### Les entrées « Ajouter… »
 
 Chaque section se termine par une entrée en italique, précédée d'un ⊕, qui crée une feuille de cette section : **Ajouter une table…** (fenêtre Démarrer), **Ajouter des notes…** (nouvelle feuille de notes), **Ajouter une analyse…** (fenêtre **Choisir une analyse**), **Ajouter un graphe…** (fenêtre **Nouveau graphe**) et **Ajouter une planche…** (fenêtre **Disposer les graphes sur une planche**). Elles sont masquées pendant une recherche.
 
 ### Galeries
 
-Le bouton » d'un en-tête de section, **Affichage › Galerie** ou le bouton de galerie à droite de la barre de menus remplacent la feuille par une galerie : une vignette par feuille de la section (le rendu réel pour les graphes et les layouts ; pour les autres feuilles, une icône et un résumé, par exemple « One factor table, 12 rows », « 3 tab(s) » ou « 6 constant(s) »). Le titre indique la section (« Gallery - Graphs »). Un clic sur une vignette ouvre la feuille ; **Back to sheet view** ou **Affichage › Feuille unique** reviennent à l'affichage normal. La galerie des feuilles liées (« Linked sheets gallery ») s'ouvre par **Feuille › Feuilles liées › Galerie des feuilles liées** ou par le bouton » du volet Linked sheets.
+Le bouton » d'un en-tête de section, **Affichage › Galerie** ou le bouton de galerie à droite de la barre de menus remplacent la feuille par une galerie : une vignette par feuille de la section (le rendu réel pour les graphes et les planches ; pour les autres feuilles, une icône et un résumé, par exemple « Table Un facteur, 12 lignes », « 3 onglet(s) » ou « 6 constante(s) »). Le titre indique la section (« Galerie - Graphes »). Un clic sur une vignette ouvre la feuille ; **Retour à la vue feuille** ou **Affichage › Feuille unique** reviennent à l'affichage normal. La galerie des feuilles liées (« Galerie des feuilles liées ») s'ouvre par **Feuille › Feuilles liées › Galerie des feuilles liées** ou par le bouton » du volet Feuilles liées.
 
 ### Le volet Feuilles liées
 
-Quand d'autres feuilles sont liées à la feuille active, un volet **Feuilles liées** apparaît sous les sections, séparé par un trait : il liste, dans l'ordre du projet, toutes les feuilles liées (la table, ses analyses, leurs graphes, les layouts qui les montrent, les notes rattachées). Un clic ouvre une feuille. Ce volet se replie comme une section et dispose de son propre bouton de galerie.
+Quand d'autres feuilles sont liées à la feuille active, un volet **Feuilles liées** apparaît sous les sections, séparé par un trait : il liste, dans l'ordre du projet, toutes les feuilles liées (la table, ses analyses, leurs graphes, les planches qui les montrent, les notes rattachées). Un clic ouvre une feuille. Ce volet se replie comme une section et dispose de son propre bouton de galerie.
 
 ### Sélectionner plusieurs feuilles
 
@@ -256,12 +256,12 @@ Quand d'autres feuilles sont liées à la feuille active, un volet **Feuilles li
 - Maj+clic sélectionne toutes les feuilles de la section entre la feuille active et la feuille cliquée.
 - Un clic simple revient à une seule feuille.
 
-Les commandes **Feuille › Supprimer…** (et le bouton de suppression du ruban), **Feuille › Étiquette de couleur** et **Fichier › Imprimer…** (choix « The N sheets selected in the navigator ») s'appliquent alors à toutes les feuilles sélectionnées, en une seule étape d'annulation.
+Les commandes **Feuille › Supprimer…** (et le bouton de suppression du ruban), **Feuille › Étiquette de couleur** et **Fichier › Imprimer…** (choix « Les N feuilles sélectionnées dans le navigateur ») s'appliquent alors à toutes les feuilles sélectionnées, en une seule étape d'annulation.
 
 ### Glisser-déposer
 
 - Faites glisser une feuille sur une autre feuille de la même section : un trait bleu montre où elle sera placée (avant ou après la ligne survolée) ; relâchez pour la déplacer. Pendant le glisser, le nom de la feuille suit le pointeur.
-- Faites glisser un graphe du navigateur sur la page d'un layout affiché au centre : la page s'entoure d'un cadre bleu, et le graphe est placé à l'endroit où vous le relâchez (au plus la moitié de la largeur et de la hauteur de la page). Seuls les graphes peuvent être déposés sur un layout.
+- Faites glisser un graphe du navigateur sur la page d'une planche affichée au centre : la page s'entoure d'un cadre bleu, et le graphe est placé à l'endroit où vous le relâchez (au plus la moitié de la largeur et de la hauteur de la page). Seuls les graphes peuvent être déposés sur une planche.
 
 **Feuille › Réorganiser les feuilles…** permet aussi de réordonner les feuilles d'une section.
 
@@ -269,9 +269,9 @@ Les commandes **Feuille › Supprimer…** (et le bouton de suppression du ruban
 
 Un clic droit sur une feuille l'active (si elle ne faisait pas partie de la sélection, la sélection est remplacée) et ouvre ce menu :
 
-- **Ouvrir une feuille liée** : les feuilles liées (ses données, ses analyses, ses graphes, ses layouts) ;
+- **Ouvrir une feuille liée** : les feuilles liées (ses données, ses analyses, ses graphes, ses planches) ;
 - **Renommer la feuille** (F2) ;
-- **Étiquette de couleur** : Yellow, Red, Blue, Green, Purple, Orange, Gray, None ;
+- **Étiquette de couleur** : Jaune, Rouge, Bleu, Vert, Violet, Orange, Gris, Aucun ;
 - **Verrouiller / déverrouiller la feuille** ;
 - **Exporter…**, **Imprimer…** ;
 - **Supprimer des feuilles…**, **Réorganiser les feuilles…** ;
@@ -291,27 +291,27 @@ Une étiquette de couleur (Jaune, Rouge, Bleu, Vert, Violet, Orange ou Gris ; Au
 
 ### Verrouiller une feuille
 
-Une feuille verrouillée ne peut plus être modifiée, et des résultats verrouillés ne sont plus recalculés : leurs valeurs restent celles du moment du verrouillage, même si les données changent. Verrouillez une feuille par **Feuille › Verrouiller la feuille**, **Verrouiller / déverrouiller la feuille** du menu contextuel ou le bouton de verrou du ruban ; la même commande la déverrouille. Une feuille verrouillée a son nom en italique et une marque de verrou dans le navigateur ; la barre d'état affiche « LOCKED » et une table verrouillée porte « LOCKED · READ-ONLY » au-dessus de sa grille. Toute tentative de modification est refusée avec un message (« this sheet is locked » ; pour des résultats, « these results are locked: unlock them to change the analysis »).
+Une feuille verrouillée ne peut plus être modifiée, et des résultats verrouillés ne sont plus recalculés : leurs valeurs restent celles du moment du verrouillage, même si les données changent. Verrouillez une feuille par **Feuille › Verrouiller la feuille**, **Verrouiller / déverrouiller la feuille** du menu contextuel ou le bouton de verrou du ruban ; la même commande la déverrouille. Une feuille verrouillée a son nom en italique et une marque de verrou dans le navigateur ; la barre d'état affiche « VERROUILLÉE » et une table verrouillée porte « VERROUILLÉE · LECTURE SEULE » au-dessus de sa grille. Toute tentative de modification est refusée avec un message (« this sheet is locked » ; pour des résultats, « these results are locked: unlock them to change the analysis »).
 
 ### Données et résultats dans le même dossier
 
-**Regrouper les résultats avec leur table** (menu contextuel), ou la préférence **Show data tables together with their results in the navigator**, réunit les deux premières sections en une seule, « Tables and Results » : chaque table y est suivie, en retrait, des feuilles de résultats qui l'analysent, et la section **Results** disparaît. La commande est cochée (✔) quand ce mode est actif ; elle bascule d'un mode à l'autre.
+**Regrouper les résultats avec leur table** (menu contextuel), ou la préférence **Afficher les tables avec leurs résultats dans le navigateur**, réunit les deux premières sections en une seule, « Tables et Résultats » : chaque table y est suivie, en retrait, des feuilles de résultats qui l'analysent, et la section **Résultats** disparaît. La commande est cochée (✔) quand ce mode est actif ; elle bascule d'un mode à l'autre.
 
 ## La zone des feuilles et le zoom
 
-La zone centrale affiche la feuille active. Les tables, les résultats et les notes s'affichent sur fond blanc ; les graphes et les layouts sont posés sur un fond gris : un graphe apparaît sur une feuille de papier, comme il sera imprimé, et un layout est sa propre page.
+La zone centrale affiche la feuille active. Les tables, les résultats et les notes s'affichent sur fond blanc ; les graphes et les planches sont posés sur un fond gris : un graphe apparaît sur une feuille de papier, comme il sera imprimé, et une planche est sa propre page.
 
 Une ligne d'outils surmonte chaque feuille :
 
-- table : le type de table (« XY table (3 replicate(s)) »…), puis **Formater la table…**, **Analyser…** et **Graphe** ;
+- table : le type de table (« Table XY (3 réplicats) »…), puis **Formater la table…**, **Analyser…** et **Graphe** ;
 - résultats : le nom de l'analyse, puis **Paramètres…**, **Relancer la simulation** (simulations seulement), **Copier**, **Copier les méthodes**, **Exporter…**, **Vérifier dans R…** et **Vérifier dans Python…** ;
-- graphe : **Formater le graphe…**, **Exporter…** et un rappel : « Click to select · drag to move · handles resize · double-click to edit · right-click for more » (ou la consigne de l'outil de dessin actif) ;
-- layout : **Arrange Graphs…** et **Exporter…** ;
-- notes : « Notes », la liste **Documents:** et **Importer du texte…**.
+- graphe : **Formater le graphe…**, **Exporter…** et un rappel : « Clic pour sélectionner · glisser pour déplacer · poignées pour redimensionner · double-clic pour modifier · clic droit pour plus d’options » (ou la consigne de l'outil de dessin actif) ;
+- planche : **Disposer les graphes…** et **Exporter…** ;
+- notes : « Notes », la liste **Documents** et **Importer du texte…**.
 
 ### Le zoom
 
-Le zoom agrandit ou réduit l'affichage des graphes et des layouts (il ne change ni leur taille réelle ni les fichiers exportés) :
+Le zoom agrandit ou réduit l'affichage des graphes et des planches (il ne change ni leur taille réelle ni les fichiers exportés) :
 
 - **Affichage › Zoom › Zoom avant** (Ctrl+= ou Ctrl++) et **Zoom arrière** (Ctrl+-) : par paliers de 25 %, entre 10 % et 1000 % ;
 - **Affichage › Zoom › Taille réelle (100 %)** (Ctrl+0) et les valeurs fixes de 10 % à 1000 % ;
@@ -319,51 +319,51 @@ Le zoom agrandit ou réduit l'affichage des graphes et des layouts (il ne change
 - Ctrl + molette de la souris, le pointeur sur la page : zoom progressif ;
 - le curseur de la barre d'état (de 10 % à 400 %) et ses deux boutons ; le pourcentage s'affiche à droite.
 
-Le zoom est commun à tous les graphes et layouts et n'est pas enregistré avec le projet. Il ne s'applique pas aux tables : pour agrandir le texte d'une table, utilisez **Format › Agrandir le texte** (Ctrl+Maj+.) ou la taille de police des tables dans les préférences.
+Le zoom est commun à tous les graphes et à toutes les planches et n'est pas enregistré avec le projet. Il ne s'applique pas aux tables : pour agrandir le texte d'une table, utilisez **Format › Agrandir le texte** (Ctrl+Maj+.) ou la taille de police des tables dans les préférences.
 
-**Affichage › Règles** ajoute des règles graduées autour de la page d'un graphe ou d'un layout, et **Affichage › Grille** une grille d'alignement, en centimètres ou en pouces selon **Préférences › Affichage › Unités**.
+**Affichage › Règles** ajoute des règles graduées autour de la page d'un graphe ou d'une planche, et **Affichage › Grille** une grille d'alignement, en centimètres ou en pouces selon **Préférences › Affichage › Unités**.
 
 ## L'Inspecteur
 
 L'Inspecteur est un panneau de propriétés, à droite, qui montre et modifie la feuille active et l'élément sélectionné. Il est masqué par défaut : les éléments se modifient aussi par double-clic et par les fenêtres de mise en forme.
 
-Pour l'afficher : cliquez le bouton de l'Inspecteur à l'extrémité droite de la barre de menus (info-bulle « Show or hide the Inspector (properties of the selection) »), ou choisissez **Affichage › Inspecteur**. Pour le masquer : la croix ✕ en haut du panneau, ou les mêmes commandes. Variance retient votre choix pour les sessions suivantes.
+Pour l'afficher : cliquez le bouton de l'Inspecteur à l'extrémité droite de la barre de menus (info-bulle « Afficher ou masquer l’Inspecteur »), ou choisissez **Affichage › Inspecteur**. Pour le masquer : la croix ✕ en haut du panneau, ou les mêmes commandes. Variance retient votre choix pour les sessions suivantes.
 
 Son contenu dépend de la feuille active (son type est rappelé en haut, à droite du titre « Inspecteur ») :
 
-- **table** : les réglages de **Type et format de table** (type de table, format des X et des Y, réplicats, nombre de lignes, titre de X, liste des jeux de données avec leur titre, leur type de variable pour les tables Multivariable, un bouton ✖ pour les supprimer et **+ Add data set**), puis les boutons **Analyser…** et **Nouveau graphe** ;
-- **résultats** : le nom et la famille de l'analyse, le lien « Input table: » vers la table analysée (un clic l'ouvre), les jeux de données analysés (« all » ou leurs lettres), **⚙ Analysis settings… (Ctrl+Maj+A)**, la case **Lock the results (no recalculation)**, la liste des tables de sortie avec un bouton pour faire le graphe de chacune (« Graph this table »), et le nombre de comparaisons utilisables pour annoter les graphes ;
-- **graphe** : des rubriques repliables, **Selected object** (si un objet est sélectionné), **Graph** (type, titre, palette, taille…), **X axis**, **Y axis**, **Second Y axis** (s'il sert), une rubrique au nom du type pour les graphes qui ont leurs propres réglages (**Heat map**, **Pie chart**, **Bubble plot**…), **Data sets**, **Format of individual points**, **Fitted curves** et **Annotations from analyses** ; un clic sur un élément du graphe ouvre la rubrique correspondante ;
-- **layout** : **Selected object**, **Page** et **Graphs on the page** ;
-- **notes** : « Notes sheet » et la liste **Linked to:** (« Whole project » ou une table).
+- **table** : les réglages de **Type et format de table** (type de table, format des X et des Y, réplicats, nombre de lignes, titre de X, liste des jeux de données avec leur titre, leur type de variable pour les tables Variables multiples, un bouton ✖ pour les supprimer et **+ Ajouter un jeu**), puis les boutons **Analyser…** et **Nouveau graphe** ;
+- **résultats** : le nom et la famille de l'analyse, le lien « Table d’entrée : » vers la table analysée (un clic l'ouvre), les jeux de données analysés (« tous » ou leurs lettres), **⚙ Paramètres d’analyse… (Ctrl+Maj+A)**, la case **Verrouiller les résultats (sans recalcul)**, la liste des tables de sortie avec un bouton pour faire le graphe de chacune (« Représenter cette table »), et le nombre de comparaisons utilisables pour annoter les graphes ;
+- **graphe** : des rubriques repliables, **Objet sélectionné** (si un objet est sélectionné), **Graphe** (type, titre, palette, taille…), **Axe X**, **Axe Y**, **Second axe Y** (s'il sert), une rubrique au nom du type pour les graphes qui ont leurs propres réglages (**Carte de chaleur**, **Diagramme circulaire**, **Graphe à bulles**…), **Jeux de données**, **Format des points individuels**, **Courbes ajustées** et **Annotations issues des analyses** ; un clic sur un élément du graphe ouvre la rubrique correspondante ;
+- **planche** : **Objet sélectionné**, **Page** et **Graphes sur la page** ;
+- **notes** : « Feuille de notes » et la liste **Liée à** (« Tout le projet » ou une table).
 
-Sans feuille active, l'Inspecteur affiche « No sheet selected. ». Chaque modification s'applique aussitôt et s'annule par Ctrl+Z.
+Sans feuille active, l'Inspecteur affiche « Aucune feuille sélectionnée. ». Chaque modification s'applique aussitôt et s'annule par Ctrl+Z.
 
 ## La barre d'état
 
 La barre d'état, en bas de la fenêtre (**Affichage › Barre d’état** l'affiche ou la masque), contient de gauche à droite :
 
 1. deux flèches, **Feuille précédente (Ctrl+Page préc.)** et **Feuille suivante (Ctrl+Page suiv.)** : elles parcourent toutes les feuilles dans l'ordre du navigateur, section après section, et reviennent au début après la dernière ;
-2. cinq boutons de section (tables, notes, résultats, graphes, layouts) : un clic va à la première feuille de la section (« Go to the … section ») ; le bouton de la section active est surligné, celui d'une section vide est estompé ;
+2. cinq boutons de section (tables, notes, résultats, graphes, planches) : un clic va à la première feuille de la section (« Aller à la section … ») ; le bouton de la section active est surligné, celui d'une section vide est estompé ;
 3. le choix de la feuille : une liste déroulante des feuilles de la section active, pour passer directement de l'une à l'autre ;
-4. les feuilles liées : un bouton qui ouvre la liste des feuilles liées à la feuille active (« Go to a linked sheet (its data, analyses, graphs, layouts) ») ; il est grisé s'il n'y en a aucune ;
+4. les feuilles liées : un bouton qui ouvre la liste des feuilles liées à la feuille active (« Aller à une feuille liée (données, analyses, graphes, planches) ») ; il est grisé s'il n'y en a aucune ;
 5. l'icône et le nom de la feuille active, précédés de sa section ;
-6. pour une table, la position du curseur et le nombre de lignes utilisées, par exemple « Row 3 · A2 · 11 rows used » ;
-7. des badges d'état : **LINKED** (table liée à un fichier), **LOCKED** (feuille verrouillée), **ORPHANED** (résultats dont la table a été supprimée), et une icône de trombone si des fichiers sont joints à la feuille (un clic ouvre la fenêtre des fichiers joints) ;
-8. le dernier message de Variance (« Ready », « Saved », « Backup saved: … », messages d'erreur…) ;
-9. à droite, le zoom des graphes et des layouts : bouton de réduction (Ctrl+-), curseur, bouton d'agrandissement (Ctrl+=) et pourcentage ; ils sont grisés sur les autres feuilles.
+6. pour une table, la position du curseur et le nombre de lignes utilisées, par exemple « Ligne 3 · A2 · 11 lignes utilisées » ;
+7. des badges d'état : **LIÉE** (table liée à un fichier), **VERROUILLÉE** (feuille verrouillée), **ORPHELINE** (résultats dont la table a été supprimée), et une icône de trombone si des fichiers sont joints à la feuille (un clic ouvre la fenêtre des fichiers joints) ;
+8. le dernier message de Variance (« Prêt », « Enregistré », « Sauvegarde automatique enregistrée : … », messages d'erreur…) ;
+9. à droite, le zoom des graphes et des planches : bouton de réduction (Ctrl+-), curseur, bouton d'agrandissement (Ctrl+=) et pourcentage ; ils sont grisés sur les autres feuilles.
 
-> **Conseil** : avec **Préférences › Services › Journal de diagnostic étendu**, chaque message de la barre d'état est aussi écrit, avec son heure, dans le fichier variance.log du dossier de configuration (bouton **Open the log folder** des préférences).
+> **Conseil** : avec **Préférences › Services › Journal de diagnostic étendu**, chaque message de la barre d'état est aussi écrit, avec son heure, dans le fichier variance.log du dossier de configuration (bouton **Ouvrir le dossier des journaux** des préférences).
 
 ## Les notes autocollantes
 
 Une note autocollante est un pense-bête collé sur une feuille : ce qu'il reste à vérifier, une précaution, une idée. Elle est enregistrée avec le projet mais n'apparaît ni à l'impression ni à l'export.
 
 1. Affichez la feuille, puis **Objets › Note autocollante** et une couleur (**Jaune**, **Rouge**, **Bleu**, **Vert**, **Violet**, **Orange**) ; **Note autocollante** du menu contextuel du navigateur et du bouton de nouvelle feuille du ruban créent une note jaune.
-2. La note apparaît au-dessus de la feuille, avec le champ « Type a note… » : tapez le texte.
+2. La note apparaît au-dessus de la feuille, avec le champ « Saisissez une note… » : tapez le texte.
 3. Faites-la glisser par son en-tête « Note » pour la déplacer (elle reste dans la zone centrale).
 
-Les trois boutons de l'en-tête : ● change la couleur (Yellow, Red, Blue, Green, Purple, Orange, Gray) ; – réduit la note à sa première ligne, en italique (« (empty) » si elle est vide), et ▢ la rouvre ; ✖ la supprime. Dans le navigateur, une icône de note signale les feuilles qui en portent, et l'info-bulle donne leur nombre. Les modifications d'une note s'annulent comme les autres ; des frappes rapprochées forment une seule étape.
+Les trois boutons de l'en-tête : ● change la couleur (Jaune, Rouge, Bleu, Vert, Violet, Orange, Gris) ; – réduit la note à sa première ligne, en italique (« (vide) » si elle est vide), et ▢ la rouvre ; ✖ la supprime. Dans le navigateur, une icône de note signale les feuilles qui en portent, et l'info-bulle donne leur nombre. Les modifications d'une note s'annulent comme les autres ; des frappes rapprochées forment une seule étape.
 
 ## Les raccourcis clavier
 
@@ -438,7 +438,7 @@ Les raccourcis d'édition (annuler, couper, copier, coller, tout sélectionner, 
 | Ctrl+Espace / Maj+Espace | sélectionne la colonne / la ligne |
 | Ctrl+Maj+. / Ctrl+Maj+, | texte des tables plus grand / plus petit |
 
-### Graphes et layouts
+### Graphes et planches
 
 | Raccourci | Action |
 |---|---|
@@ -473,15 +473,15 @@ Dans le champ de texte d'un objet (Inspecteur ou fenêtre **Formater l’objet**
 
 | Réglage | Effet | Défaut |
 |---|---|---|
-| **Langue** | System (auto), English ou Français ; aussi **Affichage › Langue** (**View › Language**) et la palette de commandes | System (auto) |
-| **Thème** | System (celui du système), Light ou Dark ; aussi **Affichage › Thème** et le bouton lune/soleil | Light |
-| **Unités** | Centimeters ou Inches : règles, grille, taille des pages et des graphes | Centimeters |
-| **Lire 1-2-2030 comme** | **1 février** (jour d'abord) ou **2 janvier** (mois d'abord) : lecture des dates ambiguës | 1 February |
+| **Langue** | Système (auto), English ou Français ; aussi **Affichage › Langue** (**View › Language**) et la palette de commandes | Système (auto) |
+| **Thème** | Selon le système, Clair ou Sombre ; aussi **Affichage › Thème** et le bouton lune/soleil | Clair |
+| **Unités** | Centimètres ou Pouces : règles, grille, taille des pages et des graphes | Centimètres |
+| **Lire 1-2-2030 comme** | **1 février** (jour d'abord) ou **2 janvier** (mois d'abord) : lecture des dates ambiguës | 1 février |
 | **Taille de police des tables** | taille du texte des tables (8 à 24 points) | 13 |
 | **Utiliser un vrai signe moins (−) plutôt qu’un trait d’union** | vrai signe moins dans les graphes | cochée |
 | **Afficher les info-bulles** | affiche les info-bulles | cochée |
 | **Complétion automatique des titres** | complète les libellés de lignes des tables à partir de ceux déjà saisis | cochée |
-| **Afficher les tables avec leurs résultats dans le navigateur** | section « Tables and Results » | décochée |
+| **Afficher les tables avec leurs résultats dans le navigateur** | section « Tables et Résultats » | décochée |
 
 ### Enregistrement et impression
 
@@ -490,7 +490,7 @@ Dans le champ de texte d'un objet (Inspecteur ou fenêtre **Formater l’objet**
 | **Sauvegarde automatique toutes les (minutes, 0 = jamais)** | intervalle de la sauvegarde automatique (0 à 120) | 5 |
 | **Sauvegarder aussi en changeant de feuille** | sauvegarde aussi à chaque changement de feuille | décochée |
 | **Proposer la récupération au démarrage** | fenêtre **Récupérer un travail non enregistré** au démarrage | cochée |
-| **Séparateur décimal (copie et export)** | point ou virgule décimale dans le texte copié (tables, résultats) et dans l'export des tables en CSV ou en texte (`System`, `Point (.)` ou `Comma (,)`) | System |
+| **Séparateur décimal (copie et export)** | point ou virgule décimale dans le texte copié (tables, résultats) et dans l'export des tables en CSV ou en texte (`Système`, `Point (.)` ou `Virgule (,)`) | Système |
 
 ### Graphes par défaut
 
@@ -499,8 +499,8 @@ Dans le champ de texte d'un objet (Inspecteur ou fenêtre **Formater l’objet**
 | **Palette par défaut** | palette des nouveaux graphes | Standard |
 | **Zone de tracé (pt)** | largeur et hauteur de la zone de tracé des nouveaux graphes (40 à 1000 points) | 260 × 200 |
 | **Police** | police des graphes créés par les commandes « Nouveau graphe » | Arial |
-| **Barres d’erreur** | barres d'erreur proposées par la fenêtre **Nouveau graphe** : Sd, Sem, Ci95, Range, Iqr ou None | Sd |
-| **Nuages de points** | disposition des nuages de points (Standard, Classic, Expanded) des graphes créés par les commandes « Nouveau graphe » | Standard |
+| **Barres d’erreur** | barres d'erreur proposées par la fenêtre **Nouveau graphe** : ET, ESM, IC à 95 %, Étendue, Écart interquartile ou Aucun | ET |
+| **Nuages de points** | disposition des nuages de points (« Standard (selon la densité) », « Classique » ou « Étalé (aléatoire) ») des graphes créés par les commandes « Nouveau graphe » | Standard |
 | **Taille des symboles**, **Épaisseur des traits** | taille des symboles (1 à 30) et épaisseur des lignes (0,25 à 10) des graphes créés par les commandes « Nouveau graphe » | 6 et 1 |
 
 La palette et la taille de la zone de tracé s'appliquent à tous les nouveaux graphes, y compris celui que crée la fenêtre Démarrer ; la police, la disposition des nuages, la taille des symboles et l'épaisseur des lignes s'appliquent aux graphes créés ensuite par **Feuille › Nouveau graphe…** et les autres commandes de création de graphe.
@@ -510,7 +510,7 @@ La palette et la taille de la zone de tracé s'appliquent à tous les nouveaux g
 | Réglage | Effet | Défaut |
 |---|---|---|
 | **Chiffres significatifs** | chiffres significatifs des nouvelles analyses (1 à 15) | 4 |
-| **Format des valeurs p** | Standard, Detailed, Apa ou Nejm : présentation des P des nouvelles analyses | Standard |
+| **Format des valeurs p** | Standard, Détaillé, APA ou NEJM : présentation des P des nouvelles analyses | Standard |
 
 Ces deux réglages donnent les valeurs initiales de **Chiffres significatifs** et **Format des valeurs p** dans les paramètres de chaque nouvelle analyse ; une analyse existante se règle par **Format › Décimales…**.
 
@@ -521,7 +521,7 @@ Ces deux réglages donnent les valeurs initiales de **Chiffres significatifs** e
 
 ### Dossiers
 
-Quatre dossiers proposés par les fenêtres de fichiers : **Projets** (ouvrir, enregistrer, importer), **Exports** (exports et PDF), **Scripts** et **Modèles et exemples** (dossier des exemples de la fenêtre Démarrer). Tapez un chemin ou choisissez un dossier avec le bouton … ; laissé vide (« (last used) »), c'est le système qui choisit, en général le dernier dossier utilisé.
+Quatre dossiers proposés par les fenêtres de fichiers : **Projets** (ouvrir, enregistrer, importer), **Exports** (exports et PDF), **Scripts** et **Modèles et exemples** (dossier des exemples de la fenêtre Démarrer). Tapez un chemin ou choisissez un dossier avec le bouton … ; laissé vide (« (dernier utilisé) »), c'est le système qui choisit, en général le dernier dossier utilisé.
 
 ### Services
 
@@ -531,10 +531,10 @@ Quatre dossiers proposés par les fenêtres de fichiers : **Projets** (ouvrir, e
 
 ## Erreurs fréquentes et conseils
 
-- **« Le menu Format n'a pas la commande que je cherche ».** Son contenu dépend de la feuille active : affichez d'abord la table, le graphe ou le layout concerné.
+- **« Le menu Format n'a pas la commande que je cherche ».** Son contenu dépend de la feuille active : affichez d'abord la table, le graphe ou la planche en question.
 - **« Une commande est grisée ».** Elle ne s'applique pas à la feuille active (une analyse sur un type de table qui ne lui convient pas, une commande d'objets sans objet sélectionné). L'info-bulle d'un bouton grisé reste lisible.
 - **« L'Inspecteur a disparu ».** Il est masqué par défaut ; affichez-le avec le bouton à droite de la barre de menus ou **Affichage › Inspecteur**.
 - **« Ctrl+Z n'annule pas ma dernière opération ».** Un champ de texte a le clavier : validez ou quittez-le d'abord.
 - **« F2 ne renomme pas la feuille ».** Dans une table, F2 modifie la cellule ; renommez par double-clic dans le navigateur ou **Feuille › Renommer…**.
-- **Retrouver une feuille ou une commande dans un grand projet** : appuyez sur **Ctrl+K** (palette de commandes), ou utilisez le champ **Rechercher…** du navigateur, **Édition › Rechercher…** (Ctrl+F), la liste de la barre d'état ou le volet **Linked sheets**.
-- **Comparer deux feuilles** : **Affichage › Vue scindée › Deux feuilles côte à côte** ou **Two Sheets, One Above the Other**.
+- **Retrouver une feuille ou une commande dans un grand projet** : appuyez sur **Ctrl+K** (palette de commandes), ou utilisez le champ **Rechercher…** du navigateur, **Édition › Rechercher…** (Ctrl+F), la liste de la barre d'état ou le volet **Feuilles liées**.
+- **Comparer deux feuilles** : **Affichage › Vue scindée › Deux feuilles côte à côte** ou **Deux feuilles superposées**.

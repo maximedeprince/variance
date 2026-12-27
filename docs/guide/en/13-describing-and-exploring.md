@@ -4,7 +4,7 @@ This chapter covers the analyses of the **Analysis › Describe and Explore** fa
 
 **Describe before you test.** This is the step that is skipped most often, and the one that prevents the most errors. The number of values, the minimum and the maximum reveal a data-entry or unit error; comparing the mean with the median, the skewness, the histogram and the QQ plot show the shape of the distribution; the standard deviations of several groups tell you whether equal variances are plausible. A test chosen after this look is applied to data you understand; a test run blindly can answer a badly posed question with great precision.
 
-The examples use the sample data of the welcome window ("an example"): the One factor table "Two groups (t test)", the Two factors table "Two-way ANOVA (3 rows × 2 data sets, triplicates)", the Multivariable table "Clinical study (continuous, categorical and outcome variables)", the XY tables "Exponential decay (time course)" and "Dose-response (log dose, replicates)", and the Proportions table "Distribution of categories".
+The examples use the sample data of the welcome window ("Example"): the One factor table "Two groups (t test)", the Two factors table "Two-way ANOVA (3 rows × 2 data sets, triplicates)", the Multivariable table "Clinical study (continuous, categorical and outcome variables)", the XY tables "Exponential decay (time course)" and "Dose-response (log dose, replicates)", and the Proportions table "Distribution of categories".
 
 ## Common principles
 

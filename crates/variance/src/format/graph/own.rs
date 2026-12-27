@@ -226,9 +226,10 @@ fn forest(ui: &mut egui::Ui, palette: &ColorScheme, s: &mut GraphSpec) {
 /// The palette of the graph, a row of a grid.
 pub(crate) fn palette_row(ui: &mut egui::Ui, s: &mut GraphSpec) {
     ui.label(tr("Palette:"));
-    crate::theme::combo_box("fg_scheme").selected_text(&s.color_scheme).show_ui(ui, |ui| {
+    let shown = tr(&s.color_scheme).into_owned();
+    crate::theme::combo_box("fg_scheme").selected_text(shown).show_ui(ui, |ui| {
         for sc in builtin_schemes() {
-            if ui.selectable_label(s.color_scheme == sc.name, &sc.name).clicked() {
+            if ui.selectable_label(s.color_scheme == sc.name, tr(&sc.name)).clicked() {
                 s.apply_color_scheme(&sc);
             }
         }

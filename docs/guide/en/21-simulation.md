@@ -82,7 +82,7 @@ The simulated model assumes:
 - **exact X values**: no error is added to the X values;
 - **the same parameters for all data sets**: the data sets "Simulated A", "Simulated B"… differ only by the noise.
 
-Before using a simulation, compare it with real or pilot data: same curve shape, same spread (Sy.x of a fit), same relationship between spread and level of Y (constant or proportional). Also reread the parameter values displayed in the **Simulate** tab.
+Before using a simulation, compare it with real or pilot data: same curve shape, same spread (Sy.x of a fit), same relationship between spread and level of Y (constant or proportional). Also reread the parameter values displayed in the **Simulation** tab.
 
 ### Step by step in Variance
 
@@ -120,7 +120,7 @@ Exponential decay, one phase
 
 ### Reading the results
 
-The **Simulate** tab recalls the model: "Equation" (name of the equation, or "Custom equation"), "X values" (number of X values), "Data sets", "Replicates", then one line per parameter with the value actually used: this is where a misspelled name is spotted (value 1). The ⊞ "Simulated data" output table is an XY table: the X values, then one data set per simulation ("Simulated A", "Simulated B"…) with one subcolumn per replicate.
+The **Simulation** tab recalls the model: "Equation" (name of the equation, or "Custom equation"), "X values" (number of X values), "Data sets", "Replicates", then one line per parameter with the value actually used: this is where a misspelled name is spotted (value 1). The ⊞ "Simulated data" output table is an XY table: the X values, then one data set per simulation ("Simulated A", "Simulated B"…) with one subcolumn per replicate.
 
 ### Worked example
 
@@ -220,7 +220,7 @@ The values are drawn group by group: all of group A, then all of group B, and so
 
 ### Reading the results
 
-The **Simulate** tab contains only "Data sets" and "Values per data set"; the means and the error model are reread in the parameters (**Settings…**, Ctrl+Shift+A). The ⊞ "Simulated data" output table is a One factor table with one data set per group.
+The **Simulation** tab contains only "Data sets" and "Values per data set"; the means and the error model are reread in the parameters (**Settings…**, Ctrl+Shift+A). The ⊞ "Simulated data" output table is a One factor table with one data set per group.
 
 ### Worked example
 
@@ -310,7 +310,7 @@ The first two designs draw their two binomials in the same order: with the same 
 
 ### Reading the results
 
-The **Simulate** tab displays "Design" (the label of the chosen design) and "Total subjects" (always n₁ + n₂). The ⊞ "Simulated contingency table" output table is a contingency table ready to be analyzed.
+The **Simulation** tab displays "Design" (the label of the chosen design) and "Total subjects" (always n₁ + n₂). The ⊞ "Simulated contingency table" output table is a contingency table ready to be analyzed.
 
 ### Worked example
 

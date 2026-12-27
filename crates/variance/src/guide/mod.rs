@@ -8,6 +8,8 @@
 //! and a language switch.
 
 mod blocks;
+#[cfg(test)]
+mod french_labels;
 mod markdown;
 mod pages;
 

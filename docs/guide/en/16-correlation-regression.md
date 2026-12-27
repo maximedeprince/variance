@@ -108,7 +108,7 @@ For an XY table, the last tab, "Narrative results", states in sentences, for eac
 
 ### Worked example
 
-Data: Start window, table type **Multivariable**, "an example", example "Clinical study (continuous, categorical and outcome variables)": 40 subjects, with age (Age, years), weight (Weight, kg), height (Height, m), sex (Sex, M/F), a response to treatment (Response, 0/1), a follow-up time (Time) and an event (Event, 0/1).
+Data: Start window, table type **Multivariable**, "Example", example "Clinical study (continuous, categorical and outcome variables)": 40 subjects, with age (Age, years), weight (Weight, kg), height (Height, m), sex (Sex, M/F), a response to treatment (Response, 0/1), a follow-up time (Time) and an event (Event, 0/1).
 
 **Matrix.** Run **Correlation** with all the variables (Pearson, default options). Sex, being categorical, is ignored; the matrix covers 6 variables, that is 15 pairs. A few values:
 
@@ -244,7 +244,7 @@ Simple linear regression fits a line Y = a + b·X to XY data by the method of le
 
 ### Step by step in Variance
 
-1. Create an **XY** table: the X values in the X column, each group in a data set. Y replicates (subcolumns) are accepted, as well as summarized data formats (mean with SD, SEM, %CV or limits): only the means are then used, without weighting. To follow the example: Start window, XY type, "an example", example "Simple linear regression".
+1. Create an **XY** table: the X values in the X column, each group in a data set. Y replicates (subcolumns) are accepted, as well as summarized data formats (mean with SD, SEM, %CV or limits): only the means are then used, without weighting. To follow the example: Start window, XY type, "Example", example "Simple linear regression".
 2. Choose **Analysis › Curves and Regression › Simple Linear Regression**, the linear regression button in the Analyses group of the ribbon (tooltip "Simple linear regression"), or **Analyze** then "Simple Linear Regression" in the "Choose an Analysis" window.
 3. The "Simple Linear Regression – settings" window opens on the **Options** tab:
   - "Interpolate the unknowns on the standard curve" (unchecked): for each row that has a Y value but no X, computes the corresponding X on the line and its confidence interval;

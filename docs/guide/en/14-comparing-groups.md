@@ -27,7 +27,7 @@ Variance's code.
 3. The "<analysis name> – settings" window opens. Its tabs are specific to each analysis;
    the "Options" tab and the "Data sets" tab (one check box per data set, "Data sets to
    analyze:") are always present. The **OK**, **Cancel** and **Defaults** (restore the default
-   settings) buttons and the "Save as the default for new analyses" check box
+   settings) buttons and the "Save as default" check box
    are at the bottom of the window.
 4. After **OK**, a results sheet is created. It shows the name of the analysis, the
    **Settings…** button (Ctrl+Shift+A, also **Analysis › Analysis Settings…**), **Copy**
@@ -149,7 +149,7 @@ Nonparametric tests:
 
 ### Step by step in Variance
 
-1. Create a **One factor** table ("Start" window, "One factor" type): "Replicates one below the other, one group per column" for independent groups, or "Paired or repeated measures: one subject per row" for paired data. To follow the example, choose "an example" then "Two groups (t test)" or "Paired data
+1. Create a **One factor** table ("Start" window, "One factor" type): "Independent groups, values in columns" for independent groups, or "Matched values, one subject per row" for paired data. To follow the example, choose "Example", then "Two groups (t test)" or "Paired data
    (before/after)".
 2. Enter one column per group. For paired data, each row holds the two values of one pair; a
    row with a missing value is ignored by the paired tests.
@@ -849,7 +849,7 @@ plot".
 ### Step by step in Variance
 
 1. **Two factors** table: one row per variable (row label = name of the gene, time…), one data set
-   per group, replicates in subcolumns ("Replicates per point" in the Start window). For paired data, replicate i of A corresponds to replicate i of B.
+   per group, replicates in subcolumns ("Replicates side by side" in the Start window). For paired data, replicate i of A corresponds to replicate i of B.
 2. **Analysis › Compare Groups › Row-by-Row t Tests**.
 3. "Experimental Design" tab:
    - "First data set (A)", "Second data set (B)": the two groups (difference B − A);
@@ -1027,7 +1027,7 @@ comparison methods with a compact letter display.
 
 1. **One factor** table, one column per group, raw values (summary data are not accepted: message
    "one-way ANOVA needs raw replicate values"). For repeated measures, one row per subject
-   ("Paired or repeated measures: one subject per row"). Example: data
+   ("Matched values, one subject per row"). Example: data
    "Three groups (one-way ANOVA)".
 2. **Analysis › Compare Groups › One-Way ANOVA**.
 3. "Experimental Design" tab:
@@ -1453,7 +1453,7 @@ factors (repeated measures ANOVA for a complete balanced design) and the mixed-e
 
 ### Step by step in Variance
 
-1. Create a **Two factors** table with replicates ("Replicates per point" in the Start window); row labels = levels of the row factor, one data set per level of the column
+1. Create a **Two factors** table with replicates ("Replicates side by side" in the Start window); row labels = levels of the row factor, one data set per level of the column
    factor. For repeated measures, each subcolumn is a subject: with "RM by row factor",
    subcolumn 1 of data set A and subcolumn 1 of data set B are two different subjects; with
    "Both factors are repeated measures", subcolumn 1 is the same subject in all data sets.
@@ -2040,7 +2040,7 @@ mixed-effects model (REML) and estimates the variance components.
 
 1. **Nested** table: one data set per group, one subcolumn per experimental unit, the technical
    replicates of a unit one below the other in its subcolumn (Start window, "Nested" type,
-   "Units per group"). Example: "Nested design (2 treatments × 3 animals ×
+   "Units / group"). Example: "Nested design (2 treatments × 3 animals ×
    4 measurements)".
 2. **Analysis › Compare Groups › Nested t Test**.
 3. "Options" tab:
