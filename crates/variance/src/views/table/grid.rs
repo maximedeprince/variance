@@ -1,9 +1,9 @@
 //! Spreadsheet grid rendering, keyboard navigation, inline editing, and mouse selection.
 
 use super::{
-    TableUi, X_HEADER, auto_width, commit_edit, complete_title, decimals_of, fit_number, group_of,
-    group_texts, handle_keyboard, header_label, header_target, kind_text, numeric_column,
-    visible_columns,
+    OPENING_FRAMES, TableUi, X_HEADER, auto_width, closing_step, commit_edit, complete_title,
+    decimals_of, fit_number, grid_rows, group_of, group_texts, handle_keyboard, header_label,
+    header_target, kind_text, numeric_column, visible_columns,
 };
 use crate::app::App;
 use crate::commands::Cmd;
@@ -88,7 +88,7 @@ struct GridView<'a> {
 
 /// Draws the table editor.
 pub fn show(ui: &mut egui::Ui, app: &mut App, id: SheetId) {
-    let Some(t) = app.session.project.sheet(id).and_then(|s| s.as_table()).cloned() else {
+    let Some(mut t) = app.session.project.sheet(id).and_then(|s| s.as_table()).cloned() else {
         return;
     };
     // Only the active sheet is edited; a second pane of the split view only shows its table.
@@ -116,21 +116,22 @@ pub fn show(ui: &mut egui::Ui, app: &mut App, id: SheetId) {
         ui.label(tr("This table has no column to show."));
         return;
     }
-    let n_rows = (t.used_rows() + 50).max(t.n_rows).max(60);
     let font_size = app.session.prefs.table_font_size;
     let col_width = app.ui.table.col_width;
     let row_h = font_size + 8.0;
-    clamp_table_cursor(&mut app.ui.table, &t, n_rows, cols.len());
+    clamp_table_cursor(&mut app.ui.table, &t, cols.len());
     let dialog_open = !app.ui.dialog.is_none();
     let editing = app.ui.table.editing.is_some() || app.ui.table.edit_header.is_some();
     if interactive && !dialog_open && !editing && !crate::app::typing(ui.ctx()) {
-        handle_keyboard(ui, app, id, &t, &cols, n_rows, frozen);
+        handle_keyboard(ui, app, id, &mut t, &cols, frozen);
     }
     let autocomplete = app.session.prefs.autocomplete;
     let mut local = TableUi { hide_row_titles: app.ui.table.hide_row_titles, ..Default::default() };
     let st: &mut TableUi = if interactive { &mut app.ui.table } else { &mut local };
     let (widths, refit) = column_widths(&t, &cols, col_width, font_size, st);
-    let scroll_to = std::mem::take(&mut st.scroll_to_cursor).then_some(st.cursor);
+    // An editor that opens comes into view as well: out of sight, it would take no keystroke.
+    let follow = std::mem::take(&mut st.scroll_to_cursor) || st.focus_edit;
+    let scroll_to = follow.then_some(st.cursor);
     let pointer = ui.ctx().pointer_latest_pos();
     let primary_down = ui.input(|i| i.pointer.primary_down());
     if !primary_down {
@@ -145,7 +146,7 @@ pub fn show(ui: &mut egui::Ui, app: &mut App, id: SheetId) {
         widths: &widths,
         refit,
         decimals: &decimals,
-        n_rows,
+        n_rows: grid_rows(&t),
         row_h,
         font_size,
         interactive,
@@ -198,10 +199,10 @@ fn table_toolbar(
 }
 
 /// Keeps the cursor, anchor, and header editor inside the current grid dimensions.
-fn clamp_table_cursor(st: &mut TableUi, t: &DataTable, n_rows: usize, n_cols: usize) {
+fn clamp_table_cursor(st: &mut TableUi, t: &DataTable, n_cols: usize) {
     // The cursor stays inside the grid: columns may have been removed meanwhile (data set
     // deleted, fewer replicates, row titles hidden, undo).
-    let (max_r, max_c) = (n_rows - 1, n_cols - 1);
+    let (max_r, max_c) = (grid_rows(t) - 1, n_cols - 1);
     st.cursor = (st.cursor.0.min(max_r), st.cursor.1.min(max_c));
     st.anchor = (st.anchor.0.min(max_r), st.anchor.1.min(max_c));
     if st.edit_header.as_ref().is_some_and(|(d, _)| *d != X_HEADER && *d >= t.datasets.len()) {
@@ -310,6 +311,9 @@ fn render_grid(ui: &mut egui::Ui, view: &GridView<'_>, st: &mut TableUi, events:
                         row.col(|ui| render_row_number(ui, view, st, r, events));
                         for (ci, &c) in view.cols.iter().enumerate() {
                             row.col(|ui| {
+                                if view.scroll_to == Some((r, ci)) {
+                                    ui.scroll_to_rect(ui.max_rect(), None);
+                                }
                                 let is_cursor = st.cursor == (r, ci);
                                 if is_cursor && st.editing.is_some() {
                                     render_cell_editor(ui, view, st, (r, ci, c), events);
@@ -427,6 +431,7 @@ fn render_col_header(
         if st.focus_header {
             r.request_focus();
             st.focus_header = false;
+            st.opening = 0;
         }
         if ui.input(|i| i.key_pressed(egui::Key::Escape)) {
             events.header_cancel = true;
@@ -592,6 +597,8 @@ fn render_cell_editor(
     let text = st.editing.as_mut().expect("editing");
     let resp = ui.add(
         egui::TextEdit::singleline(text)
+            // The same id while the rows scroll, or the editor would lose the focus.
+            .id(ui.id().with("editor"))
             .desired_width(f32::INFINITY)
             .lock_focus(true)
             .font(egui::FontId::proportional(view.font_size)),
@@ -610,6 +617,13 @@ fn render_cell_editor(
         );
     });
     if st.focus_edit {
+        // At the next frame if an arrow came with the text: egui would pass the focus on to the
+        // widget next to the editor.
+        use egui::Key::{ArrowDown, ArrowLeft, ArrowRight, ArrowUp};
+        let arrows = [ArrowDown, ArrowLeft, ArrowRight, ArrowUp];
+        if ui.input(|i| arrows.into_iter().any(|k| i.key_pressed(k))) {
+            return;
+        }
         resp.request_focus();
         // Typing replaces the cell: the caret goes after the typed characters.
         st.edit_typed_len = text.chars().count();
@@ -632,6 +646,8 @@ fn render_cell_editor(
         st.focus_edit = false;
         return;
     }
+    // It has had the focus since the previous frame and keeps it on Tab: keystrokes may come.
+    st.opening = 0;
     // Autocompletion of row titles (View preferences): the rest of an existing title is
     // proposed, selected, as in a spreadsheet; typing goes on, Enter accepts it.
     if view.autocomplete && c == GridCol::RowTitle && resp.changed() {
@@ -648,40 +664,23 @@ fn render_cell_editor(
         }
         st.edit_typed_len = n;
     }
-    let (key, shift) = ui.input(|i| {
-        let k = [
-            egui::Key::Enter,
-            egui::Key::Tab,
-            egui::Key::Escape,
-            egui::Key::ArrowUp,
-            egui::Key::ArrowDown,
-            egui::Key::ArrowLeft,
-            egui::Key::ArrowRight,
-        ]
-        .into_iter()
-        .find(|k| i.key_pressed(*k));
-        (k, i.modifiers.shift)
+    // The Shift that counts is that of the key, not of the end of the frame.
+    let step = ui.input(|i| {
+        i.events.iter().find_map(|e| match e {
+            egui::Event::Key { key, pressed: true, modifiers: m, .. } => {
+                closing_step(*key, m.shift, st.edit_typed)
+            }
+            _ => None,
+        })
     });
-    let typed = st.edit_typed;
-    let mv: Option<(i64, i64)> = match key {
-        Some(egui::Key::Enter) => Some((if shift { -1 } else { 1 }, 0)),
-        Some(egui::Key::Tab) => Some((0, if shift { -1 } else { 1 })),
-        Some(egui::Key::ArrowUp) => Some((-1, 0)),
-        Some(egui::Key::ArrowDown) => Some((1, 0)),
-        Some(egui::Key::ArrowLeft) if typed => Some((0, -1)),
-        Some(egui::Key::ArrowRight) if typed => Some((0, 1)),
-        _ => None,
-    };
-    if key == Some(egui::Key::Escape) {
+    if ui.input(|i| i.key_pressed(egui::Key::Escape)) {
         st.editing = None;
         ui.memory_mut(|m| m.surrender_focus(resp.id));
-    } else if let Some((dr, dc)) = mv {
+    } else if let Some((dr, dc)) = step {
         events.commit = Some((r, ci, text.clone()));
         st.editing = None;
-        let nr = (r as i64 + dr).clamp(0, view.n_rows as i64 - 1) as usize;
-        let nc = (ci as i64 + dc).clamp(0, (view.cols.len() as i64 - 1).max(0)) as usize;
-        st.select(nr, nc);
-        st.scroll_to_cursor = true;
+        let to = (r as i64 + dr, ci as i64 + dc);
+        st.move_to(to, false, (view.n_rows, view.cols.len()));
         ui.memory_mut(|m| m.surrender_focus(resp.id));
     } else if resp.lost_focus() {
         // Clicked elsewhere: the value is kept, the cursor stays.
@@ -705,9 +704,6 @@ fn render_data_cell(
         ui.available_size(),
         if view.interactive { Sense::CLICK | Sense::DRAG } else { Sense::hover() },
     );
-    if view.scroll_to == Some((r, ci)) {
-        ui.scroll_to_rect(rect, None);
-    }
     record_cell_rect((r, ci), rect);
     let bg = if st.selected(r, ci) {
         Some(view.sel_color)
@@ -901,15 +897,14 @@ fn apply_grid_events(
             }
         }
         if double && !frozen {
-            st.editing = Some(t.edit_text(cols[c], r));
-            st.edit_typed = false;
-            st.focus_edit = true;
+            st.open_editor(t.edit_text(cols[c], r), false);
         }
     }
     if let Some(d) = events.header_edit_start {
         st.edit_header =
             Some((d, if d == X_HEADER { t.x_title.clone() } else { t.datasets[d].title.clone() }));
         st.focus_header = true;
+        st.opening = OPENING_FRAMES;
     }
     if events.header_cancel {
         st.edit_header = None;

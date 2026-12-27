@@ -3,8 +3,10 @@
 //! row headers), clipboard, context menu, column titles edited in place.
 
 mod grid;
+mod order;
 
 pub use grid::show;
+pub use order::keep_order;
 
 use crate::app::App;
 use crate::commands::Cmd;
@@ -12,6 +14,10 @@ use crate::i18n::tr;
 use eframe::egui::{self, Color32};
 use variance_engine::core::table::{Cell, CellValue, DataTable, GridCol, XFormat};
 use variance_engine::core::{SheetId, TableKind};
+
+/// Frames that keystrokes wait at most for an editor that opens (its row may have to scroll into
+/// view first), so that nothing can hold them for good.
+const OPENING_FRAMES: u8 = 240;
 
 /// Editor state.
 #[derive(Default)]
@@ -31,6 +37,8 @@ pub struct TableUi {
     pub focus_edit: bool,
     /// Focus must be given to the column title editor.
     pub focus_header: bool,
+    /// Frames that keystrokes may still wait for the editor that opens (0: it takes them).
+    pub opening: u8,
     /// Next paste is transposed.
     pub transpose_paste: bool,
     /// Table currently shown (selection is reset when it changes).
@@ -71,6 +79,25 @@ impl TableUi {
     fn select(&mut self, r: usize, c: usize) {
         self.cursor = (r, c);
         self.anchor = (r, c);
+    }
+
+    /// Moves the cursor to a cell, at most to the edge of a grid of `size` (rows, columns), and
+    /// brings it into view; `extend` keeps the other corner of the selection.
+    fn move_to(&mut self, (r, c): (i64, i64), extend: bool, size: (usize, usize)) {
+        let within = |x: i64, n: usize| x.clamp(0, (n as i64 - 1).max(0)) as usize;
+        self.cursor = (within(r, size.0), within(c, size.1));
+        if !extend {
+            self.anchor = self.cursor;
+        }
+        self.scroll_to_cursor = true;
+    }
+
+    /// Opens the editor of the cursor cell, with the first characters `typed` or its own text.
+    fn open_editor(&mut self, text: String, typed: bool) {
+        self.editing = Some(text);
+        self.edit_typed = typed;
+        self.focus_edit = true;
+        self.opening = OPENING_FRAMES;
     }
 }
 
@@ -274,6 +301,11 @@ pub fn grid_cursor(app: &App, t: &DataTable) -> (usize, usize) {
     (r, col)
 }
 
+/// Rows of the grid: those of the table and some empty ones, to go on typing.
+fn grid_rows(t: &DataTable) -> usize {
+    (t.used_rows() + 50).max(t.n_rows).max(60)
+}
+
 /// Position of the cursor for the status bar: "Row 3 · A:Y2".
 pub fn cursor_label(app: &App, t: &DataTable) -> String {
     let (r, c) = app.ui.table.cursor;
@@ -434,36 +466,74 @@ pub(super) fn commit_edit(
     }
 }
 
-/// Processes spreadsheet keyboard navigation, direct typing, and clipboard events.
+/// Rows and columns by which `key` moves the cursor when it validates the cell being edited
+/// (`typed`: see [`TableUi::edit_typed`]); `None` for the other keys.
+fn closing_step(key: egui::Key, shift: bool, typed: bool) -> Option<(i64, i64)> {
+    let forward = if shift { -1 } else { 1 };
+    match key {
+        egui::Key::Enter => Some((forward, 0)),
+        egui::Key::Tab => Some((0, forward)),
+        egui::Key::ArrowUp => Some((-1, 0)),
+        egui::Key::ArrowDown => Some((1, 0)),
+        egui::Key::ArrowLeft if typed => Some((0, -1)),
+        egui::Key::ArrowRight if typed => Some((0, 1)),
+        _ => None,
+    }
+}
+
+/// Enters in the cursor cell a value typed and validated within the frame, then moves by
+/// `step`, as its editor would. `t` follows the table.
+fn enter_value(
+    app: &mut App,
+    id: SheetId,
+    t: &mut DataTable,
+    cols: &[GridCol],
+    mut text: String,
+    step: (i64, i64),
+) {
+    let (r, c) = app.ui.table.cursor;
+    if cols[c] == GridCol::RowTitle && app.session.prefs.autocomplete {
+        complete_title(&mut text, &t.row_titles, r);
+    }
+    commit_edit(app, id, t, cols[c], r, &text);
+    if let Some(now) = app.session.project.table(id, None) {
+        t.clone_from(now);
+    }
+    let to = (r as i64 + step.0, c as i64 + step.1);
+    app.ui.table.move_to(to, false, (grid_rows(t), cols.len()));
+}
+
+/// Processes spreadsheet keyboard navigation, direct typing, and clipboard events, in their
+/// order ([`keep_order`] leaves for another frame what cannot be mixed). `t` follows the values
+/// entered.
 pub(super) fn handle_keyboard(
     ui: &egui::Ui,
     app: &mut App,
     id: SheetId,
-    t: &DataTable,
+    t: &mut DataTable,
     cols: &[GridCol],
-    n_rows: usize,
     frozen: bool,
 ) {
-    let events = ui.input(|i| i.events.clone());
-    let mods = ui.input(|i| i.modifiers);
+    let (events, shift) = ui.input(|i| (i.events.clone(), i.modifiers.shift));
     let last_used = t.used_rows().saturating_sub(1);
     let page = app.ui.table.page_rows.max(5) as i64;
-    let st = &mut app.ui.table;
-    let move_to = |r: i64, c: i64, extend: bool, st: &mut TableUi| {
-        let r = r.clamp(0, n_rows as i64 - 1) as usize;
-        let c = c.clamp(0, (cols.len() as i64 - 1).max(0)) as usize;
-        st.cursor = (r, c);
-        if !extend {
-            st.anchor = st.cursor;
-        }
-        st.scroll_to_cursor = true;
-    };
-    let (cr, cc) = (st.cursor.0 as i64, st.cursor.1 as i64);
     let last_col = cols.len() as i64 - 1;
     let mut actions: Vec<Cmd> = Vec::new();
     let mut typed = String::new();
     let mut pasted: Option<String> = None;
     for e in &events {
+        if let egui::Event::Key { key, pressed: true, modifiers: m, .. } = e
+            && !typed.is_empty()
+            && let Some(step) = closing_step(*key, m.shift, true)
+        {
+            enter_value(app, id, t, cols, std::mem::take(&mut typed), step);
+            continue;
+        }
+        let size = (grid_rows(t), cols.len());
+        let move_to =
+            |r: i64, c: i64, extend: bool, st: &mut TableUi| st.move_to((r, c), extend, size);
+        let st = &mut app.ui.table;
+        let (cr, cc) = (st.cursor.0 as i64, st.cursor.1 as i64);
         match e {
             egui::Event::Key { key, pressed: true, modifiers: m, .. } => match key {
                 egui::Key::ArrowUp if m.command => move_to(0, cc, m.shift, st),
@@ -474,15 +544,7 @@ pub(super) fn handle_keyboard(
                 egui::Key::ArrowDown => move_to(cr + 1, cc, m.shift, st),
                 egui::Key::ArrowLeft => move_to(cr, cc - 1, m.shift, st),
                 egui::Key::ArrowRight => move_to(cr, cc + 1, m.shift, st),
-                egui::Key::Tab => {
-                    move_to(cr, cc + if m.shift { -1 } else { 1 }, false, st);
-                    // Tab belongs to the grid, not to the focus of the menu buttons.
-                    ui.ctx().memory_mut(|mem| {
-                        if let Some(f) = mem.focused() {
-                            mem.surrender_focus(f);
-                        }
-                    });
-                }
+                egui::Key::Tab => move_to(cr, cc + if m.shift { -1 } else { 1 }, false, st),
                 egui::Key::Enter => move_to(cr + if m.shift { -1 } else { 1 }, cc, false, st),
                 egui::Key::Home if m.command => move_to(0, 0, m.shift, st),
                 egui::Key::End if m.command => move_to(last_used as i64, last_col, m.shift, st),
@@ -491,10 +553,7 @@ pub(super) fn handle_keyboard(
                 egui::Key::PageDown => move_to(cr + page, cc, m.shift, st),
                 egui::Key::PageUp => move_to(cr - page, cc, m.shift, st),
                 egui::Key::F2 if !frozen => {
-                    let cell_col = cols[st.cursor.1];
-                    st.editing = Some(t.edit_text(cell_col, st.cursor.0));
-                    st.edit_typed = false;
-                    st.focus_edit = true;
+                    st.open_editor(t.edit_text(cols[st.cursor.1], st.cursor.0), false);
                 }
                 egui::Key::Delete | egui::Key::Backspace if !frozen => {
                     actions.push(Cmd::ClearCells);
@@ -504,12 +563,12 @@ pub(super) fn handle_keyboard(
                 egui::Key::Space if m.shift => actions.push(Cmd::SelectRow),
                 _ => {}
             },
-            // AltGr characters arrive with Ctrl+Alt on Windows: they are typed too.
-            egui::Event::Text(s) if !frozen && (!mods.command || mods.alt) => typed.push_str(s),
+            // Always typed, whatever keys are held: AltGr is Ctrl+Alt on Windows.
+            egui::Event::Text(s) if !frozen => typed.push_str(s),
             egui::Event::Copy => actions.push(Cmd::Copy),
             egui::Event::Cut if !frozen => actions.push(Cmd::Cut),
             egui::Event::Paste(text) if !frozen => {
-                if mods.shift {
+                if shift {
                     // Ctrl+Shift+V: egui turns it into a paste, the dialog decides.
                     actions.push(Cmd::PasteSpecial);
                 } else {
@@ -520,9 +579,7 @@ pub(super) fn handle_keyboard(
         }
     }
     if !typed.is_empty() {
-        st.editing = Some(typed);
-        st.edit_typed = true;
-        st.focus_edit = true;
+        app.ui.table.open_editor(typed, true);
     }
     if let Some(text) = pasted {
         paste(app, id, t, cols, &text);
