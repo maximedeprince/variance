@@ -16,6 +16,7 @@ mod pages;
 pub use markdown::{Block, parse};
 pub use pages::show;
 
+use crate::i18n::fold;
 use markdown::{capitalize, plain, title_of};
 use std::sync::{Arc, OnceLock};
 
@@ -366,21 +367,6 @@ pub(super) struct Hit {
     extract: String,
     /// Character range of the matched query inside `extract`.
     at: std::ops::Range<usize>,
-}
-
-/// A character without case or accent (one character for one: the places stay the same).
-fn fold(c: char) -> char {
-    match c.to_lowercase().next().unwrap_or(c) {
-        'à' | 'â' | 'ä' | 'á' | 'ã' => 'a',
-        'ç' => 'c',
-        'é' | 'è' | 'ê' | 'ë' => 'e',
-        'î' | 'ï' | 'í' | 'ì' => 'i',
-        'ô' | 'ö' | 'ó' | 'ò' | 'õ' => 'o',
-        'ù' | 'û' | 'ü' | 'ú' => 'u',
-        'ÿ' => 'y',
-        '’' => '\'',
-        c => c,
-    }
 }
 
 /// Passages of the guide containing `query`, ignoring case and accents.

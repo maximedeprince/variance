@@ -1,6 +1,8 @@
 //! Keyboard-first Command Palette (`Ctrl+K`) searching project sheets, statistical analyses,
-//! and application commands with instant fuzzy matching.
+//! and application commands with instant fuzzy matching. The analyses also answer to everyday
+//! words ("compare 3 groups").
 
+use super::everyday_words::{CALCULATORS, Search};
 use super::window;
 use crate::app::App;
 use crate::commands::Cmd;
@@ -343,19 +345,7 @@ fn append_sheets_and_analyses(app: &App, items: &mut Vec<PaletteItem>) {
         });
     }
 
-    let active_table_kind = app.current().and_then(|(id, k)| match k {
-        SheetKind::Data => app.session.project.table(id, None).map(|t| t.kind),
-        SheetKind::Results => app.session.project.table(id, Some(0)).map(|t| t.kind),
-        SheetKind::Graph => app
-            .session
-            .project
-            .sheet(id)
-            .and_then(|s| s.as_graph())
-            .and_then(|g| app.session.project.table(g.source, g.source_output))
-            .map(|t| t.kind),
-        _ => None,
-    });
-    if let Some(tk) = active_table_kind {
+    if let Some(tk) = app.active_table_kind() {
         for def in registry().iter().filter(|d| d.accepts(tk)) {
             items.push(PaletteItem {
                 icon: crate::menus::family_icon(def.family),
@@ -370,6 +360,20 @@ fn append_sheets_and_analyses(app: &App, items: &mut Vec<PaletteItem>) {
     }
 }
 
+/// Score of an entry found by its everyday words: after a match in a name, which reaches at
+/// least 120, and before most of the matches of scattered letters.
+const EVERYDAY_SCORE: i32 = 115;
+
+/// Score of an entry whose everyday words answer the search.
+fn everyday_score(search: &Search, cmd: &Cmd) -> Option<i32> {
+    let found = match cmd {
+        Cmd::RunAnalysis(id) => search.describes(id),
+        Cmd::Calculators => search.describes(CALCULATORS),
+        _ => false,
+    };
+    found.then_some(EVERYDAY_SCORE)
+}
+
 /// Filters and ranks palette items against `query` using case-insensitive fuzzy scoring.
 fn filter_items(items: &[PaletteItem], query: &str) -> Vec<usize> {
     let q = query.trim();
@@ -380,11 +384,13 @@ fn filter_items(items: &[PaletteItem], query: &str) -> Vec<usize> {
         return order;
     }
     let fr = crate::i18n::is_french();
+    let search = Search::new(q);
     let mut scored: Vec<(i32, u8, usize)> = items
         .iter()
         .enumerate()
         .filter_map(|(i, it)| {
-            let mut best = score_pair(q, &it.title, &it.subtitle);
+            let mut best =
+                score_pair(q, &it.title, &it.subtitle).max(everyday_score(&search, &it.cmd));
             if fr {
                 let tr_title = if it.translate_title {
                     crate::i18n::tr(&it.title)
@@ -392,11 +398,7 @@ fn filter_items(items: &[PaletteItem], query: &str) -> Vec<usize> {
                     std::borrow::Cow::Borrowed(it.title.as_str())
                 };
                 let tr_sub = crate::i18n::tr(&it.subtitle);
-                let tr_score = score_pair(q, tr_title.as_ref(), tr_sub.as_ref());
-                best = match (best, tr_score) {
-                    (Some(a), Some(b)) => Some(a.max(b)),
-                    (a, b) => a.or(b),
-                };
+                best = best.max(score_pair(q, tr_title.as_ref(), tr_sub.as_ref()));
             }
             Some((best?, it.priority, i))
         })
@@ -506,5 +508,28 @@ mod tests {
         let s = filter_items(&items, "Results");
         assert_eq!(s[0], 0);
         crate::i18n::set_french(false);
+    }
+
+    #[test]
+    fn everyday_words_find_analyses_and_calculators() {
+        let item = |title: &str, cmd| PaletteItem {
+            icon: Icon::Analyze,
+            title: title.into(),
+            translate_title: true,
+            subtitle: String::new(),
+            shortcut: "",
+            cmd,
+            priority: 2,
+        };
+        let items = [
+            item("Statistical Calculators…", Cmd::Calculators),
+            item("Two-Group Comparisons", Cmd::RunAnalysis("ttest")),
+            item("One-Way ANOVA", Cmd::RunAnalysis("anova1")),
+        ];
+        assert_eq!(filter_items(&items, "comparer 3 groupes"), vec![2]);
+        assert_eq!(filter_items(&items, "avant après"), vec![1]);
+        assert_eq!(filter_items(&items, "sample size"), vec![0]);
+        // A part of the name comes first.
+        assert_eq!(filter_items(&items, "two groups")[0], 1);
     }
 }

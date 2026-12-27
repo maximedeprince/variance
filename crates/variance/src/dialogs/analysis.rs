@@ -1,19 +1,20 @@
 //! Analysis selection and results-sheet configuration dialogs: Choose an Analysis, Analyzed
 //! Data, and Decimal Places of Results.
 
+use super::everyday_words::Search;
 use super::{buttons, window};
 use crate::app::App;
 use crate::commands::Cmd;
 use crate::i18n::tr;
 use eframe::egui;
 use variance_engine::analysis::{AnalysisDef, Family, registry};
-use variance_engine::core::{ParamValue, SheetId, SheetKind, TableKind};
+use variance_engine::core::{ParamValue, SheetId, TableKind};
 
 /// "Analyze data" dialog state.
 pub struct AnalyzeState {
     /// Identifier of the currently selected analysis in the catalog.
     pub(crate) selected: Option<&'static str>,
-    /// Case-insensitive search filter applied to analysis names and descriptions.
+    /// Text searched in the names and the everyday words of the analyses.
     filter: String,
     /// Target input sheet and optional output-table index being analyzed.
     pub(crate) input: Option<(SheetId, Option<usize>)>,
@@ -26,17 +27,6 @@ pub struct AnalyzeState {
 impl AnalyzeState {
     /// Dialog for the active sheet.
     pub fn new(app: &App) -> Self {
-        let input = app.current().and_then(|(id, k)| match k {
-            SheetKind::Data => Some((id, None)),
-            SheetKind::Results => Some((id, Some(0))),
-            SheetKind::Graph => app
-                .session
-                .project
-                .sheet(id)
-                .and_then(|s| s.as_graph())
-                .map(|g| (g.source, g.source_output)),
-            _ => None,
-        });
         let mut st = Self {
             selected: None,
             filter: String::new(),
@@ -44,7 +34,7 @@ impl AnalyzeState {
             kind: None,
             datasets: vec![],
         };
-        st.set_input(app, input);
+        st.set_input(app, app.active_table());
         // The analysis used last is chosen when it suits the data.
         st.selected = app
             .session
@@ -141,20 +131,14 @@ fn analysis_list_column(
             egui::ScrollArea::vertical().id_salt("analyses").max_height(340.0).show(ui, |ui| {
                 crate::theme::clean_list_style(ui);
                 ui.set_min_width(300.0);
-                let f = st.filter.to_lowercase();
-                // The search matches the English and the displayed names.
-                let matches = |d: &AnalysisDef| {
-                    f.is_empty()
-                        || d.name.to_lowercase().contains(&f)
-                        || tr(d.name).to_lowercase().contains(&f)
-                };
+                let search = Search::new(&st.filter);
                 let recent: Vec<&AnalysisDef> = app
                     .session
                     .prefs
                     .recent_analyses
                     .iter()
                     .filter_map(|id| variance_engine::analysis::find(id))
-                    .filter(|d| matches(d))
+                    .filter(|d| search.keeps(d))
                     .collect();
                 let mut groups: Vec<(&str, Vec<&AnalysisDef>)> = Vec::new();
                 if !recent.is_empty() {
@@ -162,7 +146,7 @@ fn analysis_list_column(
                 }
                 for fam in Family::ALL {
                     let defs: Vec<_> =
-                        registry().iter().filter(|d| d.family == fam && matches(d)).collect();
+                        registry().iter().filter(|d| d.family == fam && search.keeps(d)).collect();
                     if !defs.is_empty() {
                         groups.push((fam.label(), defs));
                     }

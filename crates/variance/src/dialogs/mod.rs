@@ -5,6 +5,7 @@ pub mod batch_graphs;
 pub mod check_in_python;
 pub mod check_in_r;
 pub mod equations;
+mod everyday_words;
 pub mod export;
 pub mod graph;
 pub mod import;

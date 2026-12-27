@@ -4,7 +4,7 @@ use super::Cmd;
 use crate::app::App;
 use crate::dialogs::{self, Dialog};
 use variance_engine::core::style::Highlight;
-use variance_engine::core::{SheetId, SheetKind};
+use variance_engine::core::{SheetId, SheetKind, TableKind};
 
 impl App {
     /// Handles Analyze menu and results-sheet commands; returns `Some(cmd)` if unhandled.
@@ -47,20 +47,31 @@ impl App {
         None
     }
 
+    /// The table that an analysis started now would use: that of the active data sheet, the
+    /// first output table of the active results, or the source of the active graph. The second
+    /// value is the output table of a results sheet.
+    pub fn active_table(&self) -> Option<(SheetId, Option<usize>)> {
+        let (id, kind) = self.current()?;
+        match kind {
+            SheetKind::Data => Some((id, None)),
+            SheetKind::Results => Some((id, Some(0))),
+            SheetKind::Graph => {
+                let graph = self.session.project.sheet(id)?.as_graph()?;
+                Some((graph.source, graph.source_output))
+            }
+            _ => None,
+        }
+    }
+
+    /// Type of [`Self::active_table`]: the analyses that can run now depend on it.
+    pub fn active_table_kind(&self) -> Option<TableKind> {
+        let (id, output) = self.active_table()?;
+        self.session.project.table(id, output).map(|table| table.kind)
+    }
+
     /// Starts parameter configuration for analysis `id` using the active sheet's source table.
     fn run_analysis_on_current(&mut self, id: &'static str) {
-        let input = self.current().and_then(|(sid, k)| match k {
-            SheetKind::Data => Some((sid, None)),
-            SheetKind::Results => Some((sid, Some(0))),
-            SheetKind::Graph => self
-                .session
-                .project
-                .sheet(sid)
-                .and_then(|s| s.as_graph())
-                .map(|g| (g.source, g.source_output)),
-            _ => None,
-        });
-        match input {
+        match self.active_table() {
             Some((sid, out)) => {
                 self.ui.dialog = Dialog::Params(Box::new(dialogs::ParamsState::new_analysis(
                     &self.session,

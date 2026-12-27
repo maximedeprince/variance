@@ -508,18 +508,7 @@ fn linked_sheets_submenu(ui: &mut egui::Ui, app: &mut App, has_sheet: bool) {
 /// Renders the Analysis top-level menu (catalog by family, recent analyses, recalculation).
 fn analysis_menu(ui: &mut egui::Ui, app: &mut App, settings: bool) {
     top_menu(ui, "Analysis", |ui| {
-        let table_kind = app.current().and_then(|(id, k)| match k {
-            SheetKind::Data => app.session.project.table(id, None).map(|t| t.kind),
-            SheetKind::Results => app.session.project.table(id, Some(0)).map(|t| t.kind),
-            SheetKind::Graph => app
-                .session
-                .project
-                .sheet(id)
-                .and_then(|s| s.as_graph())
-                .and_then(|g| app.session.project.table(g.source, g.source_output))
-                .map(|t| t.kind),
-            _ => None,
-        });
+        let table_kind = app.active_table_kind();
         item_if(
             ui,
             app,

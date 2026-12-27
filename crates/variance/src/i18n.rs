@@ -144,7 +144,7 @@ const TABLES: &[&[(&str, &str)]] = &[
 ///
 /// The tables are indexed once into a hash map: `tr` runs for every visible label on every
 /// frame, so the lookup must not scan the thousands of entries each time.
-fn lookup_fr(en: &str) -> Option<&'static str> {
+pub fn lookup_fr(en: &str) -> Option<&'static str> {
     static INDEX: OnceLock<HashMap<&'static str, &'static str>> = OnceLock::new();
     INDEX
         .get_or_init(|| {
@@ -156,6 +156,25 @@ fn lookup_fr(en: &str) -> Option<&'static str> {
         })
         .get(en)
         .copied()
+}
+
+/// A character without case or accent, for the searches (one character for one: the places in
+/// the text stay the same).
+#[must_use]
+pub fn fold(c: char) -> char {
+    match c.to_lowercase().next().unwrap_or(c) {
+        'à' | 'â' | 'ä' | 'á' | 'ã' => 'a',
+        'ç' => 'c',
+        'é' | 'è' | 'ê' | 'ë' => 'e',
+        'î' | 'ï' | 'í' | 'ì' => 'i',
+        'ô' | 'ö' | 'ó' | 'ò' | 'õ' => 'o',
+        'ù' | 'û' | 'ü' | 'ú' => 'u',
+        'ÿ' => 'y',
+        '’' => '\'',
+        '×' => 'x',
+        '²' => '2',
+        c => c,
+    }
 }
 
 /// Top-level menus, submenus, menu commands, and context-menu entries.
