@@ -77,7 +77,7 @@ plusieurs Y), **Deux facteurs** (deux variables de groupement, lignes × colonne
 d'événement 1 = événement, 0 = censuré), **Proportions** (catégories d'un tout),
 **Variables multiples** (une ligne par individu, une colonne par variable, catégorielles
 comprises) et **Imbriqué** (sous-colonnes emboîtées dans des groupes). Les analyses proposées
-par le menu **Analyser** dépendent du type de la table active.
+par le menu **Analyse** dépendent du type de la table active.
 
 ## Statistiques descriptives
 

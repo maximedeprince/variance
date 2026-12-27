@@ -21,13 +21,37 @@ comparaisons multiples…) sont expliquées au chapitre « Principes de statisti
 5. **Quelle distribution ?** À peu près normale, lognormale (le logarithme est normal),
    franchement asymétrique ou ordinale ; avec quelle taille d'échantillon ?
 6. **Quel type de table ?** La structure des données détermine le type de table
-   Variance, et donc les analyses proposées : le menu **Analyser** grise celles qui ne
-   conviennent pas à la table active, et la fenêtre **Analyse › Choisir une analyse…** (« Which
-   analysis? ») les présente par famille, avec leur description en info-bulle.
+   Variance, et donc les analyses proposées : le menu **Analyse** grise celles qui ne
+   conviennent pas à la table active, et la fenêtre **Analyse › Choisir une analyse…** les
+   présente par famille, avec leur description en info-bulle.
+
+## L'aide « Quel test choisir ? »
+
+La fenêtre **Quel test choisir ?** pose les principales de ces questions, quatre au plus, et
+mène à l'analyse, à ses réglages et au type de table. Elle s'ouvre par **Analyse › Quel test
+choisir ?**, même sans table, par le bouton du même nom des fenêtres **Démarrer** et
+**Choisir une analyse**, ou par la palette de commandes (Ctrl+K).
+
+1. Cliquez votre but, puis répondez aux questions qui suivent. Les réponses restent affichées
+   en haut ; **Modifier** revient sur l'une d'elles, et garde les suivantes tant qu'elles ont
+   un sens.
+2. La dernière page donne l'analyse et la raison de ce choix, ses **Paramètres**, la **Table
+   de données** à préparer, et les **Autres choix** : version non paramétrique, dispersions
+   différentes, groupes ordonnés… Un réglage « à indiquer » dépend de vos données : par
+   exemple, les deux colonnes à comparer.
+3. Si la table active convient, **Ouvrir l’analyse** ouvre ses réglages déjà remplis ; rien
+   n'est calculé avant **OK**. Sinon, la fenêtre dit pourquoi, propose les tables du projet
+   qui conviennent, et **Créer cette table…** ouvre **Démarrer** sur le bon type de table. Une
+   fois la table remplie, rouvrez l'aide : vos réponses y sont encore.
+
+L'aide demande de quelle nature sont les valeurs, jamais si un test de normalité est
+« significatif » : la section « Points de décision », plus bas, dit pourquoi. Pour aller plus
+vite, les champs de recherche de **Choisir une analyse** et de la palette de commandes
+comprennent aussi des mots courants : « comparer 3 groupes », « avant après », « khi deux ».
 
 ## Du but à l'analyse
 
-| But | Type de table | Analyse Variance (menu **Analyser**) |
+| But | Type de table | Analyse Variance (menu **Analyse**) |
 |---|---|---|
 | Décrire un échantillon | Un facteur, XY, Deux facteurs, Imbriqué, Variables multiples | **Décrire et explorer › Statistiques descriptives** |
 | Décrire une distribution | Un facteur, XY, Deux facteurs | **Décrire et explorer › Distribution de fréquences** |

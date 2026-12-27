@@ -552,6 +552,7 @@ mod tests {
         let searches: &[(&str, &[&str], &str)] = &[
             ("comparer 3 groupes", &["anova1", "nested_anova", "contingency"], "ttest"),
             ("compare three groups", &["anova1", "nested_anova", "contingency"], "ttest"),
+            ("compare 3 groups", &["anova1", "nested_anova", "contingency"], "ttest"),
             ("plus de deux groupes", &["anova1"], "ttest"),
             ("more than two groups", &["anova1"], "ttest"),
             ("4 groupes", &["anova1"], "ttest"),
@@ -564,6 +565,7 @@ mod tests {
             ("proportions appariées", &["mcnemar"], "contingency"),
             ("khi deux", &["contingency", "compare_expected"], "ttest"),
             ("khi²", &["contingency", "compare_expected"], "ttest"),
+            ("chi square", &["contingency", "compare_expected"], "ttest"),
             ("test t", &["ttest", "one_sample", "nested_t"], "anova1"),
             ("Mann-Whitney", &["ttest"], "one_sample"),
             ("log-rank", &["survival"], "cox"),

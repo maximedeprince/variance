@@ -122,6 +122,7 @@ Une planche qui montre des graphes de plusieurs tables est liée à chacune d'el
 ### Analyse
 
 - **Choisir une analyse…** : la fenêtre de choix de l'analyse et des données (voir « Premiers pas »).
+- **Quel test choisir ?** : quelques questions mènent à l'analyse, à ses réglages et au type de table, même quand le projet n'a pas encore de table (voir « Choisir une analyse »).
 - **Récents** : les analyses lancées récemment (huit au plus), grisées si elles ne s'appliquent pas à la table active.
 - Un sous-menu par famille, qui liste ses analyses : **Préparer les données**, **Décrire et explorer**, **Courbes et régression**, **Comparer des groupes**, **Accord et diagnostic**, **Survie**, **Classification**, **Simuler**. Choisir une analyse ouvre directement ses réglages pour la table active (la table affichée, celle du graphe affiché, ou la première table de sortie des résultats affichés). Les analyses qui ne conviennent pas au type de la table sont grisées.
 - **Paramètres d’analyse…** (Ctrl+Maj+A) : rouvre les réglages de l'analyse affichée, ou de l'analyse dont le graphe affiché montre la courbe ou les résultats.
@@ -183,7 +184,7 @@ Ce menu place des objets sur un graphe ou une planche et les arrange (textes, fo
 
 ### Outils
 
-- **Palette de commandes…** (Ctrl+K / Cmd+K) : recherche floue et exécution au clavier de toute feuille, commande, analyse statistique, thème ou langue ;
+- **Palette de commandes…** (Ctrl+K / Cmd+K) : recherche floue et exécution au clavier de toute feuille, commande, analyse statistique, thème ou langue ; les analyses se trouvent aussi par des mots courants (« comparer 3 groupes ») ;
 - **Calculateurs…** : calculs rapides sans table (**Valeur P d’une statistique**, **Valeurs critiques**, **Statistiques descriptives**, **IC d’une moyenne**, **IC d’une proportion**, **Test t depuis moyenne, ET, n**, **Tableau 2×2 (Fisher, RR, OR)**, **Puissance et taille d’échantillon** pour tests t, deux proportions, ANOVA à un facteur, corrélation et survie log-rank) ;
 - **Scripts** : **Éditeur de scripts…** et **Exécuter un fichier script…** (voir « Import, export, impression ») ;
 - **Vérifier l’export XML…** : liste ce qui serait perdu à l'export vers le format d'échange XML ;

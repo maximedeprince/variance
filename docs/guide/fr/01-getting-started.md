@@ -25,7 +25,7 @@ La fenêtre **Démarrer** crée une table de données (et son graphe) ou ouvre u
 
 ### En haut
 
-À gauche, le titre **Nouvelle table** ; à droite, **Ouvrir…** (la fenêtre de choix de fichier, voir « Ouvrir un projet »), **Récents** (menu déroulant listant les fichiers récents et les modèles de l'utilisateur), **Projet démo** (remplace le projet en cours par le projet de démonstration, après confirmation s'il y a des modifications non enregistrées), **Guide** (ce guide, à sa page d'accueil), **Tutoriel** (le premier chapitre du tutoriel de statistiques) et une petite icône d'options (**Thème et langue**) pour régler le mode clair, sombre ou système et la langue de l'interface dès le démarrage.
+À gauche, le titre **Nouvelle table** ; à droite, **Ouvrir…** (la fenêtre de choix de fichier, voir « Ouvrir un projet »), **Récents** (menu déroulant listant les fichiers récents et les modèles de l'utilisateur), **Projet démo** (remplace le projet en cours par le projet de démonstration, après confirmation s'il y a des modifications non enregistrées), **Quel test choisir ?** (quelques questions mènent à l'analyse et au type de table, voir le chapitre « Choisir une analyse »), **Guide** (ce guide, à sa page d'accueil), **Tutoriel** (le premier chapitre du tutoriel de statistiques) et une petite icône d'options (**Thème et langue**) pour régler le mode clair, sombre ou système et la langue de l'interface dès le démarrage.
 
 ### Les cartes des types de tables
 
@@ -158,11 +158,13 @@ Affichez la table (ou un graphe de cette table, ou une feuille de résultats don
 
 ### Les deux moitiés de la fenêtre
 
-À gauche, **Analyse** : un champ **Rechercher…** filtre les analyses par leur nom ; dessous, les analyses sont rangées par famille (**Préparer les données**, **Décrire et explorer**, **Courbes et régression**, **Comparer des groupes**, **Accord et diagnostic**, **Survie**, **Classification**, **Simuler**), précédées de **Utilisées récemment** (les huit dernières analyses lancées, mémorisées d'une session à l'autre). Une analyse grisée ne s'applique pas à ce type de table ; l'info-bulle de chaque analyse la décrit. Variance présélectionne la dernière analyse utilisée qui convient à la table.
+À gauche, **Analyse** : un champ **Rechercher…** filtre les analyses par leur nom ou par des mots courants (« comparer 3 groupes », « avant après », « khi deux ») ; dessous, les analyses sont rangées par famille (**Préparer les données**, **Décrire et explorer**, **Courbes et régression**, **Comparer des groupes**, **Accord et diagnostic**, **Survie**, **Classification**, **Simuler**), précédées de **Utilisées récemment** (les huit dernières analyses lancées, mémorisées d'une session à l'autre). Une analyse grisée ne s'applique pas à ce type de table ; l'info-bulle de chaque analyse la décrit. Variance présélectionne la dernière analyse utilisée qui convient à la table.
 
 À droite, **Jeux de données à analyser** : la liste **Table** choisit les données (toute table du projet, ou une table de sortie d'une analyse, notée « nom des résultats › nom de la table de sortie ») ; dessous, une case par jeu de données (« A: Wild type »…) ; **Tout sélectionner** et **Tout désélectionner** cochent ou décochent tout.
 
 Cliquez **OK** (ou double-cliquez l'analyse) : la fenêtre des paramètres de l'analyse s'ouvre.
+
+> **Conseil** : si vous ne savez pas quelle analyse prendre, cliquez **Quel test choisir ?**, en bas à gauche (aussi **Analyse › Quel test choisir ?**, même sans table). Quelques questions mènent à l'analyse, ouvrent ses réglages déjà remplis, ou indiquent la table à créer ; voir le chapitre « Choisir une analyse ».
 
 ### La fenêtre des paramètres
 
@@ -430,7 +432,7 @@ Refaites le parcours avec l'exemple **Trois groupes (ANOVA à un facteur)** (« 
 
 ## Erreurs fréquentes
 
-- **Choisir un type de table qui ne correspond pas à la question.** Le type de table détermine les analyses proposées : deux groupes à comparer vont dans une table **Un facteur**, pas **XY** ; des effectifs (comptages) croisés vont dans une table **Contingence**. Une analyse grisée dans **Choisir une analyse** signale le plus souvent ce problème. Le type se change après coup dans **Format › Type et format de table…**.
+- **Choisir un type de table qui ne correspond pas à la question.** Le type de table détermine les analyses proposées : deux groupes à comparer vont dans une table **Un facteur**, pas **XY** ; des effectifs (comptages) croisés vont dans une table **Contingence**. Une analyse grisée dans **Choisir une analyse** signale le plus souvent ce problème. En cas de doute, **Analyse › Quel test choisir ?** donne le type de table et la disposition des données. Le type se change après coup dans **Format › Type et format de table…**.
 - **Saisir des données appariées dans des lignes différentes.** Pour un test apparié, les deux mesures d'un même sujet doivent être sur la même ligne ; choisissez **Valeurs appariées, un sujet par ligne** dans la fenêtre Démarrer.
 - **Taper des nombres qui restent du texte.** Une unité (« 12 mg »), deux séparateurs décimaux ou une lettre font d'une valeur un texte, affiché en rouge et ignoré par les analyses. Corrigez-le dans la cellule.
 - **Lire « 1,234 » comme mille deux cent trente-quatre.** La virgule seule est lue comme séparateur décimal : « 1,234 » vaut 1,234. Saisissez les milliers sans séparateur (1234) ou avec une espace (1 234).

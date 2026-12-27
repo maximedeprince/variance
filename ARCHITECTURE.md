@@ -208,7 +208,7 @@ Immediate-mode `egui`/`eframe` desktop application organized by domain under `cr
 | `navigator.rs` | Left project tree (section and linked-family views, search, Ctrl+click multi-selection) |
 | `views/` | Sheet editors: `table/` (spreadsheet grid), `results.rs` (tabs, Copy Methods, Check in R / Python), `info/` (constants & rich-text notes), `graph/` (interactive canvas, drawing tools, context menus), `gallery.rs`, `notes.rs` |
 | `format/` | Non-destructive working-copy dialogs (`axes/` with journal presets, `graph/`) and inline quick-format menus (`quick.rs`) |
-| `dialogs/` | Unified `Dialog` enum and modal/tool windows grouped by topic (`welcome`, `new_graph`, `analysis`, `check_in_r`, `check_in_python`, `palette`, `updates`, `params`, `equations`, `graph`, `layout`, `table`, `sheet`, `project`, `import`, `export`, `repeat`, `tools`) |
+| `dialogs/` | Unified `Dialog` enum and modal/tool windows grouped by topic (`welcome`, `new_graph`, `analysis`, `which_test/`, `everyday_words`, `check_in_r`, `check_in_python`, `palette`, `updates`, `params`, `equations`, `graph`, `layout`, `table`, `sheet`, `project`, `import`, `export`, `repeat`, `tools`) |
 | `inspector/` | Right-hand contextual inspector (`graph`, `annotation`, and table format) |
 | `i18n.rs` | Live bilingual English / French interface dictionary (`tr`, `sync`) with OS language auto-detection |
 | `objects.rs`, `paint.rs`, `thumbs.rs` | Multi-object selection/alignment/grouping, `DisplayList` painter, graph-type preview tiles |
@@ -257,6 +257,10 @@ regimes (`1e9` offsets, `1e-8` scales, ties, missing data, censoring, zero-count
 4. Add reference-value tests in `crates/variance-analysis/src/tests.rs` and differential cases in
    `crates/variance-validate/src/generator/` + `validation/r/reference.R`. Menus, dialogs,
    scripts, and `every_analysis_runs_on_sample_data` pick up the new analysis automatically.
+5. Give it its everyday words, in English and in French, in
+   `crates/variance/src/dialogs/everyday_words.rs` (a test asks for them). If a common question
+   leads to it, add it to the answers of **Which Test?** (`dialogs/which_test/`) and to the table
+   "From goal to analysis" of chapter 11 of both guides: a test compares the two.
 
 ### Adding a graph kind
 1. Add the variant to `GraphKind` in `crates/variance-core/src/graph/kinds.rs` (label, family,

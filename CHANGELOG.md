@@ -6,6 +6,17 @@ All notable changes to Variance are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Which Test?**, in the Start window, the **Analysis** menu, **Choose an Analysis** and the Command
+  Palette: four questions at most lead to the right analysis, with the reason for the choice, its
+  settings, the type of table and the way to lay out the data, and the other choices, such as the
+  nonparametric version. If the active table suits, the analysis opens with its settings filled in;
+  otherwise the Start window opens on the right type of table. The help asks what kind of values you
+  have, never whether a normality test is significant.
+- **Choose an Analysis** and the Command Palette find the analyses by everyday words, in French and in
+  English, with or without accents: "compare 3 groups", "before after", "khi deux"…
+
 ### Fixed
 
 - French guide: menus, windows, fields and choices are named as the French interface shows them,

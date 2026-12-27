@@ -25,7 +25,7 @@ The **Start** window creates a data table (and its graph) or opens a file. It op
 
 ### At the top
 
-On the left, the title **New table**; on the right, **Open…** (the file dialog, see "Opening a project"), **Recent** (dropdown listing recent files and user templates), **Demo project** (replaces the current project by the demonstration project, after a confirmation if there are unsaved changes), **Guide** (this guide, at its home page), **Tutorial** (the first chapter of the statistics tutorial) and a compact options icon (**Theme and language**) to switch between light, dark or system theme and between English, French or system language right from startup.
+On the left, the title **New table**; on the right, **Open…** (the file dialog, see "Opening a project"), **Recent** (dropdown listing recent files and user templates), **Demo project** (replaces the current project by the demonstration project, after a confirmation if there are unsaved changes), **Which Test?** (a few questions lead to the analysis and to the type of table, see the chapter "Choosing an analysis"), **Guide** (this guide, at its home page), **Tutorial** (the first chapter of the statistics tutorial) and a compact options icon (**Theme and language**) to switch between light, dark or system theme and between English, French or system language right from startup.
 
 ### The cards of the table types
 
@@ -158,11 +158,13 @@ Show the table (or a graph of this table, or a results sheet whose output table 
 
 ### The two halves of the dialog
 
-On the left, **Analysis**: a **Search…** box filters the analyses by name; below, the analyses are grouped by family (**Prepare Data**, **Describe and Explore**, **Curves and Regression**, **Compare Groups**, **Agreement and Diagnostics**, **Survival**, **Clusters**, **Simulate**), preceded by **Recent** (the last eight analyses run, remembered from one session to the next). A grayed analysis does not apply to this type of table; the tooltip of each analysis describes it. Variance preselects the last analysis used that suits the table.
+On the left, **Analysis**: a **Search…** box filters the analyses by name or by everyday words ("compare 3 groups", "before after", "chi square"); below, the analyses are grouped by family (**Prepare Data**, **Describe and Explore**, **Curves and Regression**, **Compare Groups**, **Agreement and Diagnostics**, **Survival**, **Clusters**, **Simulate**), preceded by **Recent** (the last eight analyses run, remembered from one session to the next). A grayed analysis does not apply to this type of table; the tooltip of each analysis describes it. Variance preselects the last analysis used that suits the table.
 
 On the right, **Data sets to analyze**: the **Table:** list chooses the data (any table of the project, or an output table of an analysis, shown as "results name › output table name"); below, one box per data set ("A: Wild type"…); **Select All** and **Deselect All** check or uncheck them all.
 
 Click **OK** (or double-click the analysis): the parameters dialog of the analysis opens.
+
+> **Tip:** if you do not know which analysis to take, click **Which Test?**, at the bottom left (also **Analysis › Which Test?**, even without a table). A few questions lead to the analysis, and open its settings already filled in or say which table to create; see the chapter "Choosing an analysis".
 
 ### The parameters dialog
 
@@ -430,7 +432,7 @@ Repeat the walkthrough with the sample **Three groups (one-way ANOVA)** ("Contro
 
 ## Common mistakes
 
-- **Choosing a table type that does not fit the question.** The table type decides which analyses are offered: two groups to compare go in a **One factor** table, not an **XY** table; crossed counts go in a **Contingency** table. A grayed analysis in **Choose an Analysis** usually points to this problem. The type can be changed afterwards in **Format › Table Type and Format…**.
+- **Choosing a table type that does not fit the question.** The table type decides which analyses are offered: two groups to compare go in a **One factor** table, not an **XY** table; crossed counts go in a **Contingency** table. A grayed analysis in **Choose an Analysis** usually points to this problem. When in doubt, **Analysis › Which Test?** gives the type of table and the way to lay out the data. The type can be changed afterwards in **Format › Table Type and Format…**.
 - **Entering paired data on different rows.** For a paired test, the two measurements of a subject must be on the same row; choose **Paired or repeated measures: one subject per row** in the Start window.
 - **Typing numbers that remain text.** A unit ("12 mg"), two decimal separators or a letter turn a value into text, shown in red and ignored by analyses. Correct it in the cell.
 - **Reading "1,234" as one thousand two hundred thirty-four.** A comma alone is read as a decimal separator: "1,234" is 1.234. Type thousands without a separator (1234) or with a space (1 234).

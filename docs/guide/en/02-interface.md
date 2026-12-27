@@ -122,6 +122,7 @@ A layout showing graphs of several tables is linked to each of them, but does no
 ### Analysis
 
 - **Choose an Analysis…**: the dialog for choosing the analysis and the data (see "Getting started").
+- **Which Test?**: a few questions lead to the analysis, its settings and the type of table, even when the project has no table yet (see "Choosing an analysis").
 - **Recent**: the analyses run recently (eight at most), grayed if they do not apply to the active table.
 - One submenu per family, listing its analyses: **Prepare Data**, **Describe and Explore**, **Curves and Regression**, **Compare Groups**, **Agreement and Diagnostics**, **Survival**, **Clusters**, **Simulate**. Choosing an analysis opens its settings directly for the active table (the table shown, that of the graph shown, or the first output table of the results shown). Analyses that do not suit the type of the table are grayed out.
 - **Analysis Settings…** (Ctrl+Shift+A): opens again the settings of the analysis shown, or of the analysis whose curve or results the graph shown displays.
@@ -183,7 +184,7 @@ This menu places objects on a graph or layout and arranges them (texts, shapes, 
 
 ### Tools
 
-- **Command Palette…** (Ctrl+K / Cmd+K): fuzzy-search and run any sheet, command, or statistical analysis from the keyboard;
+- **Command Palette…** (Ctrl+K / Cmd+K): fuzzy-search and run any sheet, command, or statistical analysis from the keyboard; everyday words find the analyses too ("compare 3 groups");
 - **Calculators…**: quick calculations without a table (**P value from a statistic**, **Critical values**, **Descriptive statistics**, **CI of a mean**, **CI of a proportion**, **t test from mean, SD, n**, **2×2 table (Fisher, RR, OR)**, **Power and sample size** for t tests, two proportions, one-way ANOVA, correlation, and log-rank survival);
 - **Scripts**: **Script Editor…** and **Run a Script File…** (see "Import, export, print");
 - **Check the XML Export…**: lists what would be lost when exporting to the XML exchange format;
