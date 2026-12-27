@@ -444,7 +444,9 @@ STRINGS: dict[str, dict[str, object]] = {
             "lead": (
                 "Fit any of 104 built-in equations across 15 families (dose-response, binding, "
                 "enzyme kinetics, growth, decay, peaks, radiobiology, standard curves) or write "
-                "your own explicit, implicit, or differential (ODE) equation saved in the project."
+                "your own explicit, implicit, or differential (ODE) equation saved in the project. "
+                "Not sure which analysis you need? “Which Test?” asks four questions at most, says "
+                "why an analysis suits, and opens it with its settings filled in."
             ),
             "cap_left": "Equation library with search, global shared parameters, constraints, weighting (1/Y²), robust/ROUT fitting, and AICc / F model comparison.",
             "cap_right": "Parameter estimates, standard errors, asymmetric profile-likelihood 95% CIs, EC50, R², and AICc.",
@@ -726,7 +728,9 @@ STRINGS: dict[str, dict[str, object]] = {
                 "Ajustez l'une des 104 équations intégrées réparties en 15 familles (dose-réponse, "
                 "liaison, cinétique enzymatique, croissance, exponentielles, pics, radiobiologie, "
                 "courbes étalons) ou écrivez vos propres équations explicites, implicites ou "
-                "différentielles (EDO) enregistrées dans le projet."
+                "différentielles (EDO) enregistrées dans le projet. Si vous hésitez, l'aide « Quel test "
+                "choisir ? » pose quatre questions au plus, dit pourquoi une analyse convient et "
+                "l'ouvre déjà réglée."
             ),
             "cap_left": "Bibliothèque de 104 équations avec recherche, ajustement global à paramètres partagés, contraintes, pondération (1/Y²), méthode robuste/ROUT et comparaison AICc / F.",
             "cap_right": "Paramètres ajustés, erreurs types, intervalles de confiance asymétriques par profil de vraisemblance, EC50, R² et AICc.",

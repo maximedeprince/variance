@@ -190,6 +190,18 @@ paragraph citing the exact test, model options, confidence level, and Variance v
 | **Clustering** | Hierarchical clustering (dendrograms), k-means |
 | **Simulate** | Random XY data, random groups, random 2×2 tables, Monte Carlo simulations |
 
+When you are not sure which one you need, **Which Test?** asks four questions at most: the goal, the
+groups, the same subjects or not, and the kind of values. It then gives the analysis and the reason
+for the choice, its settings, the table it needs, and the other choices, such as the nonparametric
+version. If the active table suits, a button opens the analysis with its settings filled in. The help
+never asks whether a normality test is significant: [chapter 11 of the
+guide](docs/guide/en/11-choosing-a-test.md) says why. The searches also find an analysis by everyday
+words, such as “compare 3 groups” or “before after”.
+
+<p align="center">
+  <img src="docs/images/readme/choix-du-test.png" width="600" alt="Which Test? window: the four answers given, the one-way ANOVA recommended with the reason for the choice, its settings, the table it needs, four other choices, and the Open the Analysis button">
+</p>
+
 ### Nonlinear Regression & 104-Equation Library
 
 <table>
@@ -323,8 +335,9 @@ binary with accent- and case-insensitive search.
   **Preferences › View**, or the Command Palette; instant light/dark theme toggle (graphs stay
   paper-white like print).
 - **Command Palette & opt-in updates:** press **Ctrl+K** (**⌘K** on macOS) to fuzzy-search sheets,
-  commands, compatible analyses, language, and theme from the keyboard; **Help › Check for
-  Updates…** checks GitHub Releases strictly on demand (zero automatic background connections).
+  commands, compatible analyses (by name or by everyday words), language, and theme from the
+  keyboard; **Help › Check for Updates…** checks GitHub Releases strictly on demand (zero automatic
+  background connections).
 
 ![Four-graph layout in dark mode](docs/images/readme/theme-sombre.png)
 
@@ -438,7 +451,7 @@ python -m http.server --directory target/web   # then open http://localhost:8000
 ```
 
 <p align="center">
-  <img src="docs/images/readme/accueil.png" width="680" alt="Variance Start window showing table type cards, format settings, live preview, and Demo Project / Guide buttons">
+  <img src="docs/images/readme/accueil.png" width="680" alt="Variance Start window showing table type cards, format settings, live preview, and Demo project / Which Test? / Guide buttons">
 </p>
 
 ---
