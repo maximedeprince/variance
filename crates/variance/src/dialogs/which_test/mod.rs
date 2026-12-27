@@ -160,6 +160,8 @@ pub(super) fn show(ctx: &egui::Context, app: &mut App) -> bool {
                 ui.spacing_mut().scroll.bar_outer_margin = -SCROLL_MARGIN;
                 egui::ScrollArea::vertical()
                     .id_salt(("which_test", &st.answers, st.changed, st.choice))
+                    // The full height at once, instead of a little more on each frame.
+                    .min_scrolled_height(height)
                     .max_height(height)
                     .auto_shrink([false, true])
                     .show(ui, |ui| action = page(ui, app, &st));

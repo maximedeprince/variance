@@ -418,6 +418,17 @@ fn draw(
     ctx.run(egui::RawInput { screen_rect, ..Default::default() }, content).shapes
 }
 
+/// Where a label is on screen, if all of it is.
+fn place(shapes: &[egui::epaint::ClippedShape], label: &str) -> Option<egui::Rect> {
+    let text = tr(label);
+    shapes.iter().find_map(|shape| match &shape.shape {
+        egui::Shape::Text(t) if t.galley.text() == text => {
+            Some(t.visual_bounding_rect()).filter(|&place| shape.clip_rect.contains_rect(place))
+        }
+        _ => None,
+    })
+}
+
 #[test]
 fn the_texts_take_few_lines_on_their_tiles() {
     // The tiles are drawn for the font of Windows: one line for each text. Those of the other
@@ -469,23 +480,34 @@ fn the_buttons_of_the_start_window_leave_room_for_its_title() {
                     assert!(welcome(ctx, &mut app, &mut start));
                 });
             }
-            let place = |label| {
-                let text = tr(label);
-                let on_screen = shapes.iter().find_map(|s| match &s.shape {
-                    egui::Shape::Text(t) if t.galley.text() == text => {
-                        Some(t.visual_bounding_rect())
-                    }
-                    _ => None,
-                });
-                on_screen.unwrap_or_else(|| panic!("no “{text}” on screen"))
-            };
             // The label of a button comes after its margin and its icon.
-            let (title, label) = (place("New table"), place("Open…"));
+            let [title, label] = ["New table", "Open…"].map(|text| {
+                place(&shapes, text).unwrap_or_else(|| panic!("no “{text}” on screen"))
+            });
             let gap = label.left() - 32.0 - title.right();
             assert!(gap > 8.0, "{width} points, French: {french}: {gap} left");
         }
     }
     set_french(false);
+}
+
+#[test]
+fn the_pages_show_their_buttons_in_three_frames() {
+    // On a slow computer, no more follow a click: the page would wait for the next move of the
+    // mouse to be whole.
+    let sizes = [egui::vec2(800.0, 500.0), egui::vec2(1024.0, 768.0), egui::vec2(1920.0, 1080.0)];
+    for size in sizes {
+        let (ctx, mut app) = application();
+        crate::theme::apply(&ctx, Theme::Light);
+        for answers in ["", "1", "1,3", "1,3,1", "1,3,1,1", "3,5", "11"] {
+            app.ui.which_test = WhichTest::from_spec(answers);
+            let mut shapes = Vec::new();
+            for _ in 0..3 {
+                shapes = draw(&ctx, size, |ctx| assert!(show(ctx, &mut app)));
+            }
+            assert!(place(&shapes, "Close").is_some(), "answers {answers:?}, screen {size:?}");
+        }
+    }
 }
 
 #[test]
