@@ -36,6 +36,14 @@ All notable changes to Variance are listed here. The format follows
 - French guide and README: a Layout sheet is called a **planche** throughout, as the app calls it,
   instead of « layout » or « mise en page ».
 
+### Known issues
+
+- On Linux, another program of your session can cut Variance off from the screen reader and from the
+  **Open** and **Save** windows of the system until Variance restarts. It gets no access to your data.
+  The flaw is in the `zbus` library
+  ([RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724)); the library that speaks to
+  the screen reader does not accept its corrected version yet.
+
 ## [0.4.1] - 2026-12-23
 
 ### Changed
