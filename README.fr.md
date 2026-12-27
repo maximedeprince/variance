@@ -181,6 +181,18 @@ de confiance et la version de Variance sur l'ensemble des 61 analyses.
 | Groupements | classification hiérarchique, k-moyennes |
 | Simuler | données XY aléatoires, groupes aléatoires, table 2×2 aléatoire, simulations de Monte Carlo |
 
+Quand on hésite entre elles, l'aide **Quel test choisir ?** (**Which Test?**) pose quatre questions
+au plus : le but, les groupes, les mêmes sujets ou non, le type de valeurs. Elle donne ensuite
+l'analyse et la raison de ce choix, ses réglages, la table qu'il lui faut et les autres choix
+possibles, comme la version non paramétrique. Si la table active convient, un bouton ouvre l'analyse
+déjà réglée. L'aide ne demande jamais si un test de normalité est « significatif » : le
+[chapitre 11 du guide](docs/guide/fr/11-choosing-a-test.md) explique pourquoi. Les recherches trouvent
+aussi une analyse par des mots courants, comme « comparer 3 groupes » ou « avant après ».
+
+<p align="center">
+  <img src="docs/images/readme/choix-du-test.png" width="600" alt="Fenêtre Which Test? : les quatre réponses données, l'ANOVA à un facteur recommandée avec la raison de ce choix, ses réglages, la table qu'il lui faut, quatre autres choix et le bouton Open the Analysis">
+</p>
+
 Les mesures répétées incomplètes et les plans emboîtés passent par un modèle mixte (REML).
 
 ### Régression non linéaire
@@ -338,7 +350,7 @@ avec zoom, raccourcis clavier adaptés à la plateforme (`⌘`/`⇧`/`⌥` sous 
   **Affichage › Langue**, **Préférences › Affichage** ou la palette de commandes.
 - **Thème clair ou sombre** : bascule en un clic en haut à droite ou via **Affichage › Thème**.
 - **Palette de commandes (`Ctrl+K` / `⌘K`)** : recherche floue au clavier des feuilles, commandes,
-  analyses compatibles, thème et langue.
+  analyses compatibles (par leur nom ou par des mots courants), thème et langue.
 - **Vérifier les mises à jour… (`Aide › Vérifier les mises à jour…`)** : vérification strictement
   manuelle / opt-in sur GitHub Releases (zéro connexion réseau automatique).
 
@@ -456,10 +468,11 @@ cargo run --release -p variance
 La fenêtre Start propose de créer une table de l'un des huit types, choisi sur des cartes
 selon son usage, vide ou remplie de données d'exemple, avec son graphe ; d'ouvrir un projet ou le projet de démonstration
 (**Aide › Ouvrir le projet de démonstration**, qui présente chaque type de table, des analyses typiques, des
-graphes annotés et une planche) ; et d'ouvrir le guide.
+graphes annotés et une planche) ; de trouver la bonne analyse en quelques questions
+(**Quel test choisir ?**) ; et d'ouvrir le guide.
 
 <p align="center">
-  <img src="docs/images/readme/accueil.png" width="700" alt="Fenêtre Start : cartes des huit types de tables, réglages du type XY, aperçu de la table et de son graphe, boutons pour ouvrir un fichier, le projet de démonstration et le guide">
+  <img src="docs/images/readme/accueil.png" width="700" alt="Fenêtre Start : cartes des huit types de tables, réglages du type XY, aperçu de la table et de son graphe, boutons pour ouvrir un fichier, le projet de démonstration, l'aide au choix du test et le guide">
 </p>
 
 Un fichier passé en argument est ouvert au démarrage (`variance projet.var`). Pour la
@@ -601,13 +614,13 @@ besoin du redistribuable Visual C++.
 validez et envoyez, puis envoyez l'étiquette du même numéro :
 
 ```bash
-git tag v0.4.1
-git push origin v0.4.1
+git tag v0.5.0
+git push origin v0.5.0
 ```
 
 **Release builds** vérifie que l'étiquette correspond à la version, relance la CI multi-OS, compile
 pour Windows, macOS et Linux, contrôle les sommes SHA-256, puis crée la version GitHub avec tous
-les paquets et `SHA256SUMS.txt` (un numéro à suffixe, `0.4.1-rc.1`, est publié en préversion).
+les paquets et `SHA256SUMS.txt` (un numéro à suffixe, `0.5.0-rc.1`, est publié en préversion).
 **Run workflow** sur l'étiquette (« Use workflow from » › **Tags**) republie les fichiers
 d'une version existante.
 

@@ -13,9 +13,14 @@ all-features = true
 [advisories]
 # Every known vulnerability (RustSec advisory database) fails the check; unmaintained or
 # unsound crates fail it when Variance depends on them directly. An advisory that does not
-# apply to Variance can be ignored here, with the reason:
-#   ignore = [{ id = "RUSTSEC-0000-0000", reason = "…" }]
-ignore = []
+# apply to Variance, or that no update can settle yet, can be ignored here, with the reason.
+ignore = [
+  # Desktop version for Linux only (file dialogs, screen reader): another program of the
+  # session can cut both off until Variance restarts, but can neither read nor change data.
+  # Corrected in zbus 6.9, which no version of accesskit_unix accepts yet. To be removed as
+  # soon as one does: https://github.com/AccessKit/accesskit/issues/881
+  { id = "RUSTSEC-2026-0724", reason = "zbus 5 on Linux: local denial of service, no corrected version that accesskit_unix accepts" },
+]
 
 [licenses]
 # Licenses accepted for the crates compiled into the executables (development dependencies
