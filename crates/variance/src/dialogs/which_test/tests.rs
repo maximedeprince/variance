@@ -414,7 +414,10 @@ fn draw(ctx: &egui::Context, size: egui::Vec2, mut content: impl FnMut(&egui::Co
 }
 
 #[test]
-fn the_texts_fit_on_their_tiles() {
+fn the_texts_take_few_lines_on_their_tiles() {
+    // The tiles are drawn for the font of Windows: one line for each text. Those of the other
+    // systems are wider: two lines at most.
+    let most = if cfg!(windows) { 1 } else { 2 };
     let (ctx, _app) = application();
     draw(&ctx, egui::vec2(800.0, 600.0), |_| {});
     let mut too_long = BTreeSet::new();
@@ -424,10 +427,10 @@ fn the_texts_fit_on_their_tiles() {
             set_french(french);
             for (text, font) in [(title, tile::title_font()), (detail, tile::detail_font())] {
                 let text = tr(text).into_owned();
-                let width = ctx
-                    .fonts(|f| f.layout_no_wrap(text.clone(), font, egui::Color32::BLACK).size().x);
-                if width > room {
-                    too_long.insert(format!("“{text}”: {width} > {room}"));
+                let color = egui::Color32::BLACK;
+                let lines = ctx.fonts(|f| f.layout(text.clone(), font, color, room).rows.len());
+                if lines > most {
+                    too_long.insert(format!("“{text}”: {lines} lines"));
                 }
             }
         }

@@ -230,20 +230,22 @@ fn question(ui: &mut egui::Ui, asked: &Question, current: Option<usize>) -> Opti
         ui.label(egui::RichText::new(tr(asked.hint)).size(12.5).color(p.text_weak));
     }
     ui.add_space(8.0);
-    let narrowest = if asked.answers[0].picture.is_some() { GOAL_TILE } else { TILE };
+    let choices: Vec<Tile<'_>> = (asked.answers.iter().enumerate())
+        .map(|(i, answer)| {
+            let selected = current == Some(i);
+            Tile { title: answer.title, detail: answer.detail, selected }
+        })
+        .collect();
     let mut chosen = None;
-    tiles(ui, asked.answers.len(), narrowest, |ui, i, width| {
-        let answer = &asked.answers[i];
-        let selected = current == Some(i);
-        let tile = Tile { title: answer.title, detail: answer.detail, selected };
-        let clicked = match answer.picture {
+    tiles(ui, &choices, asked.answers[0].picture.is_some(), |ui, i, size| {
+        let clicked = match asked.answers[i].picture {
             Some(picture) => {
                 let draw = |painter: &egui::Painter, rect, p, selected| {
                     picture.paint(painter, rect, p, selected);
                 };
-                tile.show(ui, width, Some(&draw)).clicked()
+                choices[i].show(ui, size, Some(&draw)).clicked()
             }
-            None => tile.show(ui, width, None).clicked(),
+            None => choices[i].show(ui, size, None).clicked(),
         };
         if clicked {
             chosen = Some(i);
@@ -252,23 +254,25 @@ fn question(ui: &mut egui::Ui, asked: &Question, current: Option<usize>) -> Opti
     chosen
 }
 
-/// Lays out `n` tiles of the same width, `narrowest` at least: as many per row as there is room
-/// for. `show` draws one, given its number and its width.
+/// Lays out tiles of the same size, with a drawing or not: as many per row as there is room for.
+/// `show` draws one, given its number and its size.
 fn tiles(
     ui: &mut egui::Ui,
-    n: usize,
-    narrowest: f32,
-    mut show: impl FnMut(&mut egui::Ui, usize, f32),
+    choices: &[Tile<'_>],
+    with_picture: bool,
+    mut show: impl FnMut(&mut egui::Ui, usize, egui::Vec2),
 ) {
+    let narrowest = if with_picture { GOAL_TILE } else { TILE };
     let total = ui.available_width();
     let columns = (((total + tile::GAP) / (narrowest + tile::GAP)) as usize).max(1);
     let width = ((total + tile::GAP) / columns as f32 - tile::GAP).floor();
+    let size = egui::vec2(width, tile::common_height(ui, choices, width, with_picture));
     ui.scope(|ui| {
         ui.spacing_mut().item_spacing = egui::vec2(tile::GAP, tile::GAP);
-        for row in 0..n.div_ceil(columns) {
+        for row in 0..choices.len().div_ceil(columns) {
             ui.horizontal(|ui| {
-                for i in (row * columns..n).take(columns) {
-                    show(ui, i, width);
+                for i in (row * columns..choices.len()).take(columns) {
+                    show(ui, i, size);
                 }
             });
         }

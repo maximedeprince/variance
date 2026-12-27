@@ -2,7 +2,7 @@
 
 use super::advice::{Advice, Fit, Setting};
 use super::questions::Next;
-use super::{Action, TILE, WhichTest, tiles};
+use super::{Action, WhichTest, tiles};
 use crate::app::App;
 use crate::dialogs::tile::{self, Tile};
 use crate::i18n::{tr, tr_args};
@@ -232,11 +232,12 @@ fn other_choices(
     ui.add_space(12.0);
     section_label(ui, "Other choices");
     ui.add_space(4.0);
+    let choices: Vec<Tile<'_>> = (others.iter().map(|&i| analyses[i]))
+        .map(|other| Tile { title: other.name, detail: other.when, selected: false })
+        .collect();
     let mut action = None;
-    tiles(ui, others.len(), TILE, |ui, i, width| {
-        let other = analyses[others[i]];
-        let tile = Tile { title: other.name, detail: other.when, selected: false };
-        if tile.show(ui, width, None).clicked() {
+    tiles(ui, &choices, false, |ui, i, size| {
+        if choices[i].show(ui, size, None).clicked() {
             action = Some(Action::Choose(others[i]));
         }
     });

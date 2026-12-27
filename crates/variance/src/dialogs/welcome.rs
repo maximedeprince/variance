@@ -392,12 +392,11 @@ fn purpose(kind: TableKind) -> &'static str {
 }
 
 /// A tile of the Start window: schematic diagram beside the table name and purpose.
-fn card(ui: &mut egui::Ui, kind: TableKind, selected: bool, width: f32) -> egui::Response {
-    let tile = Tile { title: kind.label(), detail: purpose(kind), selected };
+fn card(ui: &mut egui::Ui, kind: TableKind, tile: Tile<'_>, size: egui::Vec2) -> egui::Response {
     let draw = |painter: &egui::Painter, rect, p, selected| {
         table_icons::paint(painter, rect, kind, p, selected);
     };
-    tile.show(ui, width, Some(&draw))
+    tile.show(ui, size, Some(&draw))
 }
 
 /// Quiet one-line description of the currently selected table type.
@@ -602,11 +601,15 @@ fn welcome_pane(ui: &mut egui::Ui, app: &mut App, st: &mut WelcomeState) -> bool
     let gap = tile::GAP;
     let total_w = ui.available_width().floor();
     let card_w = ((total_w - 3.0 * gap) / 4.0).floor().max(196.0);
+    let tile =
+        |kind: TableKind, selected| Tile { title: kind.label(), detail: purpose(kind), selected };
+    let tiles = START_ORDER.map(|kind| tile(kind, false));
+    let size = egui::vec2(card_w, tile::common_height(ui, &tiles, card_w, true));
     for row in START_ORDER.chunks(4) {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = gap;
             for &k in row {
-                if card(ui, k, st.kind == k, card_w).clicked() && st.kind != k {
+                if card(ui, k, tile(k, st.kind == k), size).clicked() && st.kind != k {
                     select_kind(app, st, k);
                 }
             }
