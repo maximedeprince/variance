@@ -226,8 +226,9 @@ fn welcome_header(ui: &mut egui::Ui, app: &mut App) -> bool {
                 app.cmd(Cmd::Guide(Guide::User));
                 close = true;
             }
-            // In a narrow window, the icon alone: the title of the window keeps its place.
-            let which_test = if ui.available_width() < 500.0 {
+            // In a narrow window, the icon alone: the title keeps its place. This button and those
+            // on its left take up to 525 points, in French with the widest font.
+            let which_test = if ui.available_width() < 540.0 {
                 icons::icon_menu_button(ui, Icon::WhichTest).on_hover_text(tr("Which Test?"))
             } else {
                 icons::button(ui, Icon::WhichTest, "Which Test?")

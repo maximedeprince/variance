@@ -3,6 +3,7 @@
 
 use super::advice::Fit;
 use super::*;
+use crate::dialogs::welcome::{WelcomeState, welcome};
 use crate::guide::chapters;
 use crate::i18n::{is_known, set_french};
 use std::collections::BTreeSet;
@@ -407,10 +408,14 @@ fn application() -> (egui::Context, App) {
     (ctx, app)
 }
 
-/// Draws one frame of a screen of `size` points.
-fn draw(ctx: &egui::Context, size: egui::Vec2, mut content: impl FnMut(&egui::Context)) {
+/// Draws one frame of a screen of `size` points; returns what is on it.
+fn draw(
+    ctx: &egui::Context,
+    size: egui::Vec2,
+    content: impl FnMut(&egui::Context),
+) -> Vec<egui::epaint::ClippedShape> {
     let screen_rect = Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size));
-    let _ = ctx.run(egui::RawInput { screen_rect, ..Default::default() }, |ctx| content(ctx));
+    ctx.run(egui::RawInput { screen_rect, ..Default::default() }, content).shapes
 }
 
 #[test]
@@ -447,6 +452,40 @@ fn the_texts_take_few_lines_on_their_tiles() {
         tile(r.advice.name, r.advice.when, TILE, false);
     }
     assert!(too_long.is_empty(), "{too_long:#?}");
+}
+
+#[test]
+fn the_buttons_of_the_start_window_leave_room_for_its_title() {
+    for french in [false, true] {
+        for width in (840_u16..=960).step_by(8) {
+            let (ctx, mut app) = application();
+            crate::theme::apply(&ctx, Theme::Light);
+            set_french(french);
+            let mut start = WelcomeState::default();
+            let mut shapes = Vec::new();
+            // The window finds its size in the first frames.
+            for _ in 0..3 {
+                shapes = draw(&ctx, egui::vec2(f32::from(width), 700.0), |ctx| {
+                    assert!(welcome(ctx, &mut app, &mut start));
+                });
+            }
+            let place = |label| {
+                let text = tr(label);
+                let on_screen = shapes.iter().find_map(|s| match &s.shape {
+                    egui::Shape::Text(t) if t.galley.text() == text => {
+                        Some(t.visual_bounding_rect())
+                    }
+                    _ => None,
+                });
+                on_screen.unwrap_or_else(|| panic!("no “{text}” on screen"))
+            };
+            // The label of a button comes after its margin and its icon.
+            let (title, label) = (place("New table"), place("Open…"));
+            let gap = label.left() - 32.0 - title.right();
+            assert!(gap > 8.0, "{width} points, French: {french}: {gap} left");
+        }
+    }
+    set_french(false);
 }
 
 #[test]
