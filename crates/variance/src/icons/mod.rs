@@ -56,6 +56,8 @@ pub enum Icon {
     // Analysis
     /// Open the analysis chooser.
     Analyze,
+    /// Open the questions that lead to the right analysis.
+    WhichTest,
     /// Nonlinear curve fitting.
     FitCurve,
     /// Simple linear regression.
@@ -468,7 +470,7 @@ impl Icon {
 
     /// Every icon (tests).
     #[cfg(test)]
-    pub const ALL: [Icon; 100] = [
+    pub const ALL: [Icon; 101] = [
         Icon::NewFile,
         Icon::Open,
         Icon::Recent,
@@ -487,6 +489,7 @@ impl Icon {
         Icon::Paste,
         Icon::PasteSpecial,
         Icon::Analyze,
+        Icon::WhichTest,
         Icon::FitCurve,
         Icon::LinearFit,
         Icon::TTest,
@@ -683,7 +686,7 @@ mod tests {
                 }
             });
         });
-        assert_eq!(Icon::ALL.len(), 100);
+        assert_eq!(Icon::ALL.len(), 101);
         let mut names: Vec<String> = Icon::ALL.iter().map(|i| format!("{i:?}")).collect();
         names.sort();
         names.dedup();

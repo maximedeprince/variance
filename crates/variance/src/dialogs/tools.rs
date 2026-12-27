@@ -68,7 +68,7 @@ impl Calc {
 /// State of the Calculators window.
 pub struct Calculators {
     /// Currently selected calculator tab.
-    calc: Calc,
+    pub(super) calc: Calc,
     /// Statistic family index (`0` z, `1` t, `2` F, `3` chi-square).
     statistic: usize,
     /// Test statistic value for P-value lookup.

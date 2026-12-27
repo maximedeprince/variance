@@ -2,7 +2,8 @@
 //! window.
 //!
 //! Each schematic renders on a normalized 24 × 24 technical grid using neutral ink and the
-//! application accent so all eight layouts read as one cohesive instrument catalog.
+//! application accent so all eight layouts read as one cohesive instrument catalog. "Which
+//! Test?" draws its goals on the same [`Grid`].
 
 use crate::theme::Palette;
 use eframe::egui::{Color32, Painter, Pos2, Rect, Shape, Stroke, StrokeKind, vec2};
@@ -16,20 +17,7 @@ pub(super) fn paint(
     p: &'static Palette,
     selected: bool,
 ) {
-    let (fill, stroke) = if selected {
-        (p.surface, Stroke::new(1.0, p.accent.gamma_multiply(0.55)))
-    } else {
-        (p.faint, Stroke::new(1.0, p.border))
-    };
-    painter.rect(rect, 3.0, fill, stroke, StrokeKind::Inside);
-    let side = rect.width().min(rect.height());
-    let g = Grid {
-        painter,
-        origin: rect.center() - vec2(side / 2.0, side / 2.0),
-        k: side / 24.0,
-        p,
-        selected,
-    };
+    let g = Grid::framed(painter, rect, p, selected);
     match kind {
         TableKind::Column => draw_column(&g),
         TableKind::Grouped => draw_grouped(&g),
@@ -43,7 +31,7 @@ pub(super) fn paint(
 }
 
 /// Normalized 24 × 24 coordinate helper for painting one schematic.
-struct Grid<'a> {
+pub(super) struct Grid<'a> {
     /// Target egui painter.
     painter: &'a Painter,
     /// Top-left corner of the square in screen points.
@@ -51,52 +39,70 @@ struct Grid<'a> {
     /// Scale factor (`side / 24.0`).
     k: f32,
     /// Active theme palette.
-    p: &'static Palette,
+    pub p: &'static Palette,
     /// Whether the enclosing tile is currently selected.
     selected: bool,
 }
 
-impl Grid<'_> {
+impl<'a> Grid<'a> {
+    /// Paints the frame of a schematic in `rect` and returns the grid that covers it.
+    pub(super) fn framed(
+        painter: &'a Painter,
+        rect: Rect,
+        p: &'static Palette,
+        selected: bool,
+    ) -> Self {
+        let (fill, stroke) = if selected {
+            (p.surface, Stroke::new(1.0, p.accent.gamma_multiply(0.55)))
+        } else {
+            (p.faint, Stroke::new(1.0, p.border))
+        };
+        painter.rect(rect, 3.0, fill, stroke, StrokeKind::Inside);
+        let side = rect.width().min(rect.height());
+        let origin = rect.center() - vec2(side / 2.0, side / 2.0);
+        Self { painter, origin, k: side / 24.0, p, selected }
+    }
+
     /// Maps `(x, y)` on the 24 × 24 grid to screen points.
     fn pos(&self, x: f32, y: f32) -> Pos2 {
         self.origin + vec2(x * self.k, y * self.k)
     }
 
     /// Primary data series tone (accent when selected, refined petrol/ink mix otherwise).
-    fn primary(&self) -> Color32 {
+    pub(super) fn primary(&self) -> Color32 {
         if self.selected { self.p.accent } else { self.p.accent.gamma_multiply(0.88) }
     }
 
     /// Secondary comparative series tone in quiet graphite ink.
-    fn secondary(&self) -> Color32 {
+    pub(super) fn secondary(&self) -> Color32 {
         self.p.ink.gamma_multiply(0.72)
     }
 
     /// Tertiary subtle tone for multi-series schematics.
-    fn muted(&self) -> Color32 {
+    pub(super) fn muted(&self) -> Color32 {
         self.p.ink.gamma_multiply(0.38)
     }
 
     /// Draws an open polyline in grid coordinates.
-    fn line(&self, pts: &[(f32, f32)], w: f32, color: Color32) {
+    pub(super) fn line(&self, pts: &[(f32, f32)], w: f32, color: Color32) {
         let v = pts.iter().map(|&(x, y)| self.pos(x, y)).collect();
         self.painter.add(Shape::line(v, Stroke::new(w * self.k, color)));
     }
 
     /// Draws a crisp rectangle in grid coordinates.
-    fn rect(&self, x0: f32, y0: f32, x1: f32, y1: f32, r: f32, fill: Color32) {
+    pub(super) fn rect(&self, x0: f32, y0: f32, x1: f32, y1: f32, r: f32, fill: Color32) {
         let rect = Rect::from_min_max(self.pos(x0, y0), self.pos(x1, y1));
         self.painter.rect_filled(rect, r * self.k, fill);
     }
 
     /// Draws a circle in grid coordinates with optional stroke.
-    fn circle(&self, cx: f32, cy: f32, r: f32, fill: Color32, w: f32, stroke: Color32) {
+    pub(super) fn circle(&self, cx: f32, cy: f32, r: f32, fill: Color32, w: f32, stroke: Color32) {
         let s = if w > 0.0 { Stroke::new(w * self.k, stroke) } else { Stroke::NONE };
         self.painter.circle(self.pos(cx, cy), r * self.k, fill, s);
     }
 
     /// Draws crisp L-shaped chart axes in muted ink.
-    fn axes(&self) {
+    pub(super) fn axes(&self) {
         let axis = self.p.ink.gamma_multiply(0.5);
         self.line(&[(4.2, 4.4), (4.2, 19.6), (20.0, 19.6)], 1.05, axis);
     }

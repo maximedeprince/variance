@@ -27,19 +27,9 @@ impl App {
                 self.report(r);
             }
             Cmd::NewGraph => {
-                let source = self.current().and_then(|(id, k)| match k {
-                    SheetKind::Data => Some((id, None)),
-                    SheetKind::Results => Some((id, Some(0))),
-                    SheetKind::Graph => self
-                        .session
-                        .project
-                        .sheet(id)
-                        .and_then(|s| s.as_graph())
-                        .map(|g| (g.source, g.source_output)),
-                    _ => None,
-                });
                 // The dialog shows the graph types of the table as pictures.
-                let source = source
+                let source = self
+                    .active_table()
                     .or_else(|| self.session.sheets(SheetKind::Data).first().map(|t| (*t, None)));
                 match source {
                     Some(src) => {

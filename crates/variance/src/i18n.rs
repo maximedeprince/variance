@@ -138,13 +138,14 @@ const TABLES: &[&[(&str, &str)]] = &[
     STATUS_MESSAGES_FR,
     TEMPLATES_AND_LABELS_FR,
     SHORTCUTS_AND_GUIDES_FR,
+    WHICH_TEST_FR,
 ];
 
 /// Looks up an exact French translation across all UI string tables.
 ///
 /// The tables are indexed once into a hash map: `tr` runs for every visible label on every
 /// frame, so the lookup must not scan the thousands of entries each time.
-fn lookup_fr(en: &str) -> Option<&'static str> {
+pub fn lookup_fr(en: &str) -> Option<&'static str> {
     static INDEX: OnceLock<HashMap<&'static str, &'static str>> = OnceLock::new();
     INDEX
         .get_or_init(|| {
@@ -156,6 +157,25 @@ fn lookup_fr(en: &str) -> Option<&'static str> {
         })
         .get(en)
         .copied()
+}
+
+/// A character without case or accent, for the searches (one character for one: the places in
+/// the text stay the same).
+#[must_use]
+pub fn fold(c: char) -> char {
+    match c.to_lowercase().next().unwrap_or(c) {
+        'à' | 'â' | 'ä' | 'á' | 'ã' => 'a',
+        'ç' => 'c',
+        'é' | 'è' | 'ê' | 'ë' => 'e',
+        'î' | 'ï' | 'í' | 'ì' => 'i',
+        'ô' | 'ö' | 'ó' | 'ò' | 'õ' => 'o',
+        'ù' | 'û' | 'ü' | 'ú' => 'u',
+        'ÿ' => 'y',
+        '’' => '\'',
+        '×' => 'x',
+        '²' => '2',
+        c => c,
+    }
 }
 
 /// Top-level menus, submenus, menu commands, and context-menu entries.
@@ -5098,6 +5118,873 @@ const SHORTCUTS_AND_GUIDES_FR: &[(&str, &str)] = &[
     (
         "Describe the analyses as you would for any software: test or model, options (paired or not, one- or two-tailed, correction for multiple comparisons, weighting, constraints), software version, and the significance level. Each results sheet also provides a one-click Copy Methods button.",
         "Décrivez les analyses comme pour tout logiciel : test ou modèle, options (apparié ou non, unilatéral ou bilatéral, correction des comparaisons multiples, pondération, contraintes), version du logiciel et seuil de significativité. Chaque feuille de résultats propose aussi le bouton Copier les méthodes en un clic.",
+    ),
+];
+
+/// Texts of "Which Test?": questions, answers, analyses recommended, and shapes of tables.
+const WHICH_TEST_FR: &[(&str, &str)] = &[
+    // Window
+    ("Which Test?", "Quel test choisir ?"),
+    (
+        "A few questions lead to the analysis that suits your data",
+        "Quelques questions mènent à l’analyse qui convient à vos données",
+    ),
+    ("Change", "Modifier"),
+    ("Start Over", "Recommencer"),
+    (
+        "The chapter “Choosing an analysis”, with its decision tables",
+        "Le chapitre « Choisir une analyse », avec ses tableaux de décision",
+    ),
+    ("Open the Analysis", "Ouvrir l’analyse"),
+    ("Create This Table…", "Créer cette table…"),
+    ("Create another table…", "Créer une autre table…"),
+    ("Open the Calculators", "Ouvrir les calculateurs"),
+    ("Other choices", "Autres choix"),
+    ("Data table", "Table de données"),
+    ("for you to set", "à indiquer"),
+    ("The default settings suit it.", "Les réglages par défaut conviennent."),
+    (
+        "Variance has no nonparametric version of this analysis.",
+        "Variance n’a pas de version non paramétrique de cette analyse.",
+    ),
+    ("No data table is active.", "Aucune table de données n’est active."),
+    ("“{}” suits this analysis.", "« {} » convient à cette analyse."),
+    ("“{}” is a table of another type: {}.", "« {} » est une table d’un autre type : {}."),
+    (
+        "“{}” has the right type, but it is empty: fill it in, then come back here.",
+        "« {} » a le bon type, mais elle est vide : remplissez-la, puis revenez ici.",
+    ),
+    (
+        "“{}” has the right type, but {} column(s) of data out of the {} it takes.",
+        "« {} » a le bon type, mais {} colonne(s) de données sur les {} qu’il faut.",
+    ),
+    (
+        "“{}” holds means computed elsewhere: this analysis needs the values themselves.",
+        "« {} » contient des moyennes calculées ailleurs : cette analyse a besoin des valeurs elles-mêmes.",
+    ),
+    ("These tables suit:", "Ces tables conviennent :"),
+    ("Calculator", "Calculateur"),
+    ("Tools › Calculators…", "Outils › Calculateurs…"),
+    (
+        "Gives the number of subjects that is likely to reveal an effect of a given size. Choose the smallest effect that would matter to you, not the one that you hope for.",
+        "Donne le nombre de sujets qui a de bonnes chances de révéler un effet d’une taille donnée. Choisissez le plus petit effet qui compterait pour vous, pas celui que vous espérez.",
+    ),
+    (
+        "It covers the t test, two proportions, one-way ANOVA, correlation, and survival.",
+        "Il couvre le test t, deux proportions, l’ANOVA à un facteur, la corrélation et la survie.",
+    ),
+    (
+        "For the other designs, simulate data with Analysis › Simulate › Random Groups, then count the detections with Monte Carlo Simulation.",
+        "Pour les autres plans, simulez des données avec Analyse › Simuler › Groupes aléatoires, puis comptez les détections avec Simulation de Monte-Carlo.",
+    ),
+    // Goals
+    ("Goal", "But"),
+    ("What do you want to do?", "Que voulez-vous faire ?"),
+    (
+        "At most three more questions lead to the analysis, with its settings and the table it needs.",
+        "Trois autres questions au plus mènent à l’analyse, avec ses réglages et la table qu’il lui faut.",
+    ),
+    ("Compare groups", "Comparer des groupes"),
+    ("means or medians of a measurement", "moyennes ou médianes d’une mesure"),
+    ("Show an equivalence", "Montrer une équivalence"),
+    ("or a non-inferiority, within a margin", "ou non-infériorité, à une marge près"),
+    ("Compare proportions", "Comparer des proportions"),
+    ("counts, percentages, yes or no", "effectifs, pourcentages, oui ou non"),
+    ("Compare survival", "Comparer des survies"),
+    ("Relate or predict", "Relier ou prédire"),
+    ("correlation, regression", "corrélation, régression"),
+    ("Fit a curve", "Ajuster une courbe"),
+    ("dose-response, kinetics, assay", "dose-réponse, cinétique, dosage"),
+    ("Measure an agreement", "Mesurer un accord"),
+    ("between methods or raters", "entre méthodes ou évaluateurs"),
+    ("Assess a diagnostic test", "Évaluer un test diagnostique"),
+    ("ROC curve, sensitivity", "courbe ROC, sensibilité"),
+    ("Describe data", "Décrire des données"),
+    ("mean, spread, shape", "moyenne, dispersion, forme"),
+    ("Explore many variables", "Explorer des variables"),
+    ("PCA, clusters, list of P values", "ACP, groupes, liste de valeurs P"),
+    ("Plan a sample size", "Prévoir un effectif"),
+    ("how many subjects to study", "combien de sujets étudier"),
+    // Compare groups
+    ("Groups", "Groupes"),
+    ("What are you comparing?", "Que comparez-vous ?"),
+    ("One group and a known value", "Un groupe et une valeur connue"),
+    ("a norm, a target, 100%", "une norme, une cible, 100 %"),
+    ("Two groups, or two moments", "Deux groupes, ou deux moments"),
+    ("treated and control, before and after", "traités et témoins, avant et après"),
+    ("Three groups or moments, or more", "Trois groupes ou moments, ou plus"),
+    ("several treatments, doses, or times", "plusieurs traitements, doses ou temps"),
+    ("Groups across two factors", "Des groupes selon deux facteurs"),
+    ("treatment and sex, treatment and time", "traitement et sexe, traitement et temps"),
+    ("Groups across three factors", "Des groupes selon trois facteurs"),
+    ("treatment, sex, and genotype", "traitement, sexe et génotype"),
+    ("Groups with a baseline value", "Des groupes avec une valeur de départ"),
+    (
+        "or another number to allow for: age, weight",
+        "ou un autre nombre à prendre en compte : âge, poids",
+    ),
+    ("Two groups, for many variables", "Deux groupes, pour beaucoup de variables"),
+    ("genes, proteins: one test per variable", "gènes, protéines : un test par variable"),
+    ("Who is measured in each group?", "Qui est mesuré dans chaque groupe ?"),
+    (
+        "The way the experiment was run decides, not the values.",
+        "C’est le déroulement de l’expérience qui décide, pas les valeurs.",
+    ),
+    ("Different subjects", "Des sujets différents"),
+    ("independent groups", "groupes indépendants"),
+    ("The same subjects, or matched ones", "Les mêmes sujets, ou des sujets appariés"),
+    (
+        "before and after, over time, left and right",
+        "avant et après, au fil du temps, gauche et droite",
+    ),
+    ("Units measured several times each", "Des unités mesurées plusieurs fois chacune"),
+    ("cells of an animal, wells of a culture", "cellules d’un animal, puits d’une culture"),
+    ("Is each subject measured several times?", "Chaque sujet est-il mesuré plusieurs fois ?"),
+    ("No, each value comes from another subject", "Non, chaque valeur vient d’un autre sujet"),
+    ("Yes, across one of the two factors", "Oui, selon un des deux facteurs"),
+    ("groups followed over time", "groupes suivis au fil du temps"),
+    ("Yes, across both factors", "Oui, selon les deux facteurs"),
+    ("every subject receives every combination", "chaque sujet reçoit toutes les combinaisons"),
+    ("What kind of values are they?", "De quel type de valeurs s’agit-il ?"),
+    (
+        "Answer from the kind of data, not from a normality test: with few values it detects almost nothing, with many it rejects deviations of no importance.",
+        "Répondez d’après la nature des données, pas d’après un test de normalité : avec peu de valeurs il ne détecte presque rien, avec beaucoup il rejette des écarts sans importance.",
+    ),
+    ("Symmetric around the mean", "Symétriques autour de la moyenne"),
+    ("weight, temperature, blood pressure", "poids, température, pression artérielle"),
+    ("Positive, stretched toward the high ones", "Positives, étirées vers les valeurs hautes"),
+    ("concentrations, titers, ratios, durations", "concentrations, titres, rapports, durées"),
+    ("Scores, ranks, or extreme values", "Scores, rangs ou valeurs extrêmes"),
+    (
+        "pain from 0 to 10, grades, expected outliers",
+        "douleur de 0 à 10, grades, valeurs aberrantes attendues",
+    ),
+    // Show an equivalence
+    ("To show", "À montrer"),
+    ("What do you want to show?", "Que voulez-vous montrer ?"),
+    (
+        "Choose the margin before the study: the largest effect that would still have no practical importance.",
+        "Choisissez la marge avant l’étude : le plus grand effet qui n’aurait encore aucune importance pratique.",
+    ),
+    ("An equivalence", "Une équivalence"),
+    ("the effect stays between two margins", "l’effet reste entre deux marges"),
+    ("A non-inferiority, higher is better", "Une non-infériorité : plus c’est haut, mieux c’est"),
+    ("a score, a yield: not lower than allowed", "score, rendement : pas trop bas"),
+    ("A non-inferiority, lower is better", "Une non-infériorité : plus c’est bas, mieux c’est"),
+    (
+        "a blood pressure, a delay: not higher than allowed",
+        "pression artérielle, délai : pas trop haut",
+    ),
+    ("What did you measure?", "Qu’avez-vous mesuré ?"),
+    ("Two groups of different subjects", "Deux groupes de sujets différents"),
+    ("one of the two is the reference", "l’un des deux est la référence"),
+    ("The same subjects twice", "Deux fois les mêmes sujets"),
+    ("crossover trial, before and after", "essai croisé, avant et après"),
+    ("One group and a reference value", "Un groupe et une valeur de référence"),
+    ("a norm, a specification", "une norme, une spécification"),
+    // Compare proportions
+    ("What did you count?", "Qu’avez-vous compté ?"),
+    ("Yes or no, in two groups", "Oui ou non, dans deux groupes"),
+    (
+        "cured or not, with the drug or the placebo",
+        "guéris ou non, avec le médicament ou le placebo",
+    ),
+    ("More groups, or more categories", "Plus de groupes, ou plus de catégories"),
+    ("blood groups in three regions", "groupes sanguins dans trois régions"),
+    ("Yes or no, for increasing doses", "Oui ou non, à des doses croissantes"),
+    ("does the proportion follow the dose?", "la proportion suit-elle la dose ?"),
+    ("Yes or no, in the same subjects", "Oui ou non, chez les mêmes sujets"),
+    ("before and after, several treatments", "avant et après, plusieurs traitements"),
+    ("Yes or no, in two groups, by stratum", "Oui ou non, dans deux groupes, par strate"),
+    ("several centers, sexes, or age groups", "plusieurs centres, sexes ou tranches d’âge"),
+    ("Categories, against expected shares", "Des catégories, face à des parts attendues"),
+    ("9:3:3:1 in genetics, 50% for a choice", "9:3:3:1 en génétique, 50 % pour un choix"),
+    ("Numbers of events", "Des nombres d’événements"),
+    ("seizures, ticks, or colonies per subject", "crises, tiques ou colonies par sujet"),
+    ("Conditions", "Conditions"),
+    ("How many times does each subject answer?", "Combien de fois chaque sujet répond-il ?"),
+    ("Twice", "Deux fois"),
+    ("before and after, two tests", "avant et après, deux tests"),
+    ("Three times or more", "Trois fois ou plus"),
+    ("three treatments or more", "trois traitements ou plus"),
+    // Compare survival
+    ("Effect", "Effet"),
+    ("What may change the survival?", "Qu’est-ce qui peut changer la survie ?"),
+    (
+        "A subject whose event has not happened yet still counts: it is censored at its last visit.",
+        "Un sujet chez qui l’événement n’est pas encore arrivé compte aussi : il est censuré à sa dernière visite.",
+    ),
+    ("The group", "Le groupe"),
+    ("curves of the groups, or of a single one", "courbes des groupes, ou d’un seul"),
+    ("Several variables together", "Plusieurs variables ensemble"),
+    ("treatment, age, and stage", "traitement, âge et stade"),
+    // Relate or predict
+    ("Relation", "Relation"),
+    ("What do you want to know?", "Que voulez-vous savoir ?"),
+    ("Whether two variables go together", "Si deux variables vont ensemble"),
+    ("neither of them explains the other", "aucune des deux n’explique l’autre"),
+    ("The same, other variables being equal", "La même chose, à autres variables égales"),
+    ("at equal age, at equal weight", "à âge égal, à poids égal"),
+    ("How Y changes with X", "Comment Y change avec X"),
+    ("draw a line, predict Y from X", "tracer une droite, prédire Y d’après X"),
+    ("How Y depends on several variables", "Comment Y dépend de plusieurs variables"),
+    ("age, weight, and dose together", "âge, poids et dose ensemble"),
+    ("What do the two variables look like?", "À quoi ressemblent les deux variables ?"),
+    (
+        "Draw the graph of the points before you answer.",
+        "Tracez le graphe des points avant de répondre.",
+    ),
+    ("Points along a straight line", "Des points le long d’une droite"),
+    ("two measurements without extreme values", "deux mesures sans valeurs extrêmes"),
+    ("Scores, extreme values, or a curve", "Des scores, des valeurs extrêmes ou une courbe"),
+    ("one rises or falls with the other", "l’une monte ou baisse avec l’autre"),
+    ("What is Y?", "Qu’est-ce que Y ?"),
+    ("A measurement", "Une mesure"),
+    ("a weight, a concentration", "un poids, une concentration"),
+    ("Yes or no", "Oui ou non"),
+    ("cured or not, coded 1 and 0", "guéri ou non, codé 1 et 0"),
+    ("A number of events", "Un nombre d’événements"),
+    ("A time until an event", "Un délai avant un événement"),
+    ("death, relapse, recovery", "décès, rechute, guérison"),
+    // Fit a curve
+    ("Need", "Besoin"),
+    ("What do you expect from the curve?", "Qu’attendez-vous de la courbe ?"),
+    ("The parameters of a model", "Les paramètres d’un modèle"),
+    ("EC50, Km, half-life", "EC50, Km, demi-vie"),
+    ("Unknown amounts, read from standards", "Des quantités inconnues, lues sur des étalons"),
+    ("ELISA, qPCR, protein assay", "ELISA, qPCR, dosage de protéines"),
+    ("A straight line", "Une droite"),
+    ("slope and intercept", "pente et ordonnée à l’origine"),
+    ("A smooth curve, without a model", "Une courbe lisse, sans modèle"),
+    ("to show the course of the points", "pour montrer l’allure des points"),
+    ("The area under the curve", "L’aire sous la courbe"),
+    ("exposure to a drug, peaks", "exposition à un médicament, pics"),
+    // Measure an agreement
+    ("Between", "Entre"),
+    ("What should agree?", "Qu’est-ce qui doit s’accorder ?"),
+    ("Two methods of measurement", "Deux méthodes de mesure"),
+    ("a new device and the usual one", "un nouvel appareil et l’appareil habituel"),
+    ("Two raters who choose a category", "Deux évaluateurs qui choisissent une catégorie"),
+    ("grades, positive or negative", "grades, positif ou négatif"),
+    ("Three raters or more, same question", "Trois évaluateurs ou plus, même question"),
+    ("each of them chooses a category", "chacun choisit une catégorie"),
+    ("Raters who give a number", "Des évaluateurs qui donnent un nombre"),
+    ("or the same measurement repeated", "ou la même mesure répétée"),
+    ("The items of a questionnaire", "Les questions d’un questionnaire"),
+    ("do they measure the same thing?", "mesurent-elles la même chose ?"),
+    // Assess a diagnostic test
+    ("Result", "Résultat"),
+    ("What does the diagnostic test give?", "Que donne le test diagnostique ?"),
+    ("A number", "Un nombre"),
+    ("which threshold separates the patients?", "quel seuil sépare les malades ?"),
+    ("Positive or negative", "Positif ou négatif"),
+    (
+        "sensitivity, specificity, predictive values",
+        "sensibilité, spécificité, valeurs prédictives",
+    ),
+    ("Several markers to compare", "Plusieurs marqueurs à comparer"),
+    ("which one separates the patients best?", "lequel sépare le mieux les malades ?"),
+    // Describe data
+    ("To see", "À voir"),
+    ("What do you want to see?", "Que voulez-vous voir ?"),
+    ("The center and the spread", "Le centre et la dispersion"),
+    ("mean, SD, median, confidence interval", "moyenne, ET, médiane, intervalle de confiance"),
+    ("The shape of the distribution", "La forme de la distribution"),
+    ("histogram, number of values per interval", "histogramme, nombre de valeurs par intervalle"),
+    ("Whether the values look normal", "Si les valeurs semblent normales"),
+    ("QQ plot, normality tests", "graphe QQ, tests de normalité"),
+    // Explore many variables
+    ("To find", "À trouver"),
+    ("What are you looking for?", "Que cherchez-vous ?"),
+    ("A few variables that sum up the others", "Quelques variables qui résument les autres"),
+    ("principal components", "composantes principales"),
+    ("Subjects that look alike", "Des sujets qui se ressemblent"),
+    ("clusters, heat map", "groupes, carte de chaleur"),
+    ("True discoveries in a list of P values", "Les vraies découvertes d’une liste de valeurs P"),
+    ("false discovery rate", "taux de fausses découvertes"),
+    // When to choose an analysis
+    ("values symmetric around the mean", "valeurs symétriques autour de la moyenne"),
+    (
+        "positive values, stretched toward the high ones",
+        "valeurs positives, étirées vers les plus hautes",
+    ),
+    ("scores, ranks, or extreme values", "scores, rangs ou valeurs extrêmes"),
+    ("groups in order: doses, stages", "groupes dans l’ordre : doses, stades"),
+    ("each group against one control", "chaque groupe contre un témoin"),
+    (
+        "the usual choice, whether or not the groups spread alike",
+        "le choix courant, que les dispersions soient égales ou non",
+    ),
+    ("groups known to have the same spread", "groupes de même dispersion, c’est connu"),
+    (
+        "whole distributions, not only their center",
+        "distributions entières, pas seulement leur centre",
+    ),
+    ("changes symmetric around their mean", "changements symétriques autour de leur moyenne"),
+    ("changes in proportion to the value", "changements proportionnels à la valeur"),
+    (
+        "every pair of groups, with Tukey's test",
+        "toutes les paires de groupes, par le test de Tukey",
+    ),
+    ("groups with different spreads", "groupes de dispersions différentes"),
+    (
+        "every pair of measurements, with Tukey's test",
+        "toutes les paires de mesures, par le test de Tukey",
+    ),
+    ("each measurement against the baseline", "chaque mesure contre la mesure de départ"),
+    ("a margin in the unit of the measurement", "une marge dans l’unité de la mesure"),
+    ("a margin in percent, such as 80 to 125%", "une marge en pourcentage, par exemple 80 à 125 %"),
+    ("the usual choice for two groups", "le choix courant pour deux groupes"),
+    ("a case-control study", "une étude cas-témoins"),
+    ("expected counts of 5 or more", "effectifs attendus de 5 ou plus"),
+    ("small counts", "petits effectifs"),
+    ("subjects already counted", "sujets déjà comptés"),
+    ("one row per subject", "une ligne par sujet"),
+    ("three categories or more", "trois catégories ou plus"),
+    ("two categories only", "deux catégories seulement"),
+    ("counts whose variance is close to their mean", "comptages de variance proche de la moyenne"),
+    (
+        "counts whose variance exceeds their mean",
+        "comptages de variance plus grande que la moyenne",
+    ),
+    ("all the curves together", "toutes les courbes ensemble"),
+    (
+        "three groups or more, every pair of curves",
+        "trois groupes ou plus, toutes les paires de courbes",
+    ),
+    ("a relation along a straight line", "une relation le long d’une droite"),
+    ("scores, extreme values, or a curved relation", "scores, valeurs extrêmes ou relation courbe"),
+    ("few subjects, or many equal values", "peu de sujets, ou beaucoup de valeurs égales"),
+    ("relations along straight lines", "relations le long de droites"),
+    (
+        "scores, extreme values, or curved relations",
+        "scores, valeurs extrêmes ou relations courbes",
+    ),
+    ("scattered points", "points dispersés"),
+    ("a smooth curve close to the points", "une courbe lisse proche des points"),
+    (
+        "the usual choice: bias and limits of agreement",
+        "le choix courant : biais et limites d’accord",
+    ),
+    ("one number for the whole agreement", "un seul nombre pour tout l’accord"),
+    ("the line that links the two methods", "la droite qui relie les deux méthodes"),
+    ("the same line, with extreme values", "la même droite, avec des valeurs extrêmes"),
+    ("categories without order", "catégories sans ordre"),
+    ("categories in order: grades, stages", "catégories dans l’ordre : grades, stades"),
+    ("number of clusters unknown", "nombre de groupes inconnu"),
+    ("number of clusters chosen in advance", "nombre de groupes choisi d’avance"),
+    // Names of the tests that are not those of an analysis
+    ("Welch's t test", "Test t de Welch"),
+    ("Unpaired t test", "Test t non apparié"),
+    ("Unpaired t test on logarithms (ratio)", "Test t non apparié sur les logarithmes (rapport)"),
+    ("Mann-Whitney test", "Test de Mann-Whitney"),
+    ("Kolmogorov-Smirnov test", "Test de Kolmogorov-Smirnov"),
+    ("Paired t test", "Test t apparié"),
+    ("Paired t test on ratios", "Test t apparié sur les rapports"),
+    ("Wilcoxon test for pairs", "Test de Wilcoxon pour des paires"),
+    ("One-way ANOVA, then Dunnett's test", "ANOVA à un facteur, puis test de Dunnett"),
+    ("Brown-Forsythe and Welch ANOVA", "ANOVA de Brown-Forsythe et de Welch"),
+    ("One-way ANOVA with a linear trend", "ANOVA à un facteur avec tendance linéaire"),
+    ("One-way ANOVA on logarithms", "ANOVA à un facteur sur les logarithmes"),
+    ("Kruskal-Wallis test", "Test de Kruskal-Wallis"),
+    ("Jonckheere-Terpstra test", "Test de Jonckheere-Terpstra"),
+    ("Repeated measures ANOVA", "ANOVA à mesures répétées"),
+    (
+        "Repeated measures ANOVA, then Dunnett's test",
+        "ANOVA à mesures répétées, puis test de Dunnett",
+    ),
+    ("Repeated measures ANOVA on logarithms", "ANOVA à mesures répétées sur les logarithmes"),
+    ("Friedman test", "Test de Friedman"),
+    ("Two-Way ANOVA with repeated measures", "ANOVA à deux facteurs et mesures répétées"),
+    ("Welch's t test on each row", "Test t de Welch sur chaque ligne"),
+    ("Mann-Whitney test on each row", "Test de Mann-Whitney sur chaque ligne"),
+    ("Paired t test on each row", "Test t apparié sur chaque ligne"),
+    ("Test of the difference against the margin", "Test de la différence face à la marge"),
+    ("Test of the ratio against the margin", "Test du rapport face à la marge"),
+    ("Fisher's exact test, with the odds ratio", "Test exact de Fisher, avec le rapport de cotes"),
+    ("Chi-square test", "Test du khi-deux"),
+    (
+        "Cochran-Mantel-Haenszel test, from counts",
+        "Test de Cochran-Mantel-Haenszel, d’après des effectifs",
+    ),
+    (
+        "Cochran-Mantel-Haenszel test, from subjects",
+        "Test de Cochran-Mantel-Haenszel, d’après des sujets",
+    ),
+    ("Binomial test", "Test binomial"),
+    ("Negative binomial regression", "Régression binomiale négative"),
+    ("Survival curves, two by two", "Courbes de survie, deux à deux"),
+    ("Spearman correlation", "Corrélation de Spearman"),
+    ("Kendall's tau-b", "Tau-b de Kendall"),
+    ("Partial correlation on ranks", "Corrélation partielle sur les rangs"),
+    ("LOWESS curve", "Courbe LOWESS"),
+    ("Smoothing spline", "Spline de lissage"),
+    ("Cohen's kappa", "Kappa de Cohen"),
+    ("Weighted kappa", "Kappa pondéré"),
+    (
+        "Sensitivity, specificity, predictive values",
+        "Sensibilité, spécificité, valeurs prédictives",
+    ),
+    // Why: groups
+    (
+        "Tells whether the mean of the group is compatible with the known value, and gives the confidence interval of the difference.",
+        "Dit si la moyenne du groupe est compatible avec la valeur connue, et donne l’intervalle de confiance de l’écart.",
+    ),
+    (
+        "The logarithms even out values stretched toward the high ones. The effect reads as a ratio to the known value, for example 2.1 times higher.",
+        "Les logarithmes rééquilibrent des valeurs étirées vers le haut. L’effet se lit comme un rapport à la valeur connue, par exemple 2,1 fois plus élevé.",
+    ),
+    (
+        "Compares the group with the known value from the ranks of the differences: an extreme value weighs little in it.",
+        "Compare le groupe à la valeur connue d’après les rangs des écarts : une valeur extrême y pèse peu.",
+    ),
+    (
+        "Compares the two means. It stays valid whether or not the groups have the same spread, and loses almost nothing when they do.",
+        "Compare les deux moyennes. Il reste valable que les groupes aient ou non la même dispersion, et ne perd presque rien quand ils l’ont.",
+    ),
+    (
+        "Compares the two means with one SD common to both groups. It assumes that they have the same spread; Welch's test does not.",
+        "Compare les deux moyennes avec un seul ET pour les deux groupes. Il suppose qu’ils ont la même dispersion, ce que le test de Welch ne demande pas.",
+    ),
+    (
+        "Comparing the logarithms amounts to comparing geometric means: the effect reads as a ratio, for example 2.1 times higher.",
+        "Comparer les logarithmes revient à comparer des moyennes géométriques : l’effet se lit comme un rapport, par exemple 2,1 fois plus élevé.",
+    ),
+    (
+        "Compares the ranks of the values, which suits scores and extreme values. With 3 values per group, it cannot give P < 0.05.",
+        "Compare les rangs des valeurs, ce qui convient aux scores et aux valeurs extrêmes. Avec 3 valeurs par groupe, il ne peut pas donner P < 0,05.",
+    ),
+    (
+        "Compares the two whole distributions: it also sees groups that differ by their spread or their shape.",
+        "Compare les deux distributions entières : il voit aussi des groupes qui diffèrent par leur dispersion ou leur forme.",
+    ),
+    (
+        "Works on the difference within each subject, so that the differences between subjects no longer blur the effect.",
+        "Travaille sur la différence de chaque sujet : les écarts entre sujets ne brouillent plus l’effet.",
+    ),
+    (
+        "Works on the ratio within each subject, through logarithms: the effect reads as so many times higher or lower.",
+        "Travaille sur le rapport de chaque sujet, par les logarithmes : l’effet se lit comme tant de fois plus haut ou plus bas.",
+    ),
+    (
+        "Ranks the differences within each subject, which suits scores: an extreme change weighs little in it.",
+        "Classe les différences de chaque sujet, ce qui convient aux scores : un changement extrême y pèse peu.",
+    ),
+    (
+        "What counts is the number of animals or cultures, not the number of measurements. A mixed model keeps the two sources of variation apart; an ordinary test on all the values would give a P value far too small.",
+        "C’est le nombre d’animaux ou de cultures qui compte, pas le nombre de mesures. Un modèle mixte sépare les deux sources de variation ; un test ordinaire sur toutes les valeurs donnerait une valeur P beaucoup trop petite.",
+    ),
+    (
+        "One test for all the groups, then Tukey's test for every pair. The risk of a false positive stays at 5% for the whole set, which a series of t tests would not ensure.",
+        "Un seul test pour tous les groupes, puis le test de Tukey pour chaque paire. Le risque de faux positif reste à 5 % pour l’ensemble, ce qu’une série de tests t n’assurerait pas.",
+    ),
+    (
+        "Compares each group with the control only. With fewer comparisons than all the pairs, each one detects a given effect more easily.",
+        "Ne compare chaque groupe qu’au témoin. Il y a moins de comparaisons que pour toutes les paires : chacune détecte plus facilement un même effet.",
+    ),
+    (
+        "Does not assume that the groups have the same spread, and neither does the Games-Howell test that follows it for every pair.",
+        "Ne suppose pas que les groupes ont la même dispersion, et le test de Games-Howell qui la suit pour chaque paire non plus.",
+    ),
+    (
+        "Asks a single question: do the means rise or fall steadily from the first column to the last? Put the groups in order in the table.",
+        "Pose une seule question : les moyennes montent-elles ou baissent-elles régulièrement de la première à la dernière colonne ? Rangez les groupes dans l’ordre dans la table.",
+    ),
+    (
+        "The logarithms even out values stretched toward the high ones. The differences are then in log10: 10 raised to a difference gives the ratio of the geometric means.",
+        "Les logarithmes rééquilibrent des valeurs étirées vers le haut. Les différences sont alors en log10 : 10 à la puissance d’une différence donne le rapport des moyennes géométriques.",
+    ),
+    (
+        "Compares the ranks of the values across all the groups, then Dunn's test compares every pair.",
+        "Compare les rangs des valeurs entre tous les groupes, puis le test de Dunn compare chaque paire.",
+    ),
+    (
+        "Asks a single question: do the values tend to rise or fall from the first column to the last? Put the groups in order in the table.",
+        "Pose une seule question : les valeurs tendent-elles à monter ou à baisser de la première à la dernière colonne ? Rangez les groupes dans l’ordre dans la table.",
+    ),
+    (
+        "Compares the measurements within each subject, with the Geisser-Greenhouse correction. If some values are missing, a mixed model takes over.",
+        "Compare les mesures au sein de chaque sujet, avec la correction de Geisser-Greenhouse. S’il manque des valeurs, un modèle mixte prend le relais.",
+    ),
+    (
+        "Compares each measurement with the baseline only. With fewer comparisons than all the pairs, each one detects a given effect more easily.",
+        "Ne compare chaque mesure qu’à celle de départ. Il y a moins de comparaisons que pour toutes les paires : chacune détecte plus facilement un même effet.",
+    ),
+    (
+        "Ranks the measurements within each subject, then Dunn's test compares every pair.",
+        "Classe les mesures de chaque sujet, puis le test de Dunn compare chaque paire.",
+    ),
+    (
+        "Separates the effect of each factor, and tells whether one changes the effect of the other: their interaction.",
+        "Sépare l’effet de chaque facteur, et dit si l’un modifie l’effet de l’autre : leur interaction.",
+    ),
+    (
+        "Compares the course of the groups while each subject serves as its own control. The interaction tells whether the groups change in the same way.",
+        "Compare l’évolution des groupes, chaque sujet servant de témoin à lui-même. L’interaction dit si les groupes évoluent de la même façon.",
+    ),
+    (
+        "Compares the combinations of the two factors within each subject, which leaves the differences between subjects out of the effects.",
+        "Compare les combinaisons des deux facteurs au sein de chaque sujet, ce qui laisse les écarts entre sujets hors des effets.",
+    ),
+    (
+        "Separates the effects of the three factors and of their interactions. If each subject is measured several times, tick it in the tab “RM Design”.",
+        "Sépare les effets des trois facteurs et de leurs interactions. Si chaque sujet est mesuré plusieurs fois, cochez-le dans l’onglet « Plan à mesures répétées ».",
+    ),
+    (
+        "Compares the final values at an equal baseline. This usually detects a given effect more easily than the final values alone or the changes.",
+        "Compare les valeurs finales à valeur de départ égale. Un même effet se détecte en général plus facilement qu’avec les valeurs finales seules ou les différences.",
+    ),
+    (
+        "Makes one test per variable, then limits the share of false discoveries: over thousands of rows, tests without correction would give many of them.",
+        "Fait un test par variable, puis limite la part de fausses découvertes : sur des milliers de lignes, des tests sans correction en donneraient beaucoup.",
+    ),
+    (
+        "Compares the ranks within each row, then limits the share of false discoveries. With 3 values per group, it cannot give P < 0.05.",
+        "Compare les rangs dans chaque ligne, puis limite la part de fausses découvertes. Avec 3 valeurs par groupe, il ne peut pas donner P < 0,05.",
+    ),
+    (
+        "Makes one paired test per variable, then limits the share of false discoveries: over thousands of rows, tests without correction would give many of them.",
+        "Fait un test apparié par variable, puis limite la part de fausses découvertes : sur des milliers de lignes, des tests sans correction en donneraient beaucoup.",
+    ),
+    (
+        "Checks that the confidence interval of the effect stays within the margin chosen before the study. A P value above 0.05 in an ordinary test does not show it.",
+        "Vérifie que l’intervalle de confiance de l’effet reste dans la marge choisie avant l’étude. Une valeur P supérieure à 0,05 dans un test ordinaire ne le montre pas.",
+    ),
+    (
+        "Checks that the confidence interval of the ratio of the geometric means stays within the margin chosen before the study, for example 0.80 to 1.25 in bioequivalence.",
+        "Vérifie que l’intervalle de confiance du rapport des moyennes géométriques reste dans la marge choisie avant l’étude, par exemple 0,80 à 1,25 en bioéquivalence.",
+    ),
+    // Why: proportions, regressions, survival
+    (
+        "Exact whatever the numbers of subjects. The relative risk and the difference between the proportions come with their confidence intervals.",
+        "Exact quels que soient les effectifs. Le risque relatif et la différence entre les proportions sont donnés avec leur intervalle de confiance.",
+    ),
+    (
+        "When the numbers of cases and controls were chosen in advance, the risks cannot be read from the table: only the odds ratio makes sense.",
+        "Quand les nombres de cas et de témoins ont été choisis d’avance, les risques ne se lisent pas dans la table : seul le rapport de cotes a un sens.",
+    ),
+    (
+        "Compares the counts with those expected if the groups did not differ. It is an approximation: prefer Fisher's exact test when an expected count is below 5.",
+        "Compare les effectifs à ceux qu’on attendrait si les groupes ne différaient pas. C’est une approximation : préférez le test exact de Fisher quand un effectif attendu est inférieur à 5.",
+    ),
+    (
+        "Does not rest on an approximation: it suits tables with small counts, whatever the number of groups and categories.",
+        "Ne repose pas sur une approximation : il convient aux tables à petits effectifs, quel que soit le nombre de groupes et de catégories.",
+    ),
+    (
+        "Asks a single question: does the proportion rise or fall steadily from the first row to the last? It detects a trend more easily than a test of any difference.",
+        "Pose une seule question : la proportion monte-t-elle ou baisse-t-elle régulièrement de la première à la dernière ligne ? Il détecte une tendance plus facilement qu’un test de toute différence.",
+    ),
+    (
+        "Only the subjects whose answer changes, from yes to no or from no to yes, tell whether the two conditions differ.",
+        "Seuls les sujets dont la réponse change, de oui à non ou de non à oui, disent si les deux conditions diffèrent.",
+    ),
+    (
+        "Compares the proportions of all the conditions within the same subjects, then the conditions two by two.",
+        "Compare les proportions de toutes les conditions chez les mêmes sujets, puis les conditions deux à deux.",
+    ),
+    (
+        "Compares the two groups within each stratum, then sums this up in one odds ratio: a stratum with more severe cases does not distort the comparison.",
+        "Compare les deux groupes dans chaque strate, puis résume le tout en un rapport de cotes : une strate aux cas plus graves ne fausse pas la comparaison.",
+    ),
+    (
+        "Compares the counts with those that the expected shares would give. Enter these shares in the order of the rows, for example 9, 3, 3, 1.",
+        "Compare les effectifs à ceux que donneraient les parts attendues. Entrez ces parts dans l’ordre des lignes, par exemple 9, 3, 3, 1.",
+    ),
+    (
+        "Compares a proportion with the expected one, for example 50%. It is exact whatever the number of subjects.",
+        "Compare une proportion à celle qu’on attend, par exemple 50 %. Il est exact quel que soit le nombre de sujets.",
+    ),
+    (
+        "Estimates the effect of each variable while the others are held constant. Plan at least ten subjects per variable.",
+        "Estime l’effet de chaque variable, les autres étant tenues constantes. Prévoyez au moins dix sujets par variable.",
+    ),
+    (
+        "Made for numbers of events, which never fall below 0 and vary more when they are high. The effects read as ratios between rates.",
+        "Faite pour des nombres d’événements, qui ne descendent jamais sous 0 et varient davantage quand ils sont élevés. Les effets se lisent comme des rapports entre taux.",
+    ),
+    (
+        "Allows the counts to vary more than Poisson regression assumes, which is common with animals or patients: the P values are then not too small.",
+        "Laisse les comptages varier plus que la régression de Poisson ne le suppose, ce qui est courant chez des animaux ou des patients : les valeurs P ne sont alors pas trop petites.",
+    ),
+    (
+        "Estimates the effect of each variable on the chances of a yes while the others are held constant, as odds ratios. Plan at least ten cases of the rarer answer per variable.",
+        "Estime l’effet de chaque variable sur les chances d’un oui, les autres étant tenues constantes, sous forme de rapports de cotes. Prévoyez au moins dix cas de la réponse la plus rare par variable.",
+    ),
+    (
+        "Estimates the effect of each variable on the risk of the event while the others are held constant, as hazard ratios. Plan at least ten events per variable.",
+        "Estime l’effet de chaque variable sur le risque de l’événement, les autres étant tenues constantes, sous forme de rapports de risque. Prévoyez au moins dix événements par variable.",
+    ),
+    (
+        "Takes into account the subjects whose event has not happened yet, which a t test on the times cannot do. The log-rank test compares the curves.",
+        "Tient compte des sujets chez qui l’événement n’est pas encore arrivé, ce qu’un test t sur les délais ne sait pas faire. Le test du log-rank compare les courbes.",
+    ),
+    (
+        "Adds a log-rank test for every pair of curves, with a correction for the number of comparisons.",
+        "Ajoute un test du log-rank pour chaque paire de courbes, avec une correction du nombre de comparaisons.",
+    ),
+    // Why: relations and curves
+    (
+        "Measures how closely the points follow a straight line, from −1 to 1. It does not show that one variable is the cause of the other.",
+        "Mesure à quel point les points suivent une droite, de −1 à 1. Elle ne montre pas qu’une variable est la cause de l’autre.",
+    ),
+    (
+        "Works on the ranks: it tells whether one variable rises or falls with the other, even along a curve, and an extreme value weighs little in it.",
+        "Travaille sur les rangs : elle dit si une variable monte ou baisse avec l’autre, même le long d’une courbe, et une valeur extrême y pèse peu.",
+    ),
+    (
+        "Counts the pairs of subjects that both variables put in the same order. It handles small samples and equal values well.",
+        "Compte les paires de sujets que les deux variables rangent dans le même ordre. Il convient bien aux petits effectifs et aux valeurs égales.",
+    ),
+    (
+        "Tells what is left of the relation between two variables once the share due to the others, such as age, is removed.",
+        "Dit ce qu’il reste de la relation entre deux variables une fois retirée la part due aux autres, comme l’âge.",
+    ),
+    (
+        "Does the same work on the ranks: it suits scores and extreme values.",
+        "Fait le même travail sur les rangs : elle convient aux scores et aux valeurs extrêmes.",
+    ),
+    (
+        "Gives the slope, which is how much Y changes when X rises by 1, with its confidence interval. It can also compare the lines of several groups.",
+        "Donne la pente, c’est-à-dire de combien Y change quand X augmente de 1, avec son intervalle de confiance. Elle peut aussi comparer les droites de plusieurs groupes.",
+    ),
+    (
+        "Gives the probability of a yes as X changes. A straight line would go below 0 or above 1.",
+        "Donne la probabilité d’un oui selon X. Une droite descendrait sous 0 ou dépasserait 1.",
+    ),
+    (
+        "Finds the parameters that bring the curve of the model closest to the points, with their confidence intervals. Choose the equation in the library, or write your own.",
+        "Trouve les paramètres qui rapprochent le plus la courbe du modèle des points, avec leur intervalle de confiance. Choisissez l’équation dans la bibliothèque, ou écrivez la vôtre.",
+    ),
+    (
+        "Fits a curve to the standards, then reads on it the amount of each unknown, with its confidence interval.",
+        "Ajuste une courbe aux étalons, puis y lit la quantité de chaque inconnu, avec son intervalle de confiance.",
+    ),
+    (
+        "Draws the general course of scattered points without assuming a model. Such a curve is not a test, and gives no parameter.",
+        "Trace l’allure générale de points dispersés sans supposer de modèle. Une telle courbe n’est pas un test et ne donne aucun paramètre.",
+    ),
+    (
+        "Links pieces of curves into a smooth line that stays close to the points, without assuming a model. It gives no parameter.",
+        "Relie des morceaux de courbes en une ligne lisse qui reste proche des points, sans supposer de modèle. Elle ne donne aucun paramètre.",
+    ),
+    (
+        "Sums up a whole time course in one number, such as the exposure to a drug, and finds the peaks. The areas of the groups can then be compared.",
+        "Résume toute une évolution en un seul nombre, comme l’exposition à un médicament, et repère les pics. Les aires des groupes peuvent ensuite se comparer.",
+    ),
+    // Why: agreement and diagnosis
+    (
+        "Shows how far apart the two methods can be on the same sample. A high correlation would not show it: one method can read twice the other.",
+        "Montre de combien les deux méthodes peuvent s’écarter sur un même échantillon. Une forte corrélation ne le montrerait pas : une méthode peut donner le double de l’autre.",
+    ),
+    (
+        "Sums up in one number, 1 at most, how close the points are to the line where both methods give the same value.",
+        "Résume en un nombre, 1 au plus, à quel point les points sont proches de la droite où les deux méthodes donnent la même valeur.",
+    ),
+    (
+        "Fits the line that links the two methods while allowing for the errors of both, which ordinary regression does not do.",
+        "Ajuste la droite qui relie les deux méthodes en tenant compte des erreurs de chacune, ce que la régression ordinaire ne fait pas.",
+    ),
+    (
+        "Fits the line that links the two methods from the slopes between pairs of points: a few extreme values do not move it.",
+        "Ajuste la droite qui relie les deux méthodes d’après les pentes entre paires de points : quelques valeurs extrêmes ne la déplacent pas.",
+    ),
+    (
+        "Measures the agreement beyond what chance alone would give. The share of identical answers can look high even between raters who answer at random.",
+        "Mesure l’accord au-delà de ce que donnerait le hasard seul. La part de réponses identiques peut paraître élevée même entre évaluateurs qui répondent au hasard.",
+    ),
+    (
+        "Counts a disagreement of one grade as less serious than one of three grades. Choose the weights before seeing the results.",
+        "Compte un désaccord d’un grade comme moins grave qu’un désaccord de trois grades. Choisissez les poids avant de voir les résultats.",
+    ),
+    (
+        "Extends kappa to several raters, and tells which categories they agree on the least.",
+        "Étend le kappa à plusieurs évaluateurs, et dit sur quelles catégories ils s’accordent le moins.",
+    ),
+    (
+        "Compares the differences between subjects with those between the measurements of one subject. The model and the type depend on the way the raters were chosen.",
+        "Compare les écarts entre sujets à ceux entre les mesures d’un même sujet. Le modèle et le type dépendent de la façon dont les évaluateurs ont été choisis.",
+    ),
+    (
+        "Tells whether the items of a scale vary together, as they should if they measure the same thing. It also shows the effect of removing each item.",
+        "Dit si les questions d’une échelle varient ensemble, comme elles le devraient si elles mesurent la même chose. Il montre aussi l’effet du retrait de chacune.",
+    ),
+    (
+        "Shows the sensitivity and the specificity at every possible threshold. The area under the curve sums them up: 0.5 for a useless test, 1 for a perfect one.",
+        "Montre la sensibilité et la spécificité à chaque seuil possible. L’aire sous la courbe les résume : 0,5 pour un test inutile, 1 pour un test parfait.",
+    ),
+    (
+        "Compares the results of the test with the true state, with the confidence interval of each measure. The predictive values also depend on how common the disease is among the subjects studied.",
+        "Compare les résultats du test à l’état réel, avec l’intervalle de confiance de chaque mesure. Les valeurs prédictives dépendent aussi de la fréquence de la maladie chez les sujets étudiés.",
+    ),
+    (
+        "Compares the areas under the curves while allowing for the fact that all the markers were measured on the same subjects.",
+        "Compare les aires sous les courbes en tenant compte du fait que tous les marqueurs ont été mesurés chez les mêmes sujets.",
+    ),
+    // Why: description and exploration
+    (
+        "Gives the mean, the SD, the median, the quartiles, and the confidence interval of the mean of each group. It is a description, not a test.",
+        "Donne la moyenne, l’ET, la médiane, les quartiles et l’intervalle de confiance de la moyenne de chaque groupe. C’est une description, pas un test.",
+    ),
+    (
+        "Counts the values in each interval and draws the histogram, which shows a skewed shape, two peaks, or isolated values.",
+        "Compte les valeurs de chaque intervalle et trace l’histogramme, qui montre une forme asymétrique, deux pics ou des valeurs isolées.",
+    ),
+    (
+        "Look at the QQ plot first: normal values follow its line. Do not choose a test from the P value: with few values it detects almost nothing, with many it rejects deviations of no importance.",
+        "Regardez d’abord le graphe QQ : des valeurs normales en suivent la droite. Ne choisissez pas un test d’après la valeur P : avec peu de valeurs elle ne détecte presque rien, avec beaucoup elle rejette des écarts sans importance.",
+    ),
+    (
+        "Replaces many linked variables with a few components, and places the subjects on a map where those that look alike are close.",
+        "Remplace beaucoup de variables liées par quelques composantes, et place les sujets sur une carte où ceux qui se ressemblent sont proches.",
+    ),
+    (
+        "Links the subjects step by step, from the most alike to the least, in a tree next to a heat map. It always finds clusters, even in data that have none.",
+        "Relie les sujets pas à pas, des plus semblables aux moins semblables, dans un arbre à côté d’une carte de chaleur. Elle trouve toujours des groupes, même dans des données qui n’en ont pas.",
+    ),
+    (
+        "Shares out the subjects among a number of clusters that you choose, and shows what other numbers would give. It always finds clusters, even in data that have none.",
+        "Répartit les sujets entre un nombre de groupes que vous choisissez, et montre ce que d’autres nombres donneraient. Elle trouve toujours des groupes, même dans des données qui n’en ont pas.",
+    ),
+    (
+        "Keeps the P values that stand out from the whole list, and limits the share of false discoveries among them.",
+        "Garde les valeurs P qui ressortent de toute la liste, et limite la part de fausses découvertes parmi elles.",
+    ),
+    // Shapes of the tables
+    ("One column per group, one value per row.", "Une colonne par groupe, une valeur par ligne."),
+    ("One column, one value per row.", "Une colonne, une valeur par ligne."),
+    ("One column with the list of P values.", "Une colonne avec la liste des valeurs P."),
+    (
+        "The values of the controls in the first column, those of the patients in the second.",
+        "Les valeurs des témoins dans la première colonne, celles des malades dans la seconde.",
+    ),
+    (
+        "One row per subject, one column per measurement.",
+        "Une ligne par sujet, une colonne par mesure.",
+    ),
+    (
+        "One row per sample, one column per method.",
+        "Une ligne par échantillon, une colonne par méthode.",
+    ),
+    (
+        "One row per subject, one column per rater.",
+        "Une ligne par sujet, une colonne par évaluateur.",
+    ),
+    (
+        "One data set per group, one subcolumn per unit (an animal, a culture), and its measurements in rows.",
+        "Un jeu de données par groupe, une sous-colonne par unité (un animal, une culture), et ses mesures en lignes.",
+    ),
+    (
+        "One factor in rows, the other in data sets, the replicates side by side.",
+        "Un facteur en lignes, l’autre en jeux de données, les réplicats côte à côte.",
+    ),
+    (
+        "The times in rows, one data set per group; each subcolumn follows one subject.",
+        "Les temps en lignes, un jeu de données par groupe ; chaque sous-colonne suit un sujet.",
+    ),
+    (
+        "One factor in rows, the other in data sets; the same subcolumn is the same subject everywhere.",
+        "Un facteur en lignes, l’autre en jeux de données ; la même sous-colonne est partout le même sujet.",
+    ),
+    (
+        "Factor A in rows, and one data set per combination of the other two, in the order B1C1, B2C1, B1C2, B2C2.",
+        "Le facteur A en lignes, et un jeu de données par combinaison des deux autres, dans l’ordre B1C1, B2C1, B1C2, B2C2.",
+    ),
+    (
+        "One variable per row, one data set per group, one subcolumn per subject.",
+        "Une variable par ligne, un jeu de données par groupe, une sous-colonne par sujet.",
+    ),
+    (
+        "One variable per row, one data set per measurement; the same subcolumn is the same subject in both.",
+        "Une variable par ligne, un jeu de données par mesure ; la même sous-colonne est le même sujet dans les deux.",
+    ),
+    (
+        "One row per group, one column per outcome. The cells count subjects: no percentages.",
+        "Une ligne par groupe, une colonne par issue. Les cases comptent des sujets : pas de pourcentages.",
+    ),
+    (
+        "One row per group, one column per category. The cells count subjects: no percentages.",
+        "Une ligne par groupe, une colonne par catégorie. Les cases comptent des sujets : pas de pourcentages.",
+    ),
+    (
+        "One row per dose, three at least, in increasing order; two columns, yes and no. The cells count subjects.",
+        "Une ligne par dose, trois au moins, par ordre croissant ; deux colonnes, oui et non. Les cases comptent des sujets.",
+    ),
+    (
+        "The first condition in rows, the second in columns, yes then no. The cells count the pairs.",
+        "La première condition en lignes, la seconde en colonnes, oui puis non. Les cases comptent les paires.",
+    ),
+    (
+        "The categories of the first rater in rows, those of the second in columns, in the same order. The cells count the cases.",
+        "Les catégories du premier évaluateur en lignes, celles du second en colonnes, dans le même ordre. Les cases comptent les cas.",
+    ),
+    (
+        "The test in rows, positive then negative; the disease in columns, present then absent. The cells count subjects.",
+        "Le test en lignes, positif puis négatif ; la maladie en colonnes, présente puis absente. Les cases comptent des sujets.",
+    ),
+    (
+        "One row per category, with the number counted.",
+        "Une ligne par catégorie, avec l’effectif compté.",
+    ),
+    (
+        "One row per subject: the time in X, then 1 for the event or 0 if it has not happened, in the column of the group.",
+        "Une ligne par sujet : le délai en X, puis 1 pour l’événement ou 0 s’il n’est pas arrivé, dans la colonne du groupe.",
+    ),
+    (
+        "X in the first column, Y in the next one.",
+        "X dans la première colonne, Y dans la suivante.",
+    ),
+    (
+        "One row per subject: one variable in X, the other in Y.",
+        "Une ligne par sujet : une variable en X, l’autre en Y.",
+    ),
+    (
+        "X in the first column, then Y coded 1 for yes and 0 for no.",
+        "X dans la première colonne, puis Y codé 1 pour oui et 0 pour non.",
+    ),
+    (
+        "One row per sample: one method in X, the other in Y.",
+        "Une ligne par échantillon : une méthode en X, l’autre en Y.",
+    ),
+    (
+        "The baseline in X, the final value in Y, one data set per group.",
+        "La valeur de départ en X, la valeur finale en Y, un jeu de données par groupe.",
+    ),
+    (
+        "The dose or the time in X, the response in Y, the replicates side by side.",
+        "La dose ou le temps en X, la réponse en Y, les réplicats côte à côte.",
+    ),
+    (
+        "The standards first, with their known amount in X; then the unknowns, with X left empty.",
+        "Les étalons d’abord, avec leur quantité connue en X ; puis les inconnus, en laissant X vide.",
+    ),
+    (
+        "One row per subject, one column per variable.",
+        "Une ligne par sujet, une colonne par variable.",
+    ),
+    (
+        "One row per subject: the time, the event (1, or 0 if it has not happened), then one column per variable.",
+        "Une ligne par sujet : le délai, l’événement (1, ou 0 s’il n’est pas arrivé), puis une colonne par variable.",
+    ),
+    (
+        "One row per subject, one column per condition, coded 1 for yes and 0 for no.",
+        "Une ligne par sujet, une colonne par condition, codée 1 pour oui et 0 pour non.",
+    ),
+    (
+        "One row per combination of stratum, group and outcome, with its number of subjects in the last column.",
+        "Une ligne par combinaison de strate, de groupe et d’issue, avec son nombre de sujets dans la dernière colonne.",
+    ),
+    (
+        "One row per subject: the stratum, the group, then the outcome.",
+        "Une ligne par sujet : la strate, le groupe, puis l’issue.",
+    ),
+    (
+        "One row per person, one column per item.",
+        "Une ligne par personne, une colonne par question.",
+    ),
+    (
+        "One row per subject: the diagnosis (1 for ill, 0 for not), then one column per marker.",
+        "Une ligne par sujet : le diagnostic (1 si malade, 0 sinon), puis une colonne par marqueur.",
     ),
 ];
 

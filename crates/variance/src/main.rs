@@ -177,6 +177,11 @@ fn apply_startup_dialog(ctx: &egui::Context, app: &mut app::App, dialog: &str) {
         "format-graph" => app.cmd(commands::Cmd::FormatGraph),
         "format-table" => app.cmd(commands::Cmd::FormatTable),
         "analyze" => app.cmd(commands::Cmd::AnalyzeDialog),
+        // "which-test" opens the questions, "which-test:1,2,1" with answers already given.
+        d if d.starts_with("which-test") => {
+            app.ui.which_test = dialogs::WhichTest::from_spec(d.trim_start_matches("which-test:"));
+            app.ui.dialog = dialogs::Dialog::WhichTest;
+        }
         "guide" => app.cmd(commands::Cmd::Guide(dialogs::Guide::User)),
         "stats-guide" => app.cmd(commands::Cmd::Guide(dialogs::Guide::Statistics)),
         "equations" => app.cmd(commands::Cmd::EquationsDialog),

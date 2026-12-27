@@ -73,7 +73,7 @@ grouping variable, each column is a group), **XY** (one X variable and one or mo
 groups and outcomes), **Survival** (time and event code, 1 = event, 0 = censored), **Parts
 of whole** (categories of a whole), **Multivariable** (one row per individual, one
 column per variable, categorical ones included) and **Nested** (subcolumns nested within
-groups). The analyses offered by the **Analyze** menu depend on the type of the active
+groups). The analyses offered by the **Analysis** menu depend on the type of the active
 table.
 
 ## Descriptive statistics

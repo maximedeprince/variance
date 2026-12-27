@@ -4,7 +4,7 @@
 use crate::web::rfd;
 
 use crate::commands::Cmd;
-use crate::dialogs::Dialog;
+use crate::dialogs::{Dialog, WhichTest};
 use crate::i18n::tr;
 use crate::icons::{self, Icon};
 use crate::objects::{ObjectOp, TextStyle};
@@ -106,6 +106,8 @@ pub struct UiState {
     pub dialog_serial: u64,
     /// Kind of the dialog shown at the previous frame.
     pub last_dialog: Option<std::mem::Discriminant<Dialog>>,
+    /// Answers given in "Which Test?".
+    pub which_test: WhichTest,
 }
 
 /// The application.
@@ -297,6 +299,7 @@ impl App {
                 nav_selected: Vec::new(),
                 dialog_serial: 0,
                 last_dialog: None,
+                which_test: WhichTest::default(),
             },
             applied_theme: None,
             window_title: String::new(),

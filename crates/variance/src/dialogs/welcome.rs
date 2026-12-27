@@ -3,6 +3,7 @@
 
 use crate::app::App;
 use crate::commands::Cmd;
+use crate::dialogs::tile::{self, Tile};
 use crate::dialogs::{Guide, table_icons, window};
 use crate::i18n::tr;
 use crate::icons::{self, Icon};
@@ -225,6 +226,20 @@ fn welcome_header(ui: &mut egui::Ui, app: &mut App) -> bool {
                 app.cmd(Cmd::Guide(Guide::User));
                 close = true;
             }
+            // In a narrow window, the icon alone: the title keeps its place. This button and those
+            // on its left take up to 525 points, in French with the widest font.
+            let which_test = if ui.available_width() < 540.0 {
+                icons::icon_menu_button(ui, Icon::WhichTest).on_hover_text(tr("Which Test?"))
+            } else {
+                icons::button(ui, Icon::WhichTest, "Which Test?")
+            };
+            if which_test
+                .on_hover_text(tr("A few questions lead to the analysis that suits your data"))
+                .clicked()
+            {
+                app.cmd(Cmd::WhichTest);
+                close = true;
+            }
             header_divider(ui);
             if icons::button(ui, Icon::Demo, "Demo project")
                 .on_hover_text(
@@ -378,55 +393,11 @@ fn purpose(kind: TableKind) -> &'static str {
 }
 
 /// A tile of the Start window: schematic diagram beside the table name and purpose.
-fn card(ui: &mut egui::Ui, kind: TableKind, selected: bool, width: f32) -> egui::Response {
-    let p = crate::theme::ui_palette(ui);
-    let (rect, resp) = ui.allocate_exact_size(egui::vec2(width, 56.0), egui::Sense::click());
-    if ui.is_rect_visible(rect) {
-        let hovered = resp.hovered();
-        let (fill, stroke) = if selected {
-            (p.selection, egui::Stroke::new(1.2, p.accent))
-        } else if hovered {
-            (p.hover, egui::Stroke::new(1.0, p.border_strong))
-        } else {
-            (if p.dark { p.panel } else { p.surface }, egui::Stroke::new(1.0, p.border))
-        };
-        let painter = ui.painter();
-        painter.rect(rect, 3.0, fill, stroke, egui::StrokeKind::Inside);
-        if selected {
-            let rail = egui::Rect::from_min_max(
-                egui::pos2(rect.left() + 1.0, rect.top() + 4.0),
-                egui::pos2(rect.left() + 3.0, rect.bottom() - 4.0),
-            );
-            painter.rect_filled(rail, 0.5, p.accent);
-        }
-
-        let badge = egui::Rect::from_center_size(
-            egui::pos2(rect.left() + 11.0 + 17.0, rect.center().y),
-            egui::vec2(34.0, 34.0),
-        );
-        table_icons::paint(painter, badge, kind, p, selected);
-
-        let text_x = badge.right() + 10.0;
-        let text_w = (rect.right() - text_x - 8.0).max(40.0);
-        let title_col = p.text;
-        let title = painter.layout(
-            tr(kind.label()).into_owned(),
-            crate::theme::semibold(13.0),
-            title_col,
-            text_w,
-        );
-        let sub = painter.layout(
-            tr(purpose(kind)).into_owned(),
-            egui::FontId::proportional(11.0),
-            p.text_weak,
-            text_w,
-        );
-        let total_h = title.size().y + 1.5 + sub.size().y;
-        let y0 = rect.center().y - total_h / 2.0;
-        painter.galley(egui::pos2(text_x, y0), title, title_col);
-        painter.galley(egui::pos2(text_x, y0 + total_h - sub.size().y), sub, p.text_weak);
-    }
-    resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+fn card(ui: &mut egui::Ui, kind: TableKind, tile: Tile<'_>, size: egui::Vec2) -> egui::Response {
+    let draw = |painter: &egui::Painter, rect, p, selected| {
+        table_icons::paint(painter, rect, kind, p, selected);
+    };
+    tile.show(ui, size, Some(&draw))
 }
 
 /// Quiet one-line description of the currently selected table type.
@@ -628,14 +599,18 @@ fn select_kind(app: &App, st: &mut WelcomeState, kind: TableKind) {
 /// one beside a preview of its table and graph, and how to start. Returns `true` when a
 /// table was created.
 fn welcome_pane(ui: &mut egui::Ui, app: &mut App, st: &mut WelcomeState) -> bool {
-    let gap = 8.0;
+    let gap = tile::GAP;
     let total_w = ui.available_width().floor();
     let card_w = ((total_w - 3.0 * gap) / 4.0).floor().max(196.0);
+    let tile =
+        |kind: TableKind, selected| Tile { title: kind.label(), detail: purpose(kind), selected };
+    let tiles = START_ORDER.map(|kind| tile(kind, false));
+    let size = egui::vec2(card_w, tile::common_height(ui, &tiles, card_w, true));
     for row in START_ORDER.chunks(4) {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = gap;
             for &k in row {
-                if card(ui, k, st.kind == k, card_w).clicked() && st.kind != k {
+                if card(ui, k, tile(k, st.kind == k), size).clicked() && st.kind != k {
                     select_kind(app, st, k);
                 }
             }

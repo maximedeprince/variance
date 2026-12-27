@@ -20,13 +20,36 @@ multiple comparisons…) are explained in the chapter "Principles of statistics"
 5. **Which distribution?** Roughly normal, lognormal (the logarithm is normal), clearly
    skewed or ordinal; with what sample size?
 6. **Which type of table?** The structure of the data determines the Variance table type,
-   and hence the analyses offered: the **Analyze** menu greys out those that do not suit the
-   active table, and the **Analysis › Choose an Analysis…** dialog ("Analysis") presents
-   them by family, with their description as a tooltip.
+   and hence the analyses offered: the **Analysis** menu greys out those that do not suit the
+   active table, and the **Analysis › Choose an Analysis…** dialog presents them by family,
+   with their description as a tooltip.
+
+## The "Which Test?" help
+
+The **Which Test?** window asks the main ones of these questions, four at most, and leads to
+the analysis, its settings and the type of table. It opens with **Analysis › Which Test?**,
+even without a table, with the button of the same name in the **Start** and **Choose an
+Analysis** windows, or from the Command Palette (Ctrl+K).
+
+1. Click your goal, then answer the questions that follow. The answers stay at the top;
+   **Change** goes back to one of them, and keeps the next ones as long as they make sense.
+2. The last page gives the analysis and the reason for this choice, its **Settings**, the
+   **Data table** to prepare, and the **Other choices**: nonparametric version, different
+   spreads, ordered groups… A setting marked "for you to set" depends on your data: for
+   example, the two columns to compare.
+3. If the active table suits, **Open the Analysis** opens its settings already filled in;
+   nothing is computed before **OK**. Otherwise, the window says why, offers the tables of the
+   project that suit, and **Create This Table…** opens **Start** on the right type of table.
+   Once the table is filled in, open the help again: your answers are still there.
+
+The help asks what kind of values you have, never whether a normality test is "significant":
+the "Decision points" section below says why. To go faster, the search boxes of **Choose an
+Analysis** and of the Command Palette also understand everyday words: "compare 3 groups",
+"before after", "chi square".
 
 ## From goal to analysis
 
-| Goal | Table type | Variance analysis (**Analyze** menu) |
+| Goal | Table type | Variance analysis (**Analysis** menu) |
 |---|---|---|
 | Describe a sample | One factor, XY, Two factors, Nested, Multivariable | **Describe and Explore › Descriptive Statistics** |
 | Describe a distribution | One factor, XY, Two factors | **Describe and Explore › Frequency Distribution** |
