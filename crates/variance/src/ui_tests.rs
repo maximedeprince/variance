@@ -649,7 +649,7 @@ impl Driver {
         modifiers: egui::Modifiers,
     ) -> Vec<egui::epaint::ClippedShape> {
         self.time += 1.0 / 60.0;
-        let input = egui::RawInput {
+        let mut input = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
                 egui::vec2(1400.0, 900.0),
@@ -659,6 +659,7 @@ impl Driver {
             events,
             ..Default::default()
         };
+        eframe::App::raw_input_hook(app, &self.ctx, &mut input);
         let out = self.ctx.run(input, |ctx| eframe::App::update(app, ctx, &mut self.frame));
         for c in out.platform_output.commands {
             if let egui::OutputCommand::CopyText(t) = c {
@@ -699,6 +700,16 @@ impl Driver {
         for _ in 0..n {
             self.step(app, Vec::new());
         }
+    }
+
+    /// Draws frames until no keystroke waits any more and the last ones have had their effect.
+    fn settle(&mut self, app: &mut App) {
+        let waiting = (0..300).take_while(|_| {
+            self.idle(app, 1);
+            !app.ui.late_events.is_empty()
+        });
+        assert!(waiting.count() < 300, "keystrokes wait for ever");
+        self.idle(app, 3);
     }
 
     /// Lets `seconds` pass (separate double-clicks are not taken for triple clicks).
@@ -1111,6 +1122,260 @@ fn tables_are_edited_like_a_spreadsheet() {
     d.idle(&mut app, 3);
     edit_table_with_keyboard(&mut d, &mut app, t);
     edit_table_with_mouse_and_paste(&mut d, &mut app, t);
+}
+
+/// Keystrokes as the desktop sends them, a character key coming with its text: `⏎` Enter,
+/// `⇥` Tab, `⎋` Escape, `⌫` Backspace, `↑` `↓` `←` `→` arrows. Digits need Shift, as on a
+/// French keyboard.
+fn keystrokes(typed: &str) -> Vec<egui::Event> {
+    typed
+        .chars()
+        .flat_map(|c| {
+            let key = match c {
+                '⏎' => Some(egui::Key::Enter),
+                '⇥' => Some(egui::Key::Tab),
+                '⎋' => Some(egui::Key::Escape),
+                '⌫' => Some(egui::Key::Backspace),
+                '↑' => Some(egui::Key::ArrowUp),
+                '↓' => Some(egui::Key::ArrowDown),
+                '←' => Some(egui::Key::ArrowLeft),
+                '→' => Some(egui::Key::ArrowRight),
+                _ => None,
+            };
+            if let Some(key) = key {
+                return chord(key, egui::Modifiers::NONE);
+            }
+            let held =
+                if c.is_ascii_digit() { egui::Modifiers::SHIFT } else { egui::Modifiers::NONE };
+            let mut events =
+                egui::Key::from_name(&c.to_string()).map_or_else(Vec::new, |k| chord(k, held));
+            events.push(egui::Event::Text(c.to_string()));
+            events
+        })
+        .collect()
+}
+
+/// A key pressed with modifiers.
+fn chord(key: egui::Key, modifiers: egui::Modifiers) -> Vec<egui::Event> {
+    vec![egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers }]
+}
+
+/// Modifiers held at the end of a frame: those of its last key.
+fn held(events: &[egui::Event]) -> egui::Modifiers {
+    let key = events.iter().rev().find_map(|e| match e {
+        egui::Event::Key { modifiers, .. } => Some(*modifiers),
+        _ => None,
+    });
+    key.unwrap_or_default()
+}
+
+/// Shows a new one-way table, the cursor on the first value of data set A.
+fn show_empty_table(d: &mut Driver, app: &mut App) -> variance_engine::core::SheetId {
+    let opts = NewTable { sample: None, with_graph: false, ..NewTable::of(TableKind::Column) };
+    let (t, _) = app.session.new_table("Data 1", &opts).unwrap();
+    app.cmd(Cmd::Goto(t));
+    d.idle(app, 3);
+    (app.ui.table.cursor, app.ui.table.anchor) = ((0, 1), (0, 1));
+    t
+}
+
+/// The application on an empty one-way table.
+fn table_to_fill() -> (Driver, App, variance_engine::core::SheetId) {
+    let (mut d, mut app) = Driver::new();
+    let t = show_empty_table(&mut d, &mut app);
+    (d, app, t)
+}
+
+/// Texts of the first `rows` cells of a column of the grid.
+fn column(app: &App, col: usize, rows: usize) -> Vec<String> {
+    let id = app.session.current.expect("a sheet");
+    let t = app.session.project.table(id, None).expect("a table");
+    let col = crate::views::table::visible_columns(t, false)[col];
+    (0..rows).map(|r| t.edit_text(col, r)).collect()
+}
+
+/// A slow frame brings several keystrokes at once: each value goes to its own cell.
+#[test]
+fn values_typed_within_one_frame_go_to_their_own_cells() {
+    let burst = |typed: &str| {
+        let (mut d, mut app, t) = table_to_fill();
+        d.step(&mut app, keystrokes(typed));
+        d.settle(&mut app);
+        (d, app, t)
+    };
+    let (mut d, mut app, _) = burst("142⏎150⏎");
+    assert_eq!(column(&app, 1, 4), ["142", "150", "", ""]);
+    assert_eq!(app.ui.table.cursor, (2, 1));
+    // One undo step per value, as when they are typed slowly.
+    app.cmd(Cmd::Undo);
+    d.idle(&mut app, 2);
+    assert_eq!(column(&app, 1, 4), ["142", "", "", ""]);
+
+    // Tab goes right, and no button takes the Enter that follows for a click.
+    let (d, app, _) = burst("1⇥2 000⇥3⏎4");
+    assert_eq!(column(&app, 1, 2), ["1", ""]);
+    assert_eq!(column(&app, 2, 2), ["2000", ""]);
+    assert_eq!(column(&app, 3, 2), ["3", ""]);
+    assert_eq!(app.ui.table.editing.as_deref(), Some("4"), "the last value is still being typed");
+    assert!(!egui::Popup::is_any_open(&d.ctx), "no menu opened");
+}
+
+#[test]
+fn an_open_editor_only_takes_the_keystrokes_of_its_cell() {
+    let (mut d, mut app, t) = table_to_fill();
+    d.type_text(&mut app, "1");
+    d.idle(&mut app, 2);
+    assert_eq!(app.ui.table.editing.as_deref(), Some("1"));
+    d.step(&mut app, keystrokes("42⏎150⏎7⇥8⏎"));
+    d.settle(&mut app);
+    assert_eq!(column(&app, 1, 4), ["142", "150", "7", ""]);
+    assert_eq!(column(&app, 2, 4), ["", "", "8", ""]);
+    // The keystrokes that come while the editor opens are not lost either.
+    d.step(&mut app, keystrokes("9"));
+    d.step(&mut app, keystrokes("5⇥"));
+    d.step(&mut app, keystrokes("6⏎"));
+    d.settle(&mut app);
+    assert_eq!(column(&app, 2, 4), ["", "", "8", "95"]);
+    assert_eq!(column(&app, 3, 4), ["", "", "", "6"]);
+    // The editor of a column title does the same.
+    let header = crate::views::table::COL_HEADERS.with(|m| m.borrow()[&1]).center();
+    d.double_click(&mut app, header - egui::vec2(0.0, 17.0));
+    assert!(app.ui.table.edit_header.is_some(), "the title is edited");
+    app.ui.table.cursor = (4, 1);
+    d.step(&mut app, keystrokes("Dose⏎8⏎"));
+    d.settle(&mut app);
+    let table = app.session.project.table(t, None).unwrap();
+    assert!(table.datasets[0].title.ends_with("Dose"), "{}", table.datasets[0].title);
+    assert_eq!(column(&app, 1, 5)[4], "8");
+}
+
+#[test]
+fn row_titles_typed_within_one_frame_are_completed() {
+    let (mut d, mut app, _) = table_to_fill();
+    d.step(&mut app, keystrokes("←Placebo⏎pla⏎Drug⏎dr"));
+    d.settle(&mut app);
+    d.step(&mut app, keystrokes("⏎"));
+    d.settle(&mut app);
+    assert_eq!(column(&app, 0, 5), ["Placebo", "Placebo", "Drug", "Drug", ""]);
+}
+
+#[test]
+fn a_locked_table_ignores_typing_within_one_frame() {
+    let (mut d, mut app, t) = table_to_fill();
+    app.session.project.sheet_mut(t).unwrap().frozen = true;
+    d.step(&mut app, keystrokes("142⏎150⏎7"));
+    d.settle(&mut app);
+    assert_eq!(column(&app, 1, 4), ["", "", "", ""]);
+    assert_eq!(app.ui.table.cursor, (2, 1), "the cursor still moves");
+    assert!(app.ui.table.editing.is_none());
+}
+
+/// The rows below the window scroll into view while the values go on being typed.
+#[test]
+fn a_long_column_is_typed_without_a_pause() {
+    let expected: Vec<String> = (1..=90).map(|k| (100 + k).to_string()).collect();
+    let events = keystrokes(&(expected.join("⏎") + "⏎"));
+    for per_frame in [1, 2, 5, events.len()] {
+        let (mut d, mut app, _) = table_to_fill();
+        for chunk in events.chunks(per_frame) {
+            d.step_with(&mut app, chunk.to_vec(), held(chunk));
+        }
+        d.settle(&mut app);
+        assert_eq!(column(&app, 1, 90), expected, "{per_frame} events per frame");
+        assert_eq!(app.ui.table.cursor, (90, 1));
+    }
+}
+
+/// The same keystrokes give the same table at any speed.
+#[test]
+fn a_table_does_not_depend_on_the_speed_of_typing() {
+    use egui::{Key, Modifiers};
+    let ctrl = Modifiers::COMMAND;
+    let click = |r, c| {
+        let pos = cell_center(r, c);
+        let button = |pressed| egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: Modifiers::NONE,
+        };
+        vec![egui::Event::PointerMoved(pos), button(true), button(false)]
+    };
+    let (mut d, mut app, _) = table_to_fill();
+    let cases: Vec<(&str, Vec<Vec<egui::Event>>)> = vec![
+        ("Enter", vec![keystrokes("142⏎150⏎⏎7")]),
+        (
+            "Shift+Enter",
+            vec![keystrokes("5⏎6"), chord(Key::Enter, Modifiers::SHIFT), keystrokes("7⏎")],
+        ),
+        ("Shift+Tab", vec![keystrokes("⇥5"), chord(Key::Tab, Modifiers::SHIFT), keystrokes("7⏎")]),
+        ("Escape", vec![keystrokes("12⎋34⏎56⎋⏎")]),
+        ("Arrows", vec![keystrokes("1↓2→3↑4←5⏎↓↓→6⏎")]),
+        ("Backspace", vec![keystrokes("12⌫3⏎4⌫⏎5⏎")]),
+        ("F2", vec![keystrokes("12⏎↑"), chord(Key::F2, Modifiers::NONE), keystrokes("3←4⏎5⏎")]),
+        (
+            "Delete",
+            vec![keystrokes("1⏎2⏎3⏎↑↑"), chord(Key::Delete, Modifiers::NONE), keystrokes("↑9⏎")],
+        ),
+        (
+            "Undo",
+            vec![
+                keystrokes("1⏎2⏎"),
+                chord(Key::Z, ctrl),
+                keystrokes("3⏎"),
+                chord(Key::Z, ctrl),
+                chord(Key::Y, ctrl),
+            ],
+        ),
+        (
+            "Home and End",
+            vec![
+                keystrokes("1⏎2⏎"),
+                chord(Key::Home, ctrl),
+                keystrokes("→3⏎"),
+                chord(Key::End, ctrl),
+                keystrokes("4⏎"),
+            ],
+        ),
+        (
+            "Paste",
+            vec![
+                keystrokes("1⏎"),
+                vec![egui::Event::Paste("7\t8\n9\t10".into())],
+                keystrokes("↓⏎x⏎"),
+            ],
+        ),
+        ("Row titles", vec![keystrokes("←Placebo⏎pla⏎Dose⌫⏎do⏎x⏎")]),
+        (
+            "Click",
+            vec![keystrokes("5"), click(3, 2), keystrokes("6⏎7"), click(0, 1), keystrokes("8⏎")],
+        ),
+        (
+            "AltGr",
+            vec![
+                chord(Key::Num0, ctrl | Modifiers::ALT),
+                vec![egui::Event::Text("@".into())],
+                keystrokes("⏎1⏎"),
+            ],
+        ),
+    ];
+    for (name, parts) in cases {
+        let events: Vec<egui::Event> = parts.concat();
+        let mut replay = |per_frame: usize, pause: usize| {
+            show_empty_table(&mut d, &mut app);
+            for chunk in events.chunks(per_frame) {
+                d.step_with(&mut app, chunk.to_vec(), held(chunk));
+                d.idle(&mut app, pause);
+            }
+            d.settle(&mut app);
+            let cells: Vec<Vec<String>> = (0..4).map(|c| column(&app, c, 7)).collect();
+            (cells, app.ui.table.cursor, app.ui.table.anchor, app.ui.table.editing.clone())
+        };
+        let slow = replay(1, 4);
+        for per_frame in [1, 2, 3, 5, events.len()] {
+            assert_eq!(replay(per_frame, 0), slow, "{name}, {per_frame} events per frame");
+        }
+    }
 }
 
 #[test]

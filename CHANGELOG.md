@@ -35,6 +35,10 @@ All notable changes to Variance are listed here. The format follows
   app does.
 - French guide and README: a Layout sheet is called a **planche** throughout, as the app calls it,
   instead of « layout » or « mise en page ».
+- Data tables: values typed very fast, as a barcode reader does, or while the window is busy with a
+  long recalculation each go to their own cell. They could stick together, lose digits or land in
+  another row, without any message; with a screen reader running, an arrow key among them could even
+  close Variance.
 
 ### Known issues
 

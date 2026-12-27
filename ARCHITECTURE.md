@@ -220,6 +220,10 @@ Immediate-mode `egui`/`eframe` desktop application organized by domain under `cr
 Widgets never mutate complex project state directly: menus, ribbon tools, shortcuts, context menus,
 and UI tests all enqueue `Cmd` variants processed at the end of the frame.
 
+A data table handles keystrokes in the order they came, however many a frame brings:
+`App::raw_input_hook` leaves for the next frame the events that this one could not handle in order
+(`views/table/order.rs`).
+
 ### The version for the browser
 
 The same crates compile for `wasm32-unknown-unknown` (`crates/variance/web/build.sh`, profile `web`).

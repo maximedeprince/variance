@@ -55,6 +55,9 @@ pub struct UiState {
     pub zoom: f32,
     /// Data table editor state.
     pub table: TableUi,
+    /// Keystrokes and clicks that a data table handles at the next frames, to keep their order,
+    /// with the Shift, Ctrl and Alt keys held when they came.
+    pub late_events: Vec<(egui::Event, egui::Modifiers)>,
     /// Info sheet editor state.
     pub info: InfoUi,
     /// Graph view state.
@@ -274,6 +277,7 @@ impl App {
                 show_status: true,
                 zoom: 1.0,
                 table: TableUi::default(),
+                late_events: Vec::new(),
                 info: InfoUi::default(),
                 graph: GraphUi::default(),
                 results_tab: 0,
@@ -1041,6 +1045,10 @@ impl App {
 }
 
 impl eframe::App for App {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        table_view::keep_order(self, ctx, raw);
+    }
+
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         crate::i18n::sync(&self.session.prefs);
         self.apply_theme(ctx);
